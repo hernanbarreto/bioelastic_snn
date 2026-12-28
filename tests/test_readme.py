@@ -62,3 +62,19 @@ def test_enlaces_relativos_existen():
     rutas = re.findall(r"\]\((?!https?:|#|mailto:)([^)\s]+)\)", texto)
     faltan = sorted({r for r in rutas if not (RAIZ / r.split("#")[0]).exists()})
     assert not faltan, f"enlaces relativos a archivos que no existen: {faltan}"
+
+
+def test_version_vigente_es_copia_del_readme():
+    import sys
+    sys.path.insert(0, str(RAIZ / "experiments"))
+    import extraer_version as X
+    texto = X.DESTINO.read_text(encoding="utf-8")
+    assert texto == X.armar(README.read_text(encoding="utf-8")), "correr python experiments/extraer_version.py"
+    lineas = _sin_codigo(texto)
+    assert not {e for e in re.findall(r"\]\(#([^)\s]+)\)", "\n".join(lineas)) if e not in _anclas(lineas)}
+
+
+def test_enlaces_de_la_portada_a_la_version_vigente():
+    destino = _anclas(_sin_codigo((RAIZ / "docs" / "version-vigente.md").read_text(encoding="utf-8")))
+    enlaces = re.findall(r"\]\(docs/version-vigente\.md#([^)\s]+)\)", README.read_text(encoding="utf-8"))
+    assert enlaces and not {e for e in enlaces if e not in destino}

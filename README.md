@@ -7,10 +7,11 @@
 | Qué hace hoy la red, con sus números | [Versión vigente y alcances](#versión-vigente-y-alcances) |
 | Qué no hace todavía | [Límites de la versión vigente](#límites-de-la-versión-vigente) |
 | Qué se está midiendo para la próxima | [Hacia la 0.6.0](#hacia-la-060) |
-| Los datos completos de la versión, con ganancias y pérdidas | [6.41](#641-la-red-entera-recuerdos-soltar-y-marco-juntos) |
-| Cómo instalarla y repetir los resultados | [10](#10-reproducibilidad-y-uso) |
+| Los datos completos de la versión, con ganancias y pérdidas | [6.41](docs/version-vigente.md#641-la-red-entera-recuerdos-soltar-y-marco-juntos) |
+| Cómo instalarla y repetir los resultados | [10.1](docs/version-vigente.md#101-instalación-tests-y-uso) |
 
 El resto del documento es también el registro histórico del proyecto. **Muchas secciones describen versiones anteriores** (0.3.0, 0.4.0) y conservan los números de cuando se midieron.
+Por su tamaño, GitHub corta este documento en la portada del repositorio: las secciones de la versión vigente están enteras en [docs/version-vigente.md](docs/version-vigente.md).
 
 ## 1. Resumen
 
@@ -19,7 +20,7 @@ El resto del documento es también el registro histórico del proyecto. **Muchas
 BioElastic aprende durante toda su vida, muestra por muestra, con reglas locales y sin retropropagación global. La 0.5.0 guarda lo que ya le alcanza en recuerdos separados, nota cuándo un desafío es otro, suelta el hábito que dejó de servir
 y ubica lo que ve por el efecto de sus propios actos.
 
-**Qué cambió de versión en versión.** Cada cifra es la media de 100 a 1 000 vidas completas, según la fila. En negrita, donde la 0.5.0 gana. En las tres filas de juegos parecidos y del espejo, la 0.5.0 se midió con otras semillas que las anteriores; en las demás, la 0.4.0 y la 0.5.0 vivieron las mismas vidas y la 0.3.0 otras. Donde no hay negrita, la 0.5.0 y la 0.4.0 no muestran diferencia demostrada. Las comparaciones pareadas, con su intervalo, están en [6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende) y [6.41](#641-la-red-entera-recuerdos-soltar-y-marco-juntos).
+**Qué cambió de versión en versión.** Cada cifra es la media de 100 a 1 000 vidas completas, según la fila. En negrita, donde la 0.5.0 gana. En las tres filas de juegos parecidos y del espejo, la 0.5.0 se midió con otras semillas que las anteriores; en las demás, la 0.4.0 y la 0.5.0 vivieron las mismas vidas y la 0.3.0 otras. Donde no hay negrita, la 0.5.0 y la 0.4.0 no muestran diferencia demostrada. Las comparaciones pareadas, con su intervalo, están en [6.37](docs/version-vigente.md#637-capas-que-pagan-la-vuelta-del-error-que-aprende) y [6.41](docs/version-vigente.md#641-la-red-entera-recuerdos-soltar-y-marco-juntos).
 
 | Capacidad | Medida | 0.3.0 | 0.4.0 | **0.5.0** |
 |---|---|---|---|---|
@@ -37,7 +38,7 @@ y ubica lo que ve por el efecto de sus propios actos.
 **Contra redes conocidas,** donde hay medición:
 
 - **Pong que se vuelve más difícil en la misma vida:** nivel 15.9 de 30, contra 12.5 de A2C, 10.5 de PPO y 3.6 de DQN con la misma entrada y el mismo presupuesto ([6.19](#619-pong-banco-de-vida-real)).
-- **MNIST dividido por clases, de una pasada:** 82.4 % con la tasa del banco y 86.3 % con la tasa única, contra 82.1 % de ER y 87.6 % de ER-MIR publicados ([9.1](#91-comparación-externa)). La forma medida es la de la 0.5.0 sin las dos piezas que se le sumaron al final.
+- **MNIST dividido por clases, de una pasada:** 82.4 % con la tasa del banco y 86.3 % con la tasa única, contra 82.1 % de ER y 87.6 % de ER-MIR publicados ([9.1](docs/version-vigente.md#91-comparación-externa)). La forma medida es la de la 0.5.0 sin las dos piezas que se le sumaron al final.
 - **Donde pierde:** en la sesión corta de Pong los tres rivales aprenden antes, y en Breakout de MinAtar un AC(λ) llega a 16.1 ladrillos contra 4.7 de una versión anterior; con la 0.5.0 Breakout no se midió ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)).
 
 ### Límites de la versión vigente
@@ -45,13 +46,13 @@ y ubica lo que ve por el efecto de sus propios actos.
 - **No sostiene siempre lo que aprende.** En CartPole, 72 de 100 vidas llegan a dominarlo y solo 3 terminan sin ninguna caída.
 - **No domina MountainCar.** Lo logra en 31 de 100 vidas, y 6 terminan llegando siempre. En la versión larga de esa montaña no llega en ninguna de 40.
 - **No elige qué experiencia le sirve.** Usa la última que vivió; si esa estorba, le va peor que a una recién nacida.
-- **Pérdidas de la 0.5.0 contra la 0.4.0:** acierta unas dos centésimas menos en atrapar suelto, anticipa 0.006 menos en W4 y acierta menos en los primeros intentos al volver del espejo; la lista completa, en [6.41](#641-la-red-entera-recuerdos-soltar-y-marco-juntos).
+- **Pérdidas de la 0.5.0 contra la 0.4.0:** acierta unas dos centésimas menos en atrapar suelto, anticipa 0.006 menos en W4 y acierta menos en los primeros intentos al volver del espejo; la lista completa, en [6.41](docs/version-vigente.md#641-la-red-entera-recuerdos-soltar-y-marco-juntos).
 - **Escala chica.** El cerebro que actúa tiene dos capas ocultas de 32 unidades y recibe entradas vectoriales, no píxeles. No procesa imágenes naturales, voz ni lenguaje.
-- **Sin reproducción externa** todavía. El resto, en [8.2](#82-limitaciones).
+- **Sin reproducción externa** todavía. El resto, en [8.2](docs/version-vigente.md#82-limitaciones).
 
 ### Hacia la 0.6.0
 
-**Todavía no es parte de la red.** El detalle está en [6.43](#643-hacia-la-060-el-paquete-que-ganó-casi-todo-y-perdió-en-supervivencia). Un primer paquete de piezas, medido con semillas nuevas en catorce mundos, mejoró casi todos y **no se adoptó: en el mundo de supervivencia moría más**. Desde entonces las piezas entran por escalones, y ese mundo se mide primero.
+**Todavía no es parte de la red.** El detalle está en [6.43](docs/version-vigente.md#643-hacia-la-060-el-paquete-que-ganó-casi-todo-y-perdió-en-supervivencia). Un primer paquete de piezas, medido con semillas nuevas en catorce mundos, mejoró casi todos y **no se adoptó: en el mundo de supervivencia moría más**. Desde entonces las piezas entran por escalones, y ese mundo se mide primero.
 
 | Escalón | Qué agrega | Estado |
 |---|---|---|
@@ -59,7 +60,7 @@ y ubica lo que ve por el efecto de sus propios actos.
 | 2 | Menos azar cuando domina | No pasó supervivencia en su primera forma. En rediseño |
 | 3 | Premio por mejorar | Es la pieza que más dañaba la supervivencia. En rediseño |
 | 4 | Notar que sus actos cambiaron de efecto | Diseño, sin confirmar |
-| 5 | Ubicarse en un juego nuevo y elegir qué experiencia sirve | Confirmado en un juego de tres con la primera forma; la segunda, que elige en los tres, es diseño sin confirmar ([6.41](#641-la-red-entera-recuerdos-soltar-y-marco-juntos)) |
+| 5 | Ubicarse en un juego nuevo y elegir qué experiencia sirve | Confirmado en un juego de tres con la primera forma; la segunda, que elige en los tres, es diseño sin confirmar ([6.41](docs/version-vigente.md#641-la-red-entera-recuerdos-soltar-y-marco-juntos)) |
 
 ### Objetivo y principio rector
 
@@ -83,18 +84,18 @@ organismo aprende porque sí, y la etapa en curso se evalúa por la vida en el m
    las combina; si no, aprende solo lo que falta. Prueba y controles en el punto 23 de «Lo que sigue».
 
 Estado (0.5.0): es el objetivo de diseño y se cumple en parte. Lo que ya le alcanza queda guardado y lo nuevo casi no lo pisa; lo aprendido le sirve en un problema parecido que se ve distinto, sin rótulo del mundo
-([6.41](#641-la-red-entera-recuerdos-soltar-y-marco-juntos)). Falta que sostenga siempre lo que domina, que siga mejorando cuando todavía puede y que elija qué experiencia sirve.
+([6.41](docs/version-vigente.md#641-la-red-entera-recuerdos-soltar-y-marco-juntos)). Falta que sostenga siempre lo que domina, que siga mejorando cuando todavía puede y que elija qué experiencia sirve.
 
 **Líneas de trabajo** (metadato: 2026-12-28).
 
 | Línea | Qué busca | Qué se sabe hasta ahora | Estado |
 |---|---|---|---|
-| Recuerdos que conviven | Que lo nuevo no pise lo anterior | Después de otros juegos sabe CartPole, 0.986 contra 0.028 de la 0.4.0 ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender), [6.41](#641-la-red-entera-recuerdos-soltar-y-marco-juntos)) | En la red desde la 0.5.0 |
-| Usar lo que sabe en lo nuevo | Punto 5 del principio rector | El marco propio transfiere sin rótulo entre atrapar y Pong ([6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común)). Falta elegir qué experiencia sirve | En la red desde la 0.5.0; elegir, escalón 5 |
-| Saber si va por buen camino y no fallar lo que ya sabe | Que una vez que aprende lo sostenga | Sobre la 0.4.0, con horizonte aprendido y repaso del camino, 97 de 100 vidas terminan llegando siempre en MountainCar, contra 12 ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | Escalón 1 de la 0.6.0 |
-| Capas | Que agregar capas mejore a la red | La vuelta del error que aprende sostiene tres capas en los bancos ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | La vuelta, en la red desde la 0.4.0; más capas en los juegos, sin medir |
+| Recuerdos que conviven | Que lo nuevo no pise lo anterior | Después de otros juegos sabe CartPole, 0.986 contra 0.028 de la 0.4.0 ([6.36](docs/version-vigente.md#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender), [6.41](docs/version-vigente.md#641-la-red-entera-recuerdos-soltar-y-marco-juntos)) | En la red desde la 0.5.0 |
+| Usar lo que sabe en lo nuevo | Punto 5 del principio rector | El marco propio transfiere sin rótulo entre atrapar y Pong ([6.39](docs/version-vigente.md#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común)). Falta elegir qué experiencia sirve | En la red desde la 0.5.0; elegir, escalón 5 |
+| Saber si va por buen camino y no fallar lo que ya sabe | Que una vez que aprende lo sostenga | Sobre la 0.4.0, con horizonte aprendido y repaso del camino, 97 de 100 vidas terminan llegando siempre en MountainCar, contra 12 ([6.37](docs/version-vigente.md#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | Escalón 1 de la 0.6.0 |
+| Capas | Que agregar capas mejore a la red | La vuelta del error que aprende sostiene tres capas en los bancos ([6.37](docs/version-vigente.md#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | La vuelta, en la red desde la 0.4.0; más capas en los juegos, sin medir |
 | Dormir o repasar | Qué hace falta para no olvidar en los bancos | El repaso está demostrado; que haga falta dormir para hacerlo, no | Desde la 0.5.0 repasa despierta |
-| Necesidad de cada función | Sacar lo que sobra (regla 11) | Cuatro piezas sobran solas, y sacarlas juntas atrasa el aprendizaje ([6.38](#638-qué-es-necesario-auditoría-del-default)) | Abierta |
+| Necesidad de cada función | Sacar lo que sobra (regla 11) | Cuatro piezas sobran solas, y sacarlas juntas atrasa el aprendizaje ([6.38](docs/version-vigente.md#638-qué-es-necesario-auditoría-del-default)) | Abierta |
 
 El sustrato se elige por evidencia, en este orden: la red que mejor aprende, después la que aprende
 más rápido y después la que menos energía consume ([2.5](#25-plan-de-investigación-por-etapas)).
@@ -103,7 +104,7 @@ valor esperado (H3c) en las ocultas, una retroalimentación que aprende (desde l
 error en el dominio log-odds, un circuito lateral por capa que frena la plasticidad de los modos
 fuertes de su entrada (velocidad propia por modo), una compuerta de necesidad, un repaso de episodios que
 repone lo que detecta que olvidó (dormida desde la 0.3.0, despierta desde la 0.5.0), una exploración que solo actúa cuando nada de lo que pasa enseña (desde la 0.4.0) y,
-desde la 0.5.0, ramas que guardan lo que alcanza, un hábito que se suelta cuando pierde y un marco propio que ubica lo que ve por el efecto de sus actos ([6.41](#641-la-red-entera-recuerdos-soltar-y-marco-juntos))
+desde la 0.5.0, ramas que guardan lo que alcanza, un hábito que se suelta cuando pierde y un marco propio que ubica lo que ve por el efecto de sus actos ([6.41](docs/version-vigente.md#641-la-red-entera-recuerdos-soltar-y-marco-juntos))
 ([4.1](#41-arquitectura-vigente-el-cerebro-en-tasas)). En el banco de conjunciones iguala en acierto
 a la mejor versión en spikes (0.955 contra 0.953), llega a 0.9 en 5 520 presentaciones de media
 contra 13 680 y gasta 484 spikes esperados por inferencia contra 3 172
@@ -136,7 +137,7 @@ Contra el estado del arte externo, en tres bancos públicos de aprendizaje conti
 (MNIST permutado con los protocolos de A-GEM y de HLOP, y MNIST dividido por clases con el de
 MIR), la red queda al nivel del aprendizaje sin protección y lejos de los métodos con
 consolidación o memoria: 70.3 % contra 95.15 % de HLOP en el permutado de 10 tareas
-([9.1](#91-comparación-externa)). La etapa 5 está en curso. Su primera prueba, consolidación local
+([9.1](docs/version-vigente.md#91-comparación-externa)). La etapa 5 está en curso. Su primera prueba, consolidación local
 por marcado y captura disparada por la sorpresa, subió el permutado de A-GEM de 46.9 a 65.4 % y no
 movió el de HLOP. No cumplió su criterio ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba)). La segunda, proyección ortogonal hebbiana,
 ganó en los dos permutados: 74.3 % en el de A-GEM, sobre el EWC publicado, y 81.9 % en el de HLOP.
@@ -223,7 +224,7 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 [6.19](#619-pong-banco-de-vida-real), [6.19.1](#6191-prueba-de-maestría) y
 [6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole).
 
-**Versión 0.4.0** ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)), contra la 0.3.0 y el azar en la misma vida. La semilla no se eligió mirando: en cada juego es la vida de la 0.4.0 más cercana a la mediana de la
+**Versión 0.4.0** ([6.37](docs/version-vigente.md#637-capas-que-pagan-la-vuelta-del-error-que-aprende)), contra la 0.3.0 y el azar en la misma vida. La semilla no se eligió mirando: en cada juego es la vida de la 0.4.0 más cercana a la mediana de la
 prueba de versión, y la vida grabada da el mismo número que la medida. En esa vida, la 0.3.0 rinde igual en Pong y en CartPole; en Acrobot y MountainCar no llega a la meta ni una vez en el último quinto de la vida.
 
 | | |
@@ -309,7 +310,7 @@ Una etapa empieza solo cuando la anterior cumple su criterio de salida, preinscr
 | 8. Evolución de la arquitectura | Bloqueada | La regla evolutiva de la etapa 3 no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre-capas)) |
 | Banco de vida real: Pong | **Medido** | Con el juego, la codificación y la duración de DishBrain, el default hace 1.34 golpes por peloteo en los minutos 6 a 20 (IC [1.23, 1.45]), sobre los 1.14 del cultivo humano, con la misma mejora. Pierde la sesión contra DQN, A2C y PPO con el mismo presupuesto, y les gana la tasa final con dificultad fija (0.965) y el nivel en el mundo que evoluciona (14.0 contra 3.6, 12.5 y 10.5). Contra sus versiones pasadas gana la tasa final y empata el nivel con menos energía ([6.19](#619-pong-banco-de-vida-real)). Maestría: 8 de 10 vidas llegan a 1 000 golpes seguidos sin errar; en el mundo que evoluciona llegan al nivel 23 a 28 de 30 ([6.19.1](#6191-prueba-de-maestría)) |
 | Batería de juegos | **Medida** | Breakout de MinAtar, 30 semillas: el default rompe 4.68 ladrillos por episodio a los 200 000 pasos, a la par de DQN y AC(0.8) publicados; con la misma entrada pierde contra DQN en rapidez y contra AC(λ) en el final (16.1), y contra sus versiones pasadas gana solo en energía. MountainCar con premio escaso, 20 semillas: no explora y pierde contra sus versiones pasadas y contra DQN. CartPole, 10 semillas: gana a DQN y AC(λ). La prueba de maestría de Breakout está en curso ([6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole), [6.22](#622-breakout-prueba-de-maestría)) |
-| Meta transversal: comparación externa | **Ronda 1 medida** | Meta: superar la mejor cifra publicada en bancos públicos de aprendizaje continuo de una pasada. Sin sueño ni la velocidad por modo, la red queda al nivel de SGD sin protección: 46.9 % en MNIST permutado de A-GEM (mejor publicada 93.5 %), 70.3 % en el de HLOP (95.15 %) y 19.0 % en MNIST dividido de MIR (87.6 %). El default de hoy, con el sueño de episodios: 83.5 %, 87.6 % y 79.8 %, por encima de EWC publicado en el primero y debajo de la mejor cifra en los tres ([9.1](#91-comparación-externa)) |
+| Meta transversal: comparación externa | **Ronda 1 medida** | Meta: superar la mejor cifra publicada en bancos públicos de aprendizaje continuo de una pasada. Sin sueño ni la velocidad por modo, la red queda al nivel de SGD sin protección: 46.9 % en MNIST permutado de A-GEM (mejor publicada 93.5 %), 70.3 % en el de HLOP (95.15 %) y 19.0 % en MNIST dividido de MIR (87.6 %). El default de hoy, con el sueño de episodios: 83.5 %, 87.6 % y 79.8 %, por encima de EWC publicado en el primero y debajo de la mejor cifra en los tres ([9.1](docs/version-vigente.md#91-comparación-externa)) |
 
 ### Lo que sigue
 
