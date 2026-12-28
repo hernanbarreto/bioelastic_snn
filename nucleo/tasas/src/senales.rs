@@ -20,11 +20,13 @@ pub struct ConfLogro {
     pub alfa: f64,
     pub sequia: f64,
     pub olvido: f64,
+    /// Al cobrar, premia haber tardado menos que lo habitual.
+    pub prisa: f64,
 }
 
 impl Default for ConfLogro {
     fn default() -> Self {
-        Self { piso: 0.0, contra: 0.0, alfa: 0.05, sequia: 2.0, olvido: 0.02 }
+        Self { piso: 0.0, contra: 0.0, alfa: 0.05, sequia: 2.0, olvido: 0.02, prisa: 0.0 }
     }
 }
 
@@ -39,11 +41,13 @@ pub struct Logro {
     costo: f64,
     sin_cobrar: f64,
     pub m: f64,
+    t: u64,
+    tarda: f64,
 }
 
 impl Logro {
     pub fn nuevo(c: &ConfLogro, precios: [f64; 3]) -> Self {
-        Self { c: c.clone(), precios, memoria: 1.0 - c.olvido, e_previa: None, tope: 0.0, premio: 0.0, costo: 0.0, sin_cobrar: 0.0, m: 0.0 }
+        Self { c: c.clone(), precios, memoria: 1.0 - c.olvido, e_previa: None, tope: 0.0, premio: 0.0, costo: 0.0, sin_cobrar: 0.0, m: 0.0, t: 0, tarda: 0.0 }
     }
 
     /// El premio de este paso: el del impulso, `r`, y el del resultado. `gastado`: los spikes y las sinapsis del paso anterior.
@@ -80,6 +84,19 @@ impl Logro {
         if evento && self.c.contra > 0.0 {
             r += self.c.contra * (u - self.m);
             self.m += self.c.alfa * (u - self.m);
+        }
+        self.t += 1;
+        if evento && self.c.prisa > 0.0 {
+            if u > 0.0 {
+                let t = self.t as f64;
+                if self.tarda > 0.0 {
+                    r += self.c.prisa * ((self.tarda - t) / self.tarda).clamp(-1.0, 1.0);
+                    self.tarda += self.c.alfa * (t - self.tarda);
+                } else {
+                    self.tarda = t;
+                }
+            }
+            self.t = 0;
         }
         r
     }

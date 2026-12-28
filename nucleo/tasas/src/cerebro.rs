@@ -138,6 +138,12 @@ pub struct ConfCerebro {
     /// Control: repasa siempre con todo el paso, y no según cuánto hacía que no le salía.
     #[serde(default)]
     pub rastro_siempre: bool,
+    /// El camino se repasa por lo que mejoró contra lo que venía tardando.
+    #[serde(default)]
+    pub rastro_marca: bool,
+    /// Cuánto más azar al practicar en una copia.
+    #[serde(default = "entera")]
+    pub varia: f64,
     /// 1: todo el camino responde por el final; menos: más, el paso en que el valor cambió.
     #[serde(default = "entera")]
     pub rastro_lam: f64,
@@ -414,6 +420,8 @@ pub struct Cerebro {
     temp: f64,
     hubo: i8,
     t_bien: u64,
+    tarda: f64,
+    mejoro: f64,
     t_mal: u64,
     fallo: f64,
     fallo_max: f64,
@@ -743,6 +751,8 @@ impl Cerebro {
             temp: 1.0,
             hubo: 0,
             t_bien: 0,
+            tarda: 0.0,
+            mejoro: 1.0,
             t_mal: 0,
             fallo: 0.0,
             fallo_max: 0.0,
@@ -903,6 +913,10 @@ impl Cerebro {
                 q[1] = q[1].max(q[0]);
             }
             if self.hubo > 0 {
+                let t = self.t_bien as f64;
+                let hay = self.tarda > 0.0;
+                self.mejoro = if hay { ((self.tarda - t) / self.tarda).clamp(0.0, 1.0) } else { 1.0 };
+                self.tarda = if hay { self.tarda + 0.05 * (t - self.tarda) } else { t };
                 self.raro = (self.t_bien as f64 / self.c.tau).min(1.0);
                 self.t_bien = 0;
             } else if self.hubo < 0 {
@@ -1499,7 +1513,7 @@ impl Cerebro {
         let mut p = vec![0.0; self.n_acc];
         let mut d = vec![0.0; self.wa.len()];
         let res = self.c.resolucion;
-        let paso = self.c.rastro * if self.c.rastro_siempre { 1.0 } else { self.raro };
+        let paso = self.c.rastro * if self.c.rastro_siempre { 1.0 } else { self.raro } * if self.c.rastro_marca && self.hubo > 0 { self.mejoro } else { 1.0 };
         let (mut v, lam) = (self.valor, self.c.rastro_lam);
         for (phi, a, r, w) in self.camino.iter().rev() {
             vale = r + self.gamma * ((1.0 - lam) * v + lam * vale);
@@ -1701,6 +1715,9 @@ impl Cerebro {
                 falta = 1.0 - self.confianza;
             }
             temperatura *= self.c.pulso + (1.0 - self.c.pulso) * falta;
+        }
+        if self.c.varia != 1.0 && self.ramas.as_ref().is_some_and(|r| r.practicando()) {
+            temperatura *= self.c.varia;
         }
         dgemv(&self.wa, &self.phi, &mut self.logit);
         if self.con_turnos() {

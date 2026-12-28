@@ -439,7 +439,7 @@ class CerebroTasas(AprendizTresFactores):
                  horizonte: float | str = "defecto", recorte: float = 5.0,
                  consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
                  rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float | str = "defecto", pulso_por: str = "defecto",
-                 logro: dict | str | None = "defecto", separa: bool | str = "defecto"):
+                 rastro_marca: bool = False, varia: float = 1.0, logro: dict | str | None = "defecto", separa: bool | str = "defecto"):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -722,6 +722,9 @@ class CerebroTasas(AprendizTresFactores):
         self.pulso_por, self.fallo, self.fallo_max, self.confianza = pulso_por, 0.0, 0.0, 0.0
         self.rastro_lam = float(rastro_lam)     # 1: todo el camino responde por el final; menos: más, el paso en que el valor cambió
         self.rastro, self.camino, self._hubo = float(rastro), deque(), 0
+        self.varia = float(varia)       # cuánto más azar al practicar en una copia: ensaya con variaciones (candidata a la 0.7.0; 1: el de siempre)
+        # rastro_marca: el camino se repasa por lo que mejoró contra lo que venía tardando; el que tardó más no se repasa (candidata a la 0.7.0)
+        self.rastro_marca, self.tarda, self.mejoro = bool(rastro_marca), 0.0, 1.0
         self.rastro_malo = bool(rastro_malo)        # también repasa el camino que llevó a lo malo, tanto más cuanto más hacía que no le pasaba
         # media: el premio se siente contra el habitual, así mirar lejos no es sumar lo que siempre cuesta vivir
         self.media, self.r_media = bool(media), 0.0
@@ -922,6 +925,8 @@ class CerebroTasas(AprendizTresFactores):
                 q[0] += (float(self._hubo < 0) - q[0]) / self.tau
                 q[1] = max(q[1], q[0])
             if self._hubo > 0:
+                self.mejoro = min(1.0, max(0.0, (self.tarda - self.t_bien) / self.tarda)) if self.tarda > 0.0 else 1.0
+                self.tarda = self.tarda + 0.05 * (self.t_bien - self.tarda) if self.tarda > 0.0 else float(self.t_bien)
                 self.raro, self.t_bien = min(1.0, self.t_bien / self.tau), 0
             elif self._hubo < 0:
                 self.raro, self.t_mal = min(1.0, self.t_mal / self.tau), 0
@@ -1599,7 +1604,7 @@ class CerebroTasas(AprendizTresFactores):
         """Hacia atrás desde el cobro: lo que siguió a cada paso del camino, descontado, contra lo que el crítico le daba. Donde salió
         mejor de lo que creía, el crítico y el actor aprenden con `rastro` veces su paso. Se pagan los spikes y las sinapsis."""
         g, G, n, spk = self.g, self.valor, 0, 0.0
-        paso = self.rastro * (1.0 if self.rastro_siempre else self.raro)
+        paso = self.rastro * (1.0 if self.rastro_siempre else self.raro) * (self.mejoro if self.rastro_marca and self._hubo > 0 else 1.0)
         V, lam = self.valor, self.rastro_lam
         for phi, a, r, w_exp in reversed(self.camino):
             G = r + self.gamma * ((1.0 - lam) * V + lam * G)
@@ -1858,6 +1863,8 @@ class CerebroTasas(AprendizTresFactores):
             elif self.pulso_por == "margen":
                 falta = 1.0 - self.confianza
             temperatura = temperatura * (self.pulso + (1.0 - self.pulso) * falta)
+        if self.varia != 1.0 and self.ram is not None and self.ram.practicando:
+            temperatura = temperatura * self.varia
         logit = self.W_a.w @ self.phi
         if self._con_turnos():
             self.ram.turnos.actua(self.W_a.w, self.phi, logit)

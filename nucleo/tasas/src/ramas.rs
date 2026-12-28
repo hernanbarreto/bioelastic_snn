@@ -26,6 +26,8 @@ pub struct ConfRamas {
     pub practica: bool,
     pub directa: bool,
     pub mejora: bool,
+    /// Una vuelta que no mejora no es la última.
+    pub insiste: bool,
     pub desmiente: bool,
     pub contrasta: bool,
     pub vuelve: bool,
@@ -54,6 +56,7 @@ impl Default for ConfRamas {
             practica: false,
             directa: false,
             mejora: false,
+            insiste: false,
             desmiente: false,
             contrasta: false,
             vuelve: false,
@@ -240,6 +243,7 @@ pub struct Practica {
     directa: bool,
     /// Practica mientras mejore, aunque no falle: la vuelta se adopta si cobró más por paso que la mejor anterior.
     mejora: bool,
+    insiste: bool,
     ingreso: f64,
     pasos: u64,
     pub pagados: [i64; 2],
@@ -401,6 +405,7 @@ impl Ramas {
                 practicado: 0.0,
                 directa: c.directa,
                 mejora: c.mejora,
+                insiste: c.insiste,
                 ingreso: 0.0,
                 pasos: 0,
                 pagados: [0, 0],
@@ -1253,7 +1258,7 @@ impl Practica {
                 let tasa = self.ingreso / self.pasos as f64;
                 if self.mejora && q.tasa.is_some_and(|m| tasa <= m) {
                     // dejó de mejorar: vuelve lo guardado, y descansa hasta el próximo fallo
-                    (q.mejoraba, q.k) = (false, 0);
+                    (q.mejoraba, q.k) = (self.insiste, 0);
                     self.espera = tt * cuatro(q.vueltas);
                     q.vueltas += 1;
                     self.copia = None;

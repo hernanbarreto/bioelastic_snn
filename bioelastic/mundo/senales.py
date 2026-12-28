@@ -304,11 +304,14 @@ class Logro:
     piso = a > 0       cobrar premia por lo menos a u, aunque no haya hambre.
     contra = b > 0     suma b (u - m), con m la media de los últimos resultados (1 / alfa): premia acertar más de lo que venía acertando y castiga
                        fallar cuando ya acertaba. Se apaga sola al dominar y vuelve si el mundo cambia.
+    prisa = c > 0      al cobrar suma c (T - t) / T, entre -c y c, con t los pasos desde la última consecuencia y T lo que venía tardando: lo mismo
+                       que contra, sobre el largo del camino. Se apaga cuando ya no lo acorta (candidata a la 0.7.0, apagada).
     """
 
-    def __init__(self, precios, piso: float = 0.0, contra: float = 0.0, alfa: float = 0.05, sequia: float = 2.0, olvido: float = 0.02):
+    def __init__(self, precios, piso: float = 0.0, contra: float = 0.0, alfa: float = 0.05, sequia: float = 2.0, olvido: float = 0.02, prisa: float = 0.0):
         self.precios = tuple(float(v) for v in precios)
-        self.piso, self.contra = float(piso), float(contra)
+        self.piso, self.contra, self.prisa = float(piso), float(contra), float(prisa)
+        self.t, self.tarda = 0, 0.0                 # pasos desde la última consecuencia, y los que venía tardando en cobrar
         self.alfa, self.sequia, self.memoria = float(alfa), float(sequia), 1.0 - float(olvido)
         self.E_prev = None
         self.tope = 0.0             # la mayor energía que tuvo: su reserva llena
@@ -351,6 +354,15 @@ class Logro:
         if self.evento and self.contra > 0.0:
             r = r + self.contra * (self.u - self.m)
             self.m += self.alfa * (self.u - self.m)
+        self.t += 1
+        if self.evento and self.prisa > 0.0:
+            if self.u > 0.0:
+                if self.tarda > 0.0:
+                    r = r + self.prisa * min(1.0, max(-1.0, (self.tarda - self.t) / self.tarda))
+                    self.tarda += self.alfa * (self.t - self.tarda)
+                else:
+                    self.tarda = float(self.t)
+            self.t = 0
         return r
 
 

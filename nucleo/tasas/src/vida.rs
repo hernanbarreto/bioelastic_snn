@@ -226,6 +226,9 @@ pub(crate) fn resumir(m: &impl Ventana, ag: &Agente, spk: f64, syn: f64, serie: 
         "gasto": m.gasto(), "serie": serie, "episodios": m.episodios(), "cuenta": cer.cuenta, "sueno": resumen_sueno(cer),
         "pasos_acotados": cer.acotados(),
     });
+    if let Some(q) = &cer.ramas {
+        r["ramas"] = json!(q.historia);
+    }
     m.agregar(&mut r);
     if let Some(s) = &cer.suf {
         r["suficiencia"] = json!({"cambios": s.cambios, "fallos": s.fallos, "cerrada": s.cerrada});
