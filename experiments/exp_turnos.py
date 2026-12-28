@@ -14,17 +14,31 @@ import numpy as np
 X, Q, G = EN.X, EN.Q, EN.G
 CR = json.loads((X.RAIZ / "experiments" / "turnos_criterios.json").read_text())
 SALIDA = X.RAIZ / "results" / "turnos"
+CR["mundos"].update({m: {"primera": ab} for m, ab in CR["enmienda_1"]["mundos"].items()})
+SUELTOS = (*Q.JUEGOS, "pong")
 
 
-def correr(mundo: str, tanda: str = "primera") -> None:
+def condiciones(mundo: str) -> list[str]:
+    return CR["enmienda_1"]["condiciones"] if mundo in CR["enmienda_1"]["mundos"] else CR["condiciones"]
+
+
+def correr(mundo: str, tanda: str = "primera", solo: str = "") -> None:
+    conds = solo.split(",") if solo else condiciones(mundo)
     a, b = CR["mundos"][mundo][tanda]
     if mundo == "elegir":
         for i in range(a, b, 10):
-            for c in CR["condiciones"]:
+            for c in conds:
                 G.correr([G.cadena(s, EL.llegadas(s), c) for s in range(i, i + 10)], SALIDA / "elegir" / f"{c}.jsonl")
         return
+    if mundo in SUELTOS:
+        for s in range(a, b):
+            for c in conds:
+                f = SALIDA / mundo / c / f"s{s}.json"
+                if not f.exists():
+                    EN._guardar(f, Q.vida(mundo, c, s))
+        return
     X.SALIDA = SALIDA
-    X.correr(mundo, CR["condiciones"], range(a, b), EN.criterios(mundo)[1])
+    X.correr(mundo, conds, range(a, b), EN.criterios(mundo)[1])
 
 
 def _linea(k: str, v: dict) -> None:
@@ -62,10 +76,10 @@ def leer(mundo: str) -> None:
             _linea(k, v)
     else:
         K = EN.criterios(mundo)[1]
-        L = {c: {s: json.loads(f.read_text()) for s in S if (f := SALIDA / mundo / c / f"s{s}.json").exists()} for c in CR["condiciones"]}
+        L = {c: {s: json.loads(f.read_text()) for s in S if (f := SALIDA / mundo / c / f"s{s}.json").exists()} for c in condiciones(mundo) if (SALIDA / mundo / c).exists()}
         S = sorted(set.intersection(*map(set, L.values())))
         M = {c: medidas(mundo, {s: v[s] for s in S}, K) for c, v in L.items()}
-        for a, b in CR["comparaciones"]:
+        for a, b in [q for q in CR["comparaciones"] if set(q) <= set(L)]:
             print("##", mundo, a, "contra", b)
             for k, (x, signo, prop) in M[a].items():
                 T = [s for s in S if np.isfinite(x[s]) and np.isfinite(M[b][k][0][s])]

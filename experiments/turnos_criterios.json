@@ -23,5 +23,45 @@
   "separa": "en la secuencia, acierto en la vida +0.016, sabe al final +0.023, gasto -4 y unos 3 800 pasos menos, sin demostrar en la piloto. En los otros mundos, nada: ahí no hay juegos que enciendan muchas líneas a la vez, salvo CartPole en las familias, donde el tercero usa líneas nuevas",
   "turnos": "con la que estorba última, atrapar de 0.11 a 0.29 y esquivar de 0.51 a 0.65; con la que ayuda última, igual. No se espera que elija",
   "riesgo": "que los turnos atrasen la secuencia: en la piloto, 2 900 pasos más que con separa sola, sin demostrar"
+ },
+ "enmienda_1": {
+   "cuando": "2026-12-28, después de leer la secuencia y antes de correr ninguna vida de juegos sueltos con estas semillas",
+   "por_que": "en la secuencia separa ganó 9 069 pasos y podría entrar antes al default: faltaba saber si daña los juegos sueltos",
+   "mundos": {
+     "carro": [
+       57400,
+       57500
+     ],
+     "atrapar": [
+       57500,
+       57600
+     ],
+     "acrobot": [
+       57600,
+       57700
+     ],
+     "montana": [
+       57700,
+       57800
+     ],
+     "pong": [
+       57800,
+       57900
+     ],
+     "quietud": [
+       57900,
+       58000
+     ],
+     "quietud_carro": [
+       58000,
+       58100
+     ]
+   },
+   "condiciones": [
+     "v05",
+     "v05_sep"
+   ],
+   "decide": "la misma regla. En W4 no hay marco: las dos redes son la misma",
+   "orden": "después de elegir, las familias, el espejo y la calle"
  }
 }
