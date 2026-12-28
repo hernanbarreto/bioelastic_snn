@@ -31,6 +31,10 @@ def criterios() -> tuple[dict, dict]:
     return C, K
 
 
+def condiciones(C: dict, mundo: str) -> list[str]:
+    return [c for c in C["condiciones"] if mundo in C.get("mundos_de", {}).get(c, C["semillas"])]
+
+
 def semillas(C: dict, mundo: str) -> list[int]:
     return [s for t in C["tandas"][mundo] for s in range(*C["semillas"][mundo][t])]
 
@@ -46,9 +50,9 @@ def correr(mundo: str) -> None:
     C, K = criterios()
     if mundo in K["guiones"]:
         X.SALIDA = SALIDA
-        return X.correr(mundo, C["condiciones"], semillas(C, mundo), K)
+        return X.correr(mundo, condiciones(C, mundo), semillas(C, mundo), K)
     for s in semillas(C, mundo):
-        for c in C["condiciones"]:
+        for c in condiciones(C, mundo):
             f = SALIDA / mundo / c / f"s{s}.json"
             if not f.exists():
                 f.parent.mkdir(parents=True, exist_ok=True)
@@ -87,7 +91,7 @@ def medidas(mundo: str, L: dict, K: dict) -> dict[str, tuple]:
 def leer(mundo: str) -> dict:
     C, K = criterios()
     S, M, out = semillas(C, mundo), {}, {}
-    for c in C["condiciones"]:
+    for c in condiciones(C, mundo):
         L = {s: json.loads(f.read_text()) for s in S if (f := SALIDA / mundo / c / f"s{s}.json").exists()}
         if len(L) < len(S):
             sys.exit(f"{mundo}, {c}: {len(L)} de {len(S)}. La tanda no está completa, no se mira")
@@ -98,6 +102,8 @@ def leer(mundo: str) -> dict:
         if mundo in VISTA and X.CONDICIONES[c].get("ramas"):
             out.setdefault("cambios_por_la_vista", {})[c] = float(np.mean([V.por_la_vista(r, 1) for r in L.values()]))
     for a, b in C["comparaciones"]:
+        if a not in M or b not in M:
+            continue
         o = out[f"{a} contra {b}"] = {}
         for k, (x, signo, prop) in M[a].items():
             y = M[b][k][0]
