@@ -415,8 +415,6 @@ pub struct Cerebro {
     hubo: i8,
     t_bien: u64,
     t_mal: u64,
-    /// Solo en un examen: elige siempre su mejor acto.
-    pub voraz: bool,
     fallo: f64,
     fallo_max: f64,
     confianza: f64,
@@ -753,7 +751,6 @@ impl Cerebro {
             hubo: 0,
             t_bien: 0,
             t_mal: 0,
-            voraz: false,
             fallo: 0.0,
             fallo_max: 0.0,
             confianza: 0.0,
@@ -1746,7 +1743,7 @@ impl Cerebro {
             self.cuenta.necesidad_explorar += n;
             self.cuenta.sesgo_explorar += max;
         }
-        let t = if self.voraz { 1e-6 } else { temperatura.max(1e-3) };
+        let t = temperatura.max(1e-3);
         for (z, l) in self.pi.iter_mut().zip(&self.logit) {
             *z = l / t;
         }
@@ -1904,6 +1901,10 @@ impl Cerebro {
     }
 
     /// Spikes y sinapsis cambiadas desde el último `resultado`.
+    pub fn precios(&self) -> [f64; 3] {
+        self.c.precios
+    }
+
     pub fn actividad(&self) -> (f64, f64) {
         (self.spk, self.syn)
     }

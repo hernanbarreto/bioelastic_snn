@@ -2,6 +2,7 @@
 
 use serde_json::{json, Map, Value};
 
+use crate::senales::ConfLogro;
 use crate::agente::Agente;
 use crate::blas::{ddot, dgemv};
 use crate::cerebro::{Cerebro, ConfCerebro, Genes};
@@ -24,6 +25,9 @@ pub struct ConfVidaDesafios {
     pub genes: Genes,
     pub cerebro: ConfCerebro,
     pub tendencia: f64,
+    /// El resultado del propio desafío como premio.
+    #[serde(default)]
+    pub logro: Option<ConfLogro>,
     /// Pasos de cada examen; 0: no se examina.
     pub examen: u64,
     /// Pasos de los exámenes de cada rama borrada.
@@ -197,7 +201,7 @@ fn unicos<'a>(x: impl Iterator<Item = &'a str>) -> Vec<&'a str> {
 pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, String> {
     let g = &c.guion;
     let mut m = Desafios::nuevo(g.clone(), c.bases.clone(), c.semilla, c.ojo_propio, 0.5, fx)?;
-    let mut ag = Agente::nuevo(&m, c.semilla, c.genes.clone(), c.cerebro.clone(), c.tendencia, fx)?;
+    let mut ag = Agente::nuevo(&m, c.semilla, c.genes.clone(), c.cerebro.clone(), c.tendencia, fx)?.con_logro(&c.logro);
     let ex = Examinador { c: &c, fx };
     let lineas = Desafios::n_ojo(c.ojo_propio);
     let n = lineas + 3 + 2;
@@ -432,13 +436,16 @@ pub struct ConfCadena {
     pub genes: Genes,
     pub cerebro: ConfCerebro,
     pub tendencia: f64,
+    /// El resultado del propio desafío como premio.
+    #[serde(default)]
+    pub logro: Option<ConfLogro>,
     pub examen: u64,
 }
 
 pub fn correr_cadena(c: ConfCadena, fx: Funciones) -> Result<Value, String> {
     let primero = c.llegadas.first().ok_or("sin llegadas")?;
     let m = Desafios::nuevo(vec![primero.desafio.clone()], c.bases.clone(), 0, c.ojo_propio, 0.5, fx)?;
-    let nueva = Agente::nuevo(&m, c.semilla, c.genes.clone(), c.cerebro.clone(), c.tendencia, fx)?;
+    let nueva = Agente::nuevo(&m, c.semilla, c.genes.clone(), c.cerebro.clone(), c.tendencia, fx)?.con_logro(&c.logro);
     let mut redes = vec![("nueva".to_string(), nueva, 0.5)];
     let mut out = Vec::new();
     for l in &c.llegadas {

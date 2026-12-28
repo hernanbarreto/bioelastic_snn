@@ -233,19 +233,19 @@ def _mundo(nombre: str):
 
 def pedido(mundo: str, semilla: int, pasos: int, version: str = "default", cerebro: dict | None = None, cfg=None, serie: int = 0,
            genoma: Genoma | None = None, registrar: bool = False, estado: bool = False, explorar_azar: int | None = None,
-           examen_final: int = 0) -> dict:
+           examen: int = 0) -> dict:
     """La vida que correría la referencia con el mismo agente (`pong.AgentePong` o `juegos.AgenteCerebro`), mundo y semilla. `cerebro`:
     los argumentos de CerebroTasas (y `genes`, `tendencia`) que van sobre los de la versión. explorar_azar: el control de README 6.35
     (`sus_azar` de exp_progreso), con esa semilla para el sorteo: el sesgo de explorar aprende de un momento cualquiera de los últimos 1 000.
-    examen_final: al morir, una copia que no aprende y elige siempre su mejor acto juega esos pasos en un mundo nuevo (solo en el núcleo)."""
+    examen: pasos que juega al final una copia congelada en un mundo nuevo (semilla + 500 000), con su azar y eligiendo lo mejor (`r["examen"]`)."""
     Conf, reposo = _mundo(mundo)
     kw = _cerebro.con_cuerpo({**pong.config_version(version), **(cerebro or {})}, OPUESTOS[mundo])
     kw.setdefault("accion_reposo", reposo)
     ag = _agente(kw, semilla, genoma)
     if explorar_azar is not None:
         ag["cerebro"]["explorar_azar"] = int(explorar_azar)
-    return {"mundo": {"tipo": mundo, "cfg": dataclasses.asdict(cfg or Conf())}, **ag, "pasos": int(pasos), "serie": int(serie),
-            "registrar": bool(registrar), "estado": bool(estado), "examen_final": int(examen_final)}
+    return {"mundo": {"tipo": mundo, "cfg": dataclasses.asdict(cfg or Conf())}, **ag, "pasos": int(pasos), "serie": int(serie), "examen": int(examen),
+            "registrar": bool(registrar), "estado": bool(estado)}
 
 
 def _correr(tipo: int, pedidos: list[dict], hilos: int, exacto: bool) -> list[dict]:
@@ -329,12 +329,12 @@ def _lote(pedidos: list[dict], hilos: int, m: Motor, solo_bytes: bool) -> list:
 
 
 def _agente(kw: dict, semilla: int, genoma: Genoma | None = None) -> dict:
-    """La parte del pedido que es el agente: genes, cerebro y temperatura por la tendencia."""
+    """La parte del pedido que es el agente: genes, cerebro, temperatura por la tendencia y el resultado como premio."""
     kw = dict(kw)
-    tendencia = kw.pop("tendencia", 0.0)
+    tendencia, logro = kw.pop("tendencia", 0.0), kw.pop("logro", None)
     g = (genoma or Genoma.defecto()).valores().con(**kw.pop("genes", {}))
     kw["semilla"] = semilla
-    return {"semilla": int(semilla), "genes": _genes(g), "cerebro": config_cerebro(kw), "tendencia": float(tendencia or 0.0)}
+    return {"semilla": int(semilla), "genes": _genes(g), "cerebro": config_cerebro(kw), "tendencia": float(tendencia or 0.0), "logro": logro or None}
 
 
 def pedido_desafios(guion: list[dict], n_fases: int, desafios: dict[str, dict], semilla: int, cerebro: dict | None = None,

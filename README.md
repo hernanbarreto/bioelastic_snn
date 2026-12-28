@@ -444,6 +444,7 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    desafío, acertar o fallar, como premio aparte de la energía.
    Medido en [6.38](#638-qué-es-necesario-auditoría-del-default): una red que gasta 63 % menos tiene la reserva llena la mitad del tiempo, acertar la premia cinco veces menos y tarda 19 130 pasos más
    en dominar la secuencia. Es lo que impide sacar lo que sobra.
+   Primera respuesta en [6.41](#641-el-resultado-del-propio-desafío-como-premio): premiar acertar más de lo que venía acertando domina antes. Se decide en la red conjunta.
 25. **Sacar lo que sobra** (metadato: 2026-12-27; rama `agent/necesaria`). La regla 11 aplicada al default: 15 de sus 27 funciones y partes nunca se probaron
    sacándolas. Las tandas 1 a 3 están medidas; las cuatro que sobran solas, sacadas juntas, atrasan el aprendizaje ([6.38](#638-qué-es-necesario-auditoría-del-default)).
 26. **Guardado y a mano son dos cosas distintas** (metadato: 2026-12-27). Lo que se usa seguido está más presente; lo que se aprendió hace mucho
@@ -9194,6 +9195,48 @@ siempre se anticipa bien.
 transfiere donde el de la interfaz transfería. Antes conviene medir lo barato y pendiente: el default sin símbolo en los seis juegos, y DQN y AC(λ) con el símbolo agregado a su entrada. **Lo que la refutaría:** que con el propio la red no aprenda más rápido que sin ninguno.
 
 **Propuesta para lo que sigue.** Que una pieza que se mida en los juegos informe también qué le pasa sin símbolo.
+
+### 6.41 El resultado del propio desafío como premio
+
+**A la red que ahorra, acertar casi no la premia** ([6.38](#638-qué-es-necesario-auditoría-del-default)): el premio del actor es lo que baja el hambre. Acá se agrega un premio que sale del propio resultado. **Premiar acertar más de lo que venía
+acertando gana, y premiar cada cobro aunque no haya hambre daña.** Es una etapa que ordena, con 60 vidas por brazo; no confirma. La pieza está apagada, con tests (`senales.Logro`, `logro=dict(contra=2.0)`), igual en Python y en Rust. Criterios en
+`experiments/logro_criterios.json`; banco en `experiments/exp_logro.py`; resultados en `results/logro/`. Metadato: 2026-12-28.
+
+**Qué siente.** Ningún mundo avisa que se acertó. La red lee su energía y su gasto: cobró, recibió un golpe, o gastó sin cobrar el doble de lo que está en juego. El resultado u es lo cobrado o lo perdido sobre lo que está en juego, sin unidades. Con la reserva llena el
+mundo recorta el pago: sabe que cobró, porque gastó y la energía no bajó, y no cuánto; lo valúa como lo último que recuerda. No siente que un intento terminó: en MountainCar y Acrobot, quedarse sin tiempo es solo no cobrar.
+
+**Tres formas.** *Piso*: cobrar premia por lo menos a u. *Contra*: suma b (u − m), con m la media de los últimos resultados; se apaga al dominar y vuelve si falla. *Ambas*.
+
+**Lo que se leyó antes** (regla 7 de [2.5](#25-plan-de-investigación-por-etapas)).
+
+- **A favor.** Al saciarse, la dopamina ante la comida baja en el estriado ventral y el dorsomedial, y no en el dorsolateral, el ventrolateral ni la cola
+  ([figura 3, 2022](https://pmc.ncbi.nlm.nih.gov/articles/PMC9171911/figure/fig03)). En pájaros cantores codifica el error contra una vara interna, sin comida de por medio
+  ([Gadagkar et al. 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC5464363)). Entre varias señales propias, sirve más la que está atada a la competencia
+  ([Santucci et al. 2013](https://pmc.ncbi.nlm.nih.gov/articles/PMC3824099)).
+- **En contra.** La dopamina mesolímbica sí sigue el estado ([Papageorgiou et al. 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC4835543)). Y restar una sola media alcanza para una tarea: con varias hace falta un crítico que prediga lo esperado
+  en cada una ([Frémaux et al. 2010](https://pmc.ncbi.nlm.nih.gov/articles/PMC6634722)). Por eso la predicción escrita era que en la secuencia ganaba el piso. **Quedó refutada.**
+
+**Etapa 1,** sobre la 0.4.0, 60 vidas por brazo (20 en las quietudes). El horizonte es el descuento γ. Los pesos salieron de un piloto de 8 vidas.
+
+| | 0.4.0, γ 0.97 | γ 0.99 | γ 0.97 y contra | **γ 0.99 y contra** | γ 0.99 y piso |
+|---|---|---|---|---|---|
+| Secuencia: pasos hasta dominar las cinco fases | 58 430 | 54 240 | 50 990 | **45 150** | 59 230 |
+| Secuencia: acierto en las visitas | 0.900 | **0.925** | 0.878 | 0.891 | 0.869 |
+| Calle: pasos hasta volver a dominar | 9 796 | 7 457 | 7 843 | **5 920** | 7 585 |
+| CartPole: pasos hasta dominar / falla después | 35 580 / 40 % | 30 860 / 27 % | 30 160 / 33 % | **25 390 / 19 %** | 41 680 / 75 % |
+| MountainCar: terminan sin fallar | 5 de 60 | **56 de 60** | 5 de 60 | **56 de 60** | 55 de 60 |
+| Pong que evoluciona: nivel | 15.0 | 15.3 | 15.9 | **16.1** | 15.8 |
+| Atrapar: acierto final | 0.980 | 0.952 | **0.997** | 0.978 | 0.979 |
+
+- **El horizonte y el premio hacen cosas distintas.** El horizonte arregla MountainCar solo. El premio, sobre la red que ya tiene γ 0.99, suma en la secuencia (−9 090 pasos [−14 500, −3 670]), en CartPole (−5 480 [−9 750, −1 200]) y en Pong
+  (+0.82 niveles [0.29, 1.34]).
+- **Juntos contra la 0.4.0:** secuencia −13 300 pasos [−19 200, −7 350]; CartPole −10 200 [−14 100, −6 300]; Pong +1.10 niveles [0.53, 1.68]; volver a la calle −3 900 [−6 500, −1 300]. En Acrobot ninguna falla.
+- **En contra: retiene menos.** En las visitas acierta 0.035 menos que con el horizonte solo [0.017, 0.052], y empata con la 0.4.0.
+- **Aprender no se apaga.** En la quietud de Pong gasta en aprender 42 % más que con el horizonte solo, demostrado, y 18 % más que la 0.4.0, sin demostrar. Ningún brazo baja a casi cero: eso lo hace la suficiencia y no el premio.
+- **El piso daña.** Con γ 0.99 dominan CartPole 22 de 60 vidas, contra 52; con peso 6 y γ 0.97 bajan las visitas 0.127 [0.097, 0.157]. Premiar siempre lo mismo no distingue mejorar de repetir.
+- **Alcance.** Son ocho brazos y muchas medidas: alguna diferencia sale por azar. La etapa que confirmaba sobre la 0.4.0 se reemplazó por la red conjunta, donde el premio convive con la suficiencia, los recuerdos y el horizonte aprendido.
+
+<!-- examen -->
 
 ## 7. Registro de resultados negativos
 

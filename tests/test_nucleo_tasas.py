@@ -108,6 +108,16 @@ PIEZAS = {
 }
 
 
+CONJUNTA = {"logro": {"contra": 2.0}, "horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "rastro_malo": True, "pulso": 0.2}
+
+
+@pytest.mark.parametrize("mundo, semilla, pasos", (("carro", 21, 2500), ("atrapar", 21, 2500), ("acrobot", 21, 2500), ("montana", 61002, 5000), ("pong", 21, 2500)))
+def test_las_piezas_de_la_conjunta_a_la_vez(mundo, semilla, pasos):
+    """El premio por el resultado, el horizonte, el repaso hacia atrás y el azar que baja, sobre el default."""
+    red, _, _ = _comparar(mundo, semilla, pasos, CONJUNTA)
+    assert red.gamma != 0.97 or mundo not in ("montana", "carro")
+
+
 @pytest.mark.parametrize("pieza", PIEZAS)
 def test_cada_pieza(pieza):
     _comparar("carro", 21, 2500, PIEZAS[pieza])

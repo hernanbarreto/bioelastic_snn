@@ -27,7 +27,7 @@ from .cerebro import CerebroTasas, con_cuerpo
 from .genoma import Genoma
 from .pong import config_version
 from .repaso_despierto import MemoriaReciente
-from .senales import Emocion, Homeostasis
+from .senales import Emocion, Homeostasis, Logro
 
 
 class AgenteCerebro:
@@ -45,11 +45,13 @@ class AgenteCerebro:
         # dormida, el acto de reposo del juego (None: sin reposo, repite el último; README 6.26)
         kw.setdefault("accion_reposo", getattr(interfaz, "ACTO_REPOSO", None))
         tendencia = kw.pop("tendencia", 0.0)          # temperatura por la tendencia (README 6.23)
+        logro = kw.pop("logro", None)                 # el resultado como premio (README 6.38)
         self.g = g = g.con(**kw.pop("genes", {}))     # genes distintos de los del default (README 6.38)
         self.red = CerebroTasas(n + 2, interfaz.N_ACTOS, g, self.rng, semilla=semilla,
                                 sentidos=np.arange(n), **kw)
         self.homeo = Homeostasis(g)
         self.emo = Emocion(g, tendencia=tendencia)
+        self.logro = Logro(self.red.precios, **logro) if logro else None
         # repaso despierto (README 6.25): la memoria reciente la guarda el mundo, no el cerebro
         self.memoria = MemoriaReciente.para(self.red)
         self.accion = -1
@@ -65,6 +67,8 @@ class AgenteCerebro:
             self.E_prev = o.E
         Dp, Dn = self.homeo.D(self.E_prev, 0.0, 0.0), self.homeo.D(o.E, 0.0, 0.0)
         r = g.g_recompensa * min(Dp - Dn, Dp)
+        if self.logro is not None:
+            r = self.logro.paso(o.E, self.spikes, self.sinapsis, r)
         self.E_prev = o.E
         hambre = float(np.clip(2.0 * (g.E_eq - o.E) / g.E_eq, 0.0, 1.0))
         self.emo.paso(r, abs(r))

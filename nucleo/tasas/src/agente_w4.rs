@@ -6,7 +6,7 @@ use crate::blas::ddot;
 use crate::cerebro::{mayor, Cerebro, ConfCerebro, Genes};
 use crate::mate::{cuadrado, Funciones};
 use crate::mundos::w4::{Vitales, W4};
-use crate::senales::{impulso, Emocion};
+use crate::senales::{impulso, ConfLogro, Emocion, Logro};
 use crate::suma::suma;
 
 const FIRMAS: usize = 4;
@@ -264,6 +264,7 @@ pub struct AgenteW4 {
     curio: Curiosidad,
     novedad: Vec<u32>,
     pub emo: Emocion,
+    logro: Option<Logro>,
     previo: Option<Vitales>,
     v_previo: Option<f64>,
     exp_previa: f64,
@@ -322,6 +323,7 @@ impl AgenteW4 {
             curio: Curiosidad { rapido: vec![0.75; k], lento: vec![0.75; k], var: vec![0.19; k], lp: vec![0.0; k], previa: None },
             novedad: vec![0; k * 4 * 4 * 5 * 2],
             emo: Emocion::nueva(tendencia),
+            logro: None,
             previo: None,
             v_previo: None,
             exp_previa: 0.0,
@@ -340,6 +342,12 @@ impl AgenteW4 {
             pal: vec![0.0; k],
             ol: vec![0.0; k],
         })
+    }
+
+    /// Con el resultado del propio desafío como premio.
+    pub fn con_logro(mut self, c: &Option<ConfLogro>) -> Self {
+        self.logro = c.as_ref().map(|c| Logro::nuevo(c, self.cerebro.precios()));
+        self
     }
 
     fn senales(&mut self, m: &W4, k: usize, simbolo: usize, previo: usize, ctx: &[f64; 2]) -> Senales {
@@ -393,7 +401,10 @@ impl AgenteW4 {
         let [p_malestar, p_dolor] = self.pavlov.paso(w, &z, ctx, us, gan);
         let lp = self.curio.paso(k, self.pred[simbolo]);
         let r_lp = w.w_lp * (1.0 - hambre) * lp;
-        let r_total = g.g_recompensa * (r_homeo + r_rap + r_correccion) + r_amenaza + r_lp + 0.0;
+        let mut r_total = g.g_recompensa * (r_homeo + r_rap + r_correccion) + r_amenaza + r_lp + 0.0;
+        if let Some(l) = self.logro.as_mut() {
+            r_total = l.paso(v.e, self.cerebro.actividad(), r_total);
+        }
         let n = &mut self.novedad[(((k * 4 + previo) * 4 + simbolo) * 5 + m.gusto.map_or(0, |f| f + 1)) * 2 + ctx[1] as usize];
         let nov = 1.0 / (1.0 + *n as f64).sqrt();
         *n += 1;
