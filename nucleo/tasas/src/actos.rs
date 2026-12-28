@@ -1,68 +1,71 @@
-//! ¿Mis actos hacen lo que espero? (`mundo/actos.py`): qué efecto tiene cada acto, y cuál hace ahora lo que quiero.
+//! ¿Mis actos hacen lo que espero? (`mundo/actos.py`): qué efecto tiene cada acto en cada lugar, y qué acto hace ahora lo que quiero.
 
 use std::collections::VecDeque;
 
 const VEINTE: usize = 20;
 
+/// De qué lugar, con qué intención, qué efecto; y para cada asignación, cuánto mejor lo explica, y cuánto peor que lo que explica lo suyo.
+type Paso = (usize, usize, usize, Vec<[f64; 2]>);
+
 #[derive(Clone)]
 pub struct Actos {
     n: usize,
     /// Efectos que distingue: ninguno, y atrás y adelante en cada eje.
-    pub efectos: usize,
+    efectos: usize,
+    /// La lentitud del marco.
+    lento: f64,
     /// Qué acto se hace para cada intención.
     pub mapa: Vec<usize>,
-    /// Con cada intención, la frecuencia de cada efecto, sin los veinte últimos: en total, y en cada línea.
+    /// Lo que podría haber pasado: el acto de la intención i hace ahora lo de otras[q][i]. Las que cambian menos actos, primero.
+    otras: Vec<Vec<usize>>,
+    /// Con cada intención, la frecuencia de cada efecto: en total, y en cada línea.
     f: Vec<f64>,
     vistos: Vec<f64>,
-    espera: VecDeque<(usize, usize, usize)>,
-    /// Cuánto mejor se explica lo que hace el acto de la intención b como si fuera el de j: acumulado desde cero, en logaritmos.
-    s: Vec<f64>,
-    /// Desde que b se empezó a parecer a j, cuánto muestra j que sigue siendo j.
-    sigue: Vec<f64>,
-    /// Y cuánto peor explica j lo que se ve que lo que explica lo suyo: si ninguno de los dos lo explica, no es que b haga lo de j.
-    raro: Vec<f64>,
-    /// Y en cuántos usos.
-    usos: Vec<f64>,
-    /// Cuánto le sirvió saber qué acto hacía para anticipar lo que vio: acumulado desde cero, en logaritmos. Antes de eso no espera nada de ellos.
+    /// Los veinte últimos, que todavía no aprendió: más atrás estaría comparando con lo que aprendió del cambio.
+    ultimos: VecDeque<Paso>,
+    total: f64,
+    /// Cuánto le sirvió saber qué acto hacía para anticipar lo que vio, en logaritmos. Antes de eso no espera nada de ellos.
     sirve: f64,
     sabe: bool,
-    /// Lo más que llegó cada uno estando en lo suyo, por tramos de veinte; los últimos diez todavía no cuentan.
+    /// Lo más que llegó cada asignación estando en lo suyo, por tramos de veinte; los últimos once todavía no cuentan.
     marca: Vec<f64>,
     tramo: Vec<f64>,
     tramos: VecDeque<Vec<f64>>,
     k: usize,
     contados: u32,
-    total: f64,
-    /// De los veinte últimos, qué intención fue, y para cada otra: cuánto mejor lo explica, y cuánto peor que lo suyo.
-    ultimos: VecDeque<(usize, Vec<[f64; 2]>)>,
-    /// El último cambio, mientras no se confirma: cómo estaba, cuánto dice lo que vio después que nada había cambiado, cuánto peor que
-    /// lo suyo lo explica eso, y las alarmas que lo pidieron.
-    prueba: Option<(Vec<usize>, [f64; 2], Vec<(usize, f64)>)>,
+    /// El último cambio, mientras no se confirma: cómo estaba, y cuánto mejor, y cuánto peor que lo suyo, se explica lo que vio después si nada
+    /// hubiera cambiado; y qué asignación la llevó a cambiar, con cuánto: si se desmiente, es lo que tiene que superar la próxima.
+    prueba: Option<(Vec<usize>, [f64; 2], usize, f64)>,
 }
 
 impl Actos {
-    pub fn nuevo(n: usize, ejes: usize, lineas: usize) -> Self {
+    pub fn nuevo(n: usize, ejes: usize, lineas: usize, lento: f64) -> Self {
         let c = 1 + 2 * ejes;
+        let mut otras: Vec<Vec<usize>> = vec![vec![]];
+        for _ in 0..n {
+            otras = otras.iter().flat_map(|p| (0..n).filter(|j| !p.contains(j)).map(|j| [&p[..], &[j]].concat()).collect::<Vec<_>>()).collect();
+        }
+        let cambia = |p: &Vec<usize>| p.iter().enumerate().filter(|(i, j)| i != *j).count();
+        otras.retain(|p| cambia(p) > 0);
+        otras.sort_by_key(cambia);
+        let q = otras.len();
         Self {
             n,
             efectos: c,
+            lento,
             mapa: (0..n).collect(),
+            otras,
             f: vec![0.0; (1 + lineas) * n * c],
             vistos: vec![0.0; (1 + lineas) * n],
-            espera: VecDeque::new(),
-            s: vec![0.0; n * n],
-            sigue: vec![0.0; n * n],
-            raro: vec![0.0; n * n],
-            usos: vec![0.0; n * n],
+            ultimos: VecDeque::new(),
+            total: 0.0,
             sirve: 0.0,
             sabe: false,
-            marca: vec![0.0; n * n],
-            tramo: vec![0.0; n * n],
+            marca: vec![0.0; q],
+            tramo: vec![0.0; q],
             tramos: VecDeque::new(),
             k: 0,
             contados: 0,
-            total: 0.0,
-            ultimos: VecDeque::new(),
             prueba: None,
         }
     }
@@ -71,151 +74,111 @@ impl Actos {
     fn p(&self, v: usize, i: usize, c: usize) -> f64 {
         let (n, e) = (self.n, self.efectos);
         let mut p = 1.0 / e as f64;
-        for (k, q) in [i, (1 + v) * n + i].into_iter().enumerate() {
-            let m = self.vistos[q].min(VEINTE as f64);
-            let previo = if k == 0 { e as f64 } else { 1.0 };
+        for (q, previo) in [(i, e as f64), ((1 + v) * n + i, 1.0)] {
+            let m = self.vistos[q].min(1.0 / self.lento);
             p = (m * self.f[q * e + c] + previo * p) / (m + previo);
         }
         p
     }
 
-    /// Cuánto mejor que la intención i explica j el efecto c, y cuánto peor que lo que explica lo suyo.
-    fn explica(&self, v: usize, i: usize, j: usize, c: usize, peso: f64) -> [f64; 2] {
-        let azar: f64 = (0..self.efectos).map(|x| self.p(v, j, x)).map(|p| p * p.ln()).sum();
-        let p = self.p(v, j, c).ln();
-        [peso * (p - self.p(v, i, c).ln()), peso * (azar - p)]
-    }
-
     fn de_nuevo(&mut self) {
-        self.s.fill(0.0);
-        self.sigue.fill(0.0);
-        self.raro.fill(0.0);
         self.tramo.fill(0.0);
         self.tramos.clear();
-        self.espera.clear();
         self.ultimos.clear();
         self.k = 0;
     }
 
     /// La intención i, estando en la línea v, tuvo el efecto c; peso: cuánto se conoce la línea. Devuelve si cambió qué acto se hace para alguna.
     pub fn vive(&mut self, v: usize, i: usize, c: usize, peso: f64) -> bool {
-        let n = self.n;
-        let esto = (0..n).map(|j| self.explica(v, i, j, c, peso)).collect();
-        let mio = self.p(v, i, c).ln();
-        self.ultimos.push_back((i, esto));
-        if self.ultimos.len() > VEINTE {
-            self.ultimos.pop_front();
-        }
-        // de los veinte que todavía no aprendió, el final que más lo dice: más atrás ya estaría comparando con lo que aprendió del cambio
-        self.s.fill(0.0);
-        let mut va = vec![[0.0; 4]; n * n];
-        for (i, d) in self.ultimos.iter().rev() {
-            for j in (0..n).filter(|j| j != i) {
-                va[j * n + i][1] -= d[j][0];
-                let x = &mut va[i * n + j];
-                x[0] += d[j][0];
-                x[2] += d[j][1];
-                x[3] += 1.0;
-                if x[0] > self.s[i * n + j] {
-                    [self.s[i * n + j], _, self.raro[i * n + j], self.usos[i * n + j]] = *x;
-                    self.sigue[i * n + j] = x[1];
-                }
+        // para cada intención: cuánto explica lo que vio, y cuánto suele explicar lo suyo
+        let cada: Vec<[f64; 2]> = (0..self.n)
+            .map(|j| [self.p(v, j, c).ln(), (0..self.efectos).map(|x| self.p(v, j, x)).map(|p| p * p.ln()).sum()])
+            .collect();
+        let explica = |j: usize| [peso * (cada[j][0] - cada[i][0]), peso * (cada[j][1] - cada[j][0])];
+        if let Some((antes, x, q, s)) = self.prueba.as_mut() {
+            // el cambio es una prueba: si con el acto nuevo ve lo que ese acto hacía siempre, nada había cambiado
+            let j = antes.iter().position(|a| *a == self.mapa[i]).unwrap();
+            if j != i {
+                let d = explica(j);
+                *x = [x[0] + d[0], x[1] + d[1]];
+            }
+            let duda = (VEINTE as f64).ln();
+            if x[0] < -(VEINTE as f64 * self.total).ln() || x[1] > duda {
+                self.prueba = None;
+            } else if x[0] > duda {
+                self.marca[*q] = self.marca[*q].max(*s);
+                self.mapa = self.prueba.take().unwrap().0;
+                self.de_nuevo();
+                return true;
             }
         }
         if !self.sabe {
-            let media = (0..n).map(|j| self.p(v, j, c)).sum::<f64>() / n as f64;
-            self.sirve = (self.sirve + peso * (mio - media.ln())).max(0.0);
+            let media = cada.iter().map(|x| x[0].exp()).sum::<f64>() / self.n as f64;
+            self.sirve = (self.sirve + peso * (cada[i][0] - media.ln())).max(0.0);
             self.sabe = self.sirve > (VEINTE as f64 * self.total.max(1.0)).ln();
         }
-        for (t, s) in self.tramo.iter_mut().zip(&self.s) {
-            *t = t.max(*s);
+        let esto = self.otras.iter().map(|p| explica(p[i])).collect();
+        self.ultimos.push_back((v, i, c, esto));
+        if self.ultimos.len() > VEINTE {
+            let (v, i, c, _) = self.ultimos.pop_front().unwrap();
+            self.aprende(v, i, c);
+        }
+        // el final de los veinte que más lo dice
+        let s: Vec<[f64; 2]> = (0..self.otras.len())
+            .map(|q| {
+                let (mut x, mut mejor) = ([0.0; 2], [0.0; 2]);
+                for u in self.ultimos.iter().rev() {
+                    x = [x[0] + u.3[q][0], x[1] + u.3[q][1]];
+                    if x[0] > mejor[0] {
+                        mejor = x;
+                    }
+                }
+                mejor
+            })
+            .collect();
+        for (t, s) in self.tramo.iter_mut().zip(&s) {
+            *t = t.max(s[0]);
         }
         self.k += self.sabe as usize;
         if self.k >= VEINTE {
             self.k = 0;
-            self.tramos.push_back(std::mem::replace(&mut self.tramo, self.s.clone()));
-            if self.tramos.len() > 10 {
+            self.tramos.push_back(std::mem::replace(&mut self.tramo, s.iter().map(|s| s[0]).collect()));
+            if self.tramos.len() > 11 {
                 for (m, t) in self.marca.iter_mut().zip(self.tramos.pop_front().unwrap()) {
                     *m = m.max(t);
                 }
                 self.contados += 1;
             }
         }
-        self.espera.push_back((v, i, c));
-        if self.espera.len() > VEINTE {
-            let (v, i, c) = self.espera.pop_front().unwrap();
-            let e = self.efectos;
-            self.total += 1.0;
-            for q in [i, (1 + v) * n + i] {
-                self.vistos[q] += 1.0;
-                let r = (1.0 / VEINTE as f64).max(1.0 / self.vistos[q]);
-                for (k, f) in self.f[q * e..(q + 1) * e].iter_mut().enumerate() {
-                    *f += r * ((k == c) as u8 as f64 - *f);
-                }
-            }
-        }
-        self.desmentido(v, i, c, peso) || self.contados >= 10 && self.reasignar(i)
+        self.contados >= 10 && self.reasigna(&s)
     }
 
-    /// Si el acto de i hace ahora lo de j, j se hace con ese acto. Lo que hacía i lo hará el que quede sin dueño, siguiendo la cadena; si ese
-    /// sigue haciendo lo suyo, nadie hace lo de i y no hay nada que cambiar.
-    fn reasignar(&mut self, i: usize) -> bool {
-        let n = self.n;
-        let alarma = (VEINTE as f64 * self.total).ln();
-        let duda = (VEINTE as f64).ln();
-        let como = |b: usize, piso: f64| {
-            let j = (0..n).filter(|&j| j != b).max_by(|&x, &y| self.s[b * n + x].total_cmp(&self.s[b * n + y]))?;
-            (self.s[b * n + j] > piso.max(2.0 * self.marca[b * n + j]) && self.raro[b * n + j] < duda).then_some(j)
-        };
-        let Some(mut j) = como(i, alarma) else { return false };
-        let mut ciclo = vec![i];
-        while j != i {
-            if ciclo.contains(&j) {
-                return false;
+    fn aprende(&mut self, v: usize, i: usize, c: usize) {
+        self.total += 1.0;
+        for q in [i, (1 + v) * self.n + i] {
+            self.vistos[q] += 1.0;
+            let r = self.lento.max(1.0 / self.vistos[q]);
+            for (k, f) in self.f[q * self.efectos..(q + 1) * self.efectos].iter_mut().enumerate() {
+                *f += r * ((k == c) as u8 as f64 - *f);
             }
-            let a = ciclo[ciclo.len() - 1];
-            ciclo.push(j);
-            match como(j, duda) {
-                Some(k) => j = k,
-                // sin haberlo visto en j, solo si no muestra que sigue siendo j, y si cada uso del anterior ya lo decía solo
-                None if self.sigue[a * n + j] > duda || self.s[a * n + j] < duda * self.usos[a * n + j] => return false,
-                None => break,
-            }
+        }
+    }
+
+    /// Si otra asignación explica mucho mejor lo que ve que la de siempre, tres veces más que lo que llegó a parecerlo estando en lo suyo, y tan bien
+    /// como explicaba lo suyo, cada cosa se hace con el acto que ahora la hace.
+    fn reasigna(&mut self, s: &[[f64; 2]]) -> bool {
+        let q = (1..s.len()).fold(0, |b, q| if s[q][0] > s[b][0] + 1e-9 { q } else { b });
+        let [x, raro] = s[q];
+        if x <= (VEINTE as f64 * self.total).ln().max(3.0 * self.marca[q]) || raro >= (VEINTE as f64).ln() {
+            return false;
         }
         let antes = self.mapa.clone();
-        let mut alarmas = Vec::new();
-        for (k, &b) in ciclo.iter().enumerate() {
-            let j = ciclo[(k + 1) % ciclo.len()];
+        for (b, &j) in self.otras[q].iter().enumerate() {
             self.mapa[j] = antes[b];
-            alarmas.push((b * n + j, self.s[b * n + j]));
         }
-        self.prueba = Some((antes, [0.0; 2], alarmas));
+        self.prueba = Some((antes, [0.0; 2], q, x));
         self.de_nuevo();
         true
-    }
-
-    /// El cambio es una prueba: si con el acto nuevo ve lo que ese acto hacía siempre, nada había cambiado, y lo deshace. Lo que la engañó es lo
-    /// que tiene que superar la próxima.
-    fn desmentido(&mut self, v: usize, i: usize, c: usize, peso: f64) -> bool {
-        let Some((antes, x, _)) = self.prueba.as_ref() else { return false };
-        let k = antes.iter().position(|a| *a == self.mapa[i]).unwrap();
-        let d = self.explica(v, i, k, c, peso);
-        let x = [x[0] + d[0], x[1] + if k == i { 0.0 } else { d[1] }];
-        let duda = (VEINTE as f64).ln();
-        if x[0] < -(VEINTE as f64 * self.total).ln() || x[1] > duda {
-            self.prueba = None;
-        } else if x[0] > duda {
-            let (antes, _, alarmas) = self.prueba.take().unwrap();
-            for (q, s) in alarmas {
-                self.marca[q] = self.marca[q].max(s);
-            }
-            self.mapa = antes;
-            self.de_nuevo();
-            return true;
-        } else {
-            self.prueba.as_mut().unwrap().1 = x;
-        }
-        false
     }
 
     /// Se abre una rama que usaba otra asignación: lo que venía midiendo era con la otra.
