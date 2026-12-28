@@ -73,6 +73,7 @@ impl Agente {
         let mut r = g.g_recompensa * (dp - dn).min(dp);
         if let Some(l) = self.logro.as_mut() {
             r = l.paso(e, self.cerebro.actividad(), r);
+            self.cerebro.bien = l.bien;
         }
         let hambre = (2.0 * (g.E_eq - e) / g.E_eq).clamp(0.0, 1.0);
         self.emo.paso(g, &self.fx, r, r.abs());
@@ -92,6 +93,6 @@ impl Agente {
         let a = self.cerebro.actuar(&self.sesgo, t);
         self.accion = a as i64;
         let (spk, syn) = self.cerebro.actividad();
-        (a, spk, syn)
+        (self.cerebro.que_hace(a), spk, syn)
     }
 }

@@ -225,5 +225,218 @@
   "base": "la 0.5.0 de main (65840ba3)",
   "piloto": "se cortó en la montaña lenta, 6 de 10 vidas, y sin W4, porque la forma del azar cambió. Lo que falta se mide en la confirmación con la forma nueva",
   "antes": "hasta acá la pieza azar era pulso 0.2 por fallo"
+ },
+ "enmienda_3": {
+  "fecha": "2026-12-28, después de leer la confirmación entera",
+  "que_se_vio": "en W4 la red con todo vive 4 240 pasos menos [2 900, 5 590] y mueren 49 de 200 contra 6. Es daño",
+  "que_sigue": "diagnóstico: en W4, con 100 de las mismas semillas (78500 a 78599), todo menos cada pieza. Busca la causa y no decide. Lo que se cambie se confirma en W4 con semillas nuevas, desde 78700, contra la 0.5.0, y en los demás mundos si la red cambia ahí"
+ },
+ "regla_w4_primero": "desde 2026-12-28: W4 se mira en el piloto de cualquier cambio, y antes que nada. Una red que muere más no entra, por más que gane en los otros mundos. Nada se decide ahí con menos de 3 000 pares; 600 alcanzan solo para descartar daños grandes",
+ "enmienda_4": {
+  "fecha": "2026-12-28, después del diagnóstico en W4 y antes de correr ninguna vida de esta confirmación",
+  "causa": {
+   "premio": "en W4 la energía cambia un poco en casi todos los pasos. El premio toma cada migaja por un acierto y mide su valor contra lo último cobrado, que también son migajas: mirar sin apostar se premia como comer. La red deja de apostar y muere cuando termina la crianza",
+   "azar con horizonte": "sin el premio siguen muriendo 20 de 200 contra 6. El azar baja porque hay pocos fallos, aunque falte energía; con el horizonte largo, la red queda fija en lo que hace"
+  },
+  "diagnostico_en_semillas_ya_vistas": {
+   "vidas": "78500 a 78699",
+   "mueren_de_200": {
+    "v05": 6,
+    "todo": 49,
+    "horizonte y repaso": 4,
+    "repaso y azar": 10,
+    "horizonte y azar": 22,
+    "sin_premio": 20,
+    "sin_premio, azar con necesidad": 3,
+    "sin_premio, la mitad del azar": 5,
+    "premio solo por consecuencias": 28,
+    "lo mismo, azar con evidencia": 16,
+    "lo mismo, azar con necesidad": 21,
+    "lo mismo, azar con las dos": 6,
+    "con la media corregida al nacer, las dos": 11
+   }
+  },
+  "candidata": "la 0.5.0 con separa, horizonte, repaso y el azar que baja en cada rama, que con necesidad de energía no baja (pulso_por = rama_nec: la necesidad es la de la compuerta g3, el hambre de ahora o la prevista). El premio sale: vuelve a estudiarse para la versión que sigue",
+  "por_que_esa": "es la que menos muere y la que menos agrega. La evidencia de aciertos no la mejora sin el premio, y con él apaga el azar que baja en CartPole, donde todo cobro es de un paso cualquiera (vidas de diseño 79500 a 79529). El precio de la elección es rapidez: en diseño domina la familia sin símbolo en 24 650 pasos contra 19 360 de la red con todo; la 0.5.0 tarda 31 350",
+  "se_eligio_entre": "unas 20 formas en las mismas 200 semillas: la confirmación tiene que valerse sola",
+  "brazos": [
+   "v05",
+   "cand",
+   "cand_sin_horizonte",
+   "cand_sin_repaso",
+   "cand_sin_azar"
+  ],
+  "mundos": {
+   "w4": [
+    92000,
+    92600
+   ],
+   "secuencia": [
+    92600,
+    92800
+   ],
+   "familia_muda": [
+    92800,
+    92900
+   ],
+   "carro": [
+    92900,
+    93000
+   ],
+   "montana": [
+    93000,
+    93100
+   ],
+   "acrobot": [
+    93100,
+    93200
+   ],
+   "pong": [
+    93200,
+    93300
+   ],
+   "atrapar": [
+    93300,
+    93400
+   ],
+   "calle": [
+    93400,
+    93500
+   ],
+   "quietud": [
+    93500,
+    93540
+   ],
+   "quietud_carro": [
+    93540,
+    93580
+   ],
+   "familia": [
+    93600,
+    93700
+   ],
+   "familia_espejo": [
+    93700,
+    93800
+   ],
+   "montana_lenta": [
+    93800,
+    93840
+   ]
+  },
+  "orden": "W4 primero y entero. Si no pasa, no se corren los demás",
+  "w4_pasa": "las tres: la vida no muestra pérdida demostrada (IC 97.5 %); la diferencia en la parte de vidas que mueren no pasa de 3 puntos en el lado malo del intervalo; y las que mueren antes de los 10 000 pasos no son más de forma demostrada. Aparte se informa cuántas mueren en los 1 000 pasos que siguen al fin de la crianza, a los 4 000",
+  "despues": "en los demás mundos, el balance de la regla 13 contra la 0.5.0, y la regla 11 para cada pieza con las medidas principales de antes: horizonte en MountainCar y la montaña lenta; repaso en MountainCar, Acrobot y la montaña lenta; azar en CartPole (terminan sin fallar) y la secuencia. Para el azar cuenta también W4: si sin él mueren menos de forma demostrada, sale",
+  "se_informa_siempre": "además de la media, el décimo peor de los pasos hasta dominar y cuántas vidas no dominan",
+  "ampliar_w4": "escrito el 2026-12-28 con W4 corriendo y sin haberlo leído. Si la candidata no pasa solo porque el intervalo de las muertes llega más allá de 3 puntos, y no muestra más muertes ni menos vida de forma demostrada, es duda y no rechazo: se suman 600 pares, 94000 a 94599, una sola vez, y decide el conjunto de 1 200 con la misma regla. Si muere más de forma demostrada, no entra",
+  "orden_de_los_demas": [
+   "secuencia",
+   "carro",
+   "montana",
+   "pong",
+   "montana_lenta",
+   "familia_muda",
+   "acrobot",
+   "atrapar",
+   "familia",
+   "familia_espejo",
+   "calle",
+   "quietud_carro",
+   "quietud"
+  ],
+  "para_la_0.7.0": "el premio vuelve con otra pregunta: cómo sabe la red cuánto importa algo. Donde hay necesidad, importa lo que cambia su energía de verdad, y la señal ya está: la necesidad de la compuerta g3",
+  "resultado": "no pasó. En 600 pares nuevos la candidata muere en 21 vidas contra 6 de la 0.5.0, +2.5 puntos [0.6, 4.4], y vive 240 pasos menos [20, 460]. No se amplía, porque muere más de forma demostrada, y los otros 13 mundos no se corren. Sin horizonte mueren 15, sin repaso 20, sin azar 14; las diferencias entre ellas no se demuestran. En el diagnóstico había dado 3 de 200: elegir entre unas 20 formas en las mismas semillas la hizo parecer mejor de lo que era",
+  "correccion": "2026-12-28, después de publicar la causa: el acto estaba mal nombrado. Las que mueren al destete no dejan de apostar: apuestan en 8 a 10 de cada 10 pasos, contra 1 a 7 de cada 100 la 0.5.0. Lo ganado en W4 se cobra de a poco durante muchos pasos; el premio lo cuenta como un acierto en cada uno y la red aprende a repetir la apuesta. Las cuentas de muertes no cambian"
+ },
+ "escalones": {
+  "fecha": "2026-12-28, antes de correr ninguna de sus vidas",
+  "regla": "el paquete no se acepta ni se rechaza entero: entra por escalones lo que mejora, y lo que no, se corrige aparte",
+  "escalon_1": {
+   "red": "la 0.5.0 con separa, el horizonte y el repaso. Sin premio y sin azar que baja",
+   "brazos": [
+    "v05",
+    "hr"
+   ],
+   "separa": "en W4 no hace nada, porque ahí no hay marco: 100 vidas de la 0.5.0 con y sin separa, y 100 con horizonte y repaso, salieron idénticas. Por eso no lleva brazo propio, y su daño en W4 queda descartado",
+   "w4": {
+    "semillas": [
+     120000,
+     126000
+    ],
+    "por_que_6000": "con 1.5 % de muertes, el intervalo del 97.5 % de la diferencia tiene medio ancho de 0.5 puntos: distingue un punto casi siempre",
+    "pasa": "las tres: las muertes no son más de forma demostrada y el lado malo del intervalo no pasa de 1 punto; la vida no muestra pérdida demostrada; las muertes antes de los 10 000 pasos no son más de forma demostrada",
+    "duda": "si no muere más de forma demostrada pero el intervalo pasa de 1 punto, se suman 6 000 pares, 130000 a 135999, una sola vez, y decide el conjunto"
+   },
+   "si_pasa": {
+    "brazos": [
+     "v05",
+     "hr",
+     "h",
+     "r"
+    ],
+    "mundos": {
+     "secuencia": [
+      126000,
+      126200
+     ],
+     "carro": [
+      126200,
+      126300
+     ],
+     "montana": [
+      126300,
+      126400
+     ],
+     "pong": [
+      126400,
+      126600
+     ],
+     "montana_lenta": [
+      126600,
+      126640
+     ],
+     "familia_muda": [
+      126700,
+      126900
+     ],
+     "acrobot": [
+      126900,
+      127000
+     ],
+     "atrapar": [
+      127000,
+      127100
+     ],
+     "familia": [
+      127100,
+      127200
+     ],
+     "familia_espejo": [
+      127200,
+      127300
+     ],
+     "calle": [
+      127300,
+      127400
+     ],
+     "quietud_carro": [
+      127400,
+      127440
+     ],
+     "quietud": [
+      127440,
+      127480
+     ]
+    },
+    "decide": "la regla 13 contra la 0.5.0. Cada pieza, h y r son la red con una sola: se queda si sin ella se pierde algo demostrado en MountainCar, la montaña lenta o Acrobot"
+   },
+   "se_informa": "el décimo peor y cuántas vidas no dominan, además de la media",
+   "resultado_w4": "pasó. 6 000 pares: mueren 161 vidas con horizonte y repaso contra 152 de la 0.5.0, +0.15 puntos [-0.49, 0.79]; vida -24 pasos [-107, 59]; antes de los 10 000 pasos, 27 contra 18, sin demostrar. Gasta 0.4 % más, demostrado. Nota sobre la candidata de la enmienda 4: la 0.5.0 muere en 2.5 % de las vidas y no en el 1.0 % que dieron aquellas 600, así que parte de su diferencia pudo ser suerte de la vara. No cambia lo leído: no pasó con la regla escrita. Se vuelve a medir en el escalón 2 con miles de pares"
+  },
+  "escalon_2": {
+   "resultado": "las tres formas que vuelven por el error al anticipar quedan refutadas así escritas: en 600 semillas ya leídas mueren 39 (modo aprender), 23 (modo aprender y hambre) y 56 (en proporción al error), contra 14 de horizonte y repaso solos y 21 del azar con necesidad. Detalle en agent/escalon2",
+   "sigue": "el azar que no baja con necesidad se mide otra vez sobre la red del escalón 1, con miles de pares nuevos, cuando esa sea la base"
+  },
+  "escalon_3": "el premio, rehecho"
  }
 }

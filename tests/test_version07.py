@@ -1,0 +1,57 @@
+"""La candidata a la 0.7.0: ubicarse, elegir y notar que los actos hacen otra cosa, juntas y apagables por separado (registro 6.41 y 6.43)."""
+import json
+import os
+import pathlib
+import sys
+
+import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
+APARTE = {"hr_ubica": ("marco_onda", "averigua"), "hr_nunca": ("marco_onda", "averigua", "turnos", "nunca_visto"), "hr_actos": ("actos",),
+          "hr_todo": ("marco_onda", "averigua", "turnos", "nunca_visto", "actos")}
+
+
+def _vida(r: dict) -> dict:
+    return json.loads(json.dumps({k: v for k, v in r.items() if k not in ("segundos", "motor", "codigo", "cond", "pasos_por_segundo")}, default=float))
+
+
+def _corto():
+    import exp_desafios as X
+    C = X.criterios()
+    d = dict(juego="atrapar", mudo=True, racha=15, tope=2500, quedarse=300)
+    C["desafios"].update(a=dict(d, desde=0, tope=5000), e=dict(d, desde=0, espejo=True, tope=4000), t=dict(d, desde=44), carro=dict(C["desafios"]["carro"], tope=2000))
+    C["guiones"]["corto"] = {"fases": ["a", "e", "carro", "t"], "examen": 100}
+    return X, C
+
+
+def test_cada_pieza_se_apaga_sola():
+    import exp_desafios as X
+    hr = X.CONDICIONES["hr"]
+    plano = lambda k: {**{q: v for q, v in k.items() if q != "ramas"}, **k["ramas"]}  # noqa: E731
+    for c, suyas in APARTE.items():
+        k = plano(X.CONDICIONES[c])
+        assert {q for q in k if q not in plano(hr) or k[q] != plano(hr)[q]} == set(suyas), c
+        assert X.con_cuerpo(X.CONDICIONES[c], "w4")["ramas"].get("actos") is None          # sin marco no hay con qué verlo
+
+
+@pytest.mark.parametrize("cond", ["hr_nunca", "hr_actos", "hr_todo"])
+def test_iguales_en_el_nucleo(cond):
+    if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
+        pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
+    from bioelastic.mundo import nucleo
+    if nucleo.shutil.which("cargo") is None and not nucleo._SO.exists():
+        pytest.skip("sin núcleo")
+    X, C = _corto()
+    a, b = X.vivir("corto", cond, 5, C), X.vivir_nucleo("corto", cond, 5, C)
+    assert _vida(a) == _vida(b)
+    assert a["ramas_guardadas"]["veces_que_aprende"] >= 1
+
+
+def test_juntas_actuan_las_dos():
+    """En una vida corta con el espejo y con líneas nuevas, la forma entera no es la de ninguna de sus partes."""
+    from bioelastic.mundo import nucleo
+    if nucleo.shutil.which("cargo") is None and not nucleo._SO.exists():
+        pytest.skip("sin núcleo")
+    X, C = _corto()
+    v = {c: _vida(X.vivir_nucleo("corto", c, 5, C)) for c in ("hr", "hr_nunca", "hr_actos", "hr_todo")}
+    assert v["hr_todo"] != v["hr_nunca"] and v["hr_todo"] != v["hr_actos"] and v["hr_nunca"] != v["hr"]

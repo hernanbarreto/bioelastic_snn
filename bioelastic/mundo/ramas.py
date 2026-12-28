@@ -128,7 +128,7 @@ from .practica import Practica
 
 
 class Rama:
-    __slots__ = ("alcanza", "casos", "cuenta", "iguales", "k", "marcas", "mejoraba", "n", "pesos", "rango", "saltos", "tasa", "usada", "usos", "visto", "vueltas")
+    __slots__ = ("alcanza", "casos", "cuenta", "iguales", "k", "lenta", "mapa", "marcas", "mejoraba", "n", "pesos", "rango", "saltos", "tasa", "usada", "usos", "visto", "vueltas")
 
     def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
         self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
@@ -137,10 +137,11 @@ class Rama:
         self.usos = [int(usada)]                # el último paso de cada vez que sirvió
         self.n, self.k, self.vueltas = 0.0, 0, 0        # en reposo: oportunidades, fallos y prácticas sin mejorar (practica.py)
         self.casos: list[np.ndarray] = []       # percepciones de su situación, en uint8 (mantiene)
-        self.cuenta = [0.0, 0.0]                # con ella abierta: cuánto le pasa lo malo, y lo peor que le fue (pulso_por="rama")
+        self.cuenta = [0.0, 0.0, 0.0, 0.0]                # con ella abierta: cuánto le pasa lo malo, y lo peor que le fue (pulso_por="rama")
         self.saltos = 0                         # búsquedas seguidas en que se la probó y no se la eligió
         self.iguales: list[Rama] = []           # las que se ven igual aunque el rango no lo diga: lo mostraron los fallos (reconoce="ver")
         self.marcas: dict[int, tuple[float, int]] = {}      # contrasta: por id de otra, lo más que se le pareció esto, y en cuántos tramos
+        self.mapa, self.lenta = None, None      # qué acto hacía para cada intención, y las coordenadas de siempre (actos.py)
         self.rango: float | None = None         # el menor parecido con su media que tuvo en su situación; None si no se sabe
 
 
@@ -165,7 +166,8 @@ class Ramas:
                  practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False,
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
-                 mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False):
+                 mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
+                 actos: bool = False, tantea: bool = False):
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -177,13 +179,17 @@ class Ramas:
             raise ValueError("turnos: True, o nuevo")
         self.en_lo_nuevo = turnos == "nuevo"
         self.turnos, self.con_turnos = None, bool(turnos)         # la pone la red, que sabe dónde está el marco en el actor (turnos.py)
+        if tantea and not actos:
+            raise ValueError("tantea: solo con actos")
+        self.tantea = bool(tantea)              # y si cambiaron y no hay cómo saberlo, los prueba (actos.py)
+        self.con_actos, self.actos, self.marco = bool(actos), None, None       # ¿mis actos hacen lo que espero? (actos.py); los pone la red
         self.separa = bool(separa)              # al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa
         if mejora and not directa:
             raise ValueError("mejora: solo con la práctica directa")
         if vuelve and reconoce != "ver":
             raise ValueError("vuelve: solo con reconoce ver")
         self.vuelve = bool(vuelve)
-        self.cuenta = [0.0, 0.0]                # la de la rama abierta; en una copia nueva empieza de cero
+        self.cuenta = [0.0, 0.0, 0.0, 0.0]                # la de la rama abierta; en una copia nueva empieza de cero
         self.estaba: Rama | None = None         # la que estaba abierta cuando se quedó sin energía que contar (sin_energia)
         if orden not in ("vista", "mano", "azar"):
             raise ValueError(f"orden {orden!r}: vista, mano o azar")
@@ -467,6 +473,11 @@ class Ramas:
         if self.mantiene:
             r.casos = list(self.casos)
         r.cuenta = self.cuenta
+        if self.actos is not None:
+            r.mapa, r.lenta = list(self.actos.mapa), self.marco.lenta.copy()
+            if self.actos.firme() is not None:              # lo que está a prueba no se guarda
+                r.mapa, W = list(self.actos.firme()[0]), self.actos.firme()[1]
+                r.pesos[-5][...] = W
         self.historia.append((self.t, "guarda" if alcanza else "guarda a medias", len(self.R)))
         if self.mantiene:
             self._juntar()
@@ -482,6 +493,9 @@ class Ramas:
         self.cuenta = r.cuenta
         if self.turnos is not None:
             self.turnos.abrir()
+        if self.actos is not None:
+            self.actos.abrir(r.mapa)
+            self.marco.lenta[...] = r.lenta
         self._desde(r.visto)
         return self.n
 
@@ -582,7 +596,7 @@ class Ramas:
             mejor is self.aguante[0][1] or (self.reconoce and self._normal(self.cerca, mejor)))
         self.actual, self.dejada = mejor if sigue else None, None
         if not sigue:
-            self.cuenta = [0.0, 0.0]
+            self.cuenta = [0.0, 0.0, 0.0, 0.0]
         self.prueba = False
         self._elegida(mejor, [q for _, q in self.aguante])
         self._desde(self.cerca)
@@ -609,7 +623,7 @@ class Ramas:
         sigue = not mejor.alcanza and ((es_suya and mejor is d) or self._normal(self.cerca, mejor))
         self.actual, self.dejada = mejor if sigue else None, None
         if not sigue:
-            self.cuenta = [0.0, 0.0]
+            self.cuenta = [0.0, 0.0, 0.0, 0.0]
         if not sigue:
             self.lados, self.duena = [], None
         self.prueba = False
@@ -668,7 +682,7 @@ class Ramas:
             self.anota("ve otra a oscuras")
         else:
             self.anota("a oscuras")
-            self.actual, self.lados, self.duena, self.cuenta = None, [], None, [0.0, 0.0]
+            self.actual, self.lados, self.duena, self.cuenta = None, [], None, [0.0, 0.0, 0.0, 0.0]
             self._desde(self.cerca)
             suf.poner(False)
         self.prueba, self.cola, self.aguante, self.dejada, self.partida, self.aviso = False, [], [], None, None, None

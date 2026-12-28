@@ -1,6 +1,7 @@
 //! La vida entera de la red en tasas, en Rust: cerebro, señales internas, sueño y mundos. La referencia es Python
 //! (`bioelastic/mundo/cerebro.py` y los mundos); esta vida es la misma, número por número (README 4.6).
 
+pub mod actos;
 pub mod agente;
 pub mod agente_w4;
 pub mod azar;

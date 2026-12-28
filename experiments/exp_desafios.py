@@ -118,6 +118,9 @@ for _b in ("v05", "v06"):
 CONDICIONES["hr"] = dict(CONDICIONES["v05_sep"], horizonte=1.0, consecuencia=True, rastro=10.0)
 CONDICIONES["hr_ubica"] = dict(CONDICIONES["hr"], marco_onda=8, averigua=12.0)
 CONDICIONES["hr_nunca"] = dict(CONDICIONES["hr_ubica"], ramas=dict(_MEJ, separa=True, turnos="nuevo", nunca_visto=True))
+# la candidata a la 0.7.0 y sus partes: notar que los actos hacen otra cosa (actos.py) sola, y junto con ubicarse y elegir
+CONDICIONES["hr_actos"] = dict(CONDICIONES["hr"], ramas=dict(CONDICIONES["hr"]["ramas"], actos=True))
+CONDICIONES["hr_todo"] = dict(CONDICIONES["hr_nunca"], ramas=dict(CONDICIONES["hr_nunca"]["ramas"], actos=True))
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
 _OPUESTOS = {"carro": ((0, 1),), "w4": ()}
 
@@ -127,7 +130,10 @@ def con_cuerpo(k: dict, mundo: str) -> dict:
     if not k.get("marco"):
         return dict(k)
     e = _OPUESTOS.get(mundo, k["marco_ejes"])
-    return {**k, "marco_ejes": e} if e else {q: v for q, v in k.items() if not q.startswith("marco") and q != "averigua"}
+    if e:
+        return {**k, "marco_ejes": e}
+    k = {q: v for q, v in k.items() if not q.startswith("marco") and q != "averigua"}        # y sin marco no hay con qué ver qué hace cada acto
+    return {**k, "ramas": {q: v for q, v in k["ramas"].items() if q not in ("actos", "tantea")}} if isinstance(k.get("ramas"), dict) else k
 
 
 CONDICIONES["suf_alerta_sil"] = dict(suficiencia=dict(alerta=True), explorar=1000.0, silencio=True)

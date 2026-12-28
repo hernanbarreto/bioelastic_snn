@@ -63,6 +63,32 @@ class MarcoPropio:
             raise ValueError("averigua: 0 o más")
         self.manda = [None] * D
         self.lugar = np.zeros(3 * D)
+        # ¿mis actos hacen lo que espero? (actos.py). Las coordenadas de siempre siguen a W despacio, para que un cambio no se borre solo
+        self.compara, self.lenta, self.efectos = False, np.zeros((D, n)), []
+
+    def _comparar(self, z: np.ndarray, on: np.ndarray) -> None:
+        """Qué hizo lo último en cada eje con la línea que más obedece ahí: (dónde estaba, 0 si no la movió, 1 + 2 e atrás en el eje e, 2 + 2 e
+        adelante, cuánto se conoce). Nada si no se sabe."""
+        self.lenta += self.lento * (self.W - self.lenta)
+        self.efectos = []
+        if self.antes is None:
+            return
+        for e in range(len(self.ejes)):
+            sabe, q = 0.0, 0
+            for l in on:
+                if self.obedece[e, l] > sabe:
+                    sabe, q = float(self.obedece[e, l]), int(l)
+            if sabe <= 0.0:
+                continue
+            peso = float(self.visto[q] / (self.visto[q] + 5.0))
+            if self.antes[q]:
+                self.efectos.append((q, 0, peso))
+                continue
+            movio = [(int(v), float(self.lenta[e, q] - self.lenta[e, v])) for v in np.flatnonzero(self.antes & ~z & ~self.juntas[q])]
+            movio = [m for m in movio if m[1] != 0.0]
+            if movio:                           # de lo que se apagó, lo que más cerca estaba
+                v, d = min(movio, key=lambda m: abs(m[1]))
+                self.efectos.append((v, 1 + 2 * e + (d > 0.0), peso))
 
     def de_cada_situacion(self) -> list[np.ndarray]:
         """Lo que cada rama guarda si las coordenadas no son comunes (marco_rama): dónde está cada línea y de quién es. S y `juntas` son de todas."""
@@ -118,6 +144,8 @@ class MarcoPropio:
         todas las ramas, S y `juntas`; lo de la rama abierta no cambia."""
         z, k = xr[:self.n] > 0, 0
         on = np.flatnonzero(z)
+        if self.compara:
+            self._comparar(z, on)
         if not len(on):
             self.antes, self.lugar[:] = None, 0.0
             return 0

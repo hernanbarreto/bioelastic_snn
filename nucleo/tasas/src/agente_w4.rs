@@ -404,6 +404,7 @@ impl AgenteW4 {
         let mut r_total = g.g_recompensa * (r_homeo + r_rap + r_correccion) + r_amenaza + r_lp + 0.0;
         if let Some(l) = self.logro.as_mut() {
             r_total = l.paso(v.e, self.cerebro.actividad(), r_total);
+            self.cerebro.bien = l.bien;
         }
         let n = &mut self.novedad[(((k * 4 + previo) * 4 + simbolo) * 5 + m.gusto.map_or(0, |f| f + 1)) * 2 + ctx[1] as usize];
         let nov = 1.0 / (1.0 + *n as f64).sqrt();

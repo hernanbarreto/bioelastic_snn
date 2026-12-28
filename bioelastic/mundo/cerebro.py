@@ -52,7 +52,7 @@ con la tasa 0.1, sin modos). Desde la versión 0.3.0 duerme: el sueño de episod
 SUENO_DEFECTO), que gana en los tres bancos y no daña W4 ni Pong. Desde la versión 0.4.0 la vuelta del error aprende (retro=0.0), la
 red explora cuando nada de lo que pasa enseña (explorar, silencio y sustento) y la tasa es 0.1 (README 6.35 y 6.37). Desde la versión 0.5.0 es la red
 entera (README 6.41; `resolver`): guarda lo que alcanza en ramas, suelta el hábito que pierde, ubica lo que ve por el efecto de sus actos si el cuerpo
-dice cuáles se oponen, y repasa despierta en lugar de dormir. Con **DEFECTO_040 es el default 0.4.0; **DEFECTO_030 el 0.3.0, y sumando sueno=None el 0.2.0, bit a bit. Es el cerebro por defecto del agente.
+dice cuáles se oponen, y repasa despierta en lugar de dormir. Con **DEFECTO_050 es el default 0.5.0, y con **DEFECTO_040 el 0.4.0; **DEFECTO_030 el 0.3.0, y sumando sueno=None el 0.2.0, bit a bit. Es el cerebro por defecto del agente.
 
 Proyección ortogonal hebbiana (etapa 5, segunda prueba; proyeccion.py): con proyeccion = tau > 0, cada
 capa plástica tiene un circuito lateral que aprende con la regla hebbiana generalizada el subespacio de
@@ -268,6 +268,7 @@ from ..dendritas.proyeccion import SPK_POR_UNIDAD as SPK_LATERAL
 from ..dendritas.proyeccion import ProyeccionHebbiana
 from ..dendritas.rala import CapaRala
 from ..dendritas.rate import RateNet
+from .actos import EMPUJON, Actos
 from .aprendiz import AprendizTresFactores, _Plastica
 from .ramas import Ramas
 from .suficiencia import Suficiencia
@@ -290,7 +291,14 @@ RECUERDOS = {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, 
 SUFICIENCIA = {"evidencia": True}                # donde no hay energía que contar no se declara conforme (README 6.36)
 SOLTAR, MARCO = 0.01, 6.0
 REPASO_DEFECTO = {**SUENO_DEFECTO, "goteo": True}
+# lo que la 0.6.0 le suma a la red entera (README 6.43): el premio por acertar más de lo que venía acertando (senales.Logro), el horizonte que sale de
+# cada cuánto le pasa algo, el repaso hacia atrás del camino que llevó a lo que no esperaba, el azar que baja con la cuenta de cada rama y el marco
+# que vuelve a separar las cosas al abrir otra rama
+PREMIO = {"contra": 2.0}
+APRENDER_ANTES = {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "pulso": 0.2, "pulso_por": "rama", "logro": PREMIO, "separa": True}
 
+# lo que la versión 0.6.0 cambió (README 6.43): con estos argumentos la red es la del default 0.5.0, bit a bit
+DEFECTO_050 = {"horizonte": 0.0, "consecuencia": False, "rastro": 0.0, "pulso": 1.0, "pulso_por": "energia", "logro": None, "separa": False}
 # lo que la versión 0.5.0 cambió (README 6.41): con estos argumentos la red es la del default 0.4.0, bit a bit; sin ramas, el sueño vuelve solo
 DEFECTO_040 = {"suficiencia": None, "ramas": 0, "soltar": 0.0, "marco": 0.0}
 # lo que la versión 0.4.0 cambió (README 6.37): con estos argumentos la red es la del default 0.3.0, bit a bit
@@ -371,7 +379,7 @@ SIN_RECUERDOS = ("consolidacion", "repaso", "lee_anticipo", "proyeccion", "rala"
 
 def resolver(c: dict) -> dict:
     """Los argumentos con cada "defecto" resuelto. La red entera (README 6.41) va junta: suficiencia, ramas, repaso repartido, soltar y marco se
-    encienden si no se dijo nada de la suficiencia ni de las ramas y las demás piezas lo permiten. Quien pide una sola, o una pieza con la que no se
+    encienden si no se dijo nada de la suficiencia ni de las ramas y las demás piezas lo permiten, y con ellas lo de la 0.6.0 (6.43). Quien pide una sola, o una pieza con la que no se
     combinan, tiene la red de siempre: lo que falta queda apagado y duerme. El marco, además, pide que el cuerpo diga qué actos se oponen."""
     c = dict(c)
     sin, su = c.get("sin", ()), c.get("sueno", "defecto")
@@ -389,6 +397,13 @@ def resolver(c: dict) -> dict:
             c[k] = si if entera else no
     if c.get("marco_rama", "defecto") == "defecto":
         c["marco_rama"] = bool(entera and c["marco"] and ejes)
+    for k, no in {**DEFECTO_050, "separa": None}.items():
+        if c.get(k, "defecto") == "defecto":
+            c[k] = APRENDER_ANTES[k] if entera else no
+    separa = c.pop("separa")                    # es de las ramas; None: lo que ellas digan
+    if separa is not None and isinstance(c["ramas"], dict):
+        c["ramas"] = {k: v for k, v in c["ramas"].items() if k != "separa"} | ({"separa": True} if separa else {})
+    c["logro"] = dict(c["logro"]) if c["logro"] else None
     return c
 
 
@@ -422,9 +437,10 @@ class CerebroTasas(AprendizTresFactores):
                  retro: float | None = 0.0, sin=(), lee_anticipo: float | dict = 0.0, soltar: float | str = "defecto", tau_soltar: float = 500.0,
                  marco: float | str = "defecto", eta_marco: float = 0.3, marco_azar: bool = False,
                  soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto", marco_onda: int = 0, averigua: float = 0.0,
-                 horizonte: float = 0.0, recorte: float = 5.0,
-                 consecuencia: bool = False, suerte: bool = False, rastro: float = 0.0, media: bool = False, rastro_malo: bool = False,
-                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia"):
+                 horizonte: float | str = "defecto", recorte: float = 5.0,
+                 consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
+                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float | str = "defecto", pulso_por: str = "defecto",
+                 logro: dict | str | None = "defecto", separa: bool | str = "defecto"):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -432,9 +448,12 @@ class CerebroTasas(AprendizTresFactores):
         c = resolver(dict(suficiencia=suficiencia, ramas=ramas, plasticidad=plasticidad, sueno=sueno, sin=sin, consolidacion=consolidacion, repaso=repaso,
                           lee_anticipo=lee_anticipo, proyeccion=proyeccion, rala=rala, tercer_factor=tercer_factor, prospectiva=prospectiva,
                           curiosidad=curiosidad, desconocido=desconocido, bajo_consumo=bajo_consumo, compuerta_accion=compuerta_accion, soltar=soltar,
-                          soltar_por=soltar_por, marco=marco, marco_ejes=marco_ejes, marco_rama=marco_rama))
+                          soltar_por=soltar_por, marco=marco, marco_ejes=marco_ejes, marco_rama=marco_rama, horizonte=horizonte,
+                          consecuencia=consecuencia, rastro=rastro, pulso=pulso, pulso_por=pulso_por, logro=logro, separa=separa))
         suficiencia, ramas, sueno, soltar, soltar_por, marco, marco_rama = (
             c[k] for k in ("suficiencia", "ramas", "sueno", "soltar", "soltar_por", "marco", "marco_rama"))
+        horizonte, consecuencia, rastro, pulso, pulso_por = (c[k] for k in ("horizonte", "consecuencia", "rastro", "pulso", "pulso_por"))
+        self.logro = c["logro"]                 # el premio por el resultado: lo calcula el agente, que es quien premia (senales.Logro)
         self.sin = frozenset((sin,) if isinstance(sin, str) else sin)
         if self.sin - set(SACABLES):
             raise ValueError(f"sin {sorted(self.sin - set(SACABLES))}: solo {sorted(SACABLES)}")
@@ -701,8 +720,11 @@ class CerebroTasas(AprendizTresFactores):
         # de dónde sale lo que falta: energia, la que pierde; fallo, cuánto le pasa lo malo contra lo peor que le fue; ambos, la mayor de
         # las dos; margen, cuánto se despega su mejor acto; rama, como fallo pero cada rama con su cuenta, que en una copia nueva empieza de cero;
         # sabe, igual, y además todo el azar mientras lo que sabe no alcanza
-        if pulso_por not in ("energia", "fallo", "ambos", "margen", "rama", "sabe"):
+        if pulso_por not in ("energia", "fallo", "ambos", "margen", "rama", "sabe", "rama_evi", "rama_nec", "rama_dos"):
             raise ValueError(f"pulso_por {pulso_por!r}")
+        # rama_evi: además, el azar vuelve si cobra menos que cuando mejor le fue; el que no cobra no tiene evidencia de que sabe. bien: lo cobrado sobre
+        # lo que está en juego, lo pone el agente (senales.Logro). rama_nec: además, con necesidad de energía no baja. rama_dos: las dos
+        self.bien = 0.0
         self.pulso_por, self.fallo, self.fallo_max, self.confianza = pulso_por, 0.0, 0.0, 0.0
         self.rastro_lam = float(rastro_lam)     # 1: todo el camino responde por el final; menos: más, el paso en que el valor cambió
         self.rastro, self.camino, self._hubo = float(rastro), deque(), 0
@@ -815,6 +837,11 @@ class CerebroTasas(AprendizTresFactores):
                 raise ValueError("evidencia con ramas: solo en toda la red")
             if self.ram.con_turnos and self.ejes is not None:           # sin marco no hay cómo leer lo de otra rama
                 self.ram.turnos = Turnos(self.nf - 3 * len(self.ejes.ejes), self.k_marco, self.ram.en_lo_nuevo)
+            if self.ram.con_actos:
+                if not self.marco_rama:
+                    raise ValueError("actos: solo con marco_rama")
+                self.ejes.compara = True
+                self.ram.marco, self.ram.actos = self.ejes, Actos(n_acciones, len(self.ejes.ejes), self.ejes.n, self.ejes.lento, self.ram.tantea)
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta
@@ -889,7 +916,7 @@ class CerebroTasas(AprendizTresFactores):
                 turno = self.ram.turnos.resultado(da > 0.0, self.pierde > self.gana, self.W_a.w, self.ram.R, self.ram.actual, self.ram.conocida())
         pasa = E is not None and self._E_prev is not None and E > self._E_prev
         self._hubo = 0
-        if (self.consecuencia or self.suerte or self.rastro > 0 or self.pulso_por in ("fallo", "ambos", "rama", "sabe")) and E is not None and self._E_prev is not None:
+        if (self.consecuencia or self.suerte or self.rastro > 0 or self.pulso_por not in ("energia", "margen")) and E is not None and self._E_prev is not None:
             # una consecuencia: el mundo dio o quitó bastante más que en un paso cualquiera
             b, s, y = self.precios
             gasto = b + s * self._spk + y * self._syn
@@ -906,6 +933,8 @@ class CerebroTasas(AprendizTresFactores):
                 q = self.ram.cuenta
                 q[0] += (float(self._hubo < 0) - q[0]) / self.tau
                 q[1] = max(q[1], q[0])
+                q[2] += (self.bien - q[2]) / self.tau
+                q[3] = max(q[3], q[2])
             if self._hubo > 0:
                 self.raro, self.t_bien = min(1.0, self.t_bien / self.tau), 0
             elif self._hubo < 0:
@@ -1394,6 +1423,14 @@ class CerebroTasas(AprendizTresFactores):
             self.lugar = self.ejes.lugar
             self._syn += n
             self.cuenta["syn_marco"] = self.cuenta.get("syn_marco", 0.0) + n
+            if self.ram is not None and self.ram.actos is not None:
+                m = self.ram.actos
+                m.ahora(self.suf.cerrada, self.ram.prueba)
+                tanteaba = m.tanteo is not None
+                for v, c, peso in self.ejes.efectos:
+                    self._mis_actos(m, v, c, peso)
+                if m.tanteo is not None and not tanteaba:
+                    self.ram.anota("tantea")
         elif self.k_marco > 0:
             self._ubicar(xr)
         if self.capa_rala is not None:
@@ -1821,6 +1858,23 @@ class CerebroTasas(AprendizTresFactores):
             out[l] = np.outer(psi, pre)
         return out
 
+    def _mis_actos(self, m: Actos, v: int, c: int, peso: float) -> None:
+        """Si sus actos cambiaron, usa para cada cosa el que ahora la hace, y el marco vuelve a ser el de siempre. Si se desmiente, todo queda como estaba."""
+        if m.vive(v, m.hizo, c, peso):
+            if m.cambio:
+                m.W_antes = self.ejes.W.copy()
+                self.ejes.W[...] = self.ejes.lenta
+            else:
+                self.ejes.W[...] = m.W_antes
+            self.ram.anota("actos")
+
+    def que_hace(self, a: int) -> int:
+        """El acto que ahora hace lo que quiere (actos.py)."""
+        if self.ram is None or self.ram.actos is None:
+            return a
+        self.ram.actos.hizo = self.ram.actos.mapa[a]
+        return self.ram.actos.hizo
+
     def _separar(self) -> None:
         if self.ram.separa and self.ejes is not None:
             self.ejes.otra_situacion()
@@ -1839,9 +1893,13 @@ class CerebroTasas(AprendizTresFactores):
             if self.pulso_por in ("fallo", "ambos"):
                 f = self.fallo / self.fallo_max if self.fallo_max > 0.0 else 1.0
                 falta = f if self.pulso_por == "fallo" else max(f, falta)
-            elif self.pulso_por in ("rama", "sabe"):
-                f, peor = (self.fallo, self.fallo_max) if self.ram is None else self.ram.cuenta
-                falta = f / peor if peor > 0.0 and (self.pulso_por == "rama" or self._vigila) else 1.0
+            elif self.pulso_por not in ("energia", "margen"):
+                f, peor, b, mejor = (self.fallo, self.fallo_max, 0.0, 0.0) if self.ram is None else self.ram.cuenta
+                falta = f / peor if peor > 0.0 and (self.pulso_por != "sabe" or self._vigila) else 1.0
+                if self.pulso_por in ("rama_evi", "rama_dos") and mejor > 0.0:
+                    falta = max(falta, 1.0 - b / mejor)
+                if self.pulso_por in ("rama_nec", "rama_dos") and self._E is not None:
+                    falta = max(falta, self._hambre(self._E), self._hambre(self._E + self.tau * self.balance))
             elif self.pulso_por == "margen":
                 falta = 1.0 - self.confianza
             temperatura = temperatura * (self.pulso + (1.0 - self.pulso) * falta)
@@ -1853,6 +1911,9 @@ class CerebroTasas(AprendizTresFactores):
             self.ejes.averiguar(logit)
         if self.w_exp > 0:
             logit = logit + self._sesgo_explorar()
+        pide = self.ram.actos.pide() if self.ram is not None and self.ram.actos is not None else None
+        if pide is not None:
+            logit[pide] += EMPUJON
         z = logit / max(temperatura, 1e-3)
         z = z - z.max()
         pi = np.exp(z)

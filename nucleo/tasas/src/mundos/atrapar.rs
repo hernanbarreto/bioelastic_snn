@@ -30,6 +30,8 @@ pub struct Atrapar {
     pub(crate) fila: usize,
     pub(crate) col: usize,
     pub(crate) paleta: usize,
+    /// Cuántas columnas mueve cada acto.
+    pub salto: usize,
     /// Se ve lo mismo y gana quien termina a dos columnas o más: hay que apartarse.
     pub esquiva: bool,
     pub t: u64,
@@ -53,6 +55,7 @@ impl Atrapar {
             fila: 0,
             col,
             paleta: COLS / 2,
+            salto: 1,
             esquiva: false,
             t: 0,
             t0: 0,
@@ -116,7 +119,7 @@ impl Mundo for Atrapar {
         let g = self.eco.gasto(spikes, sinapsis);
         self.gasto += g;
         self.e -= g;
-        self.paleta = (self.paleta + accion).saturating_sub(1).min(COLS - 1);
+        self.paleta = (self.paleta + self.salto * accion).saturating_sub(self.salto).min(COLS - 1);
         self.fila += 1;
         self.fin = self.fila == FILAS - 1;
         self.r = 0.0;

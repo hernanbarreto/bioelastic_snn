@@ -45,6 +45,7 @@ class ObsAtrapar(NamedTuple):
 
 
 class MundoAtrapar:
+    salto = 1               # cuántas columnas mueve cada acto
     esquiva = False         # con True se ve lo mismo y gana quien termina a dos columnas o más: hay que apartarse (README 6.41)
 
     def __init__(self, cfg: ConfigAtrapar, semilla: int):
@@ -69,7 +70,7 @@ class MundoAtrapar:
         g = c.basal + c.por_spike * spikes + c.por_sinapsis * sinapsis
         self.gasto += g
         self.E -= g
-        p = int(np.clip(o.paleta + int(accion) - 1, 0, COLS - 1))
+        p = int(np.clip(o.paleta + self.salto * (int(accion) - 1), 0, COLS - 1))
         fila = o.fila + 1
         fin = fila == FILAS - 1
         r = 0.0

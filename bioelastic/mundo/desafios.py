@@ -20,6 +20,7 @@ La calle cerrada (cruce=True, en Pong): con la pelota muy arriba de la paleta, e
 cambiados. Es un cambio local: se ve dónde rige, lo demás del juego es igual y se puede resolver.
 
 El espejo (espejo=True, en atrapar): se ve exactamente lo mismo y los actos izquierda y derecha están cambiados.
+actos = (tres números), en cualquier juego: el acto i hace lo del acto actos[i]. doble=True, en atrapar: cada acto mueve dos columnas.
 Esquivar (esquiva=True, en atrapar): se ve exactamente lo mismo y gana quien termina a dos columnas o más de lo que cae.
 
 Para medir transferencia (README 6.39): desde = i dibuja el juego a partir de la línea i del ojo, la misma escena con otra apariencia.
@@ -130,7 +131,7 @@ def _crear(d: dict, semilla: int):
     if j == "montana":
         return _Episodios(MC, MC.MundoMontana, MC.ConfigMontana(), semilla, CAMPOS[j])
     q = _Episodios(AT, AT.MundoAtrapar, AT.ConfigAtrapar(), semilla, CAMPOS["atrapar"], bool(d.get("espejo", False)), bool(d.get("lado", False)))
-    q.m.esquiva = bool(d.get("esquiva", False))
+    q.m.esquiva, q.m.salto = bool(d.get("esquiva", False)), 2 if d.get("doble") else 1
     return q
 
 
@@ -183,7 +184,7 @@ class MundoDesafios:
         return self.j.control()
 
     def paso(self, a: int, spikes: float = 0.0, sinapsis: float = 0.0) -> Obs:
-        r = self.j.paso(int(a), spikes, sinapsis)
+        r = self.j.paso(int(self.d["actos"][int(a)] if self.d.get("actos") else a), spikes, sinapsis)
         self.t += 1
         self.gasto += self.j.m.gasto - self.g0
         self.g0 = self.j.m.gasto

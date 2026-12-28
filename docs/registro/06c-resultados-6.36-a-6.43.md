@@ -1450,6 +1450,9 @@ Ninguna de las tres ve un cambio de meta con todo lo demás igual, como atrapar 
 **Limitaciones.** Los juegos de las familias son parecidos y el cuerpo dice qué actos se oponen. Falta Breakout. Las familias, el espejo, la calle y Pong se midieron con `entera_got`, sin las piezas que se le suman. La red vigente al preinscribir era la 0.3.0; al leer, la 0.4.0: se informan las dos.
 
 
+**Videos de la 0.5.0** (`results/version05/videos/`, `experiments/videos_v05.py`; Figura 1 del README). Cada vida grabada repite, con el default del paquete, los números de la vida medida. La regla de elección es la vida más cercana a la mediana de lo que el video muestra. **En «No olvidar» la regla se cambió después de ver un video:** la primera, por
+pasos hasta dominar los cinco desafíos, daba la semilla 61236, que al volver a CartPole falla 7 de sus primeros 14 intentos. La publicada, 61417, no falla. Por eso la figura informa la proporción: 235 de 300 vidas no fallan ninguno de los primeros 10.
+
 ### 6.42 El resultado del propio desafío como premio
 
 **A la red que ahorra, acertar casi no la premia** ([6.38](#638-qué-es-necesario-auditoría-del-default)): el premio del actor es lo que baja el hambre. Acá se agrega un premio que sale del propio resultado. **Premiar acertar más de lo que venía
@@ -1575,7 +1578,26 @@ mundo recorta el pago: sabe que cobró, porque gastó y la energía no bajó, y 
 
 **Escalón 2, el azar que baja.** Que vuelva a subir cuando la red anticipa peor que antes no sirvió en ninguna de tres formas: mueren 23, 39 y 56 de 600, contra 14 sin bajarlo.
 
-**Notar que los actos cambiaron de efecto** (rama `agent/actos`; diseño, 20 pares, IC del 97.5 %; sin confirmar). La red aprende qué hace cada acto en cada lugar; si uno empieza a hacer lo que hacía otro, cambia cuál usa. Aciertos en los primeros 40 intentos después del cambio, sobre la 0.5.0: con izquierda y derecha invertidas, 0.17 → 0.94 (±0.04);
-con tres actos rotados, 0.06 → 0.85 (±0.11); con dos permutados, 0.15 → 0.85 (±0.15). Con un acto muerto o de doble efecto no cambia nada. En Pong con los mandos invertidos no lo nota en ninguna de 10 vidas.
+**Notar que los actos cambiaron de efecto** (`actos`, rama `agent/actos`; diseño, sin confirmar; preinscripción en `experiments/actos_criterios.json`, sin correr; IC del 97.5 %). En cada paso la red sabe qué quiso hacer y ve qué pasó, y compara las dos cosas, como la copia eferente (Crapse y Sommer 2008, https://doi.org/10.1038/nrn2457).
+Aprende qué efecto tiene cada acto en cada lugar. Cada asignación posible de actos a intenciones es una explicación, y la inversión es una más. Si otra explica mucho mejor los veinte últimos efectos, usa para cada cosa el acto que ahora la hace. Es una prueba: si el acto nuevo hace lo de siempre, todo vuelve a como estaba.
+
+Atrapar, atrapar con los actos cambiados y otra vez atrapar. Aciertos en los primeros 40 intentos, sin la pieza → con ella, 20 pares, semillas 19000 a 19019, no usadas para ajustarla (código ed576e55):
+
+| Cambio | Sobre la 0.5.0, al cambiar | Al volver | Sobre el paquete de cuatro piezas, al cambiar | Al volver |
+|---|---|---|---|---|
+| Izquierda y derecha invertidas | 0.17 → 0.95 (±0.04) | 0.24 → 0.96 (±0.09) | 0.17 → 0.90 (±0.14) | 0.26 → 0.88 (±0.17) |
+| Tres actos rotados | 0.03 → 0.95 (±0.03) | 0.41 → 0.95 (±0.17) | 0.05 → 0.92 (±0.12) | 0.49 → 0.93 (±0.19) |
+| Dos permutados | 0.18 → 0.95 (±0.07) | 0.53 → 0.95 (±0.12) | 0.24 → 0.91 (±0.12) | 0.52 → 0.88 (±0.14) |
+
+- **Falsas alarmas**, 40 vidas por mundo y base, semillas 19000 a 19039: Pong, 1 y 0; la secuencia, 0 y 1; atrapar, 1 y 8; la familia muda, 8 y 9. Las vidas con alguna no difieren de su par de forma demostrada, pero son pocas: en la familia muda, −788 pasos ± 5 090. W4 y CartPole salen idénticas (20 pares): en W4 no hay actos opuestos y la pieza no existe.
+- **Un acto muerto:** acierta igual. Al volver tarda unos 400 pasos más en las dos bases (±816 y ±675, 40 pares): puede haber un costo, y verlo pide unos 450 pares.
+- **Efecto doble:** no se ve diferencia.
+- **Pong con los mandos invertidos: no lo nota.** La red ve la pelota respecto de la paleta, y la paleta queda contra un extremo: no se mueve nada en el 93 % de los pasos, contra el 65 % antes. En los primeros 200 efectos «invertido» no explica mejor que «igual» lo que ve (mediana −22, 12 vidas). Sosteniendo cada acto diez pasos sí: de +5 a +109 en
+  4 vidas, y de −34 a −54 sin invertir. Lo que falta es probar los actos a propósito cuando nada explica lo que se ve (`experiments/diag_actos.py`).
+- **Dos ejes, uno solo invertido** (`buscar.py`, 4 vidas, código posterior a la tabla): acierta de 0.98 a 1.00 en los primeros 40 intentos, contra 0.08 a 0.15 sin la pieza, y de 0.83 a 1.00 al volver. Antes lo aprovechaba en 1 de 6: la vara recordaba para siempre un pico de cuando aprendía. Ahora se olvida despacio (5 000 efectos) y pide cinco
+  veces lo más alto, en lugar de tres. Con esa vara, sobre la 0.5.0 con separa, horizonte y repaso, la tabla se repite (8 pares por cambio) y la familia muda no muestra pérdida: −443 pasos ± 2 210, 24 pares.
+- **Probar los actos a propósito** (`diag_actos.py probar`; sin construir todavía como pieza). En Pong, sosteniendo cada acto veinte pasos, la red reconoce si los mandos están invertidos o iguales en 20 de 20 casos de 10 redes entrenadas, en unos 300 pasos. Adaptarse sin eso lleva unos 15 000. **Falta el disparo:** que lo que hace deje de mover algo
+  lo muestra (de 20 a 27 actos de cada 100 bajan a 3 a 10), pero en vidas enteras la señal también salta sin motivo, unas tres veces por vida en Pong cuando nota la mitad de los cambios.
+- **Formas que no quedaron.** Que los fallos juzguen si es la misma situación: conservaba mejor el espejo y perdía en la secuencia y en Pong. Dar vuelta las coordenadas y guardar una copia: servía solo para la inversión. Una versión anterior perdía en la familia muda (+1 831 pasos ± 1 690) porque guardaba como sabido un cambio todavía a prueba.
 
 **Limitaciones.** Falta Breakout. Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.

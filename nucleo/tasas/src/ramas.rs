@@ -4,6 +4,7 @@ use std::collections::VecDeque;
 
 use crate::turnos::Turnos;
 
+use crate::actos::Actos;
 use crate::azar::Azar;
 use crate::blas::{ddot, dgemv, sdot};
 use crate::mate::Funciones;
@@ -29,6 +30,10 @@ pub struct ConfRamas {
     pub desmiente: bool,
     pub contrasta: bool,
     pub vuelve: bool,
+    /// ¿Mis actos hacen lo que espero? (actos.rs). Cada rama recuerda qué hacía cada acto.
+    pub actos: bool,
+    /// Y si cambiaron y jugando no hay cómo saberlo, los prueba a propósito.
+    pub tantea: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
     pub turnos: bool,
     /// Los turnos, solo si lo que ve no es lo normal de ninguna otra guardada.
@@ -61,6 +66,8 @@ impl Default for ConfRamas {
             desmiente: false,
             contrasta: false,
             vuelve: false,
+            actos: false,
+            tantea: false,
             turnos: false,
             turnos_en_lo_nuevo: false,
             nunca_visto: false,
@@ -80,6 +87,7 @@ pub struct Vivos<'a> {
     pub corteza: [&'a mut [f32]; 3],
     /// Las coordenadas del marco, si cada rama tiene las suyas (marco_rama).
     pub marco: Option<[&'a mut [f64]; 5]>,
+    pub lenta: Option<&'a mut [f64]>,
     pub decisor: Decisor<'a>,
 }
 
@@ -197,6 +205,10 @@ pub struct Rama {
     /// Lo que cobró por paso la mejor vuelta de práctica, y si la última todavía mejoraba.
     tasa: Option<f64>,
     mejoraba: bool,
+    /// Qué acto hacía para cada intención.
+    mapa: Vec<usize>,
+    /// Las coordenadas de siempre (marco.rs).
+    lenta: Vec<f64>,
 }
 
 fn parecido(a: &[f64], b: &[f64]) -> f64 {
@@ -308,6 +320,8 @@ pub struct Ramas {
     contrasta: bool,
     /// Si buscó mientras aprendía y ninguna sirvió, sigue desde lo último que aprendió, salvo que una a medias sea de esto.
     vuelve: bool,
+    /// Qué hace cada acto en la rama abierta.
+    pub actos: Actos,
     /// La pone la red, si tiene marco.
     pub turnos: Option<Turnos>,
     en_lo_nuevo: bool,
@@ -330,7 +344,7 @@ pub struct Ramas {
     pub r: Vec<usize>,
     pub actual: Option<usize>,
     /// Con cada rama abierta, cuánto le pasa lo malo y lo peor que le fue; y cuál es la de la abierta. Una copia nueva empieza de cero.
-    pub cuentas: Vec<[f64; 2]>,
+    pub cuentas: Vec<[f64; 4]>,
     pub cuenta: usize,
     pub prueba: bool,
     cola: Vec<usize>,
@@ -437,6 +451,7 @@ impl Ramas {
             desmiente: c.desmiente,
             contrasta: c.contrasta,
             vuelve: c.vuelve,
+            actos: Actos::nuevo(1, 1, 0, 1.0, false),
             turnos: None,
             en_lo_nuevo: c.turnos_en_lo_nuevo,
             lados: Vec::new(),
@@ -453,7 +468,7 @@ impl Ramas {
             todas: Vec::new(),
             r: Vec::new(),
             actual: None,
-            cuentas: vec![[0.0; 2]],
+            cuentas: vec![[0.0; 4]],
             cuenta: 0,
             prueba: false,
             cola: Vec::new(),
@@ -734,7 +749,7 @@ impl Ramas {
         i.and_then(|i| self.r.iter().position(|q| *q == i)).map_or(-1, |p| p as i64)
     }
 
-    fn anota(&mut self, que: &'static str) {
+    pub fn anota(&mut self, que: &'static str) {
         let i = self.lugar(self.actual);
         self.historia.push((self.t, que, i));
     }
@@ -798,6 +813,8 @@ impl Ramas {
                     marcas: Vec::new(),
                     tasa: None,
                     mejoraba: true,
+                    mapa: Vec::new(),
+                    lenta: Vec::new(),
                 });
                 let i = self.todas.len() - 1;
                 self.r.push(i);
@@ -819,6 +836,12 @@ impl Ramas {
             self.todas[i].rango = Some(self.piso);
         }
         self.todas[i].cuenta = self.cuenta;
+        self.todas[i].mapa = self.actos.mapa.clone();
+        if let Some((mapa, w)) = self.actos.firme() {
+            self.todas[i].mapa.copy_from_slice(mapa);
+            self.todas[i].pesos.marco[0].copy_from_slice(w);
+        }
+        self.todas[i].lenta = v.lenta.as_ref().map(|l| l.to_vec()).unwrap_or_default();
         if self.mantiene {
             self.todas[i].casos = self.casos.iter().cloned().collect();
         }
@@ -842,6 +865,10 @@ impl Ramas {
         let visto = self.todas[i].visto.clone();
         self.abierta = self.t;
         self.cuenta = self.todas[i].cuenta;
+        self.actos.abrir(&self.todas[i].mapa);
+        if let Some(l) = v.lenta.as_mut() {
+            l.copy_from_slice(&self.todas[i].lenta);
+        }
         self.desde(&visto);
         self.n
     }
@@ -1032,7 +1059,7 @@ impl Ramas {
             && (mejor == self.aguante[0].1 || (self.reconoce != Reconoce::No && self.normal(&self.cerca, mejor)));
         self.actual = sigue.then_some(mejor);
         if !sigue {
-            self.cuentas.push([0.0; 2]);
+            self.cuentas.push([0.0; 4]);
             self.cuenta = self.cuentas.len() - 1;
         }
         self.dejada = None;
@@ -1075,7 +1102,7 @@ impl Ramas {
         let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor));
         self.actual = sigue.then_some(mejor);
         if !sigue {
-            self.cuentas.push([0.0; 2]);
+            self.cuentas.push([0.0; 4]);
             self.cuenta = self.cuentas.len() - 1;
         }
         if !sigue {
