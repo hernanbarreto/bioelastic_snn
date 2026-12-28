@@ -1,0 +1,15 @@
+[package]
+name = "rivales"
+version = "0.1.0"
+edition = "2021"
+description = "La vara externa: DQN, PPO, AC(lambda) y stream AC(lambda) en los mismos mundos que la red (README 9.2)"
+
+[dependencies]
+nucleo_tasas = { path = "../tasas" }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "fat"

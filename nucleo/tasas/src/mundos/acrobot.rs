@@ -105,6 +105,12 @@ impl Acrobot {
         m
     }
 
+    /// La observación de Gymnasium: cos y sen de cada ángulo, y las dos velocidades.
+    pub fn crudo(&self) -> [f64; 6] {
+        let [a, b, va, vb] = self.s;
+        [self.fx.cos(a), self.fx.sen(a), self.fx.cos(b), self.fx.sen(b), va, vb]
+    }
+
     /// Para el lote.
     pub(crate) fn estado(&self) -> [f64; 4] {
         self.s
