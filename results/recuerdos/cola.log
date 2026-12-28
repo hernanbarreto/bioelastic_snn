@@ -2410,3 +2410,4 @@ quietud_carro v04_ctr 52699 [('carro', 7859, True, 0.347), ('carro', 100000, Fal
 quietud_carro v04_ctr_got 52699 [('carro', 5046, True, 0.263), ('carro', 100000, False, 0.984)] 1.5 s
 == 2026-12-28T01:41:22Z carro
 == 2026-12-28T01:48:11Z atrapar
+== 2026-12-28T01:53:08Z acrobot
