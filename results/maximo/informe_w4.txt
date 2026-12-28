@@ -1,0 +1,15 @@
+## entera_got_mej contra v04
+  vida                             n600 2.98e+04 contra 2.983e+04  mejora -21.13 [-232.7, 190.5] no daña
+  anticipacion                     n600 0.962 contra 0.9677  mejora -0.005689 [-0.006674, -0.004704] no daña
+## entera_got_mej contra entera_got
+  vida                             n600 2.98e+04 contra 2.94e+04  mejora 405.1 [148.1, 662.1] gana
+  anticipacion                     n600 0.962 contra 0.9551  mejora 0.006893 [0.005669, 0.008118] gana
+## entera_mej_has contra v04
+  vida                             n600 2.976e+04 contra 2.983e+04  mejora -68 [-294.8, 158.8] no daña
+  anticipacion                     n600 0.9613 contra 0.9677  mejora -0.006424 [-0.00739, -0.005457] no daña
+## entera_mej_has contra entera_got_mej
+  vida                             n600 2.976e+04 contra 2.98e+04  mejora -46.87 [-269, 175.2] no daña
+  anticipacion                     n600 0.9613 contra 0.962  mejora -0.0007347 [-0.001878, 0.0004083] no daña
+## entera_got contra v04
+  vida                             n600 2.94e+04 contra 2.983e+04  mejora -426.2 [-723.8, -128.7] no daña
+  anticipacion                     n600 0.9551 contra 0.9677  mejora -0.01258 [-0.01389, -0.01127] no daña
