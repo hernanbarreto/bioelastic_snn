@@ -39,6 +39,8 @@ pub struct ConfRamas {
     /// En lugar de una cuenta fija: queda afuera cuando lo que falla seguido es improbable (0.05) si siguiera acertando como cuando se guardó. 2: contando
     /// con cuánto ubica el marco lo que se ve.
     pub descarta_suya: u32,
+    /// Al abrir otra rama, el marco olvida qué líneas se encendieron juntas.
+    pub juntas: bool,
 }
 
 impl Default for ConfRamas {
@@ -66,6 +68,7 @@ impl Default for ConfRamas {
             turnos_logro: false,
             descarta: 3,
             descarta_suya: 0,
+            juntas: false,
         }
     }
 }

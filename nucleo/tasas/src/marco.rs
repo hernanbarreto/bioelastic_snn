@@ -63,6 +63,12 @@ impl Ejes {
         [&mut self.w, &mut self.visto, &mut self.ajeno, &mut self.cambia, &mut self.obedece]
     }
 
+    /// Otra situación: qué líneas son lugares de una misma cosa se ve de nuevo.
+    pub fn otra_situacion(&mut self) {
+        self.juntas.fill(false);
+        self.hay = false;
+    }
+
     /// Lo que se vio antes no se compara con lo que viene (al despertar).
     pub fn olvidar_paso(&mut self) {
         self.hay = false;

@@ -803,6 +803,11 @@ impl Cerebro {
                 self.syn += n;
                 self.cuenta.syn_ramas += n;
                 if otra {
+                    if self.c.ramas.as_ref().is_some_and(|r| r.juntas) {
+                        if let Some(m) = self.ejes.as_mut() {
+                            m.otra_situacion();
+                        }
+                    }
                     self.ea.fill(0.0);
                     self.ec.fill(0.0);
                     self.e_vale = false;

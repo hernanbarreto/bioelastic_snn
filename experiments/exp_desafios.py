@@ -97,6 +97,8 @@ for _n in (5, 8, 1000):
     CONDICIONES[f"entera_tur{_n}"] = {**CONDICIONES["entera_tur"], "ramas": {**CONDICIONES["entera_tur"]["ramas"], "descarta": _n}}
 for _n in (1, 2):
     CONDICIONES[f"entera_tus{_n}"] = {**CONDICIONES["entera_tur"], "ramas": {**CONDICIONES["entera_tur"]["ramas"], "descarta_suya": _n}}
+for _c in ("entera", "entera_tur5"):
+    CONDICIONES[_c + "_jun"] = {**CONDICIONES[_c], "ramas": {**CONDICIONES[_c]["ramas"], "juntas": True}}
 CONDICIONES["entera_turl"] = {**CONDICIONES["entera_tur"], "ramas": {**CONDICIONES["entera_tur"]["ramas"], "turnos_logro": True}}
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
 _OPUESTOS = {"carro": ((0, 1),), "w4": ()}
