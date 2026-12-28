@@ -143,5 +143,10 @@
   "examen": "en cada juego se repite la misma vida de la etapa 1 y al final una copia congelada juega en un mundo nuevo, sin aprender ni explorar, con el azar de siempre y eligiendo lo mejor. La diferencia entre las dos es lo que el azar tapa; lo que acierta eligiendo lo mejor es lo que aprendió. Se informa por forma y horizonte: fracción de aciertos y vidas que no fallan nunca",
   "por_que": "en CartPole la red ya sabe y se cae porque sigue probando al azar aunque domine (agent/caida). Que una forma no termine sin fallar no quiere decir que no haya enseñado",
   "reducida": "los brazos sobre los recuerdos se retoman sobre la 0.5.0"
+ },
+ "enmienda_2": {
+  "fecha": "2026-12-28, después de leer la etapa 1 y sin haber corrido ninguna vida de la etapa 2",
+  "etapa_2": "reemplazada, no se corre. La 0.5.0 trae suficiencia y recuerdos, y siguen el horizonte aprendido, el repaso hacia atrás y el azar que baja: todas tocan la misma cuenta que el premio. Confirmarlo sobre la 0.4.0 no diría si hace falta en la red que queda. Se decide en la red conjunta (agent/version06): la red con todo contra la 0.5.0, y la red con todo menos cada pieza",
+  "elegida": "contra, peso 2. El piso queda descartado"
  }
 }
