@@ -179,5 +179,6 @@
   "en W4 no acorta la vida. En piloto una forma parecida dio 28 930 pasos contra 30 000 con 30 vidas, y no se sabe si fue azar"
  ],
  "enmienda_1": "2026-12-28, antes de correr ninguna vida de esta confirmación. Las semillas pasan de 73000-73299 a 82000-82299: otra línea ya había leído vidas de la 0.4.0 en las primeras. El rango 81000-89999 no aparece en los experimentos ni en los resultados de ninguna rama",
- "en_espera": "2026-12-28. La medición está frenada sin haber empezado: la forma del azar cambia. Con una sola cuenta para toda la vida, un desafío nuevo que llega después de dominar otros arranca casi sin probar y algunas vidas tardan decenas de miles de pasos; la forma que sigue lleva una cuenta por rama. Cuando esté fijada se reescriben los brazos en otra enmienda, y recién ahí se mide"
+ "en_espera": "2026-12-28. La medición está frenada sin haber empezado: la forma del azar cambia. Con una sola cuenta para toda la vida, un desafío nuevo que llega después de dominar otros arranca casi sin probar y algunas vidas tardan decenas de miles de pasos; la forma que sigue lleva una cuenta por rama. Cuando esté fijada se reescriben los brazos en otra enmienda, y recién ahí se mide",
+ "cerrada_sin_medir": "2026-12-28. La forma quedó fijada, pulso=0.2 y pulso_por=\"rama\", y se confirma dentro de la red conjunta (experiments/conjunta_criterios.json de agent/version06, semillas desde 77000). Esta cola no se corre: mediría la misma pregunta sobre una red que ya no es la vigente"
 }
