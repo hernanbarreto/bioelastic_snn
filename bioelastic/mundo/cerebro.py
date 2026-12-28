@@ -360,7 +360,7 @@ class CerebroTasas(AprendizTresFactores):
                  marco: float = 0.0, eta_marco: float = 0.3, marco_azar: bool = False,
                  horizonte: float = 0.0, recorte: float = 5.0,
                  consecuencia: bool = False, suerte: bool = False, rastro: float = 0.0, media: bool = False, rastro_malo: bool = False,
-                 rastro_siempre: bool = False):
+                 rastro_siempre: bool = False, rastro_lam: float = 1.0):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -602,6 +602,7 @@ class CerebroTasas(AprendizTresFactores):
         # rastro_siempre: control, siempre con todo el paso
         self.rastro_siempre, self.t_bien, self.raro, self._n_exp = bool(rastro_siempre), 0, 0.0, 0.0
         self.t_mal = 0
+        self.rastro_lam = float(rastro_lam)     # 1: todo el camino responde por el final; menos: más, el paso en que el valor cambió
         self.rastro, self.camino, self._hubo = float(rastro), deque(), 0
         self.rastro_malo = bool(rastro_malo)        # también repasa el camino que llevó a lo malo, tanto más cuanto más hacía que no le pasaba
         # media: el premio se siente contra el habitual, así mirar lejos no es sumar lo que siempre cuesta vivir
@@ -1382,8 +1383,10 @@ class CerebroTasas(AprendizTresFactores):
         mejor de lo que creía, el crítico y el actor aprenden con `rastro` veces su paso. Se pagan los spikes y las sinapsis."""
         g, G, n, spk = self.g, self.valor, 0, 0.0
         paso = self.rastro * (1.0 if self.rastro_siempre else self.raro)
+        V, lam = self.valor, self.rastro_lam
         for phi, a, r, w_exp in reversed(self.camino):
-            G = r + self.gamma * G
+            G = r + self.gamma * ((1.0 - lam) * V + lam * G)
+            V = float(self.w_c.w[0] @ phi)
             if self._hubo < 0:
                 w_exp = 1.0             # lo malo que pasa casi nunca es de exploración: lo hizo el actor
             if w_exp < 0.01:
@@ -1396,9 +1399,11 @@ class CerebroTasas(AprendizTresFactores):
             p = np.exp(z - z.max())
             p /= p.sum()
             k = paso * w_exp * ganancia * adv / (1.0 + float(phi @ phi))
+            # alejarse de un acto no tiene freno propio, como lo tiene acercarse: responde en la medida en que todavía lo elegiría
+            k_a = k * p[a] if self._hubo < 0 else k
             dir_ = -p
             dir_[a] += 1.0
-            for w, d in ((self.w_c.w, (g.eta_critico * k * phi)[None]), (self.W_a.w, g.eta_actor * k * np.outer(dir_, phi))):
+            for w, d in ((self.w_c.w, (g.eta_critico * k * phi)[None]), (self.W_a.w, g.eta_actor * k_a * np.outer(dir_, phi))):
                 m = np.abs(d) >= self.resolucion
                 w += d * m
                 n += int(m.sum())

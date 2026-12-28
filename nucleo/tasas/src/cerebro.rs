@@ -125,6 +125,13 @@ pub struct ConfCerebro {
     /// Control: repasa siempre con todo el paso, y no según cuánto hacía que no le salía.
     #[serde(default)]
     pub rastro_siempre: bool,
+    /// 1: todo el camino responde por el final; menos: más, el paso en que el valor cambió.
+    #[serde(default = "entera")]
+    pub rastro_lam: f64,
+}
+
+fn entera() -> f64 {
+    1.0
 }
 
 fn cinco() -> f64 {
@@ -1316,8 +1323,10 @@ impl Cerebro {
         let mut d = vec![0.0; self.wa.len()];
         let res = self.c.resolucion;
         let paso = self.c.rastro * if self.c.rastro_siempre { 1.0 } else { self.raro };
+        let (mut v, lam) = (self.valor, self.c.rastro_lam);
         for (phi, a, r, w) in self.camino.iter().rev() {
-            vale = r + self.gamma * vale;
+            vale = r + self.gamma * ((1.0 - lam) * v + lam * vale);
+            v = ddot(&self.wc, phi);
             let w = if self.hubo < 0 { 1.0 } else { *w };
             if w < 0.01 {
                 continue;
@@ -1333,14 +1342,16 @@ impl Cerebro {
             p.iter_mut().for_each(|z| *z -= max);
             self.fx.exp(&mut p);
             let total = suma(&p);
-            p.iter_mut().for_each(|z| *z = -(*z / total));
+            p.iter_mut().for_each(|z| *z /= total);
+            let resta = if self.hubo < 0 { p[*a] } else { 1.0 };
+            p.iter_mut().for_each(|z| *z = -*z);
             p[*a] += 1.0;
             let k = paso * w * ganancia * adv / (1.0 + ddot(phi, phi));
             n += aplicar(&mut self.wc, phi, self.g.eta_critico * k, res);
             for (f, q) in d.chunks_exact_mut(self.nf).zip(&p) {
                 f.iter_mut().zip(phi).for_each(|(d, x)| *d = q * x);
             }
-            n += aplicar(&mut self.wa, &d, self.g.eta_actor * k, res);
+            n += aplicar(&mut self.wa, &d, self.g.eta_actor * (k * resta), res);
         }
         let s = self.red.k_spk * spk;
         self.spk += s;
