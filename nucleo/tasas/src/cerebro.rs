@@ -593,7 +593,7 @@ impl Cerebro {
             Some(r) => {
                 let vuelta = if c.profundidad.is_some() { red.y.len() } else { 0 };
                 let corteza = if ramas_accion { 0 } else { red.w.len() + red.b.len() + vuelta };
-                if r.elige > 0.0 && ejes.is_none() {
+                if (r.elige > 0.0 || r.turnos) && ejes.is_none() {
                     return Err("elige pide el marco con ejes".into());
                 }
                 let mut q = Ramas::nuevas(r, (n_acc + 1) * nf + corteza + if c.marco_rama { (2 * c.marco_ejes.len() + 3) * (ns - n_acc) } else { 0 }, ns, c.semilla)?;
@@ -781,6 +781,11 @@ impl Cerebro {
             let a = 1.0 / self.c.tau_soltar;
             self.gana += a * (da.max(0.0) - self.gana);
             self.pierde += a * ((-da).max(0.0) - self.pierde);
+            let (pierde, m) = (self.pierde > self.gana, self.c.marco);
+            let turnos = da != 0.0 && !self.sabe();
+            if let Some(r) = self.ramas.as_mut().filter(|r| turnos && r.voto.turnos && r.suelta() && !r.prueba) {
+                r.turno(da > 0.0, pierde, m, &mut self.wa);
+            }
         }
         self.spk = 0.0;
         self.syn = 0.0;
@@ -1438,6 +1443,10 @@ impl Cerebro {
         let voto = vota.is_some();
         if let Some(r) = vota {
             r.opinan(&self.phi, &mut self.logit);
+        }
+        let turnos = !self.sabe();
+        if let Some(r) = self.ramas.as_mut().filter(|r| turnos && r.voto.turnos && r.suelta() && !r.prueba) {
+            r.actua(&self.wa, &self.phi, &mut self.logit);
         }
         for (l, s) in self.logit.iter_mut().zip(sesgo) {
             *l += s;

@@ -31,6 +31,8 @@ pub struct ConfRamas {
     pub papelera: bool,
     /// Mientras aprende, lo que haría cada rama guardada leída en el marco también vota, con un peso que aprende del premio (tasa relativa).
     pub elige: f64,
+    /// Mientras pierde más de lo que cobra, entre un cobro y el otro actúa una sola experiencia guardada, leída en el marco, y sigue la que cobra.
+    pub turnos: bool,
 }
 
 impl Default for ConfRamas {
@@ -54,6 +56,7 @@ impl Default for ConfRamas {
             n_casos: 32,
             papelera: false,
             elige: 0.0,
+            turnos: false,
         }
     }
 }
@@ -79,6 +82,15 @@ pub struct Voto {
     e: Vec<f64>,
     x: Vec<Vec<f64>>,
     norma: f64,
+    pub turnos: bool,
+    /// Quién actúa: None, lo propio.
+    pub activa: Option<usize>,
+    /// Por experiencia, y al final lo propio: cuánto cobró y cuánto perdió mientras actuaba.
+    cuenta: Vec<(f64, f64)>,
+    propia: (f64, f64),
+    sabia: f64,
+    pasos: f64,
+    seguidas: u32,
 }
 
 /// Lo que hace falta para saber qué haría una rama guardada en un caso, sin abrirla.
@@ -433,7 +445,7 @@ impl Ramas {
             deuda: 0.0,
             historia: Vec::new(),
             xn: vec![0.0; lineas],
-            voto: Voto { tasa: c.elige, ..Voto::default() },
+            voto: Voto { tasa: c.elige, turnos: c.turnos, ..Voto::default() },
             mantiene: c.mantiene,
             igual: c.igual,
             n_casos: c.n_casos,
@@ -705,6 +717,65 @@ impl Ramas {
         self.voto.x.resize(n, Vec::new());
     }
 
+    /// La que tiene el turno reemplaza a lo propio en el marco.
+    pub fn actua(&mut self, wa: &[f64], phi: &[f64], logit: &mut [f64]) {
+        let t = &mut self.voto;
+        let l = &phi[t.desde..];
+        let (a, b) = l.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |m, x| (m.0.min(*x), m.1.max(*x)));
+        t.sabia += b - a;
+        t.pasos += 1.0;
+        if let Some(i) = t.activa {
+            for ((z, f), q) in logit.iter_mut().zip(wa.chunks_exact(t.nf)).zip(self.todas[i].pesos.wa.chunks_exact(t.nf)) {
+                *z += l.iter().zip(&q[t.desde..]).zip(&f[t.desde..]).map(|((x, q), w)| x * (q - w)).sum::<f64>();
+            }
+        }
+    }
+
+    /// Cobró o perdió: se le anota a la que actuaba, tanto como el marco sabía ubicar lo que se veía. Si viene perdiendo, sigue la que más cobra.
+    pub fn turno(&mut self, cobro: bool, pierde: bool, escala: f64, wa: &mut [f64]) {
+        let n = self.todas.len();
+        let t = &mut self.voto;
+        t.cuenta.resize(n, (0.0, 0.0));
+        let w = if t.pasos > 0.0 { (t.sabia / t.pasos / escala).min(1.0) } else { 0.0 };
+        (t.sabia, t.pasos) = (0.0, 0.0);
+        let c = match t.activa {
+            Some(i) => &mut t.cuenta[i],
+            None => &mut t.propia,
+        };
+        if cobro {
+            c.0 += w;
+        } else {
+            c.1 += w;
+        }
+        t.seguidas = if cobro { t.seguidas + 1 } else { 0 };
+        if let (Some(i), true) = (t.activa, t.seguidas >= 5) {
+            // cobra: pasa a ser lo propio
+            for (f, q) in wa.chunks_exact_mut(t.nf).zip(self.todas[i].pesos.wa.chunks_exact(t.nf)) {
+                f[t.desde..].copy_from_slice(&q[t.desde..]);
+            }
+            t.propia = t.cuenta[i];
+            t.activa = None;
+        }
+        if !pierde || cobro {
+            return;
+        }
+        let v = |c: (f64, f64)| (1.0 + c.0) / (2.0 + c.0 + c.1);
+        let mut m = (v(t.propia), None);
+        for &i in self.r.iter().filter(|&&i| Some(i) != self.actual) {
+            if v(t.cuenta[i]) > m.0 {
+                m = (v(t.cuenta[i]), Some(i));
+            }
+        }
+        t.activa = m.1;
+    }
+
+    pub fn sin_turnos(&mut self) {
+        let t = &mut self.voto;
+        t.activa = None;
+        t.cuenta.fill((0.0, 0.0));
+        (t.propia, t.sabia, t.pasos, t.seguidas) = ((0.0, 0.0), 0.0, 0.0, 0);
+    }
+
     /// Suma al logit lo que haría cada experiencia.
     pub fn opinan(&mut self, phi: &[f64], logit: &mut [f64]) {
         self.votos();
@@ -760,6 +831,7 @@ impl Ramas {
     /// Lo que sabe la rama abierta, a la memoria.
     pub fn guardar(&mut self, v: &mut Vivos, alcanza: bool) -> usize {
         self.consolidar(v);
+        self.sin_turnos();
         let i = match self.actual {
             None => {
                 if self.r.len() >= self.maximo {
@@ -820,6 +892,7 @@ impl Ramas {
         v.poner(&self.todas[i].pesos);
         self.voto.g.fill(0.0);
         self.voto.e.fill(0.0);
+        self.sin_turnos();
         let visto = self.todas[i].visto.clone();
         self.abierta = self.t;
         self.desde(&visto);
