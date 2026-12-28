@@ -1,0 +1,295 @@
+montana   default          n 100 {'primer': 4123.0, 'siguientes': 0.207, 'domina': 95300.0, 'dominan': 0.26, 'tras_dominar': 0.9524, 'final': 0.3756, 'siempre': 0.12, 'retorno': -177.6, 'gasto': 0.00112}
+montana   candidata        n 100 {'primer': 2641.0, 'siguientes': 0.371, 'domina': 15540.0, 'dominan': 1.0, 'tras_dominar': 0.9906, 'final': 0.9971, 'siempre': 0.97, 'retorno': -130.9, 'gasto': 0.0009652}
+montana   solo_horizonte   n 100 {'primer': 2641.0, 'siguientes': 0.209, 'domina': 45990.0, 'dominan': 0.89, 'tras_dominar': 0.9786, 'final': 0.8888, 'siempre': 0.79, 'retorno': -139.7, 'gasto': 0.001056}
+montana   solo_rastro      n 100 {'primer': 4123.0, 'siguientes': 0.193, 'domina': 54760.0, 'dominan': 0.95, 'tras_dominar': 0.9822, 'final': 0.9508, 'siempre': 0.89, 'retorno': -128.7, 'gasto': 0.001117}
+montana   sin_consecuencia n 100 {'primer': 2641.0, 'siguientes': 0.371, 'domina': 15540.0, 'dominan': 1.0, 'tras_dominar': 0.9906, 'final': 0.9971, 'siempre': 0.97, 'retorno': -130.9, 'gasto': 0.0009652}
+montana   fijo99           n 100 {'primer': 2853.0, 'siguientes': 0.233, 'domina': 43840.0, 'dominan': 1.0, 'tras_dominar': 0.9947, 'final': 0.996, 'siempre': 0.98, 'retorno': -130.1, 'gasto': 0.001115}
+   candidata - default, siempre: mejora +0.85 [+0.7788, +0.9212] GANA
+   candidata - default, domina: mejora +7.975e+04 [+7.693e+04, +8.258e+04] GANA
+   candidata - default, siguientes: mejora +0.164 [+0.1238, +0.2042] GANA
+   candidata - default, final: mejora +0.6216 [+0.5527, +0.6904] GANA
+   candidata - default, retorno: mejora +46.75 [+41.5, +51.99] GANA
+   candidata - solo_horizonte, siempre: mejora +0.18 [+0.1034, +0.2566] GANA
+   candidata - solo_horizonte, domina: mejora +3.045e+04 [+2.445e+04, +3.644e+04] GANA
+   candidata - solo_horizonte, siguientes: mejora +0.162 [+0.1259, +0.1981] GANA
+   candidata - solo_horizonte, final: mejora +0.1084 [+0.05541, +0.1613] GANA
+   candidata - solo_horizonte, retorno: mejora +8.773 [+4.327, +13.22] GANA
+   candidata - solo_rastro, siempre: mejora +0.08 [+0.01279, +0.1472] GANA
+   candidata - solo_rastro, domina: mejora +3.922e+04 [+3.531e+04, +4.313e+04] GANA
+   candidata - solo_rastro, siguientes: mejora +0.178 [+0.138, +0.218] GANA
+   candidata - solo_rastro, final: mejora +0.04629 [+0.01199, +0.08059] GANA
+   candidata - solo_rastro, retorno: mejora -2.169 [-5.826, +1.488]
+   candidata - sin_consecuencia, siempre: mejora +0 [+0, +0]
+   candidata - sin_consecuencia, domina: mejora +0 [+0, +0]
+   candidata - sin_consecuencia, siguientes: mejora +0 [+0, +0]
+   candidata - sin_consecuencia, final: mejora +0 [+0, +0]
+   candidata - sin_consecuencia, retorno: mejora +0 [+0, +0]
+   candidata - fijo99, siempre: mejora -0.01 [-0.05455, +0.03455]
+   candidata - fijo99, domina: mejora +2.83e+04 [+2.53e+04, +3.13e+04] GANA
+   candidata - fijo99, siguientes: mejora +0.138 [+0.09804, +0.178] GANA
+   candidata - fijo99, final: mejora +0.001121 [-0.003966, +0.006208]
+   candidata - fijo99, retorno: mejora -0.817 [-2.123, +0.4893]
+   solo_horizonte - default, siempre: mejora +0.67 [+0.5721, +0.7679] GANA
+   solo_horizonte - default, domina: mejora +4.931e+04 [+4.359e+04, +5.502e+04] GANA
+   solo_horizonte - default, siguientes: mejora +0.002 [-0.01929, +0.02329]
+   solo_horizonte - default, final: mejora +0.5132 [+0.4319, +0.5946] GANA
+   solo_horizonte - default, retorno: mejora +37.97 [+31.86, +44.09] GANA
+   solo_rastro - default, siempre: mejora +0.77 [+0.6861, +0.8539] GANA
+   solo_rastro - default, domina: mejora +4.053e+04 [+3.677e+04, +4.43e+04] GANA
+   solo_rastro - default, siguientes: mejora -0.014 [-0.03657, +0.008565]
+   solo_rastro - default, final: mejora +0.5753 [+0.5064, +0.6442] GANA
+   solo_rastro - default, retorno: mejora +48.92 [+43.38, +54.45] GANA
+   sin_consecuencia - default, siempre: mejora +0.85 [+0.7788, +0.9212] GANA
+   sin_consecuencia - default, domina: mejora +7.975e+04 [+7.693e+04, +8.258e+04] GANA
+   sin_consecuencia - default, siguientes: mejora +0.164 [+0.1238, +0.2042] GANA
+   sin_consecuencia - default, final: mejora +0.6216 [+0.5527, +0.6904] GANA
+   sin_consecuencia - default, retorno: mejora +46.75 [+41.5, +51.99] GANA
+   fijo99 - default, siempre: mejora +0.86 [+0.7908, +0.9292] GANA
+   fijo99 - default, domina: mejora +5.145e+04 [+4.881e+04, +5.41e+04] GANA
+   fijo99 - default, siguientes: mejora +0.026 [+0.002133, +0.04987] GANA
+   fijo99 - default, final: mejora +0.6204 [+0.5507, +0.6902] GANA
+   fijo99 - default, retorno: mejora +47.56 [+42.31, +52.82] GANA
+montana4  default          n 30 {'primer': 37120.0, 'siguientes': 0.1767, 'domina': 400000.0, 'dominan': 0.0, 'tras_dominar': nan, 'final': 0.0, 'siempre': 0.0, 'retorno': -800.0, 'gasto': 0.0009135}
+montana4  candidata        n 30 {'primer': 4615.0, 'siguientes': 0.48, 'domina': 35190.0, 'dominan': 1.0, 'tras_dominar': 0.964, 'final': 0.975, 'siempre': 0.8333, 'retorno': -553.4, 'gasto': 0.00106}
+montana4  solo_horizonte   n 30 {'primer': 4615.0, 'siguientes': 0.3533, 'domina': 363800.0, 'dominan': 0.1667, 'tras_dominar': 0.974, 'final': 0.1634, 'siempre': 0.1667, 'retorno': -758.2, 'gasto': 0.0009037}
+montana4  solo_rastro      n 30 {'primer': 37120.0, 'siguientes': 0.13, 'domina': 393500.0, 'dominan': 0.03333, 'tras_dominar': 0.9623, 'final': 0.03012, 'siempre': 0.0, 'retorno': -793.2, 'gasto': 0.0009661}
+montana4  fijo99           n 30 {'primer': 8982.0, 'siguientes': 0.3233, 'domina': 400000.0, 'dominan': 0.0, 'tras_dominar': nan, 'final': 0.0, 'siempre': 0.0, 'retorno': -800.0, 'gasto': 0.0008642}
+   candidata - default, siempre: mejora +0.8333 [+0.6918, +0.9749] GANA
+   candidata - default, domina: mejora +3.648e+05 [+3.591e+05, +3.705e+05] GANA
+   candidata - default, siguientes: mejora +0.3033 [+0.2264, +0.3802] GANA
+   candidata - default, final: mejora +0.975 [+0.9579, +0.9921] GANA
+   candidata - default, retorno: mejora +246.6 [+232.1, +261.1] GANA
+   candidata - solo_horizonte, siempre: mejora +0.6667 [+0.4876, +0.8457] GANA
+   candidata - solo_horizonte, domina: mejora +3.286e+05 [+2.95e+05, +3.623e+05] GANA
+   candidata - solo_horizonte, siguientes: mejora +0.1267 [+0.07125, +0.1821] GANA
+   candidata - solo_horizonte, final: mejora +0.8115 [+0.6745, +0.9486] GANA
+   candidata - solo_horizonte, retorno: mejora +204.8 [+166.5, +243.1] GANA
+   candidata - solo_rastro, siempre: mejora +0.8333 [+0.6918, +0.9749] GANA
+   candidata - solo_rastro, domina: mejora +3.583e+05 [+3.447e+05, +3.72e+05] GANA
+   candidata - solo_rastro, siguientes: mejora +0.35 [+0.2736, +0.4264] GANA
+   candidata - solo_rastro, final: mejora +0.9448 [+0.8777, +1.012] GANA
+   candidata - solo_rastro, retorno: mejora +239.8 [+218.4, +261.3] GANA
+   candidata - fijo99, siempre: mejora +0.8333 [+0.6918, +0.9749] GANA
+   candidata - fijo99, domina: mejora +3.648e+05 [+3.591e+05, +3.705e+05] GANA
+   candidata - fijo99, siguientes: mejora +0.1567 [+0.07599, +0.2373] GANA
+   candidata - fijo99, final: mejora +0.975 [+0.9579, +0.9921] GANA
+   candidata - fijo99, retorno: mejora +246.6 [+232.1, +261.1] GANA
+   solo_horizonte - default, siempre: mejora +0.1667 [+0.02513, +0.3082] GANA
+   solo_horizonte - default, domina: mejora +3.621e+04 [+3002, +6.941e+04] GANA
+   solo_horizonte - default, siguientes: mejora +0.1767 [+0.1141, +0.2392] GANA
+   solo_horizonte - default, final: mejora +0.1634 [+0.02461, +0.3022] GANA
+   solo_horizonte - default, retorno: mejora +41.82 [+5.714, +77.92] GANA
+   solo_rastro - default, siempre: mejora +0 [+0, +0]
+   solo_rastro - default, domina: mejora +6502 [-6796, +1.98e+04]
+   solo_rastro - default, siguientes: mejora -0.04667 [-0.1243, +0.031]
+   solo_rastro - default, final: mejora +0.03012 [-0.03149, +0.09173]
+   solo_rastro - default, retorno: mejora +6.785 [-7.092, +20.66]
+   fijo99 - default, siempre: mejora +0 [+0, +0]
+   fijo99 - default, domina: mejora +0 [+0, +0]
+   fijo99 - default, siguientes: mejora +0.1467 [+0.06596, +0.2274] GANA
+   fijo99 - default, final: mejora +0 [+0, +0]
+   fijo99 - default, retorno: mejora +0 [+0, +0]
+atrapar   default          n 100 {'primer': 39.33, 'siguientes': 0.213, 'domina': 8364.0, 'dominan': 0.94, 'tras_dominar': 0.9832, 'final': 0.9779, 'siempre': 0.94, 'retorno': 0.9558, 'gasto': 0.0005509}
+atrapar   candidata        n 100 {'primer': 39.33, 'siguientes': 0.212, 'domina': 6071.0, 'dominan': 0.97, 'tras_dominar': 0.9847, 'final': 0.985, 'siempre': 0.97, 'retorno': 0.9699, 'gasto': 0.0005368}
+atrapar   solo_horizonte   n 100 {'primer': 39.33, 'siguientes': 0.213, 'domina': 8364.0, 'dominan': 0.94, 'tras_dominar': 0.9834, 'final': 0.9785, 'siempre': 0.94, 'retorno': 0.957, 'gasto': 0.0005508}
+atrapar   solo_rastro      n 100 {'primer': 39.33, 'siguientes': 0.212, 'domina': 6071.0, 'dominan': 0.97, 'tras_dominar': 0.9847, 'final': 0.9852, 'siempre': 0.97, 'retorno': 0.9704, 'gasto': 0.0005366}
+atrapar   fijo99           n 100 {'primer': 42.03, 'siguientes': 0.218, 'domina': 6286.0, 'dominan': 0.97, 'tras_dominar': 0.9606, 'final': 0.9581, 'siempre': 0.73, 'retorno': 0.9163, 'gasto': 0.0005543}
+   candidata - default, siempre: mejora +0.03 [-0.02242, +0.08242]
+   candidata - default, domina: mejora +2293 [-389.6, +4975]
+   candidata - default, siguientes: mejora -0.001 [-0.002984, +0.0009842]
+   candidata - default, final: mejora +0.007066 [-0.004294, +0.01843]
+   candidata - default, retorno: mejora +0.01413 [-0.008588, +0.03685]
+   candidata - solo_horizonte, siempre: mejora +0.03 [-0.02242, +0.08242]
+   candidata - solo_horizonte, domina: mejora +2293 [-389.6, +4975]
+   candidata - solo_horizonte, siguientes: mejora -0.001 [-0.002984, +0.0009842]
+   candidata - solo_horizonte, final: mejora +0.006445 [-0.004898, +0.01779]
+   candidata - solo_horizonte, retorno: mejora +0.01289 [-0.009795, +0.03557]
+   candidata - solo_rastro, siempre: mejora +0 [+0, +0]
+   candidata - solo_rastro, domina: mejora +0 [+0, +0]
+   candidata - solo_rastro, siguientes: mejora +0 [+0, +0]
+   candidata - solo_rastro, final: mejora -0.000216 [-0.0007044, +0.0002723]
+   candidata - solo_rastro, retorno: mejora -0.000432 [-0.001409, +0.0005447]
+   candidata - fijo99, siempre: mejora +0.24 [+0.146, +0.334] GANA
+   candidata - fijo99, domina: mejora +214.8 [-2384, +2814]
+   candidata - fijo99, siguientes: mejora -0.006 [-0.01947, +0.007472]
+   candidata - fijo99, final: mejora +0.02683 [+0.01576, +0.03791] GANA
+   candidata - fijo99, retorno: mejora +0.05366 [+0.03151, +0.07581] GANA
+   solo_horizonte - default, siempre: mejora +0 [+0, +0]
+   solo_horizonte - default, domina: mejora +0 [+0, +0]
+   solo_horizonte - default, siguientes: mejora +0 [+0, +0]
+   solo_horizonte - default, final: mejora +0.0006211 [+6.393e-05, +0.001178] GANA
+   solo_horizonte - default, retorno: mejora +0.001242 [+0.0001279, +0.002356] GANA
+   solo_rastro - default, siempre: mejora +0.03 [-0.02242, +0.08242]
+   solo_rastro - default, domina: mejora +2293 [-389.6, +4975]
+   solo_rastro - default, siguientes: mejora -0.001 [-0.002984, +0.0009842]
+   solo_rastro - default, final: mejora +0.007282 [-0.004051, +0.01861]
+   solo_rastro - default, retorno: mejora +0.01456 [-0.008101, +0.03723]
+   fijo99 - default, siempre: mejora -0.21 [-0.3048, -0.1152] PIERDE
+   fijo99 - default, domina: mejora +2078 [-775.8, +4932]
+   fijo99 - default, siguientes: mejora +0.005 [-0.008635, +0.01864]
+   fijo99 - default, final: mejora -0.01977 [-0.0319, -0.007629] PIERDE
+   fijo99 - default, retorno: mejora -0.03953 [-0.06381, -0.01526] PIERDE
+acrobot   default          n 300 {'primer': 1927.0, 'siguientes': 0.5973, 'domina': 14320.0, 'dominan': 1.0, 'tras_dominar': 0.9996, 'final': 1.0, 'siempre': 1.0, 'retorno': -97.2, 'gasto': 0.0009426}
+acrobot   candidata        n 300 {'primer': 1989.0, 'siguientes': 0.9273, 'domina': 6382.0, 'dominan': 1.0, 'tras_dominar': 0.9998, 'final': 0.9999, 'siempre': 1.0, 'retorno': -102.1, 'gasto': 0.0009192}
+   candidata - default, siempre: mejora +0 [+0, +0]
+   candidata - default, domina: mejora +7934 [+7238, +8630] GANA
+   candidata - default, siguientes: mejora +0.33 [+0.3073, +0.3527] GANA
+   candidata - default, final: mejora -2.08e-05 [-9.182e-05, +5.022e-05]
+   candidata - default, retorno: mejora -4.863 [-7.563, -2.164] PIERDE
+acrobot_partes default          n 60 {'primer': 2052.0, 'siguientes': 0.5833, 'domina': 14960.0, 'dominan': 1.0, 'tras_dominar': 0.9997, 'final': 0.9999, 'siempre': 1.0, 'retorno': -97.27, 'gasto': 0.0009344}
+acrobot_partes solo_horizonte   n 60 {'primer': 2035.0, 'siguientes': 0.7, 'domina': 36190.0, 'dominan': 0.8667, 'tras_dominar': 1.0, 'final': 0.8667, 'siempre': 0.8667, 'retorno': -149.0, 'gasto': 0.000898}
+acrobot_partes solo_rastro      n 60 {'primer': 2052.0, 'siguientes': 0.8717, 'domina': 7471.0, 'dominan': 1.0, 'tras_dominar': 0.9997, 'final': 0.9999, 'siempre': 1.0, 'retorno': -105.8, 'gasto': 0.0009207}
+acrobot_partes fijo99           n 60 {'primer': 2161.0, 'siguientes': 0.615, 'domina': 12360.0, 'dominan': 1.0, 'tras_dominar': 0.9999, 'final': 1.0, 'siempre': 1.0, 'retorno': -94.2, 'gasto': 0.0009203}
+   solo_horizonte - default, siempre: mejora -0.1333 [-0.2219, -0.04478] PIERDE
+   solo_horizonte - default, domina: mejora -2.124e+04 [-3.8e+04, -4479] PIERDE
+   solo_horizonte - default, siguientes: mejora +0.1167 [+0.05897, +0.1744] GANA
+   solo_horizonte - default, final: mejora -0.1333 [-0.2218, -0.0447] PIERDE
+   solo_horizonte - default, retorno: mejora -51.77 [-87.87, -15.67] PIERDE
+   solo_rastro - default, siempre: mejora +0 [+0, +0]
+   solo_rastro - default, domina: mejora +7485 [+5809, +9161] GANA
+   solo_rastro - default, siguientes: mejora +0.2883 [+0.2282, +0.3485] GANA
+   solo_rastro - default, final: mejora -3.083e-07 [-0.0002049, +0.0002043]
+   solo_rastro - default, retorno: mejora -8.506 [-15.56, -1.449] PIERDE
+   fijo99 - default, siempre: mejora +0 [+0, +0]
+   fijo99 - default, domina: mejora +2596 [+946.1, +4245] GANA
+   fijo99 - default, siguientes: mejora +0.03167 [-0.01481, +0.07814]
+   fijo99 - default, final: mejora +7.153e-05 [-7.16e-05, +0.0002147]
+   fijo99 - default, retorno: mejora +3.07 [+0.2764, +5.863] GANA
+secuencia default          n 100 {'rapidez': -61150.0, 'sabe': 0.8581, 'domina': 0.992, 'visitas': 0.9066}
+secuencia candidata        n 100 {'rapidez': -52760.0, 'sabe': 0.8847, 'domina': 1.0, 'visitas': 0.928}
+secuencia solo_horizonte   n 100 {'rapidez': -54980.0, 'sabe': 0.8999, 'domina': 1.0, 'visitas': 0.9325}
+secuencia solo_rastro      n 100 {'rapidez': -62670.0, 'sabe': 0.8741, 'domina': 0.994, 'visitas': 0.8969}
+secuencia fijo99           n 100 {'rapidez': -54310.0, 'sabe': 0.8963, 'domina': 0.998, 'visitas': 0.9228}
+   candidata - default, rapidez: mejora +8383 [+4017, +1.275e+04] GANA
+   candidata - default, sabe: mejora +0.02662 [-0.001068, +0.05431]
+   candidata - default, visitas: mejora +0.0214 [+0.01117, +0.03164] GANA
+   candidata - solo_horizonte, rapidez: mejora +2217 [-2242, +6676]
+   candidata - solo_horizonte, sabe: mejora -0.01523 [-0.04013, +0.009679]
+   candidata - solo_horizonte, visitas: mejora -0.004501 [-0.01249, +0.003486]
+   candidata - solo_rastro, rapidez: mejora +9905 [+4499, +1.531e+04] GANA
+   candidata - solo_rastro, sabe: mejora +0.01055 [-0.01476, +0.03585]
+   candidata - solo_rastro, visitas: mejora +0.0311 [+0.01921, +0.04299] GANA
+   candidata - fijo99, rapidez: mejora +1550 [-2739, +5838]
+   candidata - fijo99, sabe: mejora -0.01159 [-0.0345, +0.01132]
+   candidata - fijo99, visitas: mejora +0.005204 [-0.004801, +0.01521]
+   solo_horizonte - default, rapidez: mejora +6166 [+1701, +1.063e+04] GANA
+   solo_horizonte - default, sabe: mejora +0.04185 [+0.01485, +0.06886] GANA
+   solo_horizonte - default, visitas: mejora +0.0259 [+0.0161, +0.03571] GANA
+   solo_rastro - default, rapidez: mejora -1522 [-7027, +3984]
+   solo_rastro - default, sabe: mejora +0.01608 [-0.01387, +0.04602]
+   solo_rastro - default, visitas: mejora -0.009697 [-0.02425, +0.004857]
+   fijo99 - default, rapidez: mejora +6834 [+2124, +1.154e+04] GANA
+   fijo99 - default, sabe: mejora +0.03821 [+0.01209, +0.06434] GANA
+   fijo99 - default, visitas: mejora +0.0162 [+0.004496, +0.0279] GANA
+carro     default          n 260 {'primer': 4277.0, 'siguientes': 0.2788, 'domina': 43240.0, 'dominan': 0.4462, 'tras_dominar': 0.8318, 'final': 0.7276, 'siempre': 0.1615, 'retorno': 473.7, 'gasto': 0.0007447}
+carro     candidata        n 260 {'primer': 4088.0, 'siguientes': 0.3042, 'domina': 39440.0, 'dominan': 0.6923, 'tras_dominar': 0.8621, 'final': 0.8302, 'siempre': 0.3269, 'retorno': 485.8, 'gasto': 0.0007497}
+carro     solo_horizonte   n 260 {'primer': 4088.0, 'siguientes': 0.3042, 'domina': 39440.0, 'dominan': 0.6923, 'tras_dominar': 0.8621, 'final': 0.8302, 'siempre': 0.3269, 'retorno': 485.8, 'gasto': 0.0007497}
+carro     solo_rastro      n 260 {'primer': 4277.0, 'siguientes': 0.2788, 'domina': 43240.0, 'dominan': 0.4462, 'tras_dominar': 0.8318, 'final': 0.7276, 'siempre': 0.1615, 'retorno': 473.7, 'gasto': 0.0007447}
+carro     sin_consecuencia n 260 {'primer': 4275.0, 'siguientes': 0.2777, 'domina': 41330.0, 'dominan': 0.5462, 'tras_dominar': 0.8642, 'final': 0.7932, 'siempre': 0.1923, 'retorno': 481.1, 'gasto': 0.0007407}
+carro     fijo99           n 260 {'primer': 4384.0, 'siguientes': 0.3438, 'domina': 37470.0, 'dominan': 0.7, 'tras_dominar': 0.8644, 'final': 0.8266, 'siempre': 0.3154, 'retorno': 484.8, 'gasto': 0.0007367}
+   candidata - default, siempre: mejora +0.1654 [+0.09672, +0.2341] GANA
+   candidata - default, domina: mejora +3799 [+2235, +5362] GANA
+   candidata - default, siguientes: mejora +0.02538 [-0.009647, +0.06042]
+   candidata - default, final: mejora +0.1026 [+0.07314, +0.132] GANA
+   candidata - default, retorno: mejora +12.09 [+8.437, +15.75] GANA
+   candidata - solo_horizonte, siempre: mejora +0 [+0, +0]
+   candidata - solo_horizonte, domina: mejora +0 [+0, +0]
+   candidata - solo_horizonte, siguientes: mejora +0 [+0, +0]
+   candidata - solo_horizonte, final: mejora +0 [+0, +0]
+   candidata - solo_horizonte, retorno: mejora +0 [+0, +0]
+   candidata - solo_rastro, siempre: mejora +0.1654 [+0.09672, +0.2341] GANA
+   candidata - solo_rastro, domina: mejora +3799 [+2235, +5362] GANA
+   candidata - solo_rastro, siguientes: mejora +0.02538 [-0.009647, +0.06042]
+   candidata - solo_rastro, final: mejora +0.1026 [+0.07314, +0.132] GANA
+   candidata - solo_rastro, retorno: mejora +12.09 [+8.437, +15.75] GANA
+   candidata - sin_consecuencia, siempre: mejora +0.1346 [+0.06251, +0.2067] GANA
+   candidata - sin_consecuencia, domina: mejora +1891 [+215.1, +3567] GANA
+   candidata - sin_consecuencia, siguientes: mejora +0.02654 [-0.00764, +0.06072]
+   candidata - sin_consecuencia, final: mejora +0.03696 [+0.01123, +0.0627] GANA
+   candidata - sin_consecuencia, retorno: mejora +4.711 [+1.381, +8.04] GANA
+   candidata - fijo99, siempre: mejora +0.01154 [-0.06471, +0.08779]
+   candidata - fijo99, domina: mejora -1972 [-3675, -269.5] PIERDE
+   candidata - fijo99, siguientes: mejora -0.03962 [-0.07671, -0.002516] PIERDE
+   candidata - fijo99, final: mejora +0.00354 [-0.02305, +0.03013]
+   candidata - fijo99, retorno: mejora +0.9734 [-2.293, +4.239]
+   solo_horizonte - default, siempre: mejora +0.1654 [+0.09672, +0.2341] GANA
+   solo_horizonte - default, domina: mejora +3799 [+2235, +5362] GANA
+   solo_horizonte - default, siguientes: mejora +0.02538 [-0.009647, +0.06042]
+   solo_horizonte - default, final: mejora +0.1026 [+0.07314, +0.132] GANA
+   solo_horizonte - default, retorno: mejora +12.09 [+8.437, +15.75] GANA
+   solo_rastro - default, siempre: mejora +0 [+0, +0]
+   solo_rastro - default, domina: mejora +0 [+0, +0]
+   solo_rastro - default, siguientes: mejora +0 [+0, +0]
+   solo_rastro - default, final: mejora +0 [+0, +0]
+   solo_rastro - default, retorno: mejora +0 [+0, +0]
+   sin_consecuencia - default, siempre: mejora +0.03077 [-0.02886, +0.0904]
+   sin_consecuencia - default, domina: mejora +1908 [+734.4, +3081] GANA
+   sin_consecuencia - default, siguientes: mejora -0.001154 [-0.007456, +0.005148]
+   sin_consecuencia - default, final: mejora +0.0656 [+0.04042, +0.09078] GANA
+   sin_consecuencia - default, retorno: mejora +7.382 [+3.63, +11.13] GANA
+   fijo99 - default, siempre: mejora +0.1538 [+0.08272, +0.225] GANA
+   fijo99 - default, domina: mejora +5771 [+4035, +7507] GANA
+   fijo99 - default, siguientes: mejora +0.065 [+0.03005, +0.09995] GANA
+   fijo99 - default, final: mejora +0.09903 [+0.07014, +0.1279] GANA
+   fijo99 - default, retorno: mejora +11.12 [+7.077, +15.16] GANA
+w4        default          n 300 {'vida': 29810.0, 'anticipacion': 0.9679, 'anticipacion_inicial': 0.9371, 'reglas_nuevas': 0.9109, 'gasto': -0.0008818}
+w4        candidata        n 300 {'vida': 29670.0, 'anticipacion': 0.9676, 'anticipacion_inicial': 0.9365, 'reglas_nuevas': 0.9108, 'gasto': -0.0008841}
+w4        fijo99           n 300 {'vida': 29620.0, 'anticipacion': 0.9676, 'anticipacion_inicial': 0.9363, 'reglas_nuevas': 0.9098, 'gasto': -0.0008896}
+   candidata - default, vida: mejora -140.2 [-426.4, +145.9]
+   candidata - default, anticipacion: mejora -0.0002646 [-0.001279, +0.0007499]
+   candidata - default, reglas_nuevas: mejora -0.0001375 [-0.006157, +0.005882]
+   candidata - fijo99, vida: mejora +44.85 [-350.9, +440.6]
+   candidata - fijo99, anticipacion: mejora +7.075e-05 [-0.00115, +0.001291]
+   candidata - fijo99, reglas_nuevas: mejora +0.001015 [-0.006078, +0.008108]
+   fijo99 - default, vida: mejora -185.1 [-505.8, +135.7]
+   fijo99 - default, anticipacion: mejora -0.0003353 [-0.001436, +0.0007655]
+   fijo99 - default, reglas_nuevas: mejora -0.001153 [-0.008143, +0.005838]
+calle     default          n 100 {'rapidez': -42810.0, 'sabe': 0.9815, 'domina': 1.0}
+calle     candidata        n 100 {'rapidez': -38770.0, 'sabe': 0.9889, 'domina': 0.9933}
+   candidata - default, rapidez: mejora +4044 [-863.3, +8951]
+   candidata - default, sabe: mejora +0.007386 [-0.001091, +0.01586]
+pong      default          n 260 {'primer': 143.9, 'siguientes': 0.4481, 'domina': 19790.0, 'dominan': 0.9962, 'tras_dominar': 0.9839, 'final': 0.983, 'siempre': 0.9192, 'nivel': 14.91, 'gasto': 0.0008125}
+pong      candidata        n 260 {'primer': 147.3, 'siguientes': 0.4531, 'domina': 19290.0, 'dominan': 0.9808, 'tras_dominar': 0.9876, 'final': 0.9799, 'siempre': 0.9231, 'nivel': 15.17, 'gasto': 0.0008278}
+pong      solo_horizonte   n 260 {'primer': 147.3, 'siguientes': 0.455, 'domina': 17400.0, 'dominan': 1.0, 'tras_dominar': 0.9896, 'final': 0.9919, 'siempre': 0.9654, 'nivel': 15.15, 'gasto': 0.0008105}
+pong      solo_rastro      n 260 {'primer': 143.9, 'siguientes': 0.4442, 'domina': 20890.0, 'dominan': 0.9885, 'tras_dominar': 0.9828, 'final': 0.9796, 'siempre': 0.9, 'nivel': 14.98, 'gasto': 0.0008268}
+pong      fijo99           n 260 {'primer': 145.1, 'siguientes': 0.4458, 'domina': 17010.0, 'dominan': 1.0, 'tras_dominar': 0.9898, 'final': 0.9891, 'siempre': 0.9538, 'nivel': 15.23, 'gasto': 0.0008084}
+   candidata - default, siempre: mejora +0.003846 [-0.04104, +0.04874]
+   candidata - default, domina: mejora +502.4 [-436.2, +1441]
+   candidata - default, siguientes: mejora +0.005 [-0.01052, +0.02052]
+   candidata - default, final: mejora -0.003125 [-0.01298, +0.006726]
+   candidata - default, nivel: mejora +0.2654 [+0.03339, +0.4974] GANA
+   candidata - solo_horizonte, siempre: mejora -0.04231 [-0.08284, -0.001773] PIERDE
+   candidata - solo_horizonte, domina: mejora -1883 [-2740, -1026] PIERDE
+   candidata - solo_horizonte, siguientes: mejora -0.001923 [-0.0137, +0.009855]
+   candidata - solo_horizonte, final: mejora -0.01199 [-0.02081, -0.003167] PIERDE
+   candidata - solo_horizonte, nivel: mejora +0.02308 [-0.2033, +0.2494]
+   candidata - solo_rastro, siempre: mejora +0.02308 [-0.02602, +0.07217]
+   candidata - solo_rastro, domina: mejora +1599 [+486, +2712] GANA
+   candidata - solo_rastro, siguientes: mejora +0.008846 [-0.004318, +0.02201]
+   candidata - solo_rastro, final: mejora +0.0003271 [-0.01086, +0.01152]
+   candidata - solo_rastro, nivel: mejora +0.1923 [-0.02398, +0.4086]
+   candidata - fijo99, siempre: mejora -0.03077 [-0.07353, +0.01199]
+   candidata - fijo99, domina: mejora -2272 [-3185, -1359] PIERDE
+   candidata - fijo99, siguientes: mejora +0.007308 [-0.006718, +0.02133]
+   candidata - fijo99, final: mejora -0.0092 [-0.01834, -5.93e-05] PIERDE
+   candidata - fijo99, nivel: mejora -0.06154 [-0.2886, +0.1655]
+   solo_horizonte - default, siempre: mejora +0.04615 [+0.004976, +0.08733] GANA
+   solo_horizonte - default, domina: mejora +2386 [+1716, +3055] GANA
+   solo_horizonte - default, siguientes: mejora +0.006923 [-0.006061, +0.01991]
+   solo_horizonte - default, final: mejora +0.008862 [+0.003028, +0.0147] GANA
+   solo_horizonte - default, nivel: mejora +0.2423 [-0.008191, +0.4928]
+   solo_rastro - default, siempre: mejora -0.01923 [-0.06656, +0.0281]
+   solo_rastro - default, domina: mejora -1097 [-2100, -93.75] PIERDE
+   solo_rastro - default, siguientes: mejora -0.003846 [-0.0139, +0.00621]
+   solo_rastro - default, final: mejora -0.003452 [-0.01243, +0.005522]
+   solo_rastro - default, nivel: mejora +0.07308 [-0.1649, +0.3111]
+   fijo99 - default, siempre: mejora +0.03462 [-0.007422, +0.07665]
+   fijo99 - default, domina: mejora +2774 [+2064, +3484] GANA
+   fijo99 - default, siguientes: mejora -0.002308 [-0.01833, +0.01372]
+   fijo99 - default, final: mejora +0.006075 [+0.0002023, +0.01195] GANA
+   fijo99 - default, nivel: mejora +0.3269 [+0.07602, +0.5778] GANA
+pong_fija default          n 1600 {'primer': 138.9, 'siguientes': 0.4478, 'domina': 20380.0, 'dominan': 0.9925, 'tras_dominar': 0.9826, 'final': 0.9807, 'siempre': 0.905, 'gasto': 0.000972}
+pong_fija candidata        n 1600 {'primer': 138.7, 'siguientes': 0.4445, 'domina': 19860.0, 'dominan': 0.9825, 'tras_dominar': 0.9886, 'final': 0.9819, 'siempre': 0.9337, 'gasto': 0.0009791}
+   candidata - default, siempre: mejora +0.02875 [+0.01004, +0.04746] GANA
+   candidata - default, domina: mejora +520.5 [+87.8, +953.1] GANA
+   candidata - default, final: mejora +0.0012 [-0.002654, +0.005055]
