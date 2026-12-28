@@ -8399,10 +8399,13 @@ mundos, semillas nuevas, IC del 97.5 %, una lectura por mundo. Metadato: 2026-12
 
 **En medición** (`experiments/maximo_criterios.json`, rama `agent/mellizas`): la red entera, con esas dos correcciones, contra la 0.4.0.
 
-**Sin evidencia no se declara conforme** (`suficiencia=dict(evidencia=True)`; `experiments/exp_atento.py`, criterios en `experiments/atento3_criterios.json`; en medición).
+**Sin evidencia no se declara conforme** (`suficiencia=dict(evidencia=True)`; `experiments/exp_atento.py`, criterios en `experiments/atento3_criterios.json`; vidas en `results/atento3`).
 La suficiencia dice que lo que sabe alcanza contando cobros y fallos en la energía. Donde no hay energía que contar no puede saberlo, y una red en reposo no aprendía nada de lo nuevo: tras saber Pong bajo, 4 000 imágenes
 de MNIST dividido no abrieron ningún evento de aprendizaje, y acertaba 0.26 con cuatro clases (20 vidas que llegaron al banco en reposo). La 0.4.0 no tiene el problema, porque no descansa. Con la pieza, si pasa sin energía el
 doble de lo que suele pasar entre dos consecuencias, y al menos los 100 pasos que tarda en saber qué ve, la red deja el reposo o la práctica y aprende en una rama aparte. Al volver la energía repone la que estaba.
+
+**Las 20 vidas aprenden el banco desde antes de la imagen 200, y lo que sabían queda intacto** (20 semillas nuevas, IC 97.5 %). Termina el banco en 0.936, contra 0.934 de la 0.4.0 y 0.569 de la misma red sin la pieza. Las primeras 20 al volver a Pong, 0.997 contra 0.770 de la 0.4.0. **No cumple una parte del criterio
+preinscrito:** al volver al banco, las primeras 50 imágenes quedan en 0.921 contra 0.951 (−0.030 [−0.057, −0.003]); en las primeras 200 ya no se distinguen. Entra por el balance, con ese costo a la vista.
 
 - **Despertar por sorpresa no alcanzó, y no entra.** La primera forma despertaba cuando el error de anticipar el símbolo pasaba, sostenido, el doble de lo más que había pasado en lo suyo (224d7c86). Con 10 semillas
   preinscritas despertaron 9: la marca había subido mientras la red practicaba. Corregido eso, con otras 20, una no despertó y tres lo hicieron unas 2 000 imágenes tarde, y perdieron los primeros dígitos
@@ -9269,7 +9272,7 @@ transfiere donde el de la interfaz transfería. Antes conviene medir lo barato y
 ### 6.41 La red entera: recuerdos, soltar y marco juntos
 
 **La 0.4.0 con recuerdos, soltar y marco domina antes que cualquiera de las anteriores un desafío nuevo que se parece por dentro a uno viejo y se ve distinto, y también el que se ve igual y pide lo contrario. En la secuencia de siempre empata con
-los recuerdos solos.** Pierde un poco en la anticipación de W4, en la quietud de CartPole y en Pong bajo, y conserva peor que los recuerdos solos dos mundos que se ven iguales. **Con el repaso repartido es el default de la 0.5.0.** Metadato: 2026-12-27 y 2026-12-28.
+los recuerdos solos.** Pierde un poco en la anticipación de W4, en la quietud de CartPole, en atrapar suelto y en Pong bajo, y conserva peor que los recuerdos solos dos mundos que se ven iguales. **Con el repaso repartido es el default de la 0.5.0.** Metadato: 2026-12-27 y 2026-12-28.
 
 Criterios en `experiments/entera_criterios.json`, subidos antes de medir (ada5c834); banco en `experiments/exp_entera.py`; vidas en `results/entera/`; tests en `tests/test_transferencia.py`. La red da lo mismo en Python y en el núcleo, bit a bit, en vidas
 cortas que pasan por guardar, probar y aprender en una copia. Decide la regla 13 de [2.5](#25-plan-de-investigación-por-etapas): el balance contra la red vigente en la vida entera.
@@ -9350,8 +9353,17 @@ sueño cambiaría la rama abierta.
 | W4 | vida | 600 | | | −21 [−233, 191] | |
 | W4 | anticipación | 600 | | | −0.0057 | |
 | Quietud en CartPole | acierto | 100 | 0.993 | 0.996 | **−0.0031 [−0.0050, −0.0013]** | +0.0003 [−0.0009, 0.0015] |
+| Atrapar suelto | acierto final | 100 | 0.964 | 0.985 | **−0.020 [−0.023, −0.017]** | 0, vidas idénticas |
+| MNIST dividido después de Pong, sin energía | acierto final | 20 | 0.936 | 0.934 | +0.002 [−0.021, 0.026] | |
+| MNIST dividido después de Pong, sin energía | primeras 20 al volver a Pong | 20 | **0.997** | 0.770 | +0.227 [0.064, 0.391] | |
+| MNIST dividido después de Pong, sin energía | primeras 50 al volver al banco | 20 | 0.921 | 0.951 | **−0.030 [−0.057, −0.003]** | |
 
-Con ellas ya no se demuestra la pérdida de Acrobot ni la de vida en W4. A cambio gasta más y acierta menos al volver a CartPole. También lleva no declararse conforme sin evidencia: donde no hay energía que contar deja el reposo y aprende en una rama aparte (6.36), en medición. En los mundos con energía esa pieza no actúa, así que esta tabla no cambia.
+Con ellas ya no se demuestra la pérdida de Acrobot ni la de vida en W4. A cambio gasta más y acierta menos al volver a CartPole.
+
+- **Atrapar suelto pierde, y no viene de estas dos piezas:** la forma de la tabla de arriba da las mismas vidas. En la tanda anterior, con otras semillas, la media no lo mostraba, 0.965 contra 0.961, pero la pérdida ya estaba: la red entera quedaba abajo en 79 de 100 vidas,
+  con mediana −0.014. La tapaban 8 vidas en que la 0.4.0 terminó por debajo de 0.9, cuatro de ellas por debajo de 0.6; a la red entera le pasó en una. En la tanda nueva no le pasó a ninguna de las dos y pierde en 94 de 100. Diez vidas de las dos tandas, repetidas con el mismo código, dan idéntico.
+  **La vida típica acierta unas dos centésimas menos.** Que la red entera falle menos veces, 1 de 200 contra 8 de 200, se vio al mirar y queda por confirmar.
+- **Las tres filas del MNIST dividido son de la pieza del reposo**, que también entra: sin evidencia no se declara conforme ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)). Cuesta al volver al banco: las primeras 50 imágenes. En las primeras 200 ya no se distinguen (+0.001 [−0.011, 0.012]). En los mundos con energía no actúa.
 
 **¿Arranca desde el que más se le parece?** No, y en estas familias no hace falta. Al llegar a Pong en otras líneas, `entera` copia de CartPole, lo que estaba abierto, en 76 de 100 vidas, y de atrapar en 23. Sin símbolo, 70 y 24. Tarda lo mismo venga de donde venga: 8 460 y 8 450 pasos, y
 9 150 y 8 980. **Lectura propuesta: lo que transfiere viaja en cómo el actor lee el marco, que pasa de copia en copia.** No está aislado: estos juegos piden lo mismo ante la misma coordenada, ir hacia la cosa, así que no pueden distinguir eso de elegir bien.
