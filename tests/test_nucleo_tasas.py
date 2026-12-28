@@ -243,6 +243,18 @@ def test_una_vida_de_w4(monkeypatch):
     _iguales(a, XN.vida("_nucleo", 5, d))
 
 
+def test_w4_con_las_piezas_de_la_conjunta(monkeypatch):
+    """El repaso hacia atrás gasta spikes con decimales y W4 los cobra enteros: en 60 pasos la semilla 90100 ya repasó uno."""
+    XN, EX = pytest.importorskip("exp_necesidad"), pytest.importorskip("examen")
+    d = EX.condicion_w4({"cerebro": CONJUNTA}, "_nucleo")
+    d["horizonte"] = 3000
+    r = []
+    for motor in "01":
+        monkeypatch.setenv("BIOELASTIC_NUCLEO", motor)
+        r.append(XN.vida("_nucleo", 90100, d))
+    _iguales(*r)
+
+
 def test_una_cadena_de_llegadas():
     T = pytest.importorskip("exp_transferencia")
     C = copy.deepcopy(T.criterios())
