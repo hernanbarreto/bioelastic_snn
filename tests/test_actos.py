@@ -130,6 +130,12 @@ class Clavada(Fila):
         super().__init__(semilla)
         self.red = Actos(3, 1, LUGARES, 0.001, tantea=True)
 
+    def saber(self, n=3000):
+        """Aprende con lo que sabe alcanzando."""
+        for _ in range(n):
+            self.red.ahora(True, False)
+            self.vivir(1)
+
     def jugar(self, n, alcanza):
         """Elige siempre lo que cree que la lleva contra el borde, y si tantea, lo que pide."""
         cuando = []
@@ -143,7 +149,7 @@ class Clavada(Fila):
 
 def test_tantea_solo_si_nada_se_mueve_y_dejo_de_alcanzar():
     f = Clavada()
-    f.vivir(3000)
+    f.saber()
     f.red.quieto = 1e3                          # nada se mueve
     f.red.ahora(True, False)
     f.vivir(1)
@@ -164,7 +170,7 @@ def test_tantea_solo_si_nada_se_mueve_y_dejo_de_alcanzar():
 @pytest.mark.parametrize("cambio", [[0, 1, 2], [2, 1, 0], [1, 2, 0]])
 def test_tanteando_encuentra_la_asignacion_y_termina(cambio):
     f = Clavada()
-    f.vivir(3000)
+    f.saber()
     f.red.ahora(True, False)
     f.red.ahora(False, False)
     f.red.quieto = 1e3
@@ -177,6 +183,29 @@ def test_tanteando_encuentra_la_asignacion_y_termina(cambio):
     assert f.red.tanteo is None
 
 
+def test_no_tantea_en_lineas_nuevas_ni_donde_no_puede_saber():
+    f = Clavada()
+    f.saber()
+    f.red.ahora(False, False)
+    f.red.quieto, f.red.conocia[:] = 1e3, False
+    f.vivir(1)
+    assert f.red.tanteo is None
+    f.red.quieto, f.red.conocia[:] = 1e3, True
+    f.red.f[:] = f.red.f.mean(0)                # todos los actos hacen lo mismo
+    f.vivir(1)
+    assert f.red.tanteo is None
+
+
+def test_la_duda_vence():
+    f = Clavada()
+    f.saber()
+    for _ in range(1001):
+        f.red.ahora(False, False)
+    f.red.quieto = 1e3
+    f.vivir(1)
+    assert f.red.tanteo is None
+
+
 def test_tanteo_igual_en_el_nucleo(criterios):
     _nucleo()
     X, C = criterios
@@ -184,7 +213,7 @@ def test_tanteo_igual_en_el_nucleo(criterios):
     X.CONDICIONES["_t"], bajo = E.brazo("hr_tantea"), C["desafios"]["bajo"]
     C["desafios"].update(p={**bajo, "pasos": 12_000}, q={**bajo, "pasos": 800, "actos": [2, 1, 0]})
     C["guiones"]["corto"] = {"fases": ["p", "q"], "examen": 0}
-    a, b = X.vivir("corto", "_t", 5, C), X.vivir_nucleo("corto", "_t", 5, C)
+    a, b = X.vivir("corto", "_t", 10, C), X.vivir_nucleo("corto", "_t", 10, C)
     for r in (a, b):
         for k in ("segundos", "motor", "codigo"):
             r.pop(k, None)

@@ -20,7 +20,8 @@ paleta queda contra un extremo y casi nada se mueve. Entonces prueba sus actos a
 mover algo, y que lo que sabía haya dejado de alcanzar (suficiencia.py). Perder solo no es motivo, porque un juego más difícil también se pierde, y no
 moverse tampoco, porque se puede estar esperando. Pide cada acto veinte pasos seguidos, con un empujón a las preferencias, hasta que una asignación les
 gana a todas, la de siempre incluida, o hasta `HASTA` pasos. En líneas
-que no conocía no tantea: no hay efecto que esperar. La duda vence:
+que no conocía no tantea: no hay efecto que esperar. Y no pregunta si
+la respuesta no puede llegar: donde los efectos no dicen qué acto los hizo, como en CartPole. La duda vence:
 pasados otros tantos pasos sin alcanzar, ya está aprendiendo otra cosa. No vuelve a hacerlo hasta que alcance y deje de alcanzar otra vez.
 Mientras tantea no está haciendo lo que sabe: sus fallos no juzgan a la rama ni a la suficiencia, y el actor y el crítico no aprenden (cerebro.py).
 
@@ -128,7 +129,8 @@ class Actos:
         if self._reasigna(S[:len(self.otras)]):
             return True
         if self.tantea and self.sabia and not self.alcanza and not self.buscando and self.quieto > max(log(VEINTE * self.total), self.marca[-1], self.engano) \
-                and 2 * sum(bool(self.conocia[u[0]]) for u in self.ultimos) > len(self.ultimos):
+                and 2 * sum(bool(self.conocia[u[0]]) for u in self.ultimos) > len(self.ultimos) \
+                and HASTA * self._distingue() > log(VEINTE * self.total):
             self.tanteo, self.sabia = [[0.0] * (1 + len(self.otras)), 0, self.quieto], False
         return False
 
@@ -149,6 +151,22 @@ class Actos:
         q = nada.index(max(nada))
         if i != q and self.vistos[q] > VEINTE and nada[q] > nada[i]:
             self.quieto = max(0.0, self.quieto + peso * log(nada[q] / nada[i] if c == 0 else (1.0 - nada[q]) / (1.0 - nada[i])))
+
+    def _distingue(self) -> float:
+        """Cuánto dice en promedio cada efecto, donde está, sobre qué acto lo hizo."""
+        g = 0.0
+        for v, *_ in self.ultimos:
+            for c in range(self.efectos):
+                p = [self.p(v, j, c) for j in range(self.n)]
+                media = 0.0
+                for x in p:
+                    media += x
+                media /= self.n
+                s = 0.0
+                for x in p:
+                    s += x * log(x / media)
+                g += s / self.n
+        return g / len(self.ultimos)
 
     def pide(self) -> int | None:
         """El acto que quiere ver ahora, si está tanteando."""

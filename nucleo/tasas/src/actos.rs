@@ -189,6 +189,7 @@ impl Actos {
         }
         if self.tantea && self.sabia && !self.alcanza && !self.buscando && self.quieto > (VEINTE as f64 * self.total).ln().max(*self.marca.last().unwrap()).max(self.engano)
             && 2 * self.ultimos.iter().filter(|u| self.conocia[u.0]).count() > self.ultimos.len()
+            && HASTA as f64 * self.distingue() > (VEINTE as f64 * self.total).ln()
         {
             self.tanteo = Some((vec![0.0; 1 + self.otras.len()], 0, self.quieto));
             self.sabia = false;
@@ -227,6 +228,18 @@ impl Actos {
             let x = if c == 0 { nada[q] / nada[i] } else { (1.0 - nada[q]) / (1.0 - nada[i]) };
             self.quieto = (self.quieto + peso * x.ln()).max(0.0);
         }
+    }
+
+    /// Cuánto dice en promedio cada efecto, donde está, sobre qué acto lo hizo.
+    fn distingue(&self) -> f64 {
+        let mut g = 0.0;
+        for (v, ..) in &self.ultimos {
+            for c in 0..self.efectos {
+                let media = (0..self.n).fold(0.0, |s, j| s + self.p(*v, j, c)) / self.n as f64;
+                g += (0..self.n).fold(0.0, |s, j| s + self.p(*v, j, c) * (self.p(*v, j, c) / media).ln()) / self.n as f64;
+            }
+        }
+        g / self.ultimos.len() as f64
     }
 
     /// El acto que quiere ver ahora, si está tanteando.
