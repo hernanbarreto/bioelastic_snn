@@ -204,3 +204,55 @@ def test_las_coordenadas_sorteadas_no_se_mueven():
         x[t % 6] = 1.0
         m.ver(x, 2)
     assert (m.W[0] == W).all() and m.S.max() > 0
+
+
+@pytest.mark.parametrize("cond", ["entera", "entera_comun"])
+def test_la_red_entera_es_igual_en_el_nucleo_con_ramas_en_uso(cond):
+    """Recuerdos, soltar y marco juntos (README 6.41): la vida pasa por guardar, probar y aprender en una copia."""
+    import json
+    import os
+    if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
+        pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
+    import diag_transferencia as G
+    import exp_desafios as X
+    from bioelastic.mundo import nucleo
+    if nucleo.shutil.which("cargo") is None and not nucleo._SO.exists():
+        pytest.skip("sin núcleo")
+    C = X.criterios()
+    C["desafios"].update({k: dict(v, quedarse=1000) for k, v in G.MUNDOS.items()})
+    C["desafios"]["carro"]["tope"] = 2500
+    C["guiones"]["corto"] = {"fases": ["atrapar", "atrapar espejo", "carro"], "examen": 100}
+    a, b = X.vivir("corto", cond, 3, C), X.vivir_nucleo("corto", cond, 3, C)
+    for r in (a, b):
+        for k in ("segundos", "motor", "codigo"):
+            r.pop(k, None)
+    assert a["ramas_guardadas"]["veces_que_aprende"] >= 1
+    assert json.loads(json.dumps(a)) == json.loads(json.dumps(b))
+
+
+def test_las_coordenadas_de_una_rama_no_cambian_en_reposo():
+    import numpy as np
+
+    from bioelastic.mundo.marco import MarcoPropio
+    m, r = MarcoPropio(8, 3, ((0, 2),)), np.random.default_rng(0)
+
+    def vivir(n, quieta):
+        i = 4
+        for _ in range(n):
+            a = int(r.integers(3))
+            i = min(7, max(0, i + a - 1))
+            m.ver(np.eye(8)[i], a, True, quieta)
+    vivir(300, False)
+    antes, S = [w.copy() for w in m.de_cada_situacion()], m.S.copy()
+    vivir(300, True)
+    assert all((a == b).all() for a, b in zip(antes, m.de_cada_situacion())) and (S != m.S).any()
+
+
+def test_el_marco_pide_lo_que_necesita_para_convivir_con_las_ramas():
+    from bioelastic.mundo import desafios as D
+    from bioelastic.mundo import pong as PG
+    r = dict(maximo=8, reconoce="ver")
+    for kw in (dict(marco=6.0, ramas=r), dict(marco=6.0, marco_ejes=((0, 2),), ramas=dict(r, mantiene=True)), dict(marco=6.0, marco_ejes=((0, 2),), marco_rama=True)):
+        PG.VERSIONES["_prueba"] = dict(kw, suficiencia=True, sueno=None)
+        with pytest.raises(ValueError, match="marco"):
+            D.agente(4, "_prueba")
