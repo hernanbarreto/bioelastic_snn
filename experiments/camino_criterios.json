@@ -4,34 +4,216 @@
  "aviso": "la forma se eligió entre unas veinte variantes en las mismas semillas piloto: sus números de piloto pueden estar inflados y no confirman nada",
  "brazos": {
   "default": {},
-  "candidata": {"horizonte": 1.0, "consecuencia": true, "rastro": 10.0},
-  "solo_horizonte": {"horizonte": 1.0, "consecuencia": true},
-  "solo_rastro": {"rastro": 10.0},
-  "sin_consecuencia": {"horizonte": 1.0, "rastro": 10.0},
-  "fijo99": {"genes": {"gamma": 0.99}}
+  "candidata": {
+   "horizonte": 1.0,
+   "consecuencia": true,
+   "rastro": 10.0
+  },
+  "solo_horizonte": {
+   "horizonte": 1.0,
+   "consecuencia": true
+  },
+  "solo_rastro": {
+   "rastro": 10.0
+  },
+  "sin_consecuencia": {
+   "horizonte": 1.0,
+   "rastro": 10.0
+  },
+  "fijo99": {
+   "genes": {
+    "gamma": 0.99
+   }
+  }
  },
  "mundos": {
-  "montana": {"semillas": [71000, 71099], "lote": 20, "brazos": ["default", "candidata", "solo_horizonte", "solo_rastro", "sin_consecuencia", "fijo99"]},
-  "montana4": {"semillas": [71000, 71029], "lote": 10, "brazos": ["default", "candidata", "solo_horizonte", "solo_rastro", "fijo99"]},
-  "atrapar": {"semillas": [71000, 71099], "lote": 20, "brazos": ["default", "candidata", "solo_horizonte", "solo_rastro", "fijo99"]},
-  "acrobot": {"semillas": [71000, 71299], "lote": 20, "brazos": ["default", "candidata"]},
-  "acrobot_partes": {"semillas": [71000, 71059], "lote": 20, "brazos": ["default", "solo_horizonte", "solo_rastro", "fijo99"]},
-  "secuencia": {"semillas": [71000, 71099], "lote": 20, "brazos": ["default", "candidata", "solo_horizonte", "solo_rastro", "fijo99"]},
-  "carro": {"semillas": [71000, 71259], "lote": 20, "brazos": ["default", "candidata", "solo_horizonte", "solo_rastro", "sin_consecuencia", "fijo99"]},
-  "w4": {"semillas": [71000, 71299], "lote": 50, "brazos": ["default", "candidata", "fijo99"]},
-  "calle": {"semillas": [71000, 71099], "lote": 20, "brazos": ["default", "candidata"]},
-  "pong": {"semillas": [71000, 71259], "lote": 20, "brazos": ["default", "candidata", "solo_horizonte", "solo_rastro", "fijo99"]},
-  "pong_fija": {"semillas": [71000, 72599], "lote": 100, "brazos": ["default", "candidata"]}
+  "montana": {
+   "semillas": [
+    71000,
+    71099
+   ],
+   "lote": 20,
+   "brazos": [
+    "default",
+    "candidata",
+    "solo_horizonte",
+    "solo_rastro",
+    "sin_consecuencia",
+    "fijo99"
+   ]
+  },
+  "montana4": {
+   "semillas": [
+    71000,
+    71029
+   ],
+   "lote": 10,
+   "brazos": [
+    "default",
+    "candidata",
+    "solo_horizonte",
+    "solo_rastro",
+    "fijo99"
+   ]
+  },
+  "atrapar": {
+   "semillas": [
+    71000,
+    71099
+   ],
+   "lote": 20,
+   "brazos": [
+    "default",
+    "candidata",
+    "solo_horizonte",
+    "solo_rastro",
+    "fijo99"
+   ]
+  },
+  "acrobot": {
+   "semillas": [
+    71000,
+    71299
+   ],
+   "lote": 20,
+   "brazos": [
+    "default",
+    "candidata"
+   ]
+  },
+  "acrobot_partes": {
+   "semillas": [
+    71000,
+    71059
+   ],
+   "lote": 20,
+   "brazos": [
+    "default",
+    "solo_horizonte",
+    "solo_rastro",
+    "fijo99"
+   ]
+  },
+  "secuencia": {
+   "semillas": [
+    71000,
+    71099
+   ],
+   "lote": 20,
+   "brazos": [
+    "default",
+    "candidata",
+    "solo_horizonte",
+    "solo_rastro",
+    "fijo99"
+   ]
+  },
+  "carro": {
+   "semillas": [
+    71000,
+    71259
+   ],
+   "lote": 20,
+   "brazos": [
+    "default",
+    "candidata",
+    "solo_horizonte",
+    "solo_rastro",
+    "sin_consecuencia",
+    "fijo99"
+   ]
+  },
+  "w4": {
+   "semillas": [
+    71000,
+    71299
+   ],
+   "lote": 50,
+   "brazos": [
+    "default",
+    "candidata",
+    "fijo99"
+   ]
+  },
+  "calle": {
+   "semillas": [
+    71000,
+    71099
+   ],
+   "lote": 20,
+   "brazos": [
+    "default",
+    "candidata"
+   ]
+  },
+  "pong": {
+   "semillas": [
+    71000,
+    71259
+   ],
+   "lote": 20,
+   "brazos": [
+    "default",
+    "candidata",
+    "solo_horizonte",
+    "solo_rastro",
+    "fijo99"
+   ]
+  },
+  "pong_fija": {
+   "semillas": [
+    71000,
+    72599
+   ],
+   "lote": 100,
+   "brazos": [
+    "default",
+    "candidata"
+   ]
+  }
  },
  "medidas": {
-  "principales": ["siempre", "domina"],
-  "juegos": ["siempre", "domina", "siguientes", "final", "retorno"],
-  "pong": ["siempre", "domina", "siguientes", "final", "nivel"],
-  "pong_fija": ["siempre", "domina", "final"],
-  "w4": ["vida", "anticipacion", "reglas_nuevas"],
-  "secuencia": ["rapidez", "sabe", "visitas"],
-  "calle": ["rapidez", "sabe"],
-  "menos_es_mejor": ["domina", "primer"],
+  "principales": [
+   "siempre",
+   "domina"
+  ],
+  "juegos": [
+   "siempre",
+   "domina",
+   "siguientes",
+   "final",
+   "retorno"
+  ],
+  "pong": [
+   "siempre",
+   "domina",
+   "siguientes",
+   "final",
+   "nivel"
+  ],
+  "pong_fija": [
+   "siempre",
+   "domina",
+   "final"
+  ],
+  "w4": [
+   "vida",
+   "anticipacion",
+   "reglas_nuevas"
+  ],
+  "secuencia": [
+   "rapidez",
+   "sabe",
+   "visitas"
+  ],
+  "calle": [
+   "rapidez",
+   "sabe"
+  ],
+  "menos_es_mejor": [
+   "domina",
+   "primer"
+  ],
   "nota": "siempre: la vida logra el 95 % o más de los intentos del último quinto. final: esa fracción. domina: pasos hasta 20 intentos seguidos con 95 % logrados (100 en Pong y atrapar); el largo de la vida si no llega. siguientes: lo logrado en los 10 intentos que siguen al primer éxito. En Pong un intento es cada pelota que llega, en los 50 000 pasos de dificultad fija. Se informan también tras_dominar y el gasto"
  },
  "dudas_del_piloto": {
@@ -47,5 +229,6 @@
   "0.99 fijo daña atrapar y la candidata no",
   "las dos piezas hacen falta: con el rastro solo la montaña lenta no se domina, y con el horizonte solo MountainCar tarda el doble o más. Si una sobra, sale (regla 11)"
  ],
- "no_resuelve": "CartPole: en piloto, ni el default ni la candidata terminan en pie siempre en la mayoría de las vidas. Se informa y se trabaja aparte"
+ "no_resuelve": "CartPole: en piloto, ni el default ni la candidata terminan en pie siempre en la mayoría de las vidas. Se informa y se trabaja aparte",
+ "enmienda_w4": "2026-12-28. La candidata en W4 no vale y se rehace: el núcleo en Rust cobraba con decimales los spikes del repaso hacia atrás y la referencia cobra enteros, así que esas vidas pagaban otra energía. Las vidas viejas quedan en results/camino/med/w4_spikes_decimales, fuera del veredicto. Mismas semillas, 71000-71299, con la corrección (5e69d3e9). Los brazos sin repaso no gastan decimales; se comprueba repitiendo un lote del default, que tiene que salir idéntico, y si no sale se rehacen todos"
 }
