@@ -68,9 +68,11 @@ def una(mundo, brazo, s):
     banco = mundo.removesuffix("_comun")
     ap, hp = EX.externo_aprendiz({"cerebro": {}}, banco, EX.criterios())
     if brazo == "v04":
-        hp = {**hp, "retro": k["retro"], "eta": json.loads((SAL / "tasas.json").read_text())[banco]}
+        hp = {**hp, "retro": k["retro"]}
     if mundo != banco:
         hp["eta"] = k.get("eta", 0.3)
+    elif brazo == "v04":
+        hp["eta"] = json.loads((SAL / "tasas.json").read_text())[banco]
     r = XE.correr(banco, ap, hp, s)
     return {"final": r["A"], "en_linea": r["en_linea"], "cpu": -r["cpu_s"], "eta": hp["eta"]}
 
