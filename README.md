@@ -758,6 +758,14 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](#615-etapa-3-crédito-entre
     - **El caso que lo mostró:** notar el cambio al ver se dio por refutado porque en el espejo cambia de rama en más del 20 % de las vidas, un límite elegido a mano. Contra la
       vigente, en el espejo no pierde: vuelve a dominar en 24 631 pasos contra 25 618, IC [−3 165, 5 138].
 
+14. **Se avanza por escalones** (metadato: 2026-12-28). Un paquete de piezas no se acepta ni se rechaza entero.
+    - **Si mejora en algo y daña en otra cosa, se separa.** Entra primero la parte que mejora sin daño demostrado, con su propia medición. Lo que daña se corrige aparte y vuelve a
+      medirse sobre la red que haya quedado.
+    - **Cada escalón deja una red completa y mejor que la anterior**, con sus ganancias y sus pérdidas escritas.
+    - **La supervivencia (W4) se mira primero.** Una red que muere más de forma demostrada no pasa a ser la vigente; se busca qué parte lo causa.
+    - **El caso que lo mostró:** cuatro piezas juntas ganaban en casi todos los mundos y perdían en W4, 49 muertes de 200 contra 6. Sin una de ellas y con el azar atado a la
+      necesidad, 21 de 600 contra 6.
+
 **Reorientación: necesidad, plasticidad y supervivencia** (metadato: 2026-12-19). La etapa 3
 enseñó cada capa con la etiqueta de la respuesta correcta transportada por reglas locales, el
 problema clásico del campo. El avance fue chico: la sonda de la capa 3 pasó de 27.49 % (H3d) a
