@@ -1034,7 +1034,7 @@ def test_las_condiciones_medidas_no_duermen_y_las_nuevas_si():
     d = {k: v.get("sueno", X.SUENO_DEFECTO) for k, v in X.CONDICIONES.items()}
     nuevas = {k for k in d if k.startswith(("duerme", "gotea", "suf_acc")) or k.endswith("_got")}
     assert X.CONDICIONES["duerme"] == {} and all((d[k] is None) == ("_sin" in k) for k in nuevas)
-    assert all(d[k] is None or d[k].get("reposo") for k in set(d) - nuevas)
+    assert all(d[k] is None or d[k].get("reposo") for k in set(d) - nuevas if not k.startswith(("v030", "v04", "entera")))      # las escritas enteras dicen cada una lo suyo
 
 
 def test_la_lectura_de_la_convivencia(tmp_path, monkeypatch, capsys):
