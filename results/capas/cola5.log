@@ -1736,3 +1736,78 @@ Traceback (most recent call last):
                                             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
 KeyError: 'pmnist_agem'
    breakout default 41000 {'final': 2.56, 'rapidez': -200000.0, 'gasto': -0.001}
+fatal: unable to access 'https://github.com/hernanbarreto/bioelastic_snn/': Failed to connect to 127.0.0.1 port 33707 after 0 ms: Couldn't connect to server
+warning: push negotiation failed; proceeding anyway with push
+   smnist_mir 0.03 100 {'A': 0.30897693127357684, 'en_linea': 0.6274, 'cpu_s': 4.5104579650000005}
+   smnist_mir 0.03 101 {'A': 0.28898606863249326, 'en_linea': 0.5892, 'cpu_s': 4.393779439}
+   smnist_mir 0.1 100 {'A': 0.27259437433804395, 'en_linea': 0.8866, 'cpu_s': 4.335697034000001}
+   smnist_mir 0.1 101 {'A': 0.27274042863096587, 'en_linea': 0.8828, 'cpu_s': 4.37057985}
+   smnist_mir 0.3 100 {'A': 0.26816642366459315, 'en_linea': 0.932, 'cpu_s': 4.418526876999998}
+   smnist_mir 0.3 101 {'A': 0.2576187654291455, 'en_linea': 0.9266, 'cpu_s': 4.441255888000001}
+   smnist_mir 0.01 100 {'A': 0.20552004140940022, 'en_linea': 0.177, 'cpu_s': 4.472268825000004}
+   smnist_mir 0.01 101 {'A': 0.20462999864298315, 'en_linea': 0.1802, 'cpu_s': 4.5148900830000045}
+{
+ "smnist_mir": [
+  0.03,
+  [
+   {
+    "eta": 0.03,
+    "A": 0.298981499953035,
+    "en_linea": 0.6083
+   },
+   {
+    "eta": 0.1,
+    "A": 0.2726674014845049,
+    "en_linea": 0.8847
+   },
+   {
+    "eta": 0.3,
+    "A": 0.2628925945468693,
+    "en_linea": 0.9293
+   },
+   {
+    "eta": 0.01,
+    "A": 0.20507502002619168,
+    "en_linea": 0.17859999999999998
+   }
+  ]
+ ]
+}
+   smnist_mir 0.03 100 {'A': 0.30897693127357684, 'en_linea': 0.6274, 'cpu_s': 4.5104579650000005}
+   smnist_mir 0.03 101 {'A': 0.28898606863249326, 'en_linea': 0.5892, 'cpu_s': 4.393779439}
+   smnist_mir 0.1 100 {'A': 0.27259437433804395, 'en_linea': 0.8866, 'cpu_s': 4.335697034000001}
+   smnist_mir 0.1 101 {'A': 0.27274042863096587, 'en_linea': 0.8828, 'cpu_s': 4.37057985}
+   smnist_mir 0.3 100 {'A': 0.26816642366459315, 'en_linea': 0.932, 'cpu_s': 4.418526876999998}
+   smnist_mir 0.3 101 {'A': 0.2576187654291455, 'en_linea': 0.9266, 'cpu_s': 4.441255888000001}
+   smnist_mir 0.01 100 {'A': 0.20552004140940022, 'en_linea': 0.177, 'cpu_s': 4.472268825000004}
+   smnist_mir 0.01 101 {'A': 0.20462999864298315, 'en_linea': 0.1802, 'cpu_s': 4.5148900830000045}
+{
+ "smnist_mir": [
+  0.03,
+  [
+   {
+    "eta": 0.03,
+    "A": 0.298981499953035,
+    "en_linea": 0.6083
+   },
+   {
+    "eta": 0.1,
+    "A": 0.2726674014845049,
+    "en_linea": 0.8847
+   },
+   {
+    "eta": 0.3,
+    "A": 0.2628925945468693,
+    "en_linea": 0.9293
+   },
+   {
+    "eta": 0.01,
+    "A": 0.20507502002619168,
+    "en_linea": 0.17859999999999998
+   }
+  ]
+ ]
+}
+   pmnist_agem 0.03 100 {'A': 0.5002117647058822, 'en_linea': 0.9379088235294117, 'cpu_s': 438.430611007}
+   pmnist_agem 0.03 101 {'A': 0.5066058823529411, 'en_linea': 0.9368852941176471, 'cpu_s': 434.95752207}
+experiments/cola_capas5.sh: line 1: kill: (12439) - No such process
