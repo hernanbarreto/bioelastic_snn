@@ -1,0 +1,1 @@
+{"agente": {"algo": "stream", "ocultas": [128, 128], "gamma": 0.99, "lam": 0.8, "entropia": 0.2, "rala": 0.95, "paso": {"maximo": {"lr_pi": 0.0001, "lr_v": 0.0003, "beta": 0.99995}}}, "pasos": 500000, "copias": 1, "publicado": null, "mejor": -84.07172995780591, "azar": -96.69902912621359}

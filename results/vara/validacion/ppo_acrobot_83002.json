@@ -1,0 +1,1 @@
+{"agente": {"algo": "ppo", "ocultas": [64, 64], "lr": 0.0003, "entropia": 0.0, "recorte": 0.2, "lote": 64, "tramo": 256, "lam": 0.94, "gamma": 0.99, "epocas": 4, "normaliza": true}, "pasos": 1000000, "copias": 16, "publicado": -73.506, "mejor": -74.89138576779027, "azar": -78.56692913385827}
