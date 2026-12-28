@@ -36,6 +36,8 @@ pub struct Actos {
     /// El último cambio, mientras no se confirma: cómo estaba, y cuánto mejor, y cuánto peor que lo suyo, se explica lo que vio después si nada
     /// hubiera cambiado; y qué asignación la llevó a cambiar, con cuánto: si se desmiente, es lo que tiene que superar la próxima.
     prueba: Option<(Vec<usize>, [f64; 2], usize, f64)>,
+    /// Las coordenadas que había al hacerlo.
+    pub w_antes: Vec<f64>,
 }
 
 impl Actos {
@@ -67,6 +69,7 @@ impl Actos {
             k: 0,
             contados: 0,
             prueba: None,
+            w_antes: Vec::new(),
         }
     }
 
@@ -91,6 +94,11 @@ impl Actos {
     /// ¿El último cambio está a prueba?
     pub fn a_prueba(&self) -> bool {
         self.prueba.is_some()
+    }
+
+    /// Lo que se guarda no puede ser lo que está a prueba: los actos y las coordenadas de antes.
+    pub fn firme(&self) -> Option<(&[usize], &[f64])> {
+        self.prueba.as_ref().map(|p| (&p.0[..], &self.w_antes[..]))
     }
 
     /// La intención i, estando en la línea v, tuvo el efecto c; peso: cuánto se conoce la línea. Devuelve si cambió qué acto se hace para alguna.

@@ -807,6 +807,10 @@ impl Ramas {
         }
         self.todas[i].cuenta = self.cuenta;
         self.todas[i].mapa = self.actos.mapa.clone();
+        if let Some((mapa, w)) = self.actos.firme() {
+            self.todas[i].mapa.copy_from_slice(mapa);
+            self.todas[i].pesos.marco[0].copy_from_slice(w);
+        }
         self.todas[i].lenta = v.lenta.as_ref().map(|l| l.to_vec()).unwrap_or_default();
         if self.mantiene {
             self.todas[i].casos = self.casos.iter().cloned().collect();

@@ -1325,10 +1325,10 @@ impl Cerebro {
                     // sus actos cambiaron: usa para cada cosa el que ahora la hace, y el marco vuelve a ser el de siempre; si se desmiente, todo
                     // queda como estaba
                     if r.actos.a_prueba() {
-                        m.antes_w.copy_from_slice(&m.w);
+                        r.actos.w_antes.clone_from(&m.w);
                         m.w.copy_from_slice(&m.lenta);
                     } else {
-                        m.w.copy_from_slice(&m.antes_w);
+                        m.w.copy_from_slice(&r.actos.w_antes);
                     }
                     r.anota("actos");
                 }
