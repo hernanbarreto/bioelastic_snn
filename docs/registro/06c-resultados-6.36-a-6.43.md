@@ -1431,6 +1431,9 @@ Ninguna de las tres ve un cambio de meta con todo lo demás igual, como atrapar 
 **Limitaciones.** Los juegos de las familias son parecidos y el cuerpo dice qué actos se oponen. Falta Breakout. Las familias, el espejo, la calle y Pong se midieron con `entera_got`, sin las piezas que se le suman. La red vigente al preinscribir era la 0.3.0; al leer, la 0.4.0: se informan las dos.
 
 
+**Videos de la 0.5.0** (`results/version05/videos/`, `experiments/videos_v05.py`; Figura 1 del README). Cada vida grabada repite, con el default del paquete, los números de la vida medida. La regla de elección es la vida más cercana a la mediana de lo que el video muestra. **En «No olvidar» la regla se cambió después de ver un video:** la primera, por
+pasos hasta dominar los cinco desafíos, daba la semilla 61236, que al volver a CartPole falla 7 de sus primeros 14 intentos. La publicada, 61417, no falla. Por eso la figura informa la proporción: 235 de 300 vidas no fallan ninguno de los primeros 10.
+
 ### 6.42 El resultado del propio desafío como premio
 
 **A la red que ahorra, acertar casi no la premia** ([6.38](#638-qué-es-necesario-auditoría-del-default)): el premio del actor es lo que baja el hambre. Acá se agrega un premio que sale del propio resultado. **Premiar acertar más de lo que venía
