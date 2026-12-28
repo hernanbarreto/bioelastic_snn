@@ -19,7 +19,9 @@ Tantear (tantea=True). A veces cambiaron y jugando no hay cómo saberlo: en Pong
 paleta queda contra un extremo y casi nada se mueve. Entonces prueba sus actos a propósito. Hacen falta las dos cosas: que lo que hace haya dejado de
 mover algo, y que lo que sabía haya dejado de alcanzar (suficiencia.py). Perder solo no es motivo, porque un juego más difícil también se pierde, y no
 moverse tampoco, porque se puede estar esperando. Pide cada acto veinte pasos seguidos, con un empujón a las preferencias, hasta que una asignación les
-gana a todas, la de siempre incluida, o hasta `HASTA` pasos. No vuelve a hacerlo hasta que alcance y deje de alcanzar otra vez.
+gana a todas, la de siempre incluida, o hasta `HASTA` pasos. La duda vence:
+pasados otros tantos pasos sin alcanzar, ya está aprendiendo otra cosa. No vuelve a hacerlo hasta que alcance y deje de alcanzar otra vez.
+Mientras tantea no está haciendo lo que sabe: sus fallos no juzgan a la rama ni a la suficiencia, y el actor y el crítico no aprenden (cerebro.py).
 
 Límites. Sin tantear, en Pong ve la pelota respecto de la paleta, y con los mandos invertidos la paleta queda contra un extremo: casi nada se mueve, y jugando no
 hay cómo distinguir la inversión de otra cosa (diag_actos.py, sostener).
@@ -60,6 +62,7 @@ class Actos:
         if tantea:
             self.marca, self.tramo = [0.0] * (q + 1), [0.0] * (q + 1)       # la última es la de que lo que hace no mueve nada
         self.alcanza = self.sabia = self.buscando = False   # lo que sabe alcanza; alcanzaba y no se tanteó desde entonces; prueba una rama
+        self.hace = 0                                       # hace cuántos pasos que no alcanza
         self.quieto = 0.0                                   # cuánto mejor se explica lo que ve si nada de lo que hace mueve algo, acumulado desde cero
         self.tanteo: list | None = None                     # cuánto explica cada asignación, la de siempre primero; cuántos pasos lleva; con cuánto empezó
 
@@ -128,7 +131,8 @@ class Actos:
     def ahora(self, alcanza: bool, buscando: bool) -> None:
         """Si lo que sabe alcanza, y si está probando una rama: ahí los fallos juzgan a la rama y no se tantea."""
         self.alcanza, self.buscando = bool(alcanza), bool(buscando)
-        self.sabia = self.sabia or self.alcanza
+        self.hace = 0 if self.alcanza else self.hace + 1
+        self.sabia = (self.sabia or self.alcanza) and self.hace <= HASTA        # más tarde ya está aprendiendo otra cosa
 
     def _quieto(self, i: int, c: int, peso: float) -> None:
         """Compara lo que hace con el acto que menos mueve."""

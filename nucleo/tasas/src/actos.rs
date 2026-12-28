@@ -33,6 +33,8 @@ pub struct Actos {
     /// Lo que sabe alcanza; alcanzaba, y no se tanteó desde entonces; está probando una rama.
     alcanza: bool,
     sabia: bool,
+    /// Hace cuántos pasos que no alcanza.
+    hace: usize,
     buscando: bool,
     /// Cuánto mejor se explica lo que ve si nada de lo que hace mueve algo, acumulado desde cero.
     quieto: f64,
@@ -81,6 +83,7 @@ impl Actos {
             tantea,
             alcanza: false,
             sabia: false,
+            hace: 0,
             buscando: false,
             quieto: 0.0,
             tanteo: None,
@@ -185,7 +188,8 @@ impl Actos {
     /// Si lo que sabe alcanza, y si está probando una rama: ahí los fallos juzgan a la rama y no se tantea.
     pub fn ahora(&mut self, alcanza: bool, buscando: bool) {
         (self.alcanza, self.buscando) = (alcanza, buscando);
-        self.sabia |= alcanza;
+        self.hace = if alcanza { 0 } else { self.hace + 1 };
+        self.sabia = (self.sabia || alcanza) && self.hace <= HASTA; // más tarde ya está aprendiendo otra cosa
     }
 
     /// Compara lo que hace con el acto que menos mueve.
