@@ -1,0 +1,1201 @@
+familia v05 56600 [('atrapar', 14545, True, 0.852), ('carro', 15782, True, 0.481), ("pong'", 20000, True, 0.916)] 3.6 s
+familia v05_sep 56600 [('atrapar', 14545, True, 0.852), ('carro', 20408, True, 0.538), ("pong'", 18661, True, 0.921)] 3.5 s
+familia v05 56601 [('atrapar', 14635, True, 0.857), ('carro', 17016, True, 0.522), ("pong'", 24124, True, 0.88)] 3.5 s
+familia v05_sep 56601 [('atrapar', 14635, True, 0.857), ('carro', 17016, True, 0.515), ("pong'", 16634, True, 0.953)] 2.9 s
+familia v05 56602 [('atrapar', 11863, True, 0.87), ('carro', 18942, True, 0.471), ("pong'", 17233, True, 0.947)] 3.2 s
+familia v05_sep 56602 [('atrapar', 11863, True, 0.87), ('carro', 18942, True, 0.471), ("pong'", 18235, True, 0.916)] 3.7 s
+familia v05 56603 [('atrapar', 13033, True, 0.843), ('carro', 17733, True, 0.479), ("pong'", 18197, True, 0.904)] 3.9 s
+familia v05_sep 56603 [('atrapar', 13033, True, 0.843), ('carro', 17733, True, 0.479), ("pong'", 20980, True, 0.932)] 3.5 s
+familia v05 56604 [('atrapar', 13924, True, 0.842), ('carro', 17329, True, 0.465), ("pong'", 17970, True, 0.945)] 3.6 s
+familia v05_sep 56604 [('atrapar', 13924, True, 0.842), ('carro', 17329, True, 0.465), ("pong'", 16539, True, 0.966)] 3.5 s
+familia v05 56605 [('atrapar', 14239, True, 0.852), ('carro', 19761, True, 0.513), ("pong'", 16135, True, 0.967)] 3.6 s
+familia v05_sep 56605 [('atrapar', 14239, True, 0.851), ('carro', 18125, True, 0.353), ("pong'", 17606, True, 0.98)] 4.2 s
+familia v05 56606 [('atrapar', 12673, True, 0.865), ('carro', 17681, True, 0.437), ("pong'", 30834, True, 0.866)] 4.5 s
+familia v05_sep 56606 [('atrapar', 12673, True, 0.865), ('carro', 17681, True, 0.437), ("pong'", 19719, True, 0.866)] 4.1 s
+familia v05 56607 [('atrapar', 12691, True, 0.866), ('carro', 17116, True, 0.485), ("pong'", 19189, True, 0.953)] 3.7 s
+familia v05_sep 56607 [('atrapar', 12691, True, 0.866), ('carro', 17116, True, 0.477), ("pong'", 16795, True, 0.937)] 3.6 s
+familia v05 56608 [('atrapar', 12691, True, 0.856), ('carro', 16339, True, 0.481), ("pong'", 20595, True, 0.877)] 4.0 s
+familia v05_sep 56608 [('atrapar', 12691, True, 0.856), ('carro', 16339, True, 0.481), ("pong'", 17102, True, 0.921)] 3.6 s
+familia v05 56609 [('atrapar', 13915, True, 0.876), ('carro', 20273, True, 0.519), ("pong'", 18156, True, 0.962)] 4.0 s
+familia v05_sep 56609 [('atrapar', 13915, True, 0.876), ('carro', 20273, True, 0.519), ("pong'", 15982, True, 0.989)] 3.9 s
+familia v05 56610 [('atrapar', 12322, True, 0.835), ('carro', 18610, True, 0.497), ("pong'", 18330, True, 0.9)] 3.9 s
+familia v05_sep 56610 [('atrapar', 12322, True, 0.835), ('carro', 18610, True, 0.497), ("pong'", 18847, True, 0.886)] 3.8 s
+familia v05 56611 [('atrapar', 12736, True, 0.865), ('carro', 17069, True, 0.504), ("pong'", 15429, True, 0.978)] 2.7 s
+familia v05_sep 56611 [('atrapar', 12736, True, 0.865), ('carro', 17069, True, 0.504), ("pong'", 22707, True, 0.922)] 4.0 s
+familia v05 56612 [('atrapar', 12781, True, 0.821), ('carro', 18422, True, 0.486), ("pong'", 16797, True, 0.961)] 3.8 s
+familia v05_sep 56612 [('atrapar', 12781, True, 0.816), ('carro', 21941, True, 0.401), ("pong'", 18467, True, 0.891)] 4.5 s
+familia v05 56613 [('atrapar', 12043, True, 0.846), ('carro', 16575, True, 0.532), ("pong'", 18603, True, 0.948)] 3.5 s
+familia v05_sep 56613 [('atrapar', 12043, True, 0.846), ('carro', 16575, True, 0.532), ("pong'", 21111, True, 0.932)] 3.7 s
+familia v05 56614 [('atrapar', 12736, True, 0.835), ('carro', 16704, True, 0.53), ("pong'", 19142, True, 0.931)] 3.6 s
+familia v05_sep 56614 [('atrapar', 12736, True, 0.835), ('carro', 16704, True, 0.53), ("pong'", 25241, True, 0.917)] 3.5 s
+familia v05 56615 [('atrapar', 12979, True, 0.827), ('carro', 16606, True, 0.448), ("pong'", 23330, True, 0.917)] 3.9 s
+familia v05_sep 56615 [('atrapar', 12979, True, 0.83), ('carro', 18550, True, 0.54), ("pong'", 20456, True, 0.949)] 3.3 s
+familia v05 56616 [('atrapar', 12115, True, 0.848), ('carro', 17646, True, 0.496), ("pong'", 17615, True, 0.931)] 4.2 s
+familia v05_sep 56616 [('atrapar', 12115, True, 0.848), ('carro', 17756, True, 0.5), ("pong'", 20943, True, 0.889)] 4.1 s
+familia v05 56617 [('atrapar', 13690, True, 0.829), ('carro', 20158, True, 0.619), ("pong'", 28596, True, 0.873)] 4.4 s
+familia v05_sep 56617 [('atrapar', 13690, True, 0.829), ('carro', 20158, True, 0.619), ("pong'", 18455, True, 0.932)] 3.4 s
+familia v05 56618 [('atrapar', 11935, True, 0.82), ('carro', 19573, True, 0.55), ("pong'", 18960, True, 0.942)] 3.8 s
+familia v05_sep 56618 [('atrapar', 11935, True, 0.82), ('carro', 19573, True, 0.55), ("pong'", 17423, True, 0.948)] 3.9 s
+familia v05 56619 [('atrapar', 13105, True, 0.875), ('carro', 28836, True, 0.525), ("pong'", 17728, True, 0.955)] 3.5 s
+familia v05_sep 56619 [('atrapar', 13105, True, 0.875), ('carro', 28839, True, 0.527), ("pong'", 17931, True, 0.923)] 3.7 s
+familia v05 56620 [('atrapar', 13123, True, 0.849), ('carro', 34676, True, 0.582), ("pong'", 15536, True, 0.989)] 3.4 s
+familia v05_sep 56620 [('atrapar', 13123, True, 0.849), ('carro', 26555, True, 0.546), ("pong'", 19560, True, 0.966)] 3.4 s
+familia v05 56621 [('atrapar', 16993, True, 0.819), ('carro', 17281, True, 0.39), ("pong'", 21588, True, 0.885)] 4.0 s
+familia v05_sep 56621 [('atrapar', 16993, True, 0.834), ('carro', 16201, True, 0.485), ("pong'", 16855, True, 0.959)] 3.4 s
+familia v05 56622 [('atrapar', 15373, True, 0.844), ('carro', 16657, True, 0.485), ("pong'", 26832, True, 0.891)] 4.1 s
+familia v05_sep 56622 [('atrapar', 15373, True, 0.844), ('carro', 16657, True, 0.485), ("pong'", 15737, True, 0.978)] 3.4 s
+familia v05 56623 [('atrapar', 13798, True, 0.841), ('carro', 21066, True, 0.5), ("pong'", 15996, True, 0.968)] 3.7 s
+familia v05_sep 56623 [('atrapar', 13798, True, 0.843), ('carro', 19205, True, 0.442), ("pong'", 16211, True, 0.966)] 3.5 s
+familia v05 56624 [('atrapar', 13366, True, 0.83), ('carro', 18080, True, 0.479), ("pong'", 19534, True, 0.926)] 3.5 s
+familia v05_sep 56624 [('atrapar', 13366, True, 0.83), ('carro', 18080, True, 0.465), ("pong'", 17408, True, 0.948)] 3.3 s
+familia v05 56625 [('atrapar', 12223, True, 0.876), ('carro', 17096, True, 0.514), ("pong'", 17249, True, 0.957)] 3.2 s
+familia v05_sep 56625 [('atrapar', 12223, True, 0.876), ('carro', 17096, True, 0.507), ("pong'", 32637, True, 0.865)] 4.4 s
+familia v05 56626 [('atrapar', 12934, True, 0.844), ('carro', 14504, True, 0.496), ("pong'", 16571, True, 0.931)] 2.6 s
+familia v05_sep 56626 [('atrapar', 12934, True, 0.844), ('carro', 14504, True, 0.496), ("pong'", 16741, True, 0.946)] 2.7 s
+familia v05 56627 [('atrapar', 12925, True, 0.805), ('carro', 20677, True, 0.443), ("pong'", 19798, True, 0.928)] 3.9 s
+familia v05_sep 56627 [('atrapar', 12925, True, 0.818), ('carro', 17756, True, 0.489), ("pong'", 18472, True, 0.902)] 3.5 s
+familia v05 56628 [('atrapar', 14158, True, 0.863), ('carro', 15315, True, 0.492), ("pong'", 16444, True, 0.944)] 2.8 s
+familia v05_sep 56628 [('atrapar', 14158, True, 0.863), ('carro', 15315, True, 0.492), ("pong'", 20829, True, 0.914)] 3.2 s
+familia v05 56629 [('atrapar', 14284, True, 0.854), ('carro', 18956, True, 0.49), ("pong'", 15243, True, 0.972)] 3.1 s
+familia v05_sep 56629 [('atrapar', 14284, True, 0.854), ('carro', 18956, True, 0.49), ("pong'", 16528, True, 0.933)] 3.1 s
+familia v05 56630 [('atrapar', 12403, True, 0.853), ('carro', 19850, True, 0.507), ("pong'", 16054, True, 0.965)] 3.0 s
+familia v05_sep 56630 [('atrapar', 12403, True, 0.853), ('carro', 19850, True, 0.507), ("pong'", 19187, True, 0.952)] 3.3 s
+familia v05 56631 [('atrapar', 12610, True, 0.865), ('carro', 20544, True, 0.494), ("pong'", 20182, True, 0.942)] 3.5 s
+familia v05_sep 56631 [('atrapar', 12610, True, 0.865), ('carro', 20541, True, 0.5), ("pong'", 22221, True, 0.944)] 3.5 s
+familia v05 56632 [('atrapar', 12844, True, 0.834), ('carro', 16340, True, 0.549), ("pong'", 18168, True, 0.938)] 3.0 s
+familia v05_sep 56632 [('atrapar', 12844, True, 0.84), ('carro', 16808, True, 0.492), ("pong'", 16896, True, 0.962)] 3.2 s
+familia v05 56633 [('atrapar', 13033, True, 0.838), ('carro', 23762, True, 0.335), ("pong'", 17891, True, 0.946)] 4.0 s
+familia v05_sep 56633 [('atrapar', 13033, True, 0.834), ('carro', 19719, True, 0.497), ("pong'", 16801, True, 0.951)] 3.4 s
+familia v05 56634 [('atrapar', 12997, True, 0.831), ('carro', 18380, True, 0.49), ("pong'", 15233, True, 0.983)] 3.2 s
+familia v05_sep 56634 [('atrapar', 12997, True, 0.832), ('carro', 22014, True, 0.394), ("pong'", 16791, True, 0.969)] 3.6 s
+familia v05 56635 [('atrapar', 14122, True, 0.836), ('carro', 18661, True, 0.422), ("pong'", 16335, True, 0.936)] 3.5 s
+familia v05_sep 56635 [('atrapar', 14122, True, 0.836), ('carro', 18661, True, 0.422), ("pong'", 17232, True, 0.935)] 3.7 s
+familia v05 56636 [('atrapar', 12700, True, 0.823), ('carro', 17677, True, 0.49), ("pong'", 17455, True, 0.935)] 3.3 s
+familia v05_sep 56636 [('atrapar', 12700, True, 0.823), ('carro', 17677, True, 0.49), ("pong'", 16180, True, 0.951)] 3.5 s
+familia v05 56637 [('atrapar', 12520, True, 0.862), ('carro', 18166, True, 0.507), ("pong'", 16786, True, 0.959)] 3.2 s
+familia v05_sep 56637 [('atrapar', 12520, True, 0.862), ('carro', 18166, True, 0.507), ("pong'", 16786, True, 0.959)] 3.3 s
+familia v05 56638 [('atrapar', 13924, True, 0.873), ('carro', 16392, True, 0.595), ("pong'", 16289, True, 0.983)] 2.9 s
+familia v05_sep 56638 [('atrapar', 13924, True, 0.873), ('carro', 16392, True, 0.595), ("pong'", 16289, True, 0.983)] 3.0 s
+familia v05 56639 [('atrapar', 12349, True, 0.852), ('carro', 20318, True, 0.462), ("pong'", 16642, True, 0.956)] 3.3 s
+familia v05_sep 56639 [('atrapar', 12349, True, 0.852), ('carro', 20318, True, 0.445), ("pong'", 15838, True, 0.965)] 2.9 s
+familia v05 56640 [('atrapar', 13717, True, 0.815), ('carro', 21332, True, 0.506), ("pong'", 16428, True, 0.969)] 3.5 s
+familia v05_sep 56640 [('atrapar', 13717, True, 0.835), ('carro', 20445, True, 0.523), ("pong'", 18651, True, 0.893)] 3.9 s
+familia v05 56641 [('atrapar', 14167, True, 0.848), ('carro', 15064, True, 0.447), ("pong'", 20336, True, 0.879)] 3.5 s
+familia v05_sep 56641 [('atrapar', 14167, True, 0.848), ('carro', 15064, True, 0.447), ("pong'", 20640, True, 0.875)] 3.3 s
+familia v05 56642 [('atrapar', 12331, True, 0.818), ('carro', 18424, True, 0.5), ("pong'", 16864, True, 0.969)] 3.2 s
+familia v05_sep 56642 [('atrapar', 12331, True, 0.818), ('carro', 18424, True, 0.5), ("pong'", 16864, True, 0.969)] 3.2 s
+familia v05 56643 [('atrapar', 16084, True, 0.844), ('carro', 17692, True, 0.53), ("pong'", 19836, True, 0.973)] 3.1 s
+familia v05_sep 56643 [('atrapar', 15949, True, 0.837), ('carro', 18432, True, 0.542), ("pong'", 17179, True, 0.955)] 3.1 s
+familia v05 56644 [('atrapar', 13330, True, 0.831), ('carro', 20517, True, 0.51), ("pong'", 18420, True, 0.957)] 2.8 s
+familia v05_sep 56644 [('atrapar', 13330, True, 0.831), ('carro', 20517, True, 0.516), ("pong'", 16173, True, 0.907)] 2.7 s
+familia v05 56645 [('atrapar', 14221, True, 0.859), ('carro', 17682, True, 0.486), ("pong'", 17636, True, 0.928)] 3.1 s
+familia v05_sep 56645 [('atrapar', 14221, True, 0.859), ('carro', 17682, True, 0.479), ("pong'", 20077, True, 0.906)] 3.6 s
+familia v05 56646 [('atrapar', 11908, True, 0.825), ('carro', 15891, True, 0.521), ("pong'", 16630, True, 0.958)] 2.9 s
+familia v05_sep 56646 [('atrapar', 11908, True, 0.825), ('carro', 15891, True, 0.521), ("pong'", 16063, True, 0.96)] 3.3 s
+familia v05 56647 [('atrapar', 12592, True, 0.841), ('carro', 16823, True, 0.481), ("pong'", 15868, True, 0.966)] 3.3 s
+familia v05_sep 56647 [('atrapar', 12592, True, 0.841), ('carro', 16823, True, 0.481), ("pong'", 15868, True, 0.966)] 3.3 s
+familia v05 56648 [('atrapar', 13348, True, 0.865), ('carro', 16978, True, 0.527), ("pong'", 15723, True, 0.935)] 3.2 s
+familia v05_sep 56648 [('atrapar', 13348, True, 0.865), ('carro', 16978, True, 0.527), ("pong'", 17587, True, 0.883)] 3.4 s
+familia v05 56649 [('atrapar', 13384, True, 0.849), ('carro', 17381, True, 0.482), ("pong'", 21142, True, 0.965)] 3.5 s
+familia v05_sep 56649 [('atrapar', 13384, True, 0.853), ('carro', 17112, True, 0.5), ("pong'", 27993, True, 0.901)] 3.0 s
+familia v05 56650 [('atrapar', 14221, True, 0.87), ('carro', 17391, True, 0.493), ("pong'", 15995, True, 0.978)] 2.9 s
+familia v05_sep 56650 [('atrapar', 14221, True, 0.87), ('carro', 17391, True, 0.493), ("pong'", 16997, True, 0.941)] 3.2 s
+familia v05 56651 [('atrapar', 12214, True, 0.782), ('carro', 18532, True, 0.637), ("pong'", 16945, True, 0.941)] 3.1 s
+familia v05_sep 56651 [('atrapar', 12214, True, 0.799), ('carro', 16484, True, 0.504), ("pong'", 16997, True, 0.933)] 3.1 s
+familia v05 56652 [('atrapar', 13843, True, 0.837), ('carro', 17199, True, 0.471), ("pong'", 17576, True, 0.941)] 3.4 s
+familia v05_sep 56652 [('atrapar', 13843, True, 0.841), ('carro', 18559, True, 0.477), ("pong'", 15892, True, 0.896)] 3.4 s
+familia v05 56653 [('atrapar', 12520, True, 0.816), ('carro', 18459, True, 0.43), ("pong'", 16165, True, 0.966)] 3.4 s
+familia v05_sep 56653 [('atrapar', 12520, True, 0.816), ('carro', 18459, True, 0.43), ("pong'", 18769, True, 0.942)] 3.6 s
+familia v05 56654 [('atrapar', 13465, True, 0.818), ('carro', 15888, True, 0.525), ("pong'", 16369, True, 0.952)] 3.1 s
+familia v05_sep 56654 [('atrapar', 13465, True, 0.818), ('carro', 15888, True, 0.525), ("pong'", 23187, True, 0.927)] 3.6 s
+familia v05 56655 [('atrapar', 12772, True, 0.835), ('carro', 16553, True, 0.493), ("pong'", 17790, True, 0.93)] 3.2 s
+familia v05_sep 56655 [('atrapar', 12772, True, 0.835), ('carro', 16553, True, 0.493), ("pong'", 17170, True, 0.922)] 2.5 s
+familia v05 56656 [('atrapar', 12484, True, 0.813), ('carro', 16675, True, 0.496), ("pong'", 17575, True, 0.916)] 2.8 s
+familia v05_sep 56656 [('atrapar', 12484, True, 0.818), ('carro', 16861, True, 0.5), ("pong'", 16629, True, 0.963)] 2.8 s
+familia v05 56657 [('atrapar', 14437, True, 0.846), ('carro', 18208, True, 0.48), ("pong'", 22293, True, 0.96)] 3.0 s
+familia v05_sep 56657 [('atrapar', 14437, True, 0.846), ('carro', 18208, True, 0.48), ("pong'", 23022, True, 0.961)] 3.0 s
+familia v05 56658 [('atrapar', 12736, True, 0.864), ('carro', 18419, True, 0.514), ("pong'", 19560, True, 0.897)] 2.7 s
+familia v05_sep 56658 [('atrapar', 12736, True, 0.864), ('carro', 18419, True, 0.507), ("pong'", 18846, True, 0.91)] 2.7 s
+familia v05 56659 [('atrapar', 13393, True, 0.857), ('carro', 16514, True, 0.46), ("pong'", 17323, True, 0.967)] 2.4 s
+familia v05_sep 56659 [('atrapar', 13393, True, 0.849), ('carro', 17511, True, 0.451), ("pong'", 16593, True, 0.961)] 2.6 s
+familia v05 56660 [('atrapar', 13780, True, 0.877), ('carro', 17235, True, 0.633), ("pong'", 17283, True, 0.927)] 2.3 s
+familia v05_sep 56660 [('atrapar', 13780, True, 0.877), ('carro', 17235, True, 0.625), ("pong'", 20356, True, 0.924)] 2.4 s
+familia v05 56661 [('atrapar', 13195, True, 0.868), ('carro', 14964, True, 0.456), ("pong'", 16819, True, 0.943)] 2.3 s
+familia v05_sep 56661 [('atrapar', 13195, True, 0.868), ('carro', 14964, True, 0.464), ("pong'", 16096, True, 0.939)] 2.2 s
+familia v05 56662 [('atrapar', 14626, True, 0.842), ('carro', 17574, True, 0.482), ("pong'", 20747, True, 0.97)] 2.5 s
+familia v05_sep 56662 [('atrapar', 14626, True, 0.842), ('carro', 17574, True, 0.489), ("pong'", 16493, True, 0.974)] 2.8 s
+familia v05 56663 [('atrapar', 13393, True, 0.866), ('carro', 18381, True, 0.451), ("pong'", 17199, True, 0.916)] 3.2 s
+familia v05_sep 56663 [('atrapar', 13393, True, 0.866), ('carro', 18381, True, 0.451), ("pong'", 16232, True, 0.969)] 2.6 s
+familia v05 56664 [('atrapar', 12196, True, 0.849), ('carro', 14753, True, 0.504), ("pong'", 22420, True, 0.96)] 1.9 s
+familia v05_sep 56664 [('atrapar', 12196, True, 0.849), ('carro', 14753, True, 0.504), ("pong'", 20143, True, 0.968)] 2.3 s
+familia v05 56665 [('atrapar', 12772, True, 0.847), ('carro', 15681, True, 0.416), ("pong'", 22403, True, 0.92)] 2.4 s
+familia v05_sep 56665 [('atrapar', 12772, True, 0.847), ('carro', 17999, True, 0.453), ("pong'", 21943, True, 0.976)] 2.7 s
+familia v05 56666 [('atrapar', 12142, True, 0.861), ('carro', 17762, True, 0.48), ("pong'", 22091, True, 0.944)] 2.7 s
+familia v05_sep 56666 [('atrapar', 12142, True, 0.861), ('carro', 17762, True, 0.48), ("pong'", 17333, True, 0.941)] 2.5 s
+familia v05 56667 [('atrapar', 12133, True, 0.846), ('carro', 18540, True, 0.483), ("pong'", 25398, True, 0.953)] 2.9 s
+familia v05_sep 56667 [('atrapar', 12133, True, 0.846), ('carro', 18540, True, 0.483), ("pong'", 16658, True, 0.955)] 2.6 s
+familia v05 56668 [('atrapar', 13357, True, 0.847), ('carro', 18908, True, 0.351), ("pong'", 55610, True, 0.918)] 5.0 s
+familia v05_sep 56668 [('atrapar', 13357, True, 0.847), ('carro', 18908, True, 0.351), ("pong'", 34185, True, 0.849)] 3.7 s
+familia v05 56669 [('atrapar', 14608, True, 0.842), ('carro', 17632, True, 0.519), ("pong'", 19424, True, 0.874)] 2.7 s
+familia v05_sep 56669 [('atrapar', 14608, True, 0.842), ('carro', 17632, True, 0.519), ("pong'", 17824, True, 0.926)] 2.6 s
+familia v05 56670 [('atrapar', 12853, True, 0.856), ('carro', 16506, True, 0.478), ("pong'", 18371, True, 0.936)] 2.6 s
+familia v05_sep 56670 [('atrapar', 12853, True, 0.856), ('carro', 16506, True, 0.478), ("pong'", 16240, True, 0.96)] 2.5 s
+familia v05 56671 [('atrapar', 13447, True, 0.867), ('carro', 18709, True, 0.463), ("pong'", 20721, True, 0.895)] 2.8 s
+familia v05_sep 56671 [('atrapar', 13447, True, 0.867), ('carro', 18709, True, 0.456), ("pong'", 24762, True, 0.884)] 3.3 s
+familia v05 56672 [('atrapar', 13168, True, 0.833), ('carro', 18477, True, 0.514), ("pong'", 20472, True, 0.918)] 2.8 s
+familia v05_sep 56672 [('atrapar', 13168, True, 0.833), ('carro', 18477, True, 0.514), ("pong'", 16332, True, 0.977)] 2.5 s
+familia v05 56673 [('atrapar', 13870, True, 0.835), ('carro', 18998, True, 0.432), ("pong'", 15799, True, 0.935)] 2.6 s
+familia v05_sep 56673 [('atrapar', 13870, True, 0.835), ('carro', 18998, True, 0.432), ("pong'", 16656, True, 0.948)] 2.7 s
+familia v05 56674 [('atrapar', 12817, True, 0.86), ('carro', 21229, True, 0.556), ("pong'", 17899, True, 0.949)] 2.6 s
+familia v05_sep 56674 [('atrapar', 12817, True, 0.869), ('carro', 22565, True, 0.567), ("pong'", 17460, True, 0.943)] 2.8 s
+familia v05 56675 [('atrapar', 13186, True, 0.857), ('carro', 16968, True, 0.444), ("pong'", 24630, True, 0.868)] 3.2 s
+familia v05_sep 56675 [('atrapar', 13186, True, 0.857), ('carro', 17213, True, 0.455), ("pong'", 16550, True, 0.933)] 2.7 s
+familia v05 56676 [('atrapar', 14833, True, 0.837), ('carro', 19511, True, 0.556), ("pong'", 16123, True, 0.963)] 2.8 s
+familia v05_sep 56676 [('atrapar', 14833, True, 0.837), ('carro', 19511, True, 0.556), ("pong'", 19595, True, 0.952)] 3.0 s
+familia v05 56677 [('atrapar', 13735, True, 0.839), ('carro', 18259, True, 0.497), ("pong'", 21335, True, 0.94)] 3.3 s
+familia v05_sep 56677 [('atrapar', 13735, True, 0.835), ('carro', 20722, True, 0.494), ("pong'", 20095, True, 0.966)] 2.9 s
+familia v05 56678 [('atrapar', 12907, True, 0.825), ('carro', 18114, True, 0.578), ("pong'", 16450, True, 0.967)] 2.5 s
+familia v05_sep 56678 [('atrapar', 12907, True, 0.814), ('carro', 20337, True, 0.555), ("pong'", 19743, True, 0.978)] 2.7 s
+familia v05 56679 [('atrapar', 13168, True, 0.799), ('carro', 17014, True, 0.493), ("pong'", 22323, True, 0.966)] 2.8 s
+familia v05_sep 56679 [('atrapar', 13168, True, 0.799), ('carro', 15461, True, 0.466), ("pong'", 16610, True, 0.979)] 2.4 s
+familia v05 56680 [('atrapar', 13582, True, 0.847), ('carro', 16739, True, 0.456), ("pong'", 16885, True, 0.944)] 2.5 s
+familia v05_sep 56680 [('atrapar', 13582, True, 0.847), ('carro', 16739, True, 0.456), ("pong'", 16507, True, 0.94)] 2.5 s
+familia v05 56681 [('atrapar', 12997, True, 0.841), ('carro', 16887, True, 0.532), ("pong'", 21371, True, 0.887)] 3.0 s
+familia v05_sep 56681 [('atrapar', 12997, True, 0.841), ('carro', 16887, True, 0.532), ("pong'", 30146, True, 0.822)] 3.5 s
+familia v05 56682 [('atrapar', 13555, True, 0.831), ('carro', 16453, True, 0.523), ("pong'", 17626, True, 0.967)] 2.6 s
+familia v05_sep 56682 [('atrapar', 13555, True, 0.831), ('carro', 16453, True, 0.531), ("pong'", 16186, True, 0.979)] 2.6 s
+familia v05 56683 [('atrapar', 13087, True, 0.854), ('carro', 16116, True, 0.496), ("pong'", 16060, True, 0.97)] 2.9 s
+familia v05_sep 56683 [('atrapar', 13087, True, 0.854), ('carro', 17710, True, 0.359), ("pong'", 19369, True, 0.93)] 2.7 s
+familia v05 56684 [('atrapar', 14446, True, 0.855), ('carro', 17852, True, 0.465), ("pong'", 19702, True, 0.956)] 2.3 s
+familia v05_sep 56684 [('atrapar', 14446, True, 0.855), ('carro', 17852, True, 0.465), ("pong'", 15778, True, 0.961)] 2.5 s
+familia v05 56685 [('atrapar', 14599, True, 0.855), ('carro', 15723, True, 0.496), ("pong'", 16207, True, 0.942)] 2.5 s
+familia v05_sep 56685 [('atrapar', 14599, True, 0.855), ('carro', 17115, True, 0.522), ("pong'", 20906, True, 0.877)] 3.1 s
+familia v05 56686 [('atrapar', 12412, True, 0.839), ('carro', 15103, True, 0.747), ("pong'", 15553, True, 0.988)] 2.1 s
+familia v05_sep 56686 [('atrapar', 12412, True, 0.839), ('carro', 15103, True, 0.714), ("pong'", 20903, True, 0.965)] 2.3 s
+familia v05 56687 [('atrapar', 12106, True, 0.811), ('carro', 18432, True, 0.396), ("pong'", 19393, True, 0.97)] 3.1 s
+familia v05_sep 56687 [('atrapar', 12106, True, 0.811), ('carro', 18432, True, 0.396), ("pong'", 19393, True, 0.97)] 3.1 s
+familia v05 56688 [('atrapar', 12448, True, 0.852), ('carro', 16631, True, 0.561), ("pong'", 18243, True, 0.931)] 2.6 s
+familia v05_sep 56688 [('atrapar', 12448, True, 0.852), ('carro', 16631, True, 0.545), ("pong'", 17903, True, 0.941)] 2.6 s
+familia v05 56689 [('atrapar', 13204, True, 0.868), ('carro', 15687, True, 0.504), ("pong'", 16189, True, 0.947)] 2.5 s
+familia v05_sep 56689 [('atrapar', 13204, True, 0.868), ('carro', 15687, True, 0.504), ("pong'", 16189, True, 0.947)] 2.5 s
+familia v05 56690 [('atrapar', 13303, True, 0.808), ('carro', 16953, True, 0.507), ("pong'", 16712, True, 0.935)] 2.6 s
+familia v05_sep 56690 [('atrapar', 13303, True, 0.79), ('carro', 18823, True, 0.5), ("pong'", 23408, True, 0.896)] 3.3 s
+familia v05 56691 [('atrapar', 13015, True, 0.837), ('carro', 16370, True, 0.532), ("pong'", 16259, True, 0.973)] 2.6 s
+familia v05_sep 56691 [('atrapar', 13015, True, 0.841), ('carro', 19538, True, 0.487), ("pong'", 15983, True, 0.967)] 2.8 s
+familia v05 56692 [('atrapar', 11953, True, 0.851), ('carro', 15719, True, 0.504), ("pong'", 16645, True, 0.968)] 2.3 s
+familia v05_sep 56692 [('atrapar', 11953, True, 0.851), ('carro', 15719, True, 0.504), ("pong'", 16645, True, 0.968)] 2.2 s
+familia v05 56693 [('atrapar', 12889, True, 0.821), ('carro', 17568, True, 0.482), ("pong'", 15196, True, 0.978)] 2.4 s
+familia v05_sep 56693 [('atrapar', 12889, True, 0.821), ('carro', 17568, True, 0.482), ("pong'", 16236, True, 0.97)] 2.8 s
+familia v05 56694 [('atrapar', 12673, True, 0.837), ('carro', 17517, True, 0.526), ("pong'", 15857, True, 0.957)] 2.6 s
+familia v05_sep 56694 [('atrapar', 12673, True, 0.837), ('carro', 17517, True, 0.526), ("pong'", 15857, True, 0.952)] 2.4 s
+familia v05 56695 [('atrapar', 14671, True, 0.851), ('carro', 17341, True, 0.452), ("pong'", 19071, True, 0.968)] 2.7 s
+familia v05_sep 56695 [('atrapar', 14671, True, 0.851), ('carro', 17341, True, 0.466), ("pong'", 16770, True, 0.947)] 2.6 s
+familia v05 56696 [('atrapar', 12133, True, 0.842), ('carro', 15570, True, 0.496), ("pong'", 20336, True, 0.932)] 2.7 s
+familia v05_sep 56696 [('atrapar', 12133, True, 0.842), ('carro', 15570, True, 0.496), ("pong'", 19300, True, 0.926)] 2.5 s
+familia v05 56697 [('atrapar', 12979, True, 0.856), ('carro', 15644, True, 0.552), ("pong'", 16931, True, 0.93)] 2.4 s
+familia v05_sep 56697 [('atrapar', 12979, True, 0.856), ('carro', 15644, True, 0.56), ("pong'", 18647, True, 0.957)] 2.3 s
+familia v05 56698 [('atrapar', 13564, True, 0.835), ('carro', 17886, True, 0.435), ("pong'", 24876, True, 0.873)] 2.9 s
+familia v05_sep 56698 [('atrapar', 13564, True, 0.835), ('carro', 17965, True, 0.396), ("pong'", 19811, True, 0.904)] 3.0 s
+familia v05 56699 [('atrapar', 13357, True, 0.854), ('carro', 21534, True, 0.637), ("pong'", 28985, True, 0.966)] 2.4 s
+familia v05_sep 56699 [('atrapar', 13357, True, 0.854), ('carro', 18779, True, 0.614), ("pong'", 17853, True, 0.937)] 2.3 s
+espejo v05 57000 [('atrapar', 13330, True, 0.834), ('espejo', 12574, True, 0.822), ('atrapar', 11944, True, 0.894)] 1.8 s
+espejo v05_sep 57000 [('atrapar', 13330, True, 0.834), ('espejo', 15211, True, 0.785), ('atrapar', 14122, True, 0.819)] 1.9 s
+espejo v05 57001 [('atrapar', 14752, True, 0.829), ('espejo', 12718, True, 0.835), ('atrapar', 10468, True, 0.953)] 1.6 s
+espejo v05_sep 57001 [('atrapar', 14752, True, 0.833), ('espejo', 12790, True, 0.846), ('atrapar', 11602, True, 0.916)] 1.8 s
+espejo v05 57002 [('atrapar', 12493, True, 0.876), ('espejo', 12169, True, 0.874), ('atrapar', 13735, True, 0.896)] 1.6 s
+espejo v05_sep 57002 [('atrapar', 12493, True, 0.876), ('espejo', 12169, True, 0.874), ('atrapar', 13681, True, 0.863)] 1.6 s
+espejo v05 57003 [('atrapar', 13762, True, 0.844), ('espejo', 13519, True, 0.828), ('atrapar', 11584, True, 0.916)] 1.8 s
+espejo v05_sep 57003 [('atrapar', 13762, True, 0.844), ('espejo', 15103, True, 0.739), ('atrapar', 12745, True, 0.866)] 2.1 s
+espejo v05 57004 [('atrapar', 12349, True, 0.859), ('espejo', 12637, True, 0.845), ('atrapar', 11782, True, 0.884)] 1.7 s
+espejo v05_sep 57004 [('atrapar', 12349, True, 0.859), ('espejo', 13222, True, 0.855), ('atrapar', 11818, True, 0.877)] 1.6 s
+espejo v05 57005 [('atrapar', 12655, True, 0.863), ('espejo', 12907, True, 0.82), ('atrapar', 13276, True, 0.866)] 1.8 s
+espejo v05_sep 57005 [('atrapar', 12655, True, 0.863), ('espejo', 13771, True, 0.829), ('atrapar', 11593, True, 0.88)] 1.6 s
+espejo v05 57006 [('atrapar', 12907, True, 0.864), ('espejo', 12997, True, 0.84), ('atrapar', 11944, True, 0.875)] 1.6 s
+espejo v05_sep 57006 [('atrapar', 12907, True, 0.864), ('espejo', 12952, True, 0.841), ('atrapar', 11836, True, 0.856)] 1.6 s
+espejo v05 57007 [('atrapar', 14644, True, 0.858), ('espejo', 13321, True, 0.8), ('atrapar', 14842, True, 0.784)] 2.2 s
+espejo v05_sep 57007 [('atrapar', 14644, True, 0.858), ('espejo', 12826, True, 0.83), ('atrapar', 12430, True, 0.903)] 1.6 s
+espejo v05 57008 [('atrapar', 14077, True, 0.842), ('espejo', 13663, True, 0.843), ('atrapar', 12232, True, 0.895)] 1.7 s
+espejo v05_sep 57008 [('atrapar', 14077, True, 0.842), ('espejo', 12781, True, 0.844), ('atrapar', 12610, True, 0.856)] 1.8 s
+espejo v05 57009 [('atrapar', 14230, True, 0.887), ('espejo', 13060, True, 0.905), ('atrapar', 11251, True, 0.91)] 1.6 s
+espejo v05_sep 57009 [('atrapar', 14230, True, 0.892), ('espejo', 11926, True, 0.813), ('atrapar', 11638, True, 0.896)] 1.7 s
+espejo v05 57010 [('atrapar', 13168, True, 0.854), ('espejo', 13150, True, 0.842), ('atrapar', 11989, True, 0.899)] 1.7 s
+espejo v05_sep 57010 [('atrapar', 13168, True, 0.854), ('espejo', 13069, True, 0.816), ('atrapar', 12538, True, 0.872)] 1.8 s
+espejo v05 57011 [('atrapar', 12385, True, 0.842), ('espejo', 13546, True, 0.861), ('atrapar', 13357, True, 0.865)] 1.8 s
+espejo v05_sep 57011 [('atrapar', 12385, True, 0.842), ('espejo', 14095, True, 0.865), ('atrapar', 11845, True, 0.901)] 1.7 s
+espejo v05 57012 [('atrapar', 12340, True, 0.856), ('espejo', 12547, True, 0.73), ('atrapar', 13582, True, 0.842)] 2.0 s
+espejo v05_sep 57012 [('atrapar', 12340, True, 0.856), ('espejo', 13375, True, 0.842), ('atrapar', 13348, True, 0.888)] 1.7 s
+espejo v05 57013 [('atrapar', 11665, True, 0.853), ('espejo', 12358, True, 0.86), ('atrapar', 12151, True, 0.903)] 1.6 s
+espejo v05_sep 57013 [('atrapar', 11665, True, 0.853), ('espejo', 12970, True, 0.849), ('atrapar', 12340, True, 0.94)] 1.6 s
+espejo v05 57014 [('atrapar', 12619, True, 0.837), ('espejo', 12583, True, 0.763), ('atrapar', 12673, True, 0.893)] 1.8 s
+espejo v05_sep 57014 [('atrapar', 12619, True, 0.837), ('espejo', 12160, True, 0.837), ('atrapar', 11341, True, 0.751)] 1.9 s
+espejo v05 57015 [('atrapar', 13447, True, 0.831), ('espejo', 12682, True, 0.856), ('atrapar', 11575, True, 0.879)] 1.7 s
+espejo v05_sep 57015 [('atrapar', 13447, True, 0.831), ('espejo', 13303, True, 0.856), ('atrapar', 13141, True, 0.906)] 1.7 s
+espejo v05 57016 [('atrapar', 13717, True, 0.827), ('espejo', 13348, True, 0.842), ('atrapar', 11296, True, 0.911)] 1.7 s
+espejo v05_sep 57016 [('atrapar', 13717, True, 0.827), ('espejo', 13294, True, 0.84), ('atrapar', 12016, True, 0.9)] 1.7 s
+espejo v05 57017 [('atrapar', 13042, True, 0.852), ('espejo', 11827, True, 0.887), ('atrapar', 13591, True, 0.856)] 1.7 s
+espejo v05_sep 57017 [('atrapar', 13042, True, 0.852), ('espejo', 11827, True, 0.887), ('atrapar', 12043, True, 0.885)] 1.6 s
+espejo v05 57018 [('atrapar', 11917, True, 0.838), ('espejo', 12727, True, 0.861), ('atrapar', 11485, True, 0.833)] 1.6 s
+espejo v05_sep 57018 [('atrapar', 11917, True, 0.838), ('espejo', 12574, True, 0.882), ('atrapar', 16426, True, 0.873)] 1.7 s
+espejo v05 57019 [('atrapar', 12853, True, 0.858), ('espejo', 20449, True, 0.753), ('atrapar', 10558, True, 0.844)] 2.1 s
+espejo v05_sep 57019 [('atrapar', 12853, True, 0.858), ('espejo', 12556, True, 0.877), ('atrapar', 12466, True, 0.862)] 1.8 s
+espejo v05 57020 [('atrapar', 12628, True, 0.857), ('espejo', 13366, True, 0.843), ('atrapar', 12673, True, 0.906)] 1.6 s
+espejo v05_sep 57020 [('atrapar', 12628, True, 0.853), ('espejo', 13573, True, 0.84), ('atrapar', 12439, True, 0.894)] 1.6 s
+espejo v05 57021 [('atrapar', 15499, True, 0.883), ('espejo', 12367, True, 0.803), ('atrapar', 12259, True, 0.838)] 1.7 s
+espejo v05_sep 57021 [('atrapar', 15499, True, 0.883), ('espejo', 12097, True, 0.852), ('atrapar', 13177, True, 0.863)] 1.8 s
+espejo v05 57022 [('atrapar', 14284, True, 0.829), ('espejo', 12862, True, 0.857), ('atrapar', 12619, True, 0.867)] 1.8 s
+espejo v05_sep 57022 [('atrapar', 14284, True, 0.828), ('espejo', 13141, True, 0.852), ('atrapar', 11944, True, 0.901)] 1.8 s
+espejo v05 57023 [('atrapar', 14239, True, 0.874), ('espejo', 12889, True, 0.851), ('atrapar', 11350, True, 0.902)] 1.6 s
+espejo v05_sep 57023 [('atrapar', 14239, True, 0.874), ('espejo', 12385, True, 0.857), ('atrapar', 11926, True, 0.918)] 1.6 s
+espejo v05 57024 [('atrapar', 13132, True, 0.855), ('espejo', 12691, True, 0.879), ('atrapar', 11188, True, 0.846)] 1.6 s
+espejo v05_sep 57024 [('atrapar', 13132, True, 0.855), ('espejo', 12691, True, 0.87), ('atrapar', 11539, True, 0.899)] 1.6 s
+espejo v05 57025 [('atrapar', 13447, True, 0.865), ('espejo', 15760, True, 0.792), ('atrapar', 11998, True, 0.77)] 2.1 s
+espejo v05_sep 57025 [('atrapar', 13447, True, 0.865), ('espejo', 14131, True, 0.777), ('atrapar', 11926, True, 0.844)] 2.1 s
+espejo v05 57026 [('atrapar', 12997, True, 0.841), ('espejo', 12709, True, 0.859), ('atrapar', 12277, True, 0.84)] 1.8 s
+espejo v05_sep 57026 [('atrapar', 12997, True, 0.841), ('espejo', 12709, True, 0.859), ('atrapar', 11845, True, 0.791)] 1.6 s
+espejo v05 57027 [('atrapar', 13267, True, 0.846), ('espejo', 12268, True, 0.87), ('atrapar', 11917, True, 0.856)] 1.5 s
+espejo v05_sep 57027 [('atrapar', 13267, True, 0.846), ('espejo', 12034, True, 0.777), ('atrapar', 12520, True, 0.885)] 1.6 s
+espejo v05 57028 [('atrapar', 13267, True, 0.849), ('espejo', 13024, True, 0.845), ('atrapar', 13969, True, 0.784)] 1.6 s
+espejo v05_sep 57028 [('atrapar', 13267, True, 0.849), ('espejo', 13024, True, 0.851), ('atrapar', 10405, True, 0.861)] 1.5 s
+espejo v05 57029 [('atrapar', 15481, True, 0.879), ('espejo', 11899, True, 0.859), ('atrapar', 13024, True, 0.88)] 1.7 s
+espejo v05_sep 57029 [('atrapar', 15481, True, 0.879), ('espejo', 14905, True, 0.778), ('atrapar', 10981, True, 0.884)] 1.7 s
+espejo v05 57030 [('atrapar', 13843, True, 0.889), ('espejo', 13258, True, 0.873), ('atrapar', 11845, True, 0.878)] 1.4 s
+espejo v05_sep 57030 [('atrapar', 13843, True, 0.889), ('espejo', 11962, True, 0.883), ('atrapar', 12178, True, 0.87)] 1.4 s
+espejo v05 57031 [('atrapar', 12421, True, 0.843), ('espejo', 12646, True, 0.841), ('atrapar', 11755, True, 0.864)] 1.6 s
+espejo v05_sep 57031 [('atrapar', 12421, True, 0.843), ('espejo', 11935, True, 0.857), ('atrapar', 11926, True, 0.875)] 1.5 s
+espejo v05 57032 [('atrapar', 13222, True, 0.841), ('espejo', 13213, True, 0.79), ('atrapar', 11710, True, 0.895)] 1.7 s
+espejo v05_sep 57032 [('atrapar', 13222, True, 0.841), ('espejo', 12853, True, 0.814), ('atrapar', 11854, True, 0.863)] 1.7 s
+espejo v05 57033 [('atrapar', 13906, True, 0.863), ('espejo', 12763, True, 0.843), ('atrapar', 11296, True, 0.915)] 1.6 s
+espejo v05_sep 57033 [('atrapar', 13906, True, 0.863), ('espejo', 12763, True, 0.855), ('atrapar', 11341, True, 0.917)] 1.6 s
+espejo v05 57034 [('atrapar', 13609, True, 0.888), ('espejo', 12214, True, 0.833), ('atrapar', 13078, True, 0.925)] 1.6 s
+espejo v05_sep 57034 [('atrapar', 13609, True, 0.888), ('espejo', 12151, True, 0.77), ('atrapar', 12520, True, 0.905)] 1.6 s
+espejo v05 57035 [('atrapar', 14752, True, 0.805), ('espejo', 14707, True, 0.822), ('atrapar', 14797, True, 0.94)] 1.9 s
+espejo v05_sep 57035 [('atrapar', 14752, True, 0.821), ('espejo', 13528, True, 0.804), ('atrapar', 12898, True, 0.839)] 1.8 s
+espejo v05 57036 [('atrapar', 12790, True, 0.889), ('espejo', 13204, True, 0.873), ('atrapar', 12808, True, 0.896)] 1.6 s
+espejo v05_sep 57036 [('atrapar', 12790, True, 0.889), ('espejo', 13285, True, 0.807), ('atrapar', 12493, True, 0.873)] 1.8 s
+espejo v05 57037 [('atrapar', 13177, True, 0.826), ('espejo', 12817, True, 0.845), ('atrapar', 11854, True, 0.877)] 1.7 s
+espejo v05_sep 57037 [('atrapar', 13177, True, 0.837), ('espejo', 12727, True, 0.847), ('atrapar', 13609, True, 0.868)] 1.8 s
+espejo v05 57038 [('atrapar', 13591, True, 0.868), ('espejo', 12745, True, 0.843), ('atrapar', 12349, True, 0.881)] 1.7 s
+espejo v05_sep 57038 [('atrapar', 13591, True, 0.868), ('espejo', 13015, True, 0.852), ('atrapar', 11575, True, 0.855)] 1.7 s
+espejo v05 57039 [('atrapar', 12574, True, 0.876), ('espejo', 13420, True, 0.813), ('atrapar', 12376, True, 0.907)] 1.6 s
+espejo v05_sep 57039 [('atrapar', 12574, True, 0.876), ('espejo', 13708, True, 0.859), ('atrapar', 11611, True, 0.883)] 1.5 s
+espejo v05 57040 [('atrapar', 12016, True, 0.85), ('espejo', 16327, True, 0.805), ('atrapar', 26119, True, 0.865)] 2.4 s
+espejo v05_sep 57040 [('atrapar', 12016, True, 0.85), ('espejo', 12934, True, 0.761), ('atrapar', 12727, True, 0.853)] 1.7 s
+espejo v05 57041 [('atrapar', 13474, True, 0.851), ('espejo', 12151, True, 0.787), ('atrapar', 12943, True, 0.88)] 1.8 s
+espejo v05_sep 57041 [('atrapar', 13474, True, 0.851), ('espejo', 12169, True, 0.865), ('atrapar', 11314, True, 0.888)] 1.5 s
+espejo v05 57042 [('atrapar', 12889, True, 0.865), ('espejo', 11989, True, 0.863), ('atrapar', 11998, True, 0.912)] 1.5 s
+espejo v05_sep 57042 [('atrapar', 12889, True, 0.865), ('espejo', 11845, True, 0.871), ('atrapar', 12142, True, 0.849)] 1.5 s
+espejo v05 57043 [('atrapar', 13816, True, 0.867), ('espejo', 12547, True, 0.859), ('atrapar', 12268, True, 0.892)] 1.4 s
+espejo v05_sep 57043 [('atrapar', 13816, True, 0.867), ('espejo', 12601, True, 0.847), ('atrapar', 12358, True, 0.904)] 1.4 s
+espejo v05 57044 [('atrapar', 13132, True, 0.88), ('espejo', 12889, True, 0.889), ('atrapar', 12835, True, 0.882)] 1.5 s
+espejo v05_sep 57044 [('atrapar', 13132, True, 0.88), ('espejo', 12277, True, 0.847), ('atrapar', 13087, True, 0.91)] 1.5 s
+espejo v05 57045 [('atrapar', 12007, True, 0.873), ('espejo', 12700, True, 0.646), ('atrapar', 11719, True, 0.88)] 1.7 s
+espejo v05_sep 57045 [('atrapar', 12007, True, 0.873), ('espejo', 12700, True, 0.853), ('atrapar', 11719, True, 0.879)] 1.5 s
+espejo v05 57046 [('atrapar', 13087, True, 0.878), ('espejo', 14572, True, 0.8), ('atrapar', 12601, True, 0.869)] 1.6 s
+espejo v05_sep 57046 [('atrapar', 13087, True, 0.878), ('espejo', 12592, True, 0.746), ('atrapar', 12655, True, 0.872)] 1.6 s
+espejo v05 57047 [('atrapar', 13042, True, 0.861), ('espejo', 14131, True, 0.8), ('atrapar', 12637, True, 0.91)] 1.7 s
+espejo v05_sep 57047 [('atrapar', 13042, True, 0.861), ('espejo', 12592, True, 0.848), ('atrapar', 14770, True, 0.865)] 1.6 s
+espejo v05 57048 [('atrapar', 15526, True, 0.867), ('espejo', 12538, True, 0.853), ('atrapar', 13051, True, 0.906)] 1.6 s
+espejo v05_sep 57048 [('atrapar', 15526, True, 0.867), ('espejo', 12538, True, 0.853), ('atrapar', 11845, True, 0.888)] 1.6 s
+espejo v05 57049 [('atrapar', 14257, True, 0.843), ('espejo', 13447, True, 0.824), ('atrapar', 11017, True, 0.885)] 1.6 s
+espejo v05_sep 57049 [('atrapar', 14257, True, 0.847), ('espejo', 20053, True, 0.667), ('atrapar', 12979, True, 0.856)] 2.3 s
+espejo v05 57050 [('atrapar', 12628, True, 0.836), ('espejo', 14293, True, 0.782), ('atrapar', 12178, True, 0.852)] 1.8 s
+espejo v05_sep 57050 [('atrapar', 12628, True, 0.836), ('espejo', 13681, True, 0.828), ('atrapar', 12790, True, 0.806)] 1.8 s
+espejo v05 57051 [('atrapar', 12835, True, 0.875), ('espejo', 13528, True, 0.823), ('atrapar', 10900, True, 0.931)] 1.4 s
+espejo v05_sep 57051 [('atrapar', 12835, True, 0.875), ('espejo', 12610, True, 0.857), ('atrapar', 11836, True, 0.856)] 1.5 s
+espejo v05 57052 [('atrapar', 14158, True, 0.878), ('espejo', 12286, True, 0.834), ('atrapar', 12502, True, 0.836)] 1.7 s
+espejo v05_sep 57052 [('atrapar', 14158, True, 0.878), ('espejo', 12286, True, 0.834), ('atrapar', 12502, True, 0.836)] 1.6 s
+espejo v05 57053 [('atrapar', 12745, True, 0.852), ('espejo', 14932, True, 0.801), ('atrapar', 11386, True, 0.915)] 1.8 s
+espejo v05_sep 57053 [('atrapar', 12745, True, 0.852), ('espejo', 15661, True, 0.788), ('atrapar', 12448, True, 0.888)] 1.8 s
+espejo v05 57054 [('atrapar', 12304, True, 0.839), ('espejo', 13726, True, 0.846), ('atrapar', 12412, True, 0.866)] 1.6 s
+espejo v05_sep 57054 [('atrapar', 12304, True, 0.848), ('espejo', 13780, True, 0.849), ('atrapar', 11620, True, 0.875)] 1.6 s
+espejo v05 57055 [('atrapar', 13645, True, 0.857), ('espejo', 16543, True, 0.76), ('atrapar', 12655, True, 0.846)] 2.0 s
+espejo v05_sep 57055 [('atrapar', 13645, True, 0.857), ('espejo', 15616, True, 0.781), ('atrapar', 13402, True, 0.859)] 1.9 s
+espejo v05 57056 [('atrapar', 12484, True, 0.849), ('espejo', 11854, True, 0.867), ('atrapar', 11854, True, 0.873)] 1.5 s
+espejo v05_sep 57056 [('atrapar', 12484, True, 0.849), ('espejo', 12583, True, 0.826), ('atrapar', 12205, True, 0.861)] 1.6 s
+espejo v05 57057 [('atrapar', 12736, True, 0.854), ('espejo', 12907, True, 0.81), ('atrapar', 11980, True, 0.85)] 1.6 s
+espejo v05_sep 57057 [('atrapar', 12736, True, 0.854), ('espejo', 12583, True, 0.835), ('atrapar', 11854, True, 0.854)] 1.6 s
+espejo v05 57058 [('atrapar', 13105, True, 0.877), ('espejo', 12700, True, 0.833), ('atrapar', 11602, True, 0.903)] 1.6 s
+espejo v05_sep 57058 [('atrapar', 13105, True, 0.877), ('espejo', 11647, True, 0.876), ('atrapar', 11512, True, 0.904)] 1.5 s
+espejo v05 57059 [('atrapar', 14113, True, 0.866), ('espejo', 12376, True, 0.876), ('atrapar', 12619, True, 0.897)] 1.7 s
+espejo v05_sep 57059 [('atrapar', 14113, True, 0.866), ('espejo', 16165, True, 0.782), ('atrapar', 12376, True, 0.856)] 2.0 s
+espejo v05 57060 [('atrapar', 12619, True, 0.889), ('espejo', 12727, True, 0.855), ('atrapar', 11935, True, 0.879)] 1.6 s
+espejo v05_sep 57060 [('atrapar', 12619, True, 0.889), ('espejo', 11638, True, 0.807), ('atrapar', 13618, True, 0.88)] 1.5 s
+espejo v05 57061 [('atrapar', 12934, True, 0.865), ('espejo', 15373, True, 0.814), ('atrapar', 11656, True, 0.866)] 1.6 s
+espejo v05_sep 57061 [('atrapar', 12934, True, 0.865), ('espejo', 12655, True, 0.865), ('atrapar', 12574, True, 0.873)] 1.5 s
+espejo v05 57062 [('atrapar', 12277, True, 0.864), ('espejo', 11863, True, 0.863), ('atrapar', 12088, True, 0.911)] 1.3 s
+espejo v05_sep 57062 [('atrapar', 12277, True, 0.854), ('espejo', 11863, True, 0.861), ('atrapar', 11728, True, 0.926)] 1.4 s
+espejo v05 57063 [('atrapar', 12952, True, 0.814), ('espejo', 12745, True, 0.818), ('atrapar', 11845, True, 0.864)] 1.6 s
+espejo v05_sep 57063 [('atrapar', 12952, True, 0.814), ('espejo', 12745, True, 0.818), ('atrapar', 12052, True, 0.869)] 1.7 s
+espejo v05 57064 [('atrapar', 13051, True, 0.859), ('espejo', 12115, True, 0.785), ('atrapar', 12304, True, 0.887)] 1.6 s
+espejo v05_sep 57064 [('atrapar', 13051, True, 0.859), ('espejo', 12727, True, 0.849), ('atrapar', 11647, True, 0.876)] 1.5 s
+espejo v05 57065 [('atrapar', 11899, True, 0.871), ('espejo', 12781, True, 0.886), ('atrapar', 12952, True, 0.866)] 1.5 s
+espejo v05_sep 57065 [('atrapar', 11899, True, 0.871), ('espejo', 12781, True, 0.876), ('atrapar', 11908, True, 0.877)] 1.5 s
+espejo v05 57066 [('atrapar', 12016, True, 0.878), ('espejo', 14167, True, 0.874), ('atrapar', 11287, True, 0.901)] 1.5 s
+espejo v05_sep 57066 [('atrapar', 12016, True, 0.878), ('espejo', 14167, True, 0.874), ('atrapar', 11935, True, 0.896)] 1.5 s
+espejo v05 57067 [('atrapar', 13672, True, 0.808), ('espejo', 14320, True, 0.82), ('atrapar', 12691, True, 0.884)] 1.7 s
+espejo v05_sep 57067 [('atrapar', 13672, True, 0.808), ('espejo', 12862, True, 0.669), ('atrapar', 12367, True, 0.875)] 1.9 s
+espejo v05 57068 [('atrapar', 12664, True, 0.868), ('espejo', 14617, True, 0.837), ('atrapar', 12016, True, 0.896)] 1.6 s
+espejo v05_sep 57068 [('atrapar', 12664, True, 0.868), ('espejo', 14635, True, 0.855), ('atrapar', 11161, True, 0.866)] 1.6 s
+espejo v05 57069 [('atrapar', 13024, True, 0.835), ('espejo', 13240, True, 0.838), ('atrapar', 15166, True, 0.87)] 1.7 s
+espejo v05_sep 57069 [('atrapar', 13024, True, 0.835), ('espejo', 12520, True, 0.754), ('atrapar', 12520, True, 0.842)] 1.6 s
+espejo v05 57070 [('atrapar', 12808, True, 0.818), ('espejo', 12943, True, 0.865), ('atrapar', 11503, True, 0.881)] 1.6 s
+espejo v05_sep 57070 [('atrapar', 12808, True, 0.818), ('espejo', 13150, True, 0.812), ('atrapar', 12007, True, 0.857)] 1.9 s
+espejo v05 57071 [('atrapar', 12592, True, 0.827), ('espejo', 12295, True, 0.855), ('atrapar', 12457, True, 0.892)] 1.7 s
+espejo v05_sep 57071 [('atrapar', 12592, True, 0.827), ('espejo', 12295, True, 0.855), ('atrapar', 11800, True, 0.898)] 1.6 s
+espejo v05 57072 [('atrapar', 13798, True, 0.864), ('espejo', 12556, True, 0.767), ('atrapar', 11314, True, 0.86)] 1.7 s
+espejo v05_sep 57072 [('atrapar', 13798, True, 0.864), ('espejo', 15319, True, 0.771), ('atrapar', 11926, True, 0.861)] 2.0 s
+espejo v05 57073 [('atrapar', 12124, True, 0.888), ('espejo', 11944, True, 0.873), ('atrapar', 11431, True, 0.893)] 1.5 s
+espejo v05_sep 57073 [('atrapar', 12124, True, 0.888), ('espejo', 11944, True, 0.873), ('atrapar', 11431, True, 0.893)] 1.5 s
+espejo v05 57074 [('atrapar', 14329, True, 0.859), ('espejo', 14068, True, 0.843), ('atrapar', 11791, True, 0.866)] 1.8 s
+espejo v05_sep 57074 [('atrapar', 14329, True, 0.859), ('espejo', 12673, True, 0.753), ('atrapar', 10855, True, 0.959)] 1.8 s
+espejo v05 57075 [('atrapar', 12673, True, 0.879), ('espejo', 12592, True, 0.873), ('atrapar', 11629, True, 0.892)] 1.5 s
+espejo v05_sep 57075 [('atrapar', 12673, True, 0.879), ('espejo', 14743, True, 0.775), ('atrapar', 12619, True, 0.859)] 1.8 s
+espejo v05 57076 [('atrapar', 12574, True, 0.863), ('espejo', 13024, True, 0.838), ('atrapar', 11512, True, 0.918)] 1.6 s
+espejo v05_sep 57076 [('atrapar', 12574, True, 0.863), ('espejo', 11746, True, 0.839), ('atrapar', 12394, True, 0.861)] 1.7 s
+espejo v05 57077 [('atrapar', 14464, True, 0.846), ('espejo', 13825, True, 0.824), ('atrapar', 10423, True, 0.87)] 1.7 s
+espejo v05_sep 57077 [('atrapar', 14464, True, 0.844), ('espejo', 13744, True, 0.847), ('atrapar', 10729, True, 0.876)] 1.7 s
+espejo v05 57078 [('atrapar', 11836, True, 0.856), ('espejo', 13060, True, 0.87), ('atrapar', 12988, True, 0.895)] 1.6 s
+espejo v05_sep 57078 [('atrapar', 11836, True, 0.856), ('espejo', 13060, True, 0.87), ('atrapar', 12988, True, 0.895)] 1.7 s
+espejo v05 57079 [('atrapar', 12736, True, 0.861), ('espejo', 16066, True, 0.772), ('atrapar', 14824, True, 0.772)] 2.1 s
+espejo v05_sep 57079 [('atrapar', 12736, True, 0.861), ('espejo', 15373, True, 0.797), ('atrapar', 11440, True, 0.844)] 1.8 s
+espejo v05 57080 [('atrapar', 17596, True, 0.856), ('espejo', 13195, True, 0.851), ('atrapar', 12052, True, 0.869)] 1.9 s
+espejo v05_sep 57080 [('atrapar', 17596, True, 0.856), ('espejo', 12880, True, 0.825), ('atrapar', 11998, True, 0.884)] 1.9 s
+espejo v05 57081 [('atrapar', 12565, True, 0.866), ('espejo', 12988, True, 0.846), ('atrapar', 12538, True, 0.892)] 1.6 s
+espejo v05_sep 57081 [('atrapar', 12565, True, 0.866), ('espejo', 14968, True, 0.787), ('atrapar', 11827, True, 0.866)] 1.8 s
+espejo v05 57082 [('atrapar', 13987, True, 0.856), ('espejo', 12367, True, 0.879), ('atrapar', 12160, True, 0.885)] 1.6 s
+espejo v05_sep 57082 [('atrapar', 13987, True, 0.856), ('espejo', 12367, True, 0.871), ('atrapar', 12835, True, 0.85)] 1.7 s
+espejo v05 57083 [('atrapar', 17731, True, 0.847), ('espejo', 13168, True, 0.856), ('atrapar', 11827, True, 0.897)] 1.8 s
+espejo v05_sep 57083 [('atrapar', 18631, True, 0.846), ('espejo', 13825, True, 0.852), ('atrapar', 12394, True, 0.901)] 1.9 s
+espejo v05 57084 [('atrapar', 12475, True, 0.802), ('espejo', 12844, True, 0.877), ('atrapar', 12079, True, 0.917)] 1.6 s
+espejo v05_sep 57084 [('atrapar', 12475, True, 0.8), ('espejo', 11962, True, 0.767), ('atrapar', 12835, True, 0.872)] 1.9 s
+espejo v05 57085 [('atrapar', 13276, True, 0.878), ('espejo', 11989, True, 0.862), ('atrapar', 11728, True, 0.876)] 1.5 s
+espejo v05_sep 57085 [('atrapar', 13276, True, 0.878), ('espejo', 12124, True, 0.879), ('atrapar', 11890, True, 0.885)] 1.5 s
+espejo v05 57086 [('atrapar', 14284, True, 0.876), ('espejo', 13024, True, 0.85), ('atrapar', 11530, True, 0.875)] 1.7 s
+espejo v05_sep 57086 [('atrapar', 14284, True, 0.878), ('espejo', 12592, True, 0.848), ('atrapar', 12097, True, 0.935)] 1.6 s
+espejo v05 57087 [('atrapar', 12880, True, 0.874), ('espejo', 14743, True, 0.799), ('atrapar', 12223, True, 0.901)] 1.7 s
+espejo v05_sep 57087 [('atrapar', 12880, True, 0.874), ('espejo', 11602, True, 0.897), ('atrapar', 12448, True, 0.864)] 1.5 s
+espejo v05 57088 [('atrapar', 14167, True, 0.851), ('espejo', 11908, True, 0.828), ('atrapar', 12106, True, 0.893)] 1.7 s
+espejo v05_sep 57088 [('atrapar', 14167, True, 0.851), ('espejo', 15193, True, 0.786), ('atrapar', 12574, True, 0.818)] 2.0 s
+espejo v05 57089 [('atrapar', 14752, True, 0.883), ('espejo', 12997, True, 0.827), ('atrapar', 12736, True, 0.873)] 1.6 s
+espejo v05_sep 57089 [('atrapar', 14752, True, 0.883), ('espejo', 15031, True, 0.823), ('atrapar', 11548, True, 0.876)] 1.8 s
+espejo v05 57090 [('atrapar', 12205, True, 0.861), ('espejo', 12376, True, 0.858), ('atrapar', 11170, True, 0.908)] 1.5 s
+espejo v05_sep 57090 [('atrapar', 12205, True, 0.861), ('espejo', 14446, True, 0.81), ('atrapar', 12862, True, 0.85)] 1.9 s
+espejo v05 57091 [('atrapar', 13807, True, 0.886), ('espejo', 12871, True, 0.841), ('atrapar', 12313, True, 0.889)] 1.6 s
+espejo v05_sep 57091 [('atrapar', 13807, True, 0.886), ('espejo', 12871, True, 0.85), ('atrapar', 11584, True, 0.897)] 1.5 s
+espejo v05 57092 [('atrapar', 13366, True, 0.859), ('espejo', 12970, True, 0.806), ('atrapar', 12034, True, 0.875)] 1.6 s
+espejo v05_sep 57092 [('atrapar', 13366, True, 0.859), ('espejo', 12970, True, 0.806), ('atrapar', 12034, True, 0.875)] 1.6 s
+espejo v05 57093 [('atrapar', 14302, True, 0.86), ('espejo', 16903, True, 0.775), ('atrapar', 11449, True, 0.858)] 1.8 s
+espejo v05_sep 57093 [('atrapar', 14302, True, 0.86), ('espejo', 15382, True, 0.871), ('atrapar', 12403, True, 0.848)] 1.6 s
+espejo v05 57094 [('atrapar', 13330, True, 0.865), ('espejo', 13519, True, 0.856), ('atrapar', 12214, True, 0.911)] 1.5 s
+espejo v05_sep 57094 [('atrapar', 13330, True, 0.865), ('espejo', 12727, True, 0.852), ('atrapar', 12142, True, 0.91)] 1.4 s
+espejo v05 57095 [('atrapar', 13051, True, 0.839), ('espejo', 12070, True, 0.849), ('atrapar', 11854, True, 0.891)] 1.5 s
+espejo v05_sep 57095 [('atrapar', 13051, True, 0.839), ('espejo', 12070, True, 0.849), ('atrapar', 11854, True, 0.891)] 1.4 s
+espejo v05 57096 [('atrapar', 14401, True, 0.888), ('espejo', 12646, True, 0.877), ('atrapar', 11755, True, 0.889)] 1.5 s
+espejo v05_sep 57096 [('atrapar', 14401, True, 0.888), ('espejo', 12646, True, 0.877), ('atrapar', 11755, True, 0.886)] 1.5 s
+espejo v05 57097 [('atrapar', 11647, True, 0.857), ('espejo', 13078, True, 0.813), ('atrapar', 11764, True, 0.883)] 1.6 s
+espejo v05_sep 57097 [('atrapar', 11647, True, 0.857), ('espejo', 13276, True, 0.83), ('atrapar', 11656, True, 0.894)] 1.5 s
+espejo v05 57098 [('atrapar', 12421, True, 0.84), ('espejo', 15256, True, 0.779), ('atrapar', 11773, True, 0.817)] 1.8 s
+espejo v05_sep 57098 [('atrapar', 12421, True, 0.85), ('espejo', 15112, True, 0.783), ('atrapar', 13843, True, 0.751)] 2.1 s
+espejo v05 57099 [('atrapar', 13276, True, 0.88), ('espejo', 12727, True, 0.845), ('atrapar', 12043, True, 0.851)] 1.6 s
+espejo v05_sep 57099 [('atrapar', 13276, True, 0.88), ('espejo', 12196, True, 0.768), ('atrapar', 11134, True, 0.881)] 1.7 s
+calle v05 57200 [('bajo', 23801, True, 0.848), ('cruce', 15362, True, 1.0), ('bajo', 15566, True, 1.0)] 2.7 s
+calle v05_sep 57200 [('bajo', 23801, True, 0.848), ('cruce', 15362, True, 1.0), ('bajo', 15566, True, 1.0)] 1.9 s
+calle v05 57201 [('bajo', 22997, True, 0.865), ('cruce', 15595, True, 0.994), ('bajo', 15467, True, 0.994)] 2.1 s
+calle v05_sep 57201 [('bajo', 22997, True, 0.865), ('cruce', 15595, True, 0.994), ('bajo', 15467, True, 1.0)] 2.2 s
+calle v05 57202 [('bajo', 19006, True, 0.898), ('cruce', 15309, True, 1.0), ('bajo', 16035, True, 1.0)] 1.5 s
+calle v05_sep 57202 [('bajo', 19006, True, 0.898), ('cruce', 15309, True, 1.0), ('bajo', 16035, True, 1.0)] 1.7 s
+calle v05 57203 [('bajo', 29467, True, 0.899), ('cruce', 24023, True, 0.985), ('bajo', 15057, True, 1.0)] 2.4 s
+calle v05_sep 57203 [('bajo', 29467, True, 0.906), ('cruce', 16196, True, 1.0), ('bajo', 15057, True, 1.0)] 2.0 s
+calle v05 57204 [('bajo', 23806, True, 0.814), ('cruce', 15814, True, 1.0), ('bajo', 15598, True, 1.0)] 1.9 s
+calle v05_sep 57204 [('bajo', 23806, True, 0.814), ('cruce', 15814, True, 1.0), ('bajo', 15598, True, 1.0)] 1.9 s
+calle v05 57205 [('bajo', 21859, True, 0.89), ('cruce', 15188, True, 1.0), ('bajo', 15136, True, 1.0)] 1.9 s
+calle v05_sep 57205 [('bajo', 26216, True, 0.911), ('cruce', 15188, True, 1.0), ('bajo', 15136, True, 1.0)] 2.1 s
+calle v05 57206 [('bajo', 27635, True, 0.848), ('cruce', 15270, True, 1.0), ('bajo', 15547, True, 1.0)] 2.8 s
+calle v05_sep 57206 [('bajo', 27635, True, 0.848), ('cruce', 15270, True, 1.0), ('bajo', 15547, True, 0.994)] 2.5 s
+calle v05 57207 [('bajo', 24545, True, 0.87), ('cruce', 21584, True, 0.988), ('bajo', 15505, True, 1.0)] 2.7 s
+calle v05_sep 57207 [('bajo', 24545, True, 0.87), ('cruce', 21305, True, 0.983), ('bajo', 26179, True, 0.983)] 2.2 s
+calle v05 57208 [('bajo', 29570, True, 0.867), ('cruce', 15246, True, 1.0), ('bajo', 15104, True, 1.0)] 2.0 s
+calle v05_sep 57208 [('bajo', 29570, True, 0.867), ('cruce', 15246, True, 1.0), ('bajo', 15104, True, 1.0)] 2.1 s
+calle v05 57209 [('bajo', 23012, True, 0.89), ('cruce', 15479, True, 1.0), ('bajo', 15310, True, 1.0)] 2.0 s
+calle v05_sep 57209 [('bajo', 23012, True, 0.89), ('cruce', 15479, True, 1.0), ('bajo', 15310, True, 1.0)] 2.1 s
+calle v05 57210 [('bajo', 20656, True, 0.891), ('cruce', 21242, True, 0.991), ('bajo', 16083, True, 0.994)] 2.3 s
+calle v05_sep 57210 [('bajo', 20656, True, 0.891), ('cruce', 21242, True, 0.995), ('bajo', 16083, True, 1.0)] 2.0 s
+calle v05 57211 [('bajo', 25834, True, 0.917), ('cruce', 15641, True, 1.0), ('bajo', 15704, True, 1.0)] 2.0 s
+calle v05_sep 57211 [('bajo', 25834, True, 0.917), ('cruce', 15641, True, 1.0), ('bajo', 15704, True, 1.0)] 1.9 s
+calle v05 57212 [('bajo', 21484, True, 0.852), ('cruce', 23834, True, 0.941), ('bajo', 15300, True, 1.0)] 2.8 s
+calle v05_sep 57212 [('bajo', 21484, True, 0.862), ('cruce', 15864, True, 1.0), ('bajo', 15300, True, 1.0)] 1.9 s
+calle v05 57213 [('bajo', 19657, True, 0.883), ('cruce', 15318, True, 1.0), ('bajo', 15156, True, 1.0)] 1.8 s
+calle v05_sep 57213 [('bajo', 19657, True, 0.879), ('cruce', 15318, True, 1.0), ('bajo', 15156, True, 1.0)] 1.7 s
+calle v05 57214 [('bajo', 21285, True, 0.868), ('cruce', 44808, True, 0.9), ('bajo', 15570, True, 1.0)] 3.7 s
+calle v05_sep 57214 [('bajo', 21285, True, 0.868), ('cruce', 17057, True, 0.954), ('bajo', 15570, True, 1.0)] 2.2 s
+calle v05 57215 [('bajo', 22072, True, 0.865), ('cruce', 15286, True, 1.0), ('bajo', 15882, True, 0.989)] 2.0 s
+calle v05_sep 57215 [('bajo', 22072, True, 0.865), ('cruce', 15286, True, 0.994), ('bajo', 15535, True, 1.0)] 2.0 s
+calle v05 57216 [('bajo', 22942, True, 0.879), ('cruce', 15134, True, 0.994), ('bajo', 14896, True, 1.0)] 2.1 s
+calle v05_sep 57216 [('bajo', 22942, True, 0.879), ('cruce', 15134, True, 0.994), ('bajo', 14896, True, 1.0)] 2.1 s
+calle v05 57217 [('bajo', 18578, True, 0.853), ('cruce', 15042, True, 0.854), ('bajo', 41139, True, 0.907)] 4.0 s
+calle v05_sep 57217 [('bajo', 18578, True, 0.845), ('cruce', 17715, True, 0.984), ('bajo', 15339, True, 0.994)] 2.4 s
+calle v05 57218 [('bajo', 22459, True, 0.835), ('cruce', 15897, True, 1.0), ('bajo', 15406, True, 1.0)] 1.7 s
+calle v05_sep 57218 [('bajo', 22459, True, 0.835), ('cruce', 15897, True, 1.0), ('bajo', 15406, True, 1.0)] 1.8 s
+calle v05 57219 [('bajo', 27755, True, 0.874), ('cruce', 15241, True, 0.994), ('bajo', 14975, True, 1.0)] 2.4 s
+calle v05_sep 57219 [('bajo', 27755, True, 0.874), ('cruce', 16305, True, 0.979), ('bajo', 14975, True, 1.0)] 2.2 s
+calle v05 57220 [('bajo', 18882, True, 0.857), ('cruce', 15490, True, 0.994), ('bajo', 15445, True, 0.988)] 1.8 s
+calle v05_sep 57220 [('bajo', 18882, True, 0.857), ('cruce', 15490, True, 0.994), ('bajo', 15445, True, 0.994)] 1.9 s
+calle v05 57221 [('bajo', 22331, True, 0.839), ('cruce', 15532, True, 0.994), ('bajo', 15718, True, 1.0)] 2.1 s
+calle v05_sep 57221 [('bajo', 22331, True, 0.839), ('cruce', 15532, True, 0.994), ('bajo', 15718, True, 1.0)] 2.1 s
+calle v05 57222 [('bajo', 23639, True, 0.829), ('cruce', 15173, True, 1.0), ('bajo', 14975, True, 1.0)] 2.1 s
+calle v05_sep 57222 [('bajo', 23639, True, 0.833), ('cruce', 19539, True, 0.986), ('bajo', 14975, True, 1.0)] 2.5 s
+calle v05 57223 [('bajo', 25043, True, 0.841), ('cruce', 15996, True, 1.0), ('bajo', 15438, True, 1.0)] 2.1 s
+calle v05_sep 57223 [('bajo', 25043, True, 0.841), ('cruce', 15996, True, 1.0), ('bajo', 15438, True, 1.0)] 2.1 s
+calle v05 57224 [('bajo', 20289, True, 0.87), ('cruce', 15822, True, 1.0), ('bajo', 15350, True, 1.0)] 2.2 s
+calle v05_sep 57224 [('bajo', 20289, True, 0.87), ('cruce', 15822, True, 1.0), ('bajo', 15350, True, 1.0)] 2.1 s
+calle v05 57225 [('bajo', 29227, True, 0.872), ('cruce', 15789, True, 1.0), ('bajo', 15409, True, 1.0)] 2.2 s
+calle v05_sep 57225 [('bajo', 29227, True, 0.872), ('cruce', 15789, True, 1.0), ('bajo', 15409, True, 1.0)] 2.5 s
+calle v05 57226 [('bajo', 29497, True, 0.846), ('cruce', 15576, True, 1.0), ('bajo', 15093, True, 1.0)] 2.3 s
+calle v05_sep 57226 [('bajo', 29497, True, 0.846), ('cruce', 15576, True, 1.0), ('bajo', 15093, True, 1.0)] 2.2 s
+calle v05 57227 [('bajo', 19269, True, 0.9), ('cruce', 16642, True, 0.984), ('bajo', 14956, True, 1.0)] 2.0 s
+calle v05_sep 57227 [('bajo', 19269, True, 0.9), ('cruce', 16642, True, 0.984), ('bajo', 14956, True, 1.0)] 2.1 s
+calle v05 57228 [('bajo', 22928, True, 0.925), ('cruce', 14817, True, 1.0), ('bajo', 15088, True, 1.0)] 1.7 s
+calle v05_sep 57228 [('bajo', 22928, True, 0.922), ('cruce', 14817, True, 1.0), ('bajo', 15088, True, 1.0)] 1.8 s
+calle v05 57229 [('bajo', 23188, True, 0.899), ('cruce', 15155, True, 1.0), ('bajo', 15556, True, 1.0)] 1.9 s
+calle v05_sep 57229 [('bajo', 23188, True, 0.896), ('cruce', 16858, True, 0.995), ('bajo', 15556, True, 1.0)] 2.1 s
+calle v05 57230 [('bajo', 24357, True, 0.902), ('cruce', 15198, True, 0.994), ('bajo', 15828, True, 1.0)] 2.2 s
+calle v05_sep 57230 [('bajo', 24357, True, 0.902), ('cruce', 15198, True, 0.994), ('bajo', 15828, True, 1.0)] 2.2 s
+calle v05 57231 [('bajo', 23624, True, 0.909), ('cruce', 15568, True, 1.0), ('bajo', 15288, True, 1.0)] 1.9 s
+calle v05_sep 57231 [('bajo', 23624, True, 0.909), ('cruce', 15568, True, 1.0), ('bajo', 15288, True, 1.0)] 1.9 s
+calle v05 57232 [('bajo', 28167, True, 0.873), ('cruce', 15525, True, 1.0), ('bajo', 15767, True, 1.0)] 2.1 s
+calle v05_sep 57232 [('bajo', 28167, True, 0.873), ('cruce', 15525, True, 1.0), ('bajo', 15767, True, 1.0)] 2.2 s
+calle v05 57233 [('bajo', 23051, True, 0.89), ('cruce', 15708, True, 1.0), ('bajo', 15127, True, 1.0)] 1.8 s
+calle v05_sep 57233 [('bajo', 23051, True, 0.89), ('cruce', 15708, True, 1.0), ('bajo', 15127, True, 1.0)] 1.8 s
+calle v05 57234 [('bajo', 28604, True, 0.888), ('cruce', 15828, True, 0.988), ('bajo', 15882, True, 1.0)] 2.3 s
+calle v05_sep 57234 [('bajo', 28582, True, 0.888), ('cruce', 15828, True, 0.988), ('bajo', 15882, True, 0.994)] 2.2 s
+calle v05 57235 [('bajo', 20204, True, 0.896), ('cruce', 24603, True, 0.985), ('bajo', 14899, True, 1.0)] 1.8 s
+calle v05_sep 57235 [('bajo', 20204, True, 0.896), ('cruce', 25171, True, 0.982), ('bajo', 14899, True, 1.0)] 2.5 s
+calle v05 57236 [('bajo', 27866, True, 0.859), ('cruce', 19153, True, 0.959), ('bajo', 16025, True, 1.0)] 2.6 s
+calle v05_sep 57236 [('bajo', 27866, True, 0.861), ('cruce', 27993, True, 0.945), ('bajo', 16025, True, 1.0)] 3.1 s
+calle v05 57237 [('bajo', 20740, True, 0.874), ('cruce', 15306, True, 1.0), ('bajo', 15082, True, 1.0)] 1.7 s
+calle v05_sep 57237 [('bajo', 20740, True, 0.874), ('cruce', 15306, True, 1.0), ('bajo', 15082, True, 1.0)] 1.8 s
+calle v05 57238 [('bajo', 26554, True, 0.912), ('cruce', 15468, True, 1.0), ('bajo', 16303, True, 1.0)] 2.3 s
+calle v05_sep 57238 [('bajo', 26554, True, 0.912), ('cruce', 15468, True, 1.0), ('bajo', 16303, True, 1.0)] 2.3 s
+calle v05 57239 [('bajo', 23839, True, 0.882), ('cruce', 15185, True, 1.0), ('bajo', 15200, True, 1.0)] 1.9 s
+calle v05_sep 57239 [('bajo', 23839, True, 0.882), ('cruce', 15185, True, 1.0), ('bajo', 15200, True, 1.0)] 1.9 s
+calle v05 57240 [('bajo', 29816, True, 0.889), ('cruce', 15695, True, 0.994), ('bajo', 15634, True, 0.994)] 2.3 s
+calle v05_sep 57240 [('bajo', 35007, True, 0.9), ('cruce', 16989, True, 0.965), ('bajo', 15634, True, 1.0)] 2.7 s
+calle v05 57241 [('bajo', 22269, True, 0.812), ('cruce', 15129, True, 1.0), ('bajo', 15810, True, 1.0)] 2.2 s
+calle v05_sep 57241 [('bajo', 22269, True, 0.812), ('cruce', 15129, True, 1.0), ('bajo', 15810, True, 1.0)] 2.5 s
+calle v05 57242 [('bajo', 26649, True, 0.927), ('cruce', 15034, True, 1.0), ('bajo', 14957, True, 1.0)] 2.4 s
+calle v05_sep 57242 [('bajo', 26649, True, 0.927), ('cruce', 15034, True, 1.0), ('bajo', 14957, True, 1.0)] 2.2 s
+calle v05 57243 [('bajo', 19907, True, 0.876), ('cruce', 15317, True, 1.0), ('bajo', 15992, True, 1.0)] 1.8 s
+calle v05_sep 57243 [('bajo', 19907, True, 0.876), ('cruce', 15317, True, 1.0), ('bajo', 15992, True, 1.0)] 1.9 s
+calle v05 57244 [('bajo', 26341, True, 0.88), ('cruce', 15500, True, 1.0), ('bajo', 15622, True, 1.0)] 2.7 s
+calle v05_sep 57244 [('bajo', 26341, True, 0.88), ('cruce', 15500, True, 0.994), ('bajo', 15622, True, 1.0)] 2.6 s
+calle v05 57245 [('bajo', 24952, True, 0.838), ('cruce', 14609, True, 0.994), ('bajo', 15479, True, 1.0)] 2.9 s
+calle v05_sep 57245 [('bajo', 24952, True, 0.838), ('cruce', 14609, True, 0.945), ('bajo', 18677, True, 0.995)] 2.9 s
+calle v05 57246 [('bajo', 24475, True, 0.894), ('cruce', 15926, True, 1.0), ('bajo', 14979, True, 1.0)] 2.0 s
+calle v05_sep 57246 [('bajo', 24475, True, 0.894), ('cruce', 15926, True, 1.0), ('bajo', 14979, True, 1.0)] 2.0 s
+calle v05 57247 [('bajo', 28108, True, 0.872), ('cruce', 15637, True, 1.0), ('bajo', 15331, True, 1.0)] 2.1 s
+calle v05_sep 57247 [('bajo', 36294, True, 0.896), ('cruce', 21978, True, 0.966), ('bajo', 15331, True, 1.0)] 2.4 s
+calle v05 57248 [('bajo', 23324, True, 0.905), ('cruce', 15593, True, 0.994), ('bajo', 15269, True, 1.0)] 1.9 s
+calle v05_sep 57248 [('bajo', 23324, True, 0.907), ('cruce', 19630, True, 0.991), ('bajo', 15269, True, 1.0)] 2.0 s
+calle v05 57249 [('bajo', 24597, True, 0.891), ('cruce', 16075, True, 1.0), ('bajo', 15346, True, 1.0)] 2.0 s
+calle v05_sep 57249 [('bajo', 24597, True, 0.891), ('cruce', 16075, True, 1.0), ('bajo', 15346, True, 1.0)] 2.1 s
+calle v05 57250 [('bajo', 20240, True, 0.887), ('cruce', 15839, True, 1.0), ('bajo', 15772, True, 1.0)] 1.8 s
+calle v05_sep 57250 [('bajo', 20240, True, 0.887), ('cruce', 15839, True, 1.0), ('bajo', 15772, True, 1.0)] 1.8 s
+calle v05 57251 [('bajo', 22558, True, 0.845), ('cruce', 15373, True, 0.994), ('bajo', 15129, True, 1.0)] 1.9 s
+calle v05_sep 57251 [('bajo', 22558, True, 0.855), ('cruce', 15373, True, 0.994), ('bajo', 15129, True, 1.0)] 2.1 s
+calle v05 57252 [('bajo', 26746, True, 0.881), ('cruce', 15068, True, 0.976), ('bajo', 18213, True, 0.995)] 2.9 s
+calle v05_sep 57252 [('bajo', 26746, True, 0.881), ('cruce', 15068, True, 0.988), ('bajo', 17428, True, 0.98)] 2.5 s
+calle v05 57253 [('bajo', 20538, True, 0.864), ('cruce', 15892, True, 1.0), ('bajo', 15864, True, 1.0)] 1.9 s
+calle v05_sep 57253 [('bajo', 20538, True, 0.864), ('cruce', 15892, True, 1.0), ('bajo', 15864, True, 1.0)] 1.9 s
+calle v05 57254 [('bajo', 25888, True, 0.911), ('cruce', 15804, True, 1.0), ('bajo', 14777, True, 1.0)] 1.9 s
+calle v05_sep 57254 [('bajo', 25888, True, 0.911), ('cruce', 15804, True, 1.0), ('bajo', 14777, True, 1.0)] 1.9 s
+calle v05 57255 [('bajo', 23706, True, 0.933), ('cruce', 15514, True, 1.0), ('bajo', 15415, True, 0.994)] 1.9 s
+calle v05_sep 57255 [('bajo', 23706, True, 0.933), ('cruce', 15514, True, 0.977), ('bajo', 15415, True, 0.994)] 2.3 s
+calle v05 57256 [('bajo', 24953, True, 0.897), ('cruce', 15247, True, 1.0), ('bajo', 15686, True, 1.0)] 1.9 s
+calle v05_sep 57256 [('bajo', 24953, True, 0.897), ('cruce', 15247, True, 1.0), ('bajo', 15686, True, 1.0)] 1.8 s
+calle v05 57257 [('bajo', 22378, True, 0.849), ('cruce', 15251, True, 1.0), ('bajo', 15447, True, 1.0)] 1.9 s
+calle v05_sep 57257 [('bajo', 21897, True, 0.839), ('cruce', 15251, True, 1.0), ('bajo', 15447, True, 1.0)] 2.0 s
+calle v05 57258 [('bajo', 26442, True, 0.862), ('cruce', 15297, True, 0.989), ('bajo', 15315, True, 1.0)] 2.3 s
+calle v05_sep 57258 [('bajo', 26442, True, 0.862), ('cruce', 15297, True, 0.989), ('bajo', 15315, True, 1.0)] 2.3 s
+calle v05 57259 [('bajo', 25551, True, 0.864), ('cruce', 15392, True, 0.994), ('bajo', 15631, True, 1.0)] 2.6 s
+calle v05_sep 57259 [('bajo', 25551, True, 0.86), ('cruce', 15392, True, 1.0), ('bajo', 15631, True, 1.0)] 2.2 s
+calle v05 57260 [('bajo', 20657, True, 0.855), ('cruce', 15473, True, 1.0), ('bajo', 15749, True, 1.0)] 2.1 s
+calle v05_sep 57260 [('bajo', 20657, True, 0.855), ('cruce', 15473, True, 1.0), ('bajo', 15749, True, 1.0)] 2.0 s
+calle v05 57261 [('bajo', 21367, True, 0.867), ('cruce', 15185, True, 1.0), ('bajo', 15856, True, 1.0)] 1.9 s
+calle v05_sep 57261 [('bajo', 21367, True, 0.867), ('cruce', 15185, True, 1.0), ('bajo', 15856, True, 1.0)] 1.9 s
+calle v05 57262 [('bajo', 31985, True, 0.924), ('cruce', 15499, True, 1.0), ('bajo', 14959, True, 1.0)] 2.5 s
+calle v05_sep 57262 [('bajo', 31985, True, 0.924), ('cruce', 15499, True, 1.0), ('bajo', 14959, True, 1.0)] 2.6 s
+calle v05 57263 [('bajo', 22793, True, 0.887), ('cruce', 16220, True, 1.0), ('bajo', 15091, True, 1.0)] 1.9 s
+calle v05_sep 57263 [('bajo', 22793, True, 0.887), ('cruce', 16220, True, 1.0), ('bajo', 15091, True, 1.0)] 1.7 s
+calle v05 57264 [('bajo', 20376, True, 0.916), ('cruce', 15424, True, 1.0), ('bajo', 14632, True, 1.0)] 1.5 s
+calle v05_sep 57264 [('bajo', 20376, True, 0.916), ('cruce', 15424, True, 1.0), ('bajo', 14632, True, 1.0)] 1.6 s
+calle v05 57265 [('bajo', 22432, True, 0.857), ('cruce', 15732, True, 0.994), ('bajo', 15615, True, 1.0)] 2.1 s
+calle v05_sep 57265 [('bajo', 22432, True, 0.844), ('cruce', 17883, True, 0.985), ('bajo', 21178, True, 0.992)] 2.5 s
+calle v05 57266 [('bajo', 27909, True, 0.918), ('cruce', 15191, True, 1.0), ('bajo', 15466, True, 1.0)] 2.2 s
+calle v05_sep 57266 [('bajo', 27909, True, 0.918), ('cruce', 15191, True, 1.0), ('bajo', 15466, True, 1.0)] 2.2 s
+calle v05 57267 [('bajo', 25460, True, 0.873), ('cruce', 14993, True, 1.0), ('bajo', 15764, True, 1.0)] 2.0 s
+calle v05_sep 57267 [('bajo', 25460, True, 0.873), ('cruce', 14993, True, 1.0), ('bajo', 15764, True, 1.0)] 2.0 s
+calle v05 57268 [('bajo', 26714, True, 0.895), ('cruce', 14947, True, 1.0), ('bajo', 15240, True, 1.0)] 2.0 s
+calle v05_sep 57268 [('bajo', 26714, True, 0.895), ('cruce', 14947, True, 1.0), ('bajo', 15240, True, 1.0)] 2.1 s
+calle v05 57269 [('bajo', 23552, True, 0.868), ('cruce', 14908, True, 1.0), ('bajo', 15378, True, 1.0)] 2.0 s
+calle v05_sep 57269 [('bajo', 23552, True, 0.868), ('cruce', 14908, True, 1.0), ('bajo', 15378, True, 1.0)] 1.9 s
+calle v05 57270 [('bajo', 19575, True, 0.84), ('cruce', 19235, True, 0.987), ('bajo', 14717, True, 0.994)] 2.1 s
+calle v05_sep 57270 [('bajo', 19575, True, 0.828), ('cruce', 15209, True, 0.988), ('bajo', 14717, True, 1.0)] 2.1 s
+calle v05 57271 [('bajo', 24441, True, 0.87), ('cruce', 15236, True, 1.0), ('bajo', 15006, True, 1.0)] 2.5 s
+calle v05_sep 57271 [('bajo', 24441, True, 0.876), ('cruce', 15236, True, 1.0), ('bajo', 15006, True, 1.0)] 3.2 s
+calle v05 57272 [('bajo', 22652, True, 0.869), ('cruce', 14805, True, 1.0), ('bajo', 16201, True, 1.0)] 2.1 s
+calle v05_sep 57272 [('bajo', 22652, True, 0.869), ('cruce', 14805, True, 1.0), ('bajo', 16201, True, 1.0)] 2.1 s
+calle v05 57273 [('bajo', 21639, True, 0.912), ('cruce', 15338, True, 1.0), ('bajo', 15044, True, 1.0)] 2.1 s
+calle v05_sep 57273 [('bajo', 21639, True, 0.912), ('cruce', 15338, True, 1.0), ('bajo', 15044, True, 1.0)] 2.1 s
+calle v05 57274 [('bajo', 32456, True, 0.876), ('cruce', 19114, True, 0.986), ('bajo', 15155, True, 1.0)] 3.3 s
+calle v05_sep 57274 [('bajo', 32456, True, 0.876), ('cruce', 16034, True, 1.0), ('bajo', 15155, True, 1.0)] 2.7 s
+calle v05 57275 [('bajo', 32613, True, 0.875), ('cruce', 14907, True, 1.0), ('bajo', 15903, True, 1.0)] 2.4 s
+calle v05_sep 57275 [('bajo', 34311, True, 0.876), ('cruce', 14907, True, 1.0), ('bajo', 15903, True, 1.0)] 3.4 s
+calle v05 57276 [('bajo', 20645, True, 0.861), ('cruce', 14937, True, 1.0), ('bajo', 15670, True, 1.0)] 2.3 s
+calle v05_sep 57276 [('bajo', 20645, True, 0.867), ('cruce', 14937, True, 1.0), ('bajo', 15670, True, 1.0)] 2.3 s
+calle v05 57277 [('bajo', 28336, True, 0.897), ('cruce', 16114, True, 1.0), ('bajo', 14991, True, 1.0)] 2.4 s
+calle v05_sep 57277 [('bajo', 28336, True, 0.897), ('cruce', 16114, True, 1.0), ('bajo', 14991, True, 1.0)] 2.2 s
+calle v05 57278 [('bajo', 21160, True, 0.944), ('cruce', 15240, True, 1.0), ('bajo', 15440, True, 1.0)] 1.7 s
+calle v05_sep 57278 [('bajo', 21160, True, 0.944), ('cruce', 15240, True, 1.0), ('bajo', 15440, True, 1.0)] 1.7 s
+calle v05 57279 [('bajo', 21729, True, 0.836), ('cruce', 15882, True, 1.0), ('bajo', 15445, True, 1.0)] 2.3 s
+calle v05_sep 57279 [('bajo', 21729, True, 0.836), ('cruce', 15882, True, 1.0), ('bajo', 15445, True, 1.0)] 2.1 s
+calle v05 57280 [('bajo', 28592, True, 0.871), ('cruce', 16129, True, 0.994), ('bajo', 15669, True, 1.0)] 2.7 s
+calle v05_sep 57280 [('bajo', 28592, True, 0.871), ('cruce', 16129, True, 0.994), ('bajo', 15669, True, 1.0)] 2.7 s
+calle v05 57281 [('bajo', 27598, True, 0.888), ('cruce', 16051, True, 0.984), ('bajo', 14962, True, 1.0)] 2.4 s
+calle v05_sep 57281 [('bajo', 27598, True, 0.888), ('cruce', 16051, True, 0.984), ('bajo', 14962, True, 1.0)] 2.3 s
+calle v05 57282 [('bajo', 27699, True, 0.907), ('cruce', 19407, True, 0.99), ('bajo', 15734, True, 1.0)] 2.6 s
+calle v05_sep 57282 [('bajo', 27699, True, 0.901), ('cruce', 15099, True, 0.994), ('bajo', 15734, True, 0.994)] 2.5 s
+calle v05 57283 [('bajo', 21401, True, 0.865), ('cruce', 16600, True, 0.995), ('bajo', 16202, True, 1.0)] 2.0 s
+calle v05_sep 57283 [('bajo', 21401, True, 0.871), ('cruce', 25072, True, 0.971), ('bajo', 16202, True, 1.0)] 2.6 s
+calle v05 57284 [('bajo', 23960, True, 0.865), ('cruce', 15096, True, 1.0), ('bajo', 15224, True, 1.0)] 2.1 s
+calle v05_sep 57284 [('bajo', 23960, True, 0.865), ('cruce', 15096, True, 1.0), ('bajo', 15224, True, 1.0)] 2.1 s
+calle v05 57285 [('bajo', 22164, True, 0.867), ('cruce', 15721, True, 0.994), ('bajo', 15380, True, 1.0)] 2.0 s
+calle v05_sep 57285 [('bajo', 22164, True, 0.867), ('cruce', 15721, True, 0.994), ('bajo', 15380, True, 1.0)] 2.0 s
+calle v05 57286 [('bajo', 21328, True, 0.869), ('cruce', 14897, True, 1.0), ('bajo', 15776, True, 0.994)] 2.1 s
+calle v05_sep 57286 [('bajo', 21328, True, 0.869), ('cruce', 14897, True, 1.0), ('bajo', 15776, True, 0.981)] 1.9 s
+calle v05 57287 [('bajo', 25686, True, 0.862), ('cruce', 15029, True, 1.0), ('bajo', 14849, True, 1.0)] 2.1 s
+calle v05_sep 57287 [('bajo', 25686, True, 0.862), ('cruce', 15029, True, 1.0), ('bajo', 14849, True, 1.0)] 2.0 s
+calle v05 57288 [('bajo', 20722, True, 0.832), ('cruce', 15992, True, 0.994), ('bajo', 15370, True, 1.0)] 2.2 s
+calle v05_sep 57288 [('bajo', 20722, True, 0.831), ('cruce', 17768, True, 0.99), ('bajo', 19068, True, 0.995)] 2.4 s
+calle v05 57289 [('bajo', 22330, True, 0.875), ('cruce', 15015, True, 1.0), ('bajo', 15904, True, 1.0)] 1.9 s
+calle v05_sep 57289 [('bajo', 22330, True, 0.875), ('cruce', 15015, True, 1.0), ('bajo', 15904, True, 1.0)] 1.9 s
+calle v05 57290 [('bajo', 27871, True, 0.882), ('cruce', 14918, True, 1.0), ('bajo', 15303, True, 0.994)] 2.3 s
+calle v05_sep 57290 [('bajo', 32887, True, 0.897), ('cruce', 14918, True, 0.994), ('bajo', 15303, True, 0.994)] 2.4 s
+calle v05 57291 [('bajo', 22882, True, 0.884), ('cruce', 15040, True, 0.995), ('bajo', 15025, True, 1.0)] 2.0 s
+calle v05_sep 57291 [('bajo', 22882, True, 0.884), ('cruce', 15040, True, 0.995), ('bajo', 15025, True, 1.0)] 2.0 s
+calle v05 57292 [('bajo', 31186, True, 0.869), ('cruce', 15389, True, 1.0), ('bajo', 15677, True, 1.0)] 2.5 s
+calle v05_sep 57292 [('bajo', 31186, True, 0.869), ('cruce', 16681, True, 0.984), ('bajo', 15677, True, 1.0)] 2.8 s
+calle v05 57293 [('bajo', 22675, True, 0.843), ('cruce', 15282, True, 1.0), ('bajo', 14785, True, 1.0)] 1.7 s
+calle v05_sep 57293 [('bajo', 22675, True, 0.843), ('cruce', 15282, True, 1.0), ('bajo', 14785, True, 1.0)] 1.6 s
+calle v05 57294 [('bajo', 21728, True, 0.872), ('cruce', 14824, True, 1.0), ('bajo', 15045, True, 1.0)] 1.7 s
+calle v05_sep 57294 [('bajo', 21728, True, 0.878), ('cruce', 14824, True, 1.0), ('bajo', 15045, True, 1.0)] 1.7 s
+calle v05 57295 [('bajo', 52568, True, 0.863), ('cruce', 15942, True, 0.988), ('bajo', 15174, True, 1.0)] 3.6 s
+calle v05_sep 57295 [('bajo', 52568, True, 0.863), ('cruce', 18245, True, 0.984), ('bajo', 15174, True, 1.0)] 3.6 s
+calle v05 57296 [('bajo', 28977, True, 0.897), ('cruce', 16189, True, 1.0), ('bajo', 15558, True, 1.0)] 2.2 s
+calle v05_sep 57296 [('bajo', 28977, True, 0.898), ('cruce', 16189, True, 1.0), ('bajo', 15558, True, 1.0)] 2.3 s
+calle v05 57297 [('bajo', 26916, True, 0.858), ('cruce', 15354, True, 1.0), ('bajo', 15183, True, 1.0)] 2.1 s
+calle v05_sep 57297 [('bajo', 26916, True, 0.858), ('cruce', 15354, True, 1.0), ('bajo', 15183, True, 1.0)] 2.1 s
+calle v05 57298 [('bajo', 21804, True, 0.868), ('cruce', 15321, True, 1.0), ('bajo', 16071, True, 1.0)] 2.1 s
+calle v05_sep 57298 [('bajo', 21804, True, 0.873), ('cruce', 19481, True, 0.995), ('bajo', 16071, True, 1.0)] 2.3 s
+calle v05 57299 [('bajo', 23042, True, 0.869), ('cruce', 29288, True, 0.961), ('bajo', 15473, True, 1.0)] 2.6 s
+calle v05_sep 57299 [('bajo', 23042, True, 0.869), ('cruce', 29618, True, 0.965), ('bajo', 15473, True, 1.0)] 2.6 s
+familia_muda v05 56800 [('atrapar mudo', 14284, True, 0.818), ('carro mudo', 32632, True, 0.38), ("pong' mudo", 16935, True, 0.958)] 2.0 s
+familia_muda v05_sep 56800 [('atrapar mudo', 14284, True, 0.818), ('carro mudo', 32939, True, 0.385), ("pong' mudo", 17074, True, 0.954)] 1.7 s
+familia_muda v05 56801 [('atrapar mudo', 14968, True, 0.845), ('carro mudo', 43909, True, 0.362), ("pong' mudo", 18525, True, 0.916)] 2.1 s
+familia_muda v05_sep 56801 [('atrapar mudo', 14968, True, 0.845), ('carro mudo', 42033, True, 0.321), ("pong' mudo", 17846, True, 0.908)] 2.0 s
+familia_muda v05 56802 [('atrapar mudo', 15580, True, 0.784), ('carro mudo', 50000, False, 0.19), ("pong' mudo", 16803, True, 0.937)] 2.2 s
+familia_muda v05_sep 56802 [('atrapar mudo', 15688, True, 0.792), ('carro mudo', 24666, True, 0.344), ("pong' mudo", 17564, True, 0.948)] 1.5 s
+familia_muda v05 56803 [('atrapar mudo', 15958, True, 0.811), ('carro mudo', 24577, True, 0.358), ("pong' mudo", 16105, True, 0.984)] 1.5 s
+familia_muda v05_sep 56803 [('atrapar mudo', 15958, True, 0.828), ('carro mudo', 26228, True, 0.359), ("pong' mudo", 17317, True, 0.938)] 1.6 s
+familia_muda v05 56804 [('atrapar mudo', 14356, True, 0.849), ('carro mudo', 29597, True, 0.443), ("pong' mudo", 20492, True, 0.934)] 1.7 s
+familia_muda v05_sep 56804 [('atrapar mudo', 14356, True, 0.849), ('carro mudo', 32007, True, 0.463), ("pong' mudo", 15899, True, 0.966)] 1.7 s
+familia_muda v05 56805 [('atrapar mudo', 12376, True, 0.814), ('carro mudo', 27508, True, 0.385), ("pong' mudo", 16938, True, 0.907)] 1.5 s
+familia_muda v05_sep 56805 [('atrapar mudo', 12376, True, 0.814), ('carro mudo', 27508, True, 0.385), ("pong' mudo", 16867, True, 0.939)] 1.6 s
+familia_muda v05 56806 [('atrapar mudo', 12619, True, 0.831), ('carro mudo', 32660, True, 0.457), ("pong' mudo", 16002, True, 0.968)] 1.6 s
+familia_muda v05_sep 56806 [('atrapar mudo', 12619, True, 0.831), ('carro mudo', 27368, True, 0.399), ("pong' mudo", 18495, True, 0.951)] 1.6 s
+familia_muda v05 56807 [('atrapar mudo', 13879, True, 0.78), ('carro mudo', 31192, True, 0.427), ("pong' mudo", 17722, True, 0.915)] 1.7 s
+familia_muda v05_sep 56807 [('atrapar mudo', 13879, True, 0.78), ('carro mudo', 35798, True, 0.47), ("pong' mudo", 16238, True, 0.957)] 1.8 s
+familia_muda v05 56808 [('atrapar mudo', 14743, True, 0.838), ('carro mudo', 31668, True, 0.351), ("pong' mudo", 15790, True, 0.973)] 1.6 s
+familia_muda v05_sep 56808 [('atrapar mudo', 14743, True, 0.838), ('carro mudo', 34617, True, 0.407), ("pong' mudo", 16750, True, 0.979)] 1.8 s
+familia_muda v05 56809 [('atrapar mudo', 13996, True, 0.824), ('carro mudo', 24028, True, 0.354), ("pong' mudo", 15779, True, 0.967)] 1.4 s
+familia_muda v05_sep 56809 [('atrapar mudo', 13996, True, 0.824), ('carro mudo', 24028, True, 0.346), ("pong' mudo", 20815, True, 0.922)] 1.6 s
+familia_muda v05 56810 [('atrapar mudo', 12052, True, 0.807), ('carro mudo', 23612, True, 0.32), ("pong' mudo", 16255, True, 0.949)] 1.5 s
+familia_muda v05_sep 56810 [('atrapar mudo', 12052, True, 0.807), ('carro mudo', 23612, True, 0.303), ("pong' mudo", 16723, True, 0.957)] 1.5 s
+familia_muda v05 56811 [('atrapar mudo', 14347, True, 0.797), ('carro mudo', 25615, True, 0.356), ("pong' mudo", 16544, True, 0.973)] 1.5 s
+familia_muda v05_sep 56811 [('atrapar mudo', 14347, True, 0.801), ('carro mudo', 32995, True, 0.46), ("pong' mudo", 15693, True, 0.896)] 1.7 s
+familia_muda v05 56812 [('atrapar mudo', 12601, True, 0.799), ('carro mudo', 27392, True, 0.363), ("pong' mudo", 15896, True, 0.961)] 1.6 s
+familia_muda v05_sep 56812 [('atrapar mudo', 12601, True, 0.799), ('carro mudo', 23626, True, 0.351), ("pong' mudo", 18370, True, 0.95)] 1.5 s
+familia_muda v05 56813 [('atrapar mudo', 14401, True, 0.796), ('carro mudo', 22806, True, 0.39), ("pong' mudo", 18869, True, 0.939)] 1.4 s
+familia_muda v05_sep 56813 [('atrapar mudo', 14401, True, 0.801), ('carro mudo', 28047, True, 0.354), ("pong' mudo", 24990, True, 0.906)] 1.9 s
+familia_muda v05 56814 [('atrapar mudo', 13303, True, 0.828), ('carro mudo', 30536, True, 0.446), ("pong' mudo", 18437, True, 0.915)] 1.6 s
+familia_muda v05_sep 56814 [('atrapar mudo', 13303, True, 0.828), ('carro mudo', 30538, True, 0.442), ("pong' mudo", 17975, True, 0.904)] 1.6 s
+familia_muda v05 56815 [('atrapar mudo', 13078, True, 0.738), ('carro mudo', 25009, True, 0.357), ("pong' mudo", 16784, True, 0.961)] 1.4 s
+familia_muda v05_sep 56815 [('atrapar mudo', 13078, True, 0.738), ('carro mudo', 50000, False, 0.397), ("pong' mudo", 16912, True, 0.961)] 2.3 s
+familia_muda v05 56816 [('atrapar mudo', 14662, True, 0.812), ('carro mudo', 31925, True, 0.385), ("pong' mudo", 16587, True, 0.937)] 1.8 s
+familia_muda v05_sep 56816 [('atrapar mudo', 14662, True, 0.813), ('carro mudo', 25838, True, 0.155), ("pong' mudo", 16518, True, 0.944)] 1.6 s
+familia_muda v05 56817 [('atrapar mudo', 13402, True, 0.792), ('carro mudo', 29159, True, 0.394), ("pong' mudo", 16761, True, 0.925)] 1.7 s
+familia_muda v05_sep 56817 [('atrapar mudo', 13402, True, 0.769), ('carro mudo', 23058, True, 0.369), ("pong' mudo", 20133, True, 0.937)] 1.7 s
+familia_muda v05 56818 [('atrapar mudo', 13195, True, 0.753), ('carro mudo', 25255, True, 0.35), ("pong' mudo", 33679, True, 0.922)] 2.0 s
+familia_muda v05_sep 56818 [('atrapar mudo', 13195, True, 0.769), ('carro mudo', 24099, True, 0.326), ("pong' mudo", 17027, True, 0.974)] 1.4 s
+familia_muda v05 56819 [('atrapar mudo', 11917, True, 0.798), ('carro mudo', 22522, True, 0.305), ("pong' mudo", 16515, True, 0.973)] 1.4 s
+familia_muda v05_sep 56819 [('atrapar mudo', 11917, True, 0.798), ('carro mudo', 22522, True, 0.317), ("pong' mudo", 15637, True, 0.983)] 1.3 s
+familia_muda v05 56820 [('atrapar mudo', 14338, True, 0.847), ('carro mudo', 39246, True, 0.5), ("pong' mudo", 17292, True, 0.984)] 1.8 s
+familia_muda v05_sep 56820 [('atrapar mudo', 14338, True, 0.847), ('carro mudo', 39973, True, 0.5), ("pong' mudo", 16232, True, 0.95)] 1.8 s
+familia_muda v05 56821 [('atrapar mudo', 16039, True, 0.824), ('carro mudo', 24017, True, 0.416), ("pong' mudo", 15328, True, 0.955)] 1.5 s
+familia_muda v05_sep 56821 [('atrapar mudo', 16039, True, 0.824), ('carro mudo', 24017, True, 0.411), ("pong' mudo", 19795, True, 0.93)] 1.6 s
+familia_muda v05 56822 [('atrapar mudo', 13492, True, 0.816), ('carro mudo', 28169, True, 0.416), ("pong' mudo", 19516, True, 0.894)] 1.7 s
+familia_muda v05_sep 56822 [('atrapar mudo', 13492, True, 0.817), ('carro mudo', 21399, True, 0.402), ("pong' mudo", 17369, True, 0.944)] 1.5 s
+familia_muda v05 56823 [('atrapar mudo', 13735, True, 0.797), ('carro mudo', 40981, True, 0.49), ("pong' mudo", 17295, True, 0.961)] 1.9 s
+familia_muda v05_sep 56823 [('atrapar mudo', 13735, True, 0.797), ('carro mudo', 24745, True, 0.366), ("pong' mudo", 17501, True, 0.939)] 1.5 s
+familia_muda v05 56824 [('atrapar mudo', 14005, True, 0.807), ('carro mudo', 22005, True, 0.301), ("pong' mudo", 16986, True, 0.94)] 1.5 s
+familia_muda v05_sep 56824 [('atrapar mudo', 14005, True, 0.807), ('carro mudo', 25398, True, 0.31), ("pong' mudo", 16357, True, 0.971)] 1.5 s
+familia_muda v05 56825 [('atrapar mudo', 14887, True, 0.823), ('carro mudo', 28699, True, 0.489), ("pong' mudo", 16511, True, 0.956)] 1.6 s
+familia_muda v05_sep 56825 [('atrapar mudo', 14887, True, 0.823), ('carro mudo', 28690, True, 0.477), ("pong' mudo", 17705, True, 0.943)] 1.6 s
+familia_muda v05 56826 [('atrapar mudo', 13195, True, 0.812), ('carro mudo', 24149, True, 0.362), ("pong' mudo", 15787, True, 0.967)] 1.5 s
+familia_muda v05_sep 56826 [('atrapar mudo', 13195, True, 0.812), ('carro mudo', 24149, True, 0.362), ("pong' mudo", 16615, True, 0.961)] 1.4 s
+familia_muda v05 56827 [('atrapar mudo', 14266, True, 0.81), ('carro mudo', 29786, True, 0.348), ("pong' mudo", 17225, True, 0.955)] 1.6 s
+familia_muda v05_sep 56827 [('atrapar mudo', 14266, True, 0.81), ('carro mudo', 49723, True, 0.394), ("pong' mudo", 17959, True, 0.917)] 2.1 s
+familia_muda v05 56828 [('atrapar mudo', 14968, True, 0.805), ('carro mudo', 22634, True, 0.332), ("pong' mudo", 16689, True, 0.982)] 1.5 s
+familia_muda v05_sep 56828 [('atrapar mudo', 14968, True, 0.805), ('carro mudo', 22634, True, 0.338), ("pong' mudo", 16050, True, 0.977)] 1.4 s
+familia_muda v05 56829 [('atrapar mudo', 14734, True, 0.841), ('carro mudo', 32855, True, 0.333), ("pong' mudo", 21567, True, 0.884)] 1.8 s
+familia_muda v05_sep 56829 [('atrapar mudo', 14734, True, 0.823), ('carro mudo', 34066, True, 0.482), ("pong' mudo", 16400, True, 0.942)] 1.8 s
+familia_muda v05 56830 [('atrapar mudo', 11854, True, 0.776), ('carro mudo', 53274, True, 0.501), ("pong' mudo", 21796, True, 0.933)] 2.5 s
+familia_muda v05_sep 56830 [('atrapar mudo', 11854, True, 0.752), ('carro mudo', 19831, True, 0.282), ("pong' mudo", 17498, True, 0.907)] 1.5 s
+familia_muda v05 56831 [('atrapar mudo', 13951, True, 0.827), ('carro mudo', 21358, True, 0.26), ("pong' mudo", 18405, True, 0.935)] 1.4 s
+familia_muda v05_sep 56831 [('atrapar mudo', 13951, True, 0.827), ('carro mudo', 21358, True, 0.263), ("pong' mudo", 17236, True, 0.91)] 1.5 s
+familia_muda v05 56832 [('atrapar mudo', 12133, True, 0.757), ('carro mudo', 27305, True, 0.309), ("pong' mudo", 18615, True, 0.901)] 1.6 s
+familia_muda v05_sep 56832 [('atrapar mudo', 12133, True, 0.757), ('carro mudo', 36955, True, 0.346), ("pong' mudo", 16691, True, 0.921)] 1.8 s
+familia_muda v05 56833 [('atrapar mudo', 17317, True, 0.831), ('carro mudo', 33239, True, 0.295), ("pong' mudo", 20325, True, 0.946)] 1.9 s
+familia_muda v05_sep 56833 [('atrapar mudo', 17317, True, 0.83), ('carro mudo', 26310, True, 0.24), ("pong' mudo", 45600, True, 0.933)] 2.6 s
+familia_muda v05 56834 [('atrapar mudo', 12196, True, 0.814), ('carro mudo', 50000, False, 0.268), ("pong' mudo", 16055, True, 0.958)] 2.1 s
+familia_muda v05_sep 56834 [('atrapar mudo', 12196, True, 0.814), ('carro mudo', 45368, True, 0.398), ("pong' mudo", 16272, True, 0.972)] 2.0 s
+familia_muda v05 56835 [('atrapar mudo', 13609, True, 0.806), ('carro mudo', 21652, True, 0.314), ("pong' mudo", 19068, True, 0.925)] 1.5 s
+familia_muda v05_sep 56835 [('atrapar mudo', 13609, True, 0.806), ('carro mudo', 21652, True, 0.328), ("pong' mudo", 16233, True, 0.957)] 1.4 s
+familia_muda v05 56836 [('atrapar mudo', 19090, True, 0.783), ('carro mudo', 38372, True, 0.296), ("pong' mudo", 19512, True, 0.905)] 2.0 s
+familia_muda v05_sep 56836 [('atrapar mudo', 19090, True, 0.798), ('carro mudo', 26274, True, 0.353), ("pong' mudo", 16902, True, 0.907)] 1.7 s
+familia_muda v05 56837 [('atrapar mudo', 15661, True, 0.769), ('carro mudo', 34743, True, 0.441), ("pong' mudo", 21466, True, 0.947)] 1.9 s
+familia_muda v05_sep 56837 [('atrapar mudo', 15661, True, 0.769), ('carro mudo', 44221, True, 0.503), ("pong' mudo", 18886, True, 0.943)] 2.0 s
+familia_muda v05 56838 [('atrapar mudo', 14410, True, 0.823), ('carro mudo', 53805, True, 0.387), ("pong' mudo", 17153, True, 0.947)] 2.2 s
+familia_muda v05_sep 56838 [('atrapar mudo', 14410, True, 0.823), ('carro mudo', 26404, True, 0.406), ("pong' mudo", 16032, True, 0.95)] 1.5 s
+familia_muda v05 56839 [('atrapar mudo', 15184, True, 0.821), ('carro mudo', 27033, True, 0.339), ("pong' mudo", 16392, True, 0.94)] 1.6 s
+familia_muda v05_sep 56839 [('atrapar mudo', 15184, True, 0.821), ('carro mudo', 27033, True, 0.354), ("pong' mudo", 16800, True, 0.939)] 1.7 s
+familia_muda v05 56840 [('atrapar mudo', 12997, True, 0.796), ('carro mudo', 25689, True, 0.407), ("pong' mudo", 16198, True, 0.958)] 1.4 s
+familia_muda v05_sep 56840 [('atrapar mudo', 12997, True, 0.796), ('carro mudo', 25689, True, 0.402), ("pong' mudo", 21200, True, 0.91)] 1.8 s
+familia_muda v05 56841 [('atrapar mudo', 14086, True, 0.814), ('carro mudo', 22359, True, 0.388), ("pong' mudo", 22518, True, 0.902)] 1.5 s
+familia_muda v05_sep 56841 [('atrapar mudo', 14086, True, 0.814), ('carro mudo', 22359, True, 0.383), ("pong' mudo", 17806, True, 0.925)] 1.6 s
+familia_muda v05 56842 [('atrapar mudo', 13213, True, 0.826), ('carro mudo', 38142, True, 0.432), ("pong' mudo", 16251, True, 0.967)] 1.8 s
+familia_muda v05_sep 56842 [('atrapar mudo', 13213, True, 0.826), ('carro mudo', 58473, True, 0.367), ("pong' mudo", 20307, True, 0.943)] 2.4 s
+familia_muda v05 56843 [('atrapar mudo', 16561, True, 0.817), ('carro mudo', 28233, True, 0.353), ("pong' mudo", 20534, True, 0.953)] 1.7 s
+familia_muda v05_sep 56843 [('atrapar mudo', 17020, True, 0.822), ('carro mudo', 31159, True, 0.332), ("pong' mudo", 17111, True, 0.963)] 1.8 s
+familia_muda v05 56844 [('atrapar mudo', 13798, True, 0.779), ('carro mudo', 23923, True, 0.278), ("pong' mudo", 17025, True, 0.966)] 1.5 s
+familia_muda v05_sep 56844 [('atrapar mudo', 13798, True, 0.779), ('carro mudo', 23923, True, 0.278), ("pong' mudo", 18416, True, 0.953)] 1.6 s
+familia_muda v05 56845 [('atrapar mudo', 16993, True, 0.817), ('carro mudo', 25603, True, 0.403), ("pong' mudo", 22637, True, 0.93)] 1.7 s
+familia_muda v05_sep 56845 [('atrapar mudo', 16993, True, 0.817), ('carro mudo', 23198, True, 0.394), ("pong' mudo", 16907, True, 0.978)] 1.6 s
+familia_muda v05 56846 [('atrapar mudo', 11917, True, 0.782), ('carro mudo', 32064, True, 0.387), ("pong' mudo", 20655, True, 0.888)] 1.9 s
+familia_muda v05_sep 56846 [('atrapar mudo', 11917, True, 0.782), ('carro mudo', 30452, True, 0.465), ("pong' mudo", 16052, True, 0.966)] 1.6 s
+familia_muda v05 56847 [('atrapar mudo', 13492, True, 0.811), ('carro mudo', 24578, True, 0.346), ("pong' mudo", 16510, True, 0.952)] 1.5 s
+familia_muda v05_sep 56847 [('atrapar mudo', 13492, True, 0.816), ('carro mudo', 40746, True, 0.339), ("pong' mudo", 24977, True, 0.886)] 2.1 s
+familia_muda v05 56848 [('atrapar mudo', 14725, True, 0.862), ('carro mudo', 24944, True, 0.306), ("pong' mudo", 17249, True, 0.963)] 1.5 s
+familia_muda v05_sep 56848 [('atrapar mudo', 14725, True, 0.862), ('carro mudo', 24944, True, 0.306), ("pong' mudo", 15673, True, 0.982)] 1.5 s
+familia_muda v05 56849 [('atrapar mudo', 13456, True, 0.843), ('carro mudo', 39609, True, 0.441), ("pong' mudo", 21362, True, 0.873)] 1.9 s
+familia_muda v05_sep 56849 [('atrapar mudo', 13456, True, 0.843), ('carro mudo', 28584, True, 0.354), ("pong' mudo", 18127, True, 0.929)] 1.6 s
+familia_muda v05 56850 [('atrapar mudo', 13438, True, 0.782), ('carro mudo', 28858, True, 0.275), ("pong' mudo", 16269, True, 0.973)] 1.9 s
+familia_muda v05_sep 56850 [('atrapar mudo', 13438, True, 0.782), ('carro mudo', 28858, True, 0.349), ("pong' mudo", 15871, True, 0.982)] 1.5 s
+familia_muda v05 56851 [('atrapar mudo', 17605, True, 0.804), ('carro mudo', 23729, True, 0.312), ("pong' mudo", 20144, True, 0.933)] 1.7 s
+familia_muda v05_sep 56851 [('atrapar mudo', 17605, True, 0.795), ('carro mudo', 31586, True, 0.321), ("pong' mudo", 16260, True, 0.972)] 1.7 s
+familia_muda v05 56852 [('atrapar mudo', 19243, True, 0.854), ('carro mudo', 21448, True, 0.29), ("pong' mudo", 15567, True, 0.972)] 1.4 s
+familia_muda v05_sep 56852 [('atrapar mudo', 19243, True, 0.854), ('carro mudo', 21448, True, 0.312), ("pong' mudo", 21214, True, 0.927)] 1.6 s
+familia_muda v05 56853 [('atrapar mudo', 13618, True, 0.767), ('carro mudo', 29520, True, 0.356), ("pong' mudo", 17316, True, 0.945)] 1.6 s
+familia_muda v05_sep 56853 [('atrapar mudo', 13618, True, 0.751), ('carro mudo', 31172, True, 0.246), ("pong' mudo", 17635, True, 0.952)] 1.8 s
+familia_muda v05 56854 [('atrapar mudo', 17038, True, 0.829), ('carro mudo', 22083, True, 0.353), ("pong' mudo", 15834, True, 0.968)] 1.7 s
+familia_muda v05_sep 56854 [('atrapar mudo', 17038, True, 0.829), ('carro mudo', 22083, True, 0.355), ("pong' mudo", 16891, True, 0.952)] 1.5 s
+familia_muda v05 56855 [('atrapar mudo', 11584, True, 0.807), ('carro mudo', 24479, True, 0.311), ("pong' mudo", 16460, True, 0.937)] 1.5 s
+familia_muda v05_sep 56855 [('atrapar mudo', 11584, True, 0.807), ('carro mudo', 37210, True, 0.412), ("pong' mudo", 19578, True, 0.923)] 1.8 s
+familia_muda v05 56856 [('atrapar mudo', 15652, True, 0.806), ('carro mudo', 20999, True, 0.319), ("pong' mudo", 16516, True, 0.927)] 1.4 s
+familia_muda v05_sep 56856 [('atrapar mudo', 14950, True, 0.778), ('carro mudo', 21476, True, 0.322), ("pong' mudo", 19003, True, 0.906)] 1.7 s
+familia_muda v05 56857 [('atrapar mudo', 14212, True, 0.822), ('carro mudo', 34047, True, 0.484), ("pong' mudo", 15918, True, 0.971)] 1.7 s
+familia_muda v05_sep 56857 [('atrapar mudo', 14212, True, 0.822), ('carro mudo', 34047, True, 0.474), ("pong' mudo", 15878, True, 0.957)] 1.9 s
+familia_muda v05 56858 [('atrapar mudo', 13546, True, 0.792), ('carro mudo', 28989, True, 0.399), ("pong' mudo", 30142, True, 0.93)] 2.5 s
+familia_muda v05_sep 56858 [('atrapar mudo', 13546, True, 0.79), ('carro mudo', 28219, True, 0.285), ("pong' mudo", 25042, True, 0.884)] 1.8 s
+familia_muda v05 56859 [('atrapar mudo', 12565, True, 0.818), ('carro mudo', 31907, True, 0.442), ("pong' mudo", 16256, True, 0.954)] 1.6 s
+familia_muda v05_sep 56859 [('atrapar mudo', 12565, True, 0.818), ('carro mudo', 32497, True, 0.463), ("pong' mudo", 16619, True, 0.927)] 1.7 s
+familia_muda v05 56860 [('atrapar mudo', 14410, True, 0.795), ('carro mudo', 25692, True, 0.342), ("pong' mudo", 19551, True, 0.93)] 1.5 s
+familia_muda v05_sep 56860 [('atrapar mudo', 14410, True, 0.795), ('carro mudo', 25692, True, 0.347), ("pong' mudo", 17225, True, 0.93)] 1.6 s
+familia_muda v05 56861 [('atrapar mudo', 12907, True, 0.764), ('carro mudo', 28185, True, 0.383), ("pong' mudo", 16420, True, 0.957)] 1.5 s
+familia_muda v05_sep 56861 [('atrapar mudo', 12907, True, 0.764), ('carro mudo', 26438, True, 0.392), ("pong' mudo", 16771, True, 0.967)] 1.6 s
+familia_muda v05 56862 [('atrapar mudo', 13402, True, 0.811), ('carro mudo', 24836, True, 0.376), ("pong' mudo", 19528, True, 0.921)] 1.7 s
+familia_muda v05_sep 56862 [('atrapar mudo', 13402, True, 0.811), ('carro mudo', 24836, True, 0.384), ("pong' mudo", 17541, True, 0.948)] 1.6 s
+familia_muda v05 56863 [('atrapar mudo', 16417, True, 0.811), ('carro mudo', 29028, True, 0.358), ("pong' mudo", 22205, True, 0.97)] 1.7 s
+familia_muda v05_sep 56863 [('atrapar mudo', 16417, True, 0.811), ('carro mudo', 22116, True, 0.316), ("pong' mudo", 18896, True, 0.879)] 1.5 s
+familia_muda v05 56864 [('atrapar mudo', 14230, True, 0.821), ('carro mudo', 50000, False, 0.43), ("pong' mudo", 16682, True, 0.953)] 2.0 s
+familia_muda v05_sep 56864 [('atrapar mudo', 14230, True, 0.821), ('carro mudo', 48400, True, 0.46), ("pong' mudo", 19438, True, 0.967)] 2.0 s
+familia_muda v05 56865 [('atrapar mudo', 12412, True, 0.769), ('carro mudo', 34902, True, 0.302), ("pong' mudo", 18055, True, 0.952)] 1.8 s
+familia_muda v05_sep 56865 [('atrapar mudo', 12412, True, 0.769), ('carro mudo', 31419, True, 0.318), ("pong' mudo", 17770, True, 0.93)] 1.6 s
+familia_muda v05 56866 [('atrapar mudo', 14068, True, 0.815), ('carro mudo', 50000, False, 0.293), ("pong' mudo", 27081, True, 0.838)] 2.5 s
+familia_muda v05_sep 56866 [('atrapar mudo', 14068, True, 0.815), ('carro mudo', 50000, False, 0.286), ("pong' mudo", 22811, True, 0.844)] 2.4 s
+familia_muda v05 56867 [('atrapar mudo', 14617, True, 0.799), ('carro mudo', 30767, True, 0.277), ("pong' mudo", 18453, True, 0.939)] 1.8 s
+familia_muda v05_sep 56867 [('atrapar mudo', 14617, True, 0.802), ('carro mudo', 25742, True, 0.367), ("pong' mudo", 15815, True, 0.941)] 1.5 s
+familia_muda v05 56868 [('atrapar mudo', 13267, True, 0.807), ('carro mudo', 29701, True, 0.415), ("pong' mudo", 16382, True, 0.948)] 1.7 s
+familia_muda v05_sep 56868 [('atrapar mudo', 13267, True, 0.807), ('carro mudo', 34220, True, 0.45), ("pong' mudo", 22256, True, 0.959)] 1.7 s
+familia_muda v05 56869 [('atrapar mudo', 13474, True, 0.786), ('carro mudo', 22730, True, 0.269), ("pong' mudo", 18602, True, 0.892)] 1.5 s
+familia_muda v05_sep 56869 [('atrapar mudo', 13474, True, 0.799), ('carro mudo', 22909, True, 0.313), ("pong' mudo", 17778, True, 0.935)] 1.5 s
+familia_muda v05 56870 [('atrapar mudo', 12241, True, 0.813), ('carro mudo', 28379, True, 0.402), ("pong' mudo", 16727, True, 0.969)] 1.6 s
+familia_muda v05_sep 56870 [('atrapar mudo', 12241, True, 0.803), ('carro mudo', 22572, True, 0.18), ("pong' mudo", 16775, True, 0.943)] 1.6 s
+familia_muda v05 56871 [('atrapar mudo', 14833, True, 0.801), ('carro mudo', 25427, True, 0.289), ("pong' mudo", 16289, True, 0.966)] 1.7 s
+familia_muda v05_sep 56871 [('atrapar mudo', 14833, True, 0.801), ('carro mudo', 22419, True, 0.271), ("pong' mudo", 17752, True, 0.934)] 1.5 s
+familia_muda v05 56872 [('atrapar mudo', 14680, True, 0.793), ('carro mudo', 23734, True, 0.387), ("pong' mudo", 26202, True, 0.93)] 1.8 s
+familia_muda v05_sep 56872 [('atrapar mudo', 14680, True, 0.808), ('carro mudo', 34210, True, 0.516), ("pong' mudo", 16638, True, 0.916)] 1.9 s
+familia_muda v05 56873 [('atrapar mudo', 14689, True, 0.828), ('carro mudo', 28544, True, 0.271), ("pong' mudo", 18202, True, 0.904)] 2.0 s
+familia_muda v05_sep 56873 [('atrapar mudo', 14689, True, 0.828), ('carro mudo', 28575, True, 0.299), ("pong' mudo", 17769, True, 0.943)] 1.8 s
+familia_muda v05 56874 [('atrapar mudo', 15661, True, 0.82), ('carro mudo', 19262, True, 0.302), ("pong' mudo", 16741, True, 0.962)] 1.8 s
+familia_muda v05_sep 56874 [('atrapar mudo', 15661, True, 0.82), ('carro mudo', 31451, True, 0.412), ("pong' mudo", 20070, True, 0.969)] 2.4 s
+familia_muda v05 56875 [('atrapar mudo', 14086, True, 0.802), ('carro mudo', 22077, True, 0.309), ("pong' mudo", 29030, True, 0.926)] 1.8 s
+familia_muda v05_sep 56875 [('atrapar mudo', 14086, True, 0.808), ('carro mudo', 25043, True, 0.318), ("pong' mudo", 17912, True, 0.878)] 1.6 s
+familia_muda v05 56876 [('atrapar mudo', 17101, True, 0.798), ('carro mudo', 27937, True, 0.397), ("pong' mudo", 15895, True, 0.957)] 1.7 s
+familia_muda v05_sep 56876 [('atrapar mudo', 17101, True, 0.795), ('carro mudo', 21869, True, 0.303), ("pong' mudo", 16950, True, 0.953)] 1.5 s
+familia_muda v05 56877 [('atrapar mudo', 13177, True, 0.772), ('carro mudo', 21945, True, 0.322), ("pong' mudo", 17617, True, 0.953)] 1.5 s
+familia_muda v05_sep 56877 [('atrapar mudo', 13177, True, 0.795), ('carro mudo', 23286, True, 0.315), ("pong' mudo", 20081, True, 0.939)] 1.6 s
+familia_muda v05 56878 [('atrapar mudo', 13717, True, 0.81), ('carro mudo', 19976, True, 0.31), ("pong' mudo", 17991, True, 0.9)] 1.6 s
+familia_muda v05_sep 56878 [('atrapar mudo', 13717, True, 0.81), ('carro mudo', 19976, True, 0.321), ("pong' mudo", 17366, True, 0.915)] 1.3 s
+familia_muda v05 56879 [('atrapar mudo', 14455, True, 0.722), ('carro mudo', 45788, True, 0.326), ("pong' mudo", 17456, True, 0.939)] 2.1 s
+familia_muda v05_sep 56879 [('atrapar mudo', 14455, True, 0.755), ('carro mudo', 24052, True, 0.349), ("pong' mudo", 25350, True, 0.948)] 1.8 s
+familia_muda v05 56880 [('atrapar mudo', 17578, True, 0.837), ('carro mudo', 23987, True, 0.297), ("pong' mudo", 16083, True, 0.958)] 1.5 s
+familia_muda v05_sep 56880 [('atrapar mudo', 15850, True, 0.8), ('carro mudo', 24939, True, 0.254), ("pong' mudo", 18083, True, 0.929)] 1.6 s
+familia_muda v05 56881 [('atrapar mudo', 15058, True, 0.802), ('carro mudo', 21752, True, 0.316), ("pong' mudo", 16397, True, 0.962)] 1.5 s
+familia_muda v05_sep 56881 [('atrapar mudo', 15058, True, 0.802), ('carro mudo', 21752, True, 0.316), ("pong' mudo", 16261, True, 0.976)] 1.4 s
+familia_muda v05 56882 [('atrapar mudo', 17101, True, 0.842), ('carro mudo', 31269, True, 0.386), ("pong' mudo", 18879, True, 0.921)] 1.7 s
+familia_muda v05_sep 56882 [('atrapar mudo', 17101, True, 0.842), ('carro mudo', 33569, True, 0.357), ("pong' mudo", 18263, True, 0.921)] 1.8 s
+familia_muda v05 56883 [('atrapar mudo', 14032, True, 0.791), ('carro mudo', 28934, True, 0.366), ("pong' mudo", 16035, True, 0.974)] 1.6 s
+familia_muda v05_sep 56883 [('atrapar mudo', 14032, True, 0.791), ('carro mudo', 32984, True, 0.396), ("pong' mudo", 16035, True, 0.974)] 1.6 s
+familia_muda v05 56884 [('atrapar mudo', 12754, True, 0.748), ('carro mudo', 29274, True, 0.39), ("pong' mudo", 16750, True, 0.953)] 1.6 s
+familia_muda v05_sep 56884 [('atrapar mudo', 12754, True, 0.758), ('carro mudo', 47382, True, 0.363), ("pong' mudo", 16868, True, 0.943)] 2.1 s
+familia_muda v05 56885 [('atrapar mudo', 14545, True, 0.812), ('carro mudo', 27641, True, 0.313), ("pong' mudo", 17617, True, 0.968)] 1.6 s
+familia_muda v05_sep 56885 [('atrapar mudo', 14545, True, 0.799), ('carro mudo', 30318, True, 0.26), ("pong' mudo", 23935, True, 0.93)] 1.7 s
+familia_muda v05 56886 [('atrapar mudo', 11998, True, 0.782), ('carro mudo', 20619, True, 0.289), ("pong' mudo", 19154, True, 0.982)] 1.4 s
+familia_muda v05_sep 56886 [('atrapar mudo', 11998, True, 0.782), ('carro mudo', 20708, True, 0.283), ("pong' mudo", 18054, True, 0.936)] 1.4 s
+familia_muda v05 56887 [('atrapar mudo', 12925, True, 0.841), ('carro mudo', 27581, True, 0.354), ("pong' mudo", 16223, True, 0.956)] 1.5 s
+familia_muda v05_sep 56887 [('atrapar mudo', 12925, True, 0.841), ('carro mudo', 36037, True, 0.427), ("pong' mudo", 15891, True, 0.941)] 1.7 s
+familia_muda v05 56888 [('atrapar mudo', 11836, True, 0.84), ('carro mudo', 42378, True, 0.319), ("pong' mudo", 35123, True, 0.901)] 2.3 s
+familia_muda v05_sep 56888 [('atrapar mudo', 11836, True, 0.84), ('carro mudo', 40076, True, 0.251), ("pong' mudo", 17466, True, 0.938)] 1.9 s
+familia_muda v05 56889 [('atrapar mudo', 13699, True, 0.846), ('carro mudo', 22233, True, 0.417), ("pong' mudo", 16572, True, 0.957)] 1.5 s
+familia_muda v05_sep 56889 [('atrapar mudo', 13699, True, 0.846), ('carro mudo', 21770, True, 0.384), ("pong' mudo", 17045, True, 0.965)] 1.5 s
+familia_muda v05 56890 [('atrapar mudo', 13735, True, 0.779), ('carro mudo', 28855, True, 0.424), ("pong' mudo", 25777, True, 0.94)] 1.8 s
+familia_muda v05_sep 56890 [('atrapar mudo', 13735, True, 0.779), ('carro mudo', 21878, True, 0.338), ("pong' mudo", 24417, True, 0.903)] 2.3 s
+familia_muda v05 56891 [('atrapar mudo', 12268, True, 0.809), ('carro mudo', 24210, True, 0.345), ("pong' mudo", 15737, True, 0.983)] 1.5 s
+familia_muda v05_sep 56891 [('atrapar mudo', 12268, True, 0.809), ('carro mudo', 26590, True, 0.358), ("pong' mudo", 16028, True, 0.966)] 1.6 s
+familia_muda v05 56892 [('atrapar mudo', 15274, True, 0.815), ('carro mudo', 48130, True, 0.344), ("pong' mudo", 20657, True, 0.902)] 2.6 s
+familia_muda v05_sep 56892 [('atrapar mudo', 15274, True, 0.815), ('carro mudo', 47829, True, 0.372), ("pong' mudo", 21073, True, 0.928)] 2.1 s
+familia_muda v05 56893 [('atrapar mudo', 15625, True, 0.806), ('carro mudo', 33331, True, 0.4), ("pong' mudo", 22719, True, 0.89)] 1.9 s
+familia_muda v05_sep 56893 [('atrapar mudo', 15625, True, 0.806), ('carro mudo', 36723, True, 0.414), ("pong' mudo", 16578, True, 0.948)] 1.8 s
+familia_muda v05 56894 [('atrapar mudo', 12943, True, 0.801), ('carro mudo', 30342, True, 0.412), ("pong' mudo", 15917, True, 0.967)] 1.5 s
+familia_muda v05_sep 56894 [('atrapar mudo', 12943, True, 0.796), ('carro mudo', 41189, True, 0.358), ("pong' mudo", 17493, True, 0.943)] 1.9 s
+familia_muda v05 56895 [('atrapar mudo', 13564, True, 0.795), ('carro mudo', 26707, True, 0.344), ("pong' mudo", 18047, True, 0.951)] 1.6 s
+familia_muda v05_sep 56895 [('atrapar mudo', 13564, True, 0.795), ('carro mudo', 28040, True, 0.376), ("pong' mudo", 17974, True, 0.931)] 1.6 s
+familia_muda v05 56896 [('atrapar mudo', 13591, True, 0.809), ('carro mudo', 56631, True, 0.55), ("pong' mudo", 16779, True, 0.968)] 2.2 s
+familia_muda v05_sep 56896 [('atrapar mudo', 13591, True, 0.809), ('carro mudo', 23995, True, 0.388), ("pong' mudo", 16780, True, 0.972)] 1.5 s
+familia_muda v05 56897 [('atrapar mudo', 14545, True, 0.817), ('carro mudo', 39758, True, 0.505), ("pong' mudo", 18334, True, 0.952)] 1.9 s
+familia_muda v05_sep 56897 [('atrapar mudo', 14545, True, 0.817), ('carro mudo', 28281, True, 0.441), ("pong' mudo", 17844, True, 0.947)] 1.8 s
+familia_muda v05 56898 [('atrapar mudo', 13528, True, 0.782), ('carro mudo', 21542, True, 0.258), ("pong' mudo", 20534, True, 0.971)] 1.6 s
+familia_muda v05_sep 56898 [('atrapar mudo', 13528, True, 0.782), ('carro mudo', 48203, True, 0.415), ("pong' mudo", 16293, True, 0.931)] 2.0 s
+familia_muda v05 56899 [('atrapar mudo', 14059, True, 0.8), ('carro mudo', 34515, True, 0.391), ("pong' mudo", 18215, True, 0.93)] 1.9 s
+familia_muda v05_sep 56899 [('atrapar mudo', 14059, True, 0.8), ('carro mudo', 33952, True, 0.389), ("pong' mudo", 17329, True, 0.948)] 1.7 s
+quietud v05 57900 [('bajo', 19168, True, 0.826), ('bajo', 200000, False, 1.0)] 3.1 s
+quietud v05_sep 57900 [('bajo', 19168, True, 0.826), ('bajo', 200000, False, 1.0)] 2.7 s
+quietud v05 57901 [('bajo', 9600, True, 0.752), ('bajo', 200000, False, 0.999)] 2.8 s
+quietud v05_sep 57901 [('bajo', 9600, True, 0.752), ('bajo', 200000, False, 0.999)] 2.8 s
+quietud v05 57902 [('bajo', 13707, True, 0.83), ('bajo', 200000, False, 0.996)] 3.7 s
+quietud v05_sep 57902 [('bajo', 13707, True, 0.83), ('bajo', 200000, False, 0.999)] 3.0 s
+quietud v05 57903 [('bajo', 13784, True, 0.821), ('bajo', 200000, False, 1.0)] 2.5 s
+quietud v05_sep 57903 [('bajo', 13784, True, 0.821), ('bajo', 200000, False, 1.0)] 2.5 s
+quietud v05 57904 [('bajo', 12643, True, 0.747), ('bajo', 200000, False, 1.0)] 2.7 s
+quietud v05_sep 57904 [('bajo', 12643, True, 0.747), ('bajo', 200000, False, 1.0)] 2.6 s
+quietud v05 57905 [('bajo', 12444, True, 0.702), ('bajo', 200000, False, 1.0)] 2.4 s
+quietud v05_sep 57905 [('bajo', 12444, True, 0.702), ('bajo', 200000, False, 1.0)] 2.4 s
+quietud v05 57906 [('bajo', 9959, True, 0.758), ('bajo', 200000, False, 0.999)] 3.0 s
+quietud v05_sep 57906 [('bajo', 9959, True, 0.758), ('bajo', 200000, False, 0.998)] 2.9 s
+quietud v05 57907 [('bajo', 15666, True, 0.794), ('bajo', 200000, False, 1.0)] 2.9 s
+quietud v05_sep 57907 [('bajo', 15666, True, 0.794), ('bajo', 200000, False, 0.999)] 2.8 s
+quietud v05 57908 [('bajo', 17070, True, 0.883), ('bajo', 200000, False, 0.996)] 3.5 s
+quietud v05_sep 57908 [('bajo', 17070, True, 0.883), ('bajo', 200000, False, 0.993)] 3.7 s
+quietud v05 57909 [('bajo', 12900, True, 0.736), ('bajo', 200000, False, 0.998)] 2.9 s
+quietud v05_sep 57909 [('bajo', 12900, True, 0.736), ('bajo', 200000, False, 0.996)] 3.3 s
+quietud v05 57910 [('bajo', 10930, True, 0.805), ('bajo', 200000, False, 1.0)] 2.5 s
+quietud v05_sep 57910 [('bajo', 10930, True, 0.805), ('bajo', 200000, False, 1.0)] 2.6 s
+quietud v05 57911 [('bajo', 10650, True, 0.881), ('bajo', 200000, False, 0.994)] 3.7 s
+quietud v05_sep 57911 [('bajo', 10650, True, 0.881), ('bajo', 200000, False, 0.995)] 3.1 s
+quietud v05 57912 [('bajo', 10139, True, 0.79), ('bajo', 200000, False, 0.995)] 3.1 s
+quietud v05_sep 57912 [('bajo', 10139, True, 0.79), ('bajo', 200000, False, 0.995)] 2.9 s
+quietud v05 57913 [('bajo', 18828, True, 0.84), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05_sep 57913 [('bajo', 18828, True, 0.84), ('bajo', 200000, False, 1.0)] 2.7 s
+quietud v05 57914 [('bajo', 11787, True, 0.691), ('bajo', 200000, False, 1.0)] 2.7 s
+quietud v05_sep 57914 [('bajo', 11787, True, 0.691), ('bajo', 200000, False, 1.0)] 2.5 s
+quietud v05 57915 [('bajo', 12228, True, 0.877), ('bajo', 200000, False, 0.998)] 2.7 s
+quietud v05_sep 57915 [('bajo', 12228, True, 0.877), ('bajo', 200000, False, 0.998)] 2.6 s
+quietud v05 57916 [('bajo', 12469, True, 0.747), ('bajo', 200000, False, 1.0)] 2.2 s
+quietud v05_sep 57916 [('bajo', 12469, True, 0.747), ('bajo', 200000, False, 1.0)] 2.2 s
+quietud v05 57917 [('bajo', 14849, True, 0.784), ('bajo', 200000, False, 1.0)] 2.1 s
+quietud v05_sep 57917 [('bajo', 14849, True, 0.784), ('bajo', 200000, False, 1.0)] 2.2 s
+quietud v05 57918 [('bajo', 11897, True, 0.767), ('bajo', 200000, False, 1.0)] 2.2 s
+quietud v05_sep 57918 [('bajo', 11897, True, 0.767), ('bajo', 200000, False, 1.0)] 2.1 s
+quietud v05 57919 [('bajo', 11463, True, 0.781), ('bajo', 200000, False, 1.0)] 2.3 s
+quietud v05_sep 57919 [('bajo', 11463, True, 0.781), ('bajo', 200000, False, 1.0)] 2.4 s
+quietud v05 57920 [('bajo', 11548, True, 0.774), ('bajo', 200000, False, 1.0)] 2.7 s
+quietud v05_sep 57920 [('bajo', 11548, True, 0.774), ('bajo', 200000, False, 1.0)] 2.5 s
+quietud v05 57921 [('bajo', 8518, True, 0.82), ('bajo', 200000, False, 0.984)] 4.2 s
+quietud v05_sep 57921 [('bajo', 8518, True, 0.82), ('bajo', 200000, False, 0.986)] 3.0 s
+quietud v05 57922 [('bajo', 10412, True, 0.698), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05_sep 57922 [('bajo', 10412, True, 0.698), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05 57923 [('bajo', 9845, True, 0.824), ('bajo', 200000, False, 0.994)] 3.8 s
+quietud v05_sep 57923 [('bajo', 9845, True, 0.824), ('bajo', 200000, False, 0.993)] 3.2 s
+quietud v05 57924 [('bajo', 19712, True, 0.852), ('bajo', 200000, False, 0.999)] 3.9 s
+quietud v05_sep 57924 [('bajo', 23232, True, 0.872), ('bajo', 200000, False, 1.0)] 3.5 s
+quietud v05 57925 [('bajo', 13240, True, 0.739), ('bajo', 200000, False, 0.99)] 4.7 s
+quietud v05_sep 57925 [('bajo', 13240, True, 0.739), ('bajo', 200000, False, 0.998)] 3.5 s
+quietud v05 57926 [('bajo', 14174, True, 0.8), ('bajo', 200000, False, 1.0)] 2.7 s
+quietud v05_sep 57926 [('bajo', 14174, True, 0.8), ('bajo', 200000, False, 1.0)] 2.7 s
+quietud v05 57927 [('bajo', 9888, True, 0.811), ('bajo', 200000, False, 1.0)] 2.3 s
+quietud v05_sep 57927 [('bajo', 9888, True, 0.811), ('bajo', 200000, False, 1.0)] 2.3 s
+quietud v05 57928 [('bajo', 10522, True, 0.762), ('bajo', 200000, False, 1.0)] 2.5 s
+quietud v05_sep 57928 [('bajo', 10522, True, 0.762), ('bajo', 200000, False, 1.0)] 2.5 s
+quietud v05 57929 [('bajo', 12034, True, 0.832), ('bajo', 200000, False, 1.0)] 2.7 s
+quietud v05_sep 57929 [('bajo', 12034, True, 0.832), ('bajo', 200000, False, 1.0)] 2.6 s
+quietud v05 57930 [('bajo', 13139, True, 0.809), ('bajo', 200000, False, 1.0)] 2.7 s
+quietud v05_sep 57930 [('bajo', 13139, True, 0.809), ('bajo', 200000, False, 0.992)] 3.4 s
+quietud v05 57931 [('bajo', 22116, True, 0.922), ('bajo', 200000, False, 0.997)] 3.7 s
+quietud v05_sep 57931 [('bajo', 22116, True, 0.922), ('bajo', 200000, False, 0.998)] 3.7 s
+quietud v05 57932 [('bajo', 13331, True, 0.8), ('bajo', 200000, False, 0.999)] 2.9 s
+quietud v05_sep 57932 [('bajo', 13331, True, 0.8), ('bajo', 200000, False, 0.997)] 3.3 s
+quietud v05 57933 [('bajo', 20299, True, 0.834), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05_sep 57933 [('bajo', 20299, True, 0.834), ('bajo', 200000, False, 1.0)] 2.9 s
+quietud v05 57934 [('bajo', 18549, True, 0.804), ('bajo', 200000, False, 1.0)] 3.1 s
+quietud v05_sep 57934 [('bajo', 18549, True, 0.804), ('bajo', 200000, False, 1.0)] 3.3 s
+quietud v05 57935 [('bajo', 13528, True, 0.815), ('bajo', 200000, False, 1.0)] 2.7 s
+quietud v05_sep 57935 [('bajo', 13608, True, 0.783), ('bajo', 200000, False, 0.997)] 3.4 s
+quietud v05 57936 [('bajo', 10925, True, 0.742), ('bajo', 200000, False, 1.0)] 3.0 s
+quietud v05_sep 57936 [('bajo', 10925, True, 0.742), ('bajo', 200000, False, 0.998)] 3.2 s
+quietud v05 57937 [('bajo', 8549, True, 0.86), ('bajo', 200000, False, 0.998)] 3.5 s
+quietud v05_sep 57937 [('bajo', 8549, True, 0.86), ('bajo', 200000, False, 0.998)] 3.3 s
+quietud v05 57938 [('bajo', 11823, True, 0.792), ('bajo', 200000, False, 0.998)] 3.2 s
+quietud v05_sep 57938 [('bajo', 11823, True, 0.792), ('bajo', 200000, False, 0.998)] 3.3 s
+quietud v05 57939 [('bajo', 11350, True, 0.796), ('bajo', 200000, False, 1.0)] 2.6 s
+quietud v05_sep 57939 [('bajo', 11350, True, 0.796), ('bajo', 200000, False, 1.0)] 2.4 s
+quietud v05 57940 [('bajo', 15017, True, 0.859), ('bajo', 200000, False, 0.993)] 3.9 s
+quietud v05_sep 57940 [('bajo', 15017, True, 0.859), ('bajo', 200000, False, 0.995)] 3.6 s
+quietud v05 57941 [('bajo', 12440, True, 0.682), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05_sep 57941 [('bajo', 14284, True, 0.7), ('bajo', 200000, False, 0.993)] 3.7 s
+quietud v05 57942 [('bajo', 9957, True, 0.839), ('bajo', 200000, False, 1.0)] 2.4 s
+quietud v05_sep 57942 [('bajo', 9957, True, 0.839), ('bajo', 200000, False, 1.0)] 2.4 s
+quietud v05 57943 [('bajo', 11465, True, 0.798), ('bajo', 200000, False, 1.0)] 2.5 s
+quietud v05_sep 57943 [('bajo', 11465, True, 0.798), ('bajo', 200000, False, 1.0)] 2.3 s
+quietud v05 57944 [('bajo', 12252, True, 0.804), ('bajo', 200000, False, 0.995)] 3.6 s
+quietud v05_sep 57944 [('bajo', 12252, True, 0.804), ('bajo', 200000, False, 0.994)] 3.9 s
+quietud v05 57945 [('bajo', 10835, True, 0.735), ('bajo', 200000, False, 1.0)] 2.5 s
+quietud v05_sep 57945 [('bajo', 10835, True, 0.735), ('bajo', 200000, False, 1.0)] 2.5 s
+quietud v05 57946 [('bajo', 13859, True, 0.853), ('bajo', 200000, False, 1.0)] 2.6 s
+quietud v05_sep 57946 [('bajo', 13859, True, 0.853), ('bajo', 200000, False, 0.999)] 2.9 s
+quietud v05 57947 [('bajo', 16523, True, 0.806), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05_sep 57947 [('bajo', 16523, True, 0.806), ('bajo', 200000, False, 1.0)] 2.9 s
+quietud v05 57948 [('bajo', 11513, True, 0.708), ('bajo', 200000, False, 1.0)] 2.5 s
+quietud v05_sep 57948 [('bajo', 11513, True, 0.708), ('bajo', 200000, False, 1.0)] 2.5 s
+quietud v05 57949 [('bajo', 14776, True, 0.843), ('bajo', 200000, False, 1.0)] 2.7 s
+quietud v05_sep 57949 [('bajo', 14776, True, 0.843), ('bajo', 200000, False, 1.0)] 2.7 s
+quietud v05 57950 [('bajo', 17373, True, 0.881), ('bajo', 200000, False, 0.998)] 3.2 s
+quietud v05_sep 57950 [('bajo', 17373, True, 0.881), ('bajo', 200000, False, 0.999)] 3.2 s
+quietud v05 57951 [('bajo', 13612, True, 0.839), ('bajo', 200000, False, 1.0)] 2.6 s
+quietud v05_sep 57951 [('bajo', 13612, True, 0.839), ('bajo', 200000, False, 1.0)] 2.6 s
+quietud v05 57952 [('bajo', 14146, True, 0.767), ('bajo', 200000, False, 1.0)] 2.6 s
+quietud v05_sep 57952 [('bajo', 14146, True, 0.767), ('bajo', 200000, False, 1.0)] 2.6 s
+quietud v05 57953 [('bajo', 13593, True, 0.812), ('bajo', 200000, False, 1.0)] 2.5 s
+quietud v05_sep 57953 [('bajo', 13593, True, 0.812), ('bajo', 200000, False, 1.0)] 2.5 s
+quietud v05 57954 [('bajo', 16065, True, 0.892), ('bajo', 200000, False, 0.996)] 3.2 s
+quietud v05_sep 57954 [('bajo', 16065, True, 0.892), ('bajo', 200000, False, 0.992)] 2.9 s
+quietud v05 57955 [('bajo', 8170, True, 0.788), ('bajo', 200000, False, 0.995)] 3.0 s
+quietud v05_sep 57955 [('bajo', 8170, True, 0.788), ('bajo', 200000, False, 0.996)] 2.7 s
+quietud v05 57956 [('bajo', 12634, True, 0.847), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05_sep 57956 [('bajo', 12634, True, 0.847), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05 57957 [('bajo', 15439, True, 0.718), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05_sep 57957 [('bajo', 15439, True, 0.718), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05 57958 [('bajo', 19931, True, 0.886), ('bajo', 200000, False, 0.997)] 2.9 s
+quietud v05_sep 57958 [('bajo', 19931, True, 0.886), ('bajo', 200000, False, 0.998)] 3.0 s
+quietud v05 57959 [('bajo', 17569, True, 0.824), ('bajo', 200000, False, 1.0)] 2.7 s
+quietud v05_sep 57959 [('bajo', 17569, True, 0.824), ('bajo', 200000, False, 1.0)] 2.7 s
+quietud v05 57960 [('bajo', 12224, True, 0.675), ('bajo', 200000, False, 0.995)] 2.9 s
+quietud v05_sep 57960 [('bajo', 12224, True, 0.675), ('bajo', 200000, False, 0.996)] 3.6 s
+quietud v05 57961 [('bajo', 11917, True, 0.846), ('bajo', 200000, False, 1.0)] 2.5 s
+quietud v05_sep 57961 [('bajo', 11917, True, 0.846), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05 57962 [('bajo', 13219, True, 0.763), ('bajo', 200000, False, 1.0)] 3.2 s
+quietud v05_sep 57962 [('bajo', 13219, True, 0.763), ('bajo', 200000, False, 1.0)] 3.2 s
+quietud v05 57963 [('bajo', 8254, True, 0.847), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05_sep 57963 [('bajo', 8254, True, 0.847), ('bajo', 200000, False, 1.0)] 2.9 s
+quietud v05 57964 [('bajo', 10093, True, 0.724), ('bajo', 200000, False, 0.999)] 3.8 s
+quietud v05_sep 57964 [('bajo', 25053, True, 0.864), ('bajo', 200000, False, 0.996)] 4.2 s
+quietud v05 57965 [('bajo', 14203, True, 0.815), ('bajo', 200000, False, 1.0)] 3.2 s
+quietud v05_sep 57965 [('bajo', 14203, True, 0.815), ('bajo', 200000, False, 1.0)] 3.1 s
+quietud v05 57966 [('bajo', 11666, True, 0.803), ('bajo', 200000, False, 0.996)] 4.1 s
+quietud v05_sep 57966 [('bajo', 11666, True, 0.803), ('bajo', 200000, False, 0.997)] 3.7 s
+quietud v05 57967 [('bajo', 9004, True, 0.806), ('bajo', 200000, False, 1.0)] 3.1 s
+quietud v05_sep 57967 [('bajo', 9004, True, 0.806), ('bajo', 200000, False, 1.0)] 3.0 s
+quietud v05 57968 [('bajo', 9341, True, 0.726), ('bajo', 200000, False, 0.994)] 3.2 s
+quietud v05_sep 57968 [('bajo', 9341, True, 0.726), ('bajo', 200000, False, 0.992)] 3.8 s
+quietud v05 57969 [('bajo', 10625, True, 0.754), ('bajo', 200000, False, 1.0)] 3.1 s
+quietud v05_sep 57969 [('bajo', 10625, True, 0.754), ('bajo', 200000, False, 1.0)] 3.1 s
+quietud v05 57970 [('bajo', 14889, True, 0.826), ('bajo', 200000, False, 1.0)] 3.1 s
+quietud v05_sep 57970 [('bajo', 14889, True, 0.826), ('bajo', 200000, False, 1.0)] 3.0 s
+quietud v05 57971 [('bajo', 12169, True, 0.777), ('bajo', 200000, False, 0.995)] 3.5 s
+quietud v05_sep 57971 [('bajo', 12169, True, 0.777), ('bajo', 200000, False, 0.995)] 3.8 s
+quietud v05 57972 [('bajo', 15784, True, 0.78), ('bajo', 200000, False, 1.0)] 3.0 s
+quietud v05_sep 57972 [('bajo', 15784, True, 0.78), ('bajo', 200000, False, 1.0)] 3.0 s
+quietud v05 57973 [('bajo', 12948, True, 0.854), ('bajo', 200000, False, 0.999)] 3.1 s
+quietud v05_sep 57973 [('bajo', 12948, True, 0.854), ('bajo', 200000, False, 1.0)] 3.3 s
+quietud v05 57974 [('bajo', 23278, True, 0.836), ('bajo', 200000, False, 1.0)] 3.5 s
+quietud v05_sep 57974 [('bajo', 30830, True, 0.833), ('bajo', 200000, False, 1.0)] 3.5 s
+quietud v05 57975 [('bajo', 9786, True, 0.797), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05_sep 57975 [('bajo', 9786, True, 0.797), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05 57976 [('bajo', 16428, True, 0.856), ('bajo', 200000, False, 1.0)] 3.4 s
+quietud v05_sep 57976 [('bajo', 16428, True, 0.856), ('bajo', 200000, False, 1.0)] 3.2 s
+quietud v05 57977 [('bajo', 14673, True, 0.842), ('bajo', 200000, False, 1.0)] 2.9 s
+quietud v05_sep 57977 [('bajo', 14673, True, 0.842), ('bajo', 200000, False, 1.0)] 3.0 s
+quietud v05 57978 [('bajo', 16365, True, 0.864), ('bajo', 200000, False, 1.0)] 3.3 s
+quietud v05_sep 57978 [('bajo', 16365, True, 0.864), ('bajo', 200000, False, 1.0)] 3.2 s
+quietud v05 57979 [('bajo', 9715, True, 0.824), ('bajo', 200000, False, 1.0)] 2.9 s
+quietud v05_sep 57979 [('bajo', 9715, True, 0.824), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05 57980 [('bajo', 16763, True, 0.809), ('bajo', 200000, False, 1.0)] 3.1 s
+quietud v05_sep 57980 [('bajo', 16763, True, 0.809), ('bajo', 200000, False, 1.0)] 3.0 s
+quietud v05 57981 [('bajo', 16931, True, 0.847), ('bajo', 200000, False, 0.999)] 3.9 s
+quietud v05_sep 57981 [('bajo', 16931, True, 0.847), ('bajo', 200000, False, 0.997)] 3.4 s
+quietud v05 57982 [('bajo', 15791, True, 0.831), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05_sep 57982 [('bajo', 15791, True, 0.831), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05 57983 [('bajo', 18327, True, 0.839), ('bajo', 200000, False, 0.989)] 3.6 s
+quietud v05_sep 57983 [('bajo', 18327, True, 0.839), ('bajo', 200000, False, 0.996)] 4.0 s
+quietud v05 57984 [('bajo', 13685, True, 0.769), ('bajo', 200000, False, 1.0)] 3.3 s
+quietud v05_sep 57984 [('bajo', 13685, True, 0.769), ('bajo', 200000, False, 1.0)] 3.3 s
+quietud v05 57985 [('bajo', 23027, True, 0.822), ('bajo', 200000, False, 1.0)] 3.9 s
+quietud v05_sep 57985 [('bajo', 23027, True, 0.822), ('bajo', 200000, False, 1.0)] 3.6 s
+quietud v05 57986 [('bajo', 18859, True, 0.81), ('bajo', 200000, False, 1.0)] 3.5 s
+quietud v05_sep 57986 [('bajo', 18859, True, 0.81), ('bajo', 200000, False, 1.0)] 3.9 s
+quietud v05 57987 [('bajo', 20044, True, 0.831), ('bajo', 200000, False, 1.0)] 3.2 s
+quietud v05_sep 57987 [('bajo', 14960, True, 0.778), ('bajo', 200000, False, 0.997)] 3.6 s
+quietud v05 57988 [('bajo', 11452, True, 0.805), ('bajo', 200000, False, 1.0)] 2.9 s
+quietud v05_sep 57988 [('bajo', 11452, True, 0.805), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05 57989 [('bajo', 11284, True, 0.793), ('bajo', 200000, False, 1.0)] 3.2 s
+quietud v05_sep 57989 [('bajo', 11284, True, 0.793), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05 57990 [('bajo', 15906, True, 0.866), ('bajo', 200000, False, 1.0)] 3.1 s
+quietud v05_sep 57990 [('bajo', 15906, True, 0.866), ('bajo', 200000, False, 1.0)] 3.1 s
+quietud v05 57991 [('bajo', 8869, True, 0.743), ('bajo', 200000, False, 0.999)] 3.4 s
+quietud v05_sep 57991 [('bajo', 8869, True, 0.743), ('bajo', 200000, False, 1.0)] 3.0 s
+quietud v05 57992 [('bajo', 10795, True, 0.77), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05_sep 57992 [('bajo', 10795, True, 0.77), ('bajo', 200000, False, 1.0)] 2.8 s
+quietud v05 57993 [('bajo', 15348, True, 0.826), ('bajo', 200000, False, 1.0)] 3.3 s
+quietud v05_sep 57993 [('bajo', 15348, True, 0.826), ('bajo', 200000, False, 0.998)] 3.5 s
+quietud v05 57994 [('bajo', 18686, True, 0.837), ('bajo', 200000, False, 0.982)] 4.6 s
+quietud v05_sep 57994 [('bajo', 18686, True, 0.837), ('bajo', 200000, False, 0.993)] 4.6 s
+quietud v05 57995 [('bajo', 15518, True, 0.759), ('bajo', 200000, False, 1.0)] 3.2 s
+quietud v05_sep 57995 [('bajo', 15153, True, 0.771), ('bajo', 200000, False, 1.0)] 3.2 s
+quietud v05 57996 [('bajo', 14893, True, 0.828), ('bajo', 200000, False, 0.999)] 3.7 s
+quietud v05_sep 57996 [('bajo', 14893, True, 0.828), ('bajo', 200000, False, 0.999)] 3.8 s
+quietud v05 57997 [('bajo', 10874, True, 0.794), ('bajo', 200000, False, 0.998)] 3.6 s
+quietud v05_sep 57997 [('bajo', 10874, True, 0.794), ('bajo', 200000, False, 0.992)] 3.6 s
+quietud v05 57998 [('bajo', 21099, True, 0.828), ('bajo', 200000, False, 1.0)] 3.2 s
+quietud v05_sep 57998 [('bajo', 21099, True, 0.828), ('bajo', 200000, False, 1.0)] 3.2 s
+quietud v05 57999 [('bajo', 11355, True, 0.613), ('bajo', 200000, False, 0.989)] 3.8 s
+quietud v05_sep 57999 [('bajo', 11355, True, 0.613), ('bajo', 200000, False, 0.999)] 3.4 s
+quietud_carro v05 58000 [('carro', 5940, True, 0.277), ('carro', 100000, False, 0.994)] 2.4 s
+quietud_carro v05_sep 58000 [('carro', 5940, True, 0.277), ('carro', 100000, False, 0.994)] 2.4 s
+quietud_carro v05 58001 [('carro', 4417, True, 0.255), ('carro', 100000, False, 0.984)] 2.7 s
+quietud_carro v05_sep 58001 [('carro', 4417, True, 0.255), ('carro', 100000, False, 0.982)] 2.5 s
+quietud_carro v05 58002 [('carro', 6281, True, 0.328), ('carro', 100000, False, 0.994)] 2.7 s
+quietud_carro v05_sep 58002 [('carro', 6281, True, 0.328), ('carro', 100000, False, 0.992)] 2.8 s
+quietud_carro v05 58003 [('carro', 6833, True, 0.263), ('carro', 100000, False, 0.998)] 2.2 s
+quietud_carro v05_sep 58003 [('carro', 6833, True, 0.263), ('carro', 100000, False, 0.998)] 2.3 s
+quietud_carro v05 58004 [('carro', 5068, True, 0.18), ('carro', 100000, False, 0.986)] 2.3 s
+quietud_carro v05_sep 58004 [('carro', 5068, True, 0.18), ('carro', 100000, False, 0.992)] 2.1 s
+quietud_carro v05 58005 [('carro', 4515, True, 0.213), ('carro', 100000, False, 0.992)] 2.0 s
+quietud_carro v05_sep 58005 [('carro', 4515, True, 0.213), ('carro', 100000, False, 0.988)] 2.1 s
+quietud_carro v05 58006 [('carro', 5627, True, 0.242), ('carro', 100000, False, 0.99)] 2.0 s
+quietud_carro v05_sep 58006 [('carro', 5627, True, 0.242), ('carro', 100000, False, 0.99)] 1.9 s
+quietud_carro v05 58007 [('carro', 5681, True, 0.254), ('carro', 100000, False, 0.992)] 2.2 s
+quietud_carro v05_sep 58007 [('carro', 5681, True, 0.254), ('carro', 100000, False, 0.996)] 2.1 s
+quietud_carro v05 58008 [('carro', 8227, True, 0.342), ('carro', 100000, False, 0.994)] 2.3 s
+quietud_carro v05_sep 58008 [('carro', 8227, True, 0.342), ('carro', 100000, False, 0.992)] 2.2 s
+quietud_carro v05 58009 [('carro', 5113, True, 0.25), ('carro', 100000, False, 0.996)] 1.9 s
+quietud_carro v05_sep 58009 [('carro', 5113, True, 0.25), ('carro', 100000, False, 0.996)] 2.0 s
+quietud_carro v05 58010 [('carro', 5662, True, 0.304), ('carro', 100000, False, 0.984)] 2.4 s
+quietud_carro v05_sep 58010 [('carro', 5662, True, 0.304), ('carro', 100000, False, 0.984)] 2.5 s
+quietud_carro v05 58011 [('carro', 5455, True, 0.2), ('carro', 100000, False, 0.996)] 2.6 s
+quietud_carro v05_sep 58011 [('carro', 5455, True, 0.2), ('carro', 100000, False, 0.998)] 2.3 s
+quietud_carro v05 58012 [('carro', 5892, True, 0.351), ('carro', 100000, False, 0.994)] 2.4 s
+quietud_carro v05_sep 58012 [('carro', 5892, True, 0.351), ('carro', 100000, False, 0.994)] 2.4 s
+quietud_carro v05 58013 [('carro', 5853, True, 0.25), ('carro', 100000, False, 0.994)] 2.3 s
+quietud_carro v05_sep 58013 [('carro', 5853, True, 0.25), ('carro', 100000, False, 0.994)] 2.4 s
+quietud_carro v05 58014 [('carro', 4356, True, 0.19), ('carro', 100000, False, 0.99)] 2.2 s
+quietud_carro v05_sep 58014 [('carro', 4356, True, 0.19), ('carro', 100000, False, 0.988)] 2.5 s
+quietud_carro v05 58015 [('carro', 4553, True, 0.286), ('carro', 100000, False, 0.988)] 2.6 s
+quietud_carro v05_sep 58015 [('carro', 4553, True, 0.286), ('carro', 100000, False, 0.988)] 2.8 s
+quietud_carro v05 58016 [('carro', 4879, True, 0.217), ('carro', 100000, False, 0.996)] 2.6 s
+quietud_carro v05_sep 58016 [('carro', 4879, True, 0.217), ('carro', 100000, False, 0.992)] 2.4 s
+quietud_carro v05 58017 [('carro', 6305, True, 0.282), ('carro', 100000, False, 0.99)] 2.5 s
+quietud_carro v05_sep 58017 [('carro', 6305, True, 0.282), ('carro', 100000, False, 0.99)] 2.5 s
+quietud_carro v05 58018 [('carro', 8252, True, 0.368), ('carro', 100000, False, 0.998)] 2.3 s
+quietud_carro v05_sep 58018 [('carro', 8252, True, 0.368), ('carro', 100000, False, 0.998)] 2.2 s
+quietud_carro v05 58019 [('carro', 8922, True, 0.407), ('carro', 100000, False, 0.996)] 2.5 s
+quietud_carro v05_sep 58019 [('carro', 8922, True, 0.407), ('carro', 100000, False, 0.996)] 2.4 s
+quietud_carro v05 58020 [('carro', 4552, True, 0.26), ('carro', 100000, False, 0.99)] 2.2 s
+quietud_carro v05_sep 58020 [('carro', 4552, True, 0.26), ('carro', 100000, False, 0.99)] 2.2 s
+quietud_carro v05 58021 [('carro', 6306, True, 0.328), ('carro', 100000, False, 0.996)] 2.4 s
+quietud_carro v05_sep 58021 [('carro', 6306, True, 0.328), ('carro', 100000, False, 0.996)] 2.3 s
+quietud_carro v05 58022 [('carro', 7128, True, 0.343), ('carro', 100000, False, 0.992)] 2.6 s
+quietud_carro v05_sep 58022 [('carro', 7128, True, 0.343), ('carro', 100000, False, 0.992)] 2.6 s
+quietud_carro v05 58023 [('carro', 5347, True, 0.23), ('carro', 100000, False, 0.994)] 2.4 s
+quietud_carro v05_sep 58023 [('carro', 5347, True, 0.23), ('carro', 100000, False, 0.994)] 2.5 s
+quietud_carro v05 58024 [('carro', 9442, True, 0.316), ('carro', 100000, False, 0.998)] 2.5 s
+quietud_carro v05_sep 58024 [('carro', 9442, True, 0.316), ('carro', 100000, False, 0.992)] 2.9 s
+quietud_carro v05 58025 [('carro', 7004, True, 0.311), ('carro', 100000, False, 0.996)] 2.0 s
+quietud_carro v05_sep 58025 [('carro', 7004, True, 0.311), ('carro', 100000, False, 0.996)] 2.0 s
+quietud_carro v05 58026 [('carro', 6186, True, 0.3), ('carro', 100000, False, 0.99)] 2.2 s
+quietud_carro v05_sep 58026 [('carro', 6186, True, 0.3), ('carro', 100000, False, 0.99)] 1.9 s
+quietud_carro v05 58027 [('carro', 10619, True, 0.351), ('carro', 100000, False, 0.996)] 1.8 s
+quietud_carro v05_sep 58027 [('carro', 10619, True, 0.351), ('carro', 100000, False, 0.996)] 1.7 s
+quietud_carro v05 58028 [('carro', 6538, True, 0.288), ('carro', 100000, False, 0.994)] 1.6 s
+quietud_carro v05_sep 58028 [('carro', 6538, True, 0.288), ('carro', 100000, False, 0.992)] 2.0 s
+quietud_carro v05 58029 [('carro', 5668, True, 0.221), ('carro', 100000, False, 0.99)] 2.2 s
+quietud_carro v05_sep 58029 [('carro', 5668, True, 0.221), ('carro', 100000, False, 0.994)] 2.3 s
+quietud_carro v05 58030 [('carro', 5337, True, 0.212), ('carro', 100000, False, 0.998)] 1.8 s
+quietud_carro v05_sep 58030 [('carro', 5337, True, 0.212), ('carro', 100000, False, 0.998)] 1.9 s
+quietud_carro v05 58031 [('carro', 7792, True, 0.258), ('carro', 100000, False, 0.992)] 2.1 s
+quietud_carro v05_sep 58031 [('carro', 7792, True, 0.258), ('carro', 100000, False, 0.996)] 1.9 s
+quietud_carro v05 58032 [('carro', 7075, True, 0.304), ('carro', 100000, False, 0.99)] 2.0 s
+quietud_carro v05_sep 58032 [('carro', 7075, True, 0.304), ('carro', 100000, False, 0.99)] 2.2 s
+quietud_carro v05 58033 [('carro', 5227, True, 0.226), ('carro', 100000, False, 0.994)] 2.1 s
+quietud_carro v05_sep 58033 [('carro', 5227, True, 0.226), ('carro', 100000, False, 0.994)] 2.1 s
+quietud_carro v05 58034 [('carro', 7036, True, 0.342), ('carro', 100000, False, 0.992)] 2.3 s
+quietud_carro v05_sep 58034 [('carro', 7036, True, 0.342), ('carro', 100000, False, 0.992)] 2.0 s
+quietud_carro v05 58035 [('carro', 7984, True, 0.37), ('carro', 100000, False, 0.998)] 1.9 s
+quietud_carro v05_sep 58035 [('carro', 7984, True, 0.37), ('carro', 100000, False, 0.998)] 2.0 s
+quietud_carro v05 58036 [('carro', 5437, True, 0.267), ('carro', 100000, False, 0.994)] 2.2 s
+quietud_carro v05_sep 58036 [('carro', 5437, True, 0.267), ('carro', 100000, False, 0.988)] 2.3 s
+quietud_carro v05 58037 [('carro', 8130, True, 0.275), ('carro', 100000, False, 0.996)] 2.2 s
+quietud_carro v05_sep 58037 [('carro', 8130, True, 0.275), ('carro', 100000, False, 0.988)] 2.5 s
+quietud_carro v05 58038 [('carro', 5037, True, 0.279), ('carro', 100000, False, 0.996)] 2.0 s
+quietud_carro v05_sep 58038 [('carro', 5037, True, 0.279), ('carro', 100000, False, 0.988)] 1.9 s
+quietud_carro v05 58039 [('carro', 5547, True, 0.286), ('carro', 100000, False, 0.984)] 2.2 s
+quietud_carro v05_sep 58039 [('carro', 5547, True, 0.286), ('carro', 100000, False, 0.98)] 2.2 s
+quietud_carro v05 58040 [('carro', 6909, True, 0.288), ('carro', 100000, False, 0.992)] 2.3 s
+quietud_carro v05_sep 58040 [('carro', 6909, True, 0.288), ('carro', 100000, False, 0.992)] 2.1 s
+quietud_carro v05 58041 [('carro', 6865, True, 0.307), ('carro', 100000, False, 0.988)] 2.7 s
+quietud_carro v05_sep 58041 [('carro', 6865, True, 0.307), ('carro', 100000, False, 0.994)] 2.6 s
+quietud_carro v05 58042 [('carro', 6396, True, 0.317), ('carro', 100000, False, 1.0)] 2.0 s
+quietud_carro v05_sep 58042 [('carro', 6396, True, 0.317), ('carro', 100000, False, 1.0)] 2.3 s
+quietud_carro v05 58043 [('carro', 8215, True, 0.372), ('carro', 100000, False, 0.998)] 2.8 s
+quietud_carro v05_sep 58043 [('carro', 8215, True, 0.372), ('carro', 100000, False, 0.998)] 2.8 s
+quietud_carro v05 58044 [('carro', 7670, True, 0.365), ('carro', 100000, False, 0.994)] 2.8 s
+quietud_carro v05_sep 58044 [('carro', 7670, True, 0.365), ('carro', 100000, False, 0.994)] 2.8 s
+quietud_carro v05 58045 [('carro', 12012, True, 0.442), ('carro', 100000, False, 1.0)] 2.8 s
+quietud_carro v05_sep 58045 [('carro', 12012, True, 0.442), ('carro', 100000, False, 1.0)] 2.8 s
+quietud_carro v05 58046 [('carro', 5815, True, 0.2), ('carro', 100000, False, 0.992)] 3.1 s
+quietud_carro v05_sep 58046 [('carro', 5815, True, 0.2), ('carro', 100000, False, 0.996)] 2.9 s
+quietud_carro v05 58047 [('carro', 5694, True, 0.298), ('carro', 100000, False, 0.996)] 2.6 s
+quietud_carro v05_sep 58047 [('carro', 5694, True, 0.298), ('carro', 100000, False, 0.998)] 2.7 s
+quietud_carro v05 58048 [('carro', 7646, True, 0.314), ('carro', 100000, False, 0.996)] 2.4 s
+quietud_carro v05_sep 58048 [('carro', 7646, True, 0.314), ('carro', 100000, False, 0.982)] 2.3 s
+quietud_carro v05 58049 [('carro', 5870, True, 0.232), ('carro', 100000, False, 0.988)] 2.7 s
+quietud_carro v05_sep 58049 [('carro', 5870, True, 0.232), ('carro', 100000, False, 0.986)] 3.0 s
+quietud_carro v05 58050 [('carro', 7186, True, 0.343), ('carro', 100000, False, 0.986)] 3.4 s
+quietud_carro v05_sep 58050 [('carro', 7186, True, 0.343), ('carro', 100000, False, 0.986)] 3.2 s
+quietud_carro v05 58051 [('carro', 6486, True, 0.25), ('carro', 100000, False, 0.998)] 2.7 s
+quietud_carro v05_sep 58051 [('carro', 6486, True, 0.25), ('carro', 100000, False, 1.0)] 2.5 s
+quietud_carro v05 58052 [('carro', 10497, True, 0.412), ('carro', 100000, False, 0.978)] 2.8 s
+quietud_carro v05_sep 58052 [('carro', 10497, True, 0.412), ('carro', 100000, False, 0.982)] 2.4 s
+quietud_carro v05 58053 [('carro', 5996, True, 0.266), ('carro', 100000, False, 0.996)] 2.2 s
+quietud_carro v05_sep 58053 [('carro', 5996, True, 0.266), ('carro', 100000, False, 0.992)] 2.4 s
+quietud_carro v05 58054 [('carro', 5210, True, 0.295), ('carro', 100000, False, 0.996)] 2.4 s
+quietud_carro v05_sep 58054 [('carro', 5210, True, 0.295), ('carro', 100000, False, 0.996)] 2.4 s
+quietud_carro v05 58055 [('carro', 6543, True, 0.344), ('carro', 100000, False, 0.978)] 2.3 s
+quietud_carro v05_sep 58055 [('carro', 6543, True, 0.344), ('carro', 100000, False, 0.98)] 2.3 s
+quietud_carro v05 58056 [('carro', 9239, True, 0.486), ('carro', 100000, False, 0.998)] 2.3 s
+quietud_carro v05_sep 58056 [('carro', 9239, True, 0.486), ('carro', 100000, False, 0.998)] 2.2 s
+quietud_carro v05 58057 [('carro', 7652, True, 0.303), ('carro', 100000, False, 0.994)] 3.8 s
+quietud_carro v05_sep 58057 [('carro', 7652, True, 0.303), ('carro', 100000, False, 0.99)] 3.0 s
+quietud_carro v05 58058 [('carro', 5680, True, 0.214), ('carro', 100000, False, 0.994)] 2.3 s
+quietud_carro v05_sep 58058 [('carro', 5680, True, 0.214), ('carro', 100000, False, 0.992)] 2.5 s
+quietud_carro v05 58059 [('carro', 7546, True, 0.386), ('carro', 100000, False, 1.0)] 2.2 s
+quietud_carro v05_sep 58059 [('carro', 7546, True, 0.386), ('carro', 100000, False, 1.0)] 2.3 s
+quietud_carro v05 58060 [('carro', 5010, True, 0.189), ('carro', 100000, False, 0.994)] 2.5 s
+quietud_carro v05_sep 58060 [('carro', 5010, True, 0.189), ('carro', 100000, False, 0.986)] 2.4 s
+quietud_carro v05 58061 [('carro', 8375, True, 0.294), ('carro', 100000, False, 0.964)] 2.7 s
+quietud_carro v05_sep 58061 [('carro', 8375, True, 0.294), ('carro', 100000, False, 0.968)] 2.9 s
+quietud_carro v05 58062 [('carro', 5883, True, 0.208), ('carro', 100000, False, 0.996)] 3.1 s
+quietud_carro v05_sep 58062 [('carro', 5883, True, 0.208), ('carro', 100000, False, 0.996)] 3.7 s
+quietud_carro v05 58063 [('carro', 4501, True, 0.232), ('carro', 100000, False, 0.99)] 2.6 s
+quietud_carro v05_sep 58063 [('carro', 4501, True, 0.232), ('carro', 100000, False, 0.99)] 2.3 s
+quietud_carro v05 58064 [('carro', 6586, True, 0.274), ('carro', 100000, False, 0.994)] 3.5 s
+quietud_carro v05_sep 58064 [('carro', 6586, True, 0.274), ('carro', 100000, False, 0.992)] 2.1 s
+quietud_carro v05 58065 [('carro', 4740, True, 0.186), ('carro', 100000, False, 0.986)] 2.7 s
+quietud_carro v05_sep 58065 [('carro', 4740, True, 0.186), ('carro', 100000, False, 0.994)] 2.4 s
+quietud_carro v05 58066 [('carro', 6402, True, 0.239), ('carro', 100000, False, 0.994)] 2.6 s
+quietud_carro v05_sep 58066 [('carro', 6402, True, 0.239), ('carro', 100000, False, 0.992)] 2.7 s
+quietud_carro v05 58067 [('carro', 5274, True, 0.237), ('carro', 100000, False, 0.996)] 2.4 s
+quietud_carro v05_sep 58067 [('carro', 5274, True, 0.237), ('carro', 100000, False, 0.996)] 2.3 s
+quietud_carro v05 58068 [('carro', 4478, True, 0.203), ('carro', 100000, False, 0.99)] 2.5 s
+quietud_carro v05_sep 58068 [('carro', 4478, True, 0.203), ('carro', 100000, False, 0.99)] 2.2 s
+quietud_carro v05 58069 [('carro', 6538, True, 0.205), ('carro', 100000, False, 0.992)] 2.3 s
+quietud_carro v05_sep 58069 [('carro', 6538, True, 0.205), ('carro', 100000, False, 0.99)] 2.4 s
+quietud_carro v05 58070 [('carro', 3931, True, 0.2), ('carro', 100000, False, 0.994)] 2.1 s
+quietud_carro v05_sep 58070 [('carro', 3931, True, 0.2), ('carro', 100000, False, 0.994)] 2.1 s
+quietud_carro v05 58071 [('carro', 8434, True, 0.351), ('carro', 100000, False, 0.998)] 2.5 s
+quietud_carro v05_sep 58071 [('carro', 8434, True, 0.351), ('carro', 100000, False, 0.998)] 2.4 s
+quietud_carro v05 58072 [('carro', 6784, True, 0.292), ('carro', 100000, False, 0.998)] 2.2 s
+quietud_carro v05_sep 58072 [('carro', 6784, True, 0.292), ('carro', 100000, False, 0.998)] 2.0 s
+quietud_carro v05 58073 [('carro', 5225, True, 0.215), ('carro', 100000, False, 0.992)] 2.4 s
+quietud_carro v05_sep 58073 [('carro', 5225, True, 0.215), ('carro', 100000, False, 0.988)] 2.2 s
+quietud_carro v05 58074 [('carro', 6430, True, 0.205), ('carro', 100000, False, 0.99)] 2.5 s
+quietud_carro v05_sep 58074 [('carro', 6430, True, 0.205), ('carro', 100000, False, 0.992)] 2.6 s
+quietud_carro v05 58075 [('carro', 7321, True, 0.329), ('carro', 100000, False, 1.0)] 2.0 s
+quietud_carro v05_sep 58075 [('carro', 7321, True, 0.329), ('carro', 100000, False, 1.0)] 2.2 s
+quietud_carro v05 58076 [('carro', 5786, True, 0.316), ('carro', 100000, False, 0.998)] 2.3 s
+quietud_carro v05_sep 58076 [('carro', 5786, True, 0.316), ('carro', 100000, False, 0.998)] 2.0 s
+quietud_carro v05 58077 [('carro', 6942, True, 0.32), ('carro', 100000, False, 0.994)] 2.1 s
+quietud_carro v05_sep 58077 [('carro', 6942, True, 0.32), ('carro', 100000, False, 0.994)] 2.2 s
+quietud_carro v05 58078 [('carro', 5831, True, 0.236), ('carro', 100000, False, 1.0)] 2.1 s
+quietud_carro v05_sep 58078 [('carro', 5831, True, 0.236), ('carro', 100000, False, 1.0)] 2.0 s
+quietud_carro v05 58079 [('carro', 6509, True, 0.216), ('carro', 100000, False, 0.99)] 2.4 s
+quietud_carro v05_sep 58079 [('carro', 6509, True, 0.216), ('carro', 100000, False, 0.978)] 2.7 s
+quietud_carro v05 58080 [('carro', 5654, True, 0.212), ('carro', 100000, False, 0.996)] 2.1 s
+quietud_carro v05_sep 58080 [('carro', 5654, True, 0.212), ('carro', 100000, False, 0.996)] 2.0 s
+quietud_carro v05 58081 [('carro', 7324, True, 0.271), ('carro', 100000, False, 0.978)] 2.6 s
+quietud_carro v05_sep 58081 [('carro', 7324, True, 0.271), ('carro', 100000, False, 0.992)] 2.8 s
+quietud_carro v05 58082 [('carro', 8749, True, 0.291), ('carro', 100000, False, 0.99)] 2.5 s
+quietud_carro v05_sep 58082 [('carro', 8749, True, 0.291), ('carro', 100000, False, 0.99)] 2.5 s
+quietud_carro v05 58083 [('carro', 5858, True, 0.254), ('carro', 100000, False, 0.996)] 2.1 s
+quietud_carro v05_sep 58083 [('carro', 5858, True, 0.254), ('carro', 100000, False, 0.996)] 2.3 s
+quietud_carro v05 58084 [('carro', 7778, True, 0.378), ('carro', 100000, False, 0.998)] 2.2 s
+quietud_carro v05_sep 58084 [('carro', 7778, True, 0.378), ('carro', 100000, False, 0.998)] 2.8 s
+quietud_carro v05 58085 [('carro', 6284, True, 0.303), ('carro', 100000, False, 0.984)] 3.2 s
+quietud_carro v05_sep 58085 [('carro', 6284, True, 0.303), ('carro', 100000, False, 0.984)] 3.3 s
+quietud_carro v05 58086 [('carro', 5618, True, 0.2), ('carro', 100000, False, 0.994)] 3.6 s
+quietud_carro v05_sep 58086 [('carro', 5618, True, 0.2), ('carro', 100000, False, 0.994)] 3.4 s
+quietud_carro v05 58087 [('carro', 6137, True, 0.274), ('carro', 100000, False, 0.992)] 3.0 s
+quietud_carro v05_sep 58087 [('carro', 6137, True, 0.274), ('carro', 100000, False, 0.992)] 3.0 s
+quietud_carro v05 58088 [('carro', 4894, True, 0.238), ('carro', 100000, False, 0.992)] 3.2 s
+quietud_carro v05_sep 58088 [('carro', 4894, True, 0.238), ('carro', 100000, False, 0.992)] 3.1 s
+quietud_carro v05 58089 [('carro', 5143, True, 0.226), ('carro', 100000, False, 0.998)] 2.9 s
+quietud_carro v05_sep 58089 [('carro', 5143, True, 0.226), ('carro', 100000, False, 0.998)] 2.9 s
+quietud_carro v05 58090 [('carro', 6366, True, 0.239), ('carro', 100000, False, 0.99)] 3.5 s
+quietud_carro v05_sep 58090 [('carro', 6366, True, 0.239), ('carro', 100000, False, 0.992)] 3.9 s
+quietud_carro v05 58091 [('carro', 6260, True, 0.323), ('carro', 100000, False, 0.994)] 3.4 s
+quietud_carro v05_sep 58091 [('carro', 6260, True, 0.323), ('carro', 100000, False, 0.99)] 3.8 s
+quietud_carro v05 58092 [('carro', 4760, True, 0.232), ('carro', 100000, False, 0.992)] 3.4 s
+quietud_carro v05_sep 58092 [('carro', 4760, True, 0.232), ('carro', 100000, False, 0.988)] 3.1 s
+quietud_carro v05 58093 [('carro', 4386, True, 0.232), ('carro', 100000, False, 0.992)] 2.7 s
+quietud_carro v05_sep 58093 [('carro', 4386, True, 0.232), ('carro', 100000, False, 0.992)] 2.8 s
+quietud_carro v05 58094 [('carro', 5623, True, 0.271), ('carro', 100000, False, 0.992)] 3.2 s
+quietud_carro v05_sep 58094 [('carro', 5623, True, 0.271), ('carro', 100000, False, 0.992)] 3.1 s
+quietud_carro v05 58095 [('carro', 6334, True, 0.344), ('carro', 100000, False, 0.994)] 2.2 s
+quietud_carro v05_sep 58095 [('carro', 6334, True, 0.344), ('carro', 100000, False, 0.994)] 2.1 s
+quietud_carro v05 58096 [('carro', 6607, True, 0.25), ('carro', 100000, False, 1.0)] 2.1 s
+quietud_carro v05_sep 58096 [('carro', 6607, True, 0.25), ('carro', 100000, False, 0.998)] 2.1 s
+quietud_carro v05 58097 [('carro', 6122, True, 0.262), ('carro', 100000, False, 0.996)] 2.1 s
+quietud_carro v05_sep 58097 [('carro', 6122, True, 0.262), ('carro', 100000, False, 0.996)] 2.3 s
+quietud_carro v05 58098 [('carro', 5085, True, 0.273), ('carro', 100000, False, 0.988)] 2.2 s
+quietud_carro v05_sep 58098 [('carro', 5085, True, 0.273), ('carro', 100000, False, 0.99)] 2.1 s
+quietud_carro v05 58099 [('carro', 4786, True, 0.217), ('carro', 100000, False, 0.992)] 2.2 s
+quietud_carro v05_sep 58099 [('carro', 4786, True, 0.217), ('carro', 100000, False, 0.988)] 2.2 s
+LISTO separar

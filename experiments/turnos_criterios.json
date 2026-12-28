@@ -1,0 +1,67 @@
+{
+ "cuando": "2026-12-28, antes de correr ninguna vida con estas semillas. Se saben pilotos con semillas de diseño, sobre entera y no sobre la 0.5.0: 40 vidas de elegir (40820 a 40860) y 22 de la secuencia (40600 a 40624)",
+ "pregunta": "sobre la 0.5.0, ¿aporta que el marco vuelva a separar las cosas al abrir otra rama, y probar por turnos lo que ya sabe?",
+ "condiciones": ["v05", "v05_sep", "v05_tur_sep"],
+ "condiciones_dichas": {"v05": "el default 0.5.0, escrito entero", "v05_sep": "con separa", "v05_tur_sep": "con separa y turnos"},
+ "comparaciones": [["v05_sep", "v05"], ["v05_tur_sep", "v05_sep"], ["v05_tur_sep", "v05"]],
+ "mundos": {
+  "secuencia": {"primera": [56000, 56200], "ampliacion": [56200, 56400]},
+  "elegir": {"primera": [56400, 56500], "ampliacion": [56500, 56600]},
+  "familia": {"primera": [56600, 56700], "ampliacion": [56700, 56800]},
+  "familia_muda": {"primera": [56800, 56900], "ampliacion": [56900, 57000]},
+  "espejo": {"primera": [57000, 57100], "ampliacion": [57100, 57200]},
+  "calle": {"primera": [57200, 57300], "ampliacion": [57300, 57400]}
+ },
+ "mundos_nota": "la secuencia, el espejo y la calle, de recuerdos_criterios.json; las familias, de entera_criterios.json; elegir, de elegir_criterios.json. En los juegos sueltos y en W4 casi no hay ramas que abrir o no hay marco: se corren antes de encenderlas en un default, no acá",
+ "decide": {
+  "regla": "la 13 de README 2.5: el balance contra la 0.5.0. IC del 97.5 %, dos miradas por mundo como máximo. Cada pérdida se informa y se pesa",
+  "separa": "entra si mejora el balance de la secuencia y no hace perder una capacidad",
+  "turnos": "entra si haber vivido lo que estorba deja de perjudicar (en elegir, con la que estorba última, p100 no queda por debajo de la recién nacida) y no daña los otros mundos"
+ },
+ "elige": "se dice que elige solo si, con la que ayuda vivida y la que estorba última, p100 supera al de la recién nacida, IC del 97.5 %. Dejar de perjudicar no alcanza",
+ "se_espera": {
+  "separa": "en la secuencia, acierto en la vida +0.016, sabe al final +0.023, gasto -4 y unos 3 800 pasos menos, sin demostrar en la piloto. En los otros mundos, nada: ahí no hay juegos que enciendan muchas líneas a la vez, salvo CartPole en las familias, donde el tercero usa líneas nuevas",
+  "turnos": "con la que estorba última, atrapar de 0.11 a 0.29 y esquivar de 0.51 a 0.65; con la que ayuda última, igual. No se espera que elija",
+  "riesgo": "que los turnos atrasen la secuencia: en la piloto, 2 900 pasos más que con separa sola, sin demostrar"
+ },
+ "enmienda_1": {
+   "cuando": "2026-12-28, después de leer la secuencia y antes de correr ninguna vida de juegos sueltos con estas semillas",
+   "por_que": "en la secuencia separa ganó 9 069 pasos y podría entrar antes al default: faltaba saber si daña los juegos sueltos",
+   "mundos": {
+     "carro": [
+       57400,
+       57500
+     ],
+     "atrapar": [
+       57500,
+       57600
+     ],
+     "acrobot": [
+       57600,
+       57700
+     ],
+     "montana": [
+       57700,
+       57800
+     ],
+     "pong": [
+       57800,
+       57900
+     ],
+     "quietud": [
+       57900,
+       58000
+     ],
+     "quietud_carro": [
+       58000,
+       58100
+     ]
+   },
+   "condiciones": [
+     "v05",
+     "v05_sep"
+   ],
+   "decide": "la misma regla. En W4 no hay marco: las dos redes son la misma",
+   "orden": "después de elegir, las familias, el espejo y la calle"
+ }
+}
