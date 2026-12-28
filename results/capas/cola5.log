@@ -2100,3 +2100,4 @@ On branch agent/capas
 Your branch is up to date with 'origin/agent/capas'.
 
 nothing to commit, working tree clean
+   pmnist_hlop_comun v04 41001 {'final': 0.9187, 'en_linea': 0.9142, 'cpu': -461.9098, 'eta': 0.1}
