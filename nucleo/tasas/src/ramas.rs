@@ -402,6 +402,8 @@ pub struct Ramas {
     pub fotos: Vec<usize>,
     pruebas: Vec<usize>,
     juzgando: bool,
+    /// La foto que sacó al dar vuelta las coordenadas de la abierta.
+    invertida: Option<usize>,
     /// La pone la red, si tiene marco.
     pub turnos: Option<Turnos>,
     lados: Vec<Lado>,
@@ -529,6 +531,7 @@ impl Ramas {
             fotos: Vec::new(),
             pruebas: Vec::new(),
             juzgando: false,
+            invertida: None,
             turnos: None,
             lados: Vec::new(),
             duena: None,
@@ -919,6 +922,7 @@ impl Ramas {
         }
         self.acierta = self.todas[i].acierta.clone();
         self.acierta.abre();
+        self.invertida = None;
         v.poner(&self.todas[i].pesos);
         if let (Some(l), Some(w)) = (v.lenta.as_mut(), self.todas[i].pesos.marco.first()) {
             l.copy_from_slice(w);
@@ -1174,6 +1178,15 @@ impl Ramas {
             self.anota("invierte");
             return None;
         }
+        if let Some(f) = self.invertida.take().filter(|_| self.acierta.tramos.len() < 10) {
+            // recién las dio vuelta y tampoco: era una racha. Vuelve a como estaba, sin foto
+            let marca = self.acierta.marca.max(self.acierta.s);
+            self.fotos.retain(|q| *q != f);
+            self.invertir(v);
+            self.acierta.marca = marca;
+            self.anota("no era");
+            return None;
+        }
         let lenta = v.lenta.as_ref()?.to_vec();
         let i = self.foto(v, &lenta, sabe);
         let contraria = |q: usize| ddot(&self.todas[q].pesos.marco[0], &lenta) < 0.0 && self.todas[q].acierta.sirve();
@@ -1182,6 +1195,7 @@ impl Ramas {
         if c.is_empty() {
             // la primera vez: lo que sabe sigue valiendo con las coordenadas al revés
             self.invertir(v);
+            self.invertida = Some(i);
             return None;
         }
         if self.practica.as_ref().is_some_and(|p| p.fase != Fase::Reposo) {
