@@ -12,7 +12,8 @@ lanzar transferencia cola_ejes.sh results/transferencia/ejes/cola.log   # marco 
 lanzar entera cola_entera.sh results/entera/cola.log               # la red entera; se turna con cola_ejes.sh
 lanzar elegir cola_elegir.sh results/elegir/cola.log              # atrapar y esquivar: elegir qué experiencia sirve; por el candado
 lanzar camino cola_camino.sh results/camino/cola.log              # el horizonte aprendido y el repaso del camino, contra la 0.4.0
-lanzar camino-w4 cola_w4.sh results/camino/cola_w4.log              # la W4 de la candidata, rehecha con los spikes enteros
+# lista (28-12): la W4 de la candidata, rehecha con los spikes enteros
+# lanzar camino-w4 cola_w4.sh results/camino/cola_w4.log              # la W4 de la candidata, rehecha con los spikes enteros
 # frenada (28-12), antes de medir nada: la forma del azar cambia (cada rama con su cuenta) y las semillas 73000-73299 ya fueron leídas en otra línea. No relanzar hasta enmendar experiments/azar_criterios.json
 # lanzar caida cola_azar.sh results/azar/cola.log                   # el azar que baja; espera a cola_camino.sh
 lanzar turnos cola_turnos2.sh results/turnos/cola2.log            # separar sola: va antes
