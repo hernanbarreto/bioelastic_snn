@@ -1,0 +1,35 @@
+{
+ "cuando": "2026-12-27, antes de correr ninguna vida con estas semillas",
+ "pregunta": "¿una red que nota el cambio al ver, aprende enseguida en una copia y sigue mejorando lo que sabe puede reemplazar a la vigente?",
+ "condiciones": ["duerme", "suf_ram_ver", "suf_ram_ver_dir"],
+ "condiciones_dichas": {
+  "duerme": "la red vigente, 0.3.0",
+  "suf_ram_ver": "notar al ver, sin práctica (ver_criterios.json)",
+  "suf_ram_ver_dir": "la candidata: además, si en reposo falla, practica en una copia, y la copia que pasa una vuelta entera sin dos fallos cercanos se vuelve lo guardado (practica.py, directa). No abre otra rama para eso"},
+ "mundos_de": {},
+ "desafios": {"atrapar": {"juego": "atrapar", "racha": 40, "tope": 40000, "quedarse": 10000},
+              "espejo": {"juego": "atrapar", "espejo": true, "racha": 40, "tope": 40000, "quedarse": 10000}},
+ "guiones": {"espejo": {"fases": ["atrapar", "espejo", "atrapar"], "examen": 4000}},
+ "semillas": {
+  "secuencia": {"primera": [35000, 35400], "ampliacion": [35400, 35800]},
+  "calle": {"primera": [35800, 36200], "ampliacion": [36200, 36600]},
+  "quietud_carro": {"primera": [36600, 36800], "ampliacion": [36800, 37000]},
+  "quietud": {"primera": [37000, 37100], "ampliacion": [37100, 37200]},
+  "pong": {"primera": [37200, 37400], "ampliacion": [37400, 37600]},
+  "w4": {"primera": [37600, 38000], "ampliacion": [38000, 38400]}},
+ "tandas": ["primera"],
+ "tamano": "el atraso del Pong alto entre pares tiene un desvío de 28 000 pasos: con 400 pares el IC del 97.5 % queda a unos 3 100, y el corte de la regla 9 es 2 500",
+ "comparaciones": [["suf_ram_ver_dir", "duerme"], ["suf_ram_ver_dir", "suf_ram_ver"], ["suf_ram_ver", "duerme"]],
+ "regla": "la 9: IC del 97.5 %, dos miradas; la duda amplía una vez, agregando «ampliacion» a tandas. Cada mundo se lee una vez, cuando su tanda está completa",
+ "que_la_refuta": {
+  "pierde_lo_ganado": "contra duerme no gana CartPole tras los desafíos nuevos, o alguna medida de la calle, o la energía de aprender en las visitas",
+  "no_arregla": "contra duerme daña alguna de las cinco medidas en que perdió la forma anterior: visitas a Pong bajo, dominar el Pong alto, quietud en CartPole, y nivel o tasa final del Pong que evoluciona",
+  "la_practica_sobra": "la práctica directa no gana ninguna medida contra suf_ram_ver, o daña alguna (regla 11)"},
+ "entra_si": "nada la refuta y no daña ninguna medida contra duerme",
+ "lo_que_se_espera": {
+  "de_donde": "vidas de diseño, usadas para elegirla entre varias, así que están infladas: 30 por mundo y 40 en Pong, contra el default que no duerme",
+  "se_arregla": "el Pong que evoluciona, 14.4 niveles contra 13.6 de la vigente; el Pong alto, +1 100 pasos con IC del 95 % de 9 500; gana la calle y CartPole, 0.77 contra 0.00",
+  "no_se_arregla": "las visitas a Pong bajo, 0.976 contra 0.999: notar el cambio cuesta algo aunque no haga falta fallar, y la vigente juega los dos Pong con lo mismo. Y la quietud en CartPole: 0.968 contra 0.989, por una vida de 30 que no reaprendió nunca; sin ella es 0.984. Se espera que no_arregla la refute"},
+ "se_probo_y_se_descarto": "revisar cada tanto lo guardado que se ve igual mientras aprende: no arregló la vida mala y atrasó el Pong alto 10 500 pasos con IC del 95 % de 10 000. Y sumarle mantenimiento: -0.074 en el examen final de Pong bajo, IC del 95 % de 0.069",
+ "motor": "BIOELASTIC_NUCLEO=1, comprobado antes contra la referencia en Python"
+}

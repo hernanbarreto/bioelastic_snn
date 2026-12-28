@@ -402,7 +402,7 @@ class _Vida:
         return sum(h[1] == x for h in self.r.historia)
 
 
-@pytest.mark.parametrize("reconoce", [None, "previo", "ahora"])
+@pytest.mark.parametrize("reconoce", [None, "previo", "ahora", "ver"])
 def test_dos_respuestas_a_lo_mismo_conviven_sin_reaprender(reconoce):
     """La calle cerrada: se ve igual y pide lo contrario."""
     v = _Vida(reconoce=reconoce)
@@ -447,6 +447,69 @@ def test_dos_fallos_por_azar_no_crean_ramas(reconoce):
         v.pide = 2.0
         v.vivir(9000)
     assert len(v.r.R) == 1 and v.que("aprende") == 0 and np.array_equal(w, v.w) and v.s.cerrada
+
+
+@pytest.mark.parametrize("desmiente", [False, True])
+def test_notar_al_ver_vuelve_a_lo_sabido_sin_fallar(desmiente):
+    v = _Vida(reconoce="ver", desmiente=desmiente)
+    for ve, pide in ((0, 2.0), (1, -2.0), (2, 5.0)):
+        v.ve, v.pide = ve, pide
+        v.vivir(25000)
+    assert len(v.r.R) == 3
+    guardado = [r.pesos[0].copy() for r in v.r.R]
+    for ve, pide in ((0, 2.0), (1, -2.0), (0, 2.0)):
+        v.ve, v.pide, h = ve, pide, len(v.r.historia)
+        f = v.s.fallos
+        v.vivir(9000)
+        assert v.s.fallos - f <= 2 and v.s.cerrada and abs(v.w[0] - pide) < 0.5
+        assert [x[1] for x in v.r.historia[h:]] == ["ve otra", "recuerda", "prueba", "alcanza"]
+    assert all(np.array_equal(a, r.pesos[0]) for a, r in zip(guardado, v.r.R))      # buscar no cambia lo guardado
+
+
+def test_notar_al_ver_se_lee_y_se_refuta_como_esta_escrito():
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
+    import exp_desafios as X
+    import exp_ver as V
+    C, K = V.criterios()
+    assert set(C["condiciones"]) <= set(X.CONDICIONES) and all(x in K["desafios"] for x in K["guiones"]["espejo"]["fases"])
+    r = {"fases": [{"t0": 0}, {"t0": 9000}], "ramas": [[4999, "ve otra", 0], [5000, "ve otra", 0], [6000, "recuerda", 1]]}
+    assert V.por_la_vista(r, 0) == 2 and V.por_la_vista(r, 1) == 1
+    e = lambda x: {"estado": x}  # noqa: E731
+    o = {"cambios_por_la_vista": {m: {"suf_ram_ver": {"cambian": 0.1}} for m in ("calle", "espejo", "quietud", "quietud_carro")},
+         "nivel": {"secuencia": {"suf_ram_ver": {"visitas_bajo": 0.96}}},
+         "suf_ram_ver contra suf_ram": {"calle": {"dominar_el_cruce": e("duda")}, "espejo": {"dominar_el_espejo": e("no daña")}},
+         "suf_ram_ver contra duerme": {"secuencia": {"dominar_alto": e("no daña")}},
+         "suf_ram_ver contra suf_ram_rec2": {"secuencia": {"visitas_carro": e("gana"), "visitas_bajo": e("duda"), "visitas_alto": e("duda")},
+                                             "quietud_carro": {"acierto": e("gana")}}}
+    assert not any(V.refutaciones(o, "suf_ram_ver").values())
+    o["cambios_por_la_vista"]["espejo"]["suf_ram_ver"]["cambian"] = 0.3
+    o["nivel"]["secuencia"]["suf_ram_ver"]["visitas_bajo"] = 0.93
+    assert [k for k, v in V.refutaciones(o, "suf_ram_ver").items() if v] == ["se_deja_enganar", "no_nota_antes"]
+
+
+@pytest.mark.parametrize("desmiente", [False, True])
+def test_si_se_ven_igual_la_vista_no_decide(desmiente):
+    """La calle y el espejo: dos respuestas opuestas a lo mismo que se ve. Mandan los fallos."""
+    v = _Vida(reconoce="ver", desmiente=desmiente)
+    for pide in (2.0, -2.0, 2.0, -2.0, 2.0):
+        v.pide, f = pide, v.s.fallos
+        v.vivir(20000)
+        assert v.s.cerrada and v.s.fallos - f >= (2 if pide < 0 else 0)
+    assert v.que("ve otra") == 0 and len(v.r.R) == 2
+
+
+@pytest.mark.parametrize("desmiente", [False, True])
+def test_notar_al_ver_dos_fallos_por_azar_no_tocan_lo_guardado(desmiente):
+    v = _Vida(reconoce="ver", desmiente=desmiente)
+    v.pide = 2.0
+    v.vivir(20000)
+    buena, w = v.r.R[0], v.w.copy()
+    for _ in range(3):
+        v.pide = -2.0
+        v.vivir(200)
+        v.pide = 2.0
+        v.vivir(16000)
+    assert any(q is buena for q in v.r.R) and np.array_equal(buena.pesos[0], w) and v.s.cerrada and v.que("ve otra") == 0
 
 
 def test_si_cambia_mientras_aprende_guarda_a_medias_y_recuerda():
@@ -680,6 +743,118 @@ def test_no_adopta_la_copia_que_empeora_y_practica_cada_vez_menos():
     assert p[400000:].mean() < 0.5 * p[:200000].mean() and p.mean() < 0.25
 
 
+def test_la_practica_directa_pone_al_dia_lo_guardado_y_descarta_lo_que_se_arruina():
+    v = _Practica(lambda w: max(0.012 - 0.0002 * w, 0.0), 1.0, 3)
+    v.r.practica.directa = True
+    v.vivir(200000)
+    assert v.que("adopta") >= 1 and v.que("compara") == 0 and v.guardado[-1] > 0 and len(v.r.R) == 1
+    v = _Practica(lambda w: 0.008 + 0.002 * abs(w), 1.0, 1)      # practicar arruina
+    v.r.practica.directa = True
+    v.vivir(200000)
+    assert v.que("descarta la copia") >= 1 and len(v.r.R) >= 1 and v.r.R[0].alcanza
+    with pytest.raises(ValueError):
+        _Vida(directa=True)
+
+
+def _situaciones(r, s, x, pasos, azar):
+    """Ramas viendo una mezcla de líneas, sin fallos, con la suficiencia cerrada: hasta que propone otra. Devuelve en cuántos pasos, o None."""
+    for t in range(pasos):
+        n = len(r.historia)
+        r.t += 1
+        if r._avisa() is not None:
+            r._cambio(s, True)
+            assert r.historia[n][1] == "ve otra"
+            return t
+        r.ver((azar.random(4) < x).astype(np.float32) + np.float32(1e-3))
+    return None
+
+
+def test_el_contraste_nota_en_pocos_pasos_y_no_se_deja_enganar():
+    from bioelastic.mundo.ramas import Ramas
+    azar, A, B, C = np.random.default_rng(0), np.array([.8, .5, .1, .1]), np.array([.1, .1, .5, .8]), np.array([.8, .5, .1, .15])
+    w = np.zeros(3)
+    r, s = Ramas([w], 4, reconoce="ver", contrasta=True), Suficiencia()
+    s.premio = 0.15
+    for k, x in enumerate((A, B, C)):
+        r.actual, r.duena, r.lados = None, None, []
+        r._desde(np.zeros(4))
+        w[:] = k
+        for _ in range(4000):
+            r.ver((azar.random(4) < x).astype(np.float32) + np.float32(1e-3))
+        r.guardar(True)
+    a, b, c = r.R
+    guardado = [q.pesos[0].copy() for q in r.R]
+    r._abrir(a)
+    r.actual, r.prueba = a, False
+    primero = _situaciones(r, s, A, 6000, azar)                      # en lo suyo: aprende cuánto se le parece cada otra
+    assert primero is None and a.marcas == {}
+    t = _situaciones(r, s, B, 200, azar)
+    assert t is not None and t < 25 and r.actual is b and r.prueba    # cambió de verdad: pocos pasos, y queda a prueba
+    assert id(b) in a.marcas and a.marcas[id(b)][1] >= 10
+    antes = a.marcas[id(b)][0]
+    r._desmentida(a)                                                  # se volvió a la que se había dejado: la marca sube
+    assert a.marcas[id(b)][0] > antes
+    assert all(np.array_equal(p, q.pesos[0]) for p, q in zip(guardado, r.R))
+    r._abrir(a)
+    r.actual, r.prueba = a, False
+    assert sum(_situaciones(r, s, A if k % 2 else C, 1500, azar) is not None for k in range(8)) <= 1      # casi iguales: mandan los fallos
+    for mal in (dict(contrasta=True), dict(reconoce="ver", contrasta=True, desmiente=True)):
+        with pytest.raises(ValueError):
+            Ramas([w], 4, **mal)
+
+
+def test_soltar_solo_en_la_copia_que_aprende():
+    v = _Vida(reconoce="ver")
+    assert v.r.suelta
+    v.pide = 2.0
+    v.vivir(20000)
+    assert v.s.cerrada and not v.r.suelta                             # la que alcanza no se toca, tampoco si despierta
+    v.pide = -2.0
+    v.vivir(300)
+    assert v.r.actual is None and v.r.suelta
+
+
+def test_a_mano_ordena_por_frecuencia_y_por_lo_reciente_y_no_toca_nada():
+    from bioelastic.mundo.ramas import Rama, Ramas
+    r = Ramas([np.zeros(3)], 4, reconoce="ver", orden="mano")
+    A, B, C = (Rama([np.zeros(3)], np.ones(4), True, 0) for _ in range(3))
+    A.usos, B.usos, C.usos = [100, 200, 300], [320], [990]
+    r.R, r.t = [A, B, C], 1000
+    assert r._entre_iguales([A, B, C]) == [C, A, B]                    # la reciente, la frecuente, la rara
+    r.t = 100000
+    assert r._entre_iguales([B, C, A]) == [A, C, B] and r.a_mano(B) > 0   # con el tiempo pesa más la frecuencia
+    r.abierta = r.t
+    r._usar(B)
+    r.t += 50
+    r._usar(B)
+    assert B.usos == [320, 100050] and r._entre_iguales([A, B, C])[0] is B and len(r.R) == 3      # una vez por tramo
+    with pytest.raises(ValueError):
+        Ramas([np.zeros(3)], 4, orden="mano")
+
+
+def test_seguir_mejorando_se_refuta_como_esta_escrito():
+    import json
+    import subprocess
+    raiz = pathlib.Path(__file__).resolve().parents[1]
+    # en otro proceso: exp_mejora cambia los criterios y la salida de exp_ver
+    guion = """
+import sys, json; sys.path.insert(0, "experiments")
+import exp_mejora as M
+C, K = M.V.criterios()
+assert C["condiciones"][2] == M.FORMA and set(C["condiciones"]) <= set(M.X.CONDICIONES) and M.V.SALIDA.name == "mejora"
+g, n, d = {"estado": "gana"}, {"estado": "no daña"}, {"estado": "daña"}
+o = {M.FORMA + " contra duerme": {"secuencia": {"carro_tras_los_nuevos": g, "energia_de_aprender_en_visitas": g, "visitas_bajo": n, "dominar_alto": n},
+      "calle": dict.fromkeys(("dominar_el_cruce", "primeros_40_al_volver", "volver_a_dominar"), g), "quietud_carro": {"acierto": n},
+      "pong": {"nivel": n, "tasa_final": n}}, M.FORMA + " contra suf_ram_ver": {"resumen": {"gana": ["x"], "daña": []}}}
+a = M.refutaciones(o)
+o[M.FORMA + " contra duerme"]["pong"]["nivel"] = d
+o[M.FORMA + " contra suf_ram_ver"]["resumen"]["gana"] = []
+print(json.dumps([a, M.refutaciones(o)]))
+"""
+    a, b = json.loads(subprocess.run([sys.executable, "-c", guion], cwd=raiz, capture_output=True, text=True, check=True).stdout)
+    assert not any(a.values()) and b == {"pierde_lo_ganado": False, "no_arregla": True, "la_practica_sobra": True}
+
+
 def test_sin_fallos_no_practica():
     v = _Practica(lambda w: 0.0, 1.0).vivir(100000)
     assert v.s.cerrada and v.que("practica") == 0
@@ -859,7 +1034,7 @@ def test_las_condiciones_medidas_no_duermen_y_las_nuevas_si():
     d = {k: v.get("sueno", X.SUENO_DEFECTO) for k, v in X.CONDICIONES.items()}
     nuevas = {k for k in d if k.startswith(("duerme", "gotea", "suf_acc")) or k.endswith("_got")}
     assert X.CONDICIONES["duerme"] == {} and all((d[k] is None) == ("_sin" in k) for k in nuevas)
-    assert all(d[k] is None or d[k].get("reposo") for k in set(d) - nuevas)
+    assert all(d[k] is None or d[k].get("reposo") for k in set(d) - nuevas if not k.startswith(("v030", "v04", "entera")))      # las escritas enteras dicen cada una lo suyo
 
 
 def test_la_lectura_de_la_convivencia(tmp_path, monkeypatch, capsys):

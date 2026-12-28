@@ -553,8 +553,8 @@ impl Cerebro {
         if c.lee_anticipo.k < 0.0 || c.soltar < 0.0 || (c.soltar > 0.0 && c.tau_soltar < 1.0) {
             return Err("lee_anticipo y soltar no pueden ser negativos, y tau_soltar es 1 o más".into());
         }
-        if (c.lee_anticipo.k > 0.0 || c.soltar > 0.0) && c.ramas.is_some() {
-            return Err("lee_anticipo y soltar no se combinan todavía con ramas".into());
+        if c.lee_anticipo.k > 0.0 && c.ramas.is_some() {
+            return Err("lee_anticipo no se combina todavía con ramas".into());
         }
         if c.marco < 0.0 || (c.marco > 0.0 && ((n_acc != 3 && c.marco_ejes.is_empty()) || c.ramas.is_some())) {
             return Err("marco pide tres actos y no se combina todavía con ramas".into());
@@ -1363,7 +1363,7 @@ impl Cerebro {
         let k = ganancia * delta / norma;
         if !self.congelada {
             let mut n = aplicar(&mut self.wc, &self.ec, g.eta_critico * k, res) + aplicar(&mut self.wa, &self.ea, g.eta_actor * k, res);
-            if self.c.soltar > 0.0 {
+            if self.c.soltar > 0.0 && self.ramas.as_ref().is_none_or(|r| r.suelta()) {
                 let f = if self.pierde > self.gana { (self.pierde - self.gana) / (self.pierde + self.gana) } else { 0.0 };
                 let a = match self.c.soltar_por.as_str() {
                     "critico" if self.pre2 > 0.0 => (1.0 - self.err2 / self.pre2).max(0.0),
