@@ -2817,3 +2817,4 @@ espejo entera_got 62499 [('atrapar', 12043, True, 0.845), ('espejo', 12907, True
 espejo entera_got_mej 62499 [('atrapar', 12043, True, 0.845), ('espejo', 12907, True, 0.849), ('atrapar', 13339, True, 0.865)] 1.0 s
 espejo entera_mej_has 62499 [('atrapar', 12043, True, 0.842), ('espejo', 12052, True, 0.824), ('atrapar', 12286, True, 0.907)] 0.7 s
 == 2026-12-28T09:08:23Z carro
+== 2026-12-28T09:18:21Z atrapar
