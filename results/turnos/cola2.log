@@ -1198,3 +1198,4 @@ quietud_carro v05 58098 [('carro', 5085, True, 0.273), ('carro', 100000, False, 
 quietud_carro v05_sep 58098 [('carro', 5085, True, 0.273), ('carro', 100000, False, 0.99)] 2.1 s
 quietud_carro v05 58099 [('carro', 4786, True, 0.217), ('carro', 100000, False, 0.992)] 2.2 s
 quietud_carro v05_sep 58099 [('carro', 4786, True, 0.217), ('carro', 100000, False, 0.988)] 2.2 s
+LISTO separar
