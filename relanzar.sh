@@ -7,7 +7,7 @@ lanzar() { # carpeta, cola, registro
   ( cd "/home/claude/wt/$1" && mkdir -p "$(dirname "$3")" && setsid nohup bash "experiments/$2" >> "$3" 2>&1 < /dev/null & ); sleep 2; }
 # en pausa (28-12): cede el procesador a cola_camino.sh. Falta: permutados, Breakout, profundidad en los desafíos y la segunda tanda de capas
 # lanzar capas cola_capas5.sh results/capas/cola5.log                # permutados y Breakout de la 0.4.0
-lanzar reposo06 cola_diseno.sh results/conjunta/cola_diseno.log       # la red conjunta: vidas de diseño y después el piloto
+lanzar reposo06 cola_conjunta.sh results/conjunta/cola.log       # la red conjunta sobre la 0.5.0: confirmación
 lanzar transferencia cola_ejes.sh results/transferencia/ejes/cola.log   # marco con ejes y soltar sobre la 0.4.0
 lanzar entera cola_entera.sh results/entera/cola.log               # la red entera; se turna con cola_ejes.sh
 lanzar elegir cola_elegir.sh results/elegir/cola.log              # atrapar y esquivar: elegir qué experiencia sirve; por el candado
