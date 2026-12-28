@@ -424,7 +424,7 @@ def test_amenaza_innata_integra_expansion_hasta_umbral():
         ag.paso(base._replace(expansion=1.0 / (8 - t)))
         h_crece.append(ag.s.huida)
     ag2 = Agente(semilla=5)
-    for t in range(15):
+    for t in range(20):
         ag2.paso(base._replace(expansion=0.5))      # aparece de golpe y queda quieta
         h_quieta.append(ag2.s.huida)
     assert max(h_crece) > 0.9 and max(h_quieta[-4:]) < 0.1

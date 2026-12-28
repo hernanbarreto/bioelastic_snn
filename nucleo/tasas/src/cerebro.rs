@@ -424,6 +424,8 @@ pub struct Cerebro {
     r_media: f64,
     /// El camino desde el último cobro: lo que leía el actor, el acto y el premio que siguió.
     camino: std::collections::VecDeque<(Vec<f64>, usize, f64, f64)>,
+    /// Los arreglos del camino olvidado, para no reservar en cada paso.
+    sueltos: Vec<Vec<f64>>,
     pub error: f64,
     pub error_lento: f64,
     pub aprendiendo: bool,
@@ -750,6 +752,7 @@ impl Cerebro {
             n_exp: 0.0,
             r_media: 0.0,
             camino: Default::default(),
+            sueltos: Vec::new(),
             error: 0.75,
             error_lento: 0.75,
             aprendiendo: true,
@@ -929,7 +932,7 @@ impl Cerebro {
                     self.pendientes = 0;
                 }
                 if otra {
-                    self.camino.clear();
+                    self.olvidar_camino();
                     self.separa();
                     self.ea.fill(0.0);
                     self.ec.fill(0.0);
@@ -1545,7 +1548,7 @@ impl Cerebro {
             }
         }
         if self.pendientes <= 0 && self.sabe() {
-            self.camino.clear();
+            self.olvidar_camino();
         }
         if self.pendientes > 0 || self.sabe() || !(self.c.suerte || self.c.media || self.c.rastro > 0.0) {
             return self.aprender_(delta, ganancia);
@@ -1569,7 +1572,7 @@ impl Cerebro {
                 self.repasar_camino(ganancia);
             }
             if self.hubo != 0 {
-                self.camino.clear();
+                self.olvidar_camino();
             }
         }
     }
@@ -1676,6 +1679,10 @@ impl Cerebro {
         self.ramas.as_ref().is_some_and(|r| r.turnos.is_some() && r.suelta() && !r.prueba) && !self.sabe()
     }
 
+    fn olvidar_camino(&mut self) {
+        self.sueltos.extend(self.camino.drain(..).map(|q| q.0));
+    }
+
     pub fn actuar(&mut self, sesgo: &[f64], temperatura: f64) -> usize {
         if self.pendientes > 0 {
             return self.c.accion_reposo.unwrap_or(self.a_prev);
@@ -1771,9 +1778,11 @@ impl Cerebro {
         if self.c.rastro > 0.0 {
             self.temp = temperatura.max(1e-3);
             let w = if self.c.rastro_siempre { 1.0 } else { self.n_exp };
-            self.camino.push_back((self.phi.clone(), a, 0.0, w));
+            let mut phi = self.sueltos.pop().unwrap_or_default();
+            phi.clone_from(&self.phi);
+            self.camino.push_back((phi, a, 0.0, w));
             while self.camino.len() as f64 > 1.0 / (1.0 - self.gamma) {
-                self.camino.pop_front();
+                self.sueltos.extend(self.camino.pop_front().map(|q| q.0));
             }
         }
         a
@@ -1864,7 +1873,7 @@ impl Cerebro {
             }
             x => return Err(format!("parte {x:?} desconocida")),
         }
-        self.camino.clear();
+        self.olvidar_camino();
         self.ea.fill(0.0);
         self.ec.fill(0.0);
         self.e_vale = false;

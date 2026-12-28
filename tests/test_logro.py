@@ -5,6 +5,7 @@ import numpy as np
 import pytest
 
 from bioelastic.mundo import nucleo, pong
+from bioelastic.mundo.cerebro import DEFECTO_050
 from bioelastic.mundo.juegos import AgenteCerebro, vivir
 from bioelastic.mundo.pong import VERSIONES, AgentePong, ConfigPong, jugar
 from bioelastic.mundo.senales import Logro
@@ -102,8 +103,9 @@ def test_los_dos_motores_dan_la_misma_vida(motor, logro):
 
 
 def test_apagado_es_la_red_de_siempre(motor):
-    assert pong.config_version("default").get("logro") is None
-    assert nucleo.vida("pong", 5, 3000)["E_final"] == nucleo.vida("pong", 5, 3000, cerebro=dict(logro=None))["E_final"]
+    assert pong.config_version("v050")["logro"] is None
+    a, b = nucleo.vida("pong", 5, 3000, version="v050")["E_final"], nucleo.vida("pong", 5, 3000)["E_final"]
+    assert a != b and a == nucleo.vida("pong", 5, 3000, cerebro={**pong.VERSIONES["default"], **DEFECTO_050})["E_final"]
 
 
 def test_el_examen_sin_azar_es_el_de_la_referencia(motor):
@@ -114,9 +116,9 @@ def test_el_examen_sin_azar_es_el_de_la_referencia(motor):
     from bioelastic.mundo import carro
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
     from exp_desafios import congelar
-    ag = AgenteCerebro(carro.Interfaz, 3)
+    ag = AgenteCerebro(carro.Interfaz, 3, "v050")          # con el azar de siempre: el que baja no deja diferencia que ver
     vivir(ag, carro.MundoCarro(carro.ConfigCarro(), 3), 6000)
-    n = nucleo.vida("carro", 3, 6000, examen=1500)["examen"]
+    n = nucleo.vida("carro", 3, 6000, version="v050", examen=1500)["examen"]
     for x in ("azar", "mejor"):
         q = congelar(ag)
         q.E_prev, q.V_prev, q.accion, q.red._E_prev, q.red.suf = None, None, -1, None, None

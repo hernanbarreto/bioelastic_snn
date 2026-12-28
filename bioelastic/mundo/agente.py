@@ -87,7 +87,7 @@ class Agente:
         self.curio = Curiosidad(g, K)
         self.novedad = Novedad()
         self.emo = Emocion(g, tendencia=tendencia)
-        logro = logro or getattr(self.red, "logro", None)
+        logro = None if recompensa == "aptitud" else logro or getattr(self.red, "logro", None)      # el control premia solo la aptitud
         self.logro = Logro(self.red.precios, **logro) if logro else None
         self.recompensa = recompensa
         self.modo_curiosidad = curiosidad
