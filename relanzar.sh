@@ -5,9 +5,6 @@ export BIOELASTIC_NUCLEO=1 OPENBLAS_CORETYPE=Haswell OPENBLAS_NUM_THREADS=1   # 
 lanzar() { # carpeta, cola, registro
   pgrep -f "$2" >/dev/null && return
   ( cd "/home/claude/wt/$1" && mkdir -p "$(dirname "$3")" && setsid nohup bash "experiments/$2" >> "$3" 2>&1 < /dev/null & ); sleep 2; }
-lanzar contraste cola_recuerdos.sh results/recuerdos/cola.log      # la 0.4.0 con recuerdos: la primera
-lanzar mellizas cola_maximo.sh results/maximo/cola.log      # la red entera que practica mientras mejore, contra la 0.4.0
-lanzar suenoramas cola_atento.sh results/atento3/cola.log       # reposo atento: frena la 0.5.0
 # en pausa (28-12): cede el procesador a cola_camino.sh. Falta: permutados, Breakout, profundidad en los desafíos y la segunda tanda de capas
 # lanzar capas cola_capas5.sh results/capas/cola5.log                # permutados y Breakout de la 0.4.0
 lanzar reposo06 cola_diseno.sh results/conjunta/cola_diseno.log       # la red conjunta: vidas de diseño y después el piloto
