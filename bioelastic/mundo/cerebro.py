@@ -359,7 +359,8 @@ class CerebroTasas(AprendizTresFactores):
                  retro: float | None = 0.0, sin=(), lee_anticipo: float | dict = 0.0, soltar: float = 0.0, tau_soltar: float = 500.0,
                  marco: float = 0.0, eta_marco: float = 0.3, marco_azar: bool = False,
                  horizonte: float = 0.0, recorte: float = 5.0,
-                 consecuencia: bool = False, suerte: bool = False, rastro: float = 0.0, media: bool = False):
+                 consecuencia: bool = False, suerte: bool = False, rastro: float = 0.0, media: bool = False, rastro_malo: bool = False,
+                 rastro_siempre: bool = False):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -595,8 +596,11 @@ class CerebroTasas(AprendizTresFactores):
         self.consecuencia, self.comun = bool(consecuencia), 0.0       # lo que el mundo da o quita en un paso cualquiera
         # suerte: lo cobrado sin esperarlo no cuenta como lo que ya sabe hacer; no calla la exploración (_que_sabia)
         self.suerte, self.bal_exp, self._pago, self._V_ant = bool(suerte), 0.0, None, 0.0
-        # rastro: al cobrar lo que no esperaba, repasa hacia atrás el camino que lo trajo (_repasar_camino)
+        # rastro: al cobrar lo que no esperaba, repasa hacia atrás el camino que lo trajo (_repasar_camino), cada paso en la medida en
+        # que lo eligió explorando: lo que encontró la exploración se lo enseña al actor. rastro_siempre: control, todo el camino por igual
+        self.rastro_siempre, self._n_exp = bool(rastro_siempre), 0.0
         self.rastro, self.camino, self._hubo = float(rastro), deque(), 0
+        self.rastro_malo = bool(rastro_malo)        # también repasa el camino que llevó a lo malo, y aprende de lo que salió peor
         # media: el premio se siente contra el habitual, así mirar lejos no es sumar lo que siempre cuesta vivir
         self.media, self.r_media = bool(media), 0.0
         self.error = 0.75           # media móvil del error de anticipación (azar con 4 símbolos)
@@ -1368,16 +1372,20 @@ class CerebroTasas(AprendizTresFactores):
         """Hacia atrás desde el cobro: lo que siguió a cada paso del camino, descontado, contra lo que el crítico le daba. Donde salió
         mejor de lo que creía, el crítico y el actor aprenden con `rastro` veces su paso. Se pagan los spikes y las sinapsis."""
         g, G, n, spk = self.g, self.valor, 0, 0.0
-        for phi, a, r in reversed(self.camino):
+        for phi, a, r, w_exp in reversed(self.camino):
             G = r + self.gamma * G
+            if w_exp < 0.01:
+                continue
             spk += float(phi[self.n_entrada:].sum())
             adv = min(G - float(self.w_c.w[0] @ phi), self.recorte)
-            if adv <= 0.0:
+            if self.rastro_malo:
+                adv = max(adv, -self.recorte)
+            elif adv <= 0.0:
                 continue
             z = (self.W_a.w @ phi) / self._temp
             p = np.exp(z - z.max())
             p /= p.sum()
-            k = self.rastro * ganancia * adv / (1.0 + float(phi @ phi))
+            k = self.rastro * w_exp * ganancia * adv / (1.0 + float(phi @ phi))
             dir_ = -p
             dir_[a] += 1.0
             for w, d in ((self.w_c.w, (g.eta_critico * k * phi)[None]), (self.W_a.w, g.eta_actor * k * np.outer(dir_, phi))):
@@ -1407,7 +1415,7 @@ class CerebroTasas(AprendizTresFactores):
         return n_exp
 
     def _sesgo_explorar(self) -> np.ndarray:
-        n_exp = self._necesidad_explorar()
+        n_exp = self._n_exp = self._necesidad_explorar()
         b = n_exp * (self.W_x @ self.phi)
         self.sesgo_exp = b - b.mean()
         self.cuenta["necesidad_explorar"] += n_exp
@@ -1476,7 +1484,8 @@ class CerebroTasas(AprendizTresFactores):
             self._aprender(delta, ganancia)
             if self.rastro > 0 and self.camino:
                 self.camino[-1][2] = r
-                if f > 0.5 and self._hubo > 0 and self.plasticidad != "congelada":
+                mal = self.rastro_malo and self._hubo < 0 and r < 0.0 and delta / r > 0.5
+                if (f > 0.5 and self._hubo > 0 or mal) and self.plasticidad != "congelada":
                     self._repasar_camino(ganancia)
                 if self._hubo:            # lo de antes de una consecuencia no es el camino a la que sigue
                     self.camino.clear()
@@ -1606,7 +1615,7 @@ class CerebroTasas(AprendizTresFactores):
         self._a_prev = a
         if self.rastro > 0:
             self._temp = max(temperatura, 1e-3)
-            self.camino.append([self.phi.copy(), a, 0.0])
+            self.camino.append([self.phi.copy(), a, 0.0, 1.0 if self.rastro_siempre else self._n_exp])
             while len(self.camino) > 1.0 / (1.0 - self.gamma):
                 self.camino.popleft()
         if self.capas_tf and self._e is not None:

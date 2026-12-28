@@ -36,6 +36,10 @@ BRAZOS = {"default": {}, "g98": g(gamma=0.98), "g99": g(gamma=0.99), "g995": g(g
           "g99sr30": {**g(gamma=0.99), "suerte": True, "rastro": 30.0},
           "hcsr": {"horizonte": 1.0, "consecuencia": True, "suerte": True, "rastro": 10.0},
           "hcsrm": {"horizonte": 1.0, "consecuencia": True, "suerte": True, "rastro": 10.0, "media": True},
+          "hcsrb": {"horizonte": 1.0, "consecuencia": True, "suerte": True, "rastro": 10.0, "rastro_malo": True},
+          "hcsrb3": {"horizonte": 1.0, "consecuencia": True, "suerte": True, "rastro": 3.0, "rastro_malo": True},
+          "hcsr3": {"horizonte": 1.0, "consecuencia": True, "suerte": True, "rastro": 3.0},
+          "hcs": {"horizonte": 1.0, "consecuencia": True, "suerte": True},
           "hcm": {"horizonte": 1.0, "consecuencia": True, "media": True}, "m": {"media": True}, "g99m": {**g(gamma=0.99), "media": True},
           "g99srm": {**g(gamma=0.99), "suerte": True, "rastro": 10.0, "media": True}, "g995sr10": {**g(gamma=0.995), "suerte": True, "rastro": 10.0}}
 PASOS = {"montana": 100_000, "montana4": 400_000, "acrobot": 200_000, "carro": 50_000, "atrapar": 50_000, "pong": 150_000}
