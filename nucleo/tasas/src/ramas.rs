@@ -31,9 +31,6 @@ pub struct ConfRamas {
     pub vuelve: bool,
     /// Los resultados dicen si esto sigue siendo lo suyo: cada rama recuerda cuánto acierta.
     pub juzga: bool,
-    /// De prueba, para separar qué hace cada parte: 1, acepta antes y sigue aprendiendo; 2, sin saltear; 4, sin caídas mientras aprende; 8, en reposo busca
-    /// como siempre.
-    pub juzga_v: u32,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
     pub turnos: bool,
     /// Al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa.
@@ -63,7 +60,6 @@ impl Default for ConfRamas {
             contrasta: false,
             vuelve: false,
             juzga: false,
-            juzga_v: 0,
             turnos: false,
             separa: false,
             mantiene: false,
@@ -164,10 +160,8 @@ impl Vivos<'_> {
 /// Cuánto acierta una rama en lo suyo, y si lo que pasa ahora se explica mejor con que acierta menos (los resultados de a uno, sin líneas ni juego).
 #[derive(Clone, Default)]
 pub struct Acierta {
-    /// Resultados que faltan para confirmar una caída, y si hace falta confirmarla.
+    /// Resultados que faltan para confirmar una caída.
     duda: u32,
-    confirma: bool,
-    mitad: bool,
     /// La media de los últimos veinte, sin contar los veinte más nuevos: el cambio no se compara consigo mismo.
     pub p: f64,
     pub n: f64,
@@ -191,7 +185,7 @@ impl Acierta {
     fn razon(&self, j: usize, bien: bool) -> f64 {
         let p = self.suya();
         // peor: que no sirva más que una nueva, de la que no se sabe nada. Que sea más difícil que antes no la hace de otra cosa
-        let q = if self.mitad { p.min(0.5) } else { p } * (j as f64 + 0.5) / PEORES as f64;
+        let q = p.min(0.5) * (j as f64 + 0.5) / PEORES as f64;
         if bien {
             q / p
         } else {
@@ -213,9 +207,6 @@ impl Acierta {
             self.p += (1.0 / VEINTE).max(1.0 / self.n) * (x - self.p);
         }
         let avisa = self.n >= VEINTE && m / PEORES as f64 > VEINTE * self.n;
-        if !self.confirma {
-            return avisa;
-        }
         // el aviso llega en el peor momento de una racha: decide lo que pasa después, contado de nuevo y sin dejar de aprender
         if self.duda > 0 {
             self.duda -= 1;
@@ -417,7 +408,6 @@ pub struct Ramas {
     /// Si buscó mientras aprendía y ninguna sirvió, sigue desde lo último que aprendió, salvo que una a medias sea de esto.
     vuelve: bool,
     juzga: bool,
-    juzga_v: u32,
     /// Cuánto acierta la abierta.
     pub acierta: Acierta,
     /// La que dejó de servir mientras aprendía, y la que estaba abierta al empezar a buscar, si no fue por la vista.
@@ -544,8 +534,7 @@ impl Ramas {
             contrasta: c.contrasta,
             vuelve: c.vuelve,
             juzga: c.juzga,
-            juzga_v: c.juzga_v,
-            acierta: Acierta { mitad: c.juzga_v & 16 != 0, confirma: c.juzga_v & 64 != 0, ..Acierta::default() },
+            acierta: Acierta::default(),
             cayo: None,
             origen: None,
             turnos: None,
@@ -925,13 +914,10 @@ impl Ramas {
             self.todas[i].casos = self.casos.iter().cloned().collect();
         }
         self.todas[i].acierta = self.acierta.clone();
-        if alcanza && self.juzga_v & 256 != 0 {
-            // llegó a saber esto: si después falla, algo cambió, y lo que se descartó antes puede ser lo de ahora
+        if alcanza {
+            // llegó a saber esto: si después falla, algo cambió, y las que se descartaron antes tienen una oportunidad más
             for q in self.r.clone() {
                 self.todas[q].saltea = 0;
-                if self.juzga_v & 512 == 0 {
-                    self.todas[q].vanas = 0;
-                }
             }
         }
         self.historia.push((self.t, if alcanza { "guarda" } else { "guarda a medias" }, self.r.len() as i64));
@@ -1072,7 +1058,7 @@ impl Ramas {
         self.van = 0.0;
         if self.reconoce == Reconoce::Ver {
             // las que se guardaron viendo esto; si ninguna, las que dejó `recordar`
-            let probada = |i: usize| self.juzga && (!self.todas[i].acierta.sirve() || self.origen.is_some() && self.juzga_v & 2 == 0 && self.todas[i].saltea > 0) || self.vino == Some(i) || self.aguante.iter().any(|q| q.1 == i);
+            let probada = |i: usize| self.juzga && (!self.todas[i].acierta.sirve() || self.origen.is_some() && self.todas[i].saltea > 0) || self.vino == Some(i) || self.aguante.iter().any(|q| q.1 == i);
             let c: Vec<usize> = self.r.iter().copied().filter(|&i| !probada(i) && (self.normal(&self.cerca, i) || self.origen.is_some_and(|d| self.se_ven_igual(d, i)))).collect();
             self.cola = if c.is_empty() { self.cola.iter().copied().filter(|&i| !probada(i)).collect() } else { self.entre_iguales(c) };
             if self.cola.is_empty() {
@@ -1159,7 +1145,7 @@ impl Ramas {
         self.cayo = None;
         self.origen = None;
         if !sigue {
-            self.acierta = Acierta { mitad: self.juzga_v & 16 != 0, confirma: self.juzga_v & 64 != 0, ..Acierta::default() };
+            self.acierta = Acierta::default();
         }
         self.actual = sigue.then_some(mejor);
         if !sigue {
@@ -1287,17 +1273,9 @@ impl Ramas {
                             suf.abrir();
                             return (n + self.siguiente(v, suf) as f64, true);
                         }
-                        Some(true) if self.juzga_v & 1 != 0 => {
-                            let i = self.actual.unwrap();
-                            self.sostenida(i);
-                            if !self.todas[i].alcanza {
-                                suf.abrir(); // es la de esto, y estaba a medias: sigue aprendiendo en ella
-                                return (n, false);
-                            }
-                        }
                         _ => {}
                     }
-                } else if self.acierta.vive(bien) && self.juzga_v & 4 == 0 && !sabe && !antes && self.acierta.sirve() {
+                } else if self.acierta.vive(bien) && !sabe && !antes && self.acierta.sirve() {
                     // servía y de golpe no: queda como estaba
                     let m = self.guardar(v, false);
                     self.cayo = self.actual;
@@ -1311,7 +1289,7 @@ impl Ramas {
                     return (n + (m + self.recordar(v, suf)) as f64, true);
                 }
             }
-            if self.prueba && !sabe && self.juzga_v & 32 != 0 && !self.todas[self.actual.unwrap()].alcanza && self.acierta.l.iter().sum::<f64>() < PEORES as f64 {
+            if self.prueba && !sabe && !self.todas[self.actual.unwrap()].alcanza && self.acierta.l.iter().sum::<f64>() < PEORES as f64 {
                 // falla, pero más se parece a lo suyo que a otra cosa: es la de esto, y sigue aprendiendo en ella
                 self.sostenida(self.actual.unwrap());
                 return (n, false);
@@ -1342,7 +1320,7 @@ impl Ramas {
             }
             return (n, false);
         }
-        if antes && !self.prueba && self.juzga_v & 32 != 0 && self.actual.is_some_and(|i| !self.todas[i].alcanza) {
+        if antes && self.juzga && !self.prueba && self.actual.is_some_and(|i| !self.todas[i].alcanza) {
             return (n, false); // descansaba en una a medias y falló: sigue aprendiendo en ella; si dejó de ser lo suyo, lo dicen sus resultados
         }
         if antes {
@@ -1361,7 +1339,7 @@ impl Ramas {
             self.todas[self.actual.unwrap()].usada = self.t;
             self.usar(self.actual.unwrap());
             self.partida = None;
-            self.origen = self.actual.filter(|_| self.juzga && self.juzga_v & 8 == 0);
+            self.origen = self.actual.filter(|_| self.juzga);
             m += self.recordar(v, suf);
             return (n + m as f64, true);
         }

@@ -1,0 +1,237 @@
+{
+ "cuando": "2026-12-28, antes de correr ninguna vida con estas semillas",
+ "pregunta": "¿una red que recuerda cuánto acierta cada rama vuelve antes a lo que sabía cuando dos juegos se ven iguales, y conserva los dos, sin perder nada en los demás mundos?",
+ "brazos": [
+  "v06",
+  "juzga"
+ ],
+ "brazos_dichos": {
+  "v06": "la red de la 0.6.0 en armado: el brazo «todo» de conjunta_criterios.json",
+  "juzga": "la misma, con ramas.juzga"
+ },
+ "de_donde": "pilotos con semillas 12000 a 12039, 13000 a 13029 y 14000 a 14059, unas veinte variantes: están inflados. En las últimas 60, que se miraron para corregir la última causa: al volver +0.21 ± 0.09, conserva del espejo +0.29 ± 0.12, W4 +2 280 ± 2 000 pasos de vida. En la forma anterior, congelada antes de mirarlas, al volver dio +0.08 ± 0.10. Pong que evoluciona: −0.38 ± 0.41 niveles, sin resolver. ± es el IC del 95 %",
+ "espejo": {
+  "desafios": {
+   "atrapar": {
+    "juego": "atrapar",
+    "racha": 40,
+    "tope": 40000,
+    "quedarse": 10000
+   },
+   "espejo": {
+    "juego": "atrapar",
+    "espejo": true,
+    "racha": 40,
+    "tope": 40000,
+    "quedarse": 10000
+   }
+  },
+  "guion": {
+   "fases": [
+    "atrapar",
+    "espejo",
+    "atrapar"
+   ],
+   "examen": 4000
+  }
+ },
+ "semillas": {
+  "espejo": {
+   "primera": [
+    80000,
+    80200
+   ],
+   "ampliacion": [
+    80200,
+    80400
+   ]
+  },
+  "pong": {
+   "primera": [
+    81000,
+    81300
+   ],
+   "ampliacion": [
+    81300,
+    81600
+   ]
+  },
+  "w4": {
+   "primera": [
+    82000,
+    82200
+   ],
+   "ampliacion": [
+    82200,
+    82400
+   ]
+  },
+  "secuencia": {
+   "primera": [
+    83000,
+    83200
+   ],
+   "ampliacion": [
+    83200,
+    83400
+   ]
+  },
+  "familia_muda": {
+   "primera": [
+    84000,
+    84100
+   ],
+   "ampliacion": [
+    84100,
+    84200
+   ]
+  },
+  "calle": {
+   "primera": [
+    85000,
+    85100
+   ],
+   "ampliacion": [
+    85100,
+    85200
+   ]
+  },
+  "carro": {
+   "primera": [
+    86000,
+    86100
+   ],
+   "ampliacion": [
+    86100,
+    86200
+   ]
+  },
+  "quietud": {
+   "primera": [
+    87000,
+    87060
+   ],
+   "ampliacion": [
+    87060,
+    87120
+   ]
+  },
+  "quietud_carro": {
+   "primera": [
+    88000,
+    88060
+   ],
+   "ampliacion": [
+    88060,
+    88120
+   ]
+  },
+  "montana": {
+   "primera": [
+    89000,
+    89060
+   ],
+   "ampliacion": [
+    89060,
+    89120
+   ]
+  },
+  "acrobot": {
+   "primera": [
+    90000,
+    90060
+   ],
+   "ampliacion": [
+    90060,
+    90120
+   ]
+  },
+  "atrapar": {
+   "primera": [
+    91000,
+    91060
+   ],
+   "ampliacion": [
+    91060,
+    91120
+   ]
+  }
+ },
+ "medidas": {
+  "espejo": [
+   "al_volver_40",
+   "volver_a_dominar",
+   "sabe_espejo",
+   "sabe_atrapar",
+   "domina_espejo",
+   "caidas"
+  ],
+  "pong": [
+   "nivel",
+   "domina",
+   "gasto"
+  ],
+  "w4": [
+   "vida",
+   "anticipacion",
+   "reglas_nuevas",
+   "gasto"
+  ],
+  "secuencia": [
+   "domina",
+   "visitas",
+   "sin_fallar",
+   "final",
+   "gasto"
+  ],
+  "familia_muda": [
+   "domina",
+   "final",
+   "gasto"
+  ],
+  "calle": [
+   "domina",
+   "volver",
+   "primeros",
+   "gasto"
+  ],
+  "quietud": [
+   "acierto",
+   "domina",
+   "gasto"
+  ],
+  "quietud_carro": [
+   "acierto",
+   "domina",
+   "gasto"
+  ],
+  "carro": [
+   "retorno",
+   "domina",
+   "gasto"
+  ],
+  "montana": [
+   "retorno",
+   "domina",
+   "gasto"
+  ],
+  "acrobot": [
+   "retorno",
+   "domina",
+   "gasto"
+  ],
+  "atrapar": [
+   "retorno",
+   "domina",
+   "gasto"
+  ]
+ },
+ "se_lee": "cada mundo una vez, completo. IC del 97.5 %, pareado. Se amplía una vez el mundo donde la duda cambia la decisión, y ahí se leen las dos tandas juntas",
+ "decide": "la regla 13 de README 2.5: el balance contra la 0.6.0. Entra si mejora volver a lo sabido o conservar los dos juegos con el IC entero, y ninguna pérdida segura en los otros mundos pesa más. Cada pérdida se informa con su intervalo",
+ "que_refutaria": {
+  "vuelve_a_la_rama": "al_volver_40 no mejora con el IC entero",
+  "conserva_los_dos": "sabe_espejo no mejora con el IC entero, o sabe_atrapar empeora con el IC entero",
+  "no_confunde_una_racha": "en Pong que evoluciona el nivel baja con el IC entero"
+ },
+ "sobre_pong": "300 pares: con la variación de los pilotos, el IC mide cerca de 0.2 niveles de cada lado, así que una pérdida de medio nivel se vería"
+}

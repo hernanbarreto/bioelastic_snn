@@ -96,6 +96,7 @@ PIEZAS = {
                                  "explorar": 1000.0, "silencio": True, "sustento": True, "retro": 0.0, "eta": 0.1, "soltar": 0.01},
     "ramas_vuelve": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True, "vuelve": True}, "sueno": None},
     "ramas_mejora": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True, "vuelve": True, "mejora": True}, "sueno": None},
+    "ramas_juzga": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True, "vuelve": True, "mejora": True, "juzga": True}, "sueno": None},
     "ramas_ver_explorar": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "desmiente": True}, "sueno": None,
                            "explorar": 500.0, "silencio": True, "sustento": True},
     "sin_varias": {"sin": ("reactivacion", "rafaga", "sesgos")},
@@ -244,6 +245,20 @@ def test_una_vida_de_desafios(monkeypatch):
             d["tope"], d["quedarse"] = 2500, 500
     cond = next(c for c in ("suf_acc_rec_pra", "suf_acc_rec", "suf_acc") if c in X.CONDICIONES)
     _iguales(X.vivir("corta", cond, 5, C), X.vivir_nucleo("corta", cond, 5, C))
+
+
+def test_dos_juegos_que_se_ven_iguales_con_los_resultados_como_juez():
+    """Atrapar, su espejo y atrapar: hay caídas y ramas a prueba, y los dos motores viven lo mismo."""
+    X = pytest.importorskip("exp_desafios")
+    C = copy.deepcopy(X.criterios())
+    for e in (False, True):
+        C["desafios"]["espejo" if e else "atrapar"] = {"juego": "atrapar", "espejo": e, "racha": 20, "tope": 6000, "quedarse": 1500}
+    C["guiones"]["espejo"] = {"fases": ["atrapar", "espejo", "atrapar"], "examen": 200}
+    base = X.CONDICIONES["v05_sep"]
+    X.CONDICIONES["_juzga"] = {**base, "ramas": {**base["ramas"], "juzga": True}}
+    a, b = X.vivir("espejo", "_juzga", 0, C), X.vivir_nucleo("espejo", "_juzga", 0, C)
+    assert {"cae", "prueba"} <= {h[1] for h in b["ramas"]}
+    _iguales(a, b)
 
 
 def test_una_vida_de_w4(monkeypatch):
