@@ -149,7 +149,7 @@ if __name__ == "__main__":
         a, z = map(int, sys.argv[4].split("-"))
         for m in sys.argv[2].split(","):
             for b in sys.argv[3].split(","):
-                lote(m, b, list(range(a, z + 1)))
+                lote(m, b, list(range(a, z + 1)), sys.argv[5] if len(sys.argv) > 5 else "piloto")
     elif sys.argv[1] == "medir":
         medir(*sys.argv[2:])
     else:
