@@ -17,7 +17,7 @@
   },
   "azar": {
    "pulso": 0.2,
-   "pulso_por": "fallo"
+   "pulso_por": "rama"
   }
  },
  "brazos": {
@@ -62,7 +62,119 @@
   },
   "para_que": "ordena y no decide: cuánto cambia cada medida al sacar cada pieza, y cuántas vidas hacen falta para confirmarlo. Una pieza que en el piloto no muestra nada se confirma igual: es la que se espera que sobre"
  },
- "confirmacion": "se escribe después del piloto y antes de correrla, con semillas desde 77000. Todo contra la 0.5.0 decide por la regla 13. Cada pieza decide por la regla 11: se queda si al sacarla hay una pérdida demostrada; si no se demuestra ninguna, sale",
+ "confirmacion": {
+  "fecha": "2026-12-28, antes de correr ninguna de sus vidas",
+  "brazos": [
+   "v05",
+   "todo",
+   "sin_premio",
+   "sin_horizonte",
+   "sin_repaso",
+   "sin_azar"
+  ],
+  "mundos": {
+   "secuencia": [
+    77000,
+    77200
+   ],
+   "familia_muda": [
+    77200,
+    77400
+   ],
+   "carro": [
+    77800,
+    77900
+   ],
+   "montana": [
+    77900,
+    78000
+   ],
+   "pong": [
+    77600,
+    77800
+   ],
+   "acrobot": [
+    78000,
+    78100
+   ],
+   "calle": [
+    78300,
+    78400
+   ],
+   "atrapar": [
+    78200,
+    78300
+   ],
+   "quietud": [
+    78400,
+    78440
+   ],
+   "quietud_carro": [
+    78440,
+    78480
+   ],
+   "familia": [
+    77400,
+    77500
+   ],
+   "familia_espejo": [
+    77500,
+    77600
+   ],
+   "montana_lenta": [
+    78100,
+    78140
+   ],
+   "w4": [
+    78500,
+    78700
+   ]
+  },
+  "solo": {
+   "w4": [
+    "v05",
+    "todo"
+   ]
+  },
+  "no_se_mira": "hasta que termine cada mundo entero; ninguna semilla se agrega después de leer, salvo lo que se dice en ampliar",
+  "todo_contra_la_0.5.0": "regla 13, el balance de la vida entera, en este orden: cuánto tarda en dominar, cuánto acierta y cuántas vidas terminan sin fallar, cuánto conserva, cuánto gasta. Daño: pérdida demostrada (IC 97.5 % entero del lado malo) de 10 % o más; en proporciones, que la parte que falla crezca la mitad. Lo menor se informa. Un daño no la deja afuera por sí solo: se pesa",
+  "cada_pieza": {
+   "regla": "regla 11. Se queda si, sin ella, alguna de sus medidas principales empeora de forma demostrada. Si no, sobra. Lo que aparezca en otra medida se informa y no la salva sin pares nuevos",
+   "premio": [
+    "secuencia.domina",
+    "pong.nivel"
+   ],
+   "horizonte": [
+    "montana.domina",
+    "montana_lenta.domina"
+   ],
+   "repaso": [
+    "montana.domina",
+    "acrobot.domina",
+    "montana_lenta.domina"
+   ],
+   "azar": [
+    "carro.sostiene",
+    "secuencia.domina"
+   ],
+   "si_cuesta": "si sin ella mejora de forma demostrada 10 % o más una medida de las que se cuidan, se informa junto a lo que gana y decide el balance",
+   "si_dos_hacen_lo_mismo": "queda la más simple: la que agrega menos cuentas a la red"
+  },
+  "se_cuidan": [
+   "familia_muda.tercero",
+   "familia_muda.domina",
+   "secuencia.visitas",
+   "quietud.gasto",
+   "quietud_carro.gasto",
+   "acrobot.retorno",
+   "pong.nivel",
+   "w4.vida",
+   "w4.anticipacion",
+   "lo que sabe congelada en los cinco juegos"
+  ],
+  "si_sobra_una": "la red es todo menos esa, que ya está medida contra la 0.5.0 con las mismas semillas. Si sobran dos o más, la que queda se mide de nuevo contra la 0.5.0 y contra todo, con semillas desde 78700",
+  "ampliar": "una pérdida demostrada menor que el daño, o una pieza cuyo intervalo toca el cero por menos de la mitad de su ancho, se repite una vez con otros tantos pares desde 78700, y decide el conjunto"
+ },
  "predicciones": {
   "premio": "suma en la secuencia, CartPole y Pong; baja un poco las visitas",
   "horizonte": "arregla MountainCar solo",
@@ -74,5 +186,44 @@
   "2026-12-28, con el piloto corriendo y sin haberlo leído: el W4 en Rust con el repaso hacia atrás, medido antes de corregir el cobro de spikes enteros, no vale y se rehace acá. El W4 de este piloto y el de la confirmación llevan el código corregido.",
   "2026-12-28, igual: la base cambia en el reposo donde no hay energía que contar. Los mundos de este piloto tienen energía. Cuando cierre se repiten unas vidas por mundo; si salen idénticas, el piloto vale.",
   "2026-12-28, igual, para la confirmación: decide «todo menos una». Si dos piezas hacen lo mismo, queda la más simple. El premio no agrega saber (README 6.42): se queda solo si acelera la secuencia o el Pong que evoluciona."
- ]
+ ],
+ "enmienda_1": {
+  "fecha": "2026-12-28, con once de los doce mundos del piloto leídos y antes de escribir la confirmación",
+  "que_se_vio": "en la familia sin símbolo, con el azar que baja, entre 4 y 6 de cada 20 vidas tardan más de 16 000 pasos en el tercer juego; sin él, ninguna. Las vidas lentas aprenden en una copia nueva con poco azar, porque la cuenta de fallos se compara con lo peor de toda la vida",
+  "variantes": {
+   "azar_rama": "cada rama lleva su cuenta de fallos y lo peor que le fue; una copia nueva empieza de cero, con todo el azar",
+   "azar_sabe": "lo mismo, y además todo el azar mientras lo que sabe no alcanza (sin reposo)"
+  },
+  "diseno": {
+   "semillas": [
+    76020,
+    76060
+   ],
+   "mundos": {
+    "familia_muda": 40,
+    "carro": 20,
+    "secuencia": 20,
+    "pong": 20,
+    "quietud_carro": 20,
+    "atrapar": 20
+   },
+   "brazos": [
+    "v05",
+    "todo",
+    "sin_azar",
+    "azar_rama",
+    "azar_sabe"
+   ]
+  },
+  "como_se_elige": "la que baje el tercer juego de la familia hasta lo que da sin_azar, sin perder lo que el azar que baja gana en CartPole (terminar sin fallar) ni en la secuencia. Si las dos lo hacen, azar_rama, que cambia menos. Si ninguna, el azar que baja se confirma igual que las demás piezas, con la familia entre los mundos que pesan"
+ },
+ "enmienda_2": {
+  "fecha": "2026-12-28, después de leer las vidas de diseño y sin haber corrido ninguna de la confirmación",
+  "diseno_del_azar": "ninguna de las dos formas cumple la regla entera. azar_sabe baja el tercer juego a lo que da sin_azar (8 020 contra 7 971), pero pierde la rapidez en CartPole y en la secuencia. azar_rama conserva las dos y baja el tercero de 12 470 a 10 090, todavía 2 120 por encima de sin_azar [14, 4 230]; en los tres juegos juntos le gana a sin_azar por 4 660 pasos [2 170, 7 150]",
+  "forma_elegida": "azar_rama. La regla no la elige: se elige porque no pierde nada contra el azar que baja de antes en ninguna medida leída y la familia entera le sale mejor que sin él. El tercer juego queda entre las medidas que pesan",
+  "separa": "entra como arreglo en todos los brazos menos en la 0.5.0: al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa (agent/turnos, 6f818006)",
+  "base": "la 0.5.0 de main (65840ba3)",
+  "piloto": "se cortó en la montaña lenta, 6 de 10 vidas, y sin W4, porque la forma del azar cambió. Lo que falta se mide en la confirmación con la forma nueva",
+  "antes": "hasta acá la pieza azar era pulso 0.2 por fallo"
+ }
 }

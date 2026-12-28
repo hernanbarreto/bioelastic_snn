@@ -270,7 +270,8 @@ from ..dendritas.rala import CapaRala
 from ..dendritas.rate import RateNet
 from .aprendiz import AprendizTresFactores, _Plastica
 from .ramas import Ramas
-from .suficiencia import Sorpresa, Suficiencia
+from .suficiencia import Suficiencia
+from .turnos import Turnos
 
 PLASTICIDADES = ("completa", "reservorio", "congelada")
 COMPUERTAS = ("siempre", "deficit", "azar", "alostatica", "alostatica_sorpresa", "alostatica_informacion")
@@ -286,7 +287,7 @@ SUENO_DEFECTO = {"memoria": "episodica", "por_asamblea": 50, "n_dg": 512, "k_dg"
 # la red entera del default (README 6.36, 6.39 y 6.41), con los parámetros con que se midió: los recuerdos (ramas.py), soltar el hábito, el marco
 # propio con las coordenadas de cada rama (marco.py), y el mismo repaso repartido en la vigilia, porque con ramas en toda la red no se puede dormir
 RECUERDOS = {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True, "vuelve": True, "mejora": True}
-SUFICIENCIA = {"despierta": "sin_pago"}          # donde no hay energía que contar, la sorpresa sostenida la saca del reposo
+SUFICIENCIA = {"evidencia": True}                # donde no hay energía que contar no se declara conforme (README 6.36)
 SOLTAR, MARCO = 0.01, 6.0
 REPASO_DEFECTO = {**SUENO_DEFECTO, "goteo": True}
 
@@ -696,8 +697,9 @@ class CerebroTasas(AprendizTresFactores):
         self.t_mal = 0
         self.pulso = float(pulso)       # cuánto azar le queda al elegir cuando no le falta nada (1: el de siempre)
         # de dónde sale lo que falta: energia, la que pierde; fallo, cuánto le pasa lo malo contra lo peor que le fue; ambos, la mayor de
-        # las dos; margen, cuánto se despega su mejor acto
-        if pulso_por not in ("energia", "fallo", "ambos", "margen"):
+        # las dos; margen, cuánto se despega su mejor acto; rama, como fallo pero cada rama con su cuenta, que en una copia nueva empieza de cero;
+        # sabe, igual, y además todo el azar mientras lo que sabe no alcanza
+        if pulso_por not in ("energia", "fallo", "ambos", "margen", "rama", "sabe"):
             raise ValueError(f"pulso_por {pulso_por!r}")
         self.pulso_por, self.fallo, self.fallo_max, self.confianza = pulso_por, 0.0, 0.0, 0.0
         self.rastro_lam = float(rastro_lam)     # 1: todo el camino responde por el final; menos: más, el paso en que el valor cambió
@@ -788,7 +790,6 @@ class CerebroTasas(AprendizTresFactores):
 
         self.ram = None
         self.ram_accion = False
-        self.sor = Sorpresa(self.red.sizes[0]) if self.suf is not None and self.suf.despierta and not ramas else None
         if ramas:
             kr = dict(ramas) if isinstance(ramas, dict) else {"maximo": int(ramas)}
             donde = kr.pop("donde", "toda")
@@ -807,10 +808,10 @@ class CerebroTasas(AprendizTresFactores):
                 kr["semilla"] = semilla
             self.ram = Ramas(self.sinapsis_de_rama(donde), self.red.sizes[0], **kr)
             self.ram.decide = self._decide_rama
-            if self.suf.despierta:
-                if self.ram.reconoce != "ver" or self.ram_accion:
-                    raise ValueError("despierta con ramas: solo en toda la red y con reconoce ver")
-                self.ram.sor = Sorpresa(self.red.sizes[0])
+            if self.suf.evidencia and self.ram_accion:
+                raise ValueError("evidencia con ramas: solo en toda la red")
+            if self.ram.con_turnos and self.ejes is not None:           # sin marco no hay cómo leer lo de otra rama
+                self.ram.turnos = Turnos(self.nf - 3 * len(self.ejes.ejes), self.k_marco)
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta
@@ -873,6 +874,7 @@ class CerebroTasas(AprendizTresFactores):
             self.cuenta["pasos_sabe"] = self.cuenta.get("pasos_sabe", 0) + int(self.sabe)
         else:
             antes = None
+        turno = 0
         if self.rho > 0 and E is not None and self._E_prev is not None:
             b, s, y = self.precios
             gasto = b + s * self._spk + y * self._syn
@@ -880,9 +882,11 @@ class CerebroTasas(AprendizTresFactores):
             da = da if abs(da) > 0.01 * gasto else 0.0
             self.gana += self.a_sol * (max(da, 0.0) - self.gana)
             self.pierde += self.a_sol * (max(-da, 0.0) - self.pierde)
+            if da != 0.0 and self._con_turnos():
+                turno = self.ram.turnos.resultado(da > 0.0, self.pierde > self.gana, self.W_a.w, self.ram.R, self.ram.actual)
         pasa = E is not None and self._E_prev is not None and E > self._E_prev
         self._hubo = 0
-        if (self.consecuencia or self.suerte or self.rastro > 0 or self.pulso_por in ("fallo", "ambos")) and E is not None and self._E_prev is not None:
+        if (self.consecuencia or self.suerte or self.rastro > 0 or self.pulso_por in ("fallo", "ambos", "rama", "sabe")) and E is not None and self._E_prev is not None:
             # una consecuencia: el mundo dio o quitó bastante más que en un paso cualquiera
             b, s, y = self.precios
             gasto = b + s * self._spk + y * self._syn
@@ -895,6 +899,10 @@ class CerebroTasas(AprendizTresFactores):
             self.t_mal += 1
             self.fallo += (float(self._hubo < 0) - self.fallo) / self.tau
             self.fallo_max = max(self.fallo_max, self.fallo)
+            if self.ram is not None:
+                q = self.ram.cuenta
+                q[0] += (float(self._hubo < 0) - q[0]) / self.tau
+                q[1] = max(q[1], q[0])
             if self._hubo > 0:
                 self.raro, self.t_bien = min(1.0, self.t_bien / self.tau), 0
             elif self._hubo < 0:
@@ -902,7 +910,7 @@ class CerebroTasas(AprendizTresFactores):
             pasa = self._hubo != 0 if self.consecuencia else pasa
             self.comun += (da - self.comun) / self.tau
         self._spk = 0
-        self._syn = 0
+        self._syn = turno
         c = self.cuenta
         if self.ram is not None and antes is not None and c["pasos"] > self.periodo_critico:
             n, otra = self.ram.paso(self.suf, antes, self._vigila)
@@ -915,20 +923,15 @@ class CerebroTasas(AprendizTresFactores):
                 self.pendientes = 0
             if otra:                    # las trazas eran de los pesos de la otra rama
                 self.camino.clear()
+                self._separar()
                 self.W_a.eleg[...] = 0.0
                 self.w_c.eleg[...] = 0.0
         elif dormia:
             n = self.ram.sostener()
             self._syn += n
             c["syn_ramas"] += n
-        elif E is None and self.ram is not None and self.suf.despierta and self.pendientes <= 0:
-            n, otra = self.ram.sin_pago(self.suf, self._vigila)
-            self._syn += n
-            c["syn_ramas"] += n
-            if otra:
-                self.camino.clear()
-                self.W_a.eleg[...] = 0.0
-                self.w_c.eleg[...] = 0.0
+        if self.suf is not None and self.suf.evidencia and self.pendientes <= 0:
+            self._a_oscuras(E)
         c["pasos"] += 1
         c["necesidad"] += float(np.clip(necesidad, 0.0, 1.0))
         self._nec, self._E = necesidad, E
@@ -982,8 +985,6 @@ class CerebroTasas(AprendizTresFactores):
             else:
                 self.aprendiendo = self.error > self.theta + self.delta or dif > self.delta
             c["modo_aprender"] += int(self.aprendiendo)
-            if self.suf is not None and self.suf.despierta:
-                self._sorprender(err, E)
             if self.ph is not None:
                 ph = self.ph
                 rho = float(ph.novedad(ph.aumentar(self._x_prev[None]))[0])
@@ -1150,24 +1151,25 @@ class CerebroTasas(AprendizTresFactores):
             self.cuenta["spk_aprender"] += s
             self.cuenta["syn_red"] += y
 
-    def _sorprender(self, err: float, E: float | None) -> None:
-        """Reposo atento (suficiencia.py): lo que falla al anticipar, contra lo suyo. Si se sostiene, despierta."""
-        sor, c = self.ram.sor if self.ram is not None else self.sor, self.cuenta
-        puede = E is None or self.suf.despierta == "siempre"
-        n = sor.paso(err, self._x_prev if puede else None)
-        if puede and self._vigila and sor.avisa:
-            c["sorpresas"] = c.get("sorpresas", 0) + 1
-            if self.ram is None:
-                sor.avisada()
-                self.suf.abrir()
-            else:
-                m = self.ram.despertar(self.suf)
-                n += m
-                c["syn_ramas"] += m
-                self.camino.clear()
-                self.W_a.eleg[...] = 0.0
-                self.w_c.eleg[...] = 0.0
-        self._syn += n
+    def _a_oscuras(self, E: float | None) -> None:
+        """Sin evidencia no se declara conforme (suficiencia.py): aprende aparte mientras no hay energía que contar, y al volver repone lo que estaba."""
+        ram, otra = self.ram, False
+        if E is None:
+            self._E_prev = None                 # al volver, la energía no se compara con la de antes
+            if ram is None:
+                if self.suf.a_oscuras() and self.suf.cerrada:
+                    self.suf.poner(False)
+                return
+            n, otra = ram.sin_energia(self.suf)
+        elif ram is not None and ram.estaba is not None:
+            n, otra = ram.con_energia(self.suf), True
+        if otra:                                # las trazas eran de los pesos de la otra rama
+            self._syn += n
+            self.cuenta["syn_ramas"] += n
+            self.camino.clear()
+            self._separar()
+            self.W_a.eleg[...] = 0.0
+            self.w_c.eleg[...] = 0.0
 
     def _gotear(self, E: float | None) -> None:
         """Repasar sin dormir: con la alarma del olvido encendida, cada paso vivido repasa además unos episodios, hasta que la revisión da
@@ -1814,6 +1816,15 @@ class CerebroTasas(AprendizTresFactores):
             out[l] = np.outer(psi, pre)
         return out
 
+    def _separar(self) -> None:
+        if self.ram.separa and self.ejes is not None:
+            self.ejes.otra_situacion()
+
+    def _con_turnos(self) -> bool:
+        """¿Prueba por turnos? Solo en la rama que todavía aprende (turnos.py)."""
+        r = self.ram
+        return r is not None and r.turnos is not None and r.suelta and not r.prueba and not self.sabe
+
     def actuar(self, sesgo: np.ndarray, temperatura: float) -> int:
         if self.pendientes > 0:          # dormida: el acto de reposo, sin trazas de elegibilidad
             return self._a_prev if self.accion_reposo is None else int(self.accion_reposo)
@@ -1823,10 +1834,16 @@ class CerebroTasas(AprendizTresFactores):
             if self.pulso_por in ("fallo", "ambos"):
                 f = self.fallo / self.fallo_max if self.fallo_max > 0.0 else 1.0
                 falta = f if self.pulso_por == "fallo" else max(f, falta)
+            elif self.pulso_por in ("rama", "sabe"):
+                f, peor = (self.fallo, self.fallo_max) if self.ram is None else self.ram.cuenta
+                falta = f / peor if peor > 0.0 and (self.pulso_por == "rama" or self._vigila) else 1.0
             elif self.pulso_por == "margen":
                 falta = 1.0 - self.confianza
             temperatura = temperatura * (self.pulso + (1.0 - self.pulso) * falta)
-        logit = self.W_a.w @ self.phi + sesgo
+        logit = self.W_a.w @ self.phi
+        if self._con_turnos():
+            self.ram.turnos.actua(self.W_a.w, self.phi, logit)
+        logit = logit + sesgo
         if self.w_exp > 0:
             logit = logit + self._sesgo_explorar()
         z = logit / max(temperatura, 1e-3)

@@ -96,8 +96,6 @@ PIEZAS = {
                                  "explorar": 1000.0, "silencio": True, "sustento": True, "retro": 0.0, "eta": 0.1, "soltar": 0.01},
     "ramas_vuelve": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True, "vuelve": True}, "sueno": None},
     "ramas_mejora": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True, "vuelve": True, "mejora": True}, "sueno": None},
-    "despierta_siempre": {"suficiencia": {"despierta": "siempre"}, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True, "vuelve": True, "mejora": True}, "sueno": None},
-    "despierta_sin_pago": {"suficiencia": {"despierta": "sin_pago"}, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True, "vuelve": True, "mejora": True}, "sueno": None},
     "ramas_ver_explorar": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "desmiente": True}, "sueno": None,
                            "explorar": 500.0, "silencio": True, "sustento": True},
     "sin_varias": {"sin": ("reactivacion", "rafaga", "sesgos")},
@@ -108,7 +106,7 @@ PIEZAS = {
 }
 
 
-CONJUNTA = {"logro": {"contra": 2.0}, "horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "pulso": 0.2, "pulso_por": "fallo"}
+CONJUNTA = {"logro": {"contra": 2.0}, "horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "pulso": 0.2, "pulso_por": "rama"}
 
 
 @pytest.mark.parametrize("mundo, semilla, pasos", (("carro", 21, 2500), ("atrapar", 21, 2500), ("acrobot", 21, 2500), ("montana", 61002, 5000), ("pong", 21, 2500)))
@@ -116,6 +114,21 @@ def test_las_piezas_de_la_conjunta_a_la_vez(mundo, semilla, pasos):
     """El premio por el resultado, el horizonte, el repaso hacia atrás y el azar que baja, sobre el default."""
     red, _, _ = _comparar(mundo, semilla, pasos, CONJUNTA)
     assert red.gamma != 0.97 or mundo not in ("montana", "carro")
+
+
+@pytest.mark.parametrize("por", ("rama", "sabe"))
+def test_el_azar_que_baja_con_la_cuenta_de_cada_rama(por, monkeypatch):
+    """La vida de dos desafíos y una visita abre ramas, vuelve y empieza copias nuevas."""
+    X = pytest.importorskip("exp_desafios")
+    C = copy.deepcopy(X.criterios())
+    C["guiones"]["corta"] = {"fases": ["carro", "bajo"], "visitas": {"de": ["carro", "bajo"], "rondas": 1, "pasos": 600}, "examen": 200}
+    for d in C["desafios"].values():
+        if "tope" in d:
+            d["tope"], d["quedarse"] = 6000, 500
+    monkeypatch.setitem(X.CONDICIONES, "_por", {**CONJUNTA, "pulso_por": por})
+    a = X.vivir("corta", "_por", 5, C)
+    assert any(q == "aprende" for _, q, _ in a["ramas"])
+    _iguales(a, X.vivir_nucleo("corta", "_por", 5, C))
 
 
 @pytest.mark.parametrize("pieza", PIEZAS)

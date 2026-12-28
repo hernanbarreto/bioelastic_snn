@@ -10,9 +10,10 @@ use crate::hipocampo::{ConfSueno, Hipocampo, Vigilancia};
 use crate::mate::Funciones;
 use crate::modos::Circuito;
 use crate::profunda::{nacer, volver, ConfProfundidad, Siguiente};
+use crate::turnos::Turnos;
 use crate::ramas::{ConfRamas, Decisor, Ramas, Vivos};
 use crate::red::Red;
-use crate::suficiencia::{ConfSuficiencia, Sorpresa, Suficiencia};
+use crate::suficiencia::{ConfSuficiencia, Suficiencia};
 use crate::suma::suma;
 
 /// Los genes que usa la vida (`mundo/genoma.py`); los valores llegan de Python.
@@ -201,7 +202,6 @@ pub struct Cuenta {
     pub sesgo_explorar: f64,
     pub silencio: f64,
     pub pasos_sabe: f64,
-    pub sorpresas: f64,
     pub syn_ramas: f64,
     /// Lo que cuesta el hipocampo, se cobre o no.
     pub spk_giro: f64,
@@ -429,9 +429,6 @@ pub struct Cerebro {
     pub aprendiendo: bool,
     pub(crate) spk: f64,
     pub(crate) syn: f64,
-    /// La sorpresa sostenida saca del reposo (suficiencia.despierta); con ramas, cada una lleva la suya.
-    despierta: bool,
-    sor: Option<Sorpresa>,
     pub(crate) sueno: Option<Sueno>,
     pub(crate) pendientes: i64,
     pub(crate) a_prev: usize,
@@ -627,6 +624,7 @@ impl Cerebro {
             "fallo" => (true, false, false),
             "ambos" => (true, true, false),
             "margen" => (false, false, true),
+            "rama" | "sabe" => (true, false, false),
             q => return Err(format!("pulso_por {q}")),
         };
         if c.lee_anticipo.k < 0.0 || c.soltar < 0.0 || (c.soltar > 0.0 && c.tau_soltar < 1.0) {
@@ -666,25 +664,18 @@ impl Cerebro {
             wx: vec![0.0; n_acc * nf],
             b: vec![0.0; n_acc],
         });
-        let mut ramas = match &c.ramas {
+        let ramas = match &c.ramas {
             Some(r) => {
                 let vuelta = if c.profundidad.is_some() { red.y.len() } else { 0 };
                 let corteza = if ramas_accion { 0 } else { red.w.len() + red.b.len() + vuelta };
-                Some(Ramas::nuevas(r, (n_acc + 1) * nf + corteza + if c.marco_rama { (2 * c.marco_ejes.len() + 3) * (ns - n_acc) } else { 0 }, ns, c.semilla)?)
+                let mut q = Ramas::nuevas(r, (n_acc + 1) * nf + corteza + if c.marco_rama { (2 * c.marco_ejes.len() + 3) * (ns - n_acc) } else { 0 }, ns, c.semilla)?;
+                if r.turnos && ejes.is_some() {
+                    q.turnos = Some(Turnos::nuevos(nf, nf - 3 * c.marco_ejes.len(), c.marco));
+                }
+                Some(q)
             }
             None => None,
         };
-        let despierta = match c.suficiencia.as_ref().and_then(|s| s.despierta.as_deref()) {
-            None => false,
-            Some("siempre" | "sin_pago") => true,
-            Some(x) => return Err(format!("despierta {x:?}: siempre o sin_pago")),
-        };
-        if let Some(r) = ramas.as_mut().filter(|_| despierta) {
-            if ramas_accion || !r.nota_al_ver() {
-                return Err("despierta con ramas: solo en toda la red y con reconoce ver".into());
-            }
-            r.sorpresas.push(Sorpresa::nueva(ns));
-        }
         Ok(Self {
             ramas,
             ramas_accion,
@@ -764,8 +755,6 @@ impl Cerebro {
             aprendiendo: true,
             spk: 0.0,
             syn: 0.0,
-            despierta,
-            sor: (despierta && c.ramas.is_none()).then(|| Sorpresa::nueva(ns)),
             sueno,
             pendientes: 0,
             a_prev: 0,
@@ -877,6 +866,7 @@ impl Cerebro {
                 conto = true;
             }
         }
+        let mut turno = 0.0;
         if let (true, Some(e), Some(antes)) = (self.c.soltar > 0.0, energia, self.e_previa) {
             let [b, p, y] = self.c.precios;
             let gasto = b + p * self.spk + y * self.syn;
@@ -885,6 +875,9 @@ impl Cerebro {
             let a = 1.0 / self.c.tau_soltar;
             self.gana += a * (da.max(0.0) - self.gana);
             self.pierde += a * ((-da).max(0.0) - self.pierde);
+            if da != 0.0 && self.con_turnos() {
+                turno = self.ramas.as_mut().unwrap().resultado(da > 0.0, self.pierde > self.gana, &mut self.wa);
+            }
         }
         let mut pasa = matches!((energia, self.e_previa), (Some(e), Some(antes)) if e > antes);
         self.hubo = 0;
@@ -901,6 +894,11 @@ impl Cerebro {
             self.t_mal += 1;
             self.fallo += ((self.hubo < 0) as u8 as f64 - self.fallo) / self.c.tau;
             self.fallo_max = self.fallo_max.max(self.fallo);
+            if let Some(r) = self.ramas.as_mut() {
+                let q = &mut r.cuentas[r.cuenta];
+                q[0] += ((self.hubo < 0) as u8 as f64 - q[0]) / self.c.tau;
+                q[1] = q[1].max(q[0]);
+            }
             if self.hubo > 0 {
                 self.raro = (self.t_bien as f64 / self.c.tau).min(1.0);
                 self.t_bien = 0;
@@ -914,7 +912,7 @@ impl Cerebro {
             self.comun += (da - self.comun) / self.c.tau;
         }
         self.spk = 0.0;
-        self.syn = 0.0;
+        self.syn = turno;
         if self.ramas.is_some() {
             if conto && self.cuenta.pasos > self.c.periodo_critico {
                 let vigila = self.vigila();
@@ -932,6 +930,7 @@ impl Cerebro {
                 }
                 if otra {
                     self.camino.clear();
+                    self.separa();
                     self.ea.fill(0.0);
                     self.ec.fill(0.0);
                     self.e_vale = false;
@@ -941,11 +940,6 @@ impl Cerebro {
                 self.syn += n;
                 self.cuenta.syn_ramas += n;
             }
-        }
-        if self.despierta && energia.is_none() && !dormia && self.pendientes <= 0 && self.ramas.is_some() {
-            let (r, s, mut v) = self.con_ramas().unwrap();
-            let (n, otra) = r.sin_pago(&mut v, s.unwrap(), vigilaba);
-            self.otra_rama(n, otra);
         }
         self.cuenta.pasos += 1;
         self.cuenta.necesidad += necesidad.clamp(0.0, 1.0);
@@ -1003,9 +997,6 @@ impl Cerebro {
                 self.error > theta + delta || dif > delta
             };
             self.cuenta.modo_aprender += self.aprendiendo as u8 as f64;
-            if self.despierta {
-                self.sorprender(err, energia.is_none());
-            }
         }
         if self.congelada || !valido || !self.hay_previo {
             return;
@@ -1022,43 +1013,6 @@ impl Cerebro {
             return;
         }
         self.evento(simbolo);
-    }
-
-    fn otra_rama(&mut self, n: f64, otra: bool) {
-        self.syn += n;
-        self.cuenta.syn_ramas += n;
-        if otra {
-            self.camino.clear();
-            self.ea.fill(0.0);
-            self.ec.fill(0.0);
-            self.e_vale = false;
-        }
-    }
-
-    /// Reposo atento: lo que falla al anticipar, contra lo suyo. Si se sostiene, despierta.
-    fn sorprender(&mut self, err: f64, sin_pago: bool) {
-        let vigila = self.vigila();
-        let puede = sin_pago || self.c.suficiencia.as_ref().unwrap().despierta.as_deref() == Some("siempre");
-        let sor = match self.ramas.as_mut() {
-            Some(r) => {
-                let i = r.sor;
-                &mut r.sorpresas[i]
-            }
-            None => self.sor.as_mut().unwrap(),
-        };
-        self.syn += sor.paso(err, puede.then_some(&self.e[..self.sentidos.len()]));
-        if !(puede && vigila && sor.avisa()) {
-            return;
-        }
-        self.cuenta.sorpresas += 1.0;
-        if let Some(s) = self.sor.as_mut() {
-            s.avisada();
-            self.suf.as_mut().unwrap().abrir();
-            return;
-        }
-        let (r, s, mut v) = self.con_ramas().unwrap();
-        let n = r.despertar(&mut v, s.unwrap());
-        self.otra_rama(n as f64, true);
     }
 
     /// El evento de plasticidad: la corteza aprende con la percepción anterior y el símbolo que llegó.
@@ -1708,6 +1662,20 @@ impl Cerebro {
         n
     }
 
+    /// Al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa.
+    fn separa(&mut self) {
+        if self.c.ramas.as_ref().is_some_and(|r| r.separa) {
+            if let Some(m) = self.ejes.as_mut() {
+                m.otra_situacion();
+            }
+        }
+    }
+
+    /// Prueba por turnos, solo en la rama que todavía aprende (turnos.rs).
+    fn con_turnos(&self) -> bool {
+        self.ramas.as_ref().is_some_and(|r| r.turnos.is_some() && r.suelta() && !r.prueba) && !self.sabe()
+    }
+
     pub fn actuar(&mut self, sesgo: &[f64], temperatura: f64) -> usize {
         if self.pendientes > 0 {
             return self.c.accion_reposo.unwrap_or(self.a_prev);
@@ -1716,7 +1684,10 @@ impl Cerebro {
         if self.c.pulso < 1.0 {
             let mut falta = (-self.c.tau * self.balance / self.g.E_eq).clamp(0.0, 1.0);
             let (fallo, ambos, margen) = self.por;
-            if fallo {
+            if self.c.pulso_por == "rama" || self.c.pulso_por == "sabe" {
+                let [f, peor] = self.ramas.as_ref().map_or([self.fallo, self.fallo_max], |r| r.cuentas[r.cuenta]);
+                falta = if peor > 0.0 && (self.c.pulso_por == "rama" || self.vigila()) { f / peor } else { 1.0 };
+            } else if fallo {
                 let f = if self.fallo_max > 0.0 { self.fallo / self.fallo_max } else { 1.0 };
                 falta = if ambos { f.max(falta) } else { f };
             } else if margen {
@@ -1725,6 +1696,9 @@ impl Cerebro {
             temperatura *= self.c.pulso + (1.0 - self.c.pulso) * falta;
         }
         dgemv(&self.wa, &self.phi, &mut self.logit);
+        if self.con_turnos() {
+            self.ramas.as_mut().unwrap().actua(&self.wa, &self.phi, &mut self.logit);
+        }
         for (l, s) in self.logit.iter_mut().zip(sesgo) {
             *l += s;
         }
