@@ -37,6 +37,7 @@ velocidad: cada empujón suma energía mecánica, como en el balanceo por energ�
 """
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import NamedTuple
 
@@ -60,6 +61,7 @@ class ConfigMontana:
     por_spike: float = 1.0e-6
     por_sinapsis: float = 4.0e-8
     pago_cima: float = 0.3
+    lentitud: int = 1            # el mismo valle con el tiempo partido en k: el camino a la cima lleva k veces más pasos (README 6.40)
     moldeado: float = 0.0        # k del moldeado por energía mecánica (0: la variante del premio escaso)
 
 
@@ -106,15 +108,15 @@ class MundoMontana:
     def paso(self, accion: int, spikes: float = 0.0, sinapsis: float = 0.0) -> ObsMontana:
         c = self.cfg
         self._a = int(accion)
-        st, r, term, _, _ = self.env.step(int(accion))
+        st, r, term = self._lento(int(accion)) if c.lentitud > 1 else self.env.step(int(accion))[:3]
         self.t += 1
         self.t_ep += 1
-        corte = (not term) and self.t_ep >= c.limite
+        corte = (not term) and self.t_ep >= c.limite * c.lentitud
         g = c.basal + c.por_spike * spikes + c.por_sinapsis * sinapsis
         self.gasto += g
         self.E -= g
         if term:
-            self.E += c.pago_cima
+            self.E += c.pago_cima * c.lentitud          # el camino costó k veces más
         self.E = float(min(self.E, c.E_max))
         self._ep[2] += r
         self._ep[3] += 1
@@ -136,6 +138,18 @@ class MundoMontana:
         self._obs = ObsMontana(x, v, self.E, bool(term or corte), float(r), bool(term), corte, antes, bool(term),
                                dphi)
         return self._obs
+
+    def _lento(self, accion: int):
+        """La dinámica de MountainCarEnv en k partes: cada paso suma 1/k de la fuerza y anda 1/k de la velocidad."""
+        k = self.cfg.lentitud
+        p, v = (float(q) for q in self.env.state)
+        v += ((accion - 1) * 0.001 + math.cos(3 * p) * (-GRAVEDAD)) / k
+        v = min(max(v, -VEL_MAX), VEL_MAX)
+        p = min(max(p + v / k, POS_MIN), POS_MAX)
+        if p == POS_MIN and v < 0:
+            v = 0.0
+        self.env.state = (p, v)
+        return np.array(self.env.state, dtype=np.float32), -1.0, bool(p >= 0.5 and v >= 0)
 
     def cuadro(self) -> list:
         """Lo que el video necesita del paso: t, posición, velocidad, acto, cima, corte, energía,

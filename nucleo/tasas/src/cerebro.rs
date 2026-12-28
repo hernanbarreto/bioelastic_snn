@@ -101,6 +101,16 @@ pub struct ConfCerebro {
     /// Control: coordenadas sorteadas al nacer, que no aprenden.
     #[serde(default)]
     pub marco_azar: bool,
+    /// Hasta dónde mira, en intervalos entre cobros (0: el descuento del genoma).
+    #[serde(default)]
+    pub horizonte: f64,
+    /// El error de TD más grande que siente.
+    #[serde(default = "cinco")]
+    pub recorte: f64,
+}
+
+fn cinco() -> f64 {
+    5.0
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -270,6 +280,10 @@ pub struct Cerebro {
     pub balance: f64,
     pub potencia: f64,
     pub cobrado: f64,
+    /// El descuento de ahora, los pasos desde el último cobro y cada cuánto cobra.
+    pub gamma: f64,
+    pub t_cobro: u64,
+    pub intervalo: f64,
     pub error: f64,
     pub error_lento: f64,
     pub aprendiendo: bool,
@@ -548,6 +562,9 @@ impl Cerebro {
             balance: 0.0,
             potencia: 0.0,
             cobrado: 0.0,
+            gamma: g.gamma,
+            t_cobro: 0,
+            intervalo: 0.0,
             error: 0.75,
             error_lento: 0.75,
             aprendiendo: true,
@@ -702,6 +719,15 @@ impl Cerebro {
             if let Some(antes) = self.e_previa {
                 let a = 1.0 / self.c.tau_balance;
                 let de = e - antes;
+                if self.c.horizonte > 0.0 {
+                    self.t_cobro += 1;
+                    if e > antes {
+                        self.intervalo += (self.t_cobro as f64 - self.intervalo) * if self.intervalo > 0.0 { 0.1 } else { 1.0 };
+                        self.t_cobro = 0;
+                    }
+                    let h = self.c.horizonte * self.intervalo.max(self.t_cobro as f64);
+                    self.gamma = self.g.gamma.max(1.0 - 1.0 / h.max(1.0).min(self.c.tau));
+                }
                 self.balance += a * (de - self.balance);
                 if self.c.silencio {
                     self.potencia += a * (self.fx.cuadrado(de) - self.potencia);
@@ -1174,7 +1200,7 @@ impl Cerebro {
             *z /= s;
         }
         if let Some(v) = q.v {
-            q.delta = self.g.gamma * ddot(&q.z, &q.u) - v;
+            q.delta = self.gamma * ddot(&q.z, &q.u) - v;
             if !self.congelada {
                 let k = self.g.eta_critico * q.delta / q.p;
                 let mut n = 0u64;
@@ -1188,7 +1214,7 @@ impl Cerebro {
                 self.cuenta.syn_desconocido += n as f64;
             }
         }
-        let gl = self.g.gamma * self.g.lam;
+        let gl = self.gamma * self.g.lam;
         for (e, z) in q.e.iter_mut().zip(&q.z) {
             *e = gl * *e + z;
         }
@@ -1212,7 +1238,7 @@ impl Cerebro {
         if self.pendientes > 0 || self.sabe() {
             return;
         }
-        let delta = delta.clamp(-5.0, 5.0);
+        let delta = delta.clamp(-self.c.recorte, self.c.recorte);
         let g = &self.g;
         let res = self.c.resolucion;
         if let Some(q) = self.expl.as_mut().filter(|_| !self.congelada) {
@@ -1329,7 +1355,7 @@ impl Cerebro {
             }
         }
         assert!(a < self.n_acc, "la probabilidad acumulada no llega a 1");
-        let gl = self.g.gamma * self.g.lam;
+        let gl = self.gamma * self.g.lam;
         for (e, f) in self.ec.iter_mut().zip(&self.phi) {
             *e = *e * gl + f;
         }

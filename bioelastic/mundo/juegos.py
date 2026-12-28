@@ -76,7 +76,7 @@ class AgenteCerebro:
         x = np.concatenate([self.it.codificar(o, self.accion), self._extra])
         V = self.red.percibir(x, None)
         if self.V_prev is not None:
-            delta = r + g.gamma * V - self.V_prev
+            delta = r + getattr(self.red, "gamma", g.gamma) * V - self.V_prev
             self.red.aprender(delta, self.emo.ganancia())
         self.V_prev = V
         if self.memoria is not None:

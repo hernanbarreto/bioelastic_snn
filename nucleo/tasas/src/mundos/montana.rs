@@ -18,6 +18,13 @@ pub struct Conf {
     pub por_sinapsis: f64,
     pub pago_cima: f64,
     pub moldeado: f64,
+    /// El tiempo partido en k: el camino a la cima lleva k veces más pasos.
+    #[serde(default = "uno")]
+    pub lentitud: u64,
+}
+
+fn uno() -> u64 {
+    1
 }
 
 const K: usize = 9;
@@ -131,9 +138,10 @@ impl Mundo for Montana {
     }
     fn paso(&mut self, accion: usize, spikes: f64, sinapsis: f64) {
         let (mut p, mut v) = self.s;
-        v += (accion as f64 - 1.0) * 0.001 + self.fx.cos(3.0 * p) * (-GRAVEDAD);
+        let k = self.c.lentitud as f64;
+        v += ((accion as f64 - 1.0) * 0.001 + self.fx.cos(3.0 * p) * (-GRAVEDAD)) / k;
         v = v.clamp(-0.07, 0.07);
-        p += v;
+        p += v / k;
         p = p.clamp(-1.2, 0.6);
         if p == -1.2 && v < 0.0 {
             v = 0.0;
@@ -144,12 +152,12 @@ impl Mundo for Montana {
         self.mirar();
         self.t += 1;
         self.t_ep += 1;
-        self.corte = !self.fin && self.t_ep >= self.c.limite;
+        self.corte = !self.fin && self.t_ep >= self.c.limite * self.c.lentitud;
         let g = self.eco.gasto(spikes, sinapsis);
         self.gasto += g;
         self.e -= g;
         if self.fin {
-            self.e += self.c.pago_cima;
+            self.e += self.c.pago_cima * k;
         }
         self.e = self.e.min(self.eco.e_max);
         self.ep.1 -= 1.0;

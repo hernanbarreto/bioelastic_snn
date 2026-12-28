@@ -355,7 +355,8 @@ class CerebroTasas(AprendizTresFactores):
                  sustento: bool = True, suficiencia: bool | dict | None = None, precios=(0.0004, 1.0e-6, 4.0e-8),
                  ramas: int | dict = 0, profundidad: dict | None = None,
                  retro: float | None = 0.0, sin=(), lee_anticipo: float | dict = 0.0, soltar: float = 0.0, tau_soltar: float = 500.0,
-                 marco: float = 0.0, eta_marco: float = 0.3, marco_azar: bool = False):
+                 marco: float = 0.0, eta_marco: float = 0.3, marco_azar: bool = False,
+                 horizonte: float = 0.0, recorte: float = 5.0):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -585,6 +586,9 @@ class CerebroTasas(AprendizTresFactores):
         self.h = np.zeros(sum(ocultas))      # actividad de las ocultas en la última percepción
         self._E_prev = None
         self.balance = 0.0          # media móvil de dE por paso (interocepción)
+        # hasta dónde mira: gamma es el descuento de ahora. Con horizonte, sale de cada cuánto cobra (_mirar_lejos)
+        self.horizonte, self.recorte, self.gamma = float(horizonte), float(recorte), float(genoma.gamma)
+        self.t_cobro, self.intervalo = 0, 0.0
         self.error = 0.75           # media móvil del error de anticipación (azar con 4 símbolos)
         self.error_lento = 0.75     # la misma, lenta: el error esperado en este contexto
         self.aprendiendo = True     # modo de la necesidad de información (alostatica_informacion)
@@ -772,6 +776,8 @@ class CerebroTasas(AprendizTresFactores):
         self.ultimo_resultado = (int(simbolo), bool(valido))
         if E is not None:
             if self._E_prev is not None:
+                if self.horizonte > 0:
+                    self._mirar_lejos(E > self._E_prev)
                 self.balance += self.a_bal * ((E - self._E_prev) - self.balance)
                 if self.silencio:
                     self.potencia += self.a_bal * ((E - self._E_prev) ** 2 - self.potencia)
@@ -1286,7 +1292,7 @@ class CerebroTasas(AprendizTresFactores):
         z = xr.astype(np.float64)
         z /= max(float(z.sum()), 1e-9)
         if self._v_des is not None:
-            self.delta_u = g.gamma * float(z @ self.u_des) - self._v_des
+            self.delta_u = self.gamma * float(z @ self.u_des) - self._v_des
             if self.plasticidad != "congelada":
                 d = (g.eta_critico * self.delta_u / self._p_des) * self.e_des
                 m = np.abs(d) >= self.resolucion
@@ -1294,7 +1300,7 @@ class CerebroTasas(AprendizTresFactores):
                 self.u_des = np.clip(self.u_des + d * m, 0.0, 1.0)
                 self._syn += n
                 self.cuenta["syn_desconocido"] += n
-        self.e_des = g.gamma * g.lam * self.e_des + z
+        self.e_des = self.gamma * g.lam * self.e_des + z
         self._p_des = max(float(z @ z), 1e-9)
         self._v_des = float(z @ self.u_des)
         self.cuenta["delta_u_abs"] += abs(self.delta_u)
@@ -1311,6 +1317,16 @@ class CerebroTasas(AprendizTresFactores):
         self.W_x += d * m
         self._syn += n
         self.cuenta["syn_explorar"] += n
+
+    def _mirar_lejos(self, cobro: bool) -> None:
+        """El horizonte sale de su experiencia: los pasos que pasan de un cobro al siguiente (media de los últimos, o los que ya
+        lleva esperando si son más), por `horizonte`. Nunca menos que el del genoma ni más que tau, la memoria de su balance."""
+        self.t_cobro += 1
+        if cobro:
+            self.intervalo += (self.t_cobro - self.intervalo) * (0.1 if self.intervalo > 0 else 1.0)
+            self.t_cobro = 0
+        H = self.horizonte * max(self.intervalo, float(self.t_cobro))
+        self.gamma = max(self.g.gamma, 1.0 - 1.0 / min(max(H, 1.0), self.tau))
 
     def _necesidad_explorar(self) -> float:
         """Cuánto explorar ahora, en [0, 1]. Hoy hay un solo motivo, la necesidad: la energía baja y, con silencio, nada de
@@ -1419,8 +1435,8 @@ class CerebroTasas(AprendizTresFactores):
             self.r_int = d_u
             self.cuenta["r_int"] += d_u
             self.cuenta["necesidad_explorar"] += n_exp
-        delta_actor = float(np.clip(float(delta) + d_u, -5.0, 5.0))
-        delta = float(np.clip(delta, -5.0, 5.0))
+        delta_actor = float(np.clip(float(delta) + d_u, -self.recorte, self.recorte))
+        delta = float(np.clip(delta, -self.recorte, self.recorte))
         if self.w_exp > 0 and self.plasticidad != "congelada":
             self._aprender_a_explorar(ganancia)
         if self.rd is not None:
@@ -1492,7 +1508,7 @@ class CerebroTasas(AprendizTresFactores):
         pi /= pi.sum()
         a = int(np.searchsorted(np.cumsum(pi), self.rng.random() * (1 - 1e-12)))
         self.pi = pi
-        gl = g.gamma * g.lam
+        gl = self.gamma * g.lam
         oh = np.zeros(self.n_acciones)
         oh[a] = 1.0
         self.w_c.eleg *= gl
