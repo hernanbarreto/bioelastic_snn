@@ -1073,6 +1073,12 @@ impl Ramas {
         self.vanas = if vuelve && !self.contrasta { self.vanas + 1 } else { 0 };
         let es_suya = es_suya && self.dejada == Some(mejor);
         let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor));
+        if sigue && std::env::var("SIGUE").is_ok() {
+            // retoma lo suyo: no hay nada que probar
+            if let Some(t) = self.turnos.as_mut() {
+                t.no_busca();
+            }
+        }
         self.actual = sigue.then_some(mejor);
         if !sigue {
             self.cuentas.push([0.0; 2]);

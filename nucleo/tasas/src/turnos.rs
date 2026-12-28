@@ -32,6 +32,10 @@ impl Turnos {
         (self.activa, self.ve, self.bien, self.mal) = (None, 0.0, 0, 0);
     }
 
+    pub fn no_busca(&mut self) {
+        self.busca = false;
+    }
+
     pub fn abrir(&mut self) {
         self.olvidar();
         self.busca = true;
