@@ -287,7 +287,7 @@ class Agente:
             V = self.red.percibir(x, o.contexto)
         self._pred = pred
         if self.V_prev is not None:
-            self.delta = s.r_total + self.g.gamma * V - self.V_prev
+            self.delta = s.r_total + getattr(self.red, "gamma", self.g.gamma) * V - self.V_prev
             self.red.aprender(self.delta, s.ganancia)
         self.V_prev = V
         if self.memoria is not None:

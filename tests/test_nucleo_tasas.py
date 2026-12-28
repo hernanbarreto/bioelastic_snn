@@ -103,12 +103,34 @@ PIEZAS = {
     "sin_varias": {"sin": ("reactivacion", "rafaga", "sesgos")},
     "tres_ocultas": {"ocultas": (16, 24, 40), "sueno": None},
     "sin_modos": {"modos": 0.0, "sueno": None},
+    "horizonte_y_rastro": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0},
+    "suerte_media_y_rastro_malo": {"horizonte": 1.0, "suerte": True, "media": True, "rastro": 10.0, "rastro_malo": True, "recorte": 20.0},
 }
 
 
 @pytest.mark.parametrize("pieza", PIEZAS)
 def test_cada_pieza(pieza):
     _comparar("carro", 21, 2500, PIEZAS[pieza])
+
+
+def test_el_repaso_del_camino_al_llegar():
+    """En MountainCar, hasta pasar la primera cima: el horizonte se alarga y el camino se repasa hacia atrás."""
+    red, _, _ = _comparar("montana", 61002, 5000, PIEZAS["horizonte_y_rastro"])
+    assert red.cuenta["repasos_camino"] > 0 and 0.97 < red.gamma <= 0.999
+
+
+def test_montana_lenta():
+    from bioelastic.mundo.montana import AgenteBombeo, ConfigMontana, MundoMontana
+    _comparar("montana", 11, 2500, cfg=ConfigMontana(lentitud=4))
+    largos = {}
+    for k in (1, 4):
+        m, a = MundoMontana(ConfigMontana(lentitud=k), 3), AgenteBombeo()
+        o = m.observar()
+        while len(m.episodios) < 3:
+            o = m.paso(a.paso(o))
+        assert all(e[4] for e in m.episodios)
+        largos[k] = sum(e[3] for e in m.episodios)
+    assert 3.5 < largos[4] / largos[1] < 4.5
 
 
 def test_explorar_azar(monkeypatch):

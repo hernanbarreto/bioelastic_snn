@@ -409,10 +409,12 @@ fn configurar(m: &impl EnLote, c: &ConfVida, cual: i64) -> Result<Conf, String> 
         // solo cuentan con una pieza que se rechaza
         p_azar: _, precios: _, tau_soltar: _, eta_marco: _, marco_azar: _, soltar_por: _, marco_por: _, marco_ejes: _, marco_rama: _,
         // se miran acá o arriba
-        plasticidad: _, compuerta: _, salida: _, sueno, suficiencia, ramas, sin, explorar_azar, lee_anticipo, soltar, marco,
+        plasticidad: _, compuerta: _, salida: _, sueno, suficiencia, ramas, sin, explorar_azar, lee_anticipo, soltar, marco, horizonte, recorte, consecuencia: _, suerte, rastro, media, rastro_malo: _, rastro_siempre: _, rastro_lam: _, pulso, pulso_por: _,
     } = k;
     no(suficiencia.is_some() || ramas.is_some() || !sin.is_empty(), "la suficiencia, las ramas o sacar piezas")?;
     no(explorar_azar.is_some() || lee_anticipo.k > 0.0 || *soltar > 0.0 || *marco > 0.0, "explorar_azar, lee_anticipo, soltar o el marco propio")?;
+    no(*horizonte > 0.0 || *recorte != 5.0 || *suerte || *rastro > 0.0 || *media || *pulso != 1.0, "el horizonte, otro recorte, la suerte o el rastro")?;
+    no(c.examen_final > 0, "el examen final")?;
     no(c.tendencia != 0.0 || c.registrar, "la tendencia o el registro paso a paso")?;
     no(k.ocultas.is_empty() || k.ocultas.len() + 1 > CAPAS, "esa cantidad de capas")?;
     let ns = m.n_sentidos();
@@ -836,6 +838,7 @@ pub fn correr_lote(motor: Motor, c: Vec<ConfVida>, hilos: usize, solo_bytes: boo
     }
     let r = match primero {
         ConfMundo::Carro(_) => con!(Carro, |q, s| carro::Carro::nuevo(q, s, fx)),
+        ConfMundo::Montana(q) if q.lentitud != 1 => Err("MountainCar lento no está en el lote".into()),
         ConfMundo::Montana(_) => con!(Montana, |q, s| montana::Montana::nueva(q, s, fx)),
         ConfMundo::Acrobot(_) => con!(Acrobot, |q, s| acrobot::Acrobot::nuevo(q, s, fx)),
         ConfMundo::Atrapar(_) => con!(Atrapar, |q, s| atrapar::Atrapar::nuevo(q, s)),

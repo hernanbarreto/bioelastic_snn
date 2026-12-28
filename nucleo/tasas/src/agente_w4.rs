@@ -508,7 +508,7 @@ impl AgenteW4 {
         self.pred = self.cerebro.pred;
         self.k_previa = Some(k);
         if let Some(antes) = self.v_previo {
-            self.cerebro.aprender(s.r_total + self.g.gamma * v - antes, self.emo.ganancia(&self.g));
+            self.cerebro.aprender(s.r_total + self.cerebro.gamma * v - antes, self.emo.ganancia(&self.g));
         }
         self.v_previo = Some(v);
         self.sesgo(m, &s, k, &ctx);

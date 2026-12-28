@@ -71,7 +71,7 @@ impl Agente {
         self.x[n - 1] = 1.0;
         let v = self.cerebro.percibir(&self.x);
         if let Some(antes) = self.v_previo {
-            self.cerebro.aprender(r + g.gamma * v - antes, self.emo.ganancia(g));
+            self.cerebro.aprender(r + self.cerebro.gamma * v - antes, self.emo.ganancia(g));
         }
         self.v_previo = Some(v);
         let a = self.cerebro.actuar(&self.sesgo, self.emo.temperatura(g, &self.fx));
