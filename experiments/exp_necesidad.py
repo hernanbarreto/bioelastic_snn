@@ -394,7 +394,7 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     eta = float(tasa_) if tasa_ else eta
     ocultas = tuple(kw.pop("ocultas", d["ocultas"]))
     tendencia = float(kw.pop("tendencia", 0.0) or 0.0)    # de la Emocion del agente, no del cerebro (6.23)
-    logro = kw.pop("logro", None)                         # del agente: el resultado como premio (6.38)
+    logro = kw.pop("logro", None)                         # del agente: el resultado como premio (6.42)
     genes = kw.pop("genes", None)                         # del agente: genes distintos de los del default (6.38)
 
     args = dict(plasticidad=plasticidad, compuerta=compuerta, ocultas=ocultas, eta=eta, amp=rt.get("amp", 0.125),

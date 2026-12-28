@@ -325,7 +325,7 @@ class AgentePong:
         kw = con_cuerpo(config_version(version), OPUESTOS)
         kw.setdefault("accion_reposo", 1)       # dormida, la paleta se queda (README 6.26)
         tendencia = kw.pop("tendencia", 0.0)          # temperatura por la tendencia (README 6.23)
-        logro = kw.pop("logro", None)                 # el resultado como premio (README 6.38)
+        logro = kw.pop("logro", None)                 # el resultado como premio (README 6.42)
         self.g = g = g.con(**kw.pop("genes", {}))     # genes distintos de los del default (README 6.38)
         self.red = CerebroTasas(n_entrada(cfg), N_ACTOS, g, self.rng, semilla=semilla,
                                 sentidos=np.arange(n_sentidos(cfg)), **kw)

@@ -1,0 +1,40 @@
+{
+ "experimento": "La red conjunta: la 0.5.0 con el premio por el resultado, el horizonte que sale de la experiencia, el repaso hacia atrás y el azar que baja",
+ "fecha": "2026-12-28, antes de correr ninguna vida con las cuatro piezas juntas, salvo las cortas que comparan los dos motores",
+ "de_donde": "el premio: README 6.42. Las otras tres: experiments/camino_criterios.json y sus pilotos, casi todos sobre la 0.4.0 y con semillas 61000 a 61059",
+ "piezas": {
+  "premio": {"logro": {"contra": 2.0}},
+  "horizonte": {"horizonte": 1.0, "consecuencia": true},
+  "repaso": {"rastro": 10.0},
+  "azar": {"pulso": 0.2, "pulso_por": "fallo"}
+ },
+ "brazos": {
+  "v05": "la 0.5.0, sin ninguna",
+  "todo": "la 0.5.0 con las cuatro",
+  "sin_premio": "todo menos el premio", "sin_horizonte": "todo menos el horizonte, que vuelve a 0.97", "sin_repaso": "todo menos el repaso", "sin_azar": "todo menos el azar que baja: elige con el de siempre"
+ },
+ "no_se_puede_sacar": "la suficiencia: los recuerdos la piden. Lo que comparte con el azar que baja se ve sacando el azar",
+ "queda_afuera_por_ahora": "rastro_malo, suerte, media y recorte, que en sus pilotos no ganaban o costaban. El reposo que despierta siempre (suficiencia.despierta = siempre): no tiene ninguna ganancia medida",
+ "medidas": {
+  "domina": "pasos hasta la primera racha de aciertos: 10 en CartPole, MountainCar y Acrobot, 40 en atrapar, 60 en Pong; en los guiones, los pasos hasta dominar sus fases. Si no llega, la vida entera o el tope",
+  "sostiene": "vidas que terminan sin fallar: ni un fallo en el último quinto; en la secuencia, ninguno en las visitas",
+  "sabe": "acierto de una copia congelada en un mundo nuevo, eligiendo siempre lo mejor; sabe_azar: la misma copia con su azar. La diferencia es lo que el azar tapa",
+  "conserva": "acierto en las visitas de la secuencia y lo que sabe de todo al final",
+  "quietud": "energía de aprender por paso, cambio de lo que decide y fallos en la segunda mitad de la fase quieta",
+  "nivel": "el del Pong que evoluciona"
+ },
+ "piloto": {
+  "semillas": [76000, 76020],
+  "mundos": ["carro", "secuencia", "pong", "montana", "calle", "quietud", "quietud_carro", "acrobot", "familia_muda", "atrapar", "montana_lenta", "w4"],
+  "menos_vidas": {"montana_lenta": 10},
+  "para_que": "ordena y no decide: cuánto cambia cada medida al sacar cada pieza, y cuántas vidas hacen falta para confirmarlo. Una pieza que en el piloto no muestra nada se confirma igual: es la que se espera que sobre"
+ },
+ "confirmacion": "se escribe después del piloto y antes de correrla, con semillas desde 77000. Todo contra la 0.5.0 decide por la regla 13. Cada pieza decide por la regla 11: se queda si al sacarla hay una pérdida demostrada; si no se demuestra ninguna, sale",
+ "predicciones": {
+  "premio": "suma en la secuencia, CartPole y Pong; baja un poco las visitas",
+  "horizonte": "arregla MountainCar solo",
+  "repaso": "arregla la montaña lenta y Acrobot; en los demás puede sobrar al lado del premio",
+  "azar": "sube cuántas vidas terminan sin fallar en CartPole, y no lo que saben: si «sabe» también sube, la explicación es otra"
+ },
+ "confianza": 0.975
+}

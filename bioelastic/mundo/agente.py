@@ -50,7 +50,7 @@ class Agente:
         genoma, rng) -> AprendizTresFactores.
         curiosidad: 'progreso' (Oudeyer) o 'error' (diagnóstico: premia el error crudo; es el
         reemplazo que cae en el televisor con estática).
-        logro: None (default) o los argumentos de senales.Logro, el resultado como premio (README 6.38).
+        logro: None (default) o los argumentos de senales.Logro, el resultado como premio (README 6.42).
         tendencia: 0 (default) o tau_u > 0, la temperatura por la tendencia de la utilidad de
         `Emocion` (README 6.23)."""
         self.genoma = genoma or Genoma.defecto()

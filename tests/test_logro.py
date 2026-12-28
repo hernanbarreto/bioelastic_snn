@@ -1,4 +1,4 @@
-"""El resultado del propio desafío como premio (README 6.38; senales.Logro): qué siente, cuándo premia y que los dos motores dan lo mismo."""
+"""El resultado del propio desafío como premio (README 6.42; senales.Logro): qué siente, cuándo premia y que los dos motores dan lo mismo."""
 import os
 
 import numpy as np

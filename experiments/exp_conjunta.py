@@ -1,0 +1,154 @@
+"""La red conjunta sobre la 0.5.0: el premio por el resultado, el horizonte aprendido, el repaso hacia atrás y el azar que baja, y la misma sin cada una.
+Criterios: experiments/conjunta_criterios.json.
+
+    python experiments/exp_conjunta.py piloto [mundo,...] | leer piloto | verificar
+
+Una vida por archivo, en results/conjunta/<etapa>/<mundo>/<brazo>/s<semilla>.json; retoma.
+"""
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import sys
+import time
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import con_nucleo  # noqa: E402
+
+if __name__ == "__main__":
+    con_nucleo.preparar_entorno()
+
+import exp_entera as XE  # noqa: E402
+import exp_logro as L  # noqa: E402
+import numpy as np  # noqa: E402
+
+N, X = L.N, L.XD
+C = json.loads((N.RAIZ / "experiments" / "conjunta_criterios.json").read_text())
+SAL = N.RAIZ / "results" / "conjunta"
+GUION = {"secuencia": "secuencia", "calle": "calle", "quietud": "quietud", "quietud_carro": "quietud_carro", "familia_muda": "familia_muda"}
+COMO = {"secuencia": "desafios"}                       # con qué nombre lo mide exp_logro
+
+
+def brazo(b: str) -> dict:
+    """Los argumentos que van sobre el default 0.5.0."""
+    if b == "v05":
+        return {}
+    fuera = b.removeprefix("sin_") if b != "todo" else None
+    if fuera and fuera not in C["piezas"]:
+        raise ValueError(b)
+    return {k: v for n, p in C["piezas"].items() if n != fuera for k, v in p.items()}
+
+
+def guiones(m: str) -> dict:
+    return XE.criterios(m)[1] if m in XE.E["guiones"] else X.criterios()
+
+
+def vida_juego(m: str, k: dict, s: int) -> dict:
+    """La vida y, al final, lo que sabe congelada, en una sola corrida."""
+    from dataclasses import replace
+
+    from bioelastic.mundo import nucleo
+    from bioelastic.mundo.montana import ConfigMontana
+    from bioelastic.mundo.pong import ConfigPong
+    base, T, cfg = m.removesuffix("_lenta"), L.JUEGOS[m.removesuffix("_lenta")][0], None
+    if m == "pong":
+        cfg = replace(ConfigPong(), evolucion_desde=50_000)
+    if m == "montana_lenta":
+        cfg, T = ConfigMontana(lentitud=4), 4 * T
+    r = nucleo.vida(base, s, T, cerebro=k, cfg=cfg, examen=L.EXAMEN[base] * (4 if m == "montana_lenta" else 1))
+    if m == "pong":
+        ev = [e for e in r["eventos"] if e[0] <= 50_000]                 # sostener se mide con la dificultad fija; el nivel, después
+        out = {**L.dominio([e[1] == 1 for e in ev], [e[0] for e in ev], 50_000, L.JUEGOS[m][1]), "nivel": float(r["nivel_final"])}
+    else:
+        out = {**L.dominio(L.aciertos(base, r, r["cfg"]), [e[1] for e in r["episodios"]], T, L.JUEGOS[base][1]), "retorno": float(np.mean([e[2] for e in r["episodios"][-100:]]))}
+    for x, nombre in (("mejor", "sabe"), ("azar", "sabe_azar")):
+        A = L.aciertos(base, r["examen"][x], r["cfg"])
+        out[nombre] = float(np.mean(A)) if A else 0.0
+    return {**out, "gasto": N.P_SPK * r["spikes_por_paso"] + N.P_SYN * r["sinapsis_por_paso"], "E": float(r["E_final"])}
+
+
+def vida(m: str, b: str, s: int) -> dict:
+    k = brazo(b)
+    if m == "w4":
+        x = N.medidas("w4", N.vida_w4(k, s))
+        return {q: x[q] for q in ("vida", "anticipacion", "reglas_nuevas")} | {"gasto": -x["gasto"]}
+    if m not in GUION:
+        return vida_juego(m, k, s)
+    K, nombre = guiones(m), f"conjunta_{b}"
+    X.CONDICIONES[nombre] = k
+    r = X.vivir_motor(GUION[m], nombre, s, K)
+    if m != "familia_muda":
+        return L.medir_desafios(COMO.get(m, m), r)
+    d = [float(X.hasta_dominar(f, K)) for f in r["fases"]]
+    return {"domina": sum(d), "tercero": d[2], "llega": float(all(f["domina"] for f in r["fases"])), "final": float(np.mean([v["acierto"] for v in r["sabe_final"].values()])),
+            "gasto": sum(f["energia_aprender"] for f in r["fases"]) / r["pasos"]}
+
+
+def correr(etapa: str, mundos: dict, brazos) -> None:
+    for m, (a, b) in mundos.items():
+        for s in range(a, b):
+            for x in brazos:
+                f = SAL / etapa / m / x / f"s{s}.json"
+                if not f.exists():
+                    t = time.time()
+                    N.XF._guardar(f, vida(m, x, s))
+                    print(etapa, m, x, s, f"{time.time() - t:.1f}s", flush=True)
+
+
+def del_piloto(solo=()) -> dict:
+    P = C["piloto"]
+    a, b = P["semillas"]
+    return {m: (a, a + P["menos_vidas"].get(m, b - a)) for m in P["mundos"] if not solo or m in solo}
+
+
+def leer(etapa: str, mundos: dict) -> dict:
+    """Cada medida: la media de los brazos, todo contra la 0.5.0, y todo contra todo menos cada pieza (positivo: con la pieza hay más)."""
+    out = {}
+    for m, (a, b) in mundos.items():
+        V = {x: {int(f.stem[1:]): json.loads(f.read_text()) for f in (SAL / etapa / m / x).glob("s*.json")} for x in C["brazos"]}
+        S = sorted(set.intersection(*(set(v) for v in V.values())))
+        if len(S) < b - a:
+            print(f"\n== {m}: {len(S)} de {b - a}, sin leer")
+            continue
+        o = out[m] = {"n": len(S), "media": {x: {q: float(np.mean([V[x][s][q] for s in S])) for q in V[x][S[0]]} for x in V}}
+        print(f"\n== {m}, {len(S)} vidas por brazo")
+        for q in V["todo"][S[0]]:
+            print(f"   {q:14s}", "  ".join(f"{x} {o['media'][x][q]:.4g}" for x in V))
+        for x in V:
+            if x != "todo":
+                o[f"todo - {x}"] = {q: {"dif": float((d := np.array([V["todo"][s][q] - V[x][s][q] for s in S])).mean()), "ic": N.XV.ic(d, C["confianza"])} for q in V["todo"][S[0]]}
+                print(f"   todo - {x}: " + " · ".join(f"{q} {j['dif']:+.3g} [{j['ic'][0]:+.3g}, {j['ic'][1]:+.3g}]{'*' if j['ic'][0] * j['ic'][1] > 0 else ''}" for q, j in o[f"todo - {x}"].items()))
+    N.XF._guardar(SAL / f"informe_{etapa}.json", out)
+    return out
+
+
+def verificar() -> None:
+    """El núcleo contra Python con las cuatro piezas, bit a bit: W4 10 000 pasos, y la calle y la secuencia con topes cortos."""
+    from verificar_nucleo_necesaria import diferencias
+    D = X.criterios()
+    for x in D["desafios"].values():
+        if "tope" in x:
+            x.update(tope=5000, quedarse=1000)
+    for g in ("calle", "secuencia"):
+        D["guiones"][g]["examen"] = 500
+    X.CONDICIONES["_ver"] = brazo("todo")
+    for m in ("w4", "calle", "secuencia"):
+        r = []
+        for motor in "01":
+            os.environ["BIOELASTIC_NUCLEO"] = motor
+            v = N.vida_w4(brazo("todo"), 90100, 10_000) if m == "w4" else X.vivir_motor(m, "_ver", 90100, D)
+            r.append(json.loads(json.dumps(v, default=float)))
+        d = [x for x in diferencias(*r) if "pasos_por_segundo" not in x]
+        print(m, "igual" if not d else d[:6], flush=True)
+
+
+if __name__ == "__main__":
+    q = sys.argv[1]
+    if q == "piloto":
+        correr("piloto", del_piloto(sys.argv[2].split(",") if len(sys.argv) > 2 else ()), C["brazos"])
+        leer("piloto", del_piloto())
+    elif q == "leer":
+        leer(sys.argv[2], del_piloto())
+    else:
+        verificar()

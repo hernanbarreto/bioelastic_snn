@@ -12,7 +12,7 @@ import pytest
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "experiments"))
 from bioelastic.mundo import acrobot, atrapar, carro, juegos, montana, nucleo, pong  # noqa: E402
-from bioelastic.mundo.cerebro import DEFECTO_030  # noqa: E402
+from bioelastic.mundo.cerebro import DEFECTO_030, DEFECTO_040  # noqa: E402
 
 try:
     nucleo.verificar()
@@ -108,7 +108,7 @@ PIEZAS = {
 }
 
 
-CONJUNTA = {"logro": {"contra": 2.0}, "horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "rastro_malo": True, "pulso": 0.2}
+CONJUNTA = {"logro": {"contra": 2.0}, "horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "pulso": 0.2, "pulso_por": "fallo"}
 
 
 @pytest.mark.parametrize("mundo, semilla, pasos", (("carro", 21, 2500), ("atrapar", 21, 2500), ("acrobot", 21, 2500), ("montana", 61002, 5000), ("pong", 21, 2500)))
@@ -164,7 +164,7 @@ def test_explorar_azar(monkeypatch):
 def test_corteza_profunda():
     if "profundidad" not in nucleo._DEFECTO:
         pytest.skip("cerebro.py sin profundidad")
-    _comparar("carro", 9, 2500, {"profundidad": {"siguiente": 0.3, "olvido": 1e-4, "azar": 0.5}, "ocultas": (20, 20, 20)})
+    _comparar("carro", 9, 2500, {**DEFECTO_040, "profundidad": {"siguiente": 0.3, "olvido": 1e-4, "azar": 0.5}, "ocultas": (20, 20, 20)})     # sin ramas
 
 
 def test_lo_que_no_esta_da_un_error_claro():
