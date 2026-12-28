@@ -1,0 +1,24 @@
+## v04_ctr_got contra v030
+  final                            n100 478.7 contra 428.9  mejora 49.76 [34.4, 65.12] gana
+  media                            n100 446.4 contra 403.2  mejora 43.17 [32.73, 53.61] gana
+  gasto                            n100 0.000727 contra 0.0009264  mejora 0.0001994 [0.0001636, 0.0002351] gana
+## v04_ctr_got contra v04
+  final                            n100 478.7 contra 470.3  mejora 8.349 [1.251, 15.45] gana
+  media                            n100 446.4 contra 443  mejora 3.424 [-0.4542, 7.302] no daña
+  gasto                            n100 0.000727 contra 0.0007467  mejora 1.965e-05 [-4.651e-06, 4.395e-05] no daña
+## v04_ctr contra v030
+  final                            n100 478.1 contra 428.9  mejora 49.19 [33.47, 64.92] gana
+  media                            n100 444.2 contra 403.2  mejora 40.97 [30.06, 51.87] gana
+  gasto                            n100 0.0006312 contra 0.0009264  mejora 0.0002952 [0.0002635, 0.000327] gana
+## v04_ctr contra v04
+  final                            n100 478.1 contra 470.3  mejora 7.786 [-1.294, 16.87] no daña
+  media                            n100 444.2 contra 443  mejora 1.218 [-3.887, 6.324] no daña
+  gasto                            n100 0.0006312 contra 0.0007467  mejora 0.0001155 [9.456e-05, 0.0001365] gana
+## v04_ctr_got contra v04_ctr
+  final                            n100 478.7 contra 478.1  mejora 0.5627 [-6.28, 7.405] no daña
+  media                            n100 446.4 contra 444.2  mejora 2.205 [-2.476, 6.887] no daña
+  gasto                            n100 0.000727 contra 0.0006312  mejora -9.587e-05 [-0.0001155, -7.619e-05] daña
+## v04 contra v030
+  final                            n100 470.3 contra 428.9  mejora 41.41 [24.9, 57.91] gana
+  media                            n100 443 contra 403.2  mejora 39.75 [28.97, 50.52] gana
+  gasto                            n100 0.0007467 contra 0.0009264  mejora 0.0001797 [0.0001409, 0.0002186] gana

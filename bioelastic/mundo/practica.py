@@ -20,6 +20,10 @@ razones, y se decide cuando el cociente de verosimilitudes llega a 20. Un cocien
 Ville, bajo la igualdad pasa de 20 a lo sumo 1 de cada 20 veces. Acá se condiciona al total de fallos, que va cambiando, y la cota no es
 exacta: en 2 000 simulaciones con fallos iguales adoptó del 2 al 4 %. Una copia adoptada de más es tan buena como la original.
 
+Sin turnos (directa=True). Comparar pide muchos fallos, y con pocos la copia casi nunca se adopta. Acá la copia que practicó una vuelta entera
+sin dos fallos cercanos pasa a ser lo guardado, sin compararla. Si en esa vuelta falló alguna vez sigue practicando; si no, descansa hasta el
+próximo fallo. No promete que cada paso mejore: promete que lo guardado alcanzó durante la última vuelta.
+
 Lo que cuesta. Practicar sin pagar los errores no se puede en un solo mundo: los de la copia los paga la red, mientras practica y en sus
 turnos. La cota es la vigilancia de siempre: dos fallos cercanos y la copia se va.
 """
@@ -40,7 +44,8 @@ def evidencia(k_o: int, n_o: float, k_c: int, n_c: float) -> float:
 
 
 class Practica:
-    def __init__(self, umbral: float = 20.0):
+    def __init__(self, umbral: float = 20.0, directa: bool = False):
+        self.directa = bool(directa)            # sin turnos: ver arriba
         self.umbral = log(umbral)
         self.fase: str | None = None            # None (reposo), "practica" o "compara"
         self.de = None                          # la rama original
@@ -95,7 +100,7 @@ class Practica:
                 return None
             if self.copia is None:
                 self.copia = [w.copy() for w in o.pesos]
-            self.fase, self.quedan = "practica", T * 2 ** o.vueltas
+            self.fase, self.quedan, self.n, self.k = "practica", T * 2 ** o.vueltas, 0.0, 0
             ram.anota("practica")
             return self._poner(ram, self.copia), True
         self.quedan -= u
@@ -106,8 +111,15 @@ class Practica:
                 self.copia, self.espera = None, T * 4 ** o.vueltas
                 o.vueltas += 1
                 return self._volver(ram, suf, "descarta la copia"), True
+            if self.directa:
+                self.n, self.k = self.n + u, self.k + fallo
             if self.quedan > 0:
                 return 0, False
+            if self.directa:                                # siempre alcanzó: lo guardado se pone al día. Si falló alguna vez, sigue
+                for a, w in zip(o.pesos, ram.vivos):
+                    a[...] = w
+                o.n, o.k, o.vueltas, self.copia, self.espera = self.n, self.k, 0, None, 0.0
+                return self._volver(ram, suf, "adopta"), False
             for a, w in zip(self.copia, ram.vivos):
                 a[...] = w
             self.n, self.k, self.fase, self.turno_copia, self.quedan = 0.0, 0, "compara", True, T * 4 ** o.vueltas

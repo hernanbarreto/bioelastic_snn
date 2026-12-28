@@ -1,0 +1,27 @@
+## cambios_por_la_vista
+  v04_ctr                          0.28
+  v04_ctr_got                      0.225
+## v04_ctr_got contra v030
+  dominar_el_cruce                 n200 9074 contra 1.846e+04  mejora 9383 [6407, 1.236e+04] gana
+  primeros_40_al_volver            n200 0.9888 contra 0.8747  mejora 0.114 [0.08705, 0.141] gana
+  volver_a_dominar                 n200 6358 contra 1.58e+04  mejora 9447 [6960, 1.193e+04] gana
+## v04_ctr_got contra v04
+  dominar_el_cruce                 n200 9074 contra 1.005e+04  mejora 976.7 [-640.4, 2594] no daña
+  primeros_40_al_volver            n200 0.9888 contra 0.9434  mejora 0.04538 [0.02625, 0.0645] gana
+  volver_a_dominar                 n200 6358 contra 9308  mejora 2951 [1794, 4107] gana
+## v04_ctr contra v030
+  dominar_el_cruce                 n200 9415 contra 1.846e+04  mejora 9041 [5824, 1.226e+04] gana
+  primeros_40_al_volver            n200 0.9835 contra 0.8747  mejora 0.1087 [0.07946, 0.138] gana
+  volver_a_dominar                 n200 6424 contra 1.58e+04  mejora 9380 [6825, 1.193e+04] gana
+## v04_ctr contra v04
+  dominar_el_cruce                 n200 9415 contra 1.005e+04  mejora 634.9 [-1335, 2605] duda
+  primeros_40_al_volver            n200 0.9835 contra 0.9434  mejora 0.04013 [0.01998, 0.06027] gana
+  volver_a_dominar                 n200 6424 contra 9308  mejora 2884 [1650, 4119] gana
+## v04_ctr_got contra v04_ctr
+  dominar_el_cruce                 n200 9074 contra 9415  mejora 341.8 [-1524, 2208] duda
+  primeros_40_al_volver            n200 0.9888 contra 0.9835  mejora 0.00525 [-0.006327, 0.01683] no daña
+  volver_a_dominar                 n200 6358 contra 6424  mejora 66.55 [-510.1, 643.2] no daña
+## v04 contra v030
+  dominar_el_cruce                 n200 1.005e+04 contra 1.846e+04  mejora 8407 [5247, 1.157e+04] gana
+  primeros_40_al_volver            n200 0.9434 contra 0.8747  mejora 0.06862 [0.03706, 0.1002] gana
+  volver_a_dominar                 n200 9308 contra 1.58e+04  mejora 6496 [3811, 9181] gana

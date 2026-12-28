@@ -1,0 +1,39 @@
+{
+ "experimento": "la 0.4.0 más soltar el hábito, contra la 0.4.0 (README 6.39)",
+ "cuando": "2026-12-27, antes de correr ninguna vida con soltar sobre la 0.4.0 en estas semillas. Se sabe solo la piloto de 8 semillas, 40500 a 40508: en el espejo 28295 pasos sin soltar y 3193 con soltar. Las vidas de la 0.4.0 sola en juegos y en W4 son las de version04_criterios.json, ya corridas o en curso; sus resultados no se miraron para escribir esto",
+ "brazos": {
+  "v04": {"explorar": 1000.0, "silencio": true, "sustento": true, "retro": 0.0, "eta": 0.1},
+  "v04_soltar": {"explorar": 1000.0, "silencio": true, "sustento": true, "retro": 0.0, "eta": 0.1, "soltar": 0.01, "soltar_por": "siempre"}
+ },
+ "la_senal": "siempre: mientras lo que cobra es menos que lo que pierde, las preferencias se achican. No lee el símbolo ni la anticipación, y es la más simple de las tres que se pilotearon; con la del crítico el espejo tardó 3966 pasos. La que usa el acierto al anticipar el símbolo queda descartada: depende del rótulo que da el mundo",
+ "si_la_0_4_0_no_entra": "la comparación se informa igual, y para que soltar entre a otra base hay que medirla sobre esa base",
+ "desafios": {
+  "mundos": "diag_transferencia.py, la ESCALERA entera, con el símbolo (igual) y sin ninguno (mudo)",
+  "semillas": {"primera": [43200, 43260], "ampliacion": [43260, 43320]},
+  "deciden": {"p100": "acierto en los primeros 100 intentos", "pasos": "hasta dominar"}
+ },
+ "mundos": {
+  "pong": {"semillas": [41000, 41399], "ampliada": 41799, "lote": 20, "deciden": ["nivel", "tasa_final", "sesion"], "informadas": ["gasto"]},
+  "carro": {"semillas": [41000, 41199], "ampliada": 41399, "lote": 20, "deciden": ["final"], "informadas": ["media", "gasto"]},
+  "atrapar": {"semillas": [41000, 41199], "ampliada": 41399, "lote": 20, "deciden": ["final"], "informadas": ["media", "gasto"]},
+  "acrobot": {"semillas": [41000, 41099], "ampliada": 41199, "lote": 20, "deciden": ["final"], "informadas": ["media", "gasto"]},
+  "montana": {"semillas": [41000, 41099], "ampliada": 41199, "lote": 20, "deciden": ["final"], "informadas": ["media", "gasto"]},
+  "w4": {"semillas": [41000, 41999], "ampliada": 42999, "lote": 100, "deciden": ["vida", "anticipacion"], "informadas": ["anticipacion_inicial", "reglas_nuevas", "gasto"]},
+  "breakout": {"semillas": [41000, 41039], "ampliada": 41079, "lote": 1, "deciden": ["final"], "informadas": ["rapidez", "gasto"]}
+ },
+ "mundos_nota": "mundos, semillas, medidas y márgenes de version04_criterios.json, para usar sus vidas de la 0.4.0. Antes de usarlas, dos por mundo se corren de nuevo en este árbol y tienen que salir iguales; si no, se corren todas acá. Las semillas 41000 a 41580 se usaron en 6.39 con otros mundos y otras redes. Los bancos no entran: ahí no hay acción y soltar no hace nada. Breakout, al final y en Python",
+ "proporciones": ["w4:anticipacion", "w4:anticipacion_inicial", "w4:reglas_nuevas", "pong:tasa_final"],
+ "piso": {"acrobot:final": -500.0, "acrobot:media": -500.0, "montana:final": -200.0, "montana:media": -200.0, "atrapar:final": -1.0, "atrapar:media": -1.0},
+ "margen": 0.1,
+ "margen_error": 0.5,
+ "margen_absoluto": {"w4:anticipacion": 0.03, "w4:anticipacion_inicial": 0.03},
+ "confianza": 0.97,
+ "confianza_nota": "dos miradas como máximo por mundo (Pocock, 5 % global): la entera y la ampliada. En los desafíos, la regla de anticipo_criterios.json: gana con el IC del 98.75 % y daña con el del 97.5 %",
+ "regla": {
+  "gana": "domina antes el espejo viniendo de atrapar, con símbolo y sin símbolo",
+  "daña": "IC entero del lado malo y media en el margen o más, en una medida que decide o en una informada de capacidad, en cualquier mundo o desafío. El margen, el de la regla 9",
+  "entra": "gana y no daña en ninguno. Una duda después de ampliar se informa y no traba",
+  "breakout": "un daño demostrado traba; la duda, no"
+ },
+ "se_espera": ["gana en el espejo por mucho", "nada cambia en CartPole, Acrobot ni W4", "el riesgo está en Pong y en el coche de la montaña, donde la red pierde mucho tiempo antes de aprender y soltar puede borrar lo poco que sabe"]
+}
