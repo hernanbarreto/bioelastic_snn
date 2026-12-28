@@ -1450,6 +1450,10 @@ impl Cerebro {
     }
 
     /// Spikes y sinapsis cambiadas desde el último `resultado`.
+    pub fn precios(&self) -> [f64; 3] {
+        self.c.precios
+    }
+
     pub fn actividad(&self) -> (f64, f64) {
         (self.spk, self.syn)
     }

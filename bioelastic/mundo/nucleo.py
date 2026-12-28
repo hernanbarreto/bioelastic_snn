@@ -322,12 +322,12 @@ def _lote(pedidos: list[dict], hilos: int, m: Motor, solo_bytes: bool) -> list:
 
 
 def _agente(kw: dict, semilla: int, genoma: Genoma | None = None) -> dict:
-    """La parte del pedido que es el agente: genes, cerebro y temperatura por la tendencia."""
+    """La parte del pedido que es el agente: genes, cerebro, temperatura por la tendencia y el resultado como premio."""
     kw = dict(kw)
-    tendencia = kw.pop("tendencia", 0.0)
+    tendencia, logro = kw.pop("tendencia", 0.0), kw.pop("logro", None)
     g = (genoma or Genoma.defecto()).valores().con(**kw.pop("genes", {}))
     kw["semilla"] = semilla
-    return {"semilla": int(semilla), "genes": _genes(g), "cerebro": config_cerebro(kw), "tendencia": float(tendencia or 0.0)}
+    return {"semilla": int(semilla), "genes": _genes(g), "cerebro": config_cerebro(kw), "tendencia": float(tendencia or 0.0), "logro": logro or None}
 
 
 def pedido_desafios(guion: list[dict], n_fases: int, desafios: dict[str, dict], semilla: int, cerebro: dict | None = None,

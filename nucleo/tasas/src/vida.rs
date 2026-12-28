@@ -3,6 +3,7 @@
 
 use serde_json::{json, Value};
 
+use crate::senales::ConfLogro;
 use crate::agente::Agente;
 use crate::agente_w4::{AgenteW4, GenesW4, Preparacion};
 use crate::cerebro::{mayor, Cerebro, ConfCerebro, Genes};
@@ -28,6 +29,9 @@ pub struct ConfVida {
     pub cerebro: ConfCerebro,
     #[serde(default)]
     pub tendencia: f64,
+    /// El resultado del propio desafío como premio.
+    #[serde(default)]
+    pub logro: Option<ConfLogro>,
     pub pasos: u64,
     #[serde(default)]
     pub serie: u64,
@@ -154,7 +158,7 @@ impl Ventana for PongAnotado {
 }
 
 fn vivir(mut m: impl Ventana, c: ConfVida, fx: Funciones) -> Result<Value, String> {
-    let mut ag = Agente::nuevo(&m, c.semilla, c.genes, c.cerebro, c.tendencia, fx)?;
+    let mut ag = Agente::nuevo(&m, c.semilla, c.genes, c.cerebro, c.tendencia, fx)?.con_logro(&c.logro);
     let (mut spk, mut syn, mut vs) = (0.0, 0.0, 0.0);
     let mut serie = Vec::new();
     let mut registro: Vec<(usize, f64, f64, f64, f64)> = Vec::with_capacity(if c.registrar { c.pasos as usize } else { 0 });
@@ -230,6 +234,9 @@ pub struct ConfVidaW4 {
     pub preparacion: Preparacion,
     pub cerebro: ConfCerebro,
     pub tendencia: f64,
+    /// El resultado del propio desafío como premio.
+    #[serde(default)]
+    pub logro: Option<ConfLogro>,
     pub horizonte: u64,
     pub crianza: u64,
     #[serde(rename = "E_cria")]
@@ -243,7 +250,7 @@ pub struct ConfVidaW4 {
 /// Devuelve lo que se fue anotando; las medidas salen de ahí en Python, con el código de la referencia.
 pub fn correr_w4(c: ConfVidaW4, fx: Funciones) -> Result<Value, String> {
     let k = c.mundo.fuentes.len();
-    let mut ag = AgenteW4::nuevo(k, c.semilla, c.genes, c.genes_w4, &c.preparacion, c.cerebro, c.tendencia, fx)?;
+    let mut ag = AgenteW4::nuevo(k, c.semilla, c.genes, c.genes_w4, &c.preparacion, c.cerebro, c.tendencia, fx)?.con_logro(&c.logro);
     let mut m = w4::W4::nuevo(c.mundo, c.semilla_mundo);
     let (mut gasto, mut racion, mut ingreso, mut spk, mut syn) = (0.0, 0.0, 0.0, 0.0, 0.0);
     let mut apuestas = [[0u64; 2]; 3];

@@ -40,7 +40,7 @@ import numpy as np
 from .cerebro import DEFECTO_030, CerebroTasas
 from .genoma import Genoma
 from .repaso_despierto import MemoriaReciente
-from .senales import Emocion, Homeostasis
+from .senales import Emocion, Homeostasis, Logro
 
 BAJAR, QUIETO, SUBIR = 0, 1, 2
 N_ACTOS = 3
@@ -320,11 +320,13 @@ class AgentePong:
         kw = config_version(version)
         kw.setdefault("accion_reposo", 1)       # dormida, la paleta se queda (README 6.26)
         tendencia = kw.pop("tendencia", 0.0)          # temperatura por la tendencia (README 6.23)
+        logro = kw.pop("logro", None)                 # el resultado como premio (README 6.38)
         self.g = g = g.con(**kw.pop("genes", {}))     # genes distintos de los del default (README 6.38)
         self.red = CerebroTasas(n_entrada(cfg), N_ACTOS, g, self.rng, semilla=semilla,
                                 sentidos=np.arange(n_sentidos(cfg)), **kw)
         self.homeo = Homeostasis(g)
         self.emo = Emocion(g, tendencia=tendencia)
+        self.logro = Logro(self.red.precios, **logro) if logro else None
         # repaso despierto (README 6.25): la memoria reciente la guarda el mundo, no el cerebro
         self.memoria = MemoriaReciente.para(self.red)
         self.previo = np.zeros(cfg.sitios)
@@ -345,6 +347,8 @@ class AgentePong:
             self.E_prev = o.E
         Dp, Dn = self._impulso(self.E_prev), self._impulso(o.E)
         r = g.g_recompensa * min(Dp - Dn, Dp)
+        if self.logro is not None:
+            r = self.logro.paso(o.E, self.spikes, self.sinapsis, r)
         self.E_prev = o.E
         hambre = float(np.clip(2.0 * (g.E_eq - o.E) / g.E_eq, 0.0, 1.0))
         self.emo.paso(r, abs(r))

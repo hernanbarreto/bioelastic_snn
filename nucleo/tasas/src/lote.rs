@@ -413,7 +413,7 @@ fn configurar(m: &impl EnLote, c: &ConfVida, cual: i64) -> Result<Conf, String> 
     } = k;
     no(suficiencia.is_some() || ramas.is_some() || !sin.is_empty(), "la suficiencia, las ramas o sacar piezas")?;
     no(explorar_azar.is_some() || lee_anticipo.k > 0.0 || *soltar > 0.0 || *marco > 0.0, "explorar_azar, lee_anticipo, soltar o el marco propio")?;
-    no(c.tendencia != 0.0 || c.registrar, "la tendencia o el registro paso a paso")?;
+    no(c.tendencia != 0.0 || c.registrar || c.logro.is_some(), "la tendencia, el resultado como premio o el registro paso a paso")?;
     no(k.ocultas.is_empty() || k.ocultas.len() + 1 > CAPAS, "esa cantidad de capas")?;
     let ns = m.n_sentidos();
     no(k.modos > 0.0 && k.ocultas.iter().chain([&ns]).any(|n| *n > 255), "una capa de más de 255 con modos")?;

@@ -18,7 +18,7 @@ from .cerebro import CerebroTasas
 from .genoma import Genoma
 from .mundo import Observacion, Salida
 from .repaso_despierto import MemoriaReciente
-from .senales import (K_REF, Curiosidad, Emocion, Homeostasis, Insula, Novedad, Pavlov,
+from .senales import (K_REF, Curiosidad, Emocion, Homeostasis, Insula, Logro, Novedad, Pavlov,
                       Senales)
 from .vitales import N_FIRMAS
 
@@ -38,7 +38,7 @@ def indices_sentidos(K: int) -> np.ndarray:
 class Agente:
     def __init__(self, genoma: Genoma | None = None, semilla: int = 0, K: int = 7, n_oculta: int = 64,
                  recompensa: str = "interna", congelado: bool = False, registrar: bool = False,
-                 aprendiz=None, curiosidad: str = "progreso", tendencia: float = 0.0):
+                 aprendiz=None, curiosidad: str = "progreso", tendencia: float = 0.0, logro: dict | None = None):
         """recompensa: 'interna' (señales de los recursos) o 'aptitud' (control de Singh, Lewis y
         Barto: +1 por cada reproducción; los reflejos innatos siguen).
         congelado: control de Baldwin; ninguna plasticidad en vida (pesos, ínsula, Pavlov, modelo).
@@ -50,6 +50,7 @@ class Agente:
         genoma, rng) -> AprendizTresFactores.
         curiosidad: 'progreso' (Oudeyer) o 'error' (diagnóstico: premia el error crudo; es el
         reemplazo que cae en el televisor con estática).
+        logro: None (default) o los argumentos de senales.Logro, el resultado como premio (README 6.38).
         tendencia: 0 (default) o tau_u > 0, la temperatura por la tendencia de la utilidad de
         `Emocion` (README 6.23)."""
         self.genoma = genoma or Genoma.defecto()
@@ -86,6 +87,7 @@ class Agente:
         self.curio = Curiosidad(g, K)
         self.novedad = Novedad()
         self.emo = Emocion(g, tendencia=tendencia)
+        self.logro = Logro(self.red.precios, **logro) if logro else None
         self.recompensa = recompensa
         self.modo_curiosidad = curiosidad
         self.prev = None
@@ -190,6 +192,8 @@ class Agente:
         else:
             s.r_total = g.g_recompensa * (s.r_homeo + s.r_rapida + s.r_correccion) + s.r_amenaza + \
                 s.r_lp + s.r_social
+        if self.logro is not None:
+            s.r_total = self.logro.paso(it.E, *self.red.actividad(), s.r_total)
         clave = (k, prev_s, sim, int(np.argmax(o.gusto)) if o.gusto.any() else -1,
                  int(o.senal @ [1, 2]), int(ctx[1]))
         s.novedad = self.novedad(clave)

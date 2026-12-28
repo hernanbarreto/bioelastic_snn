@@ -4,7 +4,7 @@ use crate::azar::Azar;
 use crate::cerebro::{Cerebro, ConfCerebro, Genes};
 use crate::mate::Funciones;
 use crate::mundos::Mundo;
-use crate::senales::{impulso, Emocion};
+use crate::senales::{impulso, ConfLogro, Emocion, Logro};
 
 #[derive(Clone)]
 pub struct Agente {
@@ -12,6 +12,7 @@ pub struct Agente {
     pub(crate) g: Genes,
     pub(crate) fx: Funciones,
     pub emo: Emocion,
+    logro: Option<Logro>,
     pub(crate) accion: i64,
     pub(crate) v_previo: Option<f64>,
     pub(crate) impulso_previo: Option<f64>,
@@ -27,12 +28,19 @@ impl Agente {
             g,
             fx,
             emo: Emocion::nueva(tendencia),
+            logro: None,
             accion: -1,
             v_previo: None,
             impulso_previo: None,
             x: vec![0.0; n + 2],
             sesgo: vec![0.0; m.n_actos()],
         })
+    }
+
+    /// Con el resultado del propio desafío como premio.
+    pub fn con_logro(mut self, c: &Option<ConfLogro>) -> Self {
+        self.logro = c.as_ref().map(|c| Logro::nuevo(c, self.cerebro.precios()));
+        self
     }
 
     /// La entrada del último paso, con la copia del acto que se acaba de elegir.
@@ -59,7 +67,10 @@ impl Agente {
         let e = m.energia();
         let dn = impulso(g, &self.fx, e, 0.0, 0.0);
         let dp = self.impulso_previo.replace(dn).unwrap_or(dn);
-        let r = g.g_recompensa * (dp - dn).min(dp);
+        let mut r = g.g_recompensa * (dp - dn).min(dp);
+        if let Some(l) = self.logro.as_mut() {
+            r = l.paso(e, self.cerebro.actividad(), r);
+        }
         let hambre = (2.0 * (g.E_eq - e) / g.E_eq).clamp(0.0, 1.0);
         self.emo.paso(g, &self.fx, r, r.abs());
         let s = m.simbolo();
