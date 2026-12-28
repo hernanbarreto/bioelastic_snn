@@ -19,6 +19,10 @@ pub struct Ejes {
     /// Cuánto empuja a averiguar, y cuántas veces hizo cada acto frente a cada línea (acto x línea).
     pub averigua: f64,
     hizo: Vec<f64>,
+    /// Prototipo: averiguar rinde. Cuántas veces hizo algo que no sabía a dónde llevaba, y cuántas lo supo después, en esta situación.
+    rinde: f64,
+    probo: f64,
+    supo: f64,
     /// Una fila por eje.
     pub w: Vec<f64>,
     /// El control: las coordenadas quedan como nacieron.
@@ -67,6 +71,9 @@ impl Ejes {
             onda: 0,
             averigua: 0.0,
             hizo: vec![0.0; n_actos * n],
+            rinde: std::env::var("RINDE").map_or(0.0, |x| x.parse().unwrap()),
+            probo: 0.0,
+            supo: 0.0,
             fija: sorteadas.is_some(),
             w: sorteadas.unwrap_or(vec![0.0; d * n]),
             obedece: vec![0.0; d * n],
@@ -92,6 +99,7 @@ impl Ejes {
 
     /// Qué líneas son lugares de una misma cosa se ve de nuevo (`separa` de ramas.rs).
     pub fn otra_situacion(&mut self) {
+        (self.probo, self.supo) = (0.0, 0.0);
         self.juntas.fill(false);
         self.hay = false;
     }
@@ -101,6 +109,11 @@ impl Ejes {
         self.hay = false;
     }
 
+    fn sabe(&self, a: usize, q: usize) -> bool {
+        let n = self.n;
+        (0..n).any(|j| j != q && !self.juntas[q * n + j] && self.s[(a * n + q) * n + j].min(self.s[(self.contrario[a] * n + j) * n + q]) >= PASO)
+    }
+
     /// Empuja a los actos de los que falta saber a dónde llevan, frente a lo que se ve.
     pub fn averiguar(&self, logit: &mut [f64]) {
         let (n, dd) = (self.n, self.d);
@@ -108,11 +121,12 @@ impl Ejes {
         if !self.hay {
             return;
         }
+        let rinde = if self.rinde > 0.0 { (self.rinde * (1.0 + self.supo) / (1.0 + self.probo)).min(1.0) } else { 1.0 };
         for (a, l) in logit.iter_mut().enumerate().filter(|(a, _)| self.m[a * dd..(a + 1) * dd].iter().any(|x| *x != 0.0)) {
             let (ida, vuelta) = (&self.s[a * n * n..(a + 1) * n * n], &self.s[self.contrario[a] * n * n..]);
             for q in (0..n).filter(|&q| self.antes[q]) {
                 if !(0..n).any(|j| j != q && !self.juntas[q * n + j] && ida[q * n + j].min(vuelta[j * n + q]) >= PASO) {
-                    *l += self.averigua / (1.0 + self.hizo[a * n + q]) / hay as f64;
+                    *l += rinde * self.averigua / (1.0 + self.hizo[a * n + q]) / hay as f64;
                 }
             }
         }
@@ -165,7 +179,21 @@ impl Ejes {
             return 0.0;
         }
         let mut k = 0u64;
+        let cuenta = aprende && self.hay && self.averigua > 0.0 && self.rinde > 0.0 && self.contrario[acto] != acto;
+        let antes_sabia = cuenta.then(|| {
+            vino.clear();
+            vino.extend((0..n).filter(|&i| self.antes[i]));
+            vino.iter().filter(|&&v| self.sabe(acto, v)).count() + on.iter().filter(|&&q| self.sabe(self.contrario[acto], q)).count()
+        });
         if aprende && self.hay {
+            if self.averigua > 0.0 && self.rinde > 0.0 && self.m[acto * dd..(acto + 1) * dd].iter().any(|x| *x != 0.0) {
+                let hay = self.antes.iter().filter(|z| **z).count() as f64;
+                for q in (0..n).filter(|&q| self.antes[q]) {
+                    if !self.sabe(acto, q) {
+                        self.probo += 1.0 / hay;
+                    }
+                }
+            }
             if self.averigua > 0.0 {
                 for (h, z) in self.hizo[acto * n..(acto + 1) * n].iter_mut().zip(&self.antes) {
                     *h += *z as u8 as f64;
@@ -224,6 +252,10 @@ impl Ejes {
                     *p += self.lento * (o - *p);
                 }
             }
+        }
+        if let Some(ya) = antes_sabia {
+            let ahora = vino.iter().filter(|&&v| self.sabe(acto, v)).count() + on.iter().filter(|&&q| self.sabe(self.contrario[acto], q)).count();
+            self.supo += ahora.saturating_sub(ya) as f64;
         }
         if aprende && !quieta && !self.fija && self.onda > 0 {
             for &q in &on {
