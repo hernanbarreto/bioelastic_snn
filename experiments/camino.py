@@ -48,10 +48,10 @@ PASOS = {"montana": 100_000, "montana4": 400_000, "acrobot": 200_000, "carro": 5
 
 def logrados(mundo, s, k):
     """(t, logrado) de cada intento, y lo que la vida informa aparte. En Pong, cada pelota que llega; en CartPole, llegar en pie al final."""
-    if mundo == "pong":
-        r = nucleo.vida("pong", s, PASOS["pong"], cfg=replace(ConfigPong(), evolucion_desde=50_000), serie=XP.VENTANA_SERIE, cerebro=k)
+    if mundo in ("pong", "pong_fija"):
+        r = nucleo.vida("pong", s, PASOS["pong"] if mundo == "pong" else 50_000, cfg=replace(ConfigPong(), evolucion_desde=50_000), serie=XP.VENTANA_SERIE, cerebro=k)
         ev = [e for e in r["eventos"] if e[0] <= 50_000]
-        return np.array([e[0] for e in ev]), np.array([e[1] == 1 for e in ev]), r, {"nivel": float(XP.metricas_evolucion(r, 50_000).get("nivel_final", 0))}
+        return np.array([e[0] for e in ev]), np.array([e[1] == 1 for e in ev]), r, ({"nivel": float(XP.metricas_evolucion(r, 50_000).get("nivel_final", 0))} if mundo == "pong" else {})
     cfg = {"montana4": ConfigMontana(lentitud=4)}.get(mundo) if mundo == "montana4" else None
     r = nucleo.vida(mundo.rstrip("4"), s, PASOS[mundo], cfg=cfg, cerebro=k)
     E = r["episodios"]
@@ -79,9 +79,10 @@ def una(mundo, k, s):
     if mundo in ("secuencia", "calle"):
         D.X.CONDICIONES["_camino"] = k
         return D.una(mundo, D.X.vivir_nucleo(mundo, "_camino", s), D.X.criterios())
+    mundo = mundo.removesuffix("_partes")
     t, ok, r, otras = logrados(mundo, s, k)
-    T = 50_000 if mundo == "pong" else PASOS[mundo]
-    return {**sostenido(t, ok, T, {"pong": 100, "atrapar": 100}.get(mundo, 20)), **otras,
+    T = 50_000 if mundo.startswith("pong") else PASOS[mundo]
+    return {**sostenido(t, ok, T, {"pong": 100, "pong_fija": 100, "atrapar": 100}.get(mundo, 20)), **otras,
             "gasto": 1e-6 * r["spikes_por_paso"] + 4e-8 * r["sinapsis_por_paso"]}
 
 
@@ -97,9 +98,48 @@ def lote(mundo, brazo, sem, carpeta="piloto"):
     return R
 
 
+def criterios() -> dict:
+    return json.loads((Path(__file__).resolve().parent / "camino_criterios.json").read_text())
+
+
+def medir(*mundos):
+    C = criterios()
+    BRAZOS.update(C["brazos"])
+    for m in mundos or C["mundos"]:
+        q = C["mundos"][m]
+        for s in range(q["semillas"][0], q["semillas"][1] + 1, q["lote"]):
+            for b in q["brazos"]:
+                lote(m, b, list(range(s, s + q["lote"])), "med")
+
+
+def veredicto():
+    C, V = criterios(), {}
+    for m, q in C["mundos"].items():
+        R = {b: {r["semilla"]: r for f in (SAL / "med" / m).glob(f"{b}_7*.json") for r in json.loads(f.read_text())} for b in q["brazos"]}
+        s = sorted(set.intersection(*(set(v) for v in R.values())))
+        if len(s) < q["semillas"][1] - q["semillas"][0] + 1:
+            print(m, "incompleto:", len(s))
+            continue
+        ks = [k for k in R["default"][s[0]] if k != "semilla"]
+        for b in R:
+            print(f"{m:9s} {b:16s} n {len(s)}", {k: float(f"{np.nanmean([R[b][i][k] for i in s]):.4g}") for k in ks})
+        for a, b in [("candidata", x) for x in R if x != "candidata" and "candidata" in R] + [(x, "default") for x in R if x not in ("default", "candidata")]:
+            for k in C["medidas"].get(m, C["medidas"]["juegos"]):
+                x, y = (np.array([R[z][i][k] for i in s], float) for z in (a, b))
+                signo = -1 if k in C["medidas"]["menos_es_mejor"] else 1
+                j = N.juzgar(signo * x, signo * y, 0.1 * abs(float(np.nanmean(y))) or 0.1, C["confianza"])
+                V[f"{m}: {a} - {b}, {k}"] = j
+                print(f"   {a} - {b}, {k}: mejora {j['diferencia']:+.4g} [{j['ic'][0]:+.4g}, {j['ic'][1]:+.4g}]{' GANA' if j['ic'][0] > 0 else ' PIERDE' if j['ic'][1] < 0 else ''}")
+    (SAL / "med" / "veredicto.json").write_text(json.dumps(V, indent=1, ensure_ascii=False))
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "probar":
         a, z = map(int, sys.argv[4].split("-"))
         for m in sys.argv[2].split(","):
             for b in sys.argv[3].split(","):
                 lote(m, b, list(range(a, z + 1)))
+    elif sys.argv[1] == "medir":
+        medir(*sys.argv[2:])
+    else:
+        veredicto()
