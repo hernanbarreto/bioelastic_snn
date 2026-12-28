@@ -23,6 +23,8 @@ pub struct Ejes {
     antes: Vec<bool>,
     hay: bool,
     pub lugar: Vec<f64>,
+    /// ¿Lo que más obedece se movió hacia donde empujó el acto? Nada, si no se movió o no se sabe.
+    pub obedecio: Option<bool>,
     /// De trabajo, para no reservar en cada paso: líneas encendidas, las de antes, lo que obedece y la que manda en cada eje.
     on: Vec<usize>,
     vino: Vec<usize>,
@@ -60,6 +62,7 @@ impl Ejes {
             antes: vec![false; n],
             hay: false,
             lugar: vec![0.0; 3 * d],
+            obedecio: None,
             on: Vec::with_capacity(n),
             vino: Vec::with_capacity(n),
             ob: vec![0.0; d],
@@ -89,6 +92,8 @@ impl Ejes {
         let (n, dd) = (self.n, self.d);
         let (mut on, mut vino, mut ob, mut manda) =
             (std::mem::take(&mut self.on), std::mem::take(&mut self.vino), std::mem::take(&mut self.ob), std::mem::take(&mut self.manda));
+        self.obedecio = None;
+        let mut mejor = 0.0;
         on.clear();
         on.extend((0..n).filter(|&i| x[i] > 0.0));
         if on.is_empty() {
@@ -119,7 +124,18 @@ impl Ejes {
                             k += 1;
                         }
                     }
-                    if quieta || x[v] > 0.0 || self.juntas[q * n + v] {
+                    if x[v] > 0.0 || self.juntas[q * n + v] {
+                        continue;
+                    }
+                    for e in 0..dd {
+                        let o = m[e] * (self.w[e * n + q] - self.w[e * n + v]);
+                        let sabe = self.obedece[e * n + q];
+                        if o != 0.0 && sabe > mejor {
+                            mejor = sabe;
+                            self.obedecio = Some(o > 0.0);
+                        }
+                    }
+                    if quieta {
                         continue;
                     }
                     // la misma cosa, que pasó de v a q

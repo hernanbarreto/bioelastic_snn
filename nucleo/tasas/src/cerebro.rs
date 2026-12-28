@@ -386,7 +386,7 @@ pub struct Cerebro {
     err2: f64,
     pre2: f64,
     marco: Option<Marco>,
-    ejes: Option<Ejes>,
+    pub(crate) ejes: Option<Ejes>,
     ultimo: Option<usize>,
     pub wc: Vec<f64>,
     pub ec: Vec<f64>,
@@ -916,8 +916,9 @@ impl Cerebro {
         if self.ramas.is_some() {
             if conto && self.cuenta.pasos > self.c.periodo_critico {
                 let vigila = self.vigila();
+                let acto = self.ejes.as_mut().and_then(|m| m.obedecio.take());
                 let (r, s, mut v) = self.con_ramas().unwrap();
-                let (n, otra) = r.paso(&mut v, s.unwrap(), vigilaba, vigila);
+                let (n, otra) = r.paso(&mut v, s.unwrap(), vigilaba, vigila, acto);
                 let decidir = v.decisor.gasto;
                 self.spk += decidir;
                 self.cuenta.spk_percibir += decidir;
