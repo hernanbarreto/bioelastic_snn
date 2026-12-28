@@ -3,7 +3,7 @@
     python experiments/exp_actos.py correr <etapa> [mundo,...] | leer <etapa>
 
 Brazos: v05 y v06, y v05_actos y v06_actos, las mismas con la pieza. cambio_<cual> es atrapar, atrapar con los actos cambiados y otra vez
-atrapar; las demás vidas y medidas son las de exp_conjunta. `cambios` cuenta cuántas veces en la vida la red cambió qué acto hace cada cosa.
+atrapar; pong_<cual>, lo mismo en Pong; las demás vidas y medidas son las de exp_conjunta. `cambios` cuenta cuántas veces en la vida la red cambió qué acto hace cada cosa.
 Una vida por archivo, en results/actos/<mundo>/<brazo>/s<semilla>.json; retoma.
 """
 from __future__ import annotations
@@ -38,11 +38,11 @@ def brazo(b: str) -> dict:
 J.brazo = brazo
 
 
-def cambio(b: str, cual: str, s: int) -> dict:
+def cambio(b: str, juego: str, cual: str, s: int) -> dict:
     K = X.criterios()
-    at = {"juego": "atrapar", "racha": 40, "tope": 40000, "quedarse": 10000}
-    K["desafios"].update(atrapar=at, cambiado={**at, "tope": 20000, **CAMBIO[cual]})
-    K["guiones"]["cambio"] = {"fases": ["atrapar", "cambiado", "atrapar"], "examen": 4000}
+    at = {"juego": "atrapar", "racha": 40, "tope": 40000, "quedarse": 10000} if juego == "cambio" else {**K["desafios"]["bajo"], "tope": 40000}
+    K["desafios"].update(propio=at, cambiado={**at, "tope": at["tope"] // 2, **CAMBIO[cual]})
+    K["guiones"]["cambio"] = {"fases": ["propio", "cambiado", "propio"], "examen": 4000}
     X.CONDICIONES["actos_" + b] = brazo(b)
     r = X.vivir_motor("cambio", "actos_" + b, s, K)
     P = r["fases"]
@@ -63,7 +63,7 @@ def vida(m: str, b: str, s: int) -> dict:
         return g
     X.vivir_motor, nucleo.vida = map(mirar, antes)
     try:
-        d = cambio(b, m[7:], s) if m.startswith("cambio_") else J.vida(m, b, s)
+        d = cambio(b, *m.split("_"), s) if m.split("_")[-1] in CAMBIO and m != "familia_espejo" else J.vida(m, b, s)
     finally:
         X.vivir_motor, nucleo.vida = antes
     return {**d, "cambios": sum(h[1] == "actos" for r in visto for h in (r.get("ramas") or ()))}
