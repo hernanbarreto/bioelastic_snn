@@ -104,3 +104,25 @@ def test_los_dos_motores_dan_la_misma_vida(motor, logro):
 def test_apagado_es_la_red_de_siempre(motor):
     assert pong.config_version("default").get("logro") is None
     assert nucleo.vida("pong", 5, 3000)["E_final"] == nucleo.vida("pong", 5, 3000, cerebro=dict(logro=None))["E_final"]
+
+
+def test_el_examen_sin_azar_es_el_de_la_referencia(motor):
+    """Al terminar la vida, una copia congelada juega en un mundo nuevo: con su azar y eligiendo lo mejor."""
+    import pathlib
+    import sys
+
+    from bioelastic.mundo import carro
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
+    from exp_desafios import congelar
+    ag = AgenteCerebro(carro.Interfaz, 3)
+    vivir(ag, carro.MundoCarro(carro.ConfigCarro(), 3), 6000)
+    n = nucleo.vida("carro", 3, 6000, examen=1500)["examen"]
+    for x in ("azar", "mejor"):
+        q = congelar(ag)
+        q.E_prev, q.V_prev, q.accion, q.red._E_prev, q.red.suf = None, None, -1, None, None
+        q.red.pendientes, q.red._alarma, q.red.w_exp = 0, False, 0.0
+        if x == "mejor":
+            q.emo.temperatura = lambda: 0.0
+        p = vivir(q, carro.MundoCarro(carro.ConfigCarro(), 500_003), 1500)
+        assert [list(e) for e in n[x]["episodios"]] == [list(e) for e in p["episodios"]]
+    assert n["azar"]["episodios"] != n["mejor"]["episodios"]

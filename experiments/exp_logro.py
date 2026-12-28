@@ -1,6 +1,6 @@
 """El resultado del propio desafío como premio (README 6.38; bioelastic/mundo/senales.py, Logro). Criterios: experiments/logro_criterios.json.
 
-    python experiments/exp_logro.py piloto | elegir | etapa1 | informe [etapa1] | verificar
+    python experiments/exp_logro.py piloto | elegir | etapa1 | examen | informe [etapa1] | verificar
 
 Una vida por archivo, en results/logro/<etapa>/<mundo>/<brazo>/; guarda solo lo que se mide, y retoma. Brazos: <base>_g97 o _g99, y con la pieza
 <base>_g97_<forma><peso>; base: v04 o red (la reducida).
@@ -74,6 +74,35 @@ def vida_juego(m: str, k: dict, s: int, pasos: int | None = None) -> dict:
         ok = {"carro": lambda e: not e[4] and e[3] >= limite, "montana": lambda e: e[4], "acrobot": lambda e: e[4], "atrapar": lambda e: e[2] > 0}[m]
         out = {**dominio([bool(ok(e)) for e in E], [e[1] for e in E], T, racha), "retorno": float(np.mean([e[2] for e in E[-100:]]))}
     return {**out, "gasto": N.P_SPK * r["spikes_por_paso"] + N.P_SYN * r["sinapsis_por_paso"], "E": float(r["E_final"])}
+
+
+EXAMEN = {"carro": 10_000, "montana": 4_000, "acrobot": 5_000, "atrapar": 2_000, "pong": 8_000}
+
+
+def aciertos(m: str, r: dict, cfg: dict) -> list[bool]:
+    """Los intentos de un tramo, en orden: el acierto de `medidas` de los criterios."""
+    if m == "pong":
+        return [e[1] == 1 for e in r["eventos"]]
+    ok = {"carro": lambda e: not e[4] and e[3] >= cfg["limite"], "montana": lambda e: e[4], "acrobot": lambda e: e[4], "atrapar": lambda e: e[2] > 0}[m]
+    return [bool(ok(e)) for e in r["episodios"]]
+
+
+def vida_examen(m: str, k: dict, s: int) -> dict:
+    """La misma vida de la etapa 1, y al final lo que sabe: congelada, con el azar de siempre y eligiendo lo mejor. Separa lo que aprendió de lo
+    que el azar de la elección tapa."""
+    from bioelastic.mundo import nucleo
+    cfg = None
+    if m == "pong":
+        from dataclasses import replace
+
+        from bioelastic.mundo.pong import ConfigPong
+        cfg = replace(ConfigPong(), evolucion_desde=50_000)
+    r = nucleo.vida(m, s, JUEGOS[m][0], cerebro=k, cfg=cfg, examen=EXAMEN[m])
+    out = {}
+    for x, e in r["examen"].items():
+        A = aciertos(m, e, r["cfg"])
+        out[x], out[f"{x}_perfecta"] = float(np.mean(A)) if A else 0.0, float(bool(A) and all(A))
+    return out
 
 
 def medir_desafios(m: str, r: dict) -> dict:
@@ -206,6 +235,15 @@ if __name__ == "__main__":
     elif q == "etapa1":
         correr("etapa1", K["etapa_1"]["mundos"], brazos_etapa1())
         informe("etapa1", brazos_etapa1(), K["etapa_1"]["mundos"], ("v04_g97", "v04_g99"))
+    elif q == "examen":
+        E = {m: K["etapa_1"]["mundos"][m] for m in (sys.argv[2:] or ("carro", "montana", "atrapar", "pong", "acrobot"))}
+        for m, (a, b) in E.items():
+            for s in range(a, b):
+                for br in brazos_etapa1():
+                    f = SAL / "examen" / m / br / f"s{s}.json"
+                    if not f.exists():
+                        N.XF._guardar(f, vida_examen(m, cerebro(br), s))
+        informe("examen", brazos_etapa1(), E, ("v04_g97", "v04_g99"))
     elif q == "verificar":
         verificar()
     else:

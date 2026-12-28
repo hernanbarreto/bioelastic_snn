@@ -13,6 +13,8 @@ pub struct Agente {
     pub(crate) fx: Funciones,
     pub emo: Emocion,
     logro: Option<Logro>,
+    /// Elige siempre lo que más vale: solo para examinar.
+    pub sin_azar: bool,
     pub(crate) accion: i64,
     pub(crate) v_previo: Option<f64>,
     pub(crate) impulso_previo: Option<f64>,
@@ -29,6 +31,7 @@ impl Agente {
             fx,
             emo: Emocion::nueva(tendencia),
             logro: None,
+            sin_azar: false,
             accion: -1,
             v_previo: None,
             impulso_previo: None,
@@ -85,7 +88,8 @@ impl Agente {
             self.cerebro.aprender(r + g.gamma * v - antes, self.emo.ganancia(g));
         }
         self.v_previo = Some(v);
-        let a = self.cerebro.actuar(&self.sesgo, self.emo.temperatura(g, &self.fx));
+        let t = if self.sin_azar { 0.0 } else { self.emo.temperatura(g, &self.fx) };
+        let a = self.cerebro.actuar(&self.sesgo, t);
         self.accion = a as i64;
         let (spk, syn) = self.cerebro.actividad();
         (a, spk, syn)

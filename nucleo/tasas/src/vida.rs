@@ -35,6 +35,9 @@ pub struct ConfVida {
     pub pasos: u64,
     #[serde(default)]
     pub serie: u64,
+    /// Pasos de cada examen al terminar la vida, con la red congelada: con su azar y eligiendo lo mejor. 0: no se examina.
+    #[serde(default)]
+    pub examen: u64,
     /// Guarda, paso a paso, acto, spikes, sinapsis, energía y valor (para comparar con la referencia).
     #[serde(default)]
     pub registrar: bool,
@@ -157,7 +160,8 @@ impl Ventana for PongAnotado {
     }
 }
 
-fn vivir(mut m: impl Ventana, c: ConfVida, fx: Funciones) -> Result<Value, String> {
+fn vivir<M: Ventana>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Result<Value, String> {
+    let mut m = nace(c.semilla);
     let mut ag = Agente::nuevo(&m, c.semilla, c.genes, c.cerebro, c.tendencia, fx)?.con_logro(&c.logro);
     let (mut spk, mut syn, mut vs) = (0.0, 0.0, 0.0);
     let mut serie = Vec::new();
@@ -188,7 +192,29 @@ fn vivir(mut m: impl Ventana, c: ConfVida, fx: Funciones) -> Result<Value, Strin
     if c.registrar {
         r["registro"] = json!(registro);
     }
+    for (nombre, sin_azar) in [("azar", false), ("mejor", true)] {
+        if c.examen > 0 {
+            r["examen"][nombre] = examinar(&ag, nace(c.semilla + 500_000), sin_azar, c.examen);
+        }
+    }
     Ok(r)
+}
+
+/// Una copia congelada juega en un mundo nuevo: lo que sabe, sin aprender ni explorar; con `sin_azar`, eligiendo siempre lo mejor.
+fn examinar(ag: &Agente, mut m: impl Ventana, sin_azar: bool, pasos: u64) -> Value {
+    let mut q = ag.para_examen();
+    q.sin_azar = sin_azar;
+    for _ in 0..pasos {
+        let (a, s, y) = q.paso(&mut m);
+        m.paso(a, s, y);
+        m.anotar();
+        if !m.vivo() {
+            break;
+        }
+    }
+    let mut r = json!({"episodios": m.episodios(), "pasos": m.t()});
+    m.agregar(&mut r);
+    r
 }
 
 /// Lo que se devuelve de una vida.
@@ -212,13 +238,12 @@ pub(crate) fn resumir(m: &impl Ventana, ag: &Agente, spk: f64, syn: f64, serie: 
 
 /// Corre una vida entera.
 pub fn correr(c: ConfVida, fx: Funciones) -> Result<Value, String> {
-    let s = c.semilla;
     match c.mundo.clone() {
-        ConfMundo::Pong(k) => vivir(PongAnotado { m: pong::Pong::nuevo(k, s, fx), golpes: 0, errores: 0 }, c, fx),
-        ConfMundo::Carro(k) => vivir(carro::Carro::nuevo(k, s, fx), c, fx),
-        ConfMundo::Montana(k) => vivir(montana::Montana::nueva(k, s, fx), c, fx),
-        ConfMundo::Acrobot(k) => vivir(acrobot::Acrobot::nuevo(k, s, fx), c, fx),
-        ConfMundo::Atrapar(k) => vivir(atrapar::Atrapar::nuevo(k, s), c, fx),
+        ConfMundo::Pong(k) => vivir(|s| PongAnotado { m: pong::Pong::nuevo(k.clone(), s, fx), golpes: 0, errores: 0 }, c, fx),
+        ConfMundo::Carro(k) => vivir(|s| carro::Carro::nuevo(k.clone(), s, fx), c, fx),
+        ConfMundo::Montana(k) => vivir(|s| montana::Montana::nueva(k.clone(), s, fx), c, fx),
+        ConfMundo::Acrobot(k) => vivir(|s| acrobot::Acrobot::nuevo(k.clone(), s, fx), c, fx),
+        ConfMundo::Atrapar(k) => vivir(|s| atrapar::Atrapar::nuevo(k.clone(), s), c, fx),
     }
 }
 
