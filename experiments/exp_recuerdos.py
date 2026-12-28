@@ -37,7 +37,7 @@ def semillas(C: dict, mundo: str) -> list[int]:
 def vida(mundo: str, c: str, s: int) -> dict:
     if mundo in JUEGOS:
         import juegos_capas as J
-        return {k: float(v) for k, v in J.una(mundo, dict(X.CONDICIONES[c]), s).items()}
+        return {k: float(v) for k, v in J.una(mundo, X.con_cuerpo(X.CONDICIONES[c], mundo), s).items()}
     return F.vida(mundo, c, s)
 
 

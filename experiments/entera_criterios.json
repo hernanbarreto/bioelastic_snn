@@ -1,0 +1,44 @@
+{
+ "cuando": "2026-12-27, antes de correr ninguna vida de la red entera con estas semillas. De la confirmación de los recuerdos se vio solo W4 (600 vidas), donde la red entera es v04_ctr con soltar",
+ "pregunta": "¿la red entera, 0.4.0 + recuerdos por contraste + soltar + marco, es mejor en la vida entera que la vigente, que la 0.4.0 y que la que gane en recuerdos_criterios.json?",
+ "condiciones_dichas": {
+  "v030": "la 0.3.0, escrita entera",
+  "v04": "la 0.4.0, escrita entera",
+  "v04_ctr": "la 0.4.0 con recuerdos por contraste, sin repaso",
+  "v04_ctr_got": "la misma con el repaso repartido en la vigilia",
+  "entera": "v04_ctr + soltar=0.01 por la señal sin símbolo (siempre) + marco propio con ejes (6), con las coordenadas de cada rama",
+  "entera_got": "v04_ctr_got + lo mismo",
+  "entera_comun": "entera con una sola coordenada para todas las ramas",
+  "v04_ctr_soltar": "entera sin marco"},
+ "cuerpo": "el marco necesita saber qué actos se oponen: atrás y adelante en los juegos de tres actos, los dos actos de CartPole suelto. En W4 el cuerpo no tiene actos opuestos y no hay marco",
+ "candidata": "entera_got si gana v04_ctr_got en recuerdos_criterios.json, y entera si gana v04_ctr. Las dos se corren",
+ "compartidos": {
+  "mundos": ["secuencia", "w4", "pong", "calle", "espejo", "quietud_carro", "carro", "atrapar", "acrobot", "montana", "quietud"],
+  "corren_aca": ["entera", "entera_got"],
+  "de_donde_salen_las_otras": "recuerdos_criterios.json, primera tanda, las mismas semillas. Antes de usarlas, dos vidas por mundo de v04_ctr se repiten en este árbol y tienen que salir iguales"},
+ "desafios": "atrapar, carro y pong' de diag_transferencia.py: pong' es Pong dibujado en líneas que ningún desafío anterior encendió, con la pelota de lado",
+ "guiones": {
+  "familia": ["atrapar", "carro", "pong'"],
+  "familia_muda": ["atrapar mudo", "carro mudo", "pong' mudo"],
+  "familia_espejo": ["atrapar mudo", "atrapar espejo mudo", "pong' mudo"]},
+ "guiones_nota": "lo que falta en la secuencia de siempre: un desafío nuevo que se ve distinto de todo y se parece por dentro a uno viejo, con otro en el medio. Las mudas no tienen el símbolo que da el mundo",
+ "condiciones_guiones": ["v030", "v04", "v04_ctr", "v04_ctr_got", "entera", "entera_got", "entera_comun", "v04_ctr_soltar"],
+ "semillas": {"primera": [54000, 54100], "ampliacion": [54100, 54200]},
+ "medidas_guiones": ["pasos hasta dominar los tres", "pasos hasta dominar el tercero", "acierto en los primeros 100 intentos del tercero", "lo que sabe al final de los tres", "gasto de aprender"],
+ "decide": {
+  "regla": "la 13 de README 2.5: el balance contra la red vigente en la vida entera. IC del 97.5 %, dos miradas por mundo como máximo. Ningún corte deja afuera a la pieza: cada pérdida se informa con su intervalo y se pesa contra lo que gana",
+  "entra": "contra la vigente mejora el balance y no pierde una capacidad, como en recuerdos_criterios.json. Contra la que gane en los recuerdos se pide que sume: que mejore algo y que lo que pierda pese menos",
+  "por_pieza": "entera contra v04_ctr_soltar es el marco; v04_ctr_soltar contra v04_ctr es soltar; entera contra entera_comun, de quién son las coordenadas"},
+ "de_donde_arranca": {
+  "pregunta": "¿el marco más los recuerdos hacen que un desafío nuevo arranque desde el que más se le parece?",
+  "se_mide": "en las familias, de qué rama copia la primera vez que decide aprender en el tercer desafío, y los pasos hasta dominarlo según de cuál copió",
+  "sería_que_sí": "copia de la rama de atrapar en más de la mitad de las vidas en que copia"},
+ "se_espera": {
+  "de_donde": "pilotos con las semillas 40600 a 40630 y 40700 a 40720; la forma se eligió entre cinco armadas en esas vidas: está inflado",
+  "gana": "familia: Pong' en 8 000 pasos contra 14 000 de v04_ctr y 25 000 de la 0.4.0. Muda: 9 400 contra 51 000 y 57 000. Espejo dominado siempre, contra 1 de cada 4 vidas de v04_ctr",
+  "empata": "la secuencia de siempre y CartPole, MountainCar y Acrobot sueltos, contra v04_ctr",
+  "pierde": "atrapar suelto, retorno final 0.965 contra 0.981: las coordenadas son menos finas que las líneas. Y en el espejo, volver a saber atrapar sin reaprenderlo",
+  "de_donde_arranca": "de la que estaba abierta, no de la que más se le parece: 21 de 24 en la familia. Y no importa: lo que transfiere viaja en la lectura del marco, que se copia de rama en rama"},
+ "falta_aparte": "Breakout, que corre en Python, y los bancos externos, donde no hay acción y la red entera es la misma que v04_ctr_got",
+ "motor": "BIOELASTIC_NUCLEO=1, comprobado contra Python con ramas en uso antes de medir"
+}

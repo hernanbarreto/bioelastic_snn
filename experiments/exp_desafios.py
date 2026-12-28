@@ -83,6 +83,24 @@ CONDICIONES.update({f"v04_{n}_man{s}": dict(_V04, sueno=None, suficiencia=True, 
 # y con el repaso del default, repartido en la vigilia en lugar de dormir: con ramas en toda la red no puede haber sueño
 CONDICIONES.update(v04_ctr_got=dict(_V04, sueno={**SUENO_DEFECTO, "goteo": True}, suficiencia=True, ramas=_CTR))
 CONDICIONES.update(suf_ram_ver_ctr=dict(suficiencia=True, sueno=None, ramas=_CTR))
+# la red entera: la 0.4.0, los recuerdos por contraste, soltar sin símbolo y el marco propio, con las coordenadas de cada rama, o comunes a todas (README 6.41)
+_SOL, _MAR = dict(soltar=0.01, soltar_por="siempre"), dict(marco=6.0, marco_ejes=((0, 2),))
+CONDICIONES.update(v04_sol=dict(_V04, **_SOL), v04_sol_mar=dict(_V04, **_SOL, **_MAR), v04_ctr_soltar=dict(CONDICIONES["v04_ctr"], **_SOL),
+                   v04_ctr_mar=dict(CONDICIONES["v04_ctr"], **_MAR), entera_comun=dict(CONDICIONES["v04_ctr"], **_SOL, **_MAR),
+                   entera=dict(CONDICIONES["v04_ctr"], **_SOL, **_MAR, marco_rama=True),
+                   entera_got=dict(CONDICIONES["v04_ctr_got"], **_SOL, **_MAR, marco_rama=True))
+# qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
+_OPUESTOS = {"carro": ((0, 1),), "w4": ()}
+
+
+def con_cuerpo(k: dict, mundo: str) -> dict:
+    """Los argumentos del cerebro con los actos opuestos del cuerpo de ese mundo. Sin actos opuestos no hay marco."""
+    if not k.get("marco"):
+        return dict(k)
+    e = _OPUESTOS.get(mundo, k["marco_ejes"])
+    return {**k, "marco_ejes": e} if e else {q: v for q, v in k.items() if not q.startswith("marco")}
+
+
 CONDICIONES["suf_alerta_sil"] = dict(suficiencia=dict(alerta=True), explorar=1000.0, silencio=True)
 # control de capacidad: el default con tantas sinapsis plásticas como 8 ramas (35 972 contra 36 064). Tiene 4.6 veces las
 # unidades y con el precio de siempre no podría vivir: se le cobra cada spike 32 / 146, lo que gastaría una red de 32
