@@ -18,12 +18,16 @@ import numpy as np
 
 E = json.loads((X.RAIZ / "experiments" / "entera_criterios.json").read_text())
 SALIDA = Q.SALIDA = X.RAIZ / "results" / "entera"
+CRITERIOS = Q.criterios
 VIEJAS = ("v030", "v04", "v04_ctr", "v04_ctr_got")
 
 
-def criterios() -> tuple[dict, dict]:
-    C, K = Q.criterios()
-    K["desafios"].update({**G.MUNDOS, **{k + " mudo": dict(v, mudo=True) for k, v in G.MUNDOS.items()}})
+def criterios(que: str = "") -> tuple[dict, dict]:
+    """En las familias, los desafíos de diag_transferencia.py; en los mundos compartidos, los de recuerdos_criterios.json, que llama atrapar al que
+    da otro símbolo."""
+    C, K = CRITERIOS()
+    if que in E["guiones"]:
+        K["desafios"].update({**G.MUNDOS, **{k + " mudo": dict(v, mudo=True) for k, v in G.MUNDOS.items()}})
     K["guiones"].update({k: {"fases": v, "examen": 4000} for k, v in E["guiones"].items()})
     C["condiciones"] = [*VIEJAS, "entera", "entera_got"]
     C["comparaciones"] = [[a, b] for a in ("entera_got", "entera") for b in VIEJAS] + [["entera_got", "entera"]]
@@ -37,7 +41,7 @@ def semillas(que: str, C: dict) -> list[int]:
 
 
 def correr(que: str, tanda: str = "primera") -> None:
-    C, K = criterios()
+    C, K = criterios(que)
     g = que in E["guiones"]
     S = range(*E["semillas"][tanda]) if g else Q.semillas(C, que)
     conds = E["condiciones_guiones"] if g else E["compartidos"]["corren_aca"]
@@ -93,7 +97,7 @@ def copia_de(r: dict) -> str | None:
 
 
 def leer(que: str) -> None:
-    C, K = criterios()
+    C, K = criterios(que)
     if que not in E["guiones"]:
         Q.criterios = lambda: (C, K)
         Q.leer(que)
