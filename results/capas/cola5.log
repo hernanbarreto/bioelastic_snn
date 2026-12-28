@@ -1716,3 +1716,22 @@ On branch agent/capas
 Your branch is up to date with 'origin/agent/capas'.
 
 nothing to commit, working tree clean
+On branch agent/capas
+Your branch is up to date with 'origin/agent/capas'.
+
+nothing to commit, working tree clean
+   pmnist_agem_comun default 41000 {'final': 0.8929, 'en_linea': 0.9392, 'cpu': -545.0201, 'eta': 0.3}
+Traceback (most recent call last):
+  File "/home/claude/wt/capas/experiments/version04.py", line 159, in <module>
+    main(*sys.argv[1:])
+    ~~~~^^^^^^^^^^^^^^^
+  File "/home/claude/wt/capas/experiments/version04.py", line 155, in main
+    medir(w, q == "ampliar")
+    ~~~~~^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/wt/capas/experiments/version04.py", line 85, in medir
+    R = _guardar(f, [{**una(mundo, b, i), "semilla": i} for i in range(s, s + m["lote"])])
+                        ~~~^^^^^^^^^^^^^
+  File "/home/claude/wt/capas/experiments/version04.py", line 71, in una
+    hp = {**hp, "retro": k["retro"], "eta": json.loads((SAL / "tasas.json").read_text())[banco]}
+                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^
+KeyError: 'pmnist_agem'
