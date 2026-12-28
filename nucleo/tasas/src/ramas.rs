@@ -925,6 +925,15 @@ impl Ramas {
             self.todas[i].casos = self.casos.iter().cloned().collect();
         }
         self.todas[i].acierta = self.acierta.clone();
+        if alcanza && self.juzga_v & 256 != 0 {
+            // llegó a saber esto: si después falla, algo cambió, y lo que se descartó antes puede ser lo de ahora
+            for q in self.r.clone() {
+                self.todas[q].saltea = 0;
+                if self.juzga_v & 512 == 0 {
+                    self.todas[q].vanas = 0;
+                }
+            }
+        }
         self.historia.push((self.t, if alcanza { "guarda" } else { "guarda a medias" }, self.r.len() as i64));
         if self.mantiene {
             self.juntar(v);
