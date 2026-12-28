@@ -120,7 +120,8 @@ impl Ejes {
     /// Desde la línea `q`, para los dos lados de cada eje. Devuelve cuántas sinapsis cambiaron.
     fn ondear(&mut self, q: usize) -> u64 {
         let (n, dd, mut k) = (self.n, self.d, 0);
-        if self.entera > 0.0 {
+        let centro = std::env::var("CENTRO").map_or(0.0, |x| x.parse::<f64>().unwrap());
+        if self.entera > 0.0 || centro > 0.0 {
             // la fila entera a la vez: cada línea a un paso de la que sigue, sin mover el centro de todas
             for e in 0..dd {
                 let mut fila = vec![(q, 0.0)];
@@ -143,13 +144,28 @@ impl Ejes {
                     }
                 }
                 let c = fila.iter().map(|(i, x)| self.w[e * n + i] - x).sum::<f64>() / fila.len() as f64;
+                let (a, b) = fila.iter().fold((0.0f64, 0.0f64), |(a, b), f| (a.min(f.1), b.max(f.1)));
+                if self.entera == 0.0 {
+                    // solo corre la fila, y no su forma: el cero, a la misma distancia de cada punta
+                    let ya = fila.iter().map(|(i, _)| self.w[e * n + i]).sum::<f64>() / fila.len() as f64;
+                    let va = fila.iter().map(|f| f.1).sum::<f64>() / fila.len() as f64 - (a + b) / 2.0;
+                    let d = centro * (va - ya);
+                    for (i, _) in &fila {
+                        self.w[e * n + i] += d;
+                        k += (d.abs() >= self.res) as u64;
+                    }
+                    continue;
+                }
+                let (c, r) = if centro > 0.0 { (-(a + b) / 2.0, centro) } else { (c, self.entera) };
                 for (i, x) in fila {
-                    let d = self.entera * (c + x - self.w[e * n + i]);
+                    let d = r * (c + x - self.w[e * n + i]);
                     self.w[e * n + i] += d;
                     k += (d.abs() >= self.res) as u64;
                 }
             }
-            return k;
+            if self.entera > 0.0 {
+                return k;
+            }
         }
         for a in 0..self.contrario.len() {
             if self.m[a * dd..(a + 1) * dd].iter().all(|x| *x == 0.0) {
