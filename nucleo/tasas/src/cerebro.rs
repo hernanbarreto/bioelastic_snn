@@ -675,7 +675,7 @@ impl Cerebro {
                 if r.actos {
                     let Some(m) = ejes.as_mut().filter(|_| c.marco_rama) else { return Err("actos: solo con marco_rama".into()) };
                     m.compara = true;
-                    q.actos = crate::actos::Actos::nuevo(n_acc, c.marco_ejes.len());
+                    q.actos = crate::actos::Actos::nuevo(n_acc, c.marco_ejes.len(), ns - n_acc);
                 }
                 Some(q)
             }
@@ -1320,8 +1320,8 @@ impl Cerebro {
             let k = m.ver(&self.e, self.a_prev, !self.congelada, quieta);
             self.syn += k;
             self.cuenta.syn_marco += k;
-            if let (Some((c, peso)), Some(r)) = (m.efecto.take(), self.ramas.as_mut()) {
-                if r.actos.vive(self.a_prev, c, peso) {
+            if let (Some((v, c, peso)), Some(r)) = (m.efecto.take(), self.ramas.as_mut()) {
+                if r.actos.vive(v, self.a_prev, c, peso) {
                     // sus actos cambiaron: usa para cada cosa el que ahora la hace, y el marco vuelve a ser el de siempre
                     m.w.copy_from_slice(&m.lenta);
                     r.anota("actos");

@@ -14,9 +14,14 @@ pub struct Actos {
     /// Con cada intención, la frecuencia de cada efecto, sin los veinte últimos.
     f: Vec<f64>,
     vistos: Vec<f64>,
-    espera: VecDeque<(usize, usize)>,
+    /// Lo mismo en cada línea.
+    f_en: Vec<f64>,
+    vistos_en: Vec<f64>,
+    espera: VecDeque<(usize, usize, usize)>,
     /// Cuánto mejor se explica lo que hace el acto de la intención b como si fuera el de j: acumulado desde cero, en logaritmos.
     s: Vec<f64>,
+    /// Desde que b se empezó a parecer a j, cuánto muestra j que sigue siendo j.
+    sigue: Vec<f64>,
     /// Lo más que llegó cada uno estando en lo suyo, por tramos de veinte; los últimos diez todavía no cuentan.
     marca: Vec<f64>,
     tramo: Vec<f64>,
@@ -28,7 +33,7 @@ pub struct Actos {
 }
 
 impl Actos {
-    pub fn nuevo(n: usize, ejes: usize) -> Self {
+    pub fn nuevo(n: usize, ejes: usize, lineas: usize) -> Self {
         let c = 1 + 2 * ejes;
         Self {
             n,
@@ -36,8 +41,11 @@ impl Actos {
             mapa: (0..n).collect(),
             f: vec![0.0; n * c],
             vistos: vec![0.0; n],
+            f_en: vec![0.0; lineas * n * c],
+            vistos_en: vec![0.0; lineas * n],
             espera: VecDeque::new(),
             s: vec![0.0; n * n],
+            sigue: vec![0.0; n * n],
             marca: vec![0.0; n * n],
             tramo: vec![0.0; n * n],
             tramos: VecDeque::new(),
@@ -48,13 +56,19 @@ impl Actos {
         }
     }
 
-    fn p(&self, i: usize, c: usize) -> f64 {
-        let n = self.vistos[i].min(VEINTE as f64);
-        (n * self.f[i * self.efectos + c] + 1.0) / (n + self.efectos as f64)
+    /// Con qué probabilidad la intención i tiene el efecto c estando en la línea v: lo visto ahí, y mientras es poco, lo visto en todas.
+    fn p(&self, v: usize, i: usize, c: usize) -> f64 {
+        let (n, e) = (self.n, self.efectos);
+        let m = self.vistos[i].min(VEINTE as f64);
+        let toda = (m * self.f[i * e + c] + 1.0) / (m + e as f64);
+        let a = v * n + i;
+        let m = self.vistos_en[a].min(VEINTE as f64);
+        (m * self.f_en[a * e + c] + toda) / (m + 1.0)
     }
 
     fn de_nuevo(&mut self) {
         self.s.fill(0.0);
+        self.sigue.fill(0.0);
         self.tramo.fill(0.0);
         self.tramos.clear();
         self.espera.clear();
@@ -65,14 +79,19 @@ impl Actos {
         (self.marca.clone(), self.f.clone(), self.s.clone())
     }
 
-    /// La intención i tuvo el efecto c; peso: cuánto se conoce la línea en que se vio. Devuelve si cambió qué acto se hace para alguna.
-    pub fn vive(&mut self, i: usize, c: usize, peso: f64) -> bool {
+    /// La intención i, estando en la línea v, tuvo el efecto c; peso: cuánto se conoce la línea. Devuelve si cambió qué acto se hace para alguna.
+    pub fn vive(&mut self, v: usize, i: usize, c: usize, peso: f64) -> bool {
         self.registro.push((i, c, self.s.iter().copied().fold(0.0, f64::max)));
         let n = self.n;
-        let mio = self.p(i, c).ln();
+        let mio = self.p(v, i, c).ln();
         for j in (0..n).filter(|&j| j != i) {
-            let x = &mut self.s[i * n + j];
-            *x = (*x + peso * (((self.vistos[j].min(VEINTE as f64) * self.f[j * self.efectos + c] + 1.0) / (self.vistos[j].min(VEINTE as f64) + self.efectos as f64)).ln() - mio)).max(0.0);
+            let d = peso * (self.p(v, j, c).ln() - mio);
+            self.s[i * n + j] = (self.s[i * n + j] + d).max(0.0);
+            // desde que b empezó a parecerse a i, cuánto dice i que sigue siendo i y no b
+            self.sigue[j * n + i] -= d;
+        }
+        for j in (0..n).filter(|&j| j != i && self.s[i * n + j] == 0.0) {
+            self.sigue[i * n + j] = 0.0;
         }
         for (t, s) in self.tramo.iter_mut().zip(&self.s) {
             *t = t.max(*s);
@@ -88,42 +107,44 @@ impl Actos {
                 self.contados += 1;
             }
         }
-        self.espera.push_back((i, c));
+        self.espera.push_back((v, i, c));
         if self.espera.len() > VEINTE {
-            let (i, c) = self.espera.pop_front().unwrap();
-            self.vistos[i] += 1.0;
+            let (v, i, c) = self.espera.pop_front().unwrap();
+            let e = self.efectos;
             self.total += 1.0;
-            let a = (1.0 / VEINTE as f64).max(1.0 / self.vistos[i]);
-            for (k, f) in self.f[i * self.efectos..(i + 1) * self.efectos].iter_mut().enumerate() {
-                *f += a * ((k == c) as u8 as f64 - *f);
+            for (vistos, f, a) in [(&mut self.vistos, &mut self.f, i), (&mut self.vistos_en, &mut self.f_en, v * n + i)] {
+                vistos[a] += 1.0;
+                let r = (1.0 / VEINTE as f64).max(1.0 / vistos[a]);
+                for (k, f) in f[a * e..(a + 1) * e].iter_mut().enumerate() {
+                    *f += r * ((k == c) as u8 as f64 - *f);
+                }
             }
         }
         self.contados >= 10 && self.reasignar(i)
     }
 
-    /// El acto de cada intención que ahora se parece a otra, a esa otra. Solo si se cierra el ciclo: si nadie hace lo que hacía el primero, no hay a quién pasárselo.
+    /// Si el acto de i hace ahora lo de j, j se hace con ese acto. Lo que hacía i lo hará el que quede sin dueño, siguiendo la cadena; si ese
+    /// sigue haciendo lo suyo, nadie hace lo de i y no hay nada que cambiar.
     fn reasignar(&mut self, i: usize) -> bool {
         let n = self.n;
-        let minimo = (VEINTE as f64).ln();
-        let como = |b: usize, j: usize| (self.s[b * n + j] > minimo.max(2.0 * self.marca[b * n + j])).then_some(self.s[b * n + j]);
-        // el ciclo que pasa por i y mejor explica todo junto
-        let mut ciclo = Vec::new();
-        let mut junto = (VEINTE as f64 * self.total).ln();
-        let mut caminos = vec![(vec![i], 0.0)];
-        while let Some((c, x)) = caminos.pop() {
-            let b = *c.last().unwrap();
-            if let Some(y) = como(b, i).filter(|y| c.len() > 1 && x + y > junto) {
-                junto = x + y;
-                ciclo.clone_from(&c);
+        let alarma = (VEINTE as f64 * self.total).ln();
+        let duda = (VEINTE as f64).ln();
+        let como = |b: usize, piso: f64| {
+            let j = (0..n).filter(|&j| j != b).max_by(|&x, &y| self.s[b * n + x].total_cmp(&self.s[b * n + y]))?;
+            (self.s[b * n + j] > piso.max(2.0 * self.marca[b * n + j])).then_some(j)
+        };
+        let Some(mut j) = como(i, alarma) else { return false };
+        let mut ciclo = vec![i];
+        while j != i {
+            if ciclo.contains(&j) {
+                return false;
             }
-            for j in (0..n).filter(|j| !c.contains(j)) {
-                if let Some(y) = como(b, j) {
-                    caminos.push(([&c[..], &[j]].concat(), x + y));
-                }
+            ciclo.push(j);
+            match como(j, duda) {
+                Some(k) => j = k,
+                None if self.sigue[ciclo[ciclo.len() - 2] * n + j] > duda => return false,
+                None => break,
             }
-        }
-        if ciclo.is_empty() {
-            return false;
         }
         // si las cambia otra vez enseguida, lo anterior era una racha, y puede volver a pasar
         let pronto = self.tramos.len() < 10;
