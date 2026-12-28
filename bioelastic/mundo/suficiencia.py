@@ -35,12 +35,14 @@ Sola no abre nada, porque un cambio que no hace fallar no obliga a aprender. Dej
 Reposo atento (despierta="siempre" o "sin_pago"). Los fallos se leen en la energía. Donde no hay energía que contar no hay fallos, y una red en
 reposo no aprendía nada de lo nuevo: tras saber Pong, 4 000 imágenes no le dejaban nada. Acá también la despierta fallar al anticipar, si se
 sostiene. Suma, paso a paso, lo que el error de anticipación pasa de lo suyo, su media y su desvío medio, sin bajar de cero, y guarda hasta dónde
-llegó esa suma: su marca. Si pasa el doble de la marca, y más de lo que puede dar un solo error, despierta. Si se equivocó, la marca sube hasta
+llegó esa suma: su marca. Si pasa el doble de la marca, y más de lo que puede dar un solo error, despierta. La marca se mide en
+reposo: mientras aprende o practica cambia lo que anticipa, y de eso solo queda el último tramo, unos 1 000 pasos. Si se equivocó, sube hasta
 ahí, y donde nada cambia los avisos se terminan. "sin_pago": solo donde no hay energía que contar; donde la hay deciden los fallos, y la vida es bit a
 bit la misma que sin la pieza.
 """
 from __future__ import annotations
 
+import copy
 import math
 from collections import deque
 
@@ -56,11 +58,22 @@ class Sorpresa:
         self.t = self.n = 0
         self.s = self.tramo = self.marca = 0.0
         self.cola: deque = deque()              # los tramos que todavía no cuentan, para que el cambio no se compare consigo mismo
+        self.quieta = False                     # en el paso anterior no aprendía
         self.visto, self.van = np.zeros(n_lineas), 0      # lo que ve desde que empezó a sorprenderse
 
-    def paso(self, err: float, x: np.ndarray | None) -> int:
-        """x: lo que ve, o None si ahora no puede despertar y no hace falta. Devuelve las sinapsis que cuesta."""
+    def copia(self) -> Sorpresa:
+        q = copy.copy(self)
+        q.cola, q.visto = deque(self.cola), self.visto.copy()
+        return q
+
+    def paso(self, err: float, x: np.ndarray | None, quieta: bool) -> int:
+        """x: lo que ve, o None si ahora no puede despertar y no hace falta. quieta: en reposo, sin aprender ni practicar. Devuelve las sinapsis que cuesta."""
         self.t += 1
+        if quieta and not self.quieta:          # lo suyo es lo de los últimos tramos, y no lo de mientras aprendía
+            self.marca = max(self.tramo, *self.cola, 0.0)
+            self.s = self.tramo = 0.0
+            self.cola.clear()
+        self.quieta = quieta
         madura = self.n >= self.espera
         s = max(self.s + (err - self.media - self.desvio), 0.0) if self.t > self.cada else 0.0
         if s > 0.0 and x is not None:
@@ -70,7 +83,7 @@ class Sorpresa:
         else:
             self.van = 0
         self.s, self.tramo = s, max(self.tramo, s)
-        if not madura or s <= self.marca:       # lo que se sale de lo suyo no cambia lo que es suyo
+        if not quieta or not madura or s <= self.marca:       # lo que se sale de lo suyo no cambia lo que es suyo
             a = max(self.a, 1.0 / self.t)
             self.desvio += a * (abs(err - self.media) - self.desvio)
             self.media += a * (err - self.media)
@@ -78,12 +91,14 @@ class Sorpresa:
             self.cola.append(self.tramo)
             self.tramo = s
             if len(self.cola) > self.espera:
-                self.marca, self.n = max(self.marca, self.cola.popleft()), self.n + 1
+                v, self.n = self.cola.popleft(), self.n + 1
+                if quieta:
+                    self.marca = max(self.marca, v)
         return int(np.count_nonzero(x)) if s > 0.0 and x is not None else 0
 
     @property
     def avisa(self) -> bool:
-        return self.n >= self.espera and self.s > max(2.0 * self.marca, 1.0)
+        return self.quieta and self.n >= self.espera and self.s > max(2.0 * self.marca, 1.0)
 
     def avisada(self) -> np.ndarray:
         """Ya despertó: la marca sube hasta ahí. Devuelve lo que se veía."""

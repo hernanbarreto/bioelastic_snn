@@ -34,6 +34,8 @@ pub struct Sorpresa {
     desvio: f64,
     t: u64,
     n: usize,
+    /// En el paso anterior no aprendía.
+    quieta: bool,
     pub s: f64,
     tramo: f64,
     marca: f64,
@@ -46,12 +48,20 @@ pub struct Sorpresa {
 
 impl Sorpresa {
     pub fn nueva(lineas: usize) -> Self {
-        Self { a: 1.0 / 1000.0, media: 0.0, desvio: 0.0, t: 0, n: 0, s: 0.0, tramo: 0.0, marca: 0.0, cola: VecDeque::with_capacity(ESPERA + 1), visto: vec![0.0; lineas], van: 0 }
+        Self { a: 1.0 / 1000.0, media: 0.0, desvio: 0.0, t: 0, n: 0, quieta: false, s: 0.0, tramo: 0.0, marca: 0.0, cola: VecDeque::with_capacity(ESPERA + 1), visto: vec![0.0; lineas], van: 0 }
     }
 
-    /// x: lo que ve, o nada si ahora no puede despertar y no hace falta. Devuelve las sinapsis que cuesta.
-    pub fn paso(&mut self, err: f64, x: Option<&[f32]>) -> f64 {
+    /// x: lo que ve, o nada si ahora no puede despertar y no hace falta. quieta: en reposo, sin aprender ni practicar. Devuelve las sinapsis que cuesta.
+    pub fn paso(&mut self, err: f64, x: Option<&[f32]>, quieta: bool) -> f64 {
         self.t += 1;
+        if quieta && !self.quieta {
+            // lo suyo es lo de los últimos tramos, y no lo de mientras aprendía
+            self.marca = self.cola.iter().fold(self.tramo.max(0.0), |m, v| m.max(*v));
+            self.s = 0.0;
+            self.tramo = 0.0;
+            self.cola.clear();
+        }
+        self.quieta = quieta;
         let madura = self.n >= ESPERA;
         let s = if self.t > CADA { (self.s + (err - self.media - self.desvio)).max(0.0) } else { 0.0 };
         let x = x.filter(|_| s > 0.0);
@@ -67,7 +77,7 @@ impl Sorpresa {
         }
         self.s = s;
         self.tramo = self.tramo.max(s);
-        if !madura || s <= self.marca {
+        if !quieta || !madura || s <= self.marca {
             // lo que se sale de lo suyo no cambia lo que es suyo
             let a = self.a.max(1.0 / self.t as f64);
             self.desvio += a * ((err - self.media).abs() - self.desvio);
@@ -77,15 +87,18 @@ impl Sorpresa {
             self.cola.push_back(self.tramo);
             self.tramo = s;
             if self.cola.len() > ESPERA {
-                self.marca = self.marca.max(self.cola.pop_front().unwrap());
+                let v = self.cola.pop_front().unwrap();
                 self.n += 1;
+                if quieta {
+                    self.marca = self.marca.max(v);
+                }
             }
         }
         x.map_or(0.0, |x| x.iter().filter(|v| **v != 0.0).count() as f64)
     }
 
     pub fn avisa(&self) -> bool {
-        self.n >= ESPERA && self.s > (2.0 * self.marca).max(1.0)
+        self.quieta && self.n >= ESPERA && self.s > (2.0 * self.marca).max(1.0)
     }
 
     /// Ya despertó: la marca sube hasta ahí. Devuelve lo que se veía.
