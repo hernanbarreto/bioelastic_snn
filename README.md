@@ -133,6 +133,12 @@ De 100 vidas nuevas por juego; en Pong, de dificultad fija, 200.
 
 En CartPole una copia congelada, sin azar al elegir, no falla: la red sabe la tarea y cae por su propia exploración.
 
+| [![No olvidar: la 0.5.0 y la 0.4.0 al volver a CartPole](results/galeria/v050_no_olvidar.gif)](results/version05/videos/no_olvidar_v050_v040_s61417.mp4) | [![Pong que evoluciona](results/galeria/v050_pong.gif)](results/version05/videos/pong_v050_s61803.mp4) | [![Acrobot](results/galeria/v050_acrobot.gif)](results/version05/videos/acrobot_v050_s63205.mp4) |
+|---|---|---|
+| **No olvidar.** Vuelve a CartPole después de dos Pong, sin aviso: arriba la 0.5.0, abajo la línea de base (0.4.0), en la misma vida. Semilla 61417, de 300. | **Pong que evoluciona.** Un golpe por nivel, el que lo hace subir; termina en el 16. Semilla 61803, de 100. | **Acrobot.** Intentos seguidos ya aprendidos. Semilla 63205, de 100. |
+
+**Figura 1.** Tres vidas de la 0.5.0; cada imagen enlaza al video completo. En cada una se muestra la vida más cercana a la mediana de lo que mide: lo que sabe de CartPole después de los otros juegos, el nivel final y el retorno final. Los empates se resuelven por los pasos hasta dominar los cinco desafíos, si se midieron, y por la semilla menor. En los primeros 10 intentos al volver a CartPole, de 200 pasos cada uno, no falla ninguno en 235 de 300 vidas con la 0.5.0 y en 2 con la línea de base.
+
 ## 5. Comparación con otros métodos
 
 | Prueba | BioElastic | Otros métodos |
