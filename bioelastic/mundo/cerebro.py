@@ -421,7 +421,7 @@ class CerebroTasas(AprendizTresFactores):
                  ramas: int | dict | str = "defecto", profundidad: dict | None = None,
                  retro: float | None = 0.0, sin=(), lee_anticipo: float | dict = 0.0, soltar: float | str = "defecto", tau_soltar: float = 500.0,
                  marco: float | str = "defecto", eta_marco: float = 0.3, marco_azar: bool = False,
-                 soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto",
+                 soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto", marco_onda: int = 0,
                  horizonte: float = 0.0, recorte: float = 5.0,
                  consecuencia: bool = False, suerte: bool = False, rastro: float = 0.0, media: bool = False, rastro_malo: bool = False,
                  rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia"):
@@ -628,7 +628,9 @@ class CerebroTasas(AprendizTresFactores):
             from .marco import MarcoPropio
             nm = len(self.sentidos) - n_acciones
             self.ejes = MarcoPropio(nm, n_acciones, marco_ejes, eta_marco, self.a_lento, resolucion,
-                                    np.random.default_rng([semilla, 6390]).standard_normal(len(marco_ejes) * nm) if marco_azar else None)
+                                    np.random.default_rng([semilla, 6390]).standard_normal(len(marco_ejes) * nm) if marco_azar else None, marco_onda)
+        elif marco_onda:
+            raise ValueError("marco_onda pide marco_ejes")
         if self.k_marco < 0 or (self.k_marco > 0 and ((n_acciones != 3 and self.ejes is None) or repaso)):
             raise ValueError("marco pide tres actos y no se combina todavía con el repaso despierto")
         if self.k_marco > 0 and ramas and (self.ejes is None or (isinstance(ramas, dict) and ramas.get("mantiene"))):
@@ -883,7 +885,7 @@ class CerebroTasas(AprendizTresFactores):
             self.gana += self.a_sol * (max(da, 0.0) - self.gana)
             self.pierde += self.a_sol * (max(-da, 0.0) - self.pierde)
             if da != 0.0 and self._con_turnos():
-                turno = self.ram.turnos.resultado(da > 0.0, self.pierde > self.gana, self.W_a.w, self.ram.R, self.ram.actual)
+                turno = self.ram.turnos.resultado(da > 0.0, self.pierde > self.gana, self.W_a.w, self.ram.R, self.ram.actual, self.ram.conocida())
         pasa = E is not None and self._E_prev is not None and E > self._E_prev
         self._hubo = 0
         if (self.consecuencia or self.suerte or self.rastro > 0 or self.pulso_por in ("fallo", "ambos", "rama", "sabe")) and E is not None and self._E_prev is not None:

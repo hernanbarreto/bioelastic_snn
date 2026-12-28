@@ -12,6 +12,12 @@ coordenada W, que nace en 0. Todo es local a la línea que se enciende y a las q
   se contagia    cuando una cosa pasa de v a q, las dos líneas emparejan lo que saben de la cosa, tanto como ese paso estaba anunciado. Así lo
                  aprendido en un lugar vale en los demás, y no pasa a las líneas de otra escena.
 
+La onda (onda = hasta cuántas líneas; candidata, README 6.41). Emparejar de a dos líneas vecinas se difunde despacio por una fila: nueve líneas
+tardaban unos cincuenta intentos, y más en la red que ya sabía, que recorre menos la escena. Con la onda, después de cada paso la actividad sigue sola
+desde lo que ve, para los dos lados de cada eje, a la línea que ese acto más anuncia, y cada tramo acomoda el par igual que un paso real. Solo pasa por
+donde el acto contrario se vuelve (el menor de los dos anuncios, si llega a PASO): un paso de verdad se deshace, y el salto con que empieza otro intento
+no. No usa el resultado ni agrega ninguna sinapsis. En una rama en reposo no corre, como la coordenada.
+
 Cada cosa es del eje al que más obedece, y en cada eje manda la más ajena de las suyas. El cuerpo obedece y no es ajeno; el eco de otra línea tampoco es
 ajeno; lo que se mueve en otro eje no es de este. Elegir por el producto de las dos no sirve: en Pong la pelota se mueve más sola que por el acto, y
 ganaba el cuerpo. El actor y el crítico leen, por eje, de qué lado está, con tres rasgos pesados por cuánto
@@ -22,8 +28,11 @@ from __future__ import annotations
 import numpy as np
 
 
+PASO = 0.25         # lo menos que se tiene que anunciar un paso, ida y vuelta, para que la onda pase
+
+
 class MarcoPropio:
-    def __init__(self, n: int, n_actos: int, ejes, eta: float = 0.3, lento: float = 0.001, resolucion: float = 1e-6, sorteadas=None):
+    def __init__(self, n: int, n_actos: int, ejes, eta: float = 0.3, lento: float = 0.001, resolucion: float = 1e-6, sorteadas=None, onda: int = 0):
         self.n, self.eta, self.lento, self.res = int(n), float(eta), float(lento), float(resolucion)
         self.ejes = [(int(a), int(b)) for a, b in ejes]
         if any(not (0 <= x < n_actos) for e in self.ejes for x in e):
@@ -32,6 +41,12 @@ class MarcoPropio:
         self.m = np.zeros((n_actos, D))
         for d, (a, b) in enumerate(self.ejes):
             self.m[a, d], self.m[b, d] = -1.0, 1.0
+        self.contrario = list(range(n_actos))
+        for a, b in self.ejes:
+            self.contrario[a], self.contrario[b] = b, a
+        self.onda = int(onda)
+        if self.onda < 0:
+            raise ValueError("onda: hasta cuántas líneas, 0 o más")
         self.fija = sorteadas is not None        # el control: las coordenadas quedan como nacieron
         self.W, self.visto = np.array(sorteadas, float).reshape(D, n) if self.fija else np.zeros((D, n)), np.zeros(n)          # una fila por eje
         self.S = np.zeros((n_actos, n, n))
@@ -53,6 +68,27 @@ class MarcoPropio:
     def olvidar_paso(self) -> None:
         """Lo que se vio antes no se compara con lo que viene (al despertar)."""
         self.antes = None
+
+    def _ondear(self, q: int) -> int:
+        """Desde la línea q, para los dos lados de cada eje. Devuelve cuántas sinapsis cambiaron."""
+        k = 0
+        for a in range(len(self.m)):
+            if not self.m[a].any():
+                continue
+            v = q
+            for _ in range(self.onda):
+                p = np.minimum(self.S[a, v], self.S[self.contrario[a], :, v])
+                p[self.juntas[v]] = 0.0
+                p[v] = 0.0
+                i = int(np.argmax(p))
+                if p[i] < PASO:
+                    break
+                d = 0.5 * self.eta * p[i] * (self.m[a] - (self.W[:, i] - self.W[:, v])) * (self.m[a] != 0.0)
+                self.W[:, i] += d
+                self.W[:, v] -= d
+                k += 2 * int((np.abs(d) >= self.res).sum())
+                v = i
+        return k
 
     def ver(self, xr: np.ndarray, acto: int, aprende: bool = True, quieta: bool = False) -> int:
         """Llegó una percepción después de hacer `acto`. Deja `lugar` y devuelve cuántas sinapsis cambiaron. quieta: solo aprende lo que es de
@@ -95,6 +131,8 @@ class MarcoPropio:
                         k += 2 * int((np.abs(d) >= self.res).sum())
                 if not quieta:
                     self.obedece[:, q] += self.lento * (ob - self.obedece[:, q])
+        if aprende and not quieta and not self.fija and self.onda:
+            k += sum(self._ondear(int(q)) for q in on)
         if aprende:
             k += int((~self.juntas[np.ix_(on, on)]).sum())
             self.juntas[np.ix_(on, on)] = True

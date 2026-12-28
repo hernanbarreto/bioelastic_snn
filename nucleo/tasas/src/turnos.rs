@@ -11,6 +11,8 @@ pub struct Turnos {
     /// La rama que tiene el turno; ninguna, lo propio.
     pub activa: Option<usize>,
     busca: bool,
+    /// Lo que ve es lo normal de otra guardada: de eso se ocupan las ramas.
+    pub conocida: bool,
     /// Lo propio, y después cada rama: cobró, perdió, y pérdidas seguidas.
     cuenta: Vec<(f64, f64, u32)>,
     ve: f64,
@@ -75,7 +77,7 @@ impl Turnos {
         }
         self.busca |= self.bien >= SEGUIDAS;
         let mut ramas = ramas.peekable();
-        if cobro || !self.busca || !(pierde || self.mal >= 2) || ramas.peek().is_none() {
+        if cobro || !self.busca || self.conocida && self.activa.is_none() || !(pierde || self.mal >= 2) || ramas.peek().is_none() {
             return cambio;
         }
         let (mut mejor, mut valor) = (None, -1.0);

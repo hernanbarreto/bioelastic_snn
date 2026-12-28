@@ -101,7 +101,7 @@ def test_sin_marco_no_hay_turnos_y_apagadas_no_estan():
     assert red.ram.turnos is not None or red.ejes is None
 
 
-@pytest.mark.parametrize("cond", ["v05_sep", "v05_tur_sep"])
+@pytest.mark.parametrize("cond", ["v05_sep", "v05_tur_sep", "v06_ond_nue"])
 def test_iguales_en_el_nucleo(cond):
     if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
         pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
@@ -119,3 +119,57 @@ def test_iguales_en_el_nucleo(cond):
             r.pop(k, None)
     assert a["ramas_guardadas"]["veces_que_aprende"] >= 1
     assert json.loads(json.dumps(a)) == json.loads(json.dumps(b))
+
+
+def _pasear(m, n: int, semilla: int = 0, dura: int = 9) -> list[np.ndarray]:
+    """Una cosa en nueve lugares, que se corre a la izquierda cuando el cuerpo va a la derecha; cada `dura` pasos salta a cualquiera."""
+    r, i, W = np.random.default_rng(semilla), 4, []
+    for t in range(n):
+        a = int(r.integers(3))
+        i = int(r.integers(9)) if t % dura == 0 else min(8, max(0, i - (a - 1)))
+        m.ver(np.eye(9)[i], a)
+        W.append(m.W[0].copy())
+    return W
+
+
+def _ubicadas(W) -> np.ndarray:
+    return (np.abs(np.clip(W, -1, 1) - np.clip(4 - np.arange(9), -1, 1)) < 0.5).sum(1)
+
+
+def test_la_onda_ubica_antes_y_deja_cada_linea_en_su_lugar():
+    sin, con = (np.array([_pasear(MarcoPropio(9, 3, ((0, 2),), onda=k), 1500, s) for s in range(8)]) for k in (0, 8))
+    antes = [np.mean([np.argmax(_ubicadas(w) >= 8) if (_ubicadas(w) >= 8).any() else 1500 for w in x]) for x in (sin, con)]
+    assert antes[1] < 0.6 * antes[0], antes
+    pasos = np.diff(con[:, -1], axis=1)
+    assert np.abs(pasos + 1.0).max() < 0.35, pasos          # de una línea a la que sigue, un paso
+
+
+def test_la_onda_no_pasa_por_un_salto():
+    """Del borde, cada intento salta al otro lado: el acto lo anuncia, pero el contrario no lo deshace."""
+    m = MarcoPropio(9, 3, ((0, 2),), onda=8)
+    m.S[0, 8, 0] = 1.0                                       # el salto
+    m.S[0, 0, 1] = m.S[2, 1, 0] = 1.0                        # un paso y su vuelta
+    assert m._ondear(8) == 0 and not m.W.any()
+    assert m._ondear(0) > 0 and m.W[0, 1] < 0 < m.W[0, 0] and not m.W[0, 2:].any()
+
+
+def test_la_onda_no_toca_una_rama_en_reposo_ni_corre_apagada():
+    m = MarcoPropio(9, 3, ((0, 2),), onda=8)
+    _pasear(m, 300)
+    W = m.W.copy()
+    m.ver(np.eye(9)[4], 0, quieta=True)
+    assert (m.W == W).all()
+    a, b = MarcoPropio(9, 3, ((0, 2),)), MarcoPropio(9, 3, ((0, 2),), onda=0)
+    assert (np.array(_pasear(a, 300)) == np.array(_pasear(b, 300))).all()
+    with pytest.raises(ValueError, match="onda"):
+        MarcoPropio(9, 3, ((0, 2),), onda=-1)
+
+
+def test_turnos_en_lo_nuevo_no_empiezan_si_reconoce_otra():
+    a, t, w = R(1), Turnos(2, 6.0), np.full((3, 5), 9.0)
+    t.abrir()
+    for _ in range(20):
+        t.actua(w, PHI, np.zeros(3))
+        t.resultado(False, True, w, [a], None, conocida=True)
+        assert t.activa is None
+    assert (w == 9.0).all() and t.busca

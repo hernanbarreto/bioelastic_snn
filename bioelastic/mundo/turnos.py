@@ -9,6 +9,7 @@ sirve, le va peor que a una red recién nacida. Acá, mientras pierde, prueba ta
     sigue la que más cobró de lo que probó;
   * la que cobra `SEGUIDAS` veces seguidas pasa a ser lo propio; la que pierde otras tantas queda afuera de esta búsqueda. Si no queda ninguna, tampoco
     la que traía, empieza de cero en el marco y no busca más. Quien no vivió otra cosa no tiene entre qué elegir, y nada cambia.
+Con turnos="nuevo" solo empiezan si lo que se ve no es lo normal de ninguna otra guardada: si lo es, buscar entre ellas es de las ramas (ramas.py).
 SEGUIDAS = 5 se eligió en 40 vidas de diseño; con 8 dio casi lo mismo, y con 3 descartaba también a la que sirve, que falla mientras se forman las
 coordenadas. Descartar a cada una según lo que acertaba cuando se guardó anduvo peor, por lo mismo.
 """
@@ -51,8 +52,8 @@ class Turnos:
                     s += x * (float(b) - float(c))
                 logit[a] += s
 
-    def resultado(self, cobro: bool, pierde: bool, w: np.ndarray, R: list, abierta) -> int:
-        """Cobró o perdió. pierde: viene perdiendo más de lo que cobra. Devuelve cuántas sinapsis cambió."""
+    def resultado(self, cobro: bool, pierde: bool, w: np.ndarray, R: list, abierta, conocida: bool = False) -> int:
+        """Cobró o perdió. pierde: viene perdiendo más de lo que cobra. conocida: lo que ve es de otra guardada, y no se empieza. Devuelve cuántas sinapsis cambió."""
         v, self.ve = min(self.ve / self.escala, 1.0), 0.0
         c = self._de(self.activa)
         if cobro:
@@ -66,7 +67,7 @@ class Turnos:
             n = w[:, self.desde:].size
         self.busca = self.busca or self.bien >= SEGUIDAS
         otras = [r for r in R if r is not abierta]
-        if cobro or not self.busca or not (pierde or self.mal >= 2) or not otras:
+        if cobro or not self.busca or (conocida and self.activa is None) or not (pierde or self.mal >= 2) or not otras:
             return n
         mejor, valor = None, -1.0
         for r in [None, *otras]:

@@ -160,7 +160,7 @@ SACABLES = getattr(_cerebro, "SACABLES", {})        # un cerebro.py anterior a `
 # lo que el núcleo conoce; lo demás tiene que valer lo de siempre
 _CONOCE = {"plasticidad", "compuerta", "ocultas", "eta", "amp", "resolucion", "semilla", "escala_rasgos", "p_azar", "tau", "kappa",
            "tau_balance", "tau_error", "eps_pred", "theta", "delta", "tau_lento", "periodo_critico", "salida", "modos", "sueno",
-           "accion_reposo", "horizonte", "recorte", "consecuencia", "suerte", "rastro", "rastro_malo", "rastro_siempre", "rastro_lam", "pulso", "pulso_por", "media", "explorar", "tau_explorar", "silencio", "sustento", "suficiencia", "precios", "sin", "ramas", "lee_anticipo", "soltar", "tau_soltar", "marco", "eta_marco", "marco_azar", "soltar_por", "marco_por", "marco_ejes", "marco_rama"} | ({"profundidad", "retro"} & set(_DEFECTO))
+           "accion_reposo", "horizonte", "recorte", "consecuencia", "suerte", "rastro", "rastro_malo", "rastro_siempre", "rastro_lam", "pulso", "pulso_por", "media", "explorar", "tau_explorar", "silencio", "sustento", "suficiencia", "precios", "sin", "ramas", "lee_anticipo", "soltar", "tau_soltar", "marco", "eta_marco", "marco_azar", "soltar_por", "marco_por", "marco_ejes", "marco_rama", "marco_onda"} | ({"profundidad", "retro"} & set(_DEFECTO))
 _IGNORA = {"sentidos", "rala_activas"}
 _SUENO = {"memoria", "por_asamblea", "n_dg", "k_dg", "n_sonda", "muestras", "max_ausentes", "n_ausente", "max_repasos", "chequeo",
           "margen_fiel", "k", "seguro", "bloque", "repasos_por_paso", "theta_on", "theta_off", "n_max", "n_min", "theta_ctx",
@@ -193,6 +193,8 @@ def config_cerebro(kw: dict) -> dict:
     r = dict(r) if isinstance(r, dict) else {"maximo": int(r)} if r else None
     if r is not None:
         r["azar"] = bool(r.get("azar"))
+        if r.get("turnos") == "nuevo":
+            r.update(turnos=True, turnos_en_lo_nuevo=True)
     out["ramas"] = r
     sin = (c.get("sin"),) if isinstance(c.get("sin"), str) else tuple(c.get("sin", ()))
     if set(sin) - set(SACABLES):

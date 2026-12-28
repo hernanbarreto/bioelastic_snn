@@ -31,6 +31,8 @@ pub struct ConfRamas {
     pub vuelve: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
     pub turnos: bool,
+    /// Los turnos, solo si lo que ve no es lo normal de ninguna otra guardada.
+    pub turnos_en_lo_nuevo: bool,
     /// Al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa.
     pub separa: bool,
     pub mantiene: bool,
@@ -58,6 +60,7 @@ impl Default for ConfRamas {
             contrasta: false,
             vuelve: false,
             turnos: false,
+            turnos_en_lo_nuevo: false,
             separa: false,
             mantiene: false,
             igual: 0.08,
@@ -304,6 +307,7 @@ pub struct Ramas {
     vuelve: bool,
     /// La pone la red, si tiene marco.
     pub turnos: Option<Turnos>,
+    en_lo_nuevo: bool,
     lados: Vec<Lado>,
     /// De quién son esos lados; ninguna si es una copia nueva.
     duena: Option<usize>,
@@ -423,6 +427,7 @@ impl Ramas {
             contrasta: c.contrasta,
             vuelve: c.vuelve,
             turnos: None,
+            en_lo_nuevo: c.turnos_en_lo_nuevo,
             lados: Vec::new(),
             duena: None,
             aviso: None,
@@ -736,6 +741,8 @@ impl Ramas {
 
     pub fn resultado(&mut self, cobro: bool, pierde: bool, wa: &mut [f64]) -> f64 {
         let (todas, abierta) = (&self.todas, self.actual);
+        let conocida = self.en_lo_nuevo && self.r.iter().any(|&i| Some(i) != abierta && self.normal(&self.cerca, i));
+        self.turnos.as_mut().unwrap().conocida = conocida;
         let ramas = self.r.iter().copied().filter(|&i| Some(i) != abierta);
         self.turnos.as_mut().unwrap().resultado(cobro, pierde, wa, ramas, |i| &todas[i].pesos.wa[..], todas.len())
     }

@@ -105,6 +105,12 @@ CONDICIONES["entera_sorteada"] = dict(CONDICIONES["entera"], marco_azar=True)
 # sobre el default 0.5.0: probar por turnos lo que ya sabe (turnos.py), y que el marco vuelva a separar las cosas al abrir otra rama
 CONDICIONES["v05"] = CONDICIONES["entera_got_mej_evi"]
 CONDICIONES.update({f"v05_{n}": dict(CONDICIONES["v05"], ramas=dict(_MEJ, **q)) for n, q in dict(tur=dict(turnos=True), sep=dict(separa=True), tur_sep=dict(turnos=True, separa=True)).items()})
+# la 0.6.0 como está en su confirmación (conjunta_criterios.json, el brazo todo), escrita entera; y encima, la onda que acomoda el mapa (marco.py) y
+# los turnos que solo empiezan cuando no reconoce ninguna otra guardada (turnos.py)
+CONDICIONES["v06"] = dict(CONDICIONES["v05_sep"], logro={"contra": 2.0}, horizonte=1.0, consecuencia=True, rastro=10.0, pulso=0.2, pulso_por="rama")
+for _b in ("v05", "v06"):
+    _nue = dict(CONDICIONES[_b], ramas=dict(_MEJ, separa=True, turnos="nuevo"))
+    CONDICIONES.update({f"{_b}_nue": _nue, f"{_b}_ond_nue": dict(_nue, marco_onda=8), f"{_b}_ond": dict(CONDICIONES[_b], ramas=dict(_MEJ, separa=True), marco_onda=8)})
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
 _OPUESTOS = {"carro": ((0, 1),), "w4": ()}
 

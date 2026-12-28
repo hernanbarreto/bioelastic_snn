@@ -1,5 +1,8 @@
 //! El marco propio con cualquier cantidad de ejes (`mundo/marco.py`): dónde está lo que importa, según el efecto de los propios actos.
 
+/// Lo menos que se tiene que anunciar un paso, ida y vuelta, para que la onda pase.
+const PASO: f64 = 0.25;
+
 #[derive(Clone)]
 pub struct Ejes {
     n: usize,
@@ -9,6 +12,10 @@ pub struct Ejes {
     /// Lo que cada acto empuja en cada eje (acto x eje).
     m: Vec<f64>,
     d: usize,
+    /// El acto que deshace cada uno.
+    contrario: Vec<usize>,
+    /// Hasta cuántas líneas sigue la onda; 0, no hay.
+    pub onda: usize,
     /// Una fila por eje.
     pub w: Vec<f64>,
     /// El control: las coordenadas quedan como nacieron.
@@ -41,6 +48,10 @@ impl Ejes {
             m[a * d + i] = -1.0;
             m[b * d + i] = 1.0;
         }
+        let mut contrario: Vec<usize> = (0..n_actos).collect();
+        for [a, b] in ejes {
+            (contrario[*a], contrario[*b]) = (*b, *a);
+        }
         let v = vec![0.0; n];
         Ok(Self {
             n,
@@ -49,6 +60,8 @@ impl Ejes {
             res,
             m,
             d,
+            contrario,
+            onda: 0,
             fija: sorteadas.is_some(),
             w: sorteadas.unwrap_or(vec![0.0; d * n]),
             obedece: vec![0.0; d * n],
@@ -81,6 +94,38 @@ impl Ejes {
     /// Lo que se vio antes no se compara con lo que viene (al despertar).
     pub fn olvidar_paso(&mut self) {
         self.hay = false;
+    }
+
+    /// Desde la línea `q`, para los dos lados de cada eje. Devuelve cuántas sinapsis cambiaron.
+    fn ondear(&mut self, q: usize) -> u64 {
+        let (n, dd, mut k) = (self.n, self.d, 0);
+        for a in 0..self.contrario.len() {
+            if self.m[a * dd..(a + 1) * dd].iter().all(|x| *x == 0.0) {
+                continue;
+            }
+            let mut v = q;
+            for _ in 0..self.onda {
+                let (ida, vuelta) = (&self.s[(a * n + v) * n..(a * n + v + 1) * n], &self.s[self.contrario[a] * n * n..]);
+                let (mut i, mut p) = (v, 0.0);
+                for (j, y) in ida.iter().enumerate() {
+                    let y = y.min(vuelta[j * n + v]);
+                    if y > p && j != v && !self.juntas[v * n + j] {
+                        (i, p) = (j, y);
+                    }
+                }
+                if p < PASO {
+                    break;
+                }
+                for e in (0..dd).filter(|e| self.m[a * dd + e] != 0.0) {
+                    let d = 0.5 * self.eta * p * (self.m[a * dd + e] - (self.w[e * n + i] - self.w[e * n + v]));
+                    self.w[e * n + i] += d;
+                    self.w[e * n + v] -= d;
+                    k += 2 * (d.abs() >= self.res) as u64;
+                }
+                v = i;
+            }
+        }
+        k
     }
 
     /// Llegó una percepción después de hacer `acto`. Deja `lugar` y devuelve cuántas sinapsis cambiaron. `quieta`: solo aprende lo que es de
@@ -151,6 +196,11 @@ impl Ejes {
                     let p = &mut self.obedece[e * n + q];
                     *p += self.lento * (o - *p);
                 }
+            }
+        }
+        if aprende && !quieta && !self.fija && self.onda > 0 {
+            for &q in &on {
+                k += self.ondear(q);
             }
         }
         if aprende {
