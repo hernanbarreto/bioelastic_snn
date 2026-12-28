@@ -732,6 +732,20 @@ impl Ramas {
         self.practica.as_ref().is_some_and(|p| p.fase == Fase::Practica)
     }
 
+    /// Acaba de abrir una copia para aprender.
+    pub fn copia_nueva(&self) -> bool {
+        self.actual.is_none() && self.historia.last().is_some_and(|h| h.1 == "aprende")
+    }
+
+    /// Diagnóstico: cambia las coordenadas de todas las guardadas.
+    pub fn lugares(&mut self, f: impl Fn(&mut [f64], usize)) {
+        for r in &mut self.todas {
+            for (i, v) in r.pesos.marco.iter_mut().enumerate() {
+                f(v, i);
+            }
+        }
+    }
+
     /// Lo que hace la que tiene el turno.
     pub fn actua(&mut self, wa: &[f64], phi: &[f64], logit: &mut [f64]) {
         let t = self.turnos.as_mut().unwrap();
@@ -1033,6 +1047,15 @@ impl Ramas {
         let misma = self.normal(&self.cerca, mejor) || self.vino == Some(mejor) && self.dudosa;
         if vuelve {
             self.desmentida(mejor);
+        }
+        let limpia: u8 = std::env::var("LIMPIA").map_or(0, |x| x.parse().unwrap());
+        if let Some(t) = self.turnos.as_ref().filter(|_| limpia > 0 && !sigue && !misma) {
+            for f in v.wa.chunks_exact_mut(t.nf) {
+                f[..t.desde].fill(0.0);
+            }
+            if limpia > 1 {
+                v.wc[..t.desde].fill(0.0);
+            }
         }
         self.partida = None;
         if !sigue && misma && self.desmiente {

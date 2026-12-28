@@ -362,6 +362,12 @@ pub(crate) struct Sueno {
 
 #[derive(Clone)]
 pub struct Cerebro {
+    diag: u32,
+    sin_critico: bool,
+    reabre: i64,
+    #[allow(clippy::type_complexity)]
+    nacio: Option<(Vec<f32>, Vec<f32>, Vec<f32>)>,
+    nacio2: (f64, f64, f64),
     pub red: Red,
     pub circuitos: Vec<Option<Circuito>>,
     pub(crate) n_entrada: usize,
@@ -680,7 +686,14 @@ impl Cerebro {
             }
             None => None,
         };
-        Ok(Self {
+        let nacio = Some((red.w.clone(), red.b.clone(), red.y.clone()));
+        let e = |k: &str| std::env::var(k).map_or(0u32, |x| x.parse().unwrap());
+        let mut q = Self {
+            diag: e("DIAG"),
+            sin_critico: e("SIN_CRITICO") > 0,
+            reabre: 0,
+            nacio,
+            nacio2: Default::default(),
             ramas,
             ramas_accion,
             durmio: false,
@@ -775,7 +788,9 @@ impl Cerebro {
             red,
             g,
             c,
-        })
+        };
+        q.nacio2 = (q.balance, q.error, q.error_lento);
+        Ok(q)
     }
 
     // ------------------------------------------------------------------ compuerta
@@ -790,6 +805,48 @@ impl Cerebro {
     }
 
     /// Las ramas y la suficiencia, con las sinapsis que cambian de rama.
+    /// Diagnóstico: al abrir una copia para aprender, qué parte empieza de cero (1 actor sin el marco, 2 crítico, 4 actor entero, 8 ocultas como nacieron,
+    /// 16 vuelve a abrir la compuerta del período crítico, 32 los contadores de error, 64 la salida que anticipa).
+    fn diagnostico(&mut self) {
+        let r = self.ramas.as_ref().unwrap();
+        if self.diag == 0 || !r.copia_nueva() {
+            return;
+        }
+        let (d, nf) = (self.diag, self.nf);
+        let desde = nf - 3 * self.c.marco_ejes.len();
+        for f in self.wa.chunks_exact_mut(nf) {
+            if d & 1 > 0 {
+                f[..desde].fill(0.0);
+            }
+            if d & 4 > 0 {
+                f.fill(0.0);
+            }
+        }
+        if d & 2 > 0 {
+            self.wc.fill(0.0);
+        }
+        let f = self.red.forma.clone();
+        let c = f.capas();
+        let (w, b, y) = self.nacio.as_ref().unwrap();
+        if d & 8 > 0 {
+            self.red.w[..f.w[c]].copy_from_slice(&w[..f.w[c]]);
+            self.red.b[..f.b[c]].copy_from_slice(&b[..f.b[c]]);
+            self.red.y.copy_from_slice(y);
+        }
+        if d & 64 > 0 {
+            self.red.w[f.rw(c)].copy_from_slice(&w[f.rw(c)]);
+            self.red.b[f.rb(c)].copy_from_slice(&b[f.rb(c)]);
+        }
+        if d & 16 > 0 {
+            self.reabre = self.cuenta.pasos;
+        }
+        if d & 32 > 0 {
+            let n = self.nacio2;
+            (self.balance, self.error, self.error_lento) = n;
+            self.aprendiendo = true;
+        }
+    }
+
     fn con_ramas(&mut self) -> Option<(&mut Ramas, Option<&mut Suficiencia>, Vivos<'_>)> {
         let toda = !self.ramas_accion;
         let r = self.ramas.as_mut()?;
@@ -821,7 +878,7 @@ impl Cerebro {
         if self.sabe() || (self.ramas_accion && self.vigila()) {
             return 0.0;
         }
-        if self.compuerta == Compuerta::Siempre || (0 < self.cuenta.pasos && self.cuenta.pasos <= self.c.periodo_critico) {
+        if self.compuerta == Compuerta::Siempre || (0 < self.cuenta.pasos && self.cuenta.pasos <= self.c.periodo_critico && !self.sin_critico) || (self.reabre > 0 && self.cuenta.pasos <= self.reabre + self.c.periodo_critico) {
             return 1.0;
         }
         if self.compuerta == Compuerta::Azar {
@@ -933,6 +990,7 @@ impl Cerebro {
                     self.pendientes = 0;
                 }
                 if otra {
+                    self.diagnostico();
                     self.camino.clear();
                     self.separa();
                     self.ea.fill(0.0);
@@ -1866,6 +1924,24 @@ impl Cerebro {
                 self.sueno.clone_from(&otra.sueno);
                 self.pendientes = 0;
             }
+            // dónde está cada línea que este desafío enciende, y nada de lo que se hace con eso: en la abierta y en todas las guardadas
+            "lugares" => {
+                let (Some(m), Some(mut o)) = (self.ejes.as_mut(), otra.ejes.clone()) else { return Err("lugares: sin marco".into()) };
+                let (n, desde) = (m.de_cada_situacion()[1].len(), 44);
+                m.traer(&o, desde);
+                let o: Vec<Vec<f64>> = o.de_cada_situacion().iter().map(|x| x.to_vec()).collect();
+                let pone = |v: &mut [f64], b: &[f64]| {
+                    for (a, b) in v.chunks_exact_mut(n).zip(b.chunks_exact(n)) {
+                        a[desde..].copy_from_slice(&b[desde..]);
+                    }
+                };
+                for (v, b) in m.de_cada_situacion().into_iter().zip(&o) {
+                    pone(v, b);
+                }
+                if let Some(r) = self.ramas.as_mut() {
+                    r.lugares(|v, i| pone(v, &o[i]));
+                }
+            }
             x => return Err(format!("parte {x:?} desconocida")),
         }
         self.camino.clear();
@@ -1874,6 +1950,11 @@ impl Cerebro {
         self.e_vale = false;
         self.hay_previo = false;
         Ok(())
+    }
+
+    /// Diagnóstico: la coordenada de cada línea en el primer eje.
+    pub fn lugares_de(&self, desde: usize, n: usize) -> Option<Vec<f64>> {
+        self.ejes.as_ref().map(|m| m.w[desde..desde + n].to_vec())
     }
 
     /// Los pesos cambiaron desde afuera.

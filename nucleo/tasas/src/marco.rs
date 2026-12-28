@@ -16,6 +16,8 @@ pub struct Ejes {
     contrario: Vec<usize>,
     /// Hasta cuántas líneas sigue la onda; 0, no hay.
     pub onda: usize,
+    encaja: u8,
+    entera: f64,
     /// Una fila por eje.
     pub w: Vec<f64>,
     /// El control: las coordenadas quedan como nacieron.
@@ -62,6 +64,8 @@ impl Ejes {
             d,
             contrario,
             onda: 0,
+            entera: std::env::var("ENTERA").map_or(0.0, |x| x.parse().unwrap()),
+            encaja: std::env::var("ENCAJA").map_or(0, |x| x.parse().unwrap()),
             fija: sorteadas.is_some(),
             w: sorteadas.unwrap_or(vec![0.0; d * n]),
             obedece: vec![0.0; d * n],
@@ -85,6 +89,18 @@ impl Ejes {
         [&mut self.w, &mut self.visto, &mut self.ajeno, &mut self.cambia, &mut self.obedece]
     }
 
+    /// Diagnóstico: de `desde` en adelante, lo que otra ya sabe de esas líneas. Lo de las demás no se toca.
+    pub fn traer(&mut self, otra: &Self, desde: usize) {
+        let n = self.n;
+        for (a, b) in self.s.chunks_exact_mut(n).zip(otra.s.chunks_exact(n)).enumerate().filter(|(i, _)| i % n >= desde).map(|(_, x)| x) {
+            a[desde..].copy_from_slice(&b[desde..]);
+        }
+        for (a, b) in self.juntas.chunks_exact_mut(n).zip(otra.juntas.chunks_exact(n)).skip(desde) {
+            a[desde..].copy_from_slice(&b[desde..]);
+        }
+        self.hay = false;
+    }
+
     /// Qué líneas son lugares de una misma cosa se ve de nuevo (`separa` de ramas.rs).
     pub fn otra_situacion(&mut self) {
         self.juntas.fill(false);
@@ -99,6 +115,37 @@ impl Ejes {
     /// Desde la línea `q`, para los dos lados de cada eje. Devuelve cuántas sinapsis cambiaron.
     fn ondear(&mut self, q: usize) -> u64 {
         let (n, dd, mut k) = (self.n, self.d, 0);
+        if self.entera > 0.0 {
+            // la fila entera a la vez: cada línea a un paso de la que sigue, sin mover el centro de todas
+            for e in 0..dd {
+                let mut fila = vec![(q, 0.0)];
+                for a in (0..self.contrario.len()).filter(|a| self.m[a * dd + e] != 0.0) {
+                    let (mut v, mut x) = (q, 0.0);
+                    loop {
+                        let (mut i, mut p) = (v, 0.0);
+                        for j in (0..n).filter(|&j| j != v && !self.juntas[v * n + j]) {
+                            let y = self.s[(a * n + v) * n + j].min(self.s[(self.contrario[a] * n + j) * n + v]);
+                            if y > p {
+                                (i, p) = (j, y);
+                            }
+                        }
+                        if p < PASO || fila.iter().any(|f| f.0 == i) {
+                            break;
+                        }
+                        x += self.m[a * dd + e];
+                        fila.push((i, x));
+                        v = i;
+                    }
+                }
+                let c = fila.iter().map(|(i, x)| self.w[e * n + i] - x).sum::<f64>() / fila.len() as f64;
+                for (i, x) in fila {
+                    let d = self.entera * (c + x - self.w[e * n + i]);
+                    self.w[e * n + i] += d;
+                    k += (d.abs() >= self.res) as u64;
+                }
+            }
+            return k;
+        }
         for a in 0..self.contrario.len() {
             if self.m[a * dd..(a + 1) * dd].iter().all(|x| *x == 0.0) {
                 continue;
@@ -126,6 +173,25 @@ impl Ejes {
             }
         }
         k
+    }
+
+    /// Cuánto encaja la coordenada de una línea con las de sus vecinas: 1 si están a un paso, 0 si no conoce ninguna o no se separó de ellas.
+    fn encaje(&self, e: usize, q: usize) -> f64 {
+        let (n, dd, mut peor, mut hay) = (self.n, self.d, 0.0f64, false);
+        for a in (0..self.contrario.len()).filter(|a| self.m[a * dd + e] != 0.0) {
+            let (mut i, mut p) = (q, 0.0);
+            for j in (0..n).filter(|&j| j != q && !self.juntas[q * n + j]) {
+                let y = self.s[(a * n + q) * n + j].min(self.s[(self.contrario[a] * n + j) * n + q]);
+                if y > p {
+                    (i, p) = (j, y);
+                }
+            }
+            if p >= PASO {
+                hay = true;
+                peor = peor.max((self.m[a * dd + e] - (self.w[e * n + i] - self.w[e * n + q])).abs());
+            }
+        }
+        if hay { (1.0 - peor).max(0.0) } else { 0.0 }
     }
 
     /// Llegó una percepción después de hacer `acto`. Deja `lugar` y devuelve cuántas sinapsis cambiaron. `quieta`: solo aprende lo que es de
@@ -233,7 +299,11 @@ impl Ejes {
         for (e, (q, _)) in manda.iter().enumerate() {
             let Some(q) = *q else { continue };
             let x = self.w[e * n + q].clamp(-1.0, 1.0);
-            let f = self.visto[q] / (self.visto[q] + 5.0);
+            let f = match self.encaja {
+                0 => self.visto[q] / (self.visto[q] + 5.0),
+                1 => self.encaje(e, q),
+                _ => self.visto[q] / (self.visto[q] + 5.0) * self.encaje(e, q),
+            };
             for (l, v) in self.lugar[3 * e..3 * e + 3].iter_mut().zip([(-x).max(0.0), 1.0 - x.abs(), x.max(0.0)]) {
                 *l = f * (v - 1.0 / 3.0);
             }

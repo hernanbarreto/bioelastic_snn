@@ -483,6 +483,7 @@ fn llegar(ag: &mut Agente, l: &Llegada, e: f64, c: &ConfCadena, fx: Funciones) -
     let sabia = ag.cerebro.sabe();
     let mut syn = None;
     let mut energias = Vec::new();
+    let mut mapa: Vec<Vec<f64>> = Vec::new();
     // con la pelota encima y con la pelota a un lado: cuántas veces, y cuántas se quedó quieta, cada 2 000 pasos
     let mut quieta: Vec<[u32; 4]> = Vec::new();
     while !m.fin {
@@ -495,6 +496,11 @@ fn llegar(ag: &mut Agente, l: &Llegada, e: f64, c: &ConfCadena, fx: Funciones) -
             let k = if encima { 0 } else { 2 };
             quieta[tramo][k] += 1;
             quieta[tramo][k + 1] += (a == 1) as u32;
+        }
+        if l.detalle && m.t % 90 == 0 && m.t <= 2700 && d.desde.is_some() {
+            if let Some(w) = ag.cerebro.lugares_de(d.desde.unwrap(), 9) {
+                mapa.push(w);
+            }
         }
         if l.detalle && m.t % 500 == 1 {
             energias.push(m.energia());
@@ -515,6 +521,7 @@ fn llegar(ag: &mut Agente, l: &Llegada, e: f64, c: &ConfCadena, fx: Funciones) -
         r["intentos"] = json!(i.iter().map(|x| if x.1 == 1 { '1' } else { '0' }).collect::<String>());
         r["energias"] = json!(energias);
         r["quieta"] = json!(quieta);
+        r["mapa"] = json!(mapa);
     }
     let q = &ag.cerebro;
     if let Some(s) = &q.suf {
