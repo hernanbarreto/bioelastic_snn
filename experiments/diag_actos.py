@@ -1,11 +1,14 @@
-"""Dos diagnósticos de actos.py, en Python y sobre la red de la 0.6.0 (exp_actos.py). No deciden nada.
+"""Tres diagnósticos de actos.py, en Python y sobre la red de la 0.6.0 (exp_actos.py). No deciden nada.
 
     diag_actos.py sostener a b    Pong 22 000 pasos y después los mandos invertidos, o iguales: sigue jugando, o sostiene cada acto diez pasos.
                                   Cuánto mejor explica "invertido" que "igual" lo que ve, con las frecuencias de los últimos 6 000 efectos.
+    diag_actos.py probar a b      Pong 22 000 pasos; después, con los mandos invertidos o iguales, sostiene cada acto veinte pasos con un empujón de 12 a los
+                                  logits, hasta que una asignación les gana a las demás. Dice cuál, y en cuántos pasos.
     diag_actos.py un_eje a b      buscar.py, cinco actos y dos ejes: 30 000 pasos, 4 000 con el segundo eje invertido y 4 000 como al principio.
 """
 from __future__ import annotations
 
+import copy
 import itertools
 import sys
 from math import log
@@ -57,6 +60,42 @@ def sostener(s: int, prueba: bool, invertido: bool, T: int = 22_000) -> tuple:
     return out, round(float((C[k:k + 200] == 0).mean()), 2)
 
 
+def probar(s: int, T: int = 22_000, dura: int = A.VEINTE, tope: int = 1500) -> dict:
+    """La red entrenada se copia: el mismo punto de partida para los dos mundos."""
+    PG.VERSIONES["_diag"], bajo = E.brazo("hr_actos"), E.X.criterios()["desafios"]["bajo"]
+    m = D.MundoDesafios([{**bajo, "pasos": T}, {**bajo, "pasos": 2 * tope, "actos": [0, 1, 2]}], s)
+    ag, o, orden, asigna, out = D.agente(s, "_diag"), m.observar(), (0, 2, 1), list(itertools.permutations(range(3))), {}
+    while m.t < T:
+        o = m.paso(ag.paso(o), ag.spikes, ag.sinapsis)
+    vive = A.Actos.vive
+    for nombre, actos in (("invertido", [2, 1, 0]), ("igual", [0, 1, 2])):
+        g, w, x = copy.deepcopy((ag, m, o))
+        w.d["actos"] = actos                    # la fase ya está abierta: cambiar el guion no la cambia
+        suma, k, ultimo, actuar = np.zeros(6), 0, None, g.red.actuar
+
+        def anota(self, v, a, c, peso):
+            suma[:] += [peso * log(self.p(v, p[a], c)) for p in asigna]                 # noqa: B023
+            return False
+
+        def empuja(sesgo, temperatura):
+            nonlocal k
+            b = np.array(sesgo, float)
+            b[orden[k // dura % 3]] += 12.0
+            k += 1
+            return actuar(b, temperatura)                                               # noqa: B023
+        A.Actos.vive, g.red.actuar, alarma = anota, empuja, log(A.VEINTE * g.red.ram.actos.total)
+        try:
+            while w.t < T + tope and ultimo is None:
+                x = w.paso(g.paso(x), g.spikes, g.sinapsis)
+                q = np.argsort(suma)[::-1]
+                if suma[q[0]] - suma[q[1]] > alarma:
+                    ultimo = asigna[q[0]]
+        finally:
+            A.Actos.vive = vive
+        out[nombre] = (ultimo, w.t - T, "bien" if ultimo == tuple(actos) else "mal")
+    return out
+
+
 class _Cambiado(B.MundoBuscar):
     acto = (0, 1, 2, 3, 4)
 
@@ -86,6 +125,7 @@ def un_eje(s: int, b: str) -> dict:
     d = dict(antes=np.mean(I[0][-400:]), cambio_40=np.mean(I[1][:40]), cambio_200=np.mean(I[1][:200]), volver_40=np.mean(I[2][:40]), volver_200=np.mean(I[2][:200]))
     if reg:
         d |= dict(zip(("evidencia", "vara", "azar"), max(reg[corte[1][2]:corte[1][2] + 200])))
+    d["cambios"] = sum(x[1] == "actos" for x in ag.red.ram.historia)
     return {k: round(float(v), 3) for k, v in d.items()}
 
 
@@ -94,6 +134,8 @@ if __name__ == "__main__":
         if sys.argv[1] == "sostener":
             for prueba, invertido in ((False, True), (True, True), (True, False)):
                 print(s, "sostiene" if prueba else "juega", "invertido" if invertido else "igual", *sostener(s, prueba, invertido), flush=True)
+        elif sys.argv[1] == "probar":
+            print(s, probar(s), flush=True)
         else:
-            for b in ("v06", "v06_actos"):
+            for b in ("hr", "hr_actos"):
                 print(s, b, un_eje(s, b), flush=True)

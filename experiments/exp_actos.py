@@ -3,7 +3,7 @@
     python experiments/exp_actos.py correr <etapa> [mundo,...] | leer <etapa>
 
 Brazos: v05; hr, la 0.5.0 con separa, horizonte y repaso (escalón 1 de conjunta_criterios.json); v06, el paquete de cuatro piezas; y cada una con la pieza, <base>_actos. cambio_<cual> es atrapar, atrapar con los actos cambiados y otra vez
-atrapar; pong_<cual>, lo mismo en Pong; las demás vidas y medidas son las de exp_conjunta. `cambios` cuenta cuántas veces en la vida la red cambió qué acto hace cada cosa.
+atrapar; pong_<cual>, lo mismo en Pong; un_eje, cinco actos y dos ejes con uno invertido (diag_actos.py, en Python); las demás vidas y medidas son las de exp_conjunta. `cambios` cuenta cuántas veces en la vida la red cambió qué acto hace cada cosa.
 Una vida por archivo, en results/actos/<mundo>/<brazo>/s<semilla>.json; retoma.
 """
 from __future__ import annotations
@@ -53,6 +53,9 @@ def cambio(b: str, juego: str, cual: str, s: int) -> dict:
 
 def vida(m: str, b: str, s: int) -> dict:
     """Las medidas, y cuántas veces cambió de actos."""
+    if m == "un_eje":
+        from diag_actos import un_eje
+        return un_eje(s, b)
     from bioelastic.mundo import nucleo
     visto, antes = [], (X.vivir_motor, nucleo.vida)
 
@@ -110,4 +113,6 @@ if __name__ == "__main__":
     if sys.argv[1] == "correr":
         correr(SAL, M, C["brazos"])
     else:
+        if sys.argv[2] == "ampliacion":                    # las dos tandas juntas
+            M = {m: (C["semillas"][m]["primera"][0], z) for m, (_, z) in M.items()}
         (SAL / f"informe_{sys.argv[2]}.json").write_text(json.dumps(leer(SAL, M, C["brazos"]), indent=1, default=float))

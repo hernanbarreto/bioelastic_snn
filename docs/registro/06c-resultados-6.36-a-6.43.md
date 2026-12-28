@@ -1556,7 +1556,7 @@ mundo recorta el pago: sabe que cobró, porque gastó y la energía no bajó, y 
 
 **Escalón 2, el azar que baja.** Que vuelva a subir cuando la red anticipa peor que antes no sirvió en ninguna de tres formas: mueren 23, 39 y 56 de 600, contra 14 sin bajarlo.
 
-**Notar que los actos cambiaron de efecto** (`actos`, rama `agent/actos`; diseño, sin preinscribir ni confirmar; IC del 97.5 %). En cada paso la red sabe qué quiso hacer y ve qué pasó, y compara las dos cosas, como la copia eferente (Crapse y Sommer 2008, https://doi.org/10.1038/nrn2457).
+**Notar que los actos cambiaron de efecto** (`actos`, rama `agent/actos`; diseño, sin confirmar; preinscripción en `experiments/actos_criterios.json`, sin correr; IC del 97.5 %). En cada paso la red sabe qué quiso hacer y ve qué pasó, y compara las dos cosas, como la copia eferente (Crapse y Sommer 2008, https://doi.org/10.1038/nrn2457).
 Aprende qué efecto tiene cada acto en cada lugar. Cada asignación posible de actos a intenciones es una explicación, y la inversión es una más. Si otra explica mucho mejor los veinte últimos efectos, usa para cada cosa el acto que ahora la hace. Es una prueba: si el acto nuevo hace lo de siempre, todo vuelve a como estaba.
 
 Atrapar, atrapar con los actos cambiados y otra vez atrapar. Aciertos en los primeros 40 intentos, sin la pieza → con ella, 20 pares, semillas 19000 a 19019, no usadas para ajustarla (código ed576e55):
@@ -1572,7 +1572,10 @@ Atrapar, atrapar con los actos cambiados y otra vez atrapar. Aciertos en los pri
 - **Efecto doble:** no se ve diferencia.
 - **Pong con los mandos invertidos: no lo nota.** La red ve la pelota respecto de la paleta, y la paleta queda contra un extremo: no se mueve nada en el 93 % de los pasos, contra el 65 % antes. En los primeros 200 efectos «invertido» no explica mejor que «igual» lo que ve (mediana −22, 12 vidas). Sosteniendo cada acto diez pasos sí: de +5 a +109 en
   4 vidas, y de −34 a −54 sin invertir. Lo que falta es probar los actos a propósito cuando nada explica lo que se ve (`experiments/diag_actos.py`).
-- **Dos ejes, uno solo invertido** (`buscar.py`, 6 vidas): lo nota y lo aprovecha en 1, y esa vida no se recupera al volver. La evidencia supera lo que da el azar (31 a 41 contra 14) y casi nunca la vara, que sube mientras aprende (38 a 99).
+- **Dos ejes, uno solo invertido** (`buscar.py`, 4 vidas, código posterior a la tabla): acierta de 0.98 a 1.00 en los primeros 40 intentos, contra 0.08 a 0.15 sin la pieza, y de 0.83 a 1.00 al volver. Antes lo aprovechaba en 1 de 6: la vara recordaba para siempre un pico de cuando aprendía. Ahora se olvida despacio (5 000 efectos) y pide cinco
+  veces lo más alto, en lugar de tres. Con esa vara, sobre la 0.5.0 con separa, horizonte y repaso, la tabla se repite (8 pares por cambio) y la familia muda no muestra pérdida: −443 pasos ± 2 210, 24 pares.
+- **Probar los actos a propósito** (`diag_actos.py probar`; sin construir todavía como pieza). En Pong, sosteniendo cada acto veinte pasos, la red reconoce si los mandos están invertidos o iguales en 20 de 20 casos de 10 redes entrenadas, en unos 300 pasos. Adaptarse sin eso lleva unos 15 000. **Falta el disparo:** que lo que hace deje de mover algo
+  lo muestra (de 20 a 27 actos de cada 100 bajan a 3 a 10), pero en vidas enteras la señal también salta sin motivo, unas tres veces por vida en Pong cuando nota la mitad de los cambios.
 - **Formas que no quedaron.** Que los fallos juzguen si es la misma situación: conservaba mejor el espejo y perdía en la secuencia y en Pong. Dar vuelta las coordenadas y guardar una copia: servía solo para la inversión. Una versión anterior perdía en la familia muda (+1 831 pasos ± 1 690) porque guardaba como sabido un cambio todavía a prueba.
 
 **Limitaciones.** Falta Breakout. Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.
