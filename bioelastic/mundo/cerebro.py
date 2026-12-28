@@ -109,6 +109,8 @@ necesidad (6.23): cada n_sonda eventos de aprendizaje se sondea a sí mismo con 
 duerme si detecta el olvido de lo ausente (VigilanciaOlvido), con disparo de Schmitt y control de
 realidad. Las sondas se cobran como aprender (spk_sonda); dormida, la traza de la velocidad por modo
 no actualiza sus estadísticas y sus spikes laterales se cobran.
+Con "hasta_ramas", solo mientras no haya ninguna rama guardada (ramas.py, en toda la red): el sueño cuida lo que comparten las
+sinapsis, y desde la primera rama lo aprendido se conserva aparte. Donde las ramas no actúan, porque nada paga ni cuesta, duerme como siempre.
 Con "goteo" (candidata), la misma alarma repasa sin dormir: unos episodios por paso mientras vive, con la reserva llena, hasta reparar.
 En calma no hay alarma y no repasa. Con "cobra_hipocampo", el giro dentado y guardar episodios se pagan (README 6.38).
 
@@ -715,7 +717,8 @@ class CerebroTasas(AprendizTresFactores):
             if self.suf is None or self.cadenas or self.plasticidad != "completa" or self.sueno_reposo:
                 raise ValueError("ramas pide la suficiencia y toda la plasticidad, y no se combina con la consolidación ni con el sueño "
                                  "solo en reposo")
-            if sueno and not self.ram_accion and not self.goteo:       # el goteo sí: se mide si sirve de algo repasar en la rama abierta
+            self.hasta_ramas = bool(sueno and sueno.get("hasta_ramas"))
+            if sueno and not self.ram_accion and not self.goteo and not self.hasta_ramas:       # el goteo sí: se mide si sirve de algo repasar en la rama abierta
                 raise ValueError("ramas en toda la red no se combinan con el sueño, que cambiaría la rama abierta: sueno=None, "
                                  "o ramas solo en la acción")
             kr["azar"] = semilla if kr.get("azar") else None
@@ -799,6 +802,11 @@ class CerebroTasas(AprendizTresFactores):
             n, otra = self.ram.paso(self.suf, antes, self._vigila)
             self._syn += n
             c["syn_ramas"] += n
+            if self.hasta_ramas and self.sn is not None and self.ram.R:
+                # desde la primera rama guardada, lo que hay que conservar está en las ramas: el sueño deja de hacer falta
+                self.sn = self.hip = self.rest = None
+                self._alarma = self.goteo = self.sueno_reposo = False
+                self.pendientes = 0
             if otra:                    # las trazas eran de los pesos de la otra rama
                 self.W_a.eleg[...] = 0.0
                 self.w_c.eleg[...] = 0.0

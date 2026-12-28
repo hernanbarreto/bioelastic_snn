@@ -803,6 +803,24 @@ def test_el_contraste_nota_en_pocos_pasos_y_no_se_deja_enganar():
             Ramas([w], 4, **mal)
 
 
+def test_si_no_encuentra_nada_sigue_desde_lo_ultimo_que_aprendio():
+    from bioelastic.mundo.ramas import Rama, Ramas
+    for vuelve in (False, True):
+        w = np.zeros(1)
+        r, s = Ramas([w], 4, reconoce="ver", vuelve=vuelve), Suficiencia()
+        s.premio = 0.15
+        vieja, ultima = (Rama([np.array([p])], np.eye(4)[v], a, 0) for p, v, a in ((1.0, 0, True), (2.0, 1, False)))
+        vieja.rango = ultima.rango = 0.9
+        r.R, r.cerca, r.dejada, r.aguante = [vieja, ultima], np.eye(4)[0], ultima, [(1.0, vieja)]
+        r._a_aprender()
+        assert w[0] == (2.0 if vuelve else 1.0) and [q.pesos[0][0] for q in r.R] == [1.0, 2.0]
+    r.dejada, r.aguante, r.cerca = vieja, [(1.0, ultima)], np.eye(4)[1]
+    r._a_aprender()
+    assert w[0] == 2.0                                                # una a medias que es de esto manda
+    with pytest.raises(ValueError):
+        Ramas([w], 4, vuelve=True)
+
+
 def test_soltar_solo_en_la_copia_que_aprende():
     v = _Vida(reconoce="ver")
     assert v.r.suelta
@@ -1034,7 +1052,7 @@ def test_las_condiciones_medidas_no_duermen_y_las_nuevas_si():
     d = {k: v.get("sueno", X.SUENO_DEFECTO) for k, v in X.CONDICIONES.items()}
     nuevas = {k for k in d if k.startswith(("duerme", "gotea", "suf_acc")) or k.endswith("_got")}
     assert X.CONDICIONES["duerme"] == {} and all((d[k] is None) == ("_sin" in k) for k in nuevas)
-    assert all(d[k] is None or d[k].get("reposo") for k in set(d) - nuevas)
+    assert all(d[k] is None or d[k].get("reposo") for k in set(d) - nuevas - {"v030", "v04"})      # las dos versiones enteras, que duermen
 
 
 def test_la_lectura_de_la_convivencia(tmp_path, monkeypatch, capsys):

@@ -82,6 +82,10 @@ CONDICIONES.update({f"v04_{n}_man{s}": dict(_V04, sueno=None, suficiencia=True, 
                     for s, q in (("", {}), ("_sol", dict(soltar=0.01)))})
 # y con el repaso del default, repartido en la vigilia en lugar de dormir: con ramas en toda la red no puede haber sueño
 CONDICIONES.update(v04_ctr_got=dict(_V04, sueno={**SUENO_DEFECTO, "goteo": True}, suficiencia=True, ramas=_CTR))
+# y al no encontrar nada sigue desde lo último que aprendió, no desde una vieja (ramas.py, vuelve). _has: duerme hasta guardar la primera rama
+_VUE = dict(_CTR, vuelve=True)
+CONDICIONES.update(v04_ctr_vue=dict(_V04, sueno=None, suficiencia=True, ramas=_VUE), v04_ctr_vue_got={**CONDICIONES["v04_ctr_got"], "ramas": _VUE},
+                   v04_ctr_vue_has=dict(_V04, sueno={**SUENO_DEFECTO, "hasta_ramas": True}, suficiencia=True, ramas=_VUE))
 CONDICIONES.update(suf_ram_ver_ctr=dict(suficiencia=True, sueno=None, ramas=_CTR))
 # la red entera: la 0.4.0, los recuerdos por contraste, soltar sin símbolo y el marco propio, con las coordenadas de cada rama, o comunes a todas (README 6.41)
 _SOL, _MAR = dict(soltar=0.01, soltar_por="siempre"), dict(marco=6.0, marco_ejes=((0, 2),))

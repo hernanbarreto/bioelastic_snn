@@ -1,0 +1,107 @@
+## primera_pelota
+  v030                             0.0
+  v04                              0.005154639175257732
+  v04_ctr                          0.02233676975945017
+  v04_ctr_got                      0.030498281786941576
+## v04_ctr_got contra v030
+  pasos_hasta_dominar_las_cinco    n200 5.42e+04 contra 8.165e+04  mejora 2.745e+04 [2.277e+04, 3.213e+04] gana
+  acierto_en_la_vida               n200 0.8614 contra 0.7989  mejora 0.06248 [0.05629, 0.06867] gana
+  sabe_al_final                    n200 0.9366 contra 0.8835  mejora 0.05312 [0.03756, 0.06867] gana
+  gasto_de_aprender                n200 48.41 contra 82.3  mejora 33.88 [31.23, 36.54] gana
+  acierto_en_las_visitas           n200 0.9305 contra 0.8702  mejora 0.06026 [0.04914, 0.07138] gana
+  visitas_carro                    n200 0.9619 contra 0.8095  mejora 0.1524 [0.1229, 0.1819] gana
+  final_carro                      n200 0.9693 contra 0.8191  mejora 0.1503 [0.1067, 0.1939] gana
+  dominar_carro                    n200 6444 contra 8256  mejora 1813 [1182, 2444] gana
+  visitas_bajo                     n200 0.9961 contra 0.9978  mejora -0.001688 [-0.00325, -0.0001252] daña
+  final_bajo                       n200 0.9972 contra 0.9994  mejora -0.002231 [-0.004131, -0.0003309] daña
+  dominar_bajo                     n200 1.789e+04 contra 2.659e+04  mejora 8696 [6551, 1.084e+04] gana
+  visitas_alto                     n200 0.8333 contra 0.8032  mejora 0.03008 [0.01916, 0.041] gana
+  final_alto                       n200 0.8432 contra 0.8319  mejora 0.01131 [-0.003191, 0.02581] no daña
+  dominar_alto                     n200 2.147e+04 contra 2.625e+04  mejora 4785 [1436, 8135] gana
+  carro_tras_los_nuevos            n200 0.9775 contra 0.03467  mejora 0.9429 [0.9202, 0.9655] gana
+  energia_de_aprender_en_visitas   n200 9.129 contra 18.11  mejora 8.981 [8.489, 9.473] gana
+## v04_ctr_got contra v04
+  pasos_hasta_dominar_las_cinco    n200 5.42e+04 contra 6.031e+04  mejora 6115 [2807, 9424] gana
+  acierto_en_la_vida               n200 0.8614 contra 0.8458  mejora 0.01564 [0.0109, 0.02038] gana
+  sabe_al_final                    n200 0.9366 contra 0.9045  mejora 0.0321 [0.01889, 0.04531] gana
+  gasto_de_aprender                n200 48.41 contra 64.33  mejora 15.91 [14.3, 17.52] gana
+  acierto_en_las_visitas           n200 0.9305 contra 0.9041  mejora 0.02633 [0.01796, 0.03469] gana
+  visitas_carro                    n200 0.9619 contra 0.8779  mejora 0.08404 [0.06238, 0.1057] gana
+  final_carro                      n200 0.9693 contra 0.8707  mejora 0.09861 [0.06337, 0.1339] gana
+  dominar_carro                    n200 6444 contra 6417  mejora -26.61 [-218, 164.8] no daña
+  visitas_bajo                     n200 0.9961 contra 0.9995  mejora -0.003378 [-0.004634, -0.002121] daña
+  final_bajo                       n200 0.9972 contra 1  mejora -0.002808 [-0.004516, -0.001101] daña
+  dominar_bajo                     n200 1.789e+04 contra 1.714e+04  mejora -748.6 [-2168, 670.8] duda
+  visitas_alto                     n200 0.8333 contra 0.835  mejora -0.001692 [-0.01161, 0.008221] no daña
+  final_alto                       n200 0.8432 contra 0.8427  mejora 0.0005072 [-0.01388, 0.01489] no daña
+  dominar_alto                     n200 2.147e+04 contra 2.072e+04  mejora -748.4 [-3517, 2021] duda
+  carro_tras_los_nuevos            n200 0.9775 contra 0.02396  mejora 0.9536 [0.939, 0.9681] gana
+  energia_de_aprender_en_visitas   n200 9.129 contra 15.52  mejora 6.391 [5.924, 6.857] gana
+## v04_ctr contra v030
+  pasos_hasta_dominar_las_cinco    n200 4.996e+04 contra 8.165e+04  mejora 3.169e+04 [2.699e+04, 3.639e+04] gana
+  acierto_en_la_vida               n200 0.8634 contra 0.7989  mejora 0.06446 [0.05853, 0.0704] gana
+  sabe_al_final                    n200 0.9333 contra 0.8835  mejora 0.04981 [0.03455, 0.06507] gana
+  gasto_de_aprender                n200 30.1 contra 82.3  mejora 52.2 [49.67, 54.72] gana
+  acierto_en_las_visitas           n200 0.9334 contra 0.8702  mejora 0.06315 [0.05215, 0.07415] gana
+  visitas_carro                    n200 0.9713 contra 0.8095  mejora 0.1618 [0.1319, 0.1917] gana
+  final_carro                      n200 0.9668 contra 0.8191  mejora 0.1477 [0.1052, 0.1902] gana
+  dominar_carro                    n200 6475 contra 8256  mejora 1781 [1135, 2427] gana
+  visitas_bajo                     n200 0.9971 contra 0.9978  mejora -0.0007696 [-0.002402, 0.0008625] duda
+  final_bajo                       n200 0.9985 contra 0.9994  mejora -0.0009052 [-0.002304, 0.000493] duda
+  dominar_bajo                     n200 1.702e+04 contra 2.659e+04  mejora 9564 [7643, 1.149e+04] gana
+  visitas_alto                     n200 0.8317 contra 0.8032  mejora 0.02842 [0.01799, 0.03885] gana
+  final_alto                       n200 0.8345 contra 0.8319  mejora 0.002623 [-0.01242, 0.01767] no daña
+  dominar_alto                     n200 1.85e+04 contra 2.625e+04  mejora 7758 [4151, 1.136e+04] gana
+  carro_tras_los_nuevos            n200 0.9709 contra 0.03467  mejora 0.9362 [0.9108, 0.9616] gana
+  energia_de_aprender_en_visitas   n200 4.108 contra 18.11  mejora 14 [13.65, 14.36] gana
+## v04_ctr contra v04
+  pasos_hasta_dominar_las_cinco    n200 4.996e+04 contra 6.031e+04  mejora 1.035e+04 [7191, 1.351e+04] gana
+  acierto_en_la_vida               n200 0.8634 contra 0.8458  mejora 0.01762 [0.013, 0.02225] gana
+  sabe_al_final                    n200 0.9333 contra 0.9045  mejora 0.0288 [0.01527, 0.04233] gana
+  gasto_de_aprender                n200 30.1 contra 64.33  mejora 34.23 [32.8, 35.65] gana
+  acierto_en_las_visitas           n200 0.9334 contra 0.9041  mejora 0.02922 [0.02088, 0.03756] gana
+  visitas_carro                    n200 0.9713 contra 0.8779  mejora 0.09347 [0.07185, 0.1151] gana
+  final_carro                      n200 0.9668 contra 0.8707  mejora 0.09606 [0.05989, 0.1322] gana
+  dominar_carro                    n200 6475 contra 6417  mejora -58.28 [-388.3, 271.7] no daña
+  visitas_bajo                     n200 0.9971 contra 0.9995  mejora -0.002459 [-0.003835, -0.001084] daña
+  final_bajo                       n200 0.9985 contra 1  mejora -0.001482 [-0.002622, -0.000343] daña
+  dominar_bajo                     n200 1.702e+04 contra 1.714e+04  mejora 119.8 [-1048, 1288] no daña
+  visitas_alto                     n200 0.8317 contra 0.835  mejora -0.003354 [-0.01343, 0.006721] no daña
+  final_alto                       n200 0.8345 contra 0.8427  mejora -0.00818 [-0.02137, 0.005008] no daña
+  dominar_alto                     n200 1.85e+04 contra 2.072e+04  mejora 2224 [-668.7, 5116] no daña
+  carro_tras_los_nuevos            n200 0.9709 contra 0.02396  mejora 0.9469 [0.928, 0.9658] gana
+  energia_de_aprender_en_visitas   n200 4.108 contra 15.52  mejora 11.41 [11.14, 11.69] gana
+## v04_ctr_got contra v04_ctr
+  pasos_hasta_dominar_las_cinco    n200 5.42e+04 contra 4.996e+04  mejora -4237 [-7350, -1124] duda
+  acierto_en_la_vida               n200 0.8614 contra 0.8634  mejora -0.001983 [-0.006054, 0.002088] no daña
+  sabe_al_final                    n200 0.9366 contra 0.9333  mejora 0.003305 [-0.004706, 0.01131] no daña
+  gasto_de_aprender                n200 48.41 contra 30.1  mejora -18.32 [-19.79, -16.84] daña
+  acierto_en_las_visitas           n200 0.9305 contra 0.9334  mejora -0.002893 [-0.007436, 0.001651] no daña
+  visitas_carro                    n200 0.9619 contra 0.9713  mejora -0.009422 [-0.01637, -0.002473] duda
+  final_carro                      n200 0.9693 contra 0.9668  mejora 0.002552 [-0.01404, 0.01914] no daña
+  dominar_carro                    n200 6444 contra 6475  mejora 31.66 [-311.4, 374.7] no daña
+  visitas_bajo                     n200 0.9961 contra 0.9971  mejora -0.0009181 [-0.00265, 0.0008132] duda
+  final_bajo                       n200 0.9972 contra 0.9985  mejora -0.001326 [-0.003375, 0.0007231] duda
+  dominar_bajo                     n200 1.789e+04 contra 1.702e+04  mejora -868.5 [-2386, 649.4] duda
+  visitas_alto                     n200 0.8333 contra 0.8317  mejora 0.001662 [-0.008862, 0.01219] no daña
+  final_alto                       n200 0.8432 contra 0.8345  mejora 0.008687 [-0.00652, 0.02389] no daña
+  dominar_alto                     n200 2.147e+04 contra 1.85e+04  mejora -2972 [-5611, -333.1] daña
+  carro_tras_los_nuevos            n200 0.9775 contra 0.9709  mejora 0.00666 [-0.007494, 0.02081] no daña
+  energia_de_aprender_en_visitas   n200 9.129 contra 4.108  mejora -5.022 [-5.441, -4.603] daña
+## v04 contra v030
+  pasos_hasta_dominar_las_cinco    n200 6.031e+04 contra 8.165e+04  mejora 2.134e+04 [1.645e+04, 2.622e+04] gana
+  acierto_en_la_vida               n200 0.8458 contra 0.7989  mejora 0.04684 [0.03996, 0.05371] gana
+  sabe_al_final                    n200 0.9045 contra 0.8835  mejora 0.02101 [0.001337, 0.04069] gana
+  gasto_de_aprender                n200 64.33 contra 82.3  mejora 17.97 [15.29, 20.65] gana
+  acierto_en_las_visitas           n200 0.9041 contra 0.8702  mejora 0.03393 [0.02112, 0.04675] gana
+  visitas_carro                    n200 0.8779 contra 0.8095  mejora 0.06834 [0.03223, 0.1044] gana
+  final_carro                      n200 0.8707 contra 0.8191  mejora 0.05166 [-0.004523, 0.1078] no daña
+  dominar_carro                    n200 6417 contra 8256  mejora 1839 [1224, 2455] gana
+  visitas_bajo                     n200 0.9995 contra 0.9978  mejora 0.00169 [0.000685, 0.002695] gana
+  final_bajo                       n200 1 contra 0.9994  mejora 0.0005772 [-0.0002056, 0.00136] no daña
+  dominar_bajo                     n200 1.714e+04 contra 2.659e+04  mejora 9444 [7618, 1.127e+04] gana
+  visitas_alto                     n200 0.835 contra 0.8032  mejora 0.03177 [0.02194, 0.04161] gana
+  final_alto                       n200 0.8427 contra 0.8319  mejora 0.0108 [-0.002503, 0.02411] no daña
+  dominar_alto                     n200 2.072e+04 contra 2.625e+04  mejora 5534 [1913, 9154] gana
+  carro_tras_los_nuevos            n200 0.02396 contra 0.03467  mejora -0.01072 [-0.03606, 0.01463] duda
+  energia_de_aprender_en_visitas   n200 15.52 contra 18.11  mejora 2.591 [2.188, 2.993] gana

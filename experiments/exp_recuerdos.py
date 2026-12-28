@@ -15,8 +15,9 @@ import exp_forma as F
 import exp_ver as V
 import numpy as np
 
-CRIT = X.RAIZ / "experiments" / "recuerdos_criterios.json"
-SALIDA = X.RAIZ / "results" / "recuerdos"
+TANDA = os.environ.get("RECUERDOS", "recuerdos")            # recuerdos2: la forma que no vuelve a empezar desde una rama vieja
+CRIT = X.RAIZ / "experiments" / f"{TANDA}_criterios.json"
+SALIDA = X.RAIZ / "results" / TANDA
 JUEGOS = ("carro", "atrapar", "acrobot", "montana")
 VISTA = ("calle", "espejo", "quietud", "quietud_carro")
 
@@ -92,6 +93,7 @@ def leer(mundo: str) -> dict:
             sys.exit(f"{mundo}, {c}: {len(L)} de {len(S)}. La tanda no está completa, no se mira")
         M[c] = medidas(mundo, L, K)
         if mundo == "secuencia":
+            out.setdefault("pierde_cartpole", {})[c] = float(np.mean([X.fase(r, "alto")["sabe"]["carro"]["acierto"] < 0.5 for r in L.values()]))
             out.setdefault("primera_pelota", {})[c] = float(np.nanmean([primera_pelota(r) for r in L.values()]))
         if mundo in VISTA and "ctr" in c:
             out.setdefault("cambios_por_la_vista", {})[c] = float(np.mean([V.por_la_vista(r, 1) for r in L.values()]))

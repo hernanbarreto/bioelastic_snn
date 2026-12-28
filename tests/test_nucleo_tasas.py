@@ -94,6 +94,7 @@ PIEZAS = {
     "ramas_ver_contrasta": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True}, "sueno": None},
     "ramas_contrasta_sobre_04": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True}, "sueno": None,
                                  "explorar": 1000.0, "silencio": True, "sustento": True, "retro": 0.0, "eta": 0.1, "soltar": 0.01},
+    "ramas_vuelve": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True, "vuelve": True}, "sueno": None},
     "ramas_ver_explorar": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "desmiente": True}, "sueno": None,
                            "explorar": 500.0, "silencio": True, "sustento": True},
     "sin_varias": {"sin": ("reactivacion", "rafaga", "sesgos")},

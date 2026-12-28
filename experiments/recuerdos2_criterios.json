@@ -1,0 +1,225 @@
+{
+ "cuando": "2026-12-28, antes de correr ninguna vida con estas semillas",
+ "pregunta": "¿la red con recuerdos, corregida para no volver a empezar desde una rama vieja, es mejor que la 0.4.0 en la vida entera, sin la pérdida que tenía en W4?",
+ "condiciones": [
+  "v04",
+  "v04_ctr_vue",
+  "v04_ctr_vue_has"
+ ],
+ "condiciones_dichas": {
+  "v04": "la red vigente, 0.4.0, escrita entera. Duerme",
+  "v04_ctr_vue": "los recuerdos con vuelve=True: si buscó mientras aprendía y no encontró, sigue en una copia de lo último que aprendió. No duerme",
+  "v04_ctr_vue_has": "la candidata: la misma, y duerme como la 0.4.0 mientras no haya ninguna rama guardada (hasta_ramas). Donde nada paga ni cuesta, como en los bancos externos, no hay ramas y es la 0.4.0 bit a bit: no hay que elegir entre juegos y bancos"
+ },
+ "candidata": "v04_ctr_vue_has. Dormir al principio puede costar pasos: en piloto, 4 200 más hasta dominar las cinco, IC del 95 % de 4 850. Si el balance de la secuencia la separa de v04_ctr_vue, se dice y se pesa contra lo que el sueño da en los bancos",
+ "desafios": {
+  "atrapar": {
+   "juego": "atrapar",
+   "racha": 40,
+   "tope": 40000,
+   "quedarse": 10000
+  },
+  "espejo": {
+   "juego": "atrapar",
+   "espejo": true,
+   "racha": 40,
+   "tope": 40000,
+   "quedarse": 10000
+  }
+ },
+ "guiones": {
+  "espejo": {
+   "fases": [
+    "atrapar",
+    "espejo",
+    "atrapar"
+   ],
+   "examen": 4000
+  }
+ },
+ "semillas": {
+  "w4": {
+   "primera": [
+    60000,
+    60600
+   ],
+   "ampliacion": [
+    60600,
+    61200
+   ]
+  },
+  "secuencia": {
+   "primera": [
+    61200,
+    61500
+   ],
+   "ampliacion": [
+    61500,
+    61800
+   ]
+  },
+  "pong": {
+   "primera": [
+    61800,
+    61900
+   ],
+   "ampliacion": [
+    61900,
+    62000
+   ]
+  },
+  "calle": {
+   "primera": [
+    62000,
+    62200
+   ],
+   "ampliacion": [
+    62200,
+    62400
+   ]
+  },
+  "espejo": {
+   "primera": [
+    62400,
+    62500
+   ],
+   "ampliacion": [
+    62500,
+    62600
+   ]
+  },
+  "quietud_carro": {
+   "primera": [
+    62600,
+    62700
+   ],
+   "ampliacion": [
+    62700,
+    62800
+   ]
+  },
+  "carro": {
+   "primera": [
+    62800,
+    62900
+   ],
+   "ampliacion": [
+    62900,
+    63000
+   ]
+  },
+  "atrapar": {
+   "primera": [
+    63000,
+    63100
+   ],
+   "ampliacion": [
+    63100,
+    63200
+   ]
+  },
+  "acrobot": {
+   "primera": [
+    63200,
+    63300
+   ],
+   "ampliacion": [
+    63300,
+    63400
+   ]
+  },
+  "montana": {
+   "primera": [
+    63400,
+    63500
+   ],
+   "ampliacion": [
+    63500,
+    63600
+   ]
+  },
+  "quietud": {
+   "primera": [
+    63600,
+    63700
+   ],
+   "ampliacion": [
+    63700,
+    63800
+   ]
+  }
+ },
+ "tandas": {
+  "w4": [
+   "primera"
+  ],
+  "secuencia": [
+   "primera"
+  ],
+  "pong": [
+   "primera"
+  ],
+  "calle": [
+   "primera"
+  ],
+  "espejo": [
+   "primera"
+  ],
+  "quietud_carro": [
+   "primera"
+  ],
+  "carro": [
+   "primera"
+  ],
+  "atrapar": [
+   "primera"
+  ],
+  "acrobot": [
+   "primera"
+  ],
+  "montana": [
+   "primera"
+  ],
+  "quietud": [
+   "primera"
+  ]
+ },
+ "comparaciones": [
+  [
+   "v04_ctr_vue_has",
+   "v04"
+  ],
+  [
+   "v04_ctr_vue",
+   "v04"
+  ],
+  [
+   "v04_ctr_vue_has",
+   "v04_ctr_vue"
+  ]
+ ],
+ "decide": {
+  "regla": "la 13 de README 2.5: el balance contra la red vigente en la vida entera. IC del 97.5 %, dos miradas por mundo como máximo. Cada mundo se lee una vez, cuando su tanda está completa",
+  "balance_en_la_secuencia_en_orden": [
+   "pasos hasta dominar las cinco fases",
+   "acierto en toda la vida",
+   "lo que sabe al final",
+   "gasto de aprender"
+  ],
+  "entra": "mejora el balance contra la 0.4.0 en la secuencia y no hace perder una capacidad en ningún mundo",
+  "perder_una_capacidad": "dejar de dominar lo que la otra domina, o vivir o jugar claramente peor en un mundo. No hay un corte: se informa cada pérdida con su intervalo y se pesa contra lo que gana",
+  "que_se_amplia": "el mundo donde la duda cambiaría la decisión"
+ },
+ "que_refutaria_la_explicacion": {
+  "volver_a_empezar_era_la_causa_en_w4": "contra la 0.4.0 la anticipación en W4 sigue 0.010 abajo o más, o la vida pierde con el IC entero",
+  "no_pisa_lo_dejado": "en la secuencia, más del 5 % de las vidas sabe menos de 0.5 de CartPole tras los juegos nuevos. Una versión anterior perdía 3 de 40: pisaba la rama que había dejado a medias"
+ },
+ "lo_que_se_espera": {
+  "de_donde": "pilotos con semillas 10000 a 10640: están inflados",
+  "w4": "vida igual y anticipación 0.005 abajo de la 0.4.0",
+  "secuencia": "unos 5 000 a 12 000 pasos menos hasta dominar las cinco, CartPole tras los nuevos 0.98 contra 0.01, y la mitad del gasto",
+  "lo_que_no_sirvio": "no contar como fallo el precio de existir: la anticipación en W4 cayó a 0.943. Pedir que los fallos sean más que los de siempre: 0.957, igual que sin eso. Darle a cada rama sus episodios para repasar: menos gasto que repasar todo, pero 0.016 menos en las visitas"
+ },
+ "motor": "BIOELASTIC_NUCLEO=1, comprobado contra Python antes de medir",
+ "por_que_otra": "recuerdos_criterios.json midió v04_ctr y v04_ctr_got. Contra la 0.4.0 ganan la secuencia y la calle, y pierden algo en W4: v04_ctr, 404 pasos de vida [79, 729] y 0.014 de anticipación. La causa: en W4 se falla en la mitad de los pasos, porque existir cuesta energía; la red busca seguido y, al no encontrar, seguía desde una rama vieja y perdía lo aprendido desde entonces"
+}

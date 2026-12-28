@@ -18,7 +18,8 @@ except (RuntimeError, OSError) as e:
     pytest.skip(f"núcleo no disponible: {e}", allow_module_level=True)
 
 SUENO = {**{k: v for k, v in SUENO_DEFECTO.items() if k not in ("seguro", "bloque", "repasos_por_paso")}, "theta_on": 0.001, "n_sonda": 40, "n_ausente": 40}
-CASOS = {"default": dict(modos_eps=0.3), "con_sueno": dict(modos_eps=0.3, sueno=SUENO), "sin_modos": {}, "reservorio": dict(regla="res", modos_eps=0.3)}
+CASOS = {"default": dict(modos_eps=0.3), "con_sueno": dict(modos_eps=0.3, sueno=SUENO), "sin_modos": {}, "reservorio": dict(regla="res", modos_eps=0.3),
+         "vuelta": dict(modos_eps=0.3, retro=0.0), "vuelta_con_sueno": dict(modos_eps=0.3, sueno=SUENO, retro=0.0)}
 
 
 def _vivir(rapida, por_columnas, lote, kw):
@@ -43,7 +44,7 @@ def _vivir(rapida, por_columnas, lote, kw):
 def test_igual_a_la_referencia(caso, por_columnas):
     (a, da, sa, ta), (b, db, sb, tb) = (_vivir(q, por_columnas, 10, CASOS[caso]) for q in (False, True))
     assert np.array_equal(da, db) and np.array_equal(sa, sb) and ta == tb
-    assert all(np.array_equal(x, y) for x, y in zip(a.W[1:] + a.b[1:], b.W[1:] + b.b[1:]))
+    assert all(np.array_equal(x, y) for x, y in zip(a.W[1:] + a.b[1:] + a.Y[1:], b.W[1:] + b.b[1:] + b.Y[1:]))
     if a.sueno is not None:
         assert a.sueno.resumen() == b.sueno.resumen() and a.sueno.repasos > 0
     if a.vm is not None:

@@ -163,7 +163,7 @@ _CONOCE = {"plasticidad", "compuerta", "ocultas", "eta", "amp", "resolucion", "s
 _IGNORA = {"sentidos", "rala_activas"}
 _SUENO = {"memoria", "por_asamblea", "n_dg", "k_dg", "n_sonda", "muestras", "max_ausentes", "n_ausente", "max_repasos", "chequeo",
           "margen_fiel", "k", "seguro", "bloque", "repasos_por_paso", "theta_on", "theta_off", "n_max", "n_min", "theta_ctx",
-          "prioridad", "separacion", "indice", "reposo", "goteo", "reserva", "cobra_hipocampo", "semilla_giro"}
+          "prioridad", "separacion", "indice", "reposo", "goteo", "reserva", "hasta_ramas", "cobra_hipocampo", "semilla_giro"}
 
 
 def config_cerebro(kw: dict) -> dict:
