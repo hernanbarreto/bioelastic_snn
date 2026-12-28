@@ -8347,15 +8347,17 @@ La red tardaba 82 pasos porque espera que su media de 100 pasos salga de lo norm
 **En medición, sobre la 0.4.0** (`experiments/recuerdos_criterios.json`): notar por contraste con las otras guardadas (`contrasta=True`), que en piloto baja la primera pelota perdida del 41 al 5 % de las visitas, y
 seguir mejorando lo guardado con lo que practica.
 
-**Reposo atento: lo nuevo despierta a la que ya sabía** (`suficiencia=dict(despierta="sin_pago")`; `experiments/exp_atento.py`, criterios en `experiments/atento_criterios.json`; en medición).
-La suficiencia lee los fallos en la energía. Donde no hay energía que contar no hay fallos, y una red en reposo no aprendía nada de lo nuevo. Diagnóstico, 3 vidas: tras saber Pong bajo, 4 000 imágenes de
-MNIST dividido no abrieron ningún evento de aprendizaje, y acertaba entre 0.16 y 0.39, con cuatro clases. La 0.4.0 no tiene el problema, porque no descansa. La pieza suma lo que el error de anticipación pasa de lo
-habitual en la misma rama, y despierta si la suma llega al doble de lo más que había llegado en lo suyo. Entonces recuerda, y si nada guardado es de esto aprende en una copia.
+**Sin evidencia no se declara conforme** (`suficiencia=dict(evidencia=True)`; `experiments/exp_atento.py`, criterios en `experiments/atento3_criterios.json`; en medición).
+La suficiencia dice que lo que sabe alcanza contando cobros y fallos en la energía. Donde no hay energía que contar no puede saberlo, y una red en reposo no aprendía nada de lo nuevo: tras saber Pong bajo, 4 000 imágenes
+de MNIST dividido no abrieron ningún evento de aprendizaje, y acertaba 0.26 con cuatro clases (20 vidas que llegaron al banco en reposo). La 0.4.0 no tiene el problema, porque no descansa. Con la pieza, si pasa sin energía el
+doble de lo que suele pasar entre dos consecuencias, y al menos los 100 pasos que tarda en saber qué ve, la red deja el reposo o la práctica y aprende en una rama aparte. Al volver la energía repone la que estaba.
 
-- **Pendiente: despertar por sorpresa también donde hay energía** (`despierta="siempre"`, construida y sin medir). Con `sin_pago`, en un mundo con energía algo nuevo que todavía no costó nada no la despierta: espera
-  a fallar. Esa no es la forma final. Se eligió primero porque donde hay energía la red es bit a bit la misma, y las mediciones hechas siguen valiendo. Falta comparar las dos, y contar cuántas veces la otra
-  despierta donde nada cambió.
-- **El núcleo en Rust no tiene mundos sin energía.** Con energía da lo mismo que la referencia en Python; el camino sin energía está escrito y ninguna prueba lo recorre. La medición es en Python.
+- **Despertar por sorpresa no alcanzó, y no entra.** La primera forma despertaba cuando el error de anticipar el símbolo pasaba, sostenido, el doble de lo más que había pasado en lo suyo (224d7c86). Con 10 semillas
+  preinscritas despertaron 9: la marca había subido mientras la red practicaba. Corregido eso, con otras 20, una no despertó y tres lo hicieron unas 2 000 imágenes tarde, y perdieron los primeros dígitos
+  (`results/atento`, `results/atento2`). El criterio preinscrito contaba si despertaba alguna vez, y por su letra pasaba con 19 de 20. Con dos clases, el error de contestar siempre lo mismo se parece al que ya tenía en Pong.
+- **Pendiente: notar lo nuevo donde hay energía.** Esta pieza actúa solo sin energía, y por eso las demás mediciones siguen valiendo. En un mundo con energía, algo nuevo que todavía no costó nada no
+  despierta a la red hasta que falla. Falta una señal: la sorpresa por el símbolo y por lo que se ve, juntas, es la candidata.
+- **El núcleo en Rust no tiene mundos sin energía**, así que ahí la pieza no actúa. La medición es en Python.
 
 **Limitaciones.** Dos juegos y una variante de uno: nada fuera de los juegos. El injerto y las ramas se midieron en la misma secuencia. Salvo donde se
 dice, el default es el que no duerme (la forma completa se midió contra el 0.3.0, que duerme); las enmiendas 4 y 6 usan semillas distintas y sus columnas no se comparan entre sí. Son decenas de medidas: una sola que apenas se separa de cero pesa poco.
