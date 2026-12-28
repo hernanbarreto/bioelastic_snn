@@ -8,6 +8,6 @@ lanzar() { # carpeta, cola, registro
 lanzar contraste cola_recuerdos.sh results/recuerdos/cola.log      # la 0.4.0 con recuerdos: la primera
 lanzar golpe cola_recuerdos2.sh results/recuerdos2/cola.log      # los recuerdos corregidos: espera a la anterior
 lanzar capas cola_capas5.sh results/capas/cola5.log                # permutados y Breakout de la 0.4.0
-lanzar necesaria cola_fallo.sh results/necesaria/fallo.log         # la compuerta que se abre por el fallo
+lanzar fallo cola_fallo_rec.sh results/fallo_recuerdos.log            # la red reducida y la compuerta por fallo, sobre la 0.4.0 con recuerdos
 lanzar transferencia cola_ejes.sh results/transferencia/ejes/cola.log   # marco con ejes y soltar sobre la 0.4.0
 lanzar entera cola_entera.sh results/entera/cola.log               # la red entera; se turna con cola_ejes.sh
