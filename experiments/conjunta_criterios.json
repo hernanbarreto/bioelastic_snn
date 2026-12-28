@@ -430,7 +430,8 @@
     },
     "decide": "la regla 13 contra la 0.5.0. Cada pieza, h y r son la red con una sola: se queda si sin ella se pierde algo demostrado en MountainCar, la montaña lenta o Acrobot"
    },
-   "se_informa": "el décimo peor y cuántas vidas no dominan, además de la media"
+   "se_informa": "el décimo peor y cuántas vidas no dominan, además de la media",
+   "resultado_w4": "pasó. 6 000 pares: mueren 161 vidas con horizonte y repaso contra 152 de la 0.5.0, +0.15 puntos [-0.49, 0.79]; vida -24 pasos [-107, 59]; antes de los 10 000 pasos, 27 contra 18, sin demostrar. Gasta 0.4 % más, demostrado. Nota sobre la candidata de la enmienda 4: la 0.5.0 muere en 2.5 % de las vidas y no en el 1.0 % que dieron aquellas 600, así que parte de su diferencia pudo ser suerte de la vara. No cambia lo leído: no pasó con la regla escrita. Se vuelve a medir en el escalón 2 con miles de pares"
   },
   "escalon_2": "el azar que baja, sobre lo que quede, con la necesidad mandando. Tres formas como mucho, pensadas desde lo que se vea por dentro en las 21 muertes, y diagnóstico con 92000 a 92599, ya leídas, antes de preinscribir",
   "escalon_3": "el premio, rehecho"
