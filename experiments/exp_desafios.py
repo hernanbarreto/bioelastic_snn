@@ -90,6 +90,8 @@ CONDICIONES.update(v04_sol=dict(_V04, **_SOL), v04_sol_mar=dict(_V04, **_SOL, **
                    entera=dict(CONDICIONES["v04_ctr"], **_SOL, **_MAR, marco_rama=True),
                    entera_got=dict(CONDICIONES["v04_ctr_got"], **_SOL, **_MAR, marco_rama=True),
                    entera_sorteada=dict(CONDICIONES["v04_ctr"], **_SOL, **_MAR, marco_rama=True, marco_azar=True))
+for _n, _v in dict(eli1=1.0, eli3=3.0, eli10=10.0).items():       # elegir entre las experiencias, piloto
+    CONDICIONES[f"entera_{_n}"] = {**CONDICIONES["entera"], "ramas": {**CONDICIONES["entera"]["ramas"], "elige": _v}}
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
 _OPUESTOS = {"carro": ((0, 1),), "w4": ()}
 

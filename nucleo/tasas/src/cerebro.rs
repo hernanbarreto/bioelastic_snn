@@ -593,7 +593,12 @@ impl Cerebro {
             Some(r) => {
                 let vuelta = if c.profundidad.is_some() { red.y.len() } else { 0 };
                 let corteza = if ramas_accion { 0 } else { red.w.len() + red.b.len() + vuelta };
-                Some(Ramas::nuevas(r, (n_acc + 1) * nf + corteza + if c.marco_rama { (2 * c.marco_ejes.len() + 3) * (ns - n_acc) } else { 0 }, ns, c.semilla)?)
+                if r.elige > 0.0 && ejes.is_none() {
+                    return Err("elige pide el marco con ejes".into());
+                }
+                let mut q = Ramas::nuevas(r, (n_acc + 1) * nf + corteza + if c.marco_rama { (2 * c.marco_ejes.len() + 3) * (ns - n_acc) } else { 0 }, ns, c.semilla)?;
+                (q.voto.nf, q.voto.desde) = (nf, n_entrada + n_oculta);
+                Some(q)
             }
             None => None,
         };
@@ -1372,6 +1377,9 @@ impl Cerebro {
         let k = ganancia * delta / norma;
         if !self.congelada {
             let mut n = aplicar(&mut self.wc, &self.ec, g.eta_critico * k, res) + aplicar(&mut self.wa, &self.ea, g.eta_actor * k, res);
+            if let Some(r) = self.ramas.as_mut().filter(|r| r.voto.tasa > 0.0 && r.suelta() && !r.prueba) {
+                n += r.aprenden(g.eta_actor * ganancia * delta);
+            }
             if self.c.soltar > 0.0 && self.ramas.as_ref().is_none_or(|r| r.suelta()) {
                 let f = if self.pierde > self.gana { (self.pierde - self.gana) / (self.pierde + self.gana) } else { 0.0 };
                 let a = match self.c.soltar_por.as_str() {
@@ -1425,6 +1433,12 @@ impl Cerebro {
             return self.c.accion_reposo.unwrap_or(self.a_prev);
         }
         dgemv(&self.wa, &self.phi, &mut self.logit);
+        let vota = !self.sabe();
+        let vota = self.ramas.as_mut().filter(|r| vota && r.voto.tasa > 0.0 && r.suelta() && !r.prueba);
+        let voto = vota.is_some();
+        if let Some(r) = vota {
+            r.opinan(&self.phi, &mut self.logit);
+        }
         for (l, s) in self.logit.iter_mut().zip(sesgo) {
             *l += s;
         }
@@ -1478,6 +1492,9 @@ impl Cerebro {
             for (e, f) in fila.iter_mut().zip(&self.phi) {
                 *e = *e * gl + c * f;
             }
+        }
+        if voto {
+            self.ramas.as_mut().unwrap().traza(&self.pi, a, gl);
         }
         let ocultas = self.n_entrada..self.n_entrada + self.h.len();
         if self.sin.rasgos_actor {
