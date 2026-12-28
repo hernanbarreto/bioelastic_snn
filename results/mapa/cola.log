@@ -1478,3 +1478,4 @@ quietud_carro v06 111578 [('carro', 3072, True, 0.25), ('carro', 100000, False, 
 quietud_carro v06_mapa 111578 [('carro', 3441, True, 0.324), ('carro', 100000, False, 0.986)] 3.2 s
 quietud_carro v06 111579 [('carro', 3497, True, 0.244), ('carro', 100000, False, 1.0)] 1.0 s
 quietud_carro v06_mapa 111579 [('carro', 3314, True, 0.282), ('carro', 100000, False, 0.99)] 3.3 s
+LISTO mapa

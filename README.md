@@ -9423,7 +9423,32 @@ piezas, apagadas, en los dos motores y con tests en `tests/test_turnos.py`:
 
 - **No se puede decir «elige» a secas.** Por la regla escrita hacía falta que eligiera en los tres, porque en los tres la que ayuda le gana a la recién nacida. En diseño se había dicho que atrapar no lo medía; con 200 pares sí lo mide, con poco margen (+0.056 [0.027, 0.085]).
 - **Lo que estorba deja de estorbar en los tres**, y con las piezas todas aciertan más desde el principio. La recién nacida sube 0.181 en atrapar, 0.128 en esquivar y 0.107 en Pong.
-- **En los otros mundos** (30 pares, contra la 0.6.0 en medición): las familias salen 2 375 ± 791 y 4 556 ± 1 060 pasos antes, y el espejo se domina 844 ± 122 pasos antes. En CartPole suelto el retorno de toda la vida baja 5.1 ± 1.7 de 479. En el Pong que evoluciona, −0.43 ± 0.33 niveles: sin resolver.
+
+**El costo y lo que acelera, confirmado: doce mundos contra la 0.6.0 tal como fue medida** (IC 97.5 %, positivo es a favor). Esa 0.6.0 no se adopta, porque en W4 vive menos y muere más que la 0.5.0. **Esto no describe a la próxima red:** cuando se sepa la base corregida se decide qué se repite.
+
+| Mundo | Medida | Pares | Con las piezas | 0.6.0 medida | Diferencia |
+|---|---|---|---|---|---|
+| Familia, con símbolo | pasos en dominar los tres | 100 | **13 840** | 15 310 | +1 476 [560, 2 393] |
+| Familia, con símbolo | primeros 100 del tercero | 100 | **0.925** | 0.894 | +0.032 [0.013, 0.051] |
+| Familia, sin símbolo | pasos en dominar los tres | 100 | **15 240** | 16 560 | +1 323 [126, 2 521] |
+| Familia, sin símbolo | primeros 100 del tercero | 100 | **0.925** | 0.858 | +0.067 [0.045, 0.088] |
+| Espejo | pasos en dominarlo | 100 | **1 568** | 2 302 | +734 [528, 940] |
+| Espejo | primeros 40 al volver a atrapar | 100 | **0.462** | 0.333 | +0.129 [0.037, 0.220] |
+| Espejo | lo que sabe de él al final | 100 | 0.593 | 0.510 | +0.083 [−0.034, 0.201] |
+| Secuencia | acierto en toda la vida | 200 | **0.896** | 0.890 | +0.006 [0.001, 0.011] |
+| Secuencia | gasto de aprender | 200 | **39.0** | 41.5 | +2.4 [0.9, 3.9] |
+| Secuencia | pasos en dominar las cinco | 200 | 33 540 | 35 710 | +2 176 [−476, 4 829] |
+| Atrapar suelto | acierto en toda la vida | 100 | **0.979** | 0.947 | +0.032 [0.028, 0.035] |
+| Acrobot suelto | retorno de toda la vida | 100 | −125.1 | −117.3 | **−7.8 [−14.6, −1.1]** |
+| Acrobot suelto | retorno final | 100 | −109.0 | −102.6 | −6.4 [−13.0, 0.2] |
+| CartPole suelto | retorno de toda la vida | 200 | 476.2 | 478.1 | −1.9 [−3.8, 0.0] |
+| Pong que evoluciona | nivel | 200 | 17.02 | 17.14 | −0.12 [−0.42, 0.18] |
+| MountainCar suelto | retorno final | 100 | −135.1 | −135.2 | +0.1 [−2.7, 3.0] |
+| Calle | pasos en dominar el cruce | 100 | 5 552 | 5 414 | −138 [−372, 96] |
+| Quietud en Pong y en CartPole | acierto | 40 y 40 | 0.9995 y 0.996 | 0.9999 y 0.995 | sin diferencia demostrada |
+
+- **Una pérdida demostrada: Acrobot.** Su causa no se buscó. En CartPole la pérdida que se veía en diseño, 5.1 ± 1.7, queda en 1.9, sin demostrar.
+- **En W4 las piezas no existen:** el cuerpo no tiene actos opuestos y no hay marco. Diez vidas dan idéntico con y sin ellas sobre la 0.6.0, y cinco sobre la 0.5.0. No arreglan ni agravan lo que pierde ahí la 0.6.0.
 - **No sirvió:** subir la tasa del marco, o bajarla según cuántas veces vio la línea; actuar con menos hábito mientras no ubica; callar la línea que no encaja con sus vecinas, que hunde lo que sabe del espejo al final (−0.345 ± 0.068); acomodar la fila entera en cada paso; poner el cero en el medio de la fila, que ayuda igual a la recién nacida; que todas las
   experiencias opinen en cada intento, o que actúe el promedio de todas.
 - **Tampoco era** el período crítico ni la pérdida de plasticidad en las ocultas: sin símbolo la corteza no aprende, y reponerlos no cambia nada. Era el actor.
