@@ -13,7 +13,7 @@ import pytest
 
 from bioelastic.mundo import Agente, Genoma, Mundo, config
 from bioelastic.mundo.agente import indices_sentidos, n_entrada
-from bioelastic.mundo.cerebro import COMPUERTAS, PLASTICIDADES, CerebroTasas
+from bioelastic.mundo.cerebro import COMPUERTAS, DEFECTO_040, PLASTICIDADES, CerebroTasas
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "experiments"))
@@ -25,7 +25,8 @@ G = Genoma.defecto().valores()
 
 
 def _c(compuerta="siempre", plasticidad="completa", **kw):
-    kw.setdefault("periodo_critico", 0)      # las pruebas de cada compuerta, sin período crítico
+    """Las pruebas de cada compuerta: sin período crítico y sin la suficiencia, que también la cierra."""
+    kw = {**DEFECTO_040, "periodo_critico": 0, **kw}
     return CerebroTasas(20, 6, G, np.random.default_rng(0), plasticidad=plasticidad, compuerta=compuerta,
                         ocultas=(8, 8), semilla=3, **kw)
 
