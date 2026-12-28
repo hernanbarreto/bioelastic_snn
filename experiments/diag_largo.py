@@ -26,9 +26,13 @@ VARIANTES = {"marca": {"rastro_marca": True}, "prisa": PRISA, "insiste": {"ramas
 
 
 _todo = J.brazo
+HR = {**J.X.CONDICIONES["v05_sep"], **J.C["piezas"]["horizonte"], **J.C["piezas"]["repaso"]}        # el escalón 1
+SOBRE = {"hr": HR, "hr_varia3": {**HR, "varia": 3.0}, "hr_ensaya": {**HR, "ramas": {**HR["ramas"], "ensaya": 3.0}}, "hr_las_dos": {**HR, "varia": 3.0, "logro": {"prisa": 2.0}}}
 
 
 def brazo(b: str) -> dict:
+    if b in SOBRE:
+        return dict(SOBRE[b])
     return {**_todo("todo"), **VARIANTES[b]} if b in VARIANTES else _todo(b)
 
 

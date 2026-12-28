@@ -28,6 +28,8 @@ pub struct ConfRamas {
     pub mejora: bool,
     /// Una vuelta que no mejora no es la última.
     pub insiste: bool,
+    /// Si una vuelta no mejora, antes de descansar ensaya con tantas veces el azar de siempre. 0: no.
+    pub ensaya: f64,
     pub desmiente: bool,
     pub contrasta: bool,
     pub vuelve: bool,
@@ -57,6 +59,7 @@ impl Default for ConfRamas {
             directa: false,
             mejora: false,
             insiste: false,
+            ensaya: 0.0,
             desmiente: false,
             contrasta: false,
             vuelve: false,
@@ -244,6 +247,9 @@ pub struct Practica {
     /// Practica mientras mejore, aunque no falle: la vuelta se adopta si cobró más por paso que la mejor anterior.
     mejora: bool,
     insiste: bool,
+    ensaya: f64,
+    /// 0: vuelta común; 1: ensaya; 2: lo ensayado, a prueba.
+    ensayo: u8,
     ingreso: f64,
     pasos: u64,
     pub pagados: [i64; 2],
@@ -406,6 +412,8 @@ impl Ramas {
                 directa: c.directa,
                 mejora: c.mejora,
                 insiste: c.insiste,
+                ensaya: c.ensaya,
+                ensayo: 0,
                 ingreso: 0.0,
                 pasos: 0,
                 pagados: [0, 0],
@@ -726,6 +734,11 @@ impl Ramas {
 
     pub fn vacia(&self) -> bool {
         self.r.is_empty()
+    }
+
+    /// Cuánto más azar lleva el acto: al ensayar.
+    pub fn ensayando(&self) -> Option<f64> {
+        self.practica.as_ref().filter(|p| p.ensayo == 1).map(|p| p.ensaya)
     }
 
     pub fn practicando(&self) -> bool {
@@ -1073,6 +1086,7 @@ impl Ramas {
             }
             let mut m = 0;
             if let Some(p) = self.practica.as_mut().filter(|p| p.fase != Fase::Reposo) {
+                p.ensayo = 0;
                 (p.fase, p.copia) = (Fase::Reposo, None);
                 v.poner(&self.todas[self.actual.unwrap()].pesos);
             }
@@ -1193,6 +1207,7 @@ impl Practica {
             suf.cambios.push((suf.t, true));
         }
         suf.poner_cerrada();
+        self.ensayo = 0;
         self.fase = Fase::Reposo;
         r.anota(que);
         v.poner(&r.todas[self.de.unwrap()].pesos);
@@ -1255,7 +1270,21 @@ impl Practica {
             if self.directa {
                 // siguió aprendiendo una vuelta entera y siempre alcanzó: lo guardado se pone al día. Si falló alguna vez, sigue
                 let q = &mut r.todas[o];
+                if self.ensayo == 1 {
+                    self.ensayo = 2;
+                    self.quedan = tt * 2f64.powi(q.vueltas);
+                    (self.n, self.k, self.ingreso, self.pasos) = (0.0, 0, 0.0, 0);
+                    return Some((0, false));
+                }
                 let tasa = self.ingreso / self.pasos as f64;
+                if self.mejora && self.ensaya > 0.0 && self.ensayo == 0 && q.tasa.is_some_and(|m| tasa <= m) {
+                    self.ensayo = 1;
+                    self.quedan = tt * 2f64.powi(q.vueltas);
+                    (self.n, self.k, self.ingreso, self.pasos) = (0.0, 0, 0.0, 0);
+                    v.poner(&q.pesos);
+                    r.anota("ensaya");
+                    return Some((r.n, true));
+                }
                 if self.mejora && q.tasa.is_some_and(|m| tasa <= m) {
                     // dejó de mejorar: vuelve lo guardado, y descansa hasta el próximo fallo
                     (q.mejoraba, q.k) = (self.insiste, 0);

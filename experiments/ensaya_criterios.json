@@ -1,0 +1,13 @@
+{
+ "experimento": "Ensayar cuando una vuelta de práctica no mejora, sobre el escalón 1 (la 0.5.0 con separa, horizonte y repaso)",
+ "fecha": "2026-12-28, antes de medir ninguna vida de más de 14 000 pasos",
+ "forma": "una sola. Si una vuelta de práctica no supera a lo guardado, vuelve a lo guardado, da una vuelta con el triple de azar que no se juzga y otra con el azar de siempre que sí. Si supera a lo guardado se adopta y la siguiente es común; si no, descansa como hasta ahora. El triple viene del piloto anterior y es un número puesto a mano",
+ "por_que": "las trabadas de Acrobot no encuentran nunca el camino corto. Practicar siempre con el triple de azar las baja de 20 a 10 de 200, y cuesta caídas en CartPole y pasos en la secuencia porque varía también donde no hace falta",
+ "diseno": {
+  "acrobot": "200 vidas, 79500 a 79699, contra 20 trabadas del escalón 1, 10 con el triple siempre y 3 de la 0.5.0",
+  "juegos": "40 vidas, 79400 a 79439: CartPole y la secuencia",
+  "w4": "600 ya leídas, 92000 a 92599, solo para descartar un daño grande; después, 3 000 pares nuevos"
+ },
+ "sigue_si": "las trabadas bajan a 12 o menos de 200, y ni CartPole ni la secuencia muestran pérdida demostrada en sus 40 vidas. Es diseño: la confirmación se escribe aparte, con semillas nuevas",
+ "se_informa": "el décimo peor y cuántas quedan trabadas, además de la media"
+}

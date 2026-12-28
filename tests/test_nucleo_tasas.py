@@ -138,6 +138,15 @@ def test_cada_pieza(pieza):
     _comparar("carro", 21, 2500, PIEZAS[pieza])
 
 
+@pytest.mark.parametrize("mundo, semilla, pasos", (("carro", 1, 9000), ("carro", 6, 5000), ("acrobot", 4, 5000)))
+def test_ensayar_cuando_una_vuelta_no_mejora(mundo, semilla, pasos):
+    """Con vueltas cortas: una no mejora, ensaya con más azar y prueba lo ensayado; lo adopta, lo descarta o descansa. Los dos motores, igual."""
+    red, _, _ = _comparar(mundo, semilla, pasos, {"ramas": {**RECUERDOS, "separa": True, "ensaya": 3.0}, "suficiencia": {"evidencia": True, "tasa": 2.0, "alfa": 0.3},
+                                                  "sueno": None, "horizonte": 1.0, "consecuencia": True, "rastro": 10.0})
+    que = [q for _, q, _ in red.ram.historia]
+    assert "ensaya" in que and que.index("ensaya") > que.index("practica") and {"adopta", "descarta la copia", "no mejora"} & set(que[que.index("ensaya"):])
+
+
 def test_las_candidatas_a_la_0_7_0_en_el_camino():
     """Premio por llegar antes, repaso contra su marca y práctica que insiste, donde el camino se repasa."""
     _comparar("montana", 61002, 6000, PIEZAS["siete"])

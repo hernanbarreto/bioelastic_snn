@@ -28,6 +28,10 @@ Mientras mejore (mejora=True). Alcanzar no es el máximo: en Acrobot llegar siem
 19 000 pasos de 200 000. Acá practica también sin fallos: apenas guarda, da una vuelta, y otra mientras cada una cobre por paso más que la mejor
 anterior. La primera que no la supera se descarta y ahí descansa. No hay margen puesto a mano: por azar un récord es cada vez más raro.
 
+Ensaya (ensaya = k > 1; candidata). Una vuelta que no mejora puede querer decir que ya no hay nada mejor, o que lo mejor nunca apareció: en Acrobot las que se
+quedan en un camino mediocre no llegan nunca por el corto. Antes de descansar, y solo entonces, vuelve a lo guardado y da una vuelta con k veces el azar de siempre,
+que no se juzga, y otra con el de siempre, que sí. Si supera a lo guardado se adopta, y la que sigue vuelve a ser común. Si no, variar tampoco mejora: descansa.
+
 Lo que cuesta. Practicar sin pagar los errores no se puede en un solo mundo: los de la copia los paga la red, mientras practica y en sus
 turnos. La cota es la vigilancia de siempre: dos fallos cercanos y la copia se va.
 """
@@ -48,7 +52,8 @@ def evidencia(k_o: int, n_o: float, k_c: int, n_c: float) -> float:
 
 
 class Practica:
-    def __init__(self, umbral: float = 20.0, directa: bool = False, mejora: bool = False, insiste: bool = False):
+    def __init__(self, umbral: float = 20.0, directa: bool = False, mejora: bool = False, insiste: bool = False, ensaya: float = 0.0):
+        self.ensaya, self.ensayo = float(ensaya), 0     # cuánto más azar al ensayar; 0: vuelta común, 1: ensaya, 2: lo ensayado, a prueba
         self.insiste = bool(insiste)            # una vuelta que no mejora no es la última: descansa cada vez más y vuelve a probar (candidata a la 0.7.0)
         self.mejora = bool(mejora)              # practica mientras mejore, aunque no falle
         self.ingreso, self.pasos = 0.0, 0       # lo cobrado en esta vuelta
@@ -79,7 +84,7 @@ class Practica:
             suf.cerrada = True
             suf.cambios.append((suf.t, True))
         suf.A = suf.M = 0.0
-        self.fase = None
+        self.fase, self.ensayo = None, 0
         ram.anota(que)
         return self._poner(ram, self.de.pesos)
 
@@ -87,6 +92,10 @@ class Practica:
         if self.fase is not None:
             self._poner(ram, self.de.pesos)
         self.fase = self.copia = None
+        self.ensayo = 0
+
+    def otra_vuelta(self, T: float, o) -> None:
+        self.quedan, self.n, self.k, self.ingreso, self.pasos = T * 2 ** o.vueltas, 0.0, 0, 0.0, 0
 
     def paso(self, ram, suf, antes: bool, sabe: bool) -> tuple[int, bool] | None:
         """Un paso en reposo o practicando. None: sigue lo de siempre. Si no, sinapsis cambiadas y si cambió de pesos."""
@@ -125,7 +134,16 @@ class Practica:
             if self.quedan > 0:
                 return 0, False
             if self.directa:                                # siempre alcanzó: lo guardado se pone al día. Si falló alguna vez, sigue
+                if self.ensayo == 1:
+                    self.ensayo = 2
+                    self.otra_vuelta(T, o)
+                    return 0, False
                 tasa = self.ingreso / self.pasos
+                if self.mejora and self.ensaya and self.ensayo == 0 and o.tasa is not None and tasa <= o.tasa:
+                    self.ensayo = 1
+                    self.otra_vuelta(T, o)
+                    ram.anota("ensaya")
+                    return self._poner(ram, o.pesos), True
                 if self.mejora and o.tasa is not None and tasa <= o.tasa:
                     o.mejoraba, o.k = self.insiste, 0              # dejó de mejorar: vuelve lo guardado, y descansa hasta el próximo fallo
                     self.espera = T * 4 ** o.vueltas

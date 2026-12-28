@@ -16,7 +16,7 @@ from bioelastic.mundo import nucleo  # noqa: E402
 
 HR = {**J.X.CONDICIONES["v05_sep"], **J.C["piezas"]["horizonte"], **J.C["piezas"]["repaso"]}
 P = {"logro": {"prisa": 2.0}}
-B = {"v05": J.X.CONDICIONES["v05"], "hr": HR, "varia3": {**HR, "varia": 3.0}, "prisa": {**HR, **P}, "las_dos": {**HR, "varia": 3.0, **P}}
+B = {"v05": J.X.CONDICIONES["v05"], "hr": HR, "varia3": {**HR, "varia": 3.0}, "prisa": {**HR, **P}, "las_dos": {**HR, "varia": 3.0, **P}, "ensaya": {**HR, "ramas": {**HR["ramas"], "ensaya": 3.0}}}
 m, n = sys.argv[1], int(sys.argv[3])
 for b in sys.argv[2].split(","):
     V = []

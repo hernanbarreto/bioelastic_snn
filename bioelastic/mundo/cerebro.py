@@ -1865,6 +1865,8 @@ class CerebroTasas(AprendizTresFactores):
             temperatura = temperatura * (self.pulso + (1.0 - self.pulso) * falta)
         if self.varia != 1.0 and self.ram is not None and self.ram.practicando:
             temperatura = temperatura * self.varia
+        if self.ram is not None and self.ram.practica is not None and self.ram.practica.ensayo == 1:
+            temperatura = temperatura * self.ram.practica.ensaya
         logit = self.W_a.w @ self.phi
         if self._con_turnos():
             self.ram.turnos.actua(self.W_a.w, self.phi, logit)

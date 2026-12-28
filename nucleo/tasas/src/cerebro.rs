@@ -1720,6 +1720,9 @@ impl Cerebro {
             }
             temperatura *= self.c.pulso + (1.0 - self.c.pulso) * falta;
         }
+        if let Some(k) = self.ramas.as_ref().and_then(|r| r.ensayando()) {
+            temperatura *= k;
+        }
         if self.c.varia != 1.0 && self.ramas.as_ref().is_some_and(|r| r.practicando()) {
             temperatura *= self.c.varia;
         }
