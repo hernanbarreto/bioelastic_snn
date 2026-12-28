@@ -1,0 +1,13 @@
+{
+ "que_es": "la 0.5.0: la 0.4.0 con recuerdos por contraste, soltar, marco con las coordenadas de cada rama y el repaso repartido en la vigilia (entera_got). Lo que la decide en la vida de desafíos, W4 y los juegos está en entera_criterios.json, ya medido",
+ "bancos": {
+  "cuando": "2026-12-28, antes de correr el repaso repartido sobre la 0.4.0 en ningún banco",
+  "pregunta": "¿cuánto cuesta repartir el repaso en lugar de dormir, en el MNIST dividido por clases?",
+  "por_que": "en los bancos no hay acción: la 0.5.0 es ahí la 0.4.0 con el repaso repartido, porque con ramas en toda la red no se puede dormir. Medido con la red sin la vuelta que aprende, 20 semillas: durmiendo 0.810, repartido 0.779, sin repaso 0.386",
+  "redes": {"v04": "la 0.4.0, que duerme: las vidas de version04_criterios.json", "v05": "la misma, con el repaso repartido", "sin_repaso": "la misma, sin ningún repaso"},
+  "bancos": {"smnist_mir": "con la tasa que el banco le calibró a la 0.4.0, 0.03", "smnist_mir_comun": "con la tasa única del cerebro, 0.1"},
+  "semillas": [41000, 41019],
+  "medidas": {"final": "acierto en las cinco tareas al terminar: decide", "en_linea": "acierto antes de aprender cada lote"},
+  "decide": "regla 13. v05 contra v04, IC del 97.5 %: la pérdida se informa y se pesa. Se pierde la capacidad si v05 queda más cerca de sin_repaso que de v04"
+ }
+}
