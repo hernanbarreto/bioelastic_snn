@@ -1813,6 +1813,9 @@ impl Cerebro {
             }
         }
         assert!(a < self.n_acc, "la probabilidad acumulada no llega a 1");
+        if self.con_turnos() {
+            self.ramas.as_mut().unwrap().opinar(a, &self.wa, &self.phi, t);
+        }
         let gl = self.gamma * self.g.lam;
         for (e, f) in self.ec.iter_mut().zip(&self.phi) {
             *e = *e * gl + f;

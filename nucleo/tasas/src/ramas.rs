@@ -753,6 +753,14 @@ impl Ramas {
         t.actua(wa, otro, phi, logit);
     }
 
+    pub fn opinar(&mut self, a: usize, wa: &[f64], phi: &[f64], temp: f64) {
+        let (todas, abierta, n) = (&self.todas, self.actual, self.todas.len());
+        let t = self.turnos.as_mut().unwrap();
+        if t.opina > 0.0 {
+            t.opinar(a, phi, temp, wa, self.r.iter().copied().filter(|&i| Some(i) != abierta).map(|i| (i, &todas[i].pesos.wa[..])), n);
+        }
+    }
+
     pub fn resultado(&mut self, cobro: bool, pierde: bool, wa: &mut [f64]) -> f64 {
         let (todas, abierta) = (&self.todas, self.actual);
         let conocida = self.en_lo_nuevo && self.r.iter().any(|&i| Some(i) != abierta && self.normal(&self.cerca, i));
