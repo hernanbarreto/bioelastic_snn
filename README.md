@@ -9406,20 +9406,23 @@ que decide. En la calle y en cuatro de las cinco medidas del espejo no hay difer
 **Los turnos, confirmados en su primera forma: lo que estorba deja de estorbar, y no elige** (100 pares, sobre la 0.5.0 con `separa`). Con la que estorba última, contra la recién nacida: atrapar +0.002 [−0.032, 0.035] y esquivar −0.010 [−0.037, 0.018]; sin turnos, −0.182 y −0.311. En el espejo sabe más al final, +0.181 [0.093, 0.268]. **Costo:** 3 550
 pasos más en la secuencia [189, 6 911]. Por ese costo no entra así.
 
-**Lo que frenaba era ubicarse, no elegir** (diseño, sin confirmar; `agent/onda`, condición `v06_mapa`; ± error estándar). Con el mapa de las líneas nuevas dado, y nada de qué hacer, quien vivió atrapar acierta 0.90 en los primeros 20 intentos y la recién nacida 0.28 (30 vidas, sobre la 0.6.0 en medición). Sin él tarda decenas de intentos en ubicarlas. Cuatro
+**Lo que frenaba era ubicarse** (`agent/onda`, condición `v06_mapa`; diseño con ± error estándar, salvo donde dice confirmado). Con el mapa de las líneas nuevas dado, y nada de qué hacer, quien vivió atrapar acierta 0.90 en los primeros 20 intentos y la recién nacida 0.28 (30 vidas, sobre la 0.6.0 en medición). Sin él tarda decenas de intentos en ubicarlas. Cuatro
 piezas, apagadas, en los dos motores y con tests en `tests/test_turnos.py`:
 
 - **La onda** (`marco_onda=8`). Emparejar de a dos líneas se difunde despacio. Después de cada paso la actividad sigue sola por las vecinas que ya conoce y acomoda la fila. Solo pasa por donde el acto contrario se vuelve, así el salto con que empieza otro intento no cuenta como vecindad.
 - **Averiguar** (`averigua=12`). Una línea sin ubicar valía 0, y 0 también es «la tengo encima»: quien sabe atrapar se quedaba quieto, y quieto no la ubicaba nunca. Ahora el acto del que no se sabe a dónde lleva recibe un empujón que se gasta con los intentos. La que ya sabía atrapar pasa de 0.353 ± 0.018 a 0.507 ± 0.024, y la recién nacida de 0.437 a 0.507.
 - **Turnos solo en lo que no reconoce** (`turnos="nuevo"`), y **lo propio que ya cobró cinco veces seguidas no se pone en duda** hasta abrir otra rama. Sin esto último, en el Pong que evoluciona una racha mala por dificultad abría la búsqueda en 27 de 30 vidas y en 25 terminaba borrando lo que leía del marco; bajaba 1.00 ± 0.34 niveles.
 
-| Con las dos vividas y la que estorba última, primeros 100 intentos | Vidas | Recién nacida | 0.6.0 en medición, contra su recién nacida | Con las piezas, contra su recién nacida |
-|---|---|---|---|---|
-| Esquivar | 30; 40 y 40 | 0.848 y 0.836 | −0.197 ± 0.022 | +0.018 ± 0.017 y **+0.057 ± 0.009** |
-| Atrapar | 30; 40 y 40 | 0.512 y 0.530 | −0.175 ± 0.019 | +0.021 ± 0.020 y −0.007 ± 0.027 |
-| Pong en líneas nuevas | 30 | 0.810 | −0.235 ± 0.027 | −0.036 ± 0.037 |
+**Confirmado: elige en uno de los tres juegos** (`experiments/mapa_criterios.json`, subido antes de medir, 5c130b52; vidas en `results/mapa`; 200 pares, IC 97.5 %, sobre la 0.6.0 en su confirmación). Con las dos experiencias vividas y la que estorba última, primeros 100 intentos:
 
-- **Todavía no se puede decir que elija.** En esquivar apunta a que sí. Atrapar no lo mide sobre esta base: haber vivido solo atrapar da casi lo mismo que no haber vivido nada (0.548 contra 0.530). Pong en líneas nuevas sí tiene margen, 0.939 contra 0.810, y ahí no elige.
+| Tercer juego, en líneas nuevas | Recién nacida | Solo la que ayuda | Estorba última | Estorba última contra recién nacida | Lo mismo en la 0.6.0, sin las piezas |
+|---|---|---|---|---|---|
+| Esquivar | 0.840 | 0.961 | **0.886** | **+0.046 [0.034, 0.057]: elige** | −0.217 [−0.236, −0.197] |
+| Atrapar | 0.512 | 0.569 | 0.523 | +0.011 [−0.019, 0.040]: no se demuestra | −0.200 [−0.219, −0.182] |
+| Pong | 0.832 | 0.927 | 0.816 | −0.015 [−0.039, 0.008]: no elige | −0.269 [−0.290, −0.249] |
+
+- **No se puede decir «elige» a secas.** Por la regla escrita hacía falta que eligiera en los tres, porque en los tres la que ayuda le gana a la recién nacida. En diseño se había dicho que atrapar no lo medía; con 200 pares sí lo mide, con poco margen (+0.056 [0.027, 0.085]).
+- **Lo que estorba deja de estorbar en los tres**, y con las piezas todas aciertan más desde el principio. La recién nacida sube 0.181 en atrapar, 0.128 en esquivar y 0.107 en Pong.
 - **En los otros mundos** (30 pares, contra la 0.6.0 en medición): las familias salen 2 375 ± 791 y 4 556 ± 1 060 pasos antes, y el espejo se domina 844 ± 122 pasos antes. En CartPole suelto el retorno de toda la vida baja 5.1 ± 1.7 de 479. En el Pong que evoluciona, −0.43 ± 0.33 niveles: sin resolver.
 - **No sirvió:** subir la tasa del marco, o bajarla según cuántas veces vio la línea; actuar con menos hábito mientras no ubica; callar la línea que no encaja con sus vecinas, que hunde lo que sabe del espejo al final (−0.345 ± 0.068); acomodar la fila entera en cada paso; poner el cero en el medio de la fila, que ayuda igual a la recién nacida; que todas las
   experiencias opinen en cada intento, o que actúe el promedio de todas.
