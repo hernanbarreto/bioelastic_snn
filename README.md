@@ -8350,6 +8350,16 @@ La red tardaba 82 pasos porque espera que su media de 100 pasos salga de lo norm
 **En medición, sobre la 0.4.0** (`experiments/recuerdos_criterios.json`): notar por contraste con las otras guardadas (`contrasta=True`), que en piloto baja la primera pelota perdida del 41 al 5 % de las visitas, y
 seguir mejorando lo guardado con lo que practica.
 
+**Reposo atento: lo nuevo despierta a la que ya sabía** (`suficiencia=dict(despierta="sin_pago")`; `experiments/exp_atento.py`, criterios en `experiments/atento_criterios.json`; en medición).
+La suficiencia lee los fallos en la energía. Donde no hay energía que contar no hay fallos, y una red en reposo no aprendía nada de lo nuevo. Diagnóstico, 3 vidas: tras saber Pong bajo, 4 000 imágenes de
+MNIST dividido no abrieron ningún evento de aprendizaje, y acertaba entre 0.16 y 0.39, con cuatro clases. La 0.4.0 no tiene el problema, porque no descansa. La pieza suma lo que el error de anticipación pasa de lo
+habitual en la misma rama, y despierta si la suma llega al doble de lo más que había llegado en lo suyo. Entonces recuerda, y si nada guardado es de esto aprende en una copia.
+
+- **Pendiente: despertar por sorpresa también donde hay energía** (`despierta="siempre"`, construida y sin medir). Con `sin_pago`, en un mundo con energía algo nuevo que todavía no costó nada no la despierta: espera
+  a fallar. Esa no es la forma final. Se eligió primero porque donde hay energía la red es bit a bit la misma, y las mediciones hechas siguen valiendo. Falta comparar las dos, y contar cuántas veces la otra
+  despierta donde nada cambió.
+- **El núcleo en Rust no tiene mundos sin energía.** Con energía da lo mismo que la referencia en Python; el camino sin energía está escrito y ninguna prueba lo recorre. La medición es en Python.
+
 **Limitaciones.** Dos juegos y una variante de uno: nada fuera de los juegos. El injerto y las ramas se midieron en la misma secuencia. Salvo donde se
 dice, el default es el que no duerme (la forma completa se midió contra el 0.3.0, que duerme); las enmiendas 4 y 6 usan semillas distintas y sus columnas no se comparan entre sí. Son decenas de medidas: una sola que apenas se separa de cero pesa poco.
 

@@ -1,0 +1,1 @@
+{"cond": "v04", "semilla": 701, "juego": true, "juego_acierto": 0.8833333333333333, "jugados": 25000, "ramas": 0, "en_reposo": false, "tras_0": [0.996, 1.0, 0.0, 0.0], "tras_1": [0.832, 0.96, 0.968, 0.956], "final": 0.9289999999999999, "primeras_recien": 0.998, "primeras_al_final": 0.8959999999999999, "eventos": 3949.0, "repasos": 1020.0, "alarmas": 7.0}
