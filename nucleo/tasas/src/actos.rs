@@ -130,6 +130,9 @@ impl Actos {
     /// El acto, estando en la línea v, tuvo el efecto c; peso: cuánto se conoce la línea. Devuelve si cambió qué acto se hace para alguna.
     pub fn vive(&mut self, v: usize, acto: usize, c: usize, peso: f64) -> bool {
         let i = Self::intencion(&self.mapa, acto);
+        // lo que hacen en otras líneas no desmiente lo que hacen en esta
+        let k = (0..self.n).map(|j| self.vistos[(1 + v) * self.n + j]).fold(f64::INFINITY, f64::min);
+        let peso = peso * (k / (k + 1.0));
         if self.tanteo.is_some() {
             return self.tantear(v, i, c, peso);
         }

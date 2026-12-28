@@ -83,6 +83,8 @@ class Actos:
     def vive(self, v: int, acto: int, c: int, peso: float) -> bool:
         """El acto, en la línea v, tuvo el efecto c; peso: cuánto se conoce la línea. Devuelve si cambió qué acto se hace para alguna."""
         i, cada = self.mapa.index(acto), []
+        k = min(float(self.vistos[(1 + v) * self.n + j]) for j in range(self.n))
+        peso *= k / (k + 1.0)                                # lo que hacen en otras líneas no desmiente lo que hacen en esta
         if self.tanteo is not None:
             return self._tantear(v, i, c, peso)
         for j in range(self.n):
