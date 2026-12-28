@@ -31,11 +31,6 @@ menos de 37 oportunidades. Las dos barreras separadas dan la histéresis.
 Alerta (alerta=True). La sorpresa de la anticipación llega antes que el fallo: el mundo dejó de parecerse a lo esperado.
 Sola no abre nada, porque un cambio que no hace fallar no obliga a aprender. Deja la vigilancia a mitad de camino, A >= h / 2
 (el arranque adelantado de los CUSUM), y ahí un solo fallo alcanza.
-
-Sin evidencia no se declara conforme (evidencia=True). Que lo que sabe alcanza lo dice contando cobros y fallos. Donde no hay energía que contar,
-como un banco de imágenes, no puede saberlo, y una red en reposo no aprendía nada de lo nuevo. Si pasa sin energía el doble de lo que
-suele pasar entre dos consecuencias, deja de creer que alcanza y vuelve a aprender, en una rama aparte (ramas.py, sin_energia). Donde hay energía
-no cambia nada: la vida es bit a bit la misma. El doble es el mismo de la sequía.
 """
 from __future__ import annotations
 
@@ -44,10 +39,7 @@ import math
 
 class Suficiencia:
     def __init__(self, tasa: float = 0.05, razon: float = 10.0, alfa: float = 0.05, sequia: float = 2.0,
-                 tau_gasto: float = 1000.0, alerta: bool = False, evidencia: bool = False):
-        self.evidencia = bool(evidencia)
-        self.hace = 0               # pasos desde la última consecuencia: un cobro o un golpe
-        self.intervalo = 0.0        # lo que suele pasar entre dos: la media de las últimas
+                 tau_gasto: float = 1000.0, alerta: bool = False):
         self.golpe = math.log(razon)
         self.pend = tasa - tasa / razon
         self.h = math.log((1.0 - alfa) / alfa)
@@ -62,7 +54,6 @@ class Suficiencia:
         self.M = self.A = 0.0
         self.cerrada = False
         self.fallo = False
-        self.ingreso = 0.0          # lo que el mundo dio o quitó en este paso, sin lo que la red gastó
         self.t = 0
         self.fallos = 0
         self.cambios: list[tuple[int, bool]] = []        # (paso, queda cerrada)
@@ -73,20 +64,11 @@ class Suficiencia:
         s = self.costo if self.costo > 0 else self.premio
         return max(1.0, s / self.gasto) if self.gasto > 0 else 1.0
 
-    def a_oscuras(self) -> bool:
-        """Un paso sin energía que contar. ¿Pasó bastante más de lo que suele pasar entre dos consecuencias?"""
-        self.hace += 1
-        return self.hace > self.sequia * self.intervalo
-
-    def poner(self, cerrada: bool) -> None:
-        self.cerrada, self.fallo, self.A, self.M = bool(cerrada), False, 0.0, 0.0
-        self.cambios.append((self.t, self.cerrada))
-
     def paso(self, dE: float, gasto: float, sorpresa: bool = False) -> bool:
         """Un paso de vida. Devuelve si lo que sabe alcanza."""
         self.t += 1
         self.gasto += max(self.a_g, 1.0 / self.t) * (gasto - self.gasto)
-        ingreso = self.ingreso = dE + gasto
+        ingreso = dE + gasto
         tol = 0.01 * gasto          # redondeo, no un umbral: los premios y los golpes son mucho mayores
         self.sin_cobrar += gasto
         pierde = 0.0
@@ -99,10 +81,6 @@ class Suficiencia:
         elif self.premio > 0 and self.sin_cobrar > self.sequia * max(self.premio, self.costo):
             pierde = max(self.premio, self.costo)
             self.sin_cobrar = 0.0
-        self.hace += 1
-        if abs(ingreso) > tol:
-            self.intervalo += (0.1 if self.intervalo else 1.0) * (self.hace - self.intervalo)
-            self.hace = 0
         self.fallo = pierde > 0
         if self.fallo:
             self.fallos += 1

@@ -50,10 +50,8 @@ def default_030():
 def test_aprendiz_del_default_en_los_bancos():
     cr = EX.criterios()
     ap, hp = EX.externo_aprendiz({"cerebro": {}}, "smnist_mir", cr)
-    assert ap == "h3c_lo_vm_go" and hp["retro"] == 0.0 and hp["eta"] == cr["externo"]["eta_default"]["smnist_mir"]     # con ramas no se duerme
-    from bioelastic.mundo.cerebro import DEFECTO_030, DEFECTO_040
-    ap4, hp4 = EX.externo_aprendiz({"cerebro": dict(DEFECTO_040)}, "smnist_mir", cr)
-    assert ap4 == "h3c_lo_vm_se" and hp4 == hp
+    assert ap == "h3c_lo_vm_se" and hp["retro"] == 0.0 and hp["eta"] == cr["externo"]["eta_default"]["smnist_mir"]
+    from bioelastic.mundo.cerebro import DEFECTO_030
     ap, hp = EX.externo_aprendiz({"cerebro": dict(DEFECTO_030)}, "smnist_mir", cr)
     assert ap == "h3c_lo_vm_se" and "retro" not in hp and hp["eta"] == 0.03
     assert EX.externo_aprendiz({"cerebro": {"sueno": None, "modos": 0.0}}, "smnist_mir", cr) is None       # la vuelta va con la velocidad por modo

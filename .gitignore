@@ -15,6 +15,7 @@ bench/lenguaje/rust/target/
 bench/lenguaje/rust/target*/
 nucleo/target*/
 nucleo/tasas/target*/
+nucleo/rivales/target*/
 nucleo/build/
 nucleo/target-v3/
 results/dendritas/pesos/

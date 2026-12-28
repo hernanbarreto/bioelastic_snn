@@ -695,14 +695,10 @@ def construir(aprendiz: str, sizes, hp: dict, seed: int, xi: float = 0.1):
     if a == "h3c_lo_vm":         # velocidad por modo local con salida en log-odds (criterios_modos.json)
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"], retro=hp.get("retro"),
                         profundidad=hp.get("profundidad"))
-    if a in ("h3c_lo_vm_se", "h3c_lo_vm_go"):      # el default con sueño por necesidad de episodios (criterios_etapa5_se.json), o con ese repaso repartido
+    if a == "h3c_lo_vm_se":      # el default con sueño por necesidad de episodios (criterios_etapa5_se.json)
         su = dict({k: hp[k] for k in CLAVES_SN if k in hp}, memoria="episodica")
-        red, kw = RedTasas, {}
-        if a == "h3c_lo_vm_go":
-            from exp_repaso import ConRepaso
-            red, kw = ConRepaso, {"goteo": True}
-        return red(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"], sueno=su,
-                   retro=hp.get("retro"), profundidad=hp.get("profundidad"), **kw)
+        return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"], sueno=su,
+                        retro=hp.get("retro"), profundidad=hp.get("profundidad"))
     if a == "h3c_lo_vm_rd":      # el default con el repaso despierto (README 6.25, H1)
         return RedTasas(sizes, "h3c", hp["eta"], seed, salida="logodds", modos_eps=hp["eps"],
                         repaso={"kappa": hp["kappa"], "largo": int(hp["largo"])})

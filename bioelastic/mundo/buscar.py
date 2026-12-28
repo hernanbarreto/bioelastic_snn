@@ -85,7 +85,6 @@ class Interfaz:
     """La de `juegos.AgenteCerebro`, sin símbolo."""
 
     ACTO_REPOSO, N_ACTOS, N_SENTIDOS = 0, N_ACTOS, N_OJO + N_ACTOS
-    OPUESTOS = ((1, 2), (3, 4))          # qué actos se oponen, atrás y adelante: lo sabe el cuerpo (cerebro.con_cuerpo)
 
     @staticmethod
     def codificar(o: Obs, accion_previa: int) -> np.ndarray:

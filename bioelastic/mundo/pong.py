@@ -37,14 +37,13 @@ from typing import NamedTuple
 
 import numpy as np
 
-from .cerebro import DEFECTO_030, DEFECTO_040, CerebroTasas, con_cuerpo
+from .cerebro import DEFECTO_030, CerebroTasas
 from .genoma import Genoma
 from .repaso_despierto import MemoriaReciente
 from .senales import Emocion, Homeostasis
 
 BAJAR, QUIETO, SUBIR = 0, 1, 2
 N_ACTOS = 3
-OPUESTOS = ((BAJAR, SUBIR),)  # qué actos se oponen, atrás y adelante: lo sabe el cuerpo (cerebro.con_cuerpo)
 N_SITIOS = 8
 
 
@@ -275,10 +274,8 @@ def codificar(o: ObsPong, cfg: ConfigPong, previo: np.ndarray, accion_previa: in
 # ---------------------------------------------------------------------- versiones del cerebro
 VERSIONES = {
     # el default vigente (README 4.1): salida en log-odds, velocidad por modo 0.3, tasa 0.1, período crítico de
-    # 4 000 pasos, compuerta g3, vuelta que aprende, exploración corregida, recuerdos con repaso repartido, soltar y marco propio
+    # 4 000 pasos, compuerta g3, sueño de episodios, vuelta que aprende y exploración corregida
     "default": {},
-    # el default 0.4.0: el mismo, sin recuerdos, soltar ni marco, y durmiendo
-    "v040": dict(DEFECTO_040),
     # el default entre 6.26 y 6.37 (paquete 0.3.0): tasa 0.3, sin la vuelta que aprende ni la exploración
     "v030": dict(DEFECTO_030),
     # el default entre 6.14 y 6.26 (paquete 0.2.0): el mismo, sin sueño
@@ -302,9 +299,7 @@ BASE: dict = {}
 def base_anterior(paquete: str = "0.2.0") -> None:
     """Para los experimentos medidos contra un default anterior: en este proceso, «default» y las versiones que parten de él
     vuelven a ser las de ese paquete. Se llama solo al correr el experimento, no al importarlo."""
-    if paquete not in ("0.2.0", "0.3.0", "0.4.0"):
-        raise ValueError(f"no hay un default {paquete!r}")
-    BASE.update(DEFECTO_040 if paquete == "0.4.0" else DEFECTO_030, **({"sueno": None} if paquete == "0.2.0" else {}))
+    BASE.update(DEFECTO_030, **({"sueno": None} if paquete == "0.2.0" else {}))
 
 
 def config_version(version: str) -> dict:
@@ -322,7 +317,7 @@ class AgentePong:
         g = (genoma or Genoma.defecto()).valores()
         self.g = g
         self.rng = np.random.default_rng(semilla)
-        kw = con_cuerpo(config_version(version), OPUESTOS)
+        kw = config_version(version)
         kw.setdefault("accion_reposo", 1)       # dormida, la paleta se queda (README 6.26)
         tendencia = kw.pop("tendencia", 0.0)          # temperatura por la tendencia (README 6.23)
         self.g = g = g.con(**kw.pop("genes", {}))     # genes distintos de los del default (README 6.38)

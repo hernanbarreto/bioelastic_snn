@@ -27,7 +27,6 @@ import numpy as np
 from . import acrobot, atrapar, carro, montana, pong
 from . import cerebro as _cerebro
 from .cerebro import CerebroTasas
-from .desafios import Interfaz as _DESAFIOS
 from .genoma import NOMBRES, Genoma
 
 _RAIZ = Path(__file__).resolve().parents[2] / "nucleo" / "tasas"
@@ -160,11 +159,11 @@ SACABLES = getattr(_cerebro, "SACABLES", {})        # un cerebro.py anterior a `
 # lo que el núcleo conoce; lo demás tiene que valer lo de siempre
 _CONOCE = {"plasticidad", "compuerta", "ocultas", "eta", "amp", "resolucion", "semilla", "escala_rasgos", "p_azar", "tau", "kappa",
            "tau_balance", "tau_error", "eps_pred", "theta", "delta", "tau_lento", "periodo_critico", "salida", "modos", "sueno",
-           "accion_reposo", "explorar", "tau_explorar", "silencio", "sustento", "suficiencia", "precios", "sin", "ramas", "lee_anticipo", "soltar", "tau_soltar", "marco", "eta_marco", "marco_azar", "soltar_por", "marco_por", "marco_ejes", "marco_rama"} | ({"profundidad", "retro"} & set(_DEFECTO))
+           "accion_reposo", "explorar", "tau_explorar", "silencio", "sustento", "suficiencia", "precios", "sin", "ramas", "lee_anticipo", "soltar", "tau_soltar", "marco", "eta_marco", "marco_azar", "soltar_por", "marco_por", "marco_ejes"} | ({"profundidad", "retro"} & set(_DEFECTO))
 _IGNORA = {"sentidos", "rala_activas"}
 _SUENO = {"memoria", "por_asamblea", "n_dg", "k_dg", "n_sonda", "muestras", "max_ausentes", "n_ausente", "max_repasos", "chequeo",
           "margen_fiel", "k", "seguro", "bloque", "repasos_por_paso", "theta_on", "theta_off", "n_max", "n_min", "theta_ctx",
-          "prioridad", "separacion", "indice", "reposo", "goteo", "reserva", "hasta_ramas", "cobra_hipocampo", "semilla_giro"}
+          "prioridad", "separacion", "indice", "reposo", "goteo", "reserva", "cobra_hipocampo", "semilla_giro"}
 
 
 def config_cerebro(kw: dict) -> dict:
@@ -172,7 +171,6 @@ def config_cerebro(kw: dict) -> dict:
     if set(kw) - set(_DEFECTO):
         raise TypeError(f"CerebroTasas no tiene {sorted(set(kw) - set(_DEFECTO))}")
     c = {**_DEFECTO, **kw}
-    c = _cerebro.resolver(c)
     for k, v in c.items():
         if k not in _CONOCE | _IGNORA and v != _DEFECTO[k] and v:
             raise SinNucleo(f"{k}={v!r} no está en el núcleo")
@@ -187,8 +185,7 @@ def config_cerebro(kw: dict) -> dict:
         raise SinNucleo("el núcleo solo tiene el sueño de episodios por necesidad")
     out["sueno"] = s
     suf = c.get("suficiencia")
-    # evidencia solo cambia la vida donde falta la energía, y en los mundos del núcleo no falta nunca
-    out["suficiencia"] = {k: v for k, v in suf.items() if k != "evidencia"} if isinstance(suf, dict) else {} if suf else None
+    out["suficiencia"] = dict(suf) if isinstance(suf, dict) else {} if suf else None
     r = c.get("ramas")
     r = dict(r) if isinstance(r, dict) else {"maximo": int(r)} if r else None
     if r is not None:
@@ -222,7 +219,6 @@ def _numeros(x):
 
 MUNDOS = {"pong": (pong.ConfigPong, 1), "carro": (carro.ConfigCarro, None), "montana": (montana.ConfigMontana, montana.NADA),
           "acrobot": (acrobot.ConfigAcrobot, acrobot.NADA), "atrapar": (atrapar.ConfigAtrapar, atrapar.NADA)}
-OPUESTOS = {"pong": pong.OPUESTOS, **{m.__name__.rpartition(".")[2]: m.Interfaz.OPUESTOS for m in (carro, montana, acrobot, atrapar)}}
 
 
 def _mundo(nombre: str):
@@ -238,7 +234,7 @@ def pedido(mundo: str, semilla: int, pasos: int, version: str = "default", cereb
     los argumentos de CerebroTasas (y `genes`, `tendencia`) que van sobre los de la versión. explorar_azar: el control de README 6.35
     (`sus_azar` de exp_progreso), con esa semilla para el sorteo: el sesgo de explorar aprende de un momento cualquiera de los últimos 1 000."""
     Conf, reposo = _mundo(mundo)
-    kw = _cerebro.con_cuerpo({**pong.config_version(version), **(cerebro or {})}, OPUESTOS[mundo])
+    kw = {**pong.config_version(version), **(cerebro or {})}
     kw.setdefault("accion_reposo", reposo)
     ag = _agente(kw, semilla, genoma)
     if explorar_azar is not None:
@@ -349,7 +345,7 @@ def pedido_desafios(guion: list[dict], n_fases: int, desafios: dict[str, dict], 
 
 def _agente_comun(cerebro: dict | None, semilla: int) -> dict:
     """El agente de `desafios.agente`: el ojo y el cuerpo comunes, con el sueño del default si no se dice otro."""
-    kw = _cerebro.con_cuerpo({**pong.BASE, **(cerebro or {})}, _DESAFIOS.OPUESTOS)
+    kw = {**pong.BASE, **(cerebro or {})}
     kw.setdefault("accion_reposo", 1)
     return _agente(kw, semilla)
 

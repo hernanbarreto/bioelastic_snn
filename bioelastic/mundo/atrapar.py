@@ -45,6 +45,8 @@ class ObsAtrapar(NamedTuple):
 
 
 class MundoAtrapar:
+    esquiva = False         # con True se ve lo mismo y gana quien termina a dos columnas o más: hay que apartarse (README 6.41)
+
     def __init__(self, cfg: ConfigAtrapar, semilla: int):
         self.cfg = cfg
         self.rng = np.random.default_rng([semilla, 9191])
@@ -72,7 +74,7 @@ class MundoAtrapar:
         fin = fila == FILAS - 1
         r = 0.0
         if fin:
-            r = 1.0 if p == o.col else -1.0
+            r = 1.0 if (abs(p - o.col) >= 2 if self.esquiva else p == o.col) else -1.0
             self.E += c.pago_acierto if r > 0 else -c.costo_error
         self.E = float(min(self.E, c.E_max))
         if fin:
@@ -103,7 +105,6 @@ def simbolo(o: ObsAtrapar) -> int:
 class Interfaz:
     N_SENTIDOS = N_SENTIDOS
     N_ACTOS = N_ACTOS
-    OPUESTOS = ((0, 2),)          # qué actos se oponen, atrás y adelante: lo sabe el cuerpo (cerebro.con_cuerpo)
     ACTO_REPOSO = NADA
     codificar = staticmethod(codificar)
     simbolo = staticmethod(simbolo)
@@ -115,3 +116,12 @@ class AgenteSeguidor:
 
     def paso(self, o: ObsAtrapar) -> int:
         return 1 + int(np.sign(o.col - o.paleta))
+
+
+class AgenteQueEsquiva:
+    """Va al borde más lejos de lo que cae."""
+    aprende = False
+    spikes = sinapsis = 0
+
+    def paso(self, o: ObsAtrapar) -> int:
+        return 1 + int(np.sign((0 if o.col >= COLS // 2 else COLS - 1) - o.paleta))

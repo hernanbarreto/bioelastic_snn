@@ -33,14 +33,6 @@ def default_030():
     BASE.clear()
 
 
-@pytest.fixture
-def default_040():
-    """El default sin recuerdos, soltar ni marco."""
-    base_anterior("0.4.0")
-    yield
-    BASE.clear()
-
-
 # ---------------------------------------------------------------- el mundo
 @pytest.mark.parametrize("ojo", ["comun", "propio"])
 def test_un_ojo_para_todos_y_determinismo(ojo):
@@ -166,8 +158,8 @@ def _jugar(ag, m, pasos, hacer=None):
             hacer()
 
 
-def test_apagada_o_abierta_es_el_default(versiones, default_040):
-    """Sobre la 0.4.0: sin la pieza no hay nada nuevo, y con la pieza siempre abierta la vida es la misma, bit a bit."""
+def test_apagada_o_abierta_es_el_default(versiones):
+    """Sin la pieza no hay nada nuevo, y con la pieza siempre abierta la vida es la del default, bit a bit."""
     versiones["abierta"] = dict(suficiencia=dict(tasa=1e-9))
     A = []
     for v in ("default", "abierta"):
@@ -811,24 +803,6 @@ def test_el_contraste_nota_en_pocos_pasos_y_no_se_deja_enganar():
             Ramas([w], 4, **mal)
 
 
-def test_si_no_encuentra_nada_sigue_desde_lo_ultimo_que_aprendio():
-    from bioelastic.mundo.ramas import Rama, Ramas
-    for vuelve in (False, True):
-        w = np.zeros(1)
-        r, s = Ramas([w], 4, reconoce="ver", vuelve=vuelve), Suficiencia()
-        s.premio = 0.15
-        vieja, ultima = (Rama([np.array([p])], np.eye(4)[v], a, 0) for p, v, a in ((1.0, 0, True), (2.0, 1, False)))
-        vieja.rango = ultima.rango = 0.9
-        r.R, r.cerca, r.dejada, r.aguante = [vieja, ultima], np.eye(4)[0], ultima, [(1.0, vieja)]
-        r._a_aprender()
-        assert w[0] == (2.0 if vuelve else 1.0) and [q.pesos[0][0] for q in r.R] == [1.0, 2.0]
-    r.dejada, r.aguante, r.cerca = vieja, [(1.0, ultima)], np.eye(4)[1]
-    r._a_aprender()
-    assert w[0] == 2.0                                                # una a medias que es de esto manda
-    with pytest.raises(ValueError):
-        Ramas([w], 4, vuelve=True)
-
-
 def test_soltar_solo_en_la_copia_que_aprende():
     v = _Vida(reconoce="ver")
     assert v.r.suelta
@@ -879,30 +853,6 @@ print(json.dumps([a, M.refutaciones(o)]))
 """
     a, b = json.loads(subprocess.run([sys.executable, "-c", guion], cwd=raiz, capture_output=True, text=True, check=True).stdout)
     assert not any(a.values()) and b == {"pierde_lo_ganado": False, "no_arregla": True, "la_practica_sobra": True}
-
-
-def test_practica_mientras_mejora_aunque_no_falle():
-    """Un mundo donde nunca se falla y se puede cobrar más: alcanzar no es el máximo (Acrobot)."""
-    for mejora in (False, True):
-        v = _Practica(lambda w: 0.0, 1.0)
-        v.r.practica.directa, v.r.practica.mejora = True, mejora
-        pasos = 250000
-        for _ in range(pasos):                       # cada acierto paga más cuanto más practicó, hasta un tope
-            r, s = v.r, v.s
-            v.k += 1
-            antes = s.cerrada
-            s.paso((0.1 + 0.001 * min(v.w[0], 200.0) if v.k % 100 == 0 else 0.0) - G0, G0)
-            r.paso(s, antes, s.cerrada)
-            r.ver(np.eye(4)[0])
-            if r.practicando and v.k % 100 == 0:
-                v.w += 1.0
-        if mejora:
-            assert v.que("adopta") >= 2 and v.que("no mejora") == 1 and v.s.cerrada and not v.r.practicando
-            assert v.r.R[0].pesos[0][0] >= 200 and len(v.r.R) == 1       # llegó al tope, guardó eso y descansa
-        else:
-            assert v.que("practica") == 0 and v.r.R[0].pesos[0][0] == 0
-    with pytest.raises(ValueError):
-        _Vida(practica=True, mejora=True)
 
 
 def test_sin_fallos_no_practica():
@@ -998,8 +948,8 @@ def _con_dos_ramas(versiones, **kw):
     return ag, m
 
 
-def test_ramas_en_la_accion_mientras_aprende_es_el_default_que_duerme(versiones, default_040):
-    """Sobre la 0.4.0. Sin cobrar las medias de lo que se ve, la vida es la del default bit a bit, sueño incluido."""
+def test_ramas_en_la_accion_mientras_aprende_es_el_default_que_duerme(versiones):
+    """Sin cobrar las medias de lo que se ve, la vida es la del default bit a bit, sueño incluido."""
     versiones["abierta"] = dict(suficiencia=dict(tasa=1e-9), ramas=ACC)
     A = []
     for v in ("default", "abierta"):

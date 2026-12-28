@@ -75,11 +75,10 @@ def test_cobra_cada_variable_que_cambia_y_valida_los_argumentos():
 
 
 def test_una_variable_es_el_default():
-    """El 0.4.0: la consolidación no se combina con las ramas."""
     cfg = ConfigPong()
     VERSIONES["_co1"] = {"consolidacion": {"variables": 1}}
     try:
-        a, b = AgentePong(cfg, 3, "v040"), AgentePong(cfg, 3, "_co1")
+        a, b = AgentePong(cfg, 3), AgentePong(cfg, 3, "_co1")
         ra, rb = jugar(a, cfg, 3, 1500), jugar(b, cfg, 3, 1500)
         assert ra["eventos"] == rb["eventos"] and ra["E_final"] == rb["E_final"]
         assert np.array_equal(a.red.W_a.w, b.red.W_a.w)

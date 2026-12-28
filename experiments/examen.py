@@ -52,7 +52,7 @@ RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(RAIZ / "experiments"))
 
-from bioelastic.mundo.cerebro import DEFECTO_030, REPASO_DEFECTO, SUENO_DEFECTO, CerebroTasas, resolver  # noqa: E402
+from bioelastic.mundo.cerebro import DEFECTO_030, SUENO_DEFECTO, CerebroTasas  # noqa: E402
 from bioelastic.mundo.pong import BASE, VERSIONES  # noqa: E402
 
 DEFECTO = {k: inspect.signature(CerebroTasas).parameters[k].default for k in DEFECTO_030}
@@ -145,7 +145,7 @@ def condicion_w4(c: dict, nombre: str = "examen_w4") -> dict:
     d = copy.deepcopy(diseno_w4())
     cer = dict(c["cerebro"])
     # el default de CerebroTasas, o el que fijó base_anterior en este proceso
-    spec = {"periodo_critico": "crianza", "salida": "logodds", "modos": "eps_modos", "sueno": "defecto", **DEFECTO, **BASE}
+    spec = {"periodo_critico": "crianza", "salida": "logodds", "modos": "eps_modos", "sueno": SUENO_DEFECTO, **DEFECTO, **BASE}
     plast = cer.pop("plasticidad", "completa")
     comp = cer.pop("compuerta", "alostatica_informacion")
     for k in ("tau", "kappa", "theta", "delta", "tau_lento"):
@@ -182,11 +182,7 @@ def hp_sueno() -> dict:
 def externo_aprendiz(c: dict, banco: str, cr: dict) -> tuple[str, dict] | None:
     """El aprendiz de exp_externo.py que corresponde a la configuración, o None si no tiene
     equivalente. La tasa por defecto es la del default calibrada para cada banco."""
-    cer = resolver({"salida": "logodds", "modos": 0.3, "rala": 0, "rala_activas": 16, "sueno": "defecto", **DEFECTO, **BASE, **c["cerebro"]})
-    # sin acción no hay suficiencia, ramas, hábito ni marco: de la red entera queda el repaso, que con ramas se reparte en la vigilia
-    entera = bool(cer["ramas"])
-    for k in ("soltar_por", "marco_rama"):
-        cer.pop(k)
+    cer = {"salida": "logodds", "modos": 0.3, "rala": 0, "rala_activas": 16, "sueno": SUENO_DEFECTO, **DEFECTO, **BASE, **c["cerebro"]}
     vuelta = {} if cer["retro"] is None else {"retro": cer["retro"]}
     eta = cr["externo"]["eta_default" if vuelta else "eta_030"][banco]
     if "externo" in c:
@@ -199,9 +195,9 @@ def externo_aprendiz(c: dict, banco: str, cr: dict) -> tuple[str, dict] | None:
         return None
     if cer["sueno"]:
         # el sueño del default tiene su red en los bancos; otro sueño, o el sueño con otra red, no
-        if cer["sueno"] != (REPASO_DEFECTO if entera else SUENO_DEFECTO) or cer["salida"] != "logodds" or not cer["modos"] > 0 or cer["rala"] > 0:
+        if cer["sueno"] != SUENO_DEFECTO or cer["salida"] != "logodds" or not cer["modos"] > 0 or cer["rala"] > 0:
             return None
-        return "h3c_lo_vm_go" if entera else "h3c_lo_vm_se", {"eta": eta, "eps": cer["modos"], **vuelta, **hp_sueno()}
+        return "h3c_lo_vm_se", {"eta": eta, "eps": cer["modos"], **vuelta, **hp_sueno()}
     nombre = "h3c" + ("_lo" if cer["salida"] == "logodds" else "") + ("_vm" if cer["modos"] > 0 else "") + \
         ("_ra" if cer["rala"] > 0 else "")
     if vuelta and nombre != "h3c_lo_vm":

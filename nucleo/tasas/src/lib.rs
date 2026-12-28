@@ -14,7 +14,7 @@ pub mod hipocampo;
 pub mod lote;
 pub mod locales;
 pub mod marco;
-mod mate;
+pub mod mate;
 pub mod modos;
 pub mod mundos;
 pub mod profunda;

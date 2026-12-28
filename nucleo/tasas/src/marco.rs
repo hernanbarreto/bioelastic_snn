@@ -23,11 +23,6 @@ pub struct Ejes {
     antes: Vec<bool>,
     hay: bool,
     pub lugar: Vec<f64>,
-    /// De trabajo, para no reservar en cada paso: líneas encendidas, las de antes, lo que obedece y la que manda en cada eje.
-    on: Vec<usize>,
-    vino: Vec<usize>,
-    ob: Vec<f64>,
-    manda: Vec<(Option<usize>, f64)>,
 }
 
 impl Ejes {
@@ -60,16 +55,7 @@ impl Ejes {
             antes: vec![false; n],
             hay: false,
             lugar: vec![0.0; 3 * d],
-            on: Vec::with_capacity(n),
-            vino: Vec::with_capacity(n),
-            ob: vec![0.0; d],
-            manda: vec![(None, -1.0); d],
         })
-    }
-
-    /// Lo que cada rama guarda si las coordenadas no son comunes (marco_rama). `s` y `juntas` son de todas.
-    pub fn de_cada_situacion(&mut self) -> [&mut [f64]; 5] {
-        [&mut self.w, &mut self.visto, &mut self.ajeno, &mut self.cambia, &mut self.obedece]
     }
 
     /// Lo que se vio antes no se compara con lo que viene (al despertar).
@@ -77,33 +63,25 @@ impl Ejes {
         self.hay = false;
     }
 
-    /// Llegó una percepción después de hacer `acto`. Deja `lugar` y devuelve cuántas sinapsis cambiaron. `quieta`: solo aprende lo que es de
-    /// todas las ramas, `s` y `juntas`.
-    pub fn ver(&mut self, x: &[f32], acto: usize, aprende: bool, quieta: bool) -> f64 {
+    /// Llegó una percepción después de hacer `acto`. Deja `lugar` y devuelve cuántas sinapsis cambiaron.
+    pub fn ver(&mut self, x: &[f32], acto: usize, aprende: bool) -> f64 {
         let (n, dd) = (self.n, self.d);
-        let (mut on, mut vino, mut ob, mut manda) =
-            (std::mem::take(&mut self.on), std::mem::take(&mut self.vino), std::mem::take(&mut self.ob), std::mem::take(&mut self.manda));
-        on.clear();
-        on.extend((0..n).filter(|&i| x[i] > 0.0));
+        let on: Vec<usize> = (0..n).filter(|&i| x[i] > 0.0).collect();
         if on.is_empty() {
             self.hay = false;
             self.lugar.fill(0.0);
-            (self.on, self.vino, self.ob, self.manda) = (on, vino, ob, manda);
             return 0.0;
         }
         let mut k = 0u64;
         if aprende && self.hay {
-            vino.clear();
-            vino.extend((0..n).filter(|&i| self.antes[i]));
+            let vino: Vec<usize> = (0..n).filter(|&i| self.antes[i]).collect();
             let s = &mut self.s[acto * n * n..(acto + 1) * n * n];
             let m = &self.m[acto * dd..(acto + 1) * dd];
             for &q in on.iter().filter(|&&q| !self.antes[q]) {
                 let max = vino.iter().fold(f64::NEG_INFINITY, |a, v| a.max(s[v * n + q]));
-                if !quieta {
-                    self.ajeno[q] += self.lento * (1.0 - max - self.ajeno[q]);
-                    self.cambia[q] += self.lento * (1.0 - self.cambia[q]);
-                }
-                ob.fill(0.0);
+                self.ajeno[q] += self.lento * (1.0 - max - self.ajeno[q]);
+                self.cambia[q] += self.lento * (1.0 - self.cambia[q]);
+                let mut ob = vec![0.0; dd];
                 for &v in &vino {
                     let anuncio = s[v * n + q];
                     for (i, y) in s[v * n..(v + 1) * n].iter_mut().enumerate() {
@@ -113,7 +91,7 @@ impl Ejes {
                             k += 1;
                         }
                     }
-                    if quieta || x[v] > 0.0 || self.juntas[q * n + v] {
+                    if x[v] > 0.0 || self.juntas[q * n + v] {
                         continue;
                     }
                     // la misma cosa, que pasó de v a q
@@ -141,7 +119,7 @@ impl Ejes {
                     self.visto[q] += 1.0;
                     self.visto[v] += 1.0;
                 }
-                for (e, o) in ob.iter().enumerate().filter(|_| !quieta) {
+                for (e, o) in ob.iter().enumerate() {
                     let p = &mut self.obedece[e * n + q];
                     *p += self.lento * (o - *p);
                 }
@@ -160,7 +138,7 @@ impl Ejes {
         }
         self.hay = true;
         // cada cosa es del eje al que más obedece, y en cada eje manda la más ajena de las suyas
-        manda.fill((None, -1.0));
+        let mut manda: Vec<(Option<usize>, f64)> = vec![(None, -1.0); dd];
         for &q in &on {
             let a = self.ajeno[q] / self.cambia[q].max(1e-12);
             let (mut e, mut max) = (0, f64::NEG_INFINITY);
@@ -182,7 +160,6 @@ impl Ejes {
                 *l = f * (v - 1.0 / 3.0);
             }
         }
-        (self.on, self.vino, self.ob, self.manda) = (on, vino, ob, manda);
         k as f64
     }
 }

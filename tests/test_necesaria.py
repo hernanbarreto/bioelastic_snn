@@ -9,7 +9,7 @@ import pytest
 from bioelastic.dendritas.repaso import HipocampoEpisodico
 from bioelastic.mundo import Genoma
 from bioelastic.mundo import pong as P
-from bioelastic.mundo.cerebro import DEFECTO_040, SACABLES, CerebroTasas
+from bioelastic.mundo.cerebro import SACABLES, CerebroTasas
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "experiments"))
@@ -19,8 +19,7 @@ G = Genoma.defecto().valores()
 
 
 def _red(**kw):
-    """Sobre la 0.4.0: sin reactivación no se combina con las ramas."""
-    return CerebroTasas(6, 3, G, np.random.default_rng(0), sentidos=np.arange(4), **{**DEFECTO_040, "periodo_critico": 100, **kw})
+    return CerebroTasas(6, 3, G, np.random.default_rng(0), sentidos=np.arange(4), **{"periodo_critico": 100, **kw})
 
 
 def _vivir(c, E=0.5, pasos=700):
