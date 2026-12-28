@@ -1,0 +1,323 @@
+{
+ "experimento": "La vara externa: ¿la red iguala o supera a DQN, PPO, AC(λ) y stream AC(λ), chicos y bien ajustados, en una vida de desafíos y en los juegos sueltos?",
+ "fecha": "2026-12-28, antes de elegir ningún ajuste y de correr ninguna vida de estos mundos con los aprendices de nucleo/rivales",
+ "red": "la versión vigente en main cuando se mida: la 0.6.0 si entra, y si no la 0.5.0. Con su única configuración, la misma en todos los mundos",
+ "rivales": {
+  "dqn": "Mnih et al. 2015, con Huber, Adam y gradiente recortado como en Stable-Baselines3; doble y n pasos, opcionales",
+  "ppo": "Schulman et al. 2017 como en Stable-Baselines3, con una sola vida y no varias en paralelo",
+  "acl": "el actor-crítico en línea con trazas de MinAtar (Young y Tian 2019), el que supera a la red en Breakout",
+  "stream": "stream AC(λ), Elsayed, Vasan y Mahmood 2024, arXiv 2410.14606: el paso de 2024 (ObGD) y el de su implementación de 2026, elegidos en el piloto"
+ },
+ "iguales": {
+  "entrada": "el mismo código sensorial con la copia del último acto. Ninguno recibe aviso de que el desafío cambió",
+  "pasos": "los mismos. Los rivales no pagan energía ni sienten hambre",
+  "mundo": "la misma semilla da el mismo mundo a la red y a los rivales, y se comparan de a pares"
+ },
+ "a_favor_de_los_rivales": [
+  "cobran la recompensa publicada del juego, o +1 y −1 por intento, lo que les convenga en el piloto; la red no recibe la recompensa publicada",
+  "saben cuándo termina un episodio; la red no",
+  "pueden recibir en la entrada el símbolo que la red aprende a anticipar, si les conviene en el piloto",
+  "además de una configuración para todos los mundos, compiten con la mejor de cada mundo. La red tiene una sola"
+ ],
+ "validacion": {
+  "que": "antes de elegir nada, cada implementación tiene que repetir lo publicado con la observación de Gymnasium y los ajustes de rl-baselines3-zoo (d802099a): DQN y PPO en CartPole, Acrobot y MountainCar. Tres semillas, 83000 a 83002, examen de 20 000 pasos",
+  "publicado": {
+   "dqn": {
+    "carro": 500.0,
+    "acrobot": -76.6,
+    "montana": -100.8
+   },
+   "ppo": {
+    "carro": 500.0,
+    "acrobot": -73.5,
+    "montana": -110.4
+   }
+  },
+  "vale": "la mejor de las tres semillas a menos de 10 % de la cifra publicada, que sale de un solo agente. Si no llega, se busca el error antes de seguir",
+  "sin_cifra": "AC(λ) y stream AC(λ) no tienen cifra publicada en estos tres. AC(λ) se compara con la versión en NumPy del repositorio en CartPole (README 6.21); stream AC(λ), con el código publicado por sus autores, con los ajustes de ellos"
+ },
+ "desafios": {
+  "carro": {
+   "juego": "carro",
+   "racha": 10,
+   "tope": 50000,
+   "quedarse": 10000
+  },
+  "bajo": {
+   "juego": "pong",
+   "nivel": 0,
+   "racha": 60,
+   "tope": 80000,
+   "quedarse": 10000
+  },
+  "alto": {
+   "juego": "pong",
+   "nivel": 8,
+   "racha": 40,
+   "tope": 100000,
+   "quedarse": 10000
+  },
+  "cruce": {
+   "juego": "pong",
+   "nivel": 0,
+   "racha": 60,
+   "tope": 80000,
+   "quedarse": 10000,
+   "cruce": true
+  },
+  "atrapar": {
+   "juego": "atrapar",
+   "racha": 40,
+   "tope": 40000,
+   "quedarse": 10000
+  },
+  "espejo": {
+   "juego": "atrapar",
+   "racha": 40,
+   "tope": 40000,
+   "quedarse": 10000,
+   "espejo": true
+  },
+  "atrapar lado": {
+   "juego": "atrapar",
+   "racha": 40,
+   "tope": 40000,
+   "quedarse": 10000,
+   "lado": true
+  },
+  "pong'": {
+   "juego": "pong",
+   "nivel": 0,
+   "racha": 60,
+   "tope": 80000,
+   "quedarse": 10000,
+   "desde": 44
+  },
+  "atrapar mudo": {
+   "juego": "atrapar",
+   "racha": 40,
+   "tope": 40000,
+   "quedarse": 10000,
+   "lado": true,
+   "mudo": true
+  },
+  "carro mudo": {
+   "juego": "carro",
+   "racha": 10,
+   "tope": 50000,
+   "quedarse": 10000,
+   "mudo": true
+  },
+  "pong' mudo": {
+   "juego": "pong",
+   "nivel": 0,
+   "racha": 60,
+   "tope": 80000,
+   "quedarse": 10000,
+   "desde": 44,
+   "mudo": true
+  },
+  "atrapar espejo mudo": {
+   "juego": "atrapar",
+   "racha": 40,
+   "tope": 40000,
+   "quedarse": 10000,
+   "lado": true,
+   "espejo": true,
+   "mudo": true
+  },
+  "atrapar en a": {
+   "juego": "atrapar",
+   "racha": 40,
+   "tope": 40000,
+   "quedarse": 10000,
+   "mudo": true,
+   "desde": 0
+  },
+  "atrapar en b": {
+   "juego": "atrapar",
+   "racha": 40,
+   "tope": 40000,
+   "quedarse": 10000,
+   "mudo": true,
+   "desde": 20
+  },
+  "esquivar en a": {
+   "juego": "atrapar",
+   "racha": 40,
+   "tope": 40000,
+   "quedarse": 10000,
+   "mudo": true,
+   "esquiva": true,
+   "desde": 0
+  },
+  "esquivar en b": {
+   "juego": "atrapar",
+   "racha": 40,
+   "tope": 40000,
+   "quedarse": 10000,
+   "mudo": true,
+   "esquiva": true,
+   "desde": 20
+  },
+  "atrapar'": {
+   "juego": "atrapar",
+   "racha": 40,
+   "tope": 40000,
+   "quedarse": 0,
+   "mudo": true,
+   "desde": 44
+  },
+  "esquivar'": {
+   "juego": "atrapar",
+   "racha": 40,
+   "tope": 40000,
+   "quedarse": 0,
+   "mudo": true,
+   "esquiva": true,
+   "desde": 44
+  }
+ },
+ "guiones": {
+  "secuencia": {
+   "fases": [
+    "carro",
+    "bajo",
+    "alto",
+    "carro",
+    "bajo"
+   ],
+   "visitas": {
+    "de": [
+     "carro",
+     "bajo",
+     "alto"
+    ],
+    "rondas": 4,
+    "pasos": 3000
+   }
+  },
+  "calle": {
+   "fases": [
+    "bajo",
+    "cruce",
+    "bajo"
+   ]
+  },
+  "espejo": {
+   "fases": [
+    "atrapar",
+    "espejo",
+    "atrapar"
+   ]
+  },
+  "familia": {
+   "fases": [
+    "atrapar lado",
+    "carro",
+    "pong'"
+   ]
+  },
+  "familia_muda": {
+   "fases": [
+    "atrapar mudo",
+    "carro mudo",
+    "pong' mudo"
+   ]
+  },
+  "familia_espejo": {
+   "fases": [
+    "atrapar mudo",
+    "atrapar espejo mudo",
+    "pong' mudo"
+   ]
+  }
+ },
+ "elegir": "atrapar y esquivar (README 6.41, elegir_criterios.json): se ven igual y piden lo contrario. Vidas de una o dos experiencias, cada una en sus líneas del ojo, y un tercero en líneas que nadie usó. La que ayuda última, la que estorba última, solo la que ayuda (techo), solo la que estorba (piso) y la recién nacida",
+ "examen": 4000,
+ "sueltos": {
+  "carro": {
+   "pasos": 50000,
+   "racha": 10,
+   "examen": 10000
+  },
+  "montana": {
+   "pasos": 100000,
+   "racha": 10,
+   "examen": 4000
+  },
+  "montana_lenta": {
+   "pasos": 400000,
+   "racha": 10,
+   "examen": 16000
+  },
+  "acrobot": {
+   "pasos": 200000,
+   "racha": 10,
+   "examen": 5000
+  },
+  "atrapar": {
+   "pasos": 50000,
+   "racha": 40,
+   "examen": 2000
+  },
+  "pong": {
+   "pasos": 150000,
+   "racha": 60,
+   "examen": 8000
+  }
+ },
+ "breakout": "queda para cuando el mundo esté en Rust; no se puede omitir del informe: el AC(λ) en NumPy ya supera ahí a la red, 16.1 ladrillos contra 4.7 (README 6.21)",
+ "medidas": {
+  "domina": "pasos hasta dominar: la primera racha en los juegos; la suma de las fases en los guiones. Si no llega, el tope",
+  "sabe": "acierto de una copia congelada que elige lo mejor, en un mundo nuevo; en los guiones, la media de todos los desafíos que vivió",
+  "conserva": "en la secuencia, el acierto en las visitas; en los demás guiones, sabe del primer desafío al final",
+  "siempre": "la vida logra el 95 % o más de los intentos de su último quinto; en la secuencia, de cada visita",
+  "otras": "nivel en el Pong que evoluciona; retorno; pasos del tercer desafío en las familias; p100, el acierto en los primeros 100 intentos del tercero, en atrapar y esquivar. Y el costo: productos por paso y números guardados, que no se comparan con la energía de la red"
+ },
+ "piloto": {
+  "semillas": {
+   "tamiz": [
+    83100,
+    83102
+   ],
+   "final": [
+    83200,
+    83204
+   ]
+  },
+  "candidatas": 24,
+  "como": "24 configuraciones por rival: las conocidas (rl-zoo, la de los autores, las elegidas antes en este repositorio) y el resto sorteadas de la grilla con una semilla fija. Tamiz: dos vidas en secuencia, familia_muda, montana, acrobot y pong. Pasan las 6 de mejor puntaje medio y las 2 mejores de cada mundo del tamiz. Final: cuatro vidas en todos los mundos",
+  "puntaje": "la media de tres partes entre 0 y 1: 1 − domina / tope, sabe y conserva; donde no hay conserva, siempre",
+  "una_sola": "la de mejor puntaje medio en todos los mundos",
+  "por_mundo": "la de mejor puntaje en ese mundo",
+  "borde": "si la elegida cae en el borde de la grilla en la velocidad de aprendizaje, se agrega un punto más allá y se repite la final con él"
+ },
+ "medicion": {
+  "semillas": {
+   "primera": [
+    84000,
+    84040
+   ],
+   "ampliacion": [
+    84040,
+    84100
+   ]
+  },
+  "confianza": 0.975,
+  "ampliar": "solo las comparaciones que en la primera quedan sin decidir",
+  "cuando": "después de que cierren las colas de la 0.5.0 y de la 0.6.0"
+ },
+ "regla": {
+  "supera": "en un mundo, la red supera a un rival si gana en domina, en sabe o en conserva, IC del 97.5 % pareado, y no pierde en ninguna de las tres. Pierde al revés. Si gana una y pierde otra, se dice cada una",
+  "se_puede_afirmar": "que la red supera a estas cuatro en una vida de desafíos, si supera a las cuatro, con la mejor configuración de cada mundo, en la secuencia y en la mitad o más de los otros cinco guiones, sin perder en ninguno. Si solo vale contra una_sola, se dice así",
+  "no_se_puede_afirmar": "nada sobre redes grandes, ni sobre métodos pensados para no olvidar, ni sobre otros dominios. Un DQN con toda la vida en la memoria es lo más cerca que hay acá de esos métodos, y está en la grilla",
+  "donde_pierde": "va en la misma tabla y con el mismo detalle"
+ },
+ "se_espera": [
+  "en los juegos sueltos, los rivales con la mejor configuración por mundo igualan o superan a la red en alguno, y casi seguro en MountainCar o Acrobot el DQN",
+  "en la secuencia la red conserva más; el DQN con memoria grande es el rival a vencer ahí",
+  "en la calle y el espejo, stream AC(λ) y AC(λ) cambian rápido y olvidan; el DQN con memoria grande tarda en cambiar",
+  "ninguno transfiere en la familia muda; si alguno lo hace, la explicación de README 6.39 se revisa"
+ ]
+}

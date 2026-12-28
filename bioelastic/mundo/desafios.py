@@ -20,6 +20,7 @@ La calle cerrada (cruce=True, en Pong): con la pelota muy arriba de la paleta, e
 cambiados. Es un cambio local: se ve dónde rige, lo demás del juego es igual y se puede resolver.
 
 El espejo (espejo=True, en atrapar): se ve exactamente lo mismo y los actos izquierda y derecha están cambiados.
+Esquivar (esquiva=True, en atrapar): se ve exactamente lo mismo y gana quien termina a dos columnas o más de lo que cae.
 
 Para medir transferencia (README 6.39): desde = i dibuja el juego a partir de la línea i del ojo, la misma escena con otra apariencia.
 lado=True, en atrapar: el símbolo dice el lado y la distancia en cuatro grupos, como en Pong (lejos y cerca de cada lado), y alineada no
@@ -109,7 +110,7 @@ class _Episodios:
     def control(self) -> int:
         o = self.o
         if self.mod is AT:
-            a = AT.AgenteSeguidor().paso(o)
+            a = (AT.AgenteQueEsquiva() if self.m.esquiva else AT.AgenteSeguidor()).paso(o)
             return 2 - a if self.espejo else a
         return MC.AgenteBombeo().paso(o) if self.mod is MC else 2 * CP.AgentePD().paso(o)
 
@@ -128,8 +129,9 @@ def _crear(d: dict, semilla: int):
         return _Carro(CP, CP.MundoCarro, CP.ConfigCarro(limite=200), semilla, CAMPOS[j])
     if j == "montana":
         return _Episodios(MC, MC.MundoMontana, MC.ConfigMontana(), semilla, CAMPOS[j])
-    return _Episodios(AT, AT.MundoAtrapar, AT.ConfigAtrapar(), semilla, CAMPOS["atrapar"], bool(d.get("espejo", False)),
-                      bool(d.get("lado", False)))
+    q = _Episodios(AT, AT.MundoAtrapar, AT.ConfigAtrapar(), semilla, CAMPOS["atrapar"], bool(d.get("espejo", False)), bool(d.get("lado", False)))
+    q.m.esquiva = bool(d.get("esquiva", False))
+    return q
 
 
 class MundoDesafios:
