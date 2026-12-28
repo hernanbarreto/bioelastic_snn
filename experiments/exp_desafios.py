@@ -86,6 +86,9 @@ CONDICIONES.update(v04_ctr_got=dict(_V04, sueno={**SUENO_DEFECTO, "goteo": True}
 _VUE = dict(_CTR, vuelve=True)
 CONDICIONES.update(v04_ctr_vue=dict(_V04, sueno=None, suficiencia=True, ramas=_VUE), v04_ctr_vue_got={**CONDICIONES["v04_ctr_got"], "ramas": _VUE},
                    v04_ctr_vue_has=dict(_V04, sueno={**SUENO_DEFECTO, "hasta_ramas": True}, suficiencia=True, ramas=_VUE))
+# practica mientras mejore, no hasta que alcance (practica.py, mejora)
+_MEJ = dict(_VUE, mejora=True)
+CONDICIONES.update(v04_ctr_vue_mej=dict(_V04, sueno=None, suficiencia=True, ramas=_MEJ))
 CONDICIONES.update(suf_ram_ver_ctr=dict(suficiencia=True, sueno=None, ramas=_CTR))
 # la red entera: la 0.4.0, los recuerdos por contraste, soltar sin símbolo y el marco propio, con las coordenadas de cada rama, o comunes a todas (README 6.41)
 _SOL, _MAR = dict(soltar=0.01, soltar_por="siempre"), dict(marco=6.0, marco_ejes=((0, 2),))
@@ -93,6 +96,9 @@ CONDICIONES.update(v04_sol=dict(_V04, **_SOL), v04_sol_mar=dict(_V04, **_SOL, **
                    v04_ctr_mar=dict(CONDICIONES["v04_ctr"], **_MAR), entera_comun=dict(CONDICIONES["v04_ctr"], **_SOL, **_MAR),
                    entera=dict(CONDICIONES["v04_ctr"], **_SOL, **_MAR, marco_rama=True),
                    entera_got=dict(CONDICIONES["v04_ctr_got"], **_SOL, **_MAR, marco_rama=True))
+# la red entera con las dos correcciones: vuelve a lo último que aprendió, y practica mientras mejore
+CONDICIONES.update(entera_vue=dict(CONDICIONES["entera"], ramas=_VUE), entera_mej=dict(CONDICIONES["entera"], ramas=_MEJ),
+                   entera_mej_has=dict(CONDICIONES["entera"], ramas=_MEJ, sueno={**SUENO_DEFECTO, "hasta_ramas": True}))
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
 _OPUESTOS = {"carro": ((0, 1),), "w4": ()}
 

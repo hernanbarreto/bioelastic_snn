@@ -873,6 +873,30 @@ print(json.dumps([a, M.refutaciones(o)]))
     assert not any(a.values()) and b == {"pierde_lo_ganado": False, "no_arregla": True, "la_practica_sobra": True}
 
 
+def test_practica_mientras_mejora_aunque_no_falle():
+    """Un mundo donde nunca se falla y se puede cobrar más: alcanzar no es el máximo (Acrobot)."""
+    for mejora in (False, True):
+        v = _Practica(lambda w: 0.0, 1.0)
+        v.r.practica.directa, v.r.practica.mejora = True, mejora
+        pasos = 250000
+        for _ in range(pasos):                       # cada acierto paga más cuanto más practicó, hasta un tope
+            r, s = v.r, v.s
+            v.k += 1
+            antes = s.cerrada
+            s.paso((0.1 + 0.001 * min(v.w[0], 200.0) if v.k % 100 == 0 else 0.0) - G0, G0)
+            r.paso(s, antes, s.cerrada)
+            r.ver(np.eye(4)[0])
+            if r.practicando and v.k % 100 == 0:
+                v.w += 1.0
+        if mejora:
+            assert v.que("adopta") >= 2 and v.que("no mejora") == 1 and v.s.cerrada and not v.r.practicando
+            assert v.r.R[0].pesos[0][0] >= 200 and len(v.r.R) == 1       # llegó al tope, guardó eso y descansa
+        else:
+            assert v.que("practica") == 0 and v.r.R[0].pesos[0][0] == 0
+    with pytest.raises(ValueError):
+        _Vida(practica=True, mejora=True)
+
+
 def test_sin_fallos_no_practica():
     v = _Practica(lambda w: 0.0, 1.0).vivir(100000)
     assert v.s.cerrada and v.que("practica") == 0
@@ -1052,7 +1076,7 @@ def test_las_condiciones_medidas_no_duermen_y_las_nuevas_si():
     d = {k: v.get("sueno", X.SUENO_DEFECTO) for k, v in X.CONDICIONES.items()}
     nuevas = {k for k in d if k.startswith(("duerme", "gotea", "suf_acc")) or k.endswith("_got")}
     assert X.CONDICIONES["duerme"] == {} and all((d[k] is None) == ("_sin" in k) for k in nuevas)
-    assert all(d[k] is None or d[k].get("reposo") for k in set(d) - nuevas - {"v030", "v04"})      # las dos versiones enteras, que duermen
+    assert all(d[k] is None or d[k].get("reposo") for k in set(d) - nuevas if not k.startswith(("v030", "v04", "entera")))      # las escritas enteras dicen cada una lo suyo
 
 
 def test_la_lectura_de_la_convivencia(tmp_path, monkeypatch, capsys):

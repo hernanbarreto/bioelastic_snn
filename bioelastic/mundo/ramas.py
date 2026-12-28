@@ -120,10 +120,12 @@ from .practica import Practica
 
 
 class Rama:
-    __slots__ = ("alcanza", "casos", "iguales", "k", "marcas", "n", "pesos", "rango", "saltos", "usada", "usos", "visto", "vueltas")
+    __slots__ = ("alcanza", "casos", "iguales", "k", "marcas", "mejoraba", "n", "pesos", "rango", "saltos", "tasa", "usada", "usos", "visto", "vueltas")
 
     def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
         self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
+        self.tasa: float | None = None          # lo que cobró por paso la mejor vuelta de práctica
+        self.mejoraba = True                    # la última vuelta todavía mejoraba
         self.usos = [int(usada)]                # el último paso de cada vez que sirvió
         self.n, self.k, self.vueltas = 0.0, 0, 0        # en reposo: oportunidades, fallos y prácticas sin mejorar (practica.py)
         self.casos: list[np.ndarray] = []       # percepciones de su situación, en uint8 (mantiene)
@@ -153,7 +155,10 @@ class Ramas:
                  tau_corto: float = 100.0, tau_largo: float = 1000.0, minimo: int = 19, azar: int | None = None, reconoce: str | None = None,
                  practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False,
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
-                 contrasta: bool = False, vuelve: bool = False):
+                 contrasta: bool = False, vuelve: bool = False,
+                 mejora: bool = False):
+        if mejora and not directa:
+            raise ValueError("mejora: solo con la práctica directa")
         if vuelve and reconoce != "ver":
             raise ValueError("vuelve: solo con reconoce ver")
         self.vuelve = bool(vuelve)
@@ -178,7 +183,7 @@ class Ramas:
         self.reconoce, self.desmiente = reconoce, bool(desmiente)
         if directa and not practica:
             raise ValueError("directa: solo con practica")
-        self.practica = Practica(directa=directa) if practica else None
+        self.practica = Practica(directa=directa, mejora=mejora) if practica else None
         self.mantiene, self.igual, self.n_casos = bool(mantiene), float(igual), int(n_casos)
         self.papelera: list | None = [] if papelera else None           # (paso, motivo, rama): solo para medir lo que se perdió
         self.casos: deque = deque(maxlen=self.n_casos)
@@ -401,6 +406,7 @@ class Ramas:
                 a[...] = w
             r.visto, r.alcanza, r.usada = self.propio.copy(), bool(alcanza), self.t
             r.n, r.k, r.vueltas = 0.0, 0, 0
+            r.tasa, r.mejoraba = None, True
             self._usar(r)
         if self.reconoce and self.contadas >= self.minimo:
             r.rango = float(self.piso)

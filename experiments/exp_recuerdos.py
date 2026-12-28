@@ -15,7 +15,7 @@ import exp_forma as F
 import exp_ver as V
 import numpy as np
 
-TANDA = os.environ.get("RECUERDOS", "recuerdos")            # recuerdos2: la forma que no vuelve a empezar desde una rama vieja
+TANDA = os.environ.get("RECUERDOS", "recuerdos")            # maximo: la red entera que practica mientras mejore
 CRIT = X.RAIZ / "experiments" / f"{TANDA}_criterios.json"
 SALIDA = X.RAIZ / "results" / TANDA
 JUEGOS = ("carro", "atrapar", "acrobot", "montana")
@@ -95,7 +95,7 @@ def leer(mundo: str) -> dict:
         if mundo == "secuencia":
             out.setdefault("pierde_cartpole", {})[c] = float(np.mean([X.fase(r, "alto")["sabe"]["carro"]["acierto"] < 0.5 for r in L.values()]))
             out.setdefault("primera_pelota", {})[c] = float(np.nanmean([primera_pelota(r) for r in L.values()]))
-        if mundo in VISTA and "ctr" in c:
+        if mundo in VISTA and X.CONDICIONES[c].get("ramas"):
             out.setdefault("cambios_por_la_vista", {})[c] = float(np.mean([V.por_la_vista(r, 1) for r in L.values()]))
     for a, b in C["comparaciones"]:
         o = out[f"{a} contra {b}"] = {}

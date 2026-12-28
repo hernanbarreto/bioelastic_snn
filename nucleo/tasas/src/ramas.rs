@@ -23,6 +23,7 @@ pub struct ConfRamas {
     pub reconoce: Option<String>,
     pub practica: bool,
     pub directa: bool,
+    pub mejora: bool,
     pub desmiente: bool,
     pub contrasta: bool,
     pub vuelve: bool,
@@ -46,6 +47,7 @@ impl Default for ConfRamas {
             reconoce: None,
             practica: false,
             directa: false,
+            mejora: false,
             desmiente: false,
             contrasta: false,
             vuelve: false,
@@ -176,6 +178,9 @@ pub struct Rama {
     iguales: Vec<usize>,
     /// Lo que llegó a parecerse a cada una de las otras estando en lo suyo: (otra, marca, tramos).
     marcas: Vec<(usize, f64, u64)>,
+    /// Lo que cobró por paso la mejor vuelta de práctica, y si la última todavía mejoraba.
+    tasa: Option<f64>,
+    mejoraba: bool,
 }
 
 fn parecido(a: &[f64], b: &[f64]) -> f64 {
@@ -223,6 +228,10 @@ pub struct Practica {
     pub practicado: f64,
     /// Sin turnos: la copia que practicó una vuelta sin dos fallos cercanos pasa a ser lo guardado.
     directa: bool,
+    /// Practica mientras mejore, aunque no falle: la vuelta se adopta si cobró más por paso que la mejor anterior.
+    mejora: bool,
+    ingreso: f64,
+    pasos: u64,
     pub pagados: [i64; 2],
 }
 
@@ -375,6 +384,9 @@ impl Ramas {
                 espera: 0.0,
                 practicado: 0.0,
                 directa: c.directa,
+                mejora: c.mejora,
+                ingreso: 0.0,
+                pasos: 0,
                 pagados: [0, 0],
             }),
             abre: 0,
@@ -717,6 +729,8 @@ impl Ramas {
                     saltos: 0,
                     iguales: std::mem::take(&mut self.heredadas),
                     marcas: Vec::new(),
+                    tasa: None,
+                    mejoraba: true,
                 });
                 let i = self.todas.len() - 1;
                 self.r.push(i);
@@ -729,6 +743,7 @@ impl Ramas {
                 r.pesos = v.copia();
                 r.visto.copy_from_slice(&self.propio);
                 (r.alcanza, r.usada, r.n, r.k, r.vueltas) = (alcanza, self.t, 0.0, 0, 0);
+                (r.tasa, r.mejoraba) = (None, true);
                 self.usar(i);
                 i
             }
@@ -1149,13 +1164,14 @@ impl Practica {
             q.n += u;
             q.k += fallo;
             self.espera -= u;
-            if q.k == 0 || self.espera > 0.0 || fallo > 0 {
+            if q.k == 0 && !(self.mejora && q.mejoraba) || self.espera > 0.0 || fallo > 0 {
                 return None;
             }
             let copia = self.copia.get_or_insert_with(|| q.pesos.clone());
             self.fase = Fase::Practica;
             self.quedan = tt * 2f64.powi(q.vueltas);
             (self.n, self.k) = (0.0, 0);
+            (self.ingreso, self.pasos) = (0.0, 0);
             v.poner(copia);
             r.anota("practica");
             return Some((r.n, true));
@@ -1172,6 +1188,8 @@ impl Practica {
             }
             if self.directa {
                 (self.n, self.k) = (self.n + u, self.k + fallo);
+                self.ingreso += suf.ingreso;
+                self.pasos += 1;
             }
             if self.quedan > 0.0 {
                 return Some((0, false));
@@ -1179,6 +1197,16 @@ impl Practica {
             if self.directa {
                 // siguió aprendiendo una vuelta entera y siempre alcanzó: lo guardado se pone al día. Si falló alguna vez, sigue
                 let q = &mut r.todas[o];
+                let tasa = self.ingreso / self.pasos as f64;
+                if self.mejora && q.tasa.is_some_and(|m| tasa <= m) {
+                    // dejó de mejorar: vuelve lo guardado, y descansa hasta el próximo fallo
+                    (q.mejoraba, q.k) = (false, 0);
+                    self.espera = tt * cuatro(q.vueltas);
+                    q.vueltas += 1;
+                    self.copia = None;
+                    return Some((self.volver(r, v, suf, "no mejora"), true));
+                }
+                (q.tasa, q.mejoraba) = (Some(tasa), true);
                 q.pesos = v.copia();
                 (q.n, q.k, q.vueltas) = (self.n, self.k, 0);
                 self.copia = None;
