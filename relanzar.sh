@@ -12,5 +12,4 @@ lanzar logro cola_logro.sh results/logro/cola.log                  # el resultad
 lanzar fallo cola_fallo_rec.sh results/fallo_recuerdos.log            # la red reducida y la compuerta por fallo, sobre la 0.4.0 con recuerdos
 lanzar transferencia cola_ejes.sh results/transferencia/ejes/cola.log   # marco con ejes y soltar sobre la 0.4.0
 lanzar entera cola_entera.sh results/entera/cola.log               # la red entera; se turna con cola_ejes.sh
-lanzar entera cola_entera2.sh results/entera/cola2.log             # coordenadas comunes; espera a la anterior por el candado
 lanzar elegir cola_elegir.sh results/elegir/cola.log              # atrapar y esquivar: elegir qué experiencia sirve; por el candado
