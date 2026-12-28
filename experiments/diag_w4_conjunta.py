@@ -11,7 +11,9 @@ con_nucleo.preparar_entorno()
 import exp_conjunta as J  # noqa: E402
 import numpy as np  # noqa: E402
 
-VARIANTES = {}
+T, C = {"logro": {"contra": 2.0, "en_juego": 1000.0}}, {"logro": {"contra": 2.0, "bastante": 3.0}}
+VARIANTES = {"tiempo": T, "bastante": C, "tiempo_bastante": {"logro": {"contra": 2.0, "en_juego": 1000.0, "bastante": 3.0}},
+             **{f"{n}_{q}": {**k, "pulso_por": f"rama_{q}"} for n, k in (("tiempo", T), ("bastante", C)) for q in ("evi", "nec", "dos")}}
 SAL = J.N.RAIZ / "results" / "conjunta" / "diag_w4"
 
 

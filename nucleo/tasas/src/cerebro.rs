@@ -414,6 +414,8 @@ pub struct Cerebro {
     temp: f64,
     hubo: i8,
     t_bien: u64,
+    /// Lo cobrado en este paso sobre lo que está en juego: lo pone el agente.
+    pub bien: f64,
     t_mal: u64,
     fallo: f64,
     fallo_max: f64,
@@ -626,7 +628,7 @@ impl Cerebro {
             "fallo" => (true, false, false),
             "ambos" => (true, true, false),
             "margen" => (false, false, true),
-            "rama" | "sabe" => (true, false, false),
+            "rama" | "sabe" | "rama_evi" | "rama_nec" | "rama_dos" => (true, false, false),
             q => return Err(format!("pulso_por {q}")),
         };
         if c.lee_anticipo.k < 0.0 || c.soltar < 0.0 || (c.soltar > 0.0 && c.tau_soltar < 1.0) {
@@ -743,6 +745,7 @@ impl Cerebro {
             temp: 1.0,
             hubo: 0,
             t_bien: 0,
+            bien: 0.0,
             t_mal: 0,
             fallo: 0.0,
             fallo_max: 0.0,
@@ -901,6 +904,8 @@ impl Cerebro {
                 let q = &mut r.cuentas[r.cuenta];
                 q[0] += ((self.hubo < 0) as u8 as f64 - q[0]) / self.c.tau;
                 q[1] = q[1].max(q[0]);
+                q[2] += (self.bien - q[2]) / self.c.tau;
+                q[3] = q[3].max(q[2]);
             }
             if self.hubo > 0 {
                 self.raro = (self.t_bien as f64 / self.c.tau).min(1.0);
@@ -1691,9 +1696,16 @@ impl Cerebro {
         if self.c.pulso < 1.0 {
             let mut falta = (-self.c.tau * self.balance / self.g.E_eq).clamp(0.0, 1.0);
             let (fallo, ambos, margen) = self.por;
-            if self.c.pulso_por == "rama" || self.c.pulso_por == "sabe" {
-                let [f, peor] = self.ramas.as_ref().map_or([self.fallo, self.fallo_max], |r| r.cuentas[r.cuenta]);
-                falta = if peor > 0.0 && (self.c.pulso_por == "rama" || self.vigila()) { f / peor } else { 1.0 };
+            if self.c.pulso_por.starts_with("rama") || self.c.pulso_por == "sabe" {
+                let [f, peor, b, mejor] = self.ramas.as_ref().map_or([self.fallo, self.fallo_max, 0.0, 0.0], |r| r.cuentas[r.cuenta]);
+                falta = if peor > 0.0 && (self.c.pulso_por != "sabe" || self.vigila()) { f / peor } else { 1.0 };
+                let (evi, nec) = (self.c.pulso_por == "rama_evi" || self.c.pulso_por == "rama_dos", self.c.pulso_por == "rama_nec" || self.c.pulso_por == "rama_dos");
+                if evi && mejor > 0.0 {
+                    falta = falta.max(1.0 - b / mejor);
+                }
+                if let (true, Some(e)) = (nec, self.e_previa) {
+                    falta = falta.max(self.hambre(e)).max(self.hambre(e + self.c.tau * self.balance));
+                }
             } else if fallo {
                 let f = if self.fallo_max > 0.0 { self.fallo / self.fallo_max } else { 1.0 };
                 falta = if ambos { f.max(falta) } else { f };

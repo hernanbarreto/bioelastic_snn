@@ -306,13 +306,19 @@ class Logro:
                        fallar cuando ya acertaba. Se apaga sola al dominar y vuelve si el mundo cambia.
     """
 
-    def __init__(self, precios, piso: float = 0.0, contra: float = 0.0, alfa: float = 0.05, sequia: float = 2.0, olvido: float = 0.02):
+    def __init__(self, precios, piso: float = 0.0, contra: float = 0.0, alfa: float = 0.05, sequia: float = 2.0, olvido: float = 0.02,
+                 en_juego: float = 0.0, bastante: float = 0.0):
         self.precios = tuple(float(v) for v in precios)
         self.piso, self.contra = float(piso), float(contra)
         self.alfa, self.sequia, self.memoria = float(alfa), float(sequia), 1.0 - float(olvido)
         self.E_prev = None
         self.tope = 0.0             # la mayor energía que tuvo: su reserva llena
         self.premio = self.costo = self.sin_cobrar = self.m = 0.0
+        # en_juego = tau > 0: lo que paga un acierto se olvida con el tiempo y no con cada cobro, así una lluvia de migajas no pasa a ser lo que está en
+        # juego; y con la reserva llena un cobro vale lo último que cobró, no lo mayor. Donde todos los aciertos pagan lo mismo no cambia nada
+        self.dura, self.ultimo = 1.0 - 1.0 / float(en_juego) if en_juego else 0.0, 0.0
+        # bastante = k > 0: solo es un resultado lo que da o quita más de k veces lo de un paso cualquiera (la consecuencia de cerebro.py)
+        self.bastante, self.comun = float(bastante), 0.0
         self.u = 0.0
         self.evento = False
         self.cobros = self.golpes = self.sequias = 0
@@ -329,10 +335,20 @@ class Logro:
         ingreso = E - antes + gasto
         tol = 0.01 * gasto
         self.sin_cobrar += gasto
+        if self.bastante > 0.0:
+            da = abs(ingreso) if abs(ingreso) > tol else 0.0
+            tol = max(tol, self.bastante * self.comun)
+            self.comun += (da - self.comun) / 1000.0
+        if self.dura:
+            self.premio *= self.dura
         if ingreso > tol:
             lleno = E >= self.tope
-            cobro = max(ingreso, self.premio) if lleno else ingreso
-            self.premio = cobro if lleno else max(ingreso, self.premio * self.memoria)
+            if self.dura:
+                cobro = max(ingreso, self.ultimo) if lleno else ingreso
+                self.ultimo, self.premio = cobro, max(cobro, self.premio)
+            else:
+                cobro = max(ingreso, self.premio) if lleno else ingreso
+                self.premio = cobro if lleno else max(ingreso, self.premio * self.memoria)
             self.sin_cobrar = 0.0
             self.u, self.evento = cobro / max(self.premio, self.costo), True
             self.cobros += 1

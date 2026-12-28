@@ -131,7 +131,7 @@ class Rama:
         self.usos = [int(usada)]                # el último paso de cada vez que sirvió
         self.n, self.k, self.vueltas = 0.0, 0, 0        # en reposo: oportunidades, fallos y prácticas sin mejorar (practica.py)
         self.casos: list[np.ndarray] = []       # percepciones de su situación, en uint8 (mantiene)
-        self.cuenta = [0.0, 0.0]                # con ella abierta: cuánto le pasa lo malo, y lo peor que le fue (pulso_por="rama")
+        self.cuenta = [0.0, 0.0, 0.0, 0.0]                # con ella abierta: cuánto le pasa lo malo, y lo peor que le fue (pulso_por="rama")
         self.saltos = 0                         # búsquedas seguidas en que se la probó y no se la eligió
         self.iguales: list[Rama] = []           # las que se ven igual aunque el rango no lo diga: lo mostraron los fallos (reconoce="ver")
         self.marcas: dict[int, tuple[float, int]] = {}      # contrasta: por id de otra, lo más que se le pareció esto, y en cuántos tramos
@@ -167,7 +167,7 @@ class Ramas:
         if vuelve and reconoce != "ver":
             raise ValueError("vuelve: solo con reconoce ver")
         self.vuelve = bool(vuelve)
-        self.cuenta = [0.0, 0.0]                # la de la rama abierta; en una copia nueva empieza de cero
+        self.cuenta = [0.0, 0.0, 0.0, 0.0]                # la de la rama abierta; en una copia nueva empieza de cero
         self.estaba: Rama | None = None         # la que estaba abierta cuando se quedó sin energía que contar (sin_energia)
         if orden not in ("vista", "mano", "azar"):
             raise ValueError(f"orden {orden!r}: vista, mano o azar")
@@ -532,7 +532,7 @@ class Ramas:
             mejor is self.aguante[0][1] or (self.reconoce and self._normal(self.cerca, mejor)))
         self.actual, self.dejada = mejor if sigue else None, None
         if not sigue:
-            self.cuenta = [0.0, 0.0]
+            self.cuenta = [0.0, 0.0, 0.0, 0.0]
         self.prueba = False
         self._elegida(mejor, [q for _, q in self.aguante])
         self._desde(self.cerca)
@@ -559,7 +559,7 @@ class Ramas:
         sigue = not mejor.alcanza and ((es_suya and mejor is d) or self._normal(self.cerca, mejor))
         self.actual, self.dejada = mejor if sigue else None, None
         if not sigue:
-            self.cuenta = [0.0, 0.0]
+            self.cuenta = [0.0, 0.0, 0.0, 0.0]
         if not sigue:
             self.lados, self.duena = [], None
         self.prueba = False
@@ -616,7 +616,7 @@ class Ramas:
             self.anota("ve otra a oscuras")
         else:
             self.anota("a oscuras")
-            self.actual, self.lados, self.duena, self.cuenta = None, [], None, [0.0, 0.0]
+            self.actual, self.lados, self.duena, self.cuenta = None, [], None, [0.0, 0.0, 0.0, 0.0]
             self._desde(self.cerca)
             suf.poner(False)
         self.prueba, self.cola, self.aguante, self.dejada, self.partida, self.aviso = False, [], [], None, None, None

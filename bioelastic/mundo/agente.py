@@ -195,6 +195,7 @@ class Agente:
                 s.r_lp + s.r_social
         if self.logro is not None:
             s.r_total = self.logro.paso(it.E, *self.red.actividad(), s.r_total)
+            self.red.bien = max(self.logro.u, 0.0)
         clave = (k, prev_s, sim, int(np.argmax(o.gusto)) if o.gusto.any() else -1,
                  int(o.senal @ [1, 2]), int(ctx[1]))
         s.novedad = self.novedad(clave)

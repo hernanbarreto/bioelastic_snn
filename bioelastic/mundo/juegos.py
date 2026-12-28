@@ -68,6 +68,7 @@ class AgenteCerebro:
         r = g.g_recompensa * min(Dp - Dn, Dp)
         if self.logro is not None:
             r = self.logro.paso(o.E, self.spikes, self.sinapsis, r)
+            self.red.bien = max(self.logro.u, 0.0)
         self.E_prev = o.E
         hambre = float(np.clip(2.0 * (g.E_eq - o.E) / g.E_eq, 0.0, 1.0))
         self.emo.paso(r, abs(r))
