@@ -3798,3 +3798,8 @@ quietud_carro entera 52698 [('carro', 9270, True, 0.364), ('carro', 100000, Fals
 quietud_carro entera_got 52698 [('carro', 12920, True, 0.374), ('carro', 100000, False, 0.978)] 4.1 s
 quietud_carro entera 52699 [('carro', 8877, True, 0.359), ('carro', 100000, False, 0.984)] 3.3 s
 quietud_carro entera_got 52699 [('carro', 5028, True, 0.197), ('carro', 100000, False, 0.996)] 2.9 s
+On branch agent/entera
+Your branch is up to date with 'origin/agent/entera'.
+
+nothing to commit, working tree clean
+LISTO entera
