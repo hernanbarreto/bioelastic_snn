@@ -360,7 +360,7 @@ class CerebroTasas(AprendizTresFactores):
                  marco: float = 0.0, eta_marco: float = 0.3, marco_azar: bool = False,
                  horizonte: float = 0.0, recorte: float = 5.0,
                  consecuencia: bool = False, suerte: bool = False, rastro: float = 0.0, media: bool = False, rastro_malo: bool = False,
-                 rastro_siempre: bool = False, rastro_lam: float = 1.0):
+                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia"):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -602,6 +602,12 @@ class CerebroTasas(AprendizTresFactores):
         # rastro_siempre: control, siempre con todo el paso
         self.rastro_siempre, self.t_bien, self.raro, self._n_exp = bool(rastro_siempre), 0, 0.0, 0.0
         self.t_mal = 0
+        self.pulso = float(pulso)       # cuánto azar le queda al elegir cuando no le falta nada (1: el de siempre)
+        # de dónde sale lo que falta: energia, la que pierde; fallo, cuánto le pasa lo malo contra lo peor que le fue; ambos, la mayor de
+        # las dos; margen, cuánto se despega su mejor acto
+        if pulso_por not in ("energia", "fallo", "ambos", "margen"):
+            raise ValueError(f"pulso_por {pulso_por!r}")
+        self.pulso_por, self.fallo, self.fallo_max, self.confianza = pulso_por, 0.0, 0.0, 0.0
         self.rastro_lam = float(rastro_lam)     # 1: todo el camino responde por el final; menos: más, el paso en que el valor cambió
         self.rastro, self.camino, self._hubo = float(rastro), deque(), 0
         self.rastro_malo = bool(rastro_malo)        # también repasa el camino que llevó a lo malo, tanto más cuanto más hacía que no le pasaba
@@ -776,7 +782,7 @@ class CerebroTasas(AprendizTresFactores):
             self.pierde += self.a_sol * (max(-da, 0.0) - self.pierde)
         pasa = E is not None and self._E_prev is not None and E > self._E_prev
         self._hubo = 0
-        if (self.consecuencia or self.suerte or self.rastro > 0) and E is not None and self._E_prev is not None:
+        if (self.consecuencia or self.suerte or self.rastro > 0 or self.pulso_por in ("fallo", "ambos")) and E is not None and self._E_prev is not None:
             # una consecuencia: el mundo dio o quitó bastante más que en un paso cualquiera
             b, s, y = self.precios
             gasto = b + s * self._spk + y * self._syn
@@ -787,6 +793,8 @@ class CerebroTasas(AprendizTresFactores):
                 self._hubo = 1 if bien else -1
             self.t_bien += 1
             self.t_mal += 1
+            self.fallo += (float(self._hubo < 0) - self.fallo) / self.tau
+            self.fallo_max = max(self.fallo_max, self.fallo)
             if self._hubo > 0:
                 self.raro, self.t_bien = min(1.0, self.t_bien / self.tau), 0
             elif self._hubo < 0:
@@ -1606,6 +1614,14 @@ class CerebroTasas(AprendizTresFactores):
         if self.pendientes > 0:          # dormida: el acto de reposo, sin trazas de elegibilidad
             return self._a_prev if self.accion_reposo is None else int(self.accion_reposo)
         g = self.g
+        if self.pulso < 1.0:            # probar es para cuando pierde energía; si no, hace lo que sabe
+            falta = float(np.clip(-self.tau * self.balance / g.E_eq, 0.0, 1.0))
+            if self.pulso_por in ("fallo", "ambos"):
+                f = self.fallo / self.fallo_max if self.fallo_max > 0.0 else 1.0
+                falta = f if self.pulso_por == "fallo" else max(f, falta)
+            elif self.pulso_por == "margen":
+                falta = 1.0 - self.confianza
+            temperatura = temperatura * (self.pulso + (1.0 - self.pulso) * falta)
         logit = self.W_a.w @ self.phi + sesgo
         if self.w_exp > 0:
             logit = logit + self._sesgo_explorar()
@@ -1615,6 +1631,9 @@ class CerebroTasas(AprendizTresFactores):
         pi /= pi.sum()
         a = int(np.searchsorted(np.cumsum(pi), self.rng.random() * (1 - 1e-12)))
         self.pi = pi
+        if self.pulso_por == "margen":
+            u = 1.0 / self.n_acciones
+            self.confianza += ((float(pi.max()) - u) / (1.0 - u) - self.confianza) / self.tau
         gl = self.gamma * g.lam
         oh = np.zeros(self.n_acciones)
         oh[a] = 1.0

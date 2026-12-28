@@ -128,6 +128,16 @@ pub struct ConfCerebro {
     /// 1: todo el camino responde por el final; menos: más, el paso en que el valor cambió.
     #[serde(default = "entera")]
     pub rastro_lam: f64,
+    /// Cuánto azar le queda al elegir cuando no le falta nada (1: el de siempre).
+    #[serde(default = "entera")]
+    pub pulso: f64,
+    /// De dónde sale lo que falta: energia, fallo, ambos o margen.
+    #[serde(default = "por_energia")]
+    pub pulso_por: String,
+}
+
+fn por_energia() -> String {
+    "energia".into()
 }
 
 fn entera() -> f64 {
@@ -317,6 +327,12 @@ pub struct Cerebro {
     hubo: i8,
     t_bien: u64,
     t_mal: u64,
+    /// Solo en un examen: elige siempre su mejor acto.
+    pub voraz: bool,
+    fallo: f64,
+    fallo_max: f64,
+    confianza: f64,
+    por: (bool, bool, bool),
     raro: f64,
     n_exp: f64,
     r_media: f64,
@@ -517,6 +533,13 @@ impl Cerebro {
             }
         }
         let n_oculta = red.forma.ocultas();
+        let por = match c.pulso_por.as_str() {
+            "energia" => (false, false, false),
+            "fallo" => (true, false, false),
+            "ambos" => (true, true, false),
+            "margen" => (false, false, true),
+            q => return Err(format!("pulso_por {q}")),
+        };
         if c.lee_anticipo.k < 0.0 || c.soltar < 0.0 || (c.soltar > 0.0 && c.tau_soltar < 1.0) {
             return Err("lee_anticipo y soltar no pueden ser negativos, y tau_soltar es 1 o más".into());
         }
@@ -611,6 +634,11 @@ impl Cerebro {
             hubo: 0,
             t_bien: 0,
             t_mal: 0,
+            voraz: false,
+            fallo: 0.0,
+            fallo_max: 0.0,
+            confianza: 0.0,
+            por,
             raro: 0.0,
             n_exp: 0.0,
             r_media: 0.0,
@@ -742,7 +770,7 @@ impl Cerebro {
         }
         let mut pasa = matches!((energia, self.e_previa), (Some(e), Some(antes)) if e > antes);
         self.hubo = 0;
-        if let (true, Some(e), Some(antes)) = (self.c.consecuencia || self.c.suerte || self.c.rastro > 0.0, energia, self.e_previa) {
+        if let (true, Some(e), Some(antes)) = (self.c.consecuencia || self.c.suerte || self.c.rastro > 0.0 || self.por.0, energia, self.e_previa) {
             let [b, p, y] = self.c.precios;
             let gasto = b + p * self.spk + y * self.syn;
             let bien = e - antes + gasto > 0.0;
@@ -753,6 +781,8 @@ impl Cerebro {
             }
             self.t_bien += 1;
             self.t_mal += 1;
+            self.fallo += ((self.hubo < 0) as u8 as f64 - self.fallo) / self.c.tau;
+            self.fallo_max = self.fallo_max.max(self.fallo);
             if self.hubo > 0 {
                 self.raro = (self.t_bien as f64 / self.c.tau).min(1.0);
                 self.t_bien = 0;
@@ -1474,6 +1504,18 @@ impl Cerebro {
         if self.pendientes > 0 {
             return self.c.accion_reposo.unwrap_or(self.a_prev);
         }
+        let mut temperatura = temperatura;
+        if self.c.pulso < 1.0 {
+            let mut falta = (-self.c.tau * self.balance / self.g.E_eq).clamp(0.0, 1.0);
+            let (fallo, ambos, margen) = self.por;
+            if fallo {
+                let f = if self.fallo_max > 0.0 { self.fallo / self.fallo_max } else { 1.0 };
+                falta = if ambos { f.max(falta) } else { f };
+            } else if margen {
+                falta = 1.0 - self.confianza;
+            }
+            temperatura *= self.c.pulso + (1.0 - self.c.pulso) * falta;
+        }
         dgemv(&self.wa, &self.phi, &mut self.logit);
         for (l, s) in self.logit.iter_mut().zip(sesgo) {
             *l += s;
@@ -1496,7 +1538,7 @@ impl Cerebro {
             self.cuenta.necesidad_explorar += n;
             self.cuenta.sesgo_explorar += max;
         }
-        let t = temperatura.max(1e-3);
+        let t = if self.voraz { 1e-6 } else { temperatura.max(1e-3) };
         for (z, l) in self.pi.iter_mut().zip(&self.logit) {
             *z = l / t;
         }
@@ -1508,6 +1550,10 @@ impl Cerebro {
         let total = suma(&self.pi);
         for p in self.pi.iter_mut() {
             *p /= total;
+        }
+        if self.por.2 {
+            let (u, max) = (1.0 / self.n_acc as f64, self.pi.iter().copied().fold(f64::NEG_INFINITY, f64::max));
+            self.confianza += ((max - u) / (1.0 - u) - self.confianza) / self.c.tau;
         }
         let u = self.rng.uniforme01() * (1.0 - 1e-12);
         let mut acum = 0.0;

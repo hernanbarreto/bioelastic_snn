@@ -45,6 +45,9 @@ BRAZOS = {"default": {}, "g98": g(gamma=0.98), "g99": g(gamma=0.99), "g995": g(g
           "hcrb3": {"horizonte": 1.0, "consecuencia": True, "rastro": 3.0, "rastro_malo": True},
           "hcrb20": {"horizonte": 1.0, "consecuencia": True, "rastro": 20.0, "rastro_malo": True},
           "hcrbm": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "rastro_malo": True, "media": True},
+          **{f"hcrbp{int(100 * x)}": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "rastro_malo": True, "pulso": x} for x in (0.1, 0.2, 0.4)},
+          **{f"hcrbp20{q[0]}": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "rastro_malo": True, "pulso": 0.2, "pulso_por": q} for q in ("fallo", "ambos", "margen")},
+          "p20": {"pulso": 0.2},
           "hcrb30": {"horizonte": 1.0, "consecuencia": True, "rastro": 30.0, "rastro_malo": True},
           "g995rb": {**g(gamma=0.995), "rastro": 10.0, "rastro_malo": True},
           "hcs": {"horizonte": 1.0, "consecuencia": True, "suerte": True},
@@ -56,15 +59,16 @@ PASOS = {"montana": 100_000, "montana4": 400_000, "acrobot": 200_000, "carro": 5
 def logrados(mundo, s, k):
     """(t, logrado) de cada intento, y lo que la vida informa aparte. En Pong, cada pelota que llega; en CartPole, llegar en pie al final."""
     if mundo in ("pong", "pong_fija"):
-        r = nucleo.vida("pong", s, PASOS["pong"] if mundo == "pong" else 50_000, cfg=replace(ConfigPong(), evolucion_desde=50_000), serie=XP.VENTANA_SERIE, cerebro=k)
+        r = nucleo.vida("pong", s, PASOS["pong"] if mundo == "pong" else 50_000, cfg=replace(ConfigPong(), evolucion_desde=50_000), serie=XP.VENTANA_SERIE, cerebro=k, examen_final=10_000)
         ev = [e for e in r["eventos"] if e[0] <= 50_000]
-        return np.array([e[0] for e in ev]), np.array([e[1] == 1 for e in ev]), r, ({"nivel": float(XP.metricas_evolucion(r, 50_000).get("nivel_final", 0))} if mundo == "pong" else {})
+        sabe = [e[1] == 1 for e in r["examen"]["eventos"]]
+        return np.array([e[0] for e in ev]), np.array([e[1] == 1 for e in ev]), r, {"sabe": float(np.mean(sabe)) if sabe else 0.0} | ({"nivel": float(XP.metricas_evolucion(r, 50_000).get("nivel_final", 0))} if mundo == "pong" else {})
     cfg = {"montana4": ConfigMontana(lentitud=4)}.get(mundo) if mundo == "montana4" else None
-    r = nucleo.vida(mundo.rstrip("4").removesuffix("_largo"), s, PASOS[mundo], cfg=cfg, cerebro=k)
+    r = nucleo.vida(mundo.rstrip("4").removesuffix("_largo"), s, PASOS[mundo], cfg=cfg, cerebro=k, examen_final=PASOS[mundo] // 5)
     E = r["episodios"]
     ok = {"montana": lambda e: e[4], "montana4": lambda e: e[4], "acrobot": lambda e: e[4], "carro": lambda e: not e[4], "carro_largo": lambda e: not e[4], "atrapar": lambda e: e[2] > 0}[mundo]
     fin = [e[2] for e in E if e[1] > 0.8 * PASOS[mundo]] or [E[-1][2]]
-    return np.array([e[1] for e in E]), np.array([bool(ok(e)) for e in E]), r, {"retorno": float(np.mean(fin))}
+    return np.array([e[1] for e in E]), np.array([bool(ok(e)) for e in E]), r, {"sabe": float(np.mean([bool(ok(e)) for e in r["examen"]["episodios"]])), "retorno": float(np.mean(fin))}
 
 
 def sostenido(t, ok, T, n):

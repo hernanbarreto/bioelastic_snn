@@ -37,6 +37,9 @@ pub struct ConfVida {
     /// Devuelve los pesos y las medias al final.
     #[serde(default)]
     pub estado: bool,
+    /// Al final, una copia que no aprende y elige siempre su mejor acto juega estos pasos en un mundo nuevo: lo que sabe, aparte de lo que hace.
+    #[serde(default)]
+    pub examen_final: u64,
 }
 
 /// Lo que queda de la red: para comparar con la referencia y para seguir una vida en otro lado.
@@ -153,7 +156,8 @@ impl Ventana for PongAnotado {
     }
 }
 
-fn vivir(mut m: impl Ventana, c: ConfVida, fx: Funciones) -> Result<Value, String> {
+fn vivir<M: Ventana>(nuevo: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Result<Value, String> {
+    let mut m = nuevo(c.semilla);
     let mut ag = Agente::nuevo(&m, c.semilla, c.genes, c.cerebro, c.tendencia, fx)?;
     let (mut spk, mut syn, mut vs) = (0.0, 0.0, 0.0);
     let mut serie = Vec::new();
@@ -184,6 +188,17 @@ fn vivir(mut m: impl Ventana, c: ConfVida, fx: Funciones) -> Result<Value, Strin
     if c.registrar {
         r["registro"] = json!(registro);
     }
+    if c.examen_final > 0 {
+        let (mut ag, mut m) = (ag.para_examen(), nuevo(c.semilla + 500_000));
+        ag.cerebro.voraz = true;
+        for _ in 0..c.examen_final {
+            let (a, s, y) = ag.paso(&mut m);
+            m.paso(a, s, y);
+            m.anotar();
+        }
+        r["examen"] = json!({"episodios": m.episodios()});
+        m.agregar(&mut r["examen"]);
+    }
     Ok(r)
 }
 
@@ -208,13 +223,12 @@ pub(crate) fn resumir(m: &impl Ventana, ag: &Agente, spk: f64, syn: f64, serie: 
 
 /// Corre una vida entera.
 pub fn correr(c: ConfVida, fx: Funciones) -> Result<Value, String> {
-    let s = c.semilla;
     match c.mundo.clone() {
-        ConfMundo::Pong(k) => vivir(PongAnotado { m: pong::Pong::nuevo(k, s, fx), golpes: 0, errores: 0 }, c, fx),
-        ConfMundo::Carro(k) => vivir(carro::Carro::nuevo(k, s, fx), c, fx),
-        ConfMundo::Montana(k) => vivir(montana::Montana::nueva(k, s, fx), c, fx),
-        ConfMundo::Acrobot(k) => vivir(acrobot::Acrobot::nuevo(k, s, fx), c, fx),
-        ConfMundo::Atrapar(k) => vivir(atrapar::Atrapar::nuevo(k, s), c, fx),
+        ConfMundo::Pong(k) => vivir(|s| PongAnotado { m: pong::Pong::nuevo(k.clone(), s, fx), golpes: 0, errores: 0 }, c, fx),
+        ConfMundo::Carro(k) => vivir(|s| carro::Carro::nuevo(k.clone(), s, fx), c, fx),
+        ConfMundo::Montana(k) => vivir(|s| montana::Montana::nueva(k.clone(), s, fx), c, fx),
+        ConfMundo::Acrobot(k) => vivir(|s| acrobot::Acrobot::nuevo(k.clone(), s, fx), c, fx),
+        ConfMundo::Atrapar(k) => vivir(|s| atrapar::Atrapar::nuevo(k.clone(), s), c, fx),
     }
 }
 
