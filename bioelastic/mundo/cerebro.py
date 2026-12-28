@@ -271,6 +271,7 @@ from ..dendritas.rate import RateNet
 from .aprendiz import AprendizTresFactores, _Plastica
 from .ramas import Ramas
 from .suficiencia import Suficiencia
+from .turnos import Turnos
 
 PLASTICIDADES = ("completa", "reservorio", "congelada")
 COMPUERTAS = ("siempre", "deficit", "azar", "alostatica", "alostatica_sorpresa", "alostatica_informacion")
@@ -809,6 +810,8 @@ class CerebroTasas(AprendizTresFactores):
             self.ram.decide = self._decide_rama
             if self.suf.evidencia and self.ram_accion:
                 raise ValueError("evidencia con ramas: solo en toda la red")
+            if self.ram.con_turnos and self.ejes is not None:           # sin marco no hay cómo leer lo de otra rama
+                self.ram.turnos = Turnos(self.nf - 3 * len(self.ejes.ejes), self.k_marco)
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta
@@ -871,6 +874,7 @@ class CerebroTasas(AprendizTresFactores):
             self.cuenta["pasos_sabe"] = self.cuenta.get("pasos_sabe", 0) + int(self.sabe)
         else:
             antes = None
+        turno = 0
         if self.rho > 0 and E is not None and self._E_prev is not None:
             b, s, y = self.precios
             gasto = b + s * self._spk + y * self._syn
@@ -878,6 +882,8 @@ class CerebroTasas(AprendizTresFactores):
             da = da if abs(da) > 0.01 * gasto else 0.0
             self.gana += self.a_sol * (max(da, 0.0) - self.gana)
             self.pierde += self.a_sol * (max(-da, 0.0) - self.pierde)
+            if da != 0.0 and self._con_turnos():
+                turno = self.ram.turnos.resultado(da > 0.0, self.pierde > self.gana, self.W_a.w, self.ram.R, self.ram.actual)
         pasa = E is not None and self._E_prev is not None and E > self._E_prev
         self._hubo = 0
         if (self.consecuencia or self.suerte or self.rastro > 0 or self.pulso_por in ("fallo", "ambos", "rama", "sabe")) and E is not None and self._E_prev is not None:
@@ -904,7 +910,7 @@ class CerebroTasas(AprendizTresFactores):
             pasa = self._hubo != 0 if self.consecuencia else pasa
             self.comun += (da - self.comun) / self.tau
         self._spk = 0
-        self._syn = 0
+        self._syn = turno
         c = self.cuenta
         if self.ram is not None and antes is not None and c["pasos"] > self.periodo_critico:
             n, otra = self.ram.paso(self.suf, antes, self._vigila)
@@ -917,6 +923,7 @@ class CerebroTasas(AprendizTresFactores):
                 self.pendientes = 0
             if otra:                    # las trazas eran de los pesos de la otra rama
                 self.camino.clear()
+                self._separar()
                 self.W_a.eleg[...] = 0.0
                 self.w_c.eleg[...] = 0.0
         elif dormia:
@@ -1160,6 +1167,7 @@ class CerebroTasas(AprendizTresFactores):
             self._syn += n
             self.cuenta["syn_ramas"] += n
             self.camino.clear()
+            self._separar()
             self.W_a.eleg[...] = 0.0
             self.w_c.eleg[...] = 0.0
 
@@ -1808,6 +1816,15 @@ class CerebroTasas(AprendizTresFactores):
             out[l] = np.outer(psi, pre)
         return out
 
+    def _separar(self) -> None:
+        if self.ram.separa and self.ejes is not None:
+            self.ejes.otra_situacion()
+
+    def _con_turnos(self) -> bool:
+        """¿Prueba por turnos? Solo en la rama que todavía aprende (turnos.py)."""
+        r = self.ram
+        return r is not None and r.turnos is not None and r.suelta and not r.prueba and not self.sabe
+
     def actuar(self, sesgo: np.ndarray, temperatura: float) -> int:
         if self.pendientes > 0:          # dormida: el acto de reposo, sin trazas de elegibilidad
             return self._a_prev if self.accion_reposo is None else int(self.accion_reposo)
@@ -1823,7 +1840,10 @@ class CerebroTasas(AprendizTresFactores):
             elif self.pulso_por == "margen":
                 falta = 1.0 - self.confianza
             temperatura = temperatura * (self.pulso + (1.0 - self.pulso) * falta)
-        logit = self.W_a.w @ self.phi + sesgo
+        logit = self.W_a.w @ self.phi
+        if self._con_turnos():
+            self.ram.turnos.actua(self.W_a.w, self.phi, logit)
+        logit = logit + sesgo
         if self.w_exp > 0:
             logit = logit + self._sesgo_explorar()
         z = logit / max(temperatura, 1e-3)

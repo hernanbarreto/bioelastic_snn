@@ -17,7 +17,7 @@
   },
   "azar": {
    "pulso": 0.2,
-   "pulso_por": "fallo"
+   "pulso_por": "rama"
   }
  },
  "brazos": {
@@ -104,5 +104,14 @@
    ]
   },
   "como_se_elige": "la que baje el tercer juego de la familia hasta lo que da sin_azar, sin perder lo que el azar que baja gana en CartPole (terminar sin fallar) ni en la secuencia. Si las dos lo hacen, azar_rama, que cambia menos. Si ninguna, el azar que baja se confirma igual que las demás piezas, con la familia entre los mundos que pesan"
+ },
+ "enmienda_2": {
+  "fecha": "2026-12-28, después de leer las vidas de diseño y sin haber corrido ninguna de la confirmación",
+  "diseno_del_azar": "ninguna de las dos formas cumple la regla entera. azar_sabe baja el tercer juego a lo que da sin_azar (8 020 contra 7 971), pero pierde la rapidez en CartPole y en la secuencia. azar_rama conserva las dos y baja el tercero de 12 470 a 10 090, todavía 2 120 por encima de sin_azar [14, 4 230]; en los tres juegos juntos le gana a sin_azar por 4 660 pasos [2 170, 7 150]",
+  "forma_elegida": "azar_rama. La regla no la elige: se elige porque no pierde nada contra el azar que baja de antes en ninguna medida leída y la familia entera le sale mejor que sin él. El tercer juego queda entre las medidas que pesan",
+  "separa": "entra como arreglo en todos los brazos menos en la 0.5.0: al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa (agent/turnos, 6f818006)",
+  "base": "la 0.5.0 de main (65840ba3)",
+  "piloto": "se cortó en la montaña lenta, 6 de 10 vidas, y sin W4, porque la forma del azar cambió. Lo que falta se mide en la confirmación con la forma nueva",
+  "antes": "hasta acá la pieza azar era pulso 0.2 por fallo"
  }
 }

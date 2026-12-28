@@ -106,7 +106,7 @@ PIEZAS = {
 }
 
 
-CONJUNTA = {"logro": {"contra": 2.0}, "horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "pulso": 0.2, "pulso_por": "fallo"}
+CONJUNTA = {"logro": {"contra": 2.0}, "horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "pulso": 0.2, "pulso_por": "rama"}
 
 
 @pytest.mark.parametrize("mundo, semilla, pasos", (("carro", 21, 2500), ("atrapar", 21, 2500), ("acrobot", 21, 2500), ("montana", 61002, 5000), ("pong", 21, 2500)))

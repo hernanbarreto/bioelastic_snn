@@ -31,15 +31,15 @@ COMO = {"secuencia": "desafios"}                       # con qué nombre lo mide
 
 
 def brazo(b: str) -> dict:
-    """Los argumentos que van sobre el default 0.5.0."""
+    """v05 es el default 0.5.0, sin argumentos; v05_escrita, el mismo escrito entero. Los demás van sobre él con separa (enmienda 2)."""
     if b == "v05":
         return {}
-    if b.startswith("azar_"):                         # enmienda 1: el azar que baja, por rama
-        return {**brazo("todo"), "pulso_por": b.removeprefix("azar_")}
+    if b in ("v05_escrita", "separa"):
+        return dict(X.CONDICIONES["v05" if b == "v05_escrita" else "v05_sep"])
     fuera = b.removeprefix("sin_") if b != "todo" else None
     if fuera and fuera not in C["piezas"]:
         raise ValueError(b)
-    return {k: v for n, p in C["piezas"].items() if n != fuera for k, v in p.items()}
+    return {**X.CONDICIONES["v05_sep"], **{k: v for n, p in C["piezas"].items() if n != fuera for k, v in p.items()}}
 
 
 def guiones(m: str) -> dict:
@@ -71,7 +71,7 @@ def vida_juego(m: str, k: dict, s: int) -> dict:
 
 
 def vida(m: str, b: str, s: int) -> dict:
-    k = brazo(b)
+    k = X.con_cuerpo(brazo(b), m)
     if m == "w4":
         x = N.medidas("w4", N.vida_w4(k, s))
         return {q: x[q] for q in ("vida", "anticipacion", "reglas_nuevas")} | {"gasto": -x["gasto"]}
@@ -139,7 +139,7 @@ def verificar() -> None:
         r = []
         for motor in "01":
             os.environ["BIOELASTIC_NUCLEO"] = motor
-            v = N.vida_w4(brazo("todo"), 90100, 10_000) if m == "w4" else X.vivir_motor(m, "_ver", 90100, D)
+            v = N.vida_w4(X.con_cuerpo(brazo("todo"), "w4"), 90100, 10_000) if m == "w4" else X.vivir_motor(m, "_ver", 90100, D)
             r.append(json.loads(json.dumps(v, default=float)))
         d = [x for x in diferencias(*r) if "pasos_por_segundo" not in x]
         print(m, "igual" if not d else d[:6], flush=True)

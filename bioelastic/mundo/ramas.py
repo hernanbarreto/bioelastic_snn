@@ -82,6 +82,8 @@ hasta ahí: dos situaciones que se ven parecidas, o una vista que cambia con có
 Volver a lo último (vuelve=True). Al buscar mientras aprende y no encontrar, la red seguía desde la que más había aguantado, que podía ser vieja:
 perdía lo aprendido desde entonces. Ahora sigue desde lo último que aprendió, salvo que una probada quedó a medias y lo que ve es lo suyo. Una
 completa que falló acá no es la de esto. Si lo que ve no es lo suyo, sigue en una copia: la que dejó queda como estaba. Hace falta donde se falla seguido, como en W4: existir cuesta energía, y cada paso sin comer es un fallo.
+Turnos (turnos=True): turnos.py. Separar (separa=True). El marco recuerda qué líneas se encendieron juntas alguna vez, porque esas no son lugares de una
+misma cosa. CartPole enciende muchas a la vez, y en las mismas líneas Pong ya no ubicaba nada. Al abrir otra rama ese recuerdo empieza de nuevo.
 A mano (orden="mano"). Guardado y a mano son dos cosas distintas. La vista propone las que se guardaron viendo esto; entre ellas no distingue, y
 se prueba primero la que está más a mano: cada vez que sirvió pesa la inversa del tiempo que pasó desde entonces. Lo frecuente y lo reciente
 sube, lo viejo baja y nunca llega a cero. Solo ordena: no borra ni degrada. La inversa es la potencia más simple, sin escala de tiempo que elegir;
@@ -157,7 +159,9 @@ class Ramas:
                  practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False,
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
-                 mejora: bool = False):
+                 mejora: bool = False, turnos: bool = False, separa: bool = False):
+        self.turnos, self.con_turnos = None, bool(turnos)         # la pone la red, que sabe dónde está el marco en el actor (turnos.py)
+        self.separa = bool(separa)              # al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa
         if mejora and not directa:
             raise ValueError("mejora: solo con la práctica directa")
         if vuelve and reconoce != "ver":
@@ -394,6 +398,8 @@ class Ramas:
     # ------------------------------------------------------------------ guardar y abrir
     def guardar(self, alcanza: bool) -> int:
         """Lo que sabe la rama abierta, a la memoria."""
+        if self.turnos is not None:
+            self.turnos.olvidar()
         r = self.actual
         if r is None:
             if len(self.R) >= self.maximo:
@@ -429,6 +435,8 @@ class Ramas:
             w[...] = a
         self.abierta = self.t
         self.cuenta = r.cuenta
+        if self.turnos is not None:
+            self.turnos.abrir()
         self._desde(r.visto)
         return self.n
 

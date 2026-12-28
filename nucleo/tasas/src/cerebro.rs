@@ -10,6 +10,7 @@ use crate::hipocampo::{ConfSueno, Hipocampo, Vigilancia};
 use crate::mate::Funciones;
 use crate::modos::Circuito;
 use crate::profunda::{nacer, volver, ConfProfundidad, Siguiente};
+use crate::turnos::Turnos;
 use crate::ramas::{ConfRamas, Decisor, Ramas, Vivos};
 use crate::red::Red;
 use crate::suficiencia::{ConfSuficiencia, Suficiencia};
@@ -667,7 +668,11 @@ impl Cerebro {
             Some(r) => {
                 let vuelta = if c.profundidad.is_some() { red.y.len() } else { 0 };
                 let corteza = if ramas_accion { 0 } else { red.w.len() + red.b.len() + vuelta };
-                Some(Ramas::nuevas(r, (n_acc + 1) * nf + corteza + if c.marco_rama { (2 * c.marco_ejes.len() + 3) * (ns - n_acc) } else { 0 }, ns, c.semilla)?)
+                let mut q = Ramas::nuevas(r, (n_acc + 1) * nf + corteza + if c.marco_rama { (2 * c.marco_ejes.len() + 3) * (ns - n_acc) } else { 0 }, ns, c.semilla)?;
+                if r.turnos && ejes.is_some() {
+                    q.turnos = Some(Turnos::nuevos(nf, nf - 3 * c.marco_ejes.len(), c.marco));
+                }
+                Some(q)
             }
             None => None,
         };
@@ -861,6 +866,7 @@ impl Cerebro {
                 conto = true;
             }
         }
+        let mut turno = 0.0;
         if let (true, Some(e), Some(antes)) = (self.c.soltar > 0.0, energia, self.e_previa) {
             let [b, p, y] = self.c.precios;
             let gasto = b + p * self.spk + y * self.syn;
@@ -869,6 +875,9 @@ impl Cerebro {
             let a = 1.0 / self.c.tau_soltar;
             self.gana += a * (da.max(0.0) - self.gana);
             self.pierde += a * ((-da).max(0.0) - self.pierde);
+            if da != 0.0 && self.con_turnos() {
+                turno = self.ramas.as_mut().unwrap().resultado(da > 0.0, self.pierde > self.gana, &mut self.wa);
+            }
         }
         let mut pasa = matches!((energia, self.e_previa), (Some(e), Some(antes)) if e > antes);
         self.hubo = 0;
@@ -903,7 +912,7 @@ impl Cerebro {
             self.comun += (da - self.comun) / self.c.tau;
         }
         self.spk = 0.0;
-        self.syn = 0.0;
+        self.syn = turno;
         if self.ramas.is_some() {
             if conto && self.cuenta.pasos > self.c.periodo_critico {
                 let vigila = self.vigila();
@@ -921,6 +930,7 @@ impl Cerebro {
                 }
                 if otra {
                     self.camino.clear();
+                    self.separa();
                     self.ea.fill(0.0);
                     self.ec.fill(0.0);
                     self.e_vale = false;
@@ -1652,6 +1662,20 @@ impl Cerebro {
         n
     }
 
+    /// Al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa.
+    fn separa(&mut self) {
+        if self.c.ramas.as_ref().is_some_and(|r| r.separa) {
+            if let Some(m) = self.ejes.as_mut() {
+                m.otra_situacion();
+            }
+        }
+    }
+
+    /// Prueba por turnos, solo en la rama que todavía aprende (turnos.rs).
+    fn con_turnos(&self) -> bool {
+        self.ramas.as_ref().is_some_and(|r| r.turnos.is_some() && r.suelta() && !r.prueba) && !self.sabe()
+    }
+
     pub fn actuar(&mut self, sesgo: &[f64], temperatura: f64) -> usize {
         if self.pendientes > 0 {
             return self.c.accion_reposo.unwrap_or(self.a_prev);
@@ -1672,6 +1696,9 @@ impl Cerebro {
             temperatura *= self.c.pulso + (1.0 - self.c.pulso) * falta;
         }
         dgemv(&self.wa, &self.phi, &mut self.logit);
+        if self.con_turnos() {
+            self.ramas.as_mut().unwrap().actua(&self.wa, &self.phi, &mut self.logit);
+        }
         for (l, s) in self.logit.iter_mut().zip(sesgo) {
             *l += s;
         }

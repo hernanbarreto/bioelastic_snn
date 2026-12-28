@@ -1,0 +1,121 @@
+"""Probar por turnos lo que ya sabe y volver a separar las cosas al abrir otra rama (README 6.41): turnos.py, ramas.py y marco.py."""
+import json
+import os
+import pathlib
+import sys
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
+from bioelastic.mundo import desafios as D  # noqa: E402
+from bioelastic.mundo import pong as PG  # noqa: E402
+from bioelastic.mundo.marco import MarcoPropio  # noqa: E402
+from bioelastic.mundo.turnos import SEGUIDAS, Turnos  # noqa: E402
+
+
+class R:
+    def __init__(self, marco):
+        self.pesos = [np.c_[np.zeros((3, 2)), np.full((3, 3), float(marco))]]
+
+
+PHI = np.array([0.5, 0.5, 4.0, -2.0, -2.0])          # una cosa que el marco ubica bien, a un lado
+
+
+def vivir(t, w, rs, sirve, n, abierta=None):
+    """n resultados: cobra si actúa `sirve`. Devuelve quién actuó."""
+    quien = []
+    for _ in range(n):
+        t.actua(w, PHI, np.zeros(3))
+        quien.append(t.activa)
+        t.resultado(t.activa is sirve, True, w, rs, abierta)
+    return quien
+
+
+def test_encuentra_la_que_sirve_y_la_hace_propia():
+    a, b, t, w = R(1), R(2), Turnos(2, 6.0), np.full((3, 5), 9.0)
+    t.abrir()
+    quien = []
+    while not (w[:, 2:] == 2.0).all():
+        quien += vivir(t, w, [a, b], b, 1)
+        assert len(quien) < 6 * SEGUIDAS
+    assert quien[-SEGUIDAS:] == [b] * SEGUIDAS and t.activa is None
+    assert (w[:, :2] == 9.0).all() and (a.pesos[0][:, 2:] == 1.0).all()
+
+
+def test_si_ninguna_sirve_empieza_de_cero_y_no_busca_mas():
+    a, b, t, w = R(1), R(2), Turnos(2, 6.0), np.full((3, 5), 9.0)
+    t.abrir()
+    quien = vivir(t, w, [a, b], "nadie", 3 * SEGUIDAS)
+    assert {id(x) for x in quien} == {id(None), id(a), id(b)}
+    assert t.activa is None and not t.busca and (w[:, 2:] == 0.0).all() and (w[:, :2] == 9.0).all()
+    assert vivir(t, w, [a, b], "nadie", 20) == [None] * 20
+
+
+def test_sin_otra_experiencia_o_sin_ubicar_nada_no_descarta():
+    a, t, w = R(1), Turnos(2, 6.0), np.full((3, 5), 9.0)
+    t.abrir()
+    assert vivir(t, w, [a], "nadie", 20, abierta=a) == [None] * 20 and (w == 9.0).all()
+    b = R(2)
+    t.abrir()
+    for _ in range(40):                         # recién visto: el marco no ubica y el fallo no dice nada de nadie
+        t.resultado(False, True, w, [b], None)
+    assert t.busca and (w == 9.0).all()
+
+
+def test_actua_pone_lo_de_la_otra_solo_en_el_marco():
+    a, t, w = R(1), Turnos(2, 6.0), np.arange(15.0).reshape(3, 5)
+    t.activa, z = a, w @ PHI
+    t.actua(w, PHI, z)
+    v = w.copy()
+    v[:, 2:] = 1.0
+    assert np.allclose(z, v @ PHI)
+
+
+def test_separar_vuelve_a_ubicar_lineas_que_se_encendieron_juntas():
+    """CartPole enciende todo a la vez: después, en las mismas líneas, el marco no ubicaba nada."""
+    def despues(separa):
+        m, r, i = MarcoPropio(8, 3, ((0, 2),)), np.random.default_rng(0), 4
+        for _ in range(5):
+            m.ver(np.ones(8), 1)
+        if separa:
+            m.otra_situacion()
+        for _ in range(1500):
+            a = int(r.integers(3))
+            i = min(7, max(0, i + a - 1))
+            m.ver(np.eye(8)[i], a)
+        return np.ptp(m.W[0])
+    assert despues(False) == 0.0 and despues(True) > 3.0
+
+
+def test_sin_marco_no_hay_turnos_y_apagadas_no_estan():
+    import exp_desafios as X
+    from bioelastic.mundo.agente import Agente
+    from bioelastic.mundo.cerebro import RECUERDOS
+    assert not {"turnos", "separa"} & set(RECUERDOS) and Agente(semilla=0).red.ram.turnos is None
+    PG.VERSIONES["_prueba"] = X.CONDICIONES["v05_tur_sep"]
+    r = D.agente(0, "_prueba").red
+    assert r.ram.turnos.desde == r.nf - 3 and r.ram.separa
+    PG.VERSIONES["_prueba"] = {k: v for k, v in X.CONDICIONES["v05_tur_sep"].items() if not k.startswith("marco")}
+    red = D.agente(0, "_prueba").red
+    assert red.ram.turnos is not None or red.ejes is None
+
+
+@pytest.mark.parametrize("cond", ["v05_sep", "v05_tur_sep"])
+def test_iguales_en_el_nucleo(cond):
+    if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
+        pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
+    import exp_desafios as X
+    from bioelastic.mundo import nucleo
+    if nucleo.shutil.which("cargo") is None and not nucleo._SO.exists():
+        pytest.skip("sin núcleo")
+    C = X.criterios()
+    d = dict(juego="atrapar", mudo=True, racha=15, tope=2500, quedarse=300)
+    C["desafios"].update(a=dict(d, desde=0, tope=5000), e=dict(d, desde=20, esquiva=True), t=dict(d, desde=44, esquiva=True), carro=dict(C["desafios"]["carro"], tope=2000))
+    C["guiones"]["corto"] = {"fases": ["a", "e", "carro", "t"], "examen": 100}
+    a, b = X.vivir("corto", cond, 3, C), X.vivir_nucleo("corto", cond, 3, C)
+    for r in (a, b):
+        for k in ("segundos", "motor", "codigo"):
+            r.pop(k, None)
+    assert a["ramas_guardadas"]["veces_que_aprende"] >= 1
+    assert json.loads(json.dumps(a)) == json.loads(json.dumps(b))
