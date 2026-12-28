@@ -236,11 +236,11 @@ w4        default          n 300 {'vida': 29810.0, 'anticipacion': 0.9679, 'anti
 w4        candidata        n 300 {'vida': 29670.0, 'anticipacion': 0.9676, 'anticipacion_inicial': 0.9365, 'reglas_nuevas': 0.9108, 'gasto': -0.0008841}
 w4        fijo99           n 300 {'vida': 29620.0, 'anticipacion': 0.9676, 'anticipacion_inicial': 0.9363, 'reglas_nuevas': 0.9098, 'gasto': -0.0008896}
    candidata - default, vida: mejora -140.2 [-426.4, +145.9]
-   candidata - default, anticipacion: mejora -0.0002646 [-0.001279, +0.0007499]
-   candidata - default, reglas_nuevas: mejora -0.0001375 [-0.006157, +0.005882]
+   candidata - default, anticipacion: mejora -0.0002755 [-0.001291, +0.0007401]
+   candidata - default, reglas_nuevas: mejora -8.141e-05 [-0.006108, +0.005945]
    candidata - fijo99, vida: mejora +44.85 [-350.9, +440.6]
-   candidata - fijo99, anticipacion: mejora +7.075e-05 [-0.00115, +0.001291]
-   candidata - fijo99, reglas_nuevas: mejora +0.001015 [-0.006078, +0.008108]
+   candidata - fijo99, anticipacion: mejora +5.988e-05 [-0.001161, +0.001281]
+   candidata - fijo99, reglas_nuevas: mejora +0.001071 [-0.006022, +0.008164]
    fijo99 - default, vida: mejora -185.1 [-505.8, +135.7]
    fijo99 - default, anticipacion: mejora -0.0003353 [-0.001436, +0.0007655]
    fijo99 - default, reglas_nuevas: mejora -0.001153 [-0.008143, +0.005838]
