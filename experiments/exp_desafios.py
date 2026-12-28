@@ -120,7 +120,7 @@ def con_cuerpo(k: dict, mundo: str) -> dict:
     if not k.get("marco"):
         return dict(k)
     e = _OPUESTOS.get(mundo, k["marco_ejes"])
-    return {**k, "marco_ejes": e} if e else {q: v for q, v in k.items() if not q.startswith("marco")}
+    return {**k, "marco_ejes": e} if e else {q: v for q, v in k.items() if not q.startswith("marco") and q != "averigua"}
 
 
 CONDICIONES["suf_alerta_sil"] = dict(suficiencia=dict(alerta=True), explorar=1000.0, silencio=True)

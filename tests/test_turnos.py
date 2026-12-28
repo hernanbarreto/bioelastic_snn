@@ -221,3 +221,14 @@ def test_averiguar_hace_que_quien_se_queda_quieto_ubique_las_lineas():
             n.append(_ubicadas(m.W)[0])
         return np.mean(n)
     assert ubica(12.0) > ubica(0.0) + 1.5
+
+
+def test_donde_no_hay_actos_opuestos_las_piezas_del_mapa_no_estan():
+    """W4: el cuerpo no tiene actos opuestos, no hay marco, y la red es la misma sin ellas."""
+    import exp_desafios as X
+    from bioelastic.mundo.cerebro import CerebroTasas
+    from bioelastic.mundo.genoma import Genoma
+    k = {q: v for q, v in X.con_cuerpo(X.CONDICIONES["v06_mapa"], "w4").items() if q != "logro"}
+    assert not {"marco", "marco_ejes", "marco_onda", "averigua"} & set(k)
+    r = CerebroTasas(10, 5, Genoma.defecto().valores(), np.random.default_rng(0), **k)
+    assert r.ejes is None and r.ram is not None and r.ram.turnos is None
