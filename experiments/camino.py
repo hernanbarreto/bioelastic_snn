@@ -43,12 +43,14 @@ BRAZOS = {"default": {}, "g98": g(gamma=0.98), "g99": g(gamma=0.99), "g995": g(g
           "hcrb": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "rastro_malo": True},
           **{f"hcrb_l{int(l * 100)}": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "rastro_malo": True, "rastro_lam": l} for l in (0.8, 0.9, 0.95)},
           "hcrb3": {"horizonte": 1.0, "consecuencia": True, "rastro": 3.0, "rastro_malo": True},
+          "hcrb20": {"horizonte": 1.0, "consecuencia": True, "rastro": 20.0, "rastro_malo": True},
+          "hcrbm": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "rastro_malo": True, "media": True},
           "hcrb30": {"horizonte": 1.0, "consecuencia": True, "rastro": 30.0, "rastro_malo": True},
           "g995rb": {**g(gamma=0.995), "rastro": 10.0, "rastro_malo": True},
           "hcs": {"horizonte": 1.0, "consecuencia": True, "suerte": True},
           "hcm": {"horizonte": 1.0, "consecuencia": True, "media": True}, "m": {"media": True}, "g99m": {**g(gamma=0.99), "media": True},
           "g99srm": {**g(gamma=0.99), "suerte": True, "rastro": 10.0, "media": True}, "g995sr10": {**g(gamma=0.995), "suerte": True, "rastro": 10.0}}
-PASOS = {"montana": 100_000, "montana4": 400_000, "acrobot": 200_000, "carro": 50_000, "atrapar": 50_000, "pong": 150_000}
+PASOS = {"montana": 100_000, "montana4": 400_000, "acrobot": 200_000, "carro": 50_000, "carro_largo": 200_000, "atrapar": 50_000, "pong": 150_000}
 
 
 def logrados(mundo, s, k):
@@ -58,9 +60,9 @@ def logrados(mundo, s, k):
         ev = [e for e in r["eventos"] if e[0] <= 50_000]
         return np.array([e[0] for e in ev]), np.array([e[1] == 1 for e in ev]), r, ({"nivel": float(XP.metricas_evolucion(r, 50_000).get("nivel_final", 0))} if mundo == "pong" else {})
     cfg = {"montana4": ConfigMontana(lentitud=4)}.get(mundo) if mundo == "montana4" else None
-    r = nucleo.vida(mundo.rstrip("4"), s, PASOS[mundo], cfg=cfg, cerebro=k)
+    r = nucleo.vida(mundo.rstrip("4").removesuffix("_largo"), s, PASOS[mundo], cfg=cfg, cerebro=k)
     E = r["episodios"]
-    ok = {"montana": lambda e: e[4], "montana4": lambda e: e[4], "acrobot": lambda e: e[4], "carro": lambda e: not e[4], "atrapar": lambda e: e[2] > 0}[mundo]
+    ok = {"montana": lambda e: e[4], "montana4": lambda e: e[4], "acrobot": lambda e: e[4], "carro": lambda e: not e[4], "carro_largo": lambda e: not e[4], "atrapar": lambda e: e[2] > 0}[mundo]
     fin = [e[2] for e in E if e[1] > 0.8 * PASOS[mundo]] or [E[-1][2]]
     return np.array([e[1] for e in E]), np.array([bool(ok(e)) for e in E]), r, {"retorno": float(np.mean(fin))}
 
