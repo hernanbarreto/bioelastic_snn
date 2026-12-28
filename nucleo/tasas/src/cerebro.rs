@@ -122,7 +122,7 @@ pub struct ConfCerebro {
     /// También repasa el camino que llevó a lo malo, y aprende de lo que salió peor.
     #[serde(default)]
     pub rastro_malo: bool,
-    /// Control: repasa todo el camino por igual, y no en la medida en que lo eligió explorando.
+    /// Control: repasa siempre con todo el paso, y no según cuánto hacía que no le salía.
     #[serde(default)]
     pub rastro_siempre: bool,
 }
@@ -308,10 +308,11 @@ pub struct Cerebro {
     v_ant: f64,
     temp: f64,
     hubo: i8,
-    n_exp: f64,
+    t_bien: u64,
+    raro: f64,
     r_media: f64,
     /// El camino desde el último cobro: lo que leía el actor, el acto y el premio que siguió.
-    camino: std::collections::VecDeque<(Vec<f64>, usize, f64, f64)>,
+    camino: std::collections::VecDeque<(Vec<f64>, usize, f64)>,
     pub error: f64,
     pub error_lento: f64,
     pub aprendiendo: bool,
@@ -599,7 +600,8 @@ impl Cerebro {
             v_ant: 0.0,
             temp: 1.0,
             hubo: 0,
-            n_exp: 0.0,
+            t_bien: 0,
+            raro: 0.0,
             r_media: 0.0,
             camino: Default::default(),
             error: 0.75,
@@ -729,7 +731,7 @@ impl Cerebro {
         }
         let mut pasa = matches!((energia, self.e_previa), (Some(e), Some(antes)) if e > antes);
         self.hubo = 0;
-        if let (true, Some(e), Some(antes)) = (self.c.consecuencia || self.c.rastro > 0.0, energia, self.e_previa) {
+        if let (true, Some(e), Some(antes)) = (self.c.consecuencia || self.c.suerte || self.c.rastro > 0.0, energia, self.e_previa) {
             let [b, p, y] = self.c.precios;
             let gasto = b + p * self.spk + y * self.syn;
             let bien = e - antes + gasto > 0.0;
@@ -737,6 +739,11 @@ impl Cerebro {
             let da = if da > 0.01 * gasto { da } else { 0.0 };
             if da > 3.0 * self.comun {
                 self.hubo = if bien { 1 } else { -1 };
+            }
+            self.t_bien += 1;
+            if self.hubo > 0 {
+                self.raro = (self.t_bien as f64 / self.c.tau).min(1.0);
+                self.t_bien = 0;
             }
             if self.c.consecuencia {
                 pasa = self.hubo != 0;
@@ -1300,11 +1307,9 @@ impl Cerebro {
         let mut p = vec![0.0; self.n_acc];
         let mut d = vec![0.0; self.wa.len()];
         let res = self.c.resolucion;
-        for (phi, a, r, w) in self.camino.iter().rev() {
+        let paso = self.c.rastro * if self.c.rastro_siempre { 1.0 } else { self.raro };
+        for (phi, a, r) in self.camino.iter().rev() {
             vale = r + self.gamma * vale;
-            if *w < 0.01 {
-                continue;
-            }
             spk += suma(&phi[self.n_entrada..]);
             let mut adv = (vale - ddot(&self.wc, phi)).min(self.c.recorte);
             if self.c.rastro_malo {
@@ -1320,7 +1325,7 @@ impl Cerebro {
             let total = suma(&p);
             p.iter_mut().for_each(|z| *z = -(*z / total));
             p[*a] += 1.0;
-            let k = self.c.rastro * w * ganancia * adv / (1.0 + ddot(phi, phi));
+            let k = paso * ganancia * adv / (1.0 + ddot(phi, phi));
             n += aplicar(&mut self.wc, phi, self.g.eta_critico * k, res);
             for (f, q) in d.chunks_exact_mut(self.nf).zip(&p) {
                 f.iter_mut().zip(phi).for_each(|(d, x)| *d = q * x);
@@ -1347,13 +1352,13 @@ impl Cerebro {
         }
         let f = if r > 0.0 { (delta / r).clamp(0.0, 1.0) } else { 0.0 };
         if self.pago.is_some() {
-            self.que_sabia(f);
+            self.que_sabia(if self.hubo > 0 { f * self.raro } else { 0.0 });
         }
         self.aprender_(delta, ganancia);
         if self.c.rastro > 0.0 && !self.camino.is_empty() {
             self.camino.back_mut().unwrap().2 = r;
             let mal = self.c.rastro_malo && self.hubo < 0 && r < 0.0 && delta / r > 0.5;
-            if (f > 0.5 && self.hubo > 0 || mal) && !self.congelada {
+            if (f > 0.5 && self.hubo > 0 && self.raro > 0.05 || mal) && !self.congelada {
                 self.repasar_camino(ganancia);
             }
             if self.hubo != 0 {
@@ -1454,7 +1459,6 @@ impl Cerebro {
         }
         if self.expl.is_some() {
             let n = self.necesidad_explorar();
-            self.n_exp = n;
             let q = self.expl.as_mut().unwrap();
             dgemv(&q.wx, &self.phi, &mut q.b);
             for b in q.b.iter_mut() {
@@ -1516,8 +1520,7 @@ impl Cerebro {
         self.a_prev = a;
         if self.c.rastro > 0.0 {
             self.temp = temperatura.max(1e-3);
-            let w = if self.c.rastro_siempre { 1.0 } else { self.n_exp };
-            self.camino.push_back((self.phi.clone(), a, 0.0, w));
+            self.camino.push_back((self.phi.clone(), a, 0.0));
             while self.camino.len() as f64 > 1.0 / (1.0 - self.gamma) {
                 self.camino.pop_front();
             }

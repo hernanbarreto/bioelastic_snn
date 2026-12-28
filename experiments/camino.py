@@ -39,6 +39,7 @@ BRAZOS = {"default": {}, "g98": g(gamma=0.98), "g99": g(gamma=0.99), "g995": g(g
           "hcsrb": {"horizonte": 1.0, "consecuencia": True, "suerte": True, "rastro": 10.0, "rastro_malo": True},
           "hcsrb3": {"horizonte": 1.0, "consecuencia": True, "suerte": True, "rastro": 3.0, "rastro_malo": True},
           "hcsr3": {"horizonte": 1.0, "consecuencia": True, "suerte": True, "rastro": 3.0},
+          "hcr": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0},
           "hcs": {"horizonte": 1.0, "consecuencia": True, "suerte": True},
           "hcm": {"horizonte": 1.0, "consecuencia": True, "media": True}, "m": {"media": True}, "g99m": {**g(gamma=0.99), "media": True},
           "g99srm": {**g(gamma=0.99), "suerte": True, "rastro": 10.0, "media": True}, "g995sr10": {**g(gamma=0.995), "suerte": True, "rastro": 10.0}}
