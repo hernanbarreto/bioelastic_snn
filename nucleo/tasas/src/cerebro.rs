@@ -674,7 +674,9 @@ impl Cerebro {
             Some(r) => {
                 let vuelta = if c.profundidad.is_some() { red.y.len() } else { 0 };
                 let corteza = if ramas_accion { 0 } else { red.w.len() + red.b.len() + vuelta };
+                let ojo = ns - n_acc;
                 let mut q = Ramas::nuevas(r, (n_acc + 1) * nf + corteza + if c.marco_rama { (2 * c.marco_ejes.len() + 3) * (ns - n_acc) } else { 0 }, ns, c.semilla)?;
+                q.ojo = ojo;
                 if r.turnos && ejes.is_some() {
                     q.turnos = Some(Turnos::nuevos(nf, nf - 3 * c.marco_ejes.len(), c.marco, r.turnos_en_lo_nuevo));
                 }

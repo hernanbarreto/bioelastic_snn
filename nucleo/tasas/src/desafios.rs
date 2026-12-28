@@ -483,13 +483,19 @@ fn llegar(ag: &mut Agente, l: &Llegada, e: f64, c: &ConfCadena, fx: Funciones) -
     let sabia = ag.cerebro.sabe();
     let mut syn = None;
     let mut energias = Vec::new();
+    let vista = ag.cerebro.ramas.as_ref().map(|r| r.vista());
+    let mut finales: Vec<u64> = Vec::new();
     // con la pelota encima y con la pelota a un lado: cuántas veces, y cuántas se quedó quieta, cada 2 000 pasos
     let mut quieta: Vec<[u32; 4]> = Vec::new();
     while !m.fin {
         let encima = m.alineada();
         let tramo = m.t as usize / 2000;
         let (a, s, y) = ag.paso(&mut m);
+        let hubo = m.fases[0].intentos.len();
         m.paso(a, s, y);
+        if m.fases[0].intentos.len() > hubo {
+            finales.push(ag.cerebro.ramas.as_ref().map_or(0, |r| r.vista().3));
+        }
         if l.detalle && d.juego == "atrapar" {
             quieta.resize(tramo + 1, [0; 4]);
             let k = if encima { 0 } else { 2 };
@@ -515,6 +521,8 @@ fn llegar(ag: &mut Agente, l: &Llegada, e: f64, c: &ConfCadena, fx: Funciones) -
         r["intentos"] = json!(i.iter().map(|x| if x.1 == 1 { '1' } else { '0' }).collect::<String>());
         r["energias"] = json!(energias);
         r["quieta"] = json!(quieta);
+        r["vista"] = json!(vista);
+        r["finales"] = json!(finales);
     }
     let q = &ag.cerebro;
     if let Some(s) = &q.suf {
