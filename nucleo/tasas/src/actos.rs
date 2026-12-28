@@ -210,14 +210,16 @@ impl Actos {
         let (antes, x, q, s) = self.prueba.as_mut().unwrap();
         *x += peso * (cada[Self::intencion(antes, *acto)][0] - cada[i][0]);
         let (x, q, s) = (*x, *q, *s);
-        let duda = (VEINTE as f64).ln();
-        if x > duda || self.sobra(&self.mapa, self.ultimos.len()) > duda {
-            self.marca[q] = self.marca[q].max(s);
+        let (duda, alarma) = ((VEINTE as f64).ln(), (VEINTE as f64 * self.total).ln());
+        if x > duda || self.sobra(&self.mapa, self.ultimos.len()) > alarma {
+            if x > duda {
+                self.marca[q] = self.marca[q].max(s); // lo de antes explica lo que ve: la engañó
+            }
             self.mapa = self.prueba.take().unwrap().0;
             self.de_nuevo();
             return true;
         }
-        if x < -(VEINTE as f64 * self.total).ln() {
+        if x < -alarma {
             self.prueba = None;
         }
         false

@@ -150,12 +150,14 @@ class Actos:
         antes, x, q, s = self.prueba
         _, acto, _, peso, cada = self.ultimos[-1]
         x = self.prueba[1] = x + peso * (cada[antes.index(acto)][0] - cada[i][0])
-        if x > log(VEINTE) or self._sobra(self.mapa, len(self.ultimos)) > log(VEINTE):
-            self.marca[q] = max(self.marca[q], s)
+        alarma = log(VEINTE * self.total)
+        if x > log(VEINTE) or self._sobra(self.mapa, len(self.ultimos)) > alarma:
+            if x > log(VEINTE):                             # lo de antes explica lo que ve: la engañó
+                self.marca[q] = max(self.marca[q], s)
             self.mapa, self.prueba = antes, None
             self._de_nuevo()
             return True
-        if x < -log(VEINTE * self.total):
+        if x < -alarma:
             self.prueba = None
         return False
 
