@@ -1,0 +1,1 @@
+{"agente": {"algo": "dqn", "ocultas": [256, 256], "lr": 0.0023, "lote": 64, "memoria": 50000, "inicio": 1000, "gamma": 0.99, "objetivo": 10, "cada": 256, "ajustes": 128, "eps_pasos": 8000, "eps_fin": 0.04}, "pasos": 50000, "copias": 1, "publicado": 500.0, "mejor": 500.0, "azar": 500.0}
