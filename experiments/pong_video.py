@@ -48,6 +48,8 @@ CONFIG = {
     "rgab": "Red actual con la compuerta de la acción y la temperatura por la tendencia",
     "cu": "Red actual con curiosidad: la novedad de lo percibido entra como premio cuando la energía baja (w 9)",
     "pr": "Red actual con grupos prospectivos: la salida anticipa además el futuro descontado (0,8 y 0,95)",
+    "v040": "Red actual, 0.4.0: la vuelta del error aprende, explora solo cuando nada de lo que pasa enseña, tasa 0,1",
+    "v030": "Versión anterior, 0.3.0: vuelta fija al azar, sin exploración, tasa 0,3",
     "azar": "Control: paleta al azar, sin red",
     "seguidor": "Control: paleta que sigue la altura de la pelota, sin red",
     "interceptor": "Control: paleta que va al punto de llegada predicho, sin red",
@@ -55,7 +57,7 @@ CONFIG = {
     "a2c": "Control: A2C chico (refuerzo profundo, retropropagación)",
     "ppo": "Control: PPO chico (refuerzo profundo, retropropagación)",
 }
-CORTO = {"default": "Red actual", "cu": "Con curiosidad", "pr": "Con predicción larga", "rga": "Compuerta de la acción", "rgb": "Temperatura por tendencia", "rgab": "Las dos piezas",
+CORTO = {"default": "Red actual", "v040": "Red 0.4.0", "v030": "Red 0.3.0", "cu": "Con curiosidad", "pr": "Con predicción larga", "rga": "Compuerta de la acción", "rgb": "Temperatura por tendencia", "rgab": "Las dos piezas",
          "logodds_sin_modos": "Log-odds sin modos", "h3c_sin_modos": "Salida H3c",
          "reservorio": "Reservorio", "actor_directo": "Actor directo", "azar": "Paleta al azar", "seguidor": "Seguidor", "interceptor": "Interceptor",
          "dqn": "DQN", "a2c": "A2C", "ppo": "PPO"}
