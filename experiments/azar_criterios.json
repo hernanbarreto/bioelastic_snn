@@ -1,0 +1,42 @@
+{
+ "experimento": "Lo que ya sabe no lo arriesga: el azar al elegir baja cuando casi no le pasa lo malo, encima del horizonte aprendido y el repaso del camino, contra el default 0.4.0",
+ "fecha_preinscripcion": "2026-12-28, con las piloto en las semillas 61000-61059 y antes de correr ninguna vida de estas",
+ "aviso": "la señal y el valor se eligieron entre varias formas en las mismas semillas piloto: sus números pueden estar inflados y no confirman nada",
+ "causa_medida": "una copia congelada que elige siempre su mejor acto queda en pie en todos los intentos de CartPole en 20 de 20 vidas piloto del default, que viviendo se cae en el 29 %. Ya sabe; se cae porque sigue probando",
+ "brazos": {
+  "default": {},
+  "horizonte_rastro": {"horizonte": 1.0, "consecuencia": true, "rastro": 10.0},
+  "candidata": {"horizonte": 1.0, "consecuencia": true, "rastro": 10.0, "pulso": 0.2, "pulso_por": "fallo"},
+  "solo_azar": {"pulso": 0.2, "pulso_por": "fallo"},
+  "por_energia": {"horizonte": 1.0, "consecuencia": true, "rastro": 10.0, "pulso": 0.2, "pulso_por": "energia"}
+ },
+ "mundos": {
+  "carro": {"semillas": [73000, 73199], "lote": 20, "brazos": ["default", "horizonte_rastro", "candidata", "solo_azar", "por_energia"]},
+  "pong": {"semillas": [73000, 73199], "lote": 20, "brazos": ["default", "horizonte_rastro", "candidata", "solo_azar"]},
+  "calle": {"semillas": [73000, 73099], "lote": 20, "brazos": ["default", "horizonte_rastro", "candidata"]},
+  "secuencia": {"semillas": [73000, 73099], "lote": 20, "brazos": ["default", "horizonte_rastro", "candidata"]},
+  "w4": {"semillas": [73000, 73299], "lote": 50, "brazos": ["default", "horizonte_rastro", "candidata"]},
+  "atrapar": {"semillas": [73000, 73099], "lote": 20, "brazos": ["default", "horizonte_rastro", "candidata"]},
+  "montana": {"semillas": [73000, 73059], "lote": 20, "brazos": ["default", "candidata"]},
+  "acrobot": {"semillas": [73000, 73099], "lote": 20, "brazos": ["default", "candidata"]}
+ },
+ "medidas": {
+  "principales": ["siempre", "tras_dominar"],
+  "juegos": ["siempre", "tras_dominar", "domina", "siguientes", "final", "sabe", "retorno"],
+  "pong": ["siempre", "tras_dominar", "domina", "final", "nivel"],
+  "w4": ["vida", "anticipacion", "reglas_nuevas"],
+  "secuencia": ["rapidez", "sabe", "visitas"],
+  "calle": ["rapidez", "sabe"],
+  "menos_es_mejor": ["domina", "primer"],
+  "nota": "las de camino_criterios.json. tras_dominar: lo logrado desde que dominó hasta el final, entre las vidas que dominan en los dos brazos. sabe: en los juegos, lo que logra una copia congelada que elige siempre su mejor acto, en un mundo nuevo y en el nivel inicial; en la secuencia y la calle, lo de siempre"
+ },
+ "confianza": 0.95,
+ "miradas": 1,
+ "decide": "el balance de la vida entera (regla 13 de 2.5). Que el mundo cambie no puede costar: la calle, la secuencia y el nivel del Pong que evoluciona se leen antes de aceptar nada",
+ "hipotesis": [
+  "en CartPole la candidata termina siempre en pie en 7 de cada 10 vidas o más, y horizonte_rastro en menos de la mitad: lo que falta ahí es dejar de probar. La refuta que no le gane a horizonte_rastro",
+  "el azar que baja no enseña lo que no sabe: solo_azar no cambia lo que sabe la copia congelada",
+  "no pierde nivel en el Pong que evoluciona ni tarda más en la calle que se cierra: el azar vuelve a subir cuando empieza a fallar. La refuta una pérdida demostrada en cualquiera de las dos",
+  "en W4 no acorta la vida. En piloto una forma parecida dio 28 930 pasos contra 30 000 con 30 vidas, y no se sabe si fue azar"
+ ]
+}

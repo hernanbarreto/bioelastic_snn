@@ -26,7 +26,8 @@ from bioelastic.mundo.montana import ConfigMontana  # noqa: E402
 from bioelastic.mundo.pong import ConfigPong  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[1]
-SAL = RAIZ / "results" / "camino"
+PRUEBA = os.environ.get("CAMINO", "camino")          # o «azar»: experiments/azar_criterios.json
+SAL = RAIZ / "results" / PRUEBA
 g = lambda **k: {"genes": k}  # noqa: E731
 BRAZOS = {"default": {}, "g98": g(gamma=0.98), "g99": g(gamma=0.99), "g995": g(gamma=0.995), "g99l95": g(gamma=0.99, lam=0.95),
           "h1": {"horizonte": 1.0}, "h05": {"horizonte": 0.5}, "h2": {"horizonte": 2.0},
@@ -47,7 +48,9 @@ BRAZOS = {"default": {}, "g98": g(gamma=0.98), "g99": g(gamma=0.99), "g995": g(g
           "hcrbm": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "rastro_malo": True, "media": True},
           **{f"hcrbp{int(100 * x)}": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "rastro_malo": True, "pulso": x} for x in (0.1, 0.2, 0.4)},
           **{f"hcrbp20{q[0]}": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "rastro_malo": True, "pulso": 0.2, "pulso_por": q} for q in ("fallo", "ambos", "margen")},
-          "p20": {"pulso": 0.2},
+          "p20": {"pulso": 0.2}, "p20f": {"pulso": 0.2, "pulso_por": "fallo"},
+          "hcrp20": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "pulso": 0.2},
+          "hcrp20f": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "pulso": 0.2, "pulso_por": "fallo"},
           "hcrb30": {"horizonte": 1.0, "consecuencia": True, "rastro": 30.0, "rastro_malo": True},
           "g995rb": {**g(gamma=0.995), "rastro": 10.0, "rastro_malo": True},
           "hcs": {"horizonte": 1.0, "consecuencia": True, "suerte": True},
@@ -110,7 +113,7 @@ def lote(mundo, brazo, sem, carpeta="piloto"):
 
 
 def criterios() -> dict:
-    return json.loads((Path(__file__).resolve().parent / "camino_criterios.json").read_text())
+    return json.loads((Path(__file__).resolve().parent / f"{PRUEBA}_criterios.json").read_text())
 
 
 def medir(*mundos):
