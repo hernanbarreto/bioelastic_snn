@@ -13,3 +13,4 @@ lanzar fallo cola_fallo_rec.sh results/fallo_recuerdos.log            # la red r
 lanzar transferencia cola_ejes.sh results/transferencia/ejes/cola.log   # marco con ejes y soltar sobre la 0.4.0
 lanzar entera cola_entera.sh results/entera/cola.log               # la red entera; se turna con cola_ejes.sh
 lanzar elegir cola_elegir.sh results/elegir/cola.log              # atrapar y esquivar: elegir qué experiencia sirve; por el candado
+lanzar camino cola_camino.sh results/camino/cola.log              # el horizonte aprendido y el repaso del camino, contra la 0.4.0
