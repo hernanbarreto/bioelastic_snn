@@ -239,6 +239,8 @@ trazas): k_temp_valencia y k_temp_activacion, k_plast_activacion, lam, eta_criti
 """
 from __future__ import annotations
 
+from collections import deque
+
 import numpy as np
 
 from ..dendritas.modos import VelocidadPorModo
@@ -356,7 +358,8 @@ class CerebroTasas(AprendizTresFactores):
                  ramas: int | dict = 0, profundidad: dict | None = None,
                  retro: float | None = 0.0, sin=(), lee_anticipo: float | dict = 0.0, soltar: float = 0.0, tau_soltar: float = 500.0,
                  marco: float = 0.0, eta_marco: float = 0.3, marco_azar: bool = False,
-                 horizonte: float = 0.0, recorte: float = 5.0):
+                 horizonte: float = 0.0, recorte: float = 5.0,
+                 consecuencia: bool = False, suerte: bool = False, rastro: float = 0.0, media: bool = False):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -589,6 +592,13 @@ class CerebroTasas(AprendizTresFactores):
         # hasta dónde mira: gamma es el descuento de ahora. Con horizonte, sale de cada cuánto cobra (_mirar_lejos)
         self.horizonte, self.recorte, self.gamma = float(horizonte), float(recorte), float(genoma.gamma)
         self.t_cobro, self.intervalo = 0, 0.0
+        self.consecuencia, self.comun = bool(consecuencia), 0.0       # lo que el mundo da o quita en un paso cualquiera
+        # suerte: lo cobrado sin esperarlo no cuenta como lo que ya sabe hacer; no calla la exploración (_que_sabia)
+        self.suerte, self.bal_exp, self._pago, self._V_ant = bool(suerte), 0.0, None, 0.0
+        # rastro: al cobrar lo que no esperaba, repasa hacia atrás el camino que lo trajo (_repasar_camino)
+        self.rastro, self.camino = float(rastro), deque()
+        # media: el premio se siente contra el habitual, así mirar lejos no es sumar lo que siempre cuesta vivir
+        self.media, self.r_media = bool(media), 0.0
         self.error = 0.75           # media móvil del error de anticipación (azar con 4 símbolos)
         self.error_lento = 0.75     # la misma, lenta: el error esperado en este contexto
         self.aprendiendo = True     # modo de la necesidad de información (alostatica_informacion)
@@ -756,6 +766,15 @@ class CerebroTasas(AprendizTresFactores):
             da = da if abs(da) > 0.01 * gasto else 0.0
             self.gana += self.a_sol * (max(da, 0.0) - self.gana)
             self.pierde += self.a_sol * (max(-da, 0.0) - self.pierde)
+        pasa = E is not None and self._E_prev is not None and E > self._E_prev
+        if self.consecuencia and E is not None and self._E_prev is not None:
+            # una consecuencia: el mundo dio o quitó bastante más que en un paso cualquiera
+            b, s, y = self.precios
+            gasto = b + s * self._spk + y * self._syn
+            da = abs(E - self._E_prev + gasto)
+            da = da if da > 0.01 * gasto else 0.0
+            pasa = da > 3.0 * self.comun
+            self.comun += (da - self.comun) / self.tau
         self._spk = 0
         self._syn = 0
         c = self.cuenta
@@ -777,12 +796,17 @@ class CerebroTasas(AprendizTresFactores):
         if E is not None:
             if self._E_prev is not None:
                 if self.horizonte > 0:
-                    self._mirar_lejos(E > self._E_prev)
+                    self._mirar_lejos(pasa)
                 self.balance += self.a_bal * ((E - self._E_prev) - self.balance)
-                if self.silencio:
-                    self.potencia += self.a_bal * ((E - self._E_prev) ** 2 - self.potencia)
-                if self.sustento:
-                    self.cobrado = min(self.g.E_eq, max(0.0, self.cobrado + (E - self._E_prev)))
+                if self.suerte:
+                    if self._pago is not None:          # el paso anterior no aprendió (dormía)
+                        self._que_sabia(0.0)
+                    self._pago = E - self._E_prev
+                else:
+                    if self.silencio:
+                        self.potencia += self.a_bal * ((E - self._E_prev) ** 2 - self.potencia)
+                    if self.sustento:
+                        self.cobrado = min(self.g.E_eq, max(0.0, self.cobrado + (E - self._E_prev)))
             self._E_prev = E
             if self.bc is not None:
                 # la señal de deuda: la necesidad de energía de g3, filtrada (la escala lenta de la leptina)
@@ -1236,6 +1260,7 @@ class CerebroTasas(AprendizTresFactores):
             self.phi = np.concatenate([self.phi, self.k_ant * (q - 0.25)])
         if self.k_marco > 0:
             self.phi = np.concatenate([self.phi, self.k_marco * self.lugar])
+        self._V_ant = self.valor
         self.valor = float(self.w_c.w[0] @ self.phi)
         return self.valor
 
@@ -1328,15 +1353,49 @@ class CerebroTasas(AprendizTresFactores):
         H = self.horizonte * max(self.intervalo, float(self.t_cobro))
         self.gamma = max(self.g.gamma, 1.0 - 1.0 / min(max(H, 1.0), self.tau))
 
+    def _que_sabia(self, f: float) -> None:
+        """La cuenta de lo que la red sabe conseguir: de lo que acaba de pasar, saca la parte f que no esperaba."""
+        d, self._pago = self._pago * (1.0 - f), None
+        self.bal_exp += self.a_bal * (d - self.bal_exp)
+        self.potencia += self.a_bal * (d * d - self.potencia)
+        self.cobrado = min(self.g.E_eq, max(0.0, self.cobrado + d))
+
+    def _repasar_camino(self, ganancia: float) -> None:
+        """Hacia atrás desde el cobro: lo que siguió a cada paso del camino, descontado, contra lo que el crítico le daba. Donde salió
+        mejor de lo que creía, el crítico y el actor aprenden con `rastro` veces su paso. Se pagan los spikes y las sinapsis."""
+        g, G, n, spk = self.g, self.valor, 0, 0.0
+        for phi, a, r in reversed(self.camino):
+            G = r + self.gamma * G
+            spk += float(phi[self.n_entrada:].sum())
+            adv = min(G - float(self.w_c.w[0] @ phi), self.recorte)
+            if adv <= 0.0:
+                continue
+            z = (self.W_a.w @ phi) / self._temp
+            p = np.exp(z - z.max())
+            p /= p.sum()
+            k = self.rastro * ganancia * adv / (1.0 + float(phi @ phi))
+            dir_ = -p
+            dir_[a] += 1.0
+            for w, d in ((self.w_c.w, (g.eta_critico * k * phi)[None]), (self.W_a.w, g.eta_actor * k * np.outer(dir_, phi))):
+                m = np.abs(d) >= self.resolucion
+                w += d * m
+                n += int(m.sum())
+        self._spk += self.k_spk * spk
+        self._syn += n
+        self.cuenta["spk_aprender"] += self.k_spk * spk
+        self.cuenta["syn_lectura"] += n
+        self.cuenta["repasos_camino"] = self.cuenta.get("repasos_camino", 0) + 1
+
     def _necesidad_explorar(self) -> float:
         """Cuánto explorar ahora, en [0, 1]. Hoy hay un solo motivo, la necesidad: la energía baja y, con silencio, nada de
         lo que pasa enseña. Si lo que sabe alcanza, es 0: no explorar no mata. Otro motivo (README 2.5, regla 10: por
         gusto, con reserva de sobra) entraría acá, sin tocar lo demás."""
         if self.sabe:
             return 0.0
-        n_exp = float(np.clip(-self.tau * self.balance / self.g.E_eq, 0.0, 1.0))
+        bal = self.bal_exp if self.suerte else self.balance
+        n_exp = float(np.clip(-self.tau * bal / self.g.E_eq, 0.0, 1.0))
         if self.silencio:
-            S = self.balance ** 2 / self.potencia if self.potencia > 0 else 0.0
+            S = bal ** 2 / self.potencia if self.potencia > 0 else 0.0
             self.cuenta["silencio"] = self.cuenta.get("silencio", 0.0) + S
             n_exp *= S
         if self.sustento and self.cobrado > 0.0:
@@ -1401,6 +1460,26 @@ class CerebroTasas(AprendizTresFactores):
     def aprender(self, delta: float, ganancia: float) -> None:
         if self.pendientes > 0:          # dormida: el actor y el crítico no aprenden
             return
+        if self.suerte or self.media or self.rastro > 0:
+            r = float(delta) - self.gamma * self.valor + self._V_ant
+            if self.media:
+                antes = self.r_media
+                self.r_media += (r - antes) / self.tau
+                delta, r = delta - antes, r - antes
+            f = float(np.clip(delta / r, 0.0, 1.0)) if r > 0.0 else 0.0         # la parte del premio que no esperaba
+            if self._pago is not None:
+                self._que_sabia(f)
+            self._aprender(delta, ganancia)
+            if self.rastro > 0 and self.camino:
+                self.camino[-1][2] = r
+                if f > 0.5 and self.plasticidad != "congelada":
+                    self._repasar_camino(ganancia)
+                if r > 0.0:
+                    self.camino.clear()
+            return
+        self._aprender(delta, ganancia)
+
+    def _aprender(self, delta: float, ganancia: float) -> None:
         if self.sabe:                    # lo que sabe alcanza: el actor y el crítico no aprenden; a lo sumo, se guarda
             if self.cadena_reposo and self.plasticidad != "congelada":
                 n = sum(cad.paso(w) for w, cad in self.cadenas)
@@ -1521,6 +1600,11 @@ class CerebroTasas(AprendizTresFactores):
         if "rasgos_critico" in self.sin:
             self.w_c.eleg[:, self.n_entrada:self.n_rasgos] = 0.0
         self._a_prev = a
+        if self.rastro > 0:
+            self._temp = max(temperatura, 1e-3)
+            self.camino.append([self.phi.copy(), a, 0.0])
+            while len(self.camino) > 1.0 / (1.0 - self.gamma):
+                self.camino.popleft()
         if self.capas_tf and self._e is not None:
             for l, x in self._psi_tf(self._e, oh, pi).items():
                 self.E_tf[l] *= gl

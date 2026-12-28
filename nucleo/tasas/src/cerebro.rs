@@ -107,6 +107,18 @@ pub struct ConfCerebro {
     /// El error de TD más grande que siente.
     #[serde(default = "cinco")]
     pub recorte: f64,
+    /// El horizonte sale de cada cuánto el mundo da o quita algo, y no solo de cada cuánto cobra.
+    #[serde(default)]
+    pub consecuencia: bool,
+    /// Lo cobrado sin esperarlo no calla la exploración.
+    #[serde(default)]
+    pub suerte: bool,
+    /// Al cobrar lo que no esperaba, repasa hacia atrás el camino con este paso.
+    #[serde(default)]
+    pub rastro: f64,
+    /// El premio se siente contra el habitual.
+    #[serde(default)]
+    pub media: bool,
 }
 
 fn cinco() -> f64 {
@@ -284,6 +296,14 @@ pub struct Cerebro {
     pub gamma: f64,
     pub t_cobro: u64,
     pub intervalo: f64,
+    comun: f64,
+    bal_exp: f64,
+    pago: Option<f64>,
+    v_ant: f64,
+    temp: f64,
+    r_media: f64,
+    /// El camino desde el último cobro: lo que leía el actor, el acto y el premio que siguió.
+    camino: std::collections::VecDeque<(Vec<f64>, usize, f64)>,
     pub error: f64,
     pub error_lento: f64,
     pub aprendiendo: bool,
@@ -565,6 +585,13 @@ impl Cerebro {
             gamma: g.gamma,
             t_cobro: 0,
             intervalo: 0.0,
+            comun: 0.0,
+            bal_exp: 0.0,
+            pago: None,
+            v_ant: 0.0,
+            temp: 1.0,
+            r_media: 0.0,
+            camino: Default::default(),
             error: 0.75,
             error_lento: 0.75,
             aprendiendo: true,
@@ -690,6 +717,15 @@ impl Cerebro {
             self.gana += a * (da.max(0.0) - self.gana);
             self.pierde += a * ((-da).max(0.0) - self.pierde);
         }
+        let mut pasa = matches!((energia, self.e_previa), (Some(e), Some(antes)) if e > antes);
+        if let (true, Some(e), Some(antes)) = (self.c.consecuencia, energia, self.e_previa) {
+            let [b, p, y] = self.c.precios;
+            let gasto = b + p * self.spk + y * self.syn;
+            let da = (e - antes + gasto).abs();
+            let da = if da > 0.01 * gasto { da } else { 0.0 };
+            pasa = da > 3.0 * self.comun;
+            self.comun += (da - self.comun) / self.c.tau;
+        }
         self.spk = 0.0;
         self.syn = 0.0;
         if self.ramas.is_some() {
@@ -721,7 +757,7 @@ impl Cerebro {
                 let de = e - antes;
                 if self.c.horizonte > 0.0 {
                     self.t_cobro += 1;
-                    if e > antes {
+                    if pasa {
                         self.intervalo += (self.t_cobro as f64 - self.intervalo) * if self.intervalo > 0.0 { 0.1 } else { 1.0 };
                         self.t_cobro = 0;
                     }
@@ -729,10 +765,16 @@ impl Cerebro {
                     self.gamma = self.g.gamma.max(1.0 - 1.0 / h.max(1.0).min(self.c.tau));
                 }
                 self.balance += a * (de - self.balance);
-                if self.c.silencio {
+                if self.c.suerte {
+                    if self.pago.is_some() {
+                        self.que_sabia(0.0);
+                    }
+                    self.pago = Some(de);
+                }
+                if self.c.silencio && !self.c.suerte {
                     self.potencia += a * (self.fx.cuadrado(de) - self.potencia);
                 }
-                if self.c.sustento {
+                if self.c.sustento && !self.c.suerte {
                     self.cobrado = self.g.E_eq.min((self.cobrado + de).max(0.0));
                 }
             }
@@ -1136,6 +1178,7 @@ impl Cerebro {
                 *v = self.c.marco * l;
             }
         }
+        self.v_ant = self.valor;
         self.valor = ddot(&self.wc, &self.phi);
         self.valor
     }
@@ -1225,7 +1268,78 @@ impl Cerebro {
         self.cuenta.valor_desconocido += v;
     }
 
+    /// La cuenta de lo que sabe conseguir, sin la parte f que no esperaba.
+    fn que_sabia(&mut self, f: f64) {
+        let d = self.pago.take().unwrap() * (1.0 - f);
+        let a = 1.0 / self.c.tau_balance;
+        self.bal_exp += a * (d - self.bal_exp);
+        self.potencia += a * (d * d - self.potencia);
+        self.cobrado = self.g.E_eq.min((self.cobrado + d).max(0.0));
+    }
+
+    /// Hacia atrás desde el cobro: donde salió mejor de lo que creía, el crítico y el actor aprenden con más paso.
+    fn repasar_camino(&mut self, ganancia: f64) {
+        let (mut vale, mut n, mut spk) = (self.valor, 0.0, 0.0);
+        let mut p = vec![0.0; self.n_acc];
+        let mut d = vec![0.0; self.wa.len()];
+        let res = self.c.resolucion;
+        for (phi, a, r) in self.camino.iter().rev() {
+            vale = r + self.gamma * vale;
+            spk += suma(&phi[self.n_entrada..]);
+            let adv = (vale - ddot(&self.wc, phi)).min(self.c.recorte);
+            if adv <= 0.0 {
+                continue;
+            }
+            dgemv(&self.wa, phi, &mut p);
+            p.iter_mut().for_each(|z| *z /= self.temp);
+            let max = p.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+            p.iter_mut().for_each(|z| *z -= max);
+            self.fx.exp(&mut p);
+            let total = suma(&p);
+            p.iter_mut().for_each(|z| *z = -(*z / total));
+            p[*a] += 1.0;
+            let k = self.c.rastro * ganancia * adv / (1.0 + ddot(phi, phi));
+            n += aplicar(&mut self.wc, phi, self.g.eta_critico * k, res);
+            for (f, q) in d.chunks_exact_mut(self.nf).zip(&p) {
+                f.iter_mut().zip(phi).for_each(|(d, x)| *d = q * x);
+            }
+            n += aplicar(&mut self.wa, &d, self.g.eta_actor * k, res);
+        }
+        let s = self.red.k_spk * spk;
+        self.spk += s;
+        self.syn += n;
+        self.cuenta.spk_aprender += s;
+        self.cuenta.syn_lectura += n;
+    }
+
     pub fn aprender(&mut self, delta: f64, ganancia: f64) {
+        if self.pendientes > 0 || !(self.c.suerte || self.c.media || self.c.rastro > 0.0) {
+            return self.aprender_(delta, ganancia);
+        }
+        let (mut delta, mut r) = (delta, delta - self.gamma * self.valor + self.v_ant);
+        if self.c.media {
+            let antes = self.r_media;
+            self.r_media += (r - antes) / self.c.tau;
+            delta -= antes;
+            r -= antes;
+        }
+        let f = if r > 0.0 { (delta / r).clamp(0.0, 1.0) } else { 0.0 };
+        if self.pago.is_some() {
+            self.que_sabia(f);
+        }
+        self.aprender_(delta, ganancia);
+        if self.c.rastro > 0.0 && !self.camino.is_empty() {
+            self.camino.back_mut().unwrap().2 = r;
+            if f > 0.5 && !self.congelada {
+                self.repasar_camino(ganancia);
+            }
+            if r > 0.0 {
+                self.camino.clear();
+            }
+        }
+    }
+
+    fn aprender_(&mut self, delta: f64, ganancia: f64) {
         if let Some((q, azar, cola)) = self.expl.as_mut().and_then(|q| q.baraja.take().map(|(a, c)| (q, a, c))) {
             let (mut azar, mut cola) = (azar, cola);
             cola.push_back(q.delta);
@@ -1294,9 +1408,10 @@ impl Cerebro {
         if self.sabe() {
             return 0.0;
         }
-        let mut n = (-self.c.tau * self.balance / self.g.E_eq).clamp(0.0, 1.0);
+        let bal = if self.c.suerte { self.bal_exp } else { self.balance };
+        let mut n = (-self.c.tau * bal / self.g.E_eq).clamp(0.0, 1.0);
         if self.c.silencio {
-            let s = if self.potencia > 0.0 { self.fx.cuadrado(self.balance) / self.potencia } else { 0.0 };
+            let s = if self.potencia > 0.0 { self.fx.cuadrado(bal) / self.potencia } else { 0.0 };
             self.cuenta.silencio += s;
             n *= s;
         }
@@ -1375,6 +1490,13 @@ impl Cerebro {
             self.ec[ocultas].fill(0.0);
         }
         self.a_prev = a;
+        if self.c.rastro > 0.0 {
+            self.temp = temperatura.max(1e-3);
+            self.camino.push_back((self.phi.clone(), a, 0.0));
+            while self.camino.len() as f64 > 1.0 / (1.0 - self.gamma) {
+                self.camino.pop_front();
+            }
+        }
         a
     }
 

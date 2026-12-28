@@ -29,7 +29,15 @@ RAIZ = Path(__file__).resolve().parents[1]
 SAL = RAIZ / "results" / "camino"
 g = lambda **k: {"genes": k}  # noqa: E731
 BRAZOS = {"default": {}, "g98": g(gamma=0.98), "g99": g(gamma=0.99), "g995": g(gamma=0.995), "g99l95": g(gamma=0.99, lam=0.95),
-          "h1": {"horizonte": 1.0}, "h05": {"horizonte": 0.5}, "h2": {"horizonte": 2.0}}
+          "h1": {"horizonte": 1.0}, "h05": {"horizonte": 0.5}, "h2": {"horizonte": 2.0},
+          "hc": {"horizonte": 1.0, "consecuencia": True}, "s": {"suerte": True}, "r10": {"rastro": 10.0}, "sr10": {"suerte": True, "rastro": 10.0},
+          "g99s": {**g(gamma=0.99), "suerte": True}, "g99r10": {**g(gamma=0.99), "rastro": 10.0}, "g99sr10": {**g(gamma=0.99), "suerte": True, "rastro": 10.0},
+          "g99r3": {**g(gamma=0.99), "rastro": 3.0}, "g99r30": {**g(gamma=0.99), "rastro": 30.0}, "g99c20": {**g(gamma=0.99), "recorte": 20.0},
+          "g99sr30": {**g(gamma=0.99), "suerte": True, "rastro": 30.0},
+          "hcsr": {"horizonte": 1.0, "consecuencia": True, "suerte": True, "rastro": 10.0},
+          "hcsrm": {"horizonte": 1.0, "consecuencia": True, "suerte": True, "rastro": 10.0, "media": True},
+          "hcm": {"horizonte": 1.0, "consecuencia": True, "media": True}, "m": {"media": True}, "g99m": {**g(gamma=0.99), "media": True},
+          "g99srm": {**g(gamma=0.99), "suerte": True, "rastro": 10.0, "media": True}, "g995sr10": {**g(gamma=0.995), "suerte": True, "rastro": 10.0}}
 PASOS = {"montana": 100_000, "montana4": 400_000, "acrobot": 200_000, "carro": 50_000, "atrapar": 50_000, "pong": 150_000}
 
 
