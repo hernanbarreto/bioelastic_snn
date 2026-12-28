@@ -102,6 +102,8 @@ def solas(s: int) -> dict:
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior("0.3.0")      # medido contra ese default (README 6.37)
     SALIDA.mkdir(parents=True, exist_ok=True)
     if sys.argv[1] == "solas":
         for s in map(int, sys.argv[2:]):

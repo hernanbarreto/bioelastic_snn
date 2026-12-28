@@ -84,22 +84,28 @@ class _Vivida:
         self.cuenta = cuenta
 
 
-def de_la_bateria(juego: str, version_de, cond: str, semilla: int, pasos: int | None) -> dict | None:
+def _caro(cfg, cobro: float):
+    from dataclasses import replace
+    return replace(cfg, por_spike=cfg.por_spike * cobro, por_sinapsis=cfg.por_sinapsis * cobro)
+
+
+def de_la_bateria(juego: str, version_de, cond: str, semilla: int, pasos: int | None, cobro: float = 1.0) -> dict | None:
     """Lo que devuelven exp_version.vida_pong (juego «pong») y exp_factorial.vida_juego, armado por esas mismas funciones: acá solo se
-    cambia quién vive la vida. `version_de` registra la condición y da su versión."""
+    cambia quién vive la vida. `version_de` registra la condición y da su versión. cobro: por cuánto se multiplican el precio de un spike y el
+    de una sinapsis en el mundo."""
+    from dataclasses import replace
     import exp_bateria as XB
     import exp_factorial as XF
     import exp_pong as XP
     import exp_version as XV
     v = version_de(cond)
     if juego == "pong":
-        from dataclasses import replace
         pc = XP._criterios()
-        cfg = replace(XP.ConfigPong(), evolucion_desde=pc["evolucion_desde"])
+        cfg = _caro(replace(XP.ConfigPong(), evolucion_desde=pc["evolucion_desde"]), cobro)
         r = vida("pong", v, semilla, pasos or pc["pasos_vida_evolucion"], XP.VENTANA_SERIE, cfg)
         mod, quien, correr = XP, XP, "jugar"
     else:
-        r = vida(juego, v, semilla, pasos or XB._criterios()[juego]["pasos_vida"])
+        r = vida(juego, v, semilla, pasos or XB._criterios()[juego]["pasos_vida"], cfg=_caro(XB.JUEGOS[juego]["cfg"](), cobro) if cobro != 1.0 else None)
         mod, quien, correr = XB, XF, "vivir"
     if r is None:
         return None

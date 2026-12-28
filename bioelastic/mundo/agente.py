@@ -66,7 +66,8 @@ class Agente:
         if aprendiz is None:
             self.red = CerebroTasas(self.n_in, self.n_acc, g, self.rng,
                                     plasticidad="congelada" if congelado else "completa",
-                                    semilla=semilla, sentidos=indices_sentidos(K))
+                                    semilla=semilla, sentidos=indices_sentidos(K),
+                                    **(dict(explorar=0.0, silencio=False, sustento=False) if congelado else {}))
         elif aprendiz == "minimo":
             self.red = AprendizLIF(self.n_in, self.n_acc, g, self.rng, n_oculta=n_oculta, congelado=congelado)
         else:

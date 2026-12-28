@@ -121,11 +121,12 @@ def correr(q, banco, nombre, aj, semillas, n, tope=None):
     p = Pila(f.entrada, capas, f.clases, sem, regla, aj["eta"], **kw)
     z = [np.random.default_rng([int(s), 89]) for s in sem]
     ok, t = [], time.process_time()
-    en_rust = os.environ.get("BIOELASTIC_NUCLEO") == "1" and q != "cifar" and not tope      # bit a bit; CIFAR va en Python
+    en_rust = os.environ.get("BIOELASTIC_NUCLEO") == "1" and not tope      # el mismo flujo, bit a bit
     if en_rust:
         from bioelastic.dendritas import nucleo_capas
         llega = np.stack([a.random(f.n) < fr for a in z]) if q == "tiempo" and banco != "ventanas" else None
-        ok = nucleo_capas.vivir(p, f, llega=llega).astype(float)
+        ok = nucleo_capas.vivir(p, f, llega=llega, **({"lote": B} if B > 1 else {})).astype(float)
+        ok = ok.reshape(-1, B, len(sem)).mean(1)
     for i, l in enumerate(() if en_rust else f.lotes(B)):
         if q == "tiempo":
             X, y, sigue = l[:3]

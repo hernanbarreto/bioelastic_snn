@@ -177,8 +177,8 @@ def config_cerebro(kw: dict) -> dict:
     out = {k: c[k] for k in _CONOCE if k in c}
     # la vuelta que aprende y el nacimiento en columna (dendritas/profunda.py): retro es la forma corta de la vuelta sola
     retro, prof = out.pop("retro", None), out.get("profundidad")
-    if retro is not None and prof is not None:
-        raise ValueError("retro es una forma corta de profundidad: una de las dos")
+    if prof is not None or c["plasticidad"] != "completa":        # como en CerebroTasas
+        retro = None
     out["profundidad"] = {"columna": 0.0, "olvido": float(retro)} if retro is not None else dict(prof) if prof is not None else None
     s = dict(c["sueno"]) if c["sueno"] else None
     if s is not None and (s.get("memoria") != "episodica" or "theta_on" not in s or set(s) - _SUENO):

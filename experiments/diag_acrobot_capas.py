@@ -1,7 +1,8 @@
 """Piloto: por qué la vuelta que aprende daña Acrobot. Separa la tasa, la forma y la exploración (README 6.37)."""
 import sys;from pathlib import Path;sys.path.insert(0,str(Path(__file__).resolve().parent))
 import juegos_capas as J, numpy as np
-from bioelastic.mundo import nucleo
+from bioelastic.mundo import nucleo, pong
+pong.base_anterior("0.3.0")      # medido contra ese default
 sus=dict(explorar=1000.,silencio=True,sustento=True)
 A={"default":{},"default@.1":{"eta":.1},"capv@.3":{"retro":0.},"capv@.1":{"retro":0.,"eta":.1},"sus":sus,"sus+capv@.1":{**sus,"retro":0.,"eta":.1},"sus+cap@.1":{**sus,"profundidad":{},"eta":.1}}
 S=range(12000,12010)

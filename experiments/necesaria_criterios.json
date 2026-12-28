@@ -631,7 +631,21 @@
    ],
    "pmnist_agem": [
     "final"
-   ]
+   ],
+   "pong_fija": [
+    "tasa_final"
+   ],
+   "montana": [
+    "final"
+   ],
+   "acrobot": [
+    "final"
+   ],
+   "breakout": [
+    "final"
+   ],
+   "desafios": [],
+   "calle": []
   },
   "capacidad": {
    "w4": [
@@ -640,6 +654,17 @@
    ],
    "carro": [
     "rapidez"
+   ],
+   "acrobot": [
+    "rapidez"
+   ],
+   "desafios": [
+    "rapidez_carro",
+    "rapidez_bajo",
+    "rapidez_alto"
+   ],
+   "calle": [
+    "rapidez_cruce"
    ]
   },
   "gasto": {
@@ -657,6 +682,24 @@
    ],
    "pmnist_agem": [
     "cpu"
+   ],
+   "pong_fija": [
+    "gasto"
+   ],
+   "montana": [
+    "gasto"
+   ],
+   "acrobot": [
+    "gasto"
+   ],
+   "breakout": [
+    "gasto"
+   ],
+   "desafios": [
+    "gasto"
+   ],
+   "calle": [
+    "gasto"
    ]
   },
   "informadas": {
@@ -664,6 +707,21 @@
     "tasa_final",
     "sesion",
     "rapidez"
+   ],
+   "montana": [
+    "rapidez"
+   ],
+   "breakout": [
+    "rapidez"
+   ],
+   "desafios": [
+    "acierto",
+    "final",
+    "rapidez"
+   ],
+   "calle": [
+    "volver",
+    "primeros"
    ]
   },
   "proporciones": [
@@ -672,7 +730,11 @@
    "w4:reglas_nuevas",
    "pong:tasa_final",
    "smnist_mir:final",
-   "pmnist_agem:final"
+   "pmnist_agem:final",
+   "pong_fija:tasa_final",
+   "desafios:acierto",
+   "desafios:final",
+   "calle:primeros"
   ],
   "nota": "gasto: energía de los spikes y de las sinapsis por paso, lo que la red controla. anticipacion_inicial: la del primer tercio de la vida. reglas_nuevas: el acierto en los tramos con reglas nuevas. rapidez: pasos hasta el umbral del juego. En los bancos se informa el tiempo de cálculo, que no decide. Las informadas no llegan a resolver la pérdida que importa con estos tamaños: un daño demostrado en ellas cuenta, la duda no. La tasa final de Pong pide unas 310 vidas con el corte del error (desvío pareado 0.109, por las vidas trabadas) y se resuelve en la red reducida"
  },
@@ -768,20 +830,92 @@
     17000,
     17030
    ],
-   "breakout": [
-    17000,
-    17060
+   "desafios": [
+    20500,
+    20560
    ],
-   "smnist_mir": [
-    17000,
-    17020
-   ],
-   "pmnist_agem": [
-    17000,
-    17005
+   "calle": [
+    20600,
+    20660
    ]
   },
-  "nota": "verificadas libres en todas las ramas"
+  "nota": "verificadas libres en todas las ramas",
+  "partes": {
+   "carro": [
+    20000,
+    20200
+   ]
+  },
+  "desafios_piezas": {
+   "desafios": [
+    21000,
+    21100
+   ],
+   "calle": [
+    21200,
+    21300
+   ]
+  },
+  "desafios_piezas_ampliada": {
+   "desafios": [
+    21000,
+    21200
+   ],
+   "calle": [
+    21200,
+    21400
+   ]
+  },
+  "confirmacion": {
+   "desafios": [
+    21400,
+    21600
+   ],
+   "calle": [
+    21600,
+    21800
+   ],
+   "carro": [
+    21800,
+    22000
+   ],
+   "pong": [
+    22000,
+    22180
+   ],
+   "acrobot": [
+    22200,
+    22300
+   ],
+   "w4": [
+    22400,
+    22600
+   ],
+   "montana": [
+    22600,
+    22640
+   ]
+  },
+  "devolver": {
+   "carro": [
+    30200,
+    30400
+   ],
+   "desafios": [
+    30400,
+    30600
+   ]
+  },
+  "prediccion": {
+   "carro": [
+    30600,
+    30800
+   ],
+   "desafios": [
+    30800,
+    31000
+   ]
+  }
  },
  "desvios_pareados": {
   "w4:vida": 7400,
@@ -823,7 +957,9 @@
   "acrobot": 100,
   "breakout": 80,
   "smnist_mir": 9,
-  "pmnist_agem": 450
+  "pmnist_agem": 450,
+  "desafios": 8,
+  "calle": 6
  },
  "piloto": "10 pares en W4 y CartPole de las tandas 1 a 3. Eligen el ajuste de la traza (la condición con mayor suma de vida y retorno relativos al default) y ordenan. No declaran nada: ni que una pieza sobra ni que hace falta. Un daño grande y claro manda la condición a la mirada corta",
  "veredicto": {
@@ -851,5 +987,187 @@
   "modos, tasa 0.3, ocultas plásticas": "su necesidad está demostrada en la red vigente (README 6.38)",
   "cota de la norma lateral": "en el default no actúa nunca; protege de una divergencia medida fuera de él. Se cuenta en cada vida de W4 cuántas veces actuó (pasos_acotados)",
   "instintos y señales del agente de W4": "son del mundo digital y no del cerebro; en W4 el miedo, el asco, lo social y la cultura no se encienden nunca, así que W4 no puede juzgarlos (regla 6)"
+ },
+ "enmienda_2": {
+  "fecha": "2026-12-27",
+  "momento": "después de leer la tanda 1 y la 2, y antes de correr las vidas que agrega. Endurece el criterio: ninguna pieza sale por ella",
+  "sobra": "además de excluir la pérdida que importa en todas las medidas que deciden, no puede haber ninguna pérdida demostrada (IC entero del lado malo) en ninguna medida, tampoco en las informadas. El margen del 10 % veta una pieza que entra; no da por sobrante una con pérdida demostrada (regla 11)",
+  "queda": "veredicto nuevo: pérdida demostrada menor que el margen. La pieza queda en el default",
+  "falsos_positivos": "con 13 medidas al 97.8 %, una pieza inocua muestra alguna pérdida demostrada cerca de 1 de cada 10 veces. El error va para el lado de conservar",
+  "revision": "emocion pasa de sobra a queda: CartPole, retorno final. energia pasa de sobra a queda: CartPole, rapidez. reactivacion, reactivacion_rafaga, modo e informacion no tienen pérdidas demostradas y siguen sobrando",
+  "partes": {
+   "pregunta": "qué parte sostiene la pérdida de emocion (temperatura o ganancia) y la de energia (entera, o solo la prospectiva)",
+   "semillas": {
+    "carro": [
+     20000,
+     20200
+    ]
+   },
+   "condiciones": [
+    "emocion",
+    "temperatura",
+    "ganancia",
+    "energia",
+    "prevista"
+   ],
+   "regla": "200 pares nuevos en CartPole, una sola mirada, IC del 97.8 %. Deciden solo los nuevos; los que sugirieron la pérdida no la confirman. temperatura y ganancia se miden además en W4 y Pong con la mirada entera y la ampliación de siempre. Una parte sale si sobra en los tres mundos. Si las dos sobran solas y juntas pierden, se cubren: queda la que más perdió en la media. energia queda en esta vuelta pase lo que pase; sus datos se informan"
+  },
+  "red_reducida": {
+   "que": "todas las que dan sobra con la vara nueva, sacadas a la vez. Se fija en `reducida` con su commit antes de correr una vida",
+   "mundos_que_se_agregan": "la vida de desafíos, guion secuencia (CartPole, Pong bajo, Pong alto, CartPole, Pong bajo y 12 visitas), 60 pares, semillas 20500 a 20559. El Pong que evoluciona ya estaba: es pong, 150 000 pasos",
+   "por_que": "la segunda propagación y la ráfaga cambian la economía: la red reducida gasta un tercio, y puede dominar, olvidar o explorar distinto",
+   "medidas_desafios": "acierto: media del acierto en las visitas, por desafío y después entre los tres. final: media del examen final de los tres. rapidez: pasos hasta dominar los tres la primera vez, sumados. gasto: energía de aprender por paso. Con la enmienda 3 deciden los pasos hasta dominar cada desafío por separado, y se agrega la calle, 60 pares, semillas 20600 a 20659; acierto, final y la suma se informan",
+   "bancos": "no se corren: ninguna de las piezas que salen existe en la red de los bancos (examen.externo_aprendiz), así que los dos brazos serían la misma",
+   "decision": "daña si alguna medida pierde el margen o más con el IC entero del lado malo, o si la suma de lo que perdió cada pieza en ese mundo llega al margen. Una pérdida demostrada menor no se adopta sin más: se repite esa medida una vez con semillas nuevas. Contra la mejor versión anterior se lee igual"
+  }
+ },
+ "enmienda_3": {
+  "fecha": "2026-12-27",
+  "momento": "después de leer las tandas 1 a 3 y antes de leer los 200 pares nuevos de la enmienda 2 y de correr las vidas que agrega",
+  "mundo_de_su_funcion": "una pieza no sale sin medirse donde su función se usa (regla 6). La necesidad de información está para volver a aprender cuando lo que se sabe deja de alcanzar, y la de energía para aprender con hambre: se miden, con los modos de g3, en la vida de desafíos. Las entradas no sensoriales se miden en más mundos",
+  "desafios": {
+   "condiciones": [
+    "informacion",
+    "modo",
+    "energia",
+    "emocion",
+    "prevista"
+   ],
+   "mundos": [
+    "desafios",
+    "calle"
+   ],
+   "pares": 100,
+   "ampliacion": 200,
+   "deciden": "pasos hasta dominar cada desafío nuevo (CartPole, Pong bajo, Pong alto) y la calle cruzada",
+   "informadas": "acierto en las visitas, examen final, pasos para volver a dominar, acierto en los primeros 40 al volver y energía de aprender por paso"
+  },
+  "no_sensorial": {
+   "mundos": {
+    "pong": [
+     16000,
+     16090
+    ],
+    "montana": [
+     16000,
+     16040
+    ],
+    "acrobot": [
+     16000,
+     16100
+    ],
+    "carro": [
+     16000,
+     16120
+    ]
+   },
+   "nota": "CartPole, la mirada ampliada de siempre: 120 pares en total. Pong con duda, 180"
+  },
+  "confirmacion": "una pérdida demostrada menor que el margen se confirma una vez, con pares nuevos, en esa sola medida, y decide el resultado nuevo: si no hay pérdida demostrada y se excluye la que importa, no cuenta. Vale para emocion, temperatura, ganancia y energia con los 200 pares de CartPole. Reemplaza «energia queda en esta vuelta pase lo que pase»",
+  "se_cubren": "energia e informacion hacen falta por lo menos una (−18 330 pasos sin las dos). Si las dos dan sobra, sale una sola: queda la más barata, la que menos gasto agrega",
+  "duda": "con el máximo de vidas y duda en una medida que decide, la pieza queda",
+  "agregado": "2026-12-27, después de leer los 200 pares de CartPole y sin haber leído ninguna vida de desafíos: la pérdida de emocion no se confirmó y la de energia sí. emocion, que está para explorar cuando va mal, y prevista, la parte prospectiva de la energía que queda, pasan también por la vida de desafíos antes de salir. prevista se mide además en W4 con la mirada entera",
+  "tanda_5": "rasgos_critico no se mide acá: lo cubre agent/capas, con más vidas y más mundos, y la red reducida no cambia el crítico. rasgos_actor, solo en Pong, con la mirada corta y, si no alcanza, la entera; en Acrobot, la piloto de agent/capas da 0 y 5 de 20 sin él"
+ },
+ "reducida": {
+  "piezas": [
+   "reactivacion_rafaga",
+   "modo",
+   "sesgos"
+  ],
+  "cerebro": {
+   "sin": [
+    "modo",
+    "rafaga",
+    "reactivacion",
+    "sesgos"
+   ]
+  }
+ },
+ "enmienda_4": {
+  "fecha": "2026-12-27",
+  "momento": "con la red reducida corriendo y antes de leer ninguna de sus vidas",
+  "breakout": "desvío: la red reducida se lee sin Breakout. En 6.35 quedó en duda con 60 pares y pide unos 1 400, así que no decide, y en Python son unas 5 h de procesador. Se corre una sola vez, al final, con la versión que quede, y no con cada intermedia. Sus semillas, 17000 a 17059, quedan libres"
+ },
+ "enmienda_5": {
+  "fecha": "2026-12-27",
+  "momento": "después de leer la red reducida, que daña en dos medidas, y antes de correr estas vidas",
+  "que_paso": "CartPole llega 1 917 pasos después [231, 3 602] y Pong alto, en la vida de desafíos, 10 060 después [2 180, 17 944]",
+  "pregunta": "¿se repite con pares nuevos, y qué hay que devolver?",
+  "hipotesis": "gastar menos baja el hambre, y el hambre es lo que mantiene abierta la compuerta de la corteza (enmienda 3): la red que ahorra aprende menos seguido. Si es así, devolver la ráfaga, que sube el gasto, repone la rapidez, y devolver los sesgos no",
+  "brazos": {
+   "reducida": "sin segunda propagación, ráfaga, modos ni sesgos",
+   "paga_igual": "la reducida, con cada spike y cada sinapsis más caros, para que gaste lo mismo que el default: saca las piezas y deja la economía",
+   "con_sesgos": "la reducida con los sesgos devueltos",
+   "con_rafaga": "con la ráfaga devuelta",
+   "con_las_dos": "con los sesgos y la ráfaga devueltos"
+  },
+  "por_que_no_los_modos": "solos no pierden nada en CartPole (−25 pasos [−82, 31]) y en Pong alto llegan 8 045 pasos antes",
+  "deciden": {
+   "carro": [
+    "rapidez"
+   ],
+   "desafios": [
+    "rapidez_alto"
+   ]
+  },
+  "regla": "200 pares nuevos en cada mundo, una mirada, IC del 97.8 %. Al devolver: queda la red que más piezas saca entre las que no tienen pérdida demostrada contra el default en ninguna de las dos medidas y excluyen el margen en CartPole; entre dos con la misma cantidad, la que menos gasta. Con duda no se saca",
+  "alcance": "decide sobre la 0.3.0. Para la 0.4.0 se mide aparte (necesaria_v04_criterios.json)",
+  "paga_igual": {
+   "multiplicador": "uno por mundo, gasto medio por paso del default sobre el de la reducida en 10 semillas piloto (15000 a 15009), corregido una vez con la reducida ya pagando el primero. Mira solo el gasto y se fija antes de medir. En la vida de desafíos, que no devuelve el gasto total, el del Pong que evoluciona: casi toda la secuencia es Pong",
+   "lectura": {
+    "positivo": "en las dos medidas la reducida vuelve a perder, paga_igual no tiene pérdida demostrada contra el default y le gana a la reducida con el IC entero del lado bueno. Entonces las cuatro piezas sobran y lo que falla es que la compuerta mide hambre y no fallo: no se devuelve nada y se corrige la señal",
+    "negativo": "paga_igual también pierde contra el default en alguna de las dos: alguna pieza hace un trabajo propio, y se devuelve de a una",
+    "no se repite": "si la reducida no vuelve a perder en ninguna, el daño no se confirma",
+    "otro caso": "en duda: se corren también los tres brazos que devuelven piezas"
+   }
+  },
+  "orden": "primero default, reducida y paga_igual; los otros tres solo si el resultado no es positivo ni «no se repite»",
+  "tamano": "Pong alto tiene un desvío pareado de unos 26 000 pasos: 200 pares detectan un atraso como el visto, 10 000, pero no excluyen el margen de 2 800. Por eso ahí decide la comparación contra la reducida, y que el margen quede excluido se informa. En CartPole 200 pares sí lo excluyen",
+  "semillas": "se iban a usar las 24000; estaban ocupadas por otra rama y se cambiaron antes de guardar ninguna vida"
+ },
+ "devueltas": {
+  "con_sesgos": {
+   "cerebro": {
+    "sin": [
+     "modo",
+     "rafaga",
+     "reactivacion"
+    ]
+   }
+  },
+  "con_rafaga": {
+   "cerebro": {
+    "sin": [
+     "modo",
+     "reactivacion",
+     "sesgos"
+    ]
+   }
+  },
+  "con_las_dos": {
+   "cerebro": {
+    "sin": [
+     "modo",
+     "reactivacion"
+    ]
+   }
+  }
+ },
+ "paga_igual": {
+  "piezas": "reducida",
+  "cobro": {
+   "carro": 2.504,
+   "desafios": 2.741
+  }
+ },
+ "enmienda_6": {
+  "fecha": "2026-12-27",
+  "momento": "después de leer la enmienda 5 y antes de correr estas vidas",
+  "prediccion": "los dos atrasos tienen causas distintas: el de CartPole, los sesgos; el de los desafíos, gastar menos. Sin segunda propagación, ráfaga ni modos, con los sesgos y pagando lo mismo que el default, no queda ninguno",
+  "brazo": "con_sesgos_paga: con_sesgos con el multiplicador ya fijado (las dos redes gastan lo mismo con diferencia del 2 % en CartPole y del 4 % en los desafíos)",
+  "semillas": "nuevas, 200 pares por mundo contra el default, una mirada, IC del 97.8 %",
+  "la_refuta": "una pérdida demostrada en los pasos de CartPole o en los del Pong alto",
+  "alcance": "es un diagnóstico: el precio es del mundo y no de la red. Si se cumple, la pieza que falta es una señal de fallo que abra la compuerta sin depender del gasto"
  }
 }

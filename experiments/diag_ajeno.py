@@ -7,6 +7,9 @@ import exp_transferencia as T
 import numpy as np
 
 from bioelastic.mundo import desafios as D
+from bioelastic.mundo.pong import base_anterior
+
+base_anterior("0.3.0")      # medido contra ese default (README 6.39)
 
 s = int(sys.argv[1])
 T.X.PG.VERSIONES["diag"] = ast.literal_eval(sys.argv[2])

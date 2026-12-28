@@ -64,4 +64,6 @@ def leer() -> None:
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior("0.3.0")      # medido contra ese default (README 6.39)
     {"correr": correr, "leer": leer}[sys.argv[1]](*sys.argv[2:3], *[x.split(",") for x in sys.argv[3:4]])

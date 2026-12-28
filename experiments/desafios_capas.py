@@ -72,4 +72,6 @@ def main(q):
 
 
 if __name__ == "__main__":
+    from bioelastic.mundo.pong import base_anterior
+    base_anterior("0.3.0")      # medido contra ese default (README 6.37)
     main(sys.argv[1])
