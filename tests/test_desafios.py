@@ -33,6 +33,14 @@ def default_030():
     BASE.clear()
 
 
+@pytest.fixture
+def default_040():
+    """El default sin recuerdos, soltar ni marco."""
+    base_anterior("0.4.0")
+    yield
+    BASE.clear()
+
+
 # ---------------------------------------------------------------- el mundo
 @pytest.mark.parametrize("ojo", ["comun", "propio"])
 def test_un_ojo_para_todos_y_determinismo(ojo):
@@ -158,8 +166,8 @@ def _jugar(ag, m, pasos, hacer=None):
             hacer()
 
 
-def test_apagada_o_abierta_es_el_default(versiones):
-    """Sin la pieza no hay nada nuevo, y con la pieza siempre abierta la vida es la del default, bit a bit."""
+def test_apagada_o_abierta_es_el_default(versiones, default_040):
+    """Sobre la 0.4.0: sin la pieza no hay nada nuevo, y con la pieza siempre abierta la vida es la misma, bit a bit."""
     versiones["abierta"] = dict(suficiencia=dict(tasa=1e-9))
     A = []
     for v in ("default", "abierta"):
@@ -990,8 +998,8 @@ def _con_dos_ramas(versiones, **kw):
     return ag, m
 
 
-def test_ramas_en_la_accion_mientras_aprende_es_el_default_que_duerme(versiones):
-    """Sin cobrar las medias de lo que se ve, la vida es la del default bit a bit, sueño incluido."""
+def test_ramas_en_la_accion_mientras_aprende_es_el_default_que_duerme(versiones, default_040):
+    """Sobre la 0.4.0. Sin cobrar las medias de lo que se ve, la vida es la del default bit a bit, sueño incluido."""
     versiones["abierta"] = dict(suficiencia=dict(tasa=1e-9), ramas=ACC)
     A = []
     for v in ("default", "abierta"):
