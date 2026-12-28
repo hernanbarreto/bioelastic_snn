@@ -1,0 +1,45 @@
+10 vidas. Llegaron al reposo: {'entera_got_mej': 10, 'entera_got_mej_dsp': 10, 'v04': 0}
+jugados            entera_got_mej 15011.000  entera_got_mej_dsp 15011.000  v04 15011.000
+antes              entera_got_mej 0.997  entera_got_mej_dsp 0.997  v04 0.838
+en_reposo          entera_got_mej 1.000  entera_got_mej_dsp 1.000  v04 0.000
+ramas              entera_got_mej 1.000  entera_got_mej_dsp 1.000  v04 0.000
+eventos            entera_got_mej 0.000  entera_got_mej_dsp 3444.500  v04 3921.400
+repasos            entera_got_mej 126.000  entera_got_mej_dsp 2370.000  v04 1572.000
+final              entera_got_mej 0.260  entera_got_mej_dsp 0.864  v04 0.919
+juego_20           entera_got_mej 0.995  entera_got_mej_dsp 0.995  v04 0.880
+juego_resto        entera_got_mej 0.995  entera_got_mej_dsp 0.998  v04 0.915
+otra_50            entera_got_mej 0.472  entera_got_mej_dsp 0.868  v04 0.914
+otra_200           entera_got_mej 0.748  entera_got_mej_dsp 0.866  v04 0.945
+otra_final         entera_got_mej 0.840  entera_got_mej_dsp 0.877  v04 0.967
+despierta          entera_got_mej 0.000  entera_got_mej_dsp 0.900  v04 0.000
+quieta_acierto     entera_got_mej 0.999  entera_got_mej_dsp 0.999  v04 0.913
+quieta_despierta   entera_got_mej 0.000  entera_got_mej_dsp 0.100  v04 0.000
+quieta_eventos     entera_got_mej 0.000  entera_got_mej_dsp 23.800  v04 3006.700
+quieta_en_reposo   entera_got_mej 1.000  entera_got_mej_dsp 1.000  v04 0.000
+
+entera_got_mej_dsp contra entera_got_mej, 10 pares que llegaron al reposo, IC del 97.5 %
+  final            +0.604 [+0.411, +0.797]
+  juego_20         +0.000 [+0.000, +0.000]
+  juego_resto      +0.002 [-0.004, +0.009]
+  otra_50          +0.396 [+0.252, +0.540]
+  otra_200         +0.118 [-0.003, +0.239]
+  otra_final       +0.037 [-0.119, +0.194]
+  quieta_acierto   +0.000 [+0.000, +0.000]
+
+entera_got_mej_dsp contra v04, 10 pares que llegaron al reposo, IC del 97.5 %
+  final            -0.055 [-0.206, +0.095]
+  juego_20         +0.115 [-0.060, +0.290]
+  juego_resto      +0.083 [-0.074, +0.240]
+  otra_50          -0.046 [-0.163, +0.071]
+  otra_200         -0.079 [-0.202, +0.045]
+  otra_final       -0.090 [-0.220, +0.040]
+  quieta_acierto   +0.086 [-0.026, +0.198]
+
+entera_got_mej contra v04, 10 pares que llegaron al reposo, IC del 97.5 %
+  final            -0.659 [-0.733, -0.586]
+  juego_20         +0.115 [-0.060, +0.290]
+  juego_resto      +0.081 [-0.078, +0.239]
+  otra_50          -0.442 [-0.527, -0.357]
+  otra_200         -0.197 [-0.375, -0.018]
+  otra_final       -0.127 [-0.350, +0.095]
+  quieta_acierto   +0.086 [-0.026, +0.198]
