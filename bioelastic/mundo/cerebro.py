@@ -284,6 +284,7 @@ SUENO_DEFECTO = {"memoria": "episodica", "por_asamblea": 50, "n_dg": 512, "k_dg"
 # la red entera del default (README 6.36, 6.39 y 6.41), con los parámetros con que se midió: los recuerdos (ramas.py), soltar el hábito, el marco
 # propio con las coordenadas de cada rama (marco.py), y el mismo repaso repartido en la vigilia, porque con ramas en toda la red no se puede dormir
 RECUERDOS = {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True, "vuelve": True, "mejora": True}
+SUFICIENCIA = {"despierta": "sin_pago"}          # donde no hay energía que contar, la sorpresa sostenida la saca del reposo
 SOLTAR, MARCO = 0.01, 6.0
 REPASO_DEFECTO = {**SUENO_DEFECTO, "goteo": True}
 
@@ -377,7 +378,7 @@ def resolver(c: dict) -> dict:
               and "reactivacion" not in sin and not any(c.get(k) for k in SIN_RECUERDOS)
               and (su == "defecto" or not su or ((su.get("goteo") or su.get("hasta_ramas")) and not su.get("reposo")))
               and (marco == "defecto" or not marco or bool(ejes)))
-    por = {"suficiencia": (True, None), "ramas": (dict(RECUERDOS), 0), "sueno": (dict(REPASO_DEFECTO), SUENO_DEFECTO),
+    por = {"suficiencia": (dict(SUFICIENCIA), None), "ramas": (dict(RECUERDOS), 0), "sueno": (dict(REPASO_DEFECTO), SUENO_DEFECTO),
            "soltar_por": ("siempre" if c.get("soltar", "defecto") == "defecto" else "anticipo", "anticipo"), "soltar": (SOLTAR, 0.0),
            "marco": (MARCO if ejes else 0.0, 0.0)}
     for k, (si, no) in por.items():

@@ -17,11 +17,11 @@ CLAVES = ("suficiencia", "ramas", "sueno", "soltar", "soltar_por", "marco", "mar
 
 
 def test_el_default_es_la_red_medida():
-    """La misma configuración que entera_got_mej, en cada cuerpo."""
+    """La misma configuración que entera_got_mej_dsp, en cada cuerpo."""
     import exp_desafios as X
     from bioelastic.mundo import nucleo
     for mundo, opuestos in (("juegos", ((0, 2),)), ("carro", ((0, 1),)), ("w4", ())):
-        assert nucleo.config_cerebro(con_cuerpo({}, opuestos)) == nucleo.config_cerebro(X.con_cuerpo(X.CONDICIONES["entera_got_mej"], mundo))
+        assert nucleo.config_cerebro(con_cuerpo({}, opuestos)) == nucleo.config_cerebro(X.con_cuerpo(X.CONDICIONES["entera_got_mej_dsp"], mundo))
 
 
 def test_va_junta_o_no_va():
