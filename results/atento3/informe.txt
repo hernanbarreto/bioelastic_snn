@@ -1,0 +1,56 @@
+20 vidas. Ya sabían al llegar el banco: {'entera_got_mej': 20, 'entera_got_mej_evi': 20, 'v04': 0}
+llega en practica: aprenden desde antes de la imagen 200, 10 de 10, la más tardía en la 107; final del banco: {'entera_got_mej': 0.868, 'entera_got_mej_evi': 0.931, 'v04': 0.938}
+llega en reposo: aprenden desde antes de la imagen 200, 10 de 10, la más tardía en la 184; final del banco: {'entera_got_mej': 0.271, 'entera_got_mej_evi': 0.941, 'v04': 0.929}
+sabia              entera_got_mej 1.000  entera_got_mej_evi 1.000  v04 0.000
+jugados            entera_got_mej 13596.200  entera_got_mej_evi 13596.200  v04 13596.200
+antes              entera_got_mej 0.996  entera_got_mej_evi 0.996  v04 0.744
+en_reposo          entera_got_mej 0.550  entera_got_mej_evi 0.550  v04 0.000
+ramas              entera_got_mej 1.050  entera_got_mej_evi 1.050  v04 0.000
+eventos            entera_got_mej 1800.000  entera_got_mej_evi 3925.050  v04 3926.200
+repasos            entera_got_mej 1339.500  entera_got_mej_evi 2760.000  v04 1476.000
+desde              entera_got_mej 2189.550  entera_got_mej_evi 69.450  v04 0.000
+final              entera_got_mej 0.569  entera_got_mej_evi 0.936  v04 0.934
+juego_20           entera_got_mej 0.997  entera_got_mej_evi 0.997  v04 0.770
+juego_resto        entera_got_mej 0.994  entera_got_mej_evi 1.000  v04 0.811
+otra_50            entera_got_mej 0.666  entera_got_mej_evi 0.921  v04 0.951
+otra_200           entera_got_mej 0.822  entera_got_mej_evi 0.952  v04 0.951
+otra_final         entera_got_mej 0.891  entera_got_mej_evi 0.972  v04 0.968
+quieta_acierto     entera_got_mej 0.999  entera_got_mej_evi 0.999  v04 0.826
+quieta_eventos     entera_got_mej 782.300  entera_got_mej_evi 1363.000  v04 2418.600
+quieta_gasto       entera_got_mej 0.778  entera_got_mej_evi 1.418  v04 2.397
+quieta_vuelve_20   entera_got_mej 1.000  entera_got_mej_evi 1.000  v04 0.882
+quieta_vuelve      entera_got_mej 1.000  entera_got_mej_evi 1.000  v04 0.879
+quieta_ramas       entera_got_mej 1.050  entera_got_mej_evi 1.200  v04 0.000
+
+entera_got_mej_evi contra v04, 20 pares que ya sabían, IC del 97.5 %
+  final            +0.002 [-0.021, +0.026]
+  juego_20         +0.227 [+0.064, +0.391]
+  juego_resto      +0.189 [+0.034, +0.344]
+  otra_50          -0.030 [-0.057, -0.003]
+  otra_200         +0.001 [-0.011, +0.012]
+  otra_final       +0.004 [-0.001, +0.008]
+  quieta_acierto   +0.173 [+0.046, +0.299]
+  quieta_vuelve_20 +0.118 [+0.018, +0.217]
+  quieta_vuelve    +0.121 [+0.014, +0.228]
+
+entera_got_mej_evi contra entera_got_mej, 20 pares que ya sabían, IC del 97.5 %
+  final            +0.367 [+0.173, +0.561]
+  juego_20         +0.000 [+0.000, +0.000]
+  juego_resto      +0.006 [-0.008, +0.019]
+  otra_50          +0.255 [+0.107, +0.403]
+  otra_200         +0.130 [+0.012, +0.248]
+  otra_final       +0.081 [-0.041, +0.203]
+  quieta_acierto   +0.000 [+0.000, +0.000]
+  quieta_vuelve_20 +0.000 [+0.000, +0.000]
+  quieta_vuelve    +0.000 [+0.000, +0.000]
+
+entera_got_mej contra v04, 20 pares que ya sabían, IC del 97.5 %
+  final            -0.364 [-0.551, -0.178]
+  juego_20         +0.227 [+0.064, +0.391]
+  juego_resto      +0.183 [+0.027, +0.340]
+  otra_50          -0.285 [-0.433, -0.137]
+  otra_200         -0.129 [-0.242, -0.016]
+  otra_final       -0.077 [-0.199, +0.045]
+  quieta_acierto   +0.173 [+0.046, +0.299]
+  quieta_vuelve_20 +0.118 [+0.018, +0.217]
+  quieta_vuelve    +0.121 [+0.014, +0.228]

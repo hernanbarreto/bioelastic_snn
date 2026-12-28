@@ -1,0 +1,321 @@
+{
+ "cambios_por_la_vista": {
+  "v04_ctr": 0.28,
+  "v04_ctr_got": 0.225
+ },
+ "entera_got contra v030": {
+  "dominar_el_cruce": {
+   "n": 200,
+   "pieza": 6051.785,
+   "default": 18456.83,
+   "mejora": 12405.045,
+   "ic": [
+    9617.279749028443,
+    15192.810250971557
+   ],
+   "estado": "gana"
+  },
+  "primeros_40_al_volver": {
+   "n": 200,
+   "pieza": 0.998625,
+   "default": 0.8747499999999999,
+   "mejora": 0.123875,
+   "ic": [
+    0.09731847840726703,
+    0.150431521592733
+   ],
+   "estado": "gana"
+  },
+  "volver_a_dominar": {
+   "n": 200,
+   "pieza": 5523.75,
+   "default": 15804.165,
+   "mejora": 10280.415,
+   "ic": [
+    7845.340349622713,
+    12715.489650377289
+   ],
+   "estado": "gana"
+  }
+ },
+ "entera_got contra v04": {
+  "dominar_el_cruce": {
+   "n": 200,
+   "pieza": 6051.785,
+   "default": 10050.265,
+   "mejora": 3998.48,
+   "ic": [
+    2429.104653769353,
+    5567.855346230647
+   ],
+   "estado": "gana"
+  },
+  "primeros_40_al_volver": {
+   "n": 200,
+   "pieza": 0.998625,
+   "default": 0.9433750000000001,
+   "mejora": 0.05525,
+   "ic": [
+    0.036862044927030435,
+    0.07363795507296957
+   ],
+   "estado": "gana"
+  },
+  "volver_a_dominar": {
+   "n": 200,
+   "pieza": 5523.75,
+   "default": 9308.4,
+   "mejora": 3784.65,
+   "ic": [
+    2605.7824653107828,
+    4963.517534689217
+   ],
+   "estado": "gana"
+  }
+ },
+ "entera_got contra v04_ctr": {
+  "dominar_el_cruce": {
+   "n": 200,
+   "pieza": 6051.785,
+   "default": 9415.38,
+   "mejora": 3363.595,
+   "ic": [
+    1511.3591097050542,
+    5215.830890294946
+   ],
+   "estado": "gana"
+  },
+  "primeros_40_al_volver": {
+   "n": 200,
+   "pieza": 0.998625,
+   "default": 0.9834999999999999,
+   "mejora": 0.015125000000000001,
+   "ic": [
+    0.0028738308551512094,
+    0.02737616914484879
+   ],
+   "estado": "gana"
+  },
+  "volver_a_dominar": {
+   "n": 200,
+   "pieza": 5523.75,
+   "default": 6424.205,
+   "mejora": 900.455,
+   "ic": [
+    223.67990581158915,
+    1577.230094188411
+   ],
+   "estado": "gana"
+  }
+ },
+ "entera_got contra v04_ctr_got": {
+  "dominar_el_cruce": {
+   "n": 200,
+   "pieza": 6051.785,
+   "default": 9073.54,
+   "mejora": 3021.755,
+   "ic": [
+    1709.9172708341998,
+    4333.592729165801
+   ],
+   "estado": "gana"
+  },
+  "primeros_40_al_volver": {
+   "n": 200,
+   "pieza": 0.998625,
+   "default": 0.98875,
+   "mejora": 0.009875000000000002,
+   "ic": [
+    0.0026827655292603033,
+    0.0170672344707397
+   ],
+   "estado": "gana"
+  },
+  "volver_a_dominar": {
+   "n": 200,
+   "pieza": 5523.75,
+   "default": 6357.66,
+   "mejora": 833.91,
+   "ic": [
+    292.1581900198896,
+    1375.6618099801103
+   ],
+   "estado": "gana"
+  }
+ },
+ "entera contra v030": {
+  "dominar_el_cruce": {
+   "n": 200,
+   "pieza": 5793.275,
+   "default": 18456.83,
+   "mejora": 12663.555,
+   "ic": [
+    9883.764391470835,
+    15443.345608529165
+   ],
+   "estado": "gana"
+  },
+  "primeros_40_al_volver": {
+   "n": 200,
+   "pieza": 0.9982500000000001,
+   "default": 0.8747499999999999,
+   "mejora": 0.1235,
+   "ic": [
+    0.09687316557044325,
+    0.15012683442955677
+   ],
+   "estado": "gana"
+  },
+  "volver_a_dominar": {
+   "n": 200,
+   "pieza": 5957.465,
+   "default": 15804.165,
+   "mejora": 9846.7,
+   "ic": [
+    7380.531969605834,
+    12312.868030394167
+   ],
+   "estado": "gana"
+  }
+ },
+ "entera contra v04": {
+  "dominar_el_cruce": {
+   "n": 200,
+   "pieza": 5793.275,
+   "default": 10050.265,
+   "mejora": 4256.99,
+   "ic": [
+    2679.2427435138006,
+    5834.737256486199
+   ],
+   "estado": "gana"
+  },
+  "primeros_40_al_volver": {
+   "n": 200,
+   "pieza": 0.9982500000000001,
+   "default": 0.9433750000000001,
+   "mejora": 0.05487500000000001,
+   "ic": [
+    0.03657390413820054,
+    0.07317609586179948
+   ],
+   "estado": "gana"
+  },
+  "volver_a_dominar": {
+   "n": 200,
+   "pieza": 5957.465,
+   "default": 9308.4,
+   "mejora": 3350.935,
+   "ic": [
+    2109.70191115719,
+    4592.16808884281
+   ],
+   "estado": "gana"
+  }
+ },
+ "entera contra v04_ctr": {
+  "dominar_el_cruce": {
+   "n": 200,
+   "pieza": 5793.275,
+   "default": 9415.38,
+   "mejora": 3622.105,
+   "ic": [
+    1787.823045125908,
+    5456.386954874092
+   ],
+   "estado": "gana"
+  },
+  "primeros_40_al_volver": {
+   "n": 200,
+   "pieza": 0.9982500000000001,
+   "default": 0.9834999999999999,
+   "mejora": 0.01475,
+   "ic": [
+    0.0025493277828322215,
+    0.02695067221716778
+   ],
+   "estado": "gana"
+  },
+  "volver_a_dominar": {
+   "n": 200,
+   "pieza": 5957.465,
+   "default": 6424.205,
+   "mejora": 466.74,
+   "ic": [
+    -328.9201577729317,
+    1262.4001577729318
+   ],
+   "estado": "no daña"
+  }
+ },
+ "entera contra v04_ctr_got": {
+  "dominar_el_cruce": {
+   "n": 200,
+   "pieza": 5793.275,
+   "default": 9073.54,
+   "mejora": 3280.265,
+   "ic": [
+    1986.342912750524,
+    4574.187087249476
+   ],
+   "estado": "gana"
+  },
+  "primeros_40_al_volver": {
+   "n": 200,
+   "pieza": 0.9982500000000001,
+   "default": 0.98875,
+   "mejora": 0.0095,
+   "ic": [
+    0.0023338456081279406,
+    0.016666154391872058
+   ],
+   "estado": "gana"
+  },
+  "volver_a_dominar": {
+   "n": 200,
+   "pieza": 5957.465,
+   "default": 6357.66,
+   "mejora": 400.195,
+   "ic": [
+    -318.6623990991537,
+    1119.0523990991537
+   ],
+   "estado": "no daña"
+  }
+ },
+ "entera_got contra entera": {
+  "dominar_el_cruce": {
+   "n": 200,
+   "pieza": 6051.785,
+   "default": 5793.275,
+   "mejora": -258.51,
+   "ic": [
+    -686.1781595121861,
+    169.15815951218616
+   ],
+   "estado": "duda"
+  },
+  "primeros_40_al_volver": {
+   "n": 200,
+   "pieza": 0.998625,
+   "default": 0.9982500000000001,
+   "mejora": 0.0003750000000000014,
+   "ic": [
+    -0.0013914367945899494,
+    0.002141436794589952
+   ],
+   "estado": "duda"
+  },
+  "volver_a_dominar": {
+   "n": 200,
+   "pieza": 5523.75,
+   "default": 5957.465,
+   "mejora": 433.715,
+   "ic": [
+    -53.16955086241512,
+    920.5995508624151
+   ],
+   "estado": "no daña"
+  }
+ }
+}

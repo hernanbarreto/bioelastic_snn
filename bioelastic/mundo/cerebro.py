@@ -50,8 +50,9 @@ plasticidad usa la velocidad propia por modo (modos=0.3) con la tasa 0.3: en W4,
 nuevas, anticipa 0.952 contra 0.830 y vive 9 986 pasos más que el default anterior (salida en log-odds
 con la tasa 0.1, sin modos). Desde la versión 0.3.0 duerme: el sueño de episodios, por necesidad y seguro (README 6.26;
 SUENO_DEFECTO), que gana en los tres bancos y no daña W4 ni Pong. Desde la versión 0.4.0 la vuelta del error aprende (retro=0.0), la
-red explora cuando nada de lo que pasa enseña (explorar, silencio y sustento) y la tasa es 0.1 (README 6.35 y 6.37); con
-**DEFECTO_030 es el default 0.3.0, y sumando sueno=None el 0.2.0, bit a bit. Es el cerebro por defecto del agente.
+red explora cuando nada de lo que pasa enseña (explorar, silencio y sustento) y la tasa es 0.1 (README 6.35 y 6.37). Desde la versión 0.5.0 es la red
+entera (README 6.41; `resolver`): guarda lo que alcanza en ramas, suelta el hábito que pierde, ubica lo que ve por el efecto de sus actos si el cuerpo
+dice cuáles se oponen, y repasa despierta en lugar de dormir. Con **DEFECTO_040 es el default 0.4.0; **DEFECTO_030 el 0.3.0, y sumando sueno=None el 0.2.0, bit a bit. Es el cerebro por defecto del agente.
 
 Proyección ortogonal hebbiana (etapa 5, segunda prueba; proyeccion.py): con proyeccion = tau > 0, cada
 capa plástica tiene un circuito lateral que aprende con la regla hebbiana generalizada el subespacio de
@@ -109,6 +110,8 @@ necesidad (6.23): cada n_sonda eventos de aprendizaje se sondea a sí mismo con 
 duerme si detecta el olvido de lo ausente (VigilanciaOlvido), con disparo de Schmitt y control de
 realidad. Las sondas se cobran como aprender (spk_sonda); dormida, la traza de la velocidad por modo
 no actualiza sus estadísticas y sus spikes laterales se cobran.
+Con "hasta_ramas", solo mientras no haya ninguna rama guardada (ramas.py, en toda la red): el sueño cuida lo que comparten las
+sinapsis, y desde la primera rama lo aprendido se conserva aparte. Donde las ramas no actúan, porque nada paga ni cuesta, duerme como siempre.
 Con "goteo" (candidata), la misma alarma repasa sin dormir: unos episodios por paso mientras vive, con la reserva llena, hasta reparar.
 En calma no hay alarma y no repasa. Con "cobra_hipocampo", el giro dentado y guardar episodios se pagan (README 6.38).
 
@@ -230,7 +233,9 @@ S; compiten las que nunca se encendieron a la vez, que son los lugares de una mi
 de 1 - S en todos sus lugares, con S la de la línea que mejor lo anunciaba. Así el eco de otra línea, que esa línea anuncia, no es ajeno. Se
 mira adónde va y no cuándo cambia: un lugar es ancho, y cuándo se cruza su borde no lo dice el acto ni en el propio cuerpo. De las líneas encendidas manda la más ajena: la coordenada es la suya, y solo aprende cuando esa se apagó y otra se
 encendió. No hay umbral: es una competencia entre lo que se ve a la vez. marco_ejes = ((atrás, adelante), ...) es la forma con cualquier
-cantidad de ejes y de actos (marco.py): manda en cada eje lo que obedece a ese eje y además se mueve solo.
+cantidad de ejes y de actos (marco.py): manda en cada eje lo que obedece a ese eje y además se mueve solo. Con ramas, las coordenadas son una sola
+para todas, porque dicen cómo el cuerpo mueve lo que se ve; con marco_rama=True cada rama guarda las suyas, que en reposo y a
+prueba no cambian, como todo lo de una rama; lo que anuncia S sigue siendo común.
 
 Soltar el hábito (candidata; soltar = rho > 0; README 6.39). La elegibilidad del actor es (acto - pi) phi: si un acto ya es seguro,
 pi = 1 y castigarlo no cambia nada, el mismo defecto que tenía la salida de la corteza antes del error en log-odds (6.12). Con rho > 0,
@@ -276,8 +281,17 @@ SUENO_DEFECTO = {"memoria": "episodica", "por_asamblea": 50, "n_dg": 512, "k_dg"
                  "max_ausentes": 8, "n_ausente": 100, "max_repasos": 2000, "chequeo": 50, "margen_fiel": 1e9, "k": 12,
                  "seguro": True, "bloque": 20, "repasos_por_paso": 10, "theta_on": 0.02}
 
+# la red entera del default (README 6.36, 6.39 y 6.41), con los parámetros con que se midió: los recuerdos (ramas.py), soltar el hábito, el marco
+# propio con las coordenadas de cada rama (marco.py), y el mismo repaso repartido en la vigilia, porque con ramas en toda la red no se puede dormir
+RECUERDOS = {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True, "vuelve": True, "mejora": True}
+SUFICIENCIA = {"evidencia": True}                # donde no hay energía que contar no se declara conforme (README 6.36)
+SOLTAR, MARCO = 0.01, 6.0
+REPASO_DEFECTO = {**SUENO_DEFECTO, "goteo": True}
+
+# lo que la versión 0.5.0 cambió (README 6.41): con estos argumentos la red es la del default 0.4.0, bit a bit; sin ramas, el sueño vuelve solo
+DEFECTO_040 = {"suficiencia": None, "ramas": 0, "soltar": 0.0, "marco": 0.0}
 # lo que la versión 0.4.0 cambió (README 6.37): con estos argumentos la red es la del default 0.3.0, bit a bit
-DEFECTO_030 = {"eta": 0.3, "explorar": 0.0, "silencio": False, "sustento": False, "retro": None}
+DEFECTO_030 = {**DEFECTO_040, "eta": 0.3, "explorar": 0.0, "silencio": False, "sustento": False, "retro": None}
 
 
 # piezas que se pueden sacar y qué queda sin cada una (README 6.38)
@@ -347,6 +361,42 @@ class _RedH3c(RateNet):
         return d
 
 
+# lo que todavía no se combina con las ramas
+SIN_RECUERDOS = ("consolidacion", "repaso", "lee_anticipo", "proyeccion", "rala", "tercer_factor", "prospectiva", "curiosidad", "desconocido",
+                 "bajo_consumo", "compuerta_accion")
+
+
+def resolver(c: dict) -> dict:
+    """Los argumentos con cada "defecto" resuelto. La red entera (README 6.41) va junta: suficiencia, ramas, repaso repartido, soltar y marco se
+    encienden si no se dijo nada de la suficiencia ni de las ramas y las demás piezas lo permiten. Quien pide una sola, o una pieza con la que no se
+    combinan, tiene la red de siempre: lo que falta queda apagado y duerme. El marco, además, pide que el cuerpo diga qué actos se oponen."""
+    c = dict(c)
+    sin, su = c.get("sin", ()), c.get("sueno", "defecto")
+    sin = (sin,) if isinstance(sin, str) else tuple(sin)
+    marco, ejes = c.get("marco", "defecto"), c.get("marco_ejes")
+    entera = (c.get("ramas", "defecto") == "defecto" and c.get("suficiencia", "defecto") == "defecto" and c.get("plasticidad", "completa") == "completa"
+              and "reactivacion" not in sin and not any(c.get(k) for k in SIN_RECUERDOS)
+              and (su == "defecto" or not su or ((su.get("goteo") or su.get("hasta_ramas")) and not su.get("reposo")))
+              and (marco == "defecto" or not marco or bool(ejes)))
+    por = {"suficiencia": (dict(SUFICIENCIA), None), "ramas": (dict(RECUERDOS), 0), "sueno": (dict(REPASO_DEFECTO), SUENO_DEFECTO),
+           "soltar_por": ("siempre" if c.get("soltar", "defecto") == "defecto" else "anticipo", "anticipo"), "soltar": (SOLTAR, 0.0),
+           "marco": (MARCO if ejes else 0.0, 0.0)}
+    for k, (si, no) in por.items():
+        if c.get(k, "defecto") == "defecto":
+            c[k] = si if entera else no
+    if c.get("marco_rama", "defecto") == "defecto":
+        c["marco_rama"] = bool(entera and c["marco"] and ejes)
+    return c
+
+
+def con_cuerpo(kw: dict, opuestos) -> dict:
+    """Lo que el cuerpo sabe de sí: qué actos se oponen, un par (atrás, adelante) por eje. No es una pista del desafío. Un mundo que no lo dice queda
+    sin marco. Si el experimento ya dijo algo del marco, manda el experimento."""
+    if "marco" not in kw and opuestos:
+        kw.setdefault("marco_ejes", tuple(opuestos))
+    return kw
+
+
 class CerebroTasas(AprendizTresFactores):
     predice = True
     SPK_POR_UNIDAD = 10.0
@@ -358,21 +408,27 @@ class CerebroTasas(AprendizTresFactores):
                  kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
                  sentidos=None, eps_pred: float = 0.05, theta: float = 0.7, delta: float = 0.05,
                  tau_lento: float = 1000.0, periodo_critico: int = 4000, proyeccion: float = 0.0,
-                 salida: str = "logodds", modos: float = 0.3, sueno: dict | None = SUENO_DEFECTO, rala: int = 0,
+                 salida: str = "logodds", modos: float = 0.3, sueno: dict | str | None = "defecto", rala: int = 0,
                  rala_activas: int = 16, repaso: dict | None = None, tercer_factor: float = 0.0,
                  accion_reposo: int | None = 0, compuerta_accion: dict | None = None,
                  consolidacion: dict | None = None, bajo_consumo: dict | None = None,
                  curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0, explorar: float = 1000.0,
                  tau_explorar: float = 4000.0, silencio: bool = True,
-                 sustento: bool = True, suficiencia: bool | dict | None = None, precios=(0.0004, 1.0e-6, 4.0e-8),
-                 ramas: int | dict = 0, profundidad: dict | None = None,
-                 retro: float | None = 0.0, sin=(), lee_anticipo: float | dict = 0.0, soltar: float = 0.0, tau_soltar: float = 500.0,
-                 marco: float = 0.0, eta_marco: float = 0.3, marco_azar: bool = False,
-                 soltar_por: str = "anticipo", marco_por: str = "todas", marco_ejes=None):
+                 sustento: bool = True, suficiencia: bool | dict | str | None = "defecto", precios=(0.0004, 1.0e-6, 4.0e-8),
+                 ramas: int | dict | str = "defecto", profundidad: dict | None = None,
+                 retro: float | None = 0.0, sin=(), lee_anticipo: float | dict = 0.0, soltar: float | str = "defecto", tau_soltar: float = 500.0,
+                 marco: float | str = "defecto", eta_marco: float = 0.3, marco_azar: bool = False,
+                 soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto"):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
             raise ValueError(f"compuerta {compuerta!r}: una de {COMPUERTAS}")
+        c = resolver(dict(suficiencia=suficiencia, ramas=ramas, plasticidad=plasticidad, sueno=sueno, sin=sin, consolidacion=consolidacion, repaso=repaso,
+                          lee_anticipo=lee_anticipo, proyeccion=proyeccion, rala=rala, tercer_factor=tercer_factor, prospectiva=prospectiva,
+                          curiosidad=curiosidad, desconocido=desconocido, bajo_consumo=bajo_consumo, compuerta_accion=compuerta_accion, soltar=soltar,
+                          soltar_por=soltar_por, marco=marco, marco_ejes=marco_ejes, marco_rama=marco_rama))
+        suficiencia, ramas, sueno, soltar, soltar_por, marco, marco_rama = (
+            c[k] for k in ("suficiencia", "ramas", "sueno", "soltar", "soltar_por", "marco", "marco_rama"))
         self.sin = frozenset((sin,) if isinstance(sin, str) else sin)
         if self.sin - set(SACABLES):
             raise ValueError(f"sin {sorted(self.sin - set(SACABLES))}: solo {sorted(SACABLES)}")
@@ -567,8 +623,13 @@ class CerebroTasas(AprendizTresFactores):
             nm = len(self.sentidos) - n_acciones
             self.ejes = MarcoPropio(nm, n_acciones, marco_ejes, eta_marco, self.a_lento, resolucion,
                                     np.random.default_rng([semilla, 6390]).standard_normal(len(marco_ejes) * nm) if marco_azar else None)
-        if self.k_marco < 0 or (self.k_marco > 0 and ((n_acciones != 3 and self.ejes is None) or ramas or repaso)):
-            raise ValueError("marco pide tres actos y no se combina todavía con ramas ni con el repaso despierto")
+        if self.k_marco < 0 or (self.k_marco > 0 and ((n_acciones != 3 and self.ejes is None) or repaso)):
+            raise ValueError("marco pide tres actos y no se combina todavía con el repaso despierto")
+        if self.k_marco > 0 and ramas and (self.ejes is None or (isinstance(ramas, dict) and ramas.get("mantiene"))):
+            raise ValueError("el marco se combina con ramas en la forma con ejes, y todavía no con el mantenimiento")
+        self.marco_rama = bool(marco_rama)
+        if self.marco_rama and (self.ejes is None or not ramas):
+            raise ValueError("marco_rama pide marco_ejes y ramas")
         self.n_marco = len(self.sentidos) - n_acciones
         self.w_marco, self.n_visto = np.zeros(max(self.n_marco, 0)), np.zeros(max(self.n_marco, 0))
         self.marco_azar = bool(marco_azar) and self.k_marco > 0
@@ -708,7 +769,8 @@ class CerebroTasas(AprendizTresFactores):
             if self.suf is None or self.cadenas or self.plasticidad != "completa" or self.sueno_reposo:
                 raise ValueError("ramas pide la suficiencia y toda la plasticidad, y no se combina con la consolidación ni con el sueño "
                                  "solo en reposo")
-            if sueno and not self.ram_accion and not self.goteo:       # el goteo sí: se mide si sirve de algo repasar en la rama abierta
+            self.hasta_ramas = bool(sueno and sueno.get("hasta_ramas"))
+            if sueno and not self.ram_accion and not self.goteo and not self.hasta_ramas:       # el goteo sí: se mide si sirve de algo repasar en la rama abierta
                 raise ValueError("ramas en toda la red no se combinan con el sueño, que cambiaría la rama abierta: sueno=None, "
                                  "o ramas solo en la acción")
             kr["azar"] = semilla if kr.get("azar") else None
@@ -716,6 +778,8 @@ class CerebroTasas(AprendizTresFactores):
                 kr["semilla"] = semilla
             self.ram = Ramas(self.sinapsis_de_rama(donde), self.red.sizes[0], **kr)
             self.ram.decide = self._decide_rama
+            if self.suf.evidencia and self.ram_accion:
+                raise ValueError("evidencia con ramas: solo en toda la red")
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta
@@ -792,6 +856,11 @@ class CerebroTasas(AprendizTresFactores):
             n, otra = self.ram.paso(self.suf, antes, self._vigila)
             self._syn += n
             c["syn_ramas"] += n
+            if self.hasta_ramas and self.sn is not None and self.ram.R:
+                # desde la primera rama guardada, lo que hay que conservar está en las ramas: el sueño deja de hacer falta
+                self.sn = self.hip = self.rest = None
+                self._alarma = self.goteo = self.sueno_reposo = False
+                self.pendientes = 0
             if otra:                    # las trazas eran de los pesos de la otra rama
                 self.W_a.eleg[...] = 0.0
                 self.w_c.eleg[...] = 0.0
@@ -799,6 +868,8 @@ class CerebroTasas(AprendizTresFactores):
             n = self.ram.sostener()
             self._syn += n
             c["syn_ramas"] += n
+        if self.suf is not None and self.suf.evidencia and self.pendientes <= 0:
+            self._a_oscuras(E)
         c["pasos"] += 1
         c["necesidad"] += float(np.clip(necesidad, 0.0, 1.0))
         self._nec, self._E = necesidad, E
@@ -1011,6 +1082,24 @@ class CerebroTasas(AprendizTresFactores):
             self.cuenta["spk_aprender"] += s
             self.cuenta["syn_red"] += y
 
+    def _a_oscuras(self, E: float | None) -> None:
+        """Sin evidencia no se declara conforme (suficiencia.py): aprende aparte mientras no hay energía que contar, y al volver repone lo que estaba."""
+        ram, otra = self.ram, False
+        if E is None:
+            self._E_prev = None                 # al volver, la energía no se compara con la de antes
+            if ram is None:
+                if self.suf.a_oscuras() and self.suf.cerrada:
+                    self.suf.poner(False)
+                return
+            n, otra = ram.sin_energia(self.suf)
+        elif ram is not None and ram.estaba is not None:
+            n, otra = ram.con_energia(self.suf), True
+        if otra:                                # las trazas eran de los pesos de la otra rama
+            self._syn += n
+            self.cuenta["syn_ramas"] += n
+            self.W_a.eleg[...] = 0.0
+            self.w_c.eleg[...] = 0.0
+
     def _gotear(self, E: float | None) -> None:
         """Repasar sin dormir: con la alarma del olvido encendida, cada paso vivido repasa además unos episodios, hasta que la revisión da
         por reparado lo que la encendió. Los mismos repasos por paso, la misma revisión y el mismo tope que el sueño, sin dejar de percibir
@@ -1071,11 +1160,11 @@ class CerebroTasas(AprendizTresFactores):
         se guarda. "toda": además la corteza; si la vuelta aprende, va con ella, porque una ida vieja con una vuelta nueva apunta mal."""
         if donde not in ("accion", "toda"):
             raise ValueError(f"donde {donde!r}: accion o toda")
-        accion = [self.W_a.w, self.w_c.w]
+        accion, marco = [self.W_a.w, self.w_c.w], self.ejes.de_cada_situacion() if self.marco_rama else []
         if donde == "accion":
-            return accion
+            return accion + marco
         corteza = sinapsis_vivas(self.red) if self.prof is not None else [*self.red.W[1:], *self.red.b[1:]]
-        return accion + corteza + (self.sig.sinapsis() if self.sig is not None else [])
+        return accion + corteza + (self.sig.sinapsis() if self.sig is not None else []) + marco
 
     def _lectura(self) -> np.ndarray | None:
         """Cuánto lee la acción a cada oculta, en la rama abierta y en las guardadas (restituir.py); None: todas por igual."""
@@ -1227,7 +1316,7 @@ class CerebroTasas(AprendizTresFactores):
         if self.w_des > 0 or self.w_exp > 0:
             self._conocer(xr)
         if self.ejes is not None:
-            n = self.ejes.ver(xr, self._a_prev, self.plasticidad != "congelada")
+            n = self.ejes.ver(xr, self._a_prev, self.plasticidad != "congelada", self.marco_rama and self.sabe)
             self.lugar = self.ejes.lugar
             self._syn += n
             self.cuenta["syn_marco"] = self.cuenta.get("syn_marco", 0.0) + n

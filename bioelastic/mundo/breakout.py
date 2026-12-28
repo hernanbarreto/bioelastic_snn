@@ -196,6 +196,7 @@ def codificar(o: ObsBreakout, accion_previa: int) -> np.ndarray:
 class Interfaz:
     N_SENTIDOS = N_SENTIDOS
     N_ACTOS = N_ACTOS
+    OPUESTOS = ((0, 2),)          # qué actos se oponen, atrás y adelante: lo sabe el cuerpo (cerebro.con_cuerpo)
     ACTO_REPOSO = 1            # el acto de reposo, para el sueño (README 6.26)
     codificar = staticmethod(codificar)
     simbolo = staticmethod(simbolo)

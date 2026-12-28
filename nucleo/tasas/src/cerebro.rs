@@ -111,6 +111,8 @@ pub struct ConfCerebro {
     /// Pares de actos opuestos: la forma con cualquier cantidad de ejes (marco.rs). Vacío: la de una recta con tres actos.
     #[serde(default)]
     pub marco_ejes: Vec<[usize; 2]>,
+    /// Con ramas: cada una guarda sus coordenadas, en lugar de una sola para todas.
+    pub marco_rama: bool,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -545,7 +547,7 @@ impl Cerebro {
             if c.suficiencia.is_none() || c.plasticidad != "completa" || c.sueno.as_ref().is_some_and(|s| s.reposo) {
                 return Err("ramas pide la suficiencia y toda la plasticidad, y no se combina con el sueño solo en reposo".into());
             }
-            if c.sueno.as_ref().is_some_and(|s| !s.goteo) && !ramas_accion {
+            if c.sueno.as_ref().is_some_and(|s| !s.goteo && !s.hasta_ramas) && !ramas_accion {
                 return Err("ramas en toda la red no se combinan con el sueño".into());
             }
         }
@@ -556,8 +558,14 @@ impl Cerebro {
         if c.lee_anticipo.k > 0.0 && c.ramas.is_some() {
             return Err("lee_anticipo no se combina todavía con ramas".into());
         }
-        if c.marco < 0.0 || (c.marco > 0.0 && ((n_acc != 3 && c.marco_ejes.is_empty()) || c.ramas.is_some())) {
-            return Err("marco pide tres actos y no se combina todavía con ramas".into());
+        if c.marco < 0.0 || (c.marco > 0.0 && n_acc != 3 && c.marco_ejes.is_empty()) {
+            return Err("marco pide tres actos".into());
+        }
+        if c.marco > 0.0 && c.ramas.as_ref().is_some_and(|r| r.mantiene || c.marco_ejes.is_empty()) {
+            return Err("el marco se combina con ramas en la forma con ejes, y todavía no con el mantenimiento".into());
+        }
+        if c.marco_rama && (c.marco <= 0.0 || c.marco_ejes.is_empty() || c.ramas.is_none()) {
+            return Err("marco_rama pide marco_ejes y ramas".into());
         }
         let nf = n_entrada + n_oculta + if c.lee_anticipo.k > 0.0 { 4 } else { 0 } + if c.marco > 0.0 { 3 * c.marco_ejes.len().max(1) } else { 0 };
         let ejes = if c.marco > 0.0 && !c.marco_ejes.is_empty() {
@@ -585,7 +593,7 @@ impl Cerebro {
             Some(r) => {
                 let vuelta = if c.profundidad.is_some() { red.y.len() } else { 0 };
                 let corteza = if ramas_accion { 0 } else { red.w.len() + red.b.len() + vuelta };
-                Some(Ramas::nuevas(r, (n_acc + 1) * nf + corteza, ns, c.semilla)?)
+                Some(Ramas::nuevas(r, (n_acc + 1) * nf + corteza + if c.marco_rama { (2 * c.marco_ejes.len() + 3) * (ns - n_acc) } else { 0 }, ns, c.semilla)?)
             }
             None => None,
         };
@@ -700,7 +708,7 @@ impl Cerebro {
             fx: self.fx,
             gasto: 0.0,
         };
-        Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza, decisor }))
+        Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza, marco: self.ejes.as_mut().filter(|_| self.c.marco_rama).map(|m| m.de_cada_situacion()), decisor }))
     }
 
     fn hambre(&self, e: f64) -> f64 {
@@ -781,6 +789,11 @@ impl Cerebro {
                 self.cuenta.spk_percibir += decidir;
                 self.syn += n;
                 self.cuenta.syn_ramas += n;
+                if self.sueno.as_ref().is_some_and(|s| s.c.hasta_ramas) && !self.ramas.as_ref().unwrap().vacia() {
+                    // desde la primera rama guardada, lo que hay que conservar está en las ramas: el sueño deja de hacer falta
+                    self.sueno = None;
+                    self.pendientes = 0;
+                }
                 if otra {
                     self.ea.fill(0.0);
                     self.ec.fill(0.0);
@@ -1145,8 +1158,9 @@ impl Cerebro {
         if self.marco.is_some() {
             self.ubicar();
         }
+        let quieta = self.c.marco_rama && self.sabe();
         if let Some(m) = self.ejes.as_mut() {
-            let k = m.ver(&self.e, self.a_prev, !self.congelada);
+            let k = m.ver(&self.e, self.a_prev, !self.congelada, quieta);
             self.syn += k;
             self.cuenta.syn_marco += k;
         }

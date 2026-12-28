@@ -41,12 +41,17 @@ class MarcoPropio:
         self.manda = [None] * D
         self.lugar = np.zeros(3 * D)
 
+    def de_cada_situacion(self) -> list[np.ndarray]:
+        """Lo que cada rama guarda si las coordenadas no son comunes (marco_rama): dónde está cada línea y de quién es. S y `juntas` son de todas."""
+        return [self.W, self.visto, self.ajeno, self.cambia, self.obedece]
+
     def olvidar_paso(self) -> None:
         """Lo que se vio antes no se compara con lo que viene (al despertar)."""
         self.antes = None
 
-    def ver(self, xr: np.ndarray, acto: int, aprende: bool = True) -> int:
-        """Llegó una percepción después de hacer `acto`. Deja `lugar` y devuelve cuántas sinapsis cambiaron."""
+    def ver(self, xr: np.ndarray, acto: int, aprende: bool = True, quieta: bool = False) -> int:
+        """Llegó una percepción después de hacer `acto`. Deja `lugar` y devuelve cuántas sinapsis cambiaron. quieta: solo aprende lo que es de
+        todas las ramas, S y `juntas`; lo de la rama abierta no cambia."""
         z, k = xr[:self.n] > 0, 0
         on = np.flatnonzero(z)
         if not len(on):
@@ -58,8 +63,9 @@ class MarcoPropio:
             for q in np.flatnonzero(z & ~self.antes):
                 lugares = ~self.juntas[q]
                 lugares[q] = True
-                self.ajeno[q] += self.lento * (1.0 - S[vino, q].max() - self.ajeno[q])
-                self.cambia[q] += self.lento * (1.0 - self.cambia[q])
+                if not quieta:
+                    self.ajeno[q] += self.lento * (1.0 - S[vino, q].max() - self.ajeno[q])
+                    self.cambia[q] += self.lento * (1.0 - self.cambia[q])
                 ob = np.zeros(len(m))
                 for v in vino:
                     anuncio = S[v, q]
@@ -68,7 +74,7 @@ class MarcoPropio:
                     x = (np.abs(d) >= self.res) & lugares
                     S[v] += d * x
                     k += int(x.sum())
-                    if not z[v] and lugares[v]:         # la misma cosa, que pasó de v a q
+                    if not quieta and not z[v] and lugares[v]:         # la misma cosa, que pasó de v a q
                         dif = self.W[:, q] - self.W[:, v]
                         ob = m * dif
                         d = 0.5 * self.eta * anuncio * (m - dif) * (mueve & (not self.fija))
@@ -82,7 +88,8 @@ class MarcoPropio:
                         self.visto[q] += 1.0
                         self.visto[v] += 1.0
                         k += 2 * int((np.abs(d) >= self.res).sum())
-                self.obedece[:, q] += self.lento * (ob - self.obedece[:, q])
+                if not quieta:
+                    self.obedece[:, q] += self.lento * (ob - self.obedece[:, q])
         if aprende:
             k += int((~self.juntas[np.ix_(on, on)]).sum())
             self.juntas[np.ix_(on, on)] = True

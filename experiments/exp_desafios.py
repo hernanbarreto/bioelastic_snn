@@ -67,7 +67,7 @@ CONDICIONES.update(suf_ram_ver=dict(suficiencia=True, ramas=dict(maximo=8, recon
                    suf_ram_ver_dir_man=dict(suficiencia=True, ramas=dict(maximo=8, reconoce="ver", practica=True, directa=True, mantiene=True)),
                    suf_ram_ver_pra=dict(suficiencia=True, ramas=dict(maximo=8, reconoce="ver", practica=True)))
 # sobre la base 0.4.0: la vuelta que aprende, la exploración corregida y la tasa 0.1 (version04_criterios.json)
-_V04 = dict(explorar=1000.0, silencio=True, sustento=True, retro=0.0, eta=0.1)
+_V04 = dict(suficiencia=None, ramas=0, explorar=1000.0, silencio=True, sustento=True, retro=0.0, eta=0.1)
 _VER = dict(maximo=8, reconoce="ver")
 _DIR = dict(_VER, practica=True, directa=True)
 _CTR = dict(_DIR, contrasta=True)
@@ -82,7 +82,37 @@ CONDICIONES.update({f"v04_{n}_man{s}": dict(_V04, sueno=None, suficiencia=True, 
                     for s, q in (("", {}), ("_sol", dict(soltar=0.01)))})
 # y con el repaso del default, repartido en la vigilia en lugar de dormir: con ramas en toda la red no puede haber sueño
 CONDICIONES.update(v04_ctr_got=dict(_V04, sueno={**SUENO_DEFECTO, "goteo": True}, suficiencia=True, ramas=_CTR))
+# y al no encontrar nada sigue desde lo último que aprendió, no desde una vieja (ramas.py, vuelve). _has: duerme hasta guardar la primera rama
+_VUE = dict(_CTR, vuelve=True)
+CONDICIONES.update(v04_ctr_vue=dict(_V04, sueno=None, suficiencia=True, ramas=_VUE), v04_ctr_vue_got={**CONDICIONES["v04_ctr_got"], "ramas": _VUE},
+                   v04_ctr_vue_has=dict(_V04, sueno={**SUENO_DEFECTO, "hasta_ramas": True}, suficiencia=True, ramas=_VUE))
+# practica mientras mejore, no hasta que alcance (practica.py, mejora)
+_MEJ = dict(_VUE, mejora=True)
+CONDICIONES.update(v04_ctr_vue_mej=dict(_V04, sueno=None, suficiencia=True, ramas=_MEJ))
 CONDICIONES.update(suf_ram_ver_ctr=dict(suficiencia=True, sueno=None, ramas=_CTR))
+# la red entera: la 0.4.0, los recuerdos por contraste, soltar sin símbolo y el marco propio, con las coordenadas de cada rama, o comunes a todas (README 6.41)
+_SOL, _MAR = dict(soltar=0.01, soltar_por="siempre"), dict(marco=6.0, marco_ejes=((0, 2),))
+CONDICIONES.update(v04_sol=dict(_V04, **_SOL), v04_sol_mar=dict(_V04, **_SOL, **_MAR), v04_ctr_soltar=dict(CONDICIONES["v04_ctr"], **_SOL),
+                   v04_ctr_mar=dict(CONDICIONES["v04_ctr"], **_MAR), entera_comun=dict(CONDICIONES["v04_ctr"], **_SOL, **_MAR),
+                   entera=dict(CONDICIONES["v04_ctr"], **_SOL, **_MAR, marco_rama=True),
+                   entera_got=dict(CONDICIONES["v04_ctr_got"], **_SOL, **_MAR, marco_rama=True))
+# la red entera con las dos correcciones: vuelve a lo último que aprendió, y practica mientras mejore
+CONDICIONES.update(entera_got_mej=dict(CONDICIONES["entera_got"], ramas=_MEJ))          # la que sigue en medición
+CONDICIONES.update(entera_vue=dict(CONDICIONES["entera"], ramas=_VUE), entera_mej=dict(CONDICIONES["entera"], ramas=_MEJ),
+                   entera_got_mej_evi=dict(CONDICIONES["entera_got"], ramas=_MEJ, suficiencia={"evidencia": True}),
+                   entera_mej_has=dict(CONDICIONES["entera"], ramas=_MEJ, sueno={**SUENO_DEFECTO, "hasta_ramas": True}))
+# qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
+_OPUESTOS = {"carro": ((0, 1),), "w4": ()}
+
+
+def con_cuerpo(k: dict, mundo: str) -> dict:
+    """Los argumentos del cerebro con los actos opuestos del cuerpo de ese mundo. Sin actos opuestos no hay marco."""
+    if not k.get("marco"):
+        return dict(k)
+    e = _OPUESTOS.get(mundo, k["marco_ejes"])
+    return {**k, "marco_ejes": e} if e else {q: v for q, v in k.items() if not q.startswith("marco")}
+
+
 CONDICIONES["suf_alerta_sil"] = dict(suficiencia=dict(alerta=True), explorar=1000.0, silencio=True)
 # control de capacidad: el default con tantas sinapsis plásticas como 8 ramas (35 972 contra 36 064). Tiene 4.6 veces las
 # unidades y con el precio de siempre no podría vivir: se le cobra cada spike 32 / 146, lo que gastaría una red de 32
@@ -93,7 +123,7 @@ for _c in CONDICIONES.values():
 # sobre el default vigente, que duerme: la corteza es una sola y cada desafío guarda solo cómo actuar
 CONDICIONES["duerme"] = {}
 CONDICIONES["v04"] = _V04_SUENO                  # las dos escritas enteras: no cambian si cambia el default
-CONDICIONES["v030"] = dict(explorar=0.0, silencio=False, sustento=False, retro=None, eta=0.3)
+CONDICIONES["v030"] = dict(suficiencia=None, ramas=0, explorar=0.0, silencio=False, sustento=False, retro=None, eta=0.3)
 for _n, _r in {"acc": {}, "acc_rec": dict(reconoce="previo"), "acc_rec2": dict(reconoce="ahora"), "acc_pra": dict(practica=True),
                "acc_rec_pra": dict(reconoce="previo", practica=True), "acc_rec2_pra": dict(reconoce="ahora", practica=True)}.items():
     CONDICIONES[f"suf_{_n}"] = dict(suficiencia=True, ramas=dict(maximo=8, donde="accion", **_r))
