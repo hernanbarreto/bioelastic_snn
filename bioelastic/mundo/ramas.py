@@ -158,6 +158,7 @@ class Ramas:
                  practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False,
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
+                 juzga: bool = False, juzga_v: int = 0,
                  mejora: bool = False):
         if mejora and not directa:
             raise ValueError("mejora: solo con la práctica directa")
