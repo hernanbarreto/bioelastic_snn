@@ -22,6 +22,18 @@ pub struct Ejes {
     juntas: Vec<bool>,
     antes: Vec<bool>,
     hay: bool,
+    /// Prototipo: la primera vez aprende de una, y después promedia, sin bajar de `eta`. `veces`: por acto y línea de la que sale.
+    cuenta: bool,
+    medio: f64,
+    onda: usize,
+    /// Prototipos: el salto que sigue a un cobro o un golpe no es efecto del acto; lo que no ubica, no lo actúa con su hábito.
+    pub corte: bool,
+    pub salto: bool,
+    /// Prototipo: 1, la onda solo sigue lo que se deshace con el acto contrario; 2, también la coordenada aprende solo de eso.
+    deshace: u8,
+    contrario: Vec<usize>,
+    pub suelta: u8,
+    veces: Vec<f64>,
     pub lugar: Vec<f64>,
     /// De trabajo, para no reservar en cada paso: líneas encendidas, las de antes, lo que obedece y la que manda en cada eje.
     on: Vec<usize>,
@@ -59,6 +71,21 @@ impl Ejes {
             juntas: vec![false; n * n],
             antes: vec![false; n],
             hay: false,
+            cuenta: std::env::var("MARCO_CUENTA").is_ok(),
+            medio: std::env::var("MARCO_MEDIO").map_or(5.0, |x| x.parse().unwrap()),
+            salto: false,
+            deshace: std::env::var("MARCO_DESHACE").map_or(0, |x| x.parse().unwrap()),
+            contrario: {
+                let mut c: Vec<usize> = (0..n_actos).collect();
+                for [a, b] in ejes {
+                    (c[*a], c[*b]) = (*b, *a);
+                }
+                c
+            },
+            corte: std::env::var("MARCO_CORTE").is_ok(),
+            suelta: std::env::var("MARCO_SUELTA").map_or(0, |x| x.parse().unwrap()),
+            onda: std::env::var("MARCO_ONDA").map_or(0, |x| x.parse().unwrap()),
+            veces: vec![0.0; n_actos * n],
             lugar: vec![0.0; 3 * d],
             on: Vec::with_capacity(n),
             vino: Vec::with_capacity(n),
@@ -95,6 +122,12 @@ impl Ejes {
         self.hay = false;
     }
 
+    /// Cuánto sabe ubicar de lo que ve, de 0 a 1.
+    pub fn ubica(&self) -> f64 {
+        let (s, k) = (0..self.n).filter(|&q| self.antes[q]).fold((0.0, 0.0), |(s, k), q| (s + self.visto[q] / (self.visto[q] + 5.0), k + 1.0));
+        if k > 0.0 { s / k } else { 1.0 }
+    }
+
     /// Llegó una percepción después de hacer `acto`. Deja `lugar` y devuelve cuántas sinapsis cambiaron. `quieta`: solo aprende lo que es de
     /// todas las ramas, `s` y `juntas`.
     pub fn ver(&mut self, x: &[f32], acto: usize, aprende: bool, quieta: bool) -> f64 {
@@ -113,6 +146,8 @@ impl Ejes {
         if aprende && self.hay {
             vino.clear();
             vino.extend((0..n).filter(|&i| self.antes[i]));
+            let otro = self.contrario[acto];
+            let vuelve: Vec<f64> = if self.deshace == 2 && otro != acto { on.iter().flat_map(|q| vino.iter().map(move |v| (q, v))).map(|(q, v)| self.s[otro * n * n + q * n + v]).collect() } else { Vec::new() };
             let s = &mut self.s[acto * n * n..(acto + 1) * n * n];
             let m = &self.m[acto * dd..(acto + 1) * dd];
             for &q in on.iter().filter(|&&q| !self.antes[q]) {
@@ -123,9 +158,12 @@ impl Ejes {
                 }
                 ob.fill(0.0);
                 for &v in &vino {
-                    let anuncio = s[v * n + q];
+                    let c = &mut self.veces[acto * n + v];
+                    *c += 1.0;
+                    let eta = if self.cuenta { self.eta.max(1.0 / *c) } else { self.eta };
+                    let anuncio = if self.cuenta { s[v * n + q] + eta * (1.0 - s[v * n + q]) } else { s[v * n + q] };
                     for (i, y) in s[v * n..(v + 1) * n].iter_mut().enumerate() {
-                        let d = -self.eta * *y + if i == q { self.eta } else { 0.0 };
+                        let d = -eta * *y + if i == q { eta } else { 0.0 };
                         if d.abs() >= self.res && (i == q || !self.juntas[q * n + i]) {
                             *y += d;
                             k += 1;
@@ -134,12 +172,13 @@ impl Ejes {
                     if quieta || x[v] > 0.0 || self.juntas[q * n + v] {
                         continue;
                     }
+                    let anuncio = if vuelve.is_empty() { anuncio } else { anuncio.min(vuelve[on.iter().position(|x| *x == q).unwrap() * vino.len() + vino.iter().position(|x| *x == v).unwrap()]) };
                     // la misma cosa, que pasó de v a q
                     for e in 0..dd {
                         let dif = self.w[e * n + q] - self.w[e * n + v];
                         ob[e] = m[e] * dif;
-                        let d = 0.5 * self.eta * anuncio * (m[e] - dif) * if m[e] != 0.0 { 1.0 } else { 0.0 };
-                        if self.fija {
+                        let d = 0.5 * eta * anuncio * (m[e] - dif) * if m[e] != 0.0 { 1.0 } else { 0.0 };
+                        if self.fija || self.salto {
                             continue;
                         }
                         self.w[e * n + q] += d;
@@ -147,7 +186,7 @@ impl Ejes {
                         k += 2 * (d.abs() >= self.res) as u64;
                     }
                     // las dos líneas emparejan lo que saben de la cosa, tanto como ese paso estaba anunciado
-                    let g = 0.5 * self.eta * anuncio;
+                    let g = 0.5 * eta * anuncio;
                     let empareja = |x: &mut [f64]| {
                         let d = g * (x[v] - x[q]);
                         x[q] += d;
@@ -156,12 +195,47 @@ impl Ejes {
                     empareja(&mut self.ajeno);
                     empareja(&mut self.cambia);
                     self.obedece.chunks_exact_mut(n).for_each(empareja);
-                    self.visto[q] += 1.0;
-                    self.visto[v] += 1.0;
+                    if !self.salto {
+                        self.visto[q] += 1.0;
+                        self.visto[v] += 1.0;
+                    }
                 }
                 for (e, o) in ob.iter().enumerate().filter(|_| !quieta) {
                     let p = &mut self.obedece[e * n + q];
                     *p += self.lento * (o - *p);
+                }
+            }
+        }
+        if aprende && !quieta && !self.fija && self.onda > 0 {
+            for &q in &on {
+                for a in 0..self.m.len() / dd {
+                    if self.m[a * dd..(a + 1) * dd].iter().all(|x| *x == 0.0) {
+                        continue;
+                    }
+                    let mut v = q;
+                    for _ in 0..self.onda {
+                        let f = &self.s[a * n * n + v * n..a * n * n + (v + 1) * n];
+                        let (mut i, mut p) = (v, 0.0);
+                        for (j, y) in f.iter().enumerate() {
+                            let y = if self.deshace > 0 { y.min(self.s[self.contrario[a] * n * n + j * n + v]) } else { *y };
+                            if j != v && !self.juntas[v * n + j] && y > p {
+                                (i, p) = (j, y);
+                            }
+                        }
+                        if p < if self.deshace > 0 { 0.25 } else { 0.5 } {
+                            break;
+                        }
+                        for e in 0..dd {
+                            let m = self.m[a * dd + e];
+                            if m != 0.0 {
+                                let d = 0.5 * self.eta * p * (m - (self.w[e * n + i] - self.w[e * n + v]));
+                                self.w[e * n + i] += d;
+                                self.w[e * n + v] -= d;
+                                k += 2 * (d.abs() >= self.res) as u64;
+                            }
+                        }
+                        v = i;
+                    }
                 }
             }
         }
@@ -177,6 +251,7 @@ impl Ejes {
             *a = *x > 0.0;
         }
         self.hay = true;
+        self.salto = false;
         // cada cosa es del eje al que más obedece, y en cada eje manda la más ajena de las suyas
         manda.fill((None, -1.0));
         for &q in &on {
@@ -195,7 +270,7 @@ impl Ejes {
         for (e, (q, _)) in manda.iter().enumerate() {
             let Some(q) = *q else { continue };
             let x = self.w[e * n + q].clamp(-1.0, 1.0);
-            let f = self.visto[q] / (self.visto[q] + 5.0);
+            let f = self.visto[q] / (self.visto[q] + self.medio);
             for (l, v) in self.lugar[3 * e..3 * e + 3].iter_mut().zip([(-x).max(0.0), 1.0 - x.abs(), x.max(0.0)]) {
                 *l = f * (v - 1.0 / 3.0);
             }

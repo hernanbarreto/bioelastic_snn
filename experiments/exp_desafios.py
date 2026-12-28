@@ -107,6 +107,7 @@ CONDICIONES["entera_sorteada"] = dict(CONDICIONES["entera"], marco_azar=True)
 CONDICIONES["v05"] = CONDICIONES["entera_got_mej_dsp"]
 CONDICIONES.update({f"v05_{n}": dict(CONDICIONES["v05"], ramas=dict(_MEJ, **q)) for n, q in dict(tur=dict(turnos=True), sep=dict(separa=True), tur_sep=dict(turnos=True, separa=True)).items()})
 CONDICIONES["v05_nue_sep"] = dict(CONDICIONES["v05"], ramas=dict(_MEJ, turnos=True, separa=True, turnos_en_lo_nuevo=True))
+CONDICIONES.update({f"v05_nue_sep_e{e}": dict(CONDICIONES["v05_nue_sep"], eta_marco=e / 10) for e in (6, 9)})
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
 _OPUESTOS = {"carro": ((0, 1),), "w4": ()}
 

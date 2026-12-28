@@ -799,6 +799,9 @@ impl Cerebro {
             let a = 1.0 / self.c.tau_soltar;
             self.gana += a * (da.max(0.0) - self.gana);
             self.pierde += a * ((-da).max(0.0) - self.pierde);
+            if let Some(m) = self.ejes.as_mut().filter(|m| m.corte && da != 0.0) {
+                m.salto = true;
+            }
             if da != 0.0 && self.con_turnos() {
                 turno = self.ramas.as_mut().unwrap().resultado(da > 0.0, self.pierde > self.gana, &mut self.wa);
             }
@@ -1519,6 +1522,10 @@ impl Cerebro {
         if self.con_turnos() {
             self.ramas.as_mut().unwrap().actua(&self.wa, &self.phi, &mut self.logit);
         }
+        if let Some(m) = self.ejes.as_ref().filter(|m| m.suelta > 0) {
+            let f = if m.suelta == 1 { 1.0 - self.expl.as_ref().and_then(|q| q.v).unwrap_or(0.0).clamp(0.0, 1.0) } else { m.ubica() };
+            self.logit.iter_mut().for_each(|l| *l *= f);
+        }
         for (l, s) in self.logit.iter_mut().zip(sesgo) {
             *l += s;
         }
@@ -1694,6 +1701,11 @@ impl Cerebro {
         self.e_vale = false;
         self.hay_previo = false;
         Ok(())
+    }
+
+    /// Diagnóstico: la coordenada de cada línea en el primer eje.
+    pub fn lugares_de(&self, desde: usize, n: usize) -> Option<Vec<f64>> {
+        self.ejes.as_ref().map(|m| m.w[desde..desde + n].to_vec())
     }
 
     /// Los pesos cambiaron desde afuera.
