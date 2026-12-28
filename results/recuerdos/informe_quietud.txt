@@ -1,0 +1,15 @@
+## cambios_por_la_vista
+  v04_ctr                          0.23
+  v04_ctr_got                      0.51
+## v04_ctr_got contra v030
+  acierto                          n100 0.9958 contra 0.9787  mejora 0.01706 [0.01249, 0.02164] gana
+## v04_ctr_got contra v04
+  acierto                          n100 0.9958 contra 0.9814  mejora 0.01442 [0.01096, 0.01788] gana
+## v04_ctr contra v030
+  acierto                          n100 0.9979 contra 0.9787  mejora 0.01919 [0.01539, 0.02299] gana
+## v04_ctr contra v04
+  acierto                          n100 0.9979 contra 0.9814  mejora 0.01655 [0.01315, 0.01994] gana
+## v04_ctr_got contra v04_ctr
+  acierto                          n100 0.9958 contra 0.9979  mejora -0.002125 [-0.00533, 0.001079] duda
+## v04 contra v030
+  acierto                          n100 0.9814 contra 0.9787  mejora 0.002645 [-0.002273, 0.007562] no daña
