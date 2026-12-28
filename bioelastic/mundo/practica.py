@@ -48,7 +48,8 @@ def evidencia(k_o: int, n_o: float, k_c: int, n_c: float) -> float:
 
 
 class Practica:
-    def __init__(self, umbral: float = 20.0, directa: bool = False, mejora: bool = False):
+    def __init__(self, umbral: float = 20.0, directa: bool = False, mejora: bool = False, insiste: bool = False):
+        self.insiste = bool(insiste)            # una vuelta que no mejora no es la última: descansa cada vez más y vuelve a probar (candidata a la 0.7.0)
         self.mejora = bool(mejora)              # practica mientras mejore, aunque no falle
         self.ingreso, self.pasos = 0.0, 0       # lo cobrado en esta vuelta
         self.directa = bool(directa)            # sin turnos: ver arriba
@@ -126,7 +127,7 @@ class Practica:
             if self.directa:                                # siempre alcanzó: lo guardado se pone al día. Si falló alguna vez, sigue
                 tasa = self.ingreso / self.pasos
                 if self.mejora and o.tasa is not None and tasa <= o.tasa:
-                    o.mejoraba, o.k = False, 0              # dejó de mejorar: vuelve lo guardado, y descansa hasta el próximo fallo
+                    o.mejoraba, o.k = self.insiste, 0              # dejó de mejorar: vuelve lo guardado, y descansa hasta el próximo fallo
                     self.espera = T * 4 ** o.vueltas
                     o.vueltas += 1
                     self.copia = None

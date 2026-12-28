@@ -159,7 +159,7 @@ class Ramas:
                  practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False,
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
-                 mejora: bool = False, turnos: bool | str = False, separa: bool = False):
+                 mejora: bool = False, turnos: bool | str = False, separa: bool = False, insiste: bool = False):
         if turnos not in (False, True, "nuevo"):
             raise ValueError("turnos: True, o nuevo")
         self.en_lo_nuevo = turnos == "nuevo"
@@ -193,7 +193,7 @@ class Ramas:
         self.reconoce, self.desmiente = reconoce, bool(desmiente)
         if directa and not practica:
             raise ValueError("directa: solo con practica")
-        self.practica = Practica(directa=directa, mejora=mejora) if practica else None
+        self.practica = Practica(directa=directa, mejora=mejora, insiste=insiste) if practica else None
         self.mantiene, self.igual, self.n_casos = bool(mantiene), float(igual), int(n_casos)
         self.papelera: list | None = [] if papelera else None           # (paso, motivo, rama): solo para medir lo que se perdió
         self.casos: deque = deque(maxlen=self.n_casos)

@@ -12,7 +12,7 @@ import pytest
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "experiments"))
 from bioelastic.mundo import acrobot, atrapar, carro, juegos, montana, nucleo, pong  # noqa: E402
-from bioelastic.mundo.cerebro import DEFECTO_030, DEFECTO_040  # noqa: E402
+from bioelastic.mundo.cerebro import DEFECTO_030, DEFECTO_040, RECUERDOS  # noqa: E402
 
 try:
     nucleo.verificar()
@@ -102,6 +102,8 @@ PIEZAS = {
     "tres_ocultas": {"ocultas": (16, 24, 40), "sueno": None},
     "sin_modos": {"modos": 0.0, "sueno": None},
     "horizonte_y_rastro": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0},
+    "siete": {"logro": {"contra": 2.0, "prisa": 2.0}, "rastro_marca": True, "varia": 3.0, "ramas": {**RECUERDOS, "separa": True, "insiste": True}, "suficiencia": {"evidencia": True},
+              "sueno": None, "horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "pulso": 0.2, "pulso_por": "rama"},
     "suerte_media_y_rastro_malo": {"horizonte": 1.0, "suerte": True, "media": True, "rastro": 10.0, "rastro_malo": True, "recorte": 20.0},
 }
 
@@ -134,6 +136,11 @@ def test_el_azar_que_baja_con_la_cuenta_de_cada_rama(por, monkeypatch):
 @pytest.mark.parametrize("pieza", PIEZAS)
 def test_cada_pieza(pieza):
     _comparar("carro", 21, 2500, PIEZAS[pieza])
+
+
+def test_las_candidatas_a_la_0_7_0_en_el_camino():
+    """Premio por llegar antes, repaso contra su marca y práctica que insiste, donde el camino se repasa."""
+    _comparar("montana", 61002, 6000, PIEZAS["siete"])
 
 
 def test_el_repaso_del_camino_al_llegar():

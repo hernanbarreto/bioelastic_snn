@@ -394,7 +394,6 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
     eta = float(tasa_) if tasa_ else eta
     ocultas = tuple(kw.pop("ocultas", d["ocultas"]))
     tendencia = float(kw.pop("tendencia", 0.0) or 0.0)    # de la Emocion del agente, no del cerebro (6.23)
-    logro = kw.pop("logro", None)                         # del agente: el resultado como premio (6.42)
     genes = kw.pop("genes", None)                         # del agente: genes distintos de los del default (6.38)
 
     args = dict(plasticidad=plasticidad, compuerta=compuerta, ocultas=ocultas, eta=eta, amp=rt.get("amp", 0.125),
@@ -405,7 +404,6 @@ def fabrica(cond: str, semilla: int, d: dict, K: int):
         return CerebroTasas(n_in, n_acc, g, rng, sentidos=indices_sentidos(K), **args)
     f.args = args
     f.tendencia = tendencia
-    f.logro = logro
     f.genes = genes
     return f
 
@@ -433,7 +431,7 @@ def _en_nucleo(fab, m, ag, d: dict, semilla: int) -> dict | None:
 
     from bioelastic.mundo import nucleo
     try:
-        r = nucleo.vidas_w4([nucleo.pedido_w4(m.cfg, semilla, 10_000 + semilla, {**fab.args, "tendencia": fab.tendencia, "logro": fab.logro}, d["crianza"],
+        r = nucleo.vidas_w4([nucleo.pedido_w4(m.cfg, semilla, 10_000 + semilla, {**fab.args, "tendencia": fab.tendencia}, d["crianza"],
                                               d["horizonte"], VENTANA_ACTIVIDAD, genoma=ag.genoma)])[0]
     except nucleo.SinNucleo as e:
         print("   en Python:", e, flush=True)
@@ -465,7 +463,7 @@ def vida(cond: str, semilla: int, d: dict | None = None, registrar: bool = False
     fab = fabrica(cond, semilla, d, cfg.K)
     genes = getattr(fab, "genes", None)
     ag = Agente(Genoma.defecto().con(**genes) if genes else None, semilla=10_000 + semilla, K=cfg.K, aprendiz=fab,
-                tendencia=getattr(fab, "tendencia", 0.0), logro=getattr(fab, "logro", None))
+                tendencia=getattr(fab, "tendencia", 0.0))
     if CONDICIONES.get(cond) == "tabla1":
         ag.curio = CuriosidadUnSimbolo(ag.g, cfg.K)
     if CONDICIONES.get(cond) == "tabla_ctx":

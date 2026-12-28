@@ -8398,7 +8398,42 @@ mundos, semillas nuevas, IC del 97.5 %, una lectura por mundo. Metadato: 2026-12
   aprendió (`vuelve=True`), la anticipación queda 0.005 abajo de la 0.4.0 en lugar de 0.014, y la vida no se separa.
 - **Lo que no sirvió en W4:** no contar como fallo el precio de existir, 0.943 de anticipación en 26 vidas, y pedir que los fallos sean más que los de siempre, 0.957 en 40, igual que sin eso.
 
-**En medición** (`experiments/maximo_criterios.json`, rama `agent/mellizas`): la red entera, con esas dos correcciones, contra la 0.4.0.
+**La red entera con esas dos correcciones gana la vida entera y recupera casi todo lo que se perdía** (`entera_got_mej`: `vuelve` y `mejora` sobre los recuerdos, soltar, el marco y el repaso repartido;
+criterios en `experiments/maximo_criterios.json`, subidos antes de medir; `results/maximo/`). Once mundos, semillas nuevas, IC del 97.5 %, una mirada por mundo. Es la red de la 0.5.0 sin `evidencia`, que donde hay energía no cambia nada. Metadato: 2026-12-28.
+
+| La secuencia, 300 pares | Red entera | 0.4.0 | Mejora |
+|---|---|---|---|
+| Pasos hasta dominar las cinco fases | **53 560** | 62 030 | 8 467 [5 074, 11 860] |
+| Acierto en toda la vida | **0.859** | 0.844 | +0.016 [0.009, 0.022] |
+| Lo que sabe al final, media de los tres | **0.932** | 0.897 | +0.035 [0.023, 0.048] |
+| Gasto de aprender | **52** | 65 | 12 [11, 14] |
+| CartPole después de los desafíos nuevos | **0.986** | 0.028 | +0.958 [0.944, 0.972] |
+| Visitas, los tres | **0.924** | 0.900 | +0.024 [0.015, 0.033] |
+
+| Los otros mundos | Pares | Red entera | 0.4.0 | Mejora |
+|---|---|---|---|---|
+| Calle: pasos hasta dominar el cruce | 200 | **6 188** | 9 724 | 3 536 [2 199, 4 873] |
+| Calle: pasos hasta volver a dominar | 200 | **5 579** | 9 276 | 3 698 [2 318, 5 078] |
+| Pong que evoluciona: nivel | 100 | **15.9** | 14.9 | +0.91 [0.47, 1.35] |
+| Espejo: pasos hasta dominarlo | 100 | **3 300** | 30 680 | 27 380 [24 270, 30 490] |
+| Espejo: pasos hasta volver a dominar | 100 | **2 337** | 16 970 | 14 640 [11 010, 18 270] |
+| **Espejo: primeros 40 al volver** | 100 | 0.240 | **0.389** | **−0.149 [−0.207, −0.090]** |
+| Quietud en Pong, acierto | 100 | 0.9980 | 0.9826 | +0.0154 [0.0117, 0.0191] |
+| CartPole y MountainCar solos, final | 100 | 479 y −174.6 | 473 y −175.9 | ninguna se separa de cero |
+| Acrobot solo, retorno final | 100 | −99.5 | −96.7 | −2.8 [−7.7, 2.0] |
+| W4: vida | 600 | 29 800 | 29 830 | −21 [−233, 191] |
+| W4: anticipación | 600 | 0.962 | **0.968** | −0.0057 [−0.0067, −0.0047] |
+| Quietud en CartPole | 100 | 0.9926 | **0.9957** | −0.0031 [−0.0050, −0.0013] |
+| **Atrapar solo, retorno final** | 100 | 0.964 | **0.985** | **−0.020 [−0.023, −0.017]** |
+
+- **Las dos correcciones hacen lo que decían los pilotos.** Contra la misma red sin ellas: Acrobot +10.9 [6.6, 15.3], y en W4 +405 pasos de vida [148, 662] y +0.0069 de anticipación [0.0057, 0.0081].
+- **«Mejora» no es gratis en la secuencia:** 4.8 más de gasto [3.5, 6.1] y 0.020 menos en las visitas a CartPole [0.010, 0.031]. Lo demás del balance no se distingue.
+- **El repaso repartido cuesta donde las ramas ya protegen.** Durmiendo solo hasta guardar la primera rama (`entera_mej_has`), la secuencia gasta 35 en lugar de 52 y las visitas aciertan 0.010 más [0.004, 0.015]. No
+  entra: tras un juego olvida un banco sin acción, 0.50 y 0.57 al final contra 0.95 y 0.96 (2 vidas de diagnóstico, `experiments/diag_banco_tras_juego.py`). Repasar solo donde las ramas no protegen queda pendiente.
+- **La pérdida en atrapar la trae el marco, y no los recuerdos** (40 vidas de diseño, IC del 95 %). Agregar el marco a la 0.4.0 con soltar baja el final 0.018 ± 0.004; los recuerdos solos dejan la mediana igual, 0.987. La red lo
+  sabe: eligiendo siempre lo mejor acierta 1.000 (20 vidas del piloto de la 0.6.0); falla por el azar con que elige. En ese piloto, con las piezas de la 0.6.0, el retorno es 0.998, y 0.990 sin la que baja ese azar.
+  Que descansar lo explicara quedó descartado: en atrapar casi no descansa.
+- **Lo que queda por resolver es conservar dos mundos que se ven iguales:** al volver arranca con el recuerdo equivocado ([6.41](#641-la-red-entera-recuerdos-soltar-y-marco-juntos)).
 
 **Sin evidencia no se declara conforme** (`suficiencia=dict(evidencia=True)`; `experiments/exp_atento.py`, criterios en `experiments/atento3_criterios.json`; vidas en `results/atento3`).
 La suficiencia dice que lo que sabe alcanza contando cobros y fallos en la energía. Donde no hay energía que contar no puede saberlo, y una red en reposo no aprendía nada de lo nuevo: tras saber Pong bajo, 4 000 imágenes
