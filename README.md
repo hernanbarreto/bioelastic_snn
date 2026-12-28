@@ -9174,7 +9174,8 @@ Dos bases, 120 semillas por condición y sin símbolo; todas llevan soltar.
 - **No atrasa a la recién nacida.** Contra la misma red sin marco, sobre la 0.4.0: Pong en 17 414 pasos contra 45 252 y atrapar en 4 539 contra 8 551. En CartPole no hay diferencia demostrada, 20 540 contra 19 650 (−890 [−2 320, 541]).
 - **Contra la forma anterior.** El criterio escrito no la reemplaza: en atrapar es más lenta, de 750 a 1 550 pasos según de dónde venga. En la suma es mejor: gana unos 11 000 a 13 000 pasos de atrapar a Pong, acierta más de entrada en Pong y sirve con más de un eje. Queda la forma
   con ejes; la anterior sigue en el código, apagada.
-- **Dos dimensiones y cinco actos** (`bioelastic/mundo/buscar.py`): en medición.
+- **Dos dimensiones y cinco actos** (`bioelastic/mundo/buscar.py`; buscar un blanco en una grilla de 5 x 5, 60 pares por base, IC 97.5 %). **Transfiere:** en los primeros 200 intentos con otra apariencia, la que ya jugó acierta 0.166 y su recién nacida 0.042, sobre la 0.4.0 (+0.124 [0.093, 0.154]). Con las coordenadas
+  sorteadas (−0.001) o sin marco (+0.006) no hay ventaja. En la 0.3.0, 0.183 contra 0.046. **Pero llega menos lejos en lo que ya practicó:** al final de los 30 000 pasos acierta 0.831 contra 0.930 sin marco (−0.099 [−0.128, −0.070]); en la 0.3.0, −0.172. Es una pérdida demostrada, y su causa no se buscó.
 
 **Soltar sobre la 0.4.0.** Criterios en `experiments/soltar04_criterios.json`, subidos antes de medir (99ad7cae); banco en `experiments/exp_soltar04.py`. Contra la 0.4.0 sola, con la señal que no usa el símbolo (`soltar_por="siempre"`).
 
@@ -9397,7 +9398,34 @@ igual. Cada uno se aprende en sus propias líneas, y después llega un tercero e
   lo último a favor no pierde. **Todavía no elige:** eso sería quedar por encima de la recién nacida gracias a la que ayuda, aunque no sea la última. Con 0.29 contra 0.30 en atrapar y 0.65 contra 0.68 en esquivar, por ahora solo deja de perjudicar. Descartar a cada una según lo que acertaba cuando se guardó anda peor: con otra apariencia, la que sirve también falla al principio, y se la descarta.
 
 **El marco se apaga después de CartPole.** Diagnóstico, 22 vidas de diseño. Dos líneas que alguna vez se encendieron juntas dejan de contar como lugares de una misma cosa. CartPole enciende muchas a la vez, en las mismas líneas que después usa Pong, y desde ahí el marco no ubica nada: por eso la secuencia no mejoraba. Si al abrir otra rama se olvida
-qué líneas se encendieron juntas, el acierto en toda la vida sube +0.016 ± 0.011, lo que sabe al final +0.023 ± 0.018 y el gasto baja 4.2 ± 2.3 (IC 95 %). Falta confirmarlo con semillas nuevas; no está en la 0.5.0.
+qué líneas se encendieron juntas, el acierto en toda la vida sube +0.016 ± 0.011, lo que sabe al final +0.023 ± 0.018 y el gasto baja 4.2 ± 2.3 (IC 95 %). No está en la 0.5.0.
+
+**Confirmado con semillas nuevas** (`separa`; `experiments/turnos_criterios.json`, vidas en `results/turnos`, IC 97.5 %). En la secuencia, 200 pares: 9 069 pasos menos [5 802, 12 340], acierto en la vida +0.018 [0.014, 0.022] y 5.1 menos de gasto [3.6, 6.6]. En las dos familias, los juegos sueltos y las dos quietudes, 100 pares cada uno, no daña ninguna medida
+que decide. En la calle y en cuatro de las cinco medidas del espejo no hay diferencia demostrada, y tampoco alcanza para descartar un daño. Al llegar a atrapar en otras líneas habiendo vivido solo atrapar pierde 0.036 [0.012, 0.060].
+
+**Los turnos, confirmados en su primera forma: lo que estorba deja de estorbar, y no elige** (100 pares, sobre la 0.5.0 con `separa`). Con la que estorba última, contra la recién nacida: atrapar +0.002 [−0.032, 0.035] y esquivar −0.010 [−0.037, 0.018]; sin turnos, −0.182 y −0.311. En el espejo sabe más al final, +0.181 [0.093, 0.268]. **Costo:** 3 550
+pasos más en la secuencia [189, 6 911]. Por ese costo no entra así.
+
+**Lo que frenaba era ubicarse, no elegir** (diseño, sin confirmar; `agent/onda`, condición `v06_mapa`; ± error estándar). Con el mapa de las líneas nuevas dado, y nada de qué hacer, quien vivió atrapar acierta 0.90 en los primeros 20 intentos y la recién nacida 0.28 (30 vidas, sobre la 0.6.0 en medición). Sin él tarda decenas de intentos en ubicarlas. Cuatro
+piezas, apagadas, en los dos motores y con tests en `tests/test_turnos.py`:
+
+- **La onda** (`marco_onda=8`). Emparejar de a dos líneas se difunde despacio. Después de cada paso la actividad sigue sola por las vecinas que ya conoce y acomoda la fila. Solo pasa por donde el acto contrario se vuelve, así el salto con que empieza otro intento no cuenta como vecindad.
+- **Averiguar** (`averigua=12`). Una línea sin ubicar valía 0, y 0 también es «la tengo encima»: quien sabe atrapar se quedaba quieto, y quieto no la ubicaba nunca. Ahora el acto del que no se sabe a dónde lleva recibe un empujón que se gasta con los intentos. La que ya sabía atrapar pasa de 0.353 ± 0.018 a 0.507 ± 0.024, y la recién nacida de 0.437 a 0.507.
+- **Turnos solo en lo que no reconoce** (`turnos="nuevo"`), y **lo propio que ya cobró cinco veces seguidas no se pone en duda** hasta abrir otra rama. Sin esto último, en el Pong que evoluciona una racha mala por dificultad abría la búsqueda en 27 de 30 vidas y en 25 terminaba borrando lo que leía del marco; bajaba 1.00 ± 0.34 niveles.
+
+| Con las dos vividas y la que estorba última, primeros 100 intentos | Vidas | Recién nacida | 0.6.0 en medición, contra su recién nacida | Con las piezas, contra su recién nacida |
+|---|---|---|---|---|
+| Esquivar | 30; 40 y 40 | 0.848 y 0.836 | −0.197 ± 0.022 | +0.018 ± 0.017 y **+0.057 ± 0.009** |
+| Atrapar | 30; 40 y 40 | 0.512 y 0.530 | −0.175 ± 0.019 | +0.021 ± 0.020 y −0.007 ± 0.027 |
+| Pong en líneas nuevas | 30 | 0.810 | −0.235 ± 0.027 | −0.036 ± 0.037 |
+
+- **Todavía no se puede decir que elija.** En esquivar apunta a que sí. Atrapar no lo mide sobre esta base: haber vivido solo atrapar da casi lo mismo que no haber vivido nada (0.548 contra 0.530). Pong en líneas nuevas sí tiene margen, 0.939 contra 0.810, y ahí no elige.
+- **En los otros mundos** (30 pares, contra la 0.6.0 en medición): las familias salen 2 375 ± 791 y 4 556 ± 1 060 pasos antes, y el espejo se domina 844 ± 122 pasos antes. En CartPole suelto el retorno de toda la vida baja 5.1 ± 1.7 de 479. En el Pong que evoluciona, −0.43 ± 0.33 niveles: sin resolver.
+- **No sirvió:** subir la tasa del marco, o bajarla según cuántas veces vio la línea; actuar con menos hábito mientras no ubica; callar la línea que no encaja con sus vecinas, que hunde lo que sabe del espejo al final (−0.345 ± 0.068); acomodar la fila entera en cada paso; poner el cero en el medio de la fila, que ayuda igual a la recién nacida; que todas las
+  experiencias opinen en cada intento, o que actúe el promedio de todas.
+- **Tampoco era** el período crítico ni la pérdida de plasticidad en las ocultas: sin símbolo la corteza no aprende, y reponerlos no cambia nada. Era el actor.
+- **De dónde viene la idea.** Antes de abrir los ojos la retina genera ondas propias, y cómo se propagan, más que cuánta actividad hay, importa para refinar los mapas ([Xu et al. 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC4697738)). Un modelo de hipocampo y corteza entorrinal arma el mapa métrico propagando distancias locales
+  sin moverse, en los repasos ([Evans y Burgess 2019](https://papers.neurips.cc/paper_files/paper/2019/file/aa68c75c4a77c87f97fb686b2f068676-Paper.pdf)). Son analogías: ninguno de los dos pide que el paso se deshaga con el acto contrario.
 
 **Limitaciones.** Los juegos de las familias son parecidos y el cuerpo dice qué actos se oponen. Falta Breakout. Las familias, el espejo, la calle y Pong se midieron con `entera_got`, sin las piezas que se le suman. La red vigente al preinscribir era la 0.3.0; al leer, la 0.4.0: se informan las dos.
 
