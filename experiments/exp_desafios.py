@@ -67,7 +67,7 @@ CONDICIONES.update(suf_ram_ver=dict(suficiencia=True, ramas=dict(maximo=8, recon
                    suf_ram_ver_dir_man=dict(suficiencia=True, ramas=dict(maximo=8, reconoce="ver", practica=True, directa=True, mantiene=True)),
                    suf_ram_ver_pra=dict(suficiencia=True, ramas=dict(maximo=8, reconoce="ver", practica=True)))
 # sobre la base 0.4.0: la vuelta que aprende, la exploración corregida y la tasa 0.1 (version04_criterios.json)
-_V04 = dict(explorar=1000.0, silencio=True, sustento=True, retro=0.0, eta=0.1)
+_V04 = dict(suficiencia=None, ramas=0, explorar=1000.0, silencio=True, sustento=True, retro=0.0, eta=0.1)
 _VER = dict(maximo=8, reconoce="ver")
 _DIR = dict(_VER, practica=True, directa=True)
 _CTR = dict(_DIR, contrasta=True)
@@ -122,7 +122,7 @@ for _c in CONDICIONES.values():
 # sobre el default vigente, que duerme: la corteza es una sola y cada desafío guarda solo cómo actuar
 CONDICIONES["duerme"] = {}
 CONDICIONES["v04"] = _V04_SUENO                  # las dos escritas enteras: no cambian si cambia el default
-CONDICIONES["v030"] = dict(explorar=0.0, silencio=False, sustento=False, retro=None, eta=0.3)
+CONDICIONES["v030"] = dict(suficiencia=None, ramas=0, explorar=0.0, silencio=False, sustento=False, retro=None, eta=0.3)
 for _n, _r in {"acc": {}, "acc_rec": dict(reconoce="previo"), "acc_rec2": dict(reconoce="ahora"), "acc_pra": dict(practica=True),
                "acc_rec_pra": dict(reconoce="previo", practica=True), "acc_rec2_pra": dict(reconoce="ahora", practica=True)}.items():
     CONDICIONES[f"suf_{_n}"] = dict(suficiencia=True, ramas=dict(maximo=8, donde="accion", **_r))
