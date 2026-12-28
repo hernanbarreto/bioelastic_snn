@@ -40,5 +40,12 @@
   "pierde": "atrapar suelto, retorno final 0.965 contra 0.981: las coordenadas son menos finas que las líneas. Y en el espejo, volver a saber atrapar sin reaprenderlo",
   "de_donde_arranca": "de la que estaba abierta, no de la que más se le parece: 21 de 24 en la familia. Y no importa: lo que transfiere viaja en la lectura del marco, que se copia de rama en rama"},
  "falta_aparte": "Breakout, que corre en Python, y los bancos externos, donde no hay acción y la red entera es la misma que v04_ctr_got",
- "motor": "BIOELASTIC_NUCLEO=1, comprobado contra Python con ramas en uso antes de medir"
+ "motor": "BIOELASTIC_NUCLEO=1, comprobado contra Python con ramas en uso antes de medir",
+ "enmienda_1": {
+   "cuando": "2026-12-28, después de leer las tres familias y la secuencia, y antes de correr ninguna vida de entera_comun en los mundos compartidos",
+   "por_que": "en las tres familias las coordenadas de cada rama no mostraron ventaja sobre una sola para todas. Por la regla 11 va la común, que es más simple, salvo que en los mundos compartidos se pierda algo",
+   "que_se_corre": "entera_comun en todos los mundos compartidos menos W4, donde no hay marco y es la misma red, con las mismas semillas",
+   "decide": "va la común si en el espejo de ida y vuelta (dominar el espejo, volver a dominar, primeros 40 al volver, lo que sabe al final de cada uno) y en la secuencia no pierde nada demostrado contra entera, IC del 97.5 %. Si pierde algo, se pesa contra lo que gana y se informa",
+   "tambien": "lo que sabe al final de atrapar y del espejo se informa para todas las redes. El repaso repartido (entera_got) se decide igual: si no gana nada demostrado, no va"
+ }
 }

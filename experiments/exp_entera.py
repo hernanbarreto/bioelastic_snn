@@ -29,8 +29,9 @@ def criterios(que: str = "") -> tuple[dict, dict]:
     if que in E["guiones"]:
         K["desafios"].update({**G.MUNDOS, **{k + " mudo": dict(v, mudo=True) for k, v in G.MUNDOS.items()}})
     K["guiones"].update({k: {"fases": v, "examen": 4000} for k, v in E["guiones"].items()})
-    C["condiciones"] = [*VIEJAS, "entera", "entera_got"]
-    C["comparaciones"] = [[a, b] for a in ("entera_got", "entera") for b in VIEJAS] + [["entera_got", "entera"]]
+    COMUN = que in E["compartidos"]["mundos"] and que != "w4" and (SALIDA / que / "entera_comun").exists()          # enmienda 1
+    C["condiciones"] = [*VIEJAS, "entera", "entera_got"] + ["entera_comun"] * COMUN
+    C["comparaciones"] = [[a, b] for a in ("entera_got", "entera", *["entera_comun"] * COMUN) for b in VIEJAS] + [["entera_got", "entera"]] + [["entera_comun", "entera"]] * COMUN
     return C, K
 
 
@@ -40,11 +41,12 @@ def semillas(que: str, C: dict) -> list[int]:
     return [s for t in ("primera", "ampliacion") for s in range(*E["semillas"][t])]
 
 
-def correr(que: str, tanda: str = "primera") -> None:
+def correr(que: str, tanda: str = "primera", solo: str = "") -> None:
     C, K = criterios(que)
     g = que in E["guiones"]
     S = range(*E["semillas"][tanda]) if g else Q.semillas(C, que)
     conds = E["condiciones_guiones"] if g else E["compartidos"]["corren_aca"]
+    conds = solo.split(",") if solo else conds
     if que in K["guiones"]:
         X.SALIDA = SALIDA
         return X.correr(que, conds, S, K)
