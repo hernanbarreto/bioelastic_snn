@@ -36,6 +36,7 @@ PX, PY, PW, PH = 40, 300, W - 80, 640          # el panel del juego
 
 class Juego:
     limite: int | None = None
+    previos: list = []                         # los cuadros de recién, para la estela
 
     @staticmethod
     def fin(c) -> int | None:
@@ -163,7 +164,7 @@ class Pong(Juego):
     mundo, cfg, pasos = pong.MundoPong, replace(pong.ConfigPong(), evolucion_desde=50_000), 150_000
     titulo, meta = "Pong", "Que la paleta de la derecha no deje pasar la pelota"
     si, no = "¡GOLPE!", "SE LE PASÓ"
-    nacida, sabe, real = (8, 2), (15, 2), 30
+    nacida, sabe, real = (8, 2), (10, 2), 30
     fin = staticmethod(lambda c: 1 if c[5] else 0 if c[6] else None)
 
     @staticmethod
@@ -179,9 +180,20 @@ class Pong(Juego):
         cr.set_source_rgb(*(VERDE if salio == 1 else ROJO if salio == 0 else AZUL))
         redondo(cr, x0 + s * k.ancho - 26, y0 + (k.alto - c[4] - h) * s, 22, 2 * h * s, 8)
         cr.fill()
+        bola = lambda q: (x0 + q[2] * s, y0 + (k.alto - q[3]) * s)  # noqa: E731
+        for i, q in enumerate(Pong.previos):
+            if q[1]:
+                cr.set_source_rgba(*AMBAR, 0.08 + 0.05 * i)
+                cr.arc(*bola(q), 10 + 1.5 * i, 0, 2 * math.pi)
+                cr.fill()
         if c[1]:
-            cr.set_source_rgb(*AMBAR)
-            cr.arc(x0 + c[2] * s, y0 + (k.alto - c[3]) * s, max(16, k.radio * s), 0, 2 * math.pi)
+            if salio == 1:                   # el golpe
+                cr.set_source_rgba(*VERDE, 0.9)
+                cr.set_line_width(9)
+                cr.arc(*bola(c), 58, 0, 2 * math.pi)
+                cr.stroke()
+            cr.set_source_rgb(1.0, 0.88, 0.35)
+            cr.arc(*bola(c), 26, 0, 2 * math.pi)
             cr.fill()
 
 
@@ -227,7 +239,16 @@ def grabar(j: str, t: dict) -> dict:
             I.append([ini, i + 1, x])
             ini = i + 1
     T, racha = L.JUEGOS[j]
+    subidas = []
     if j == "pong":
+        D = [x for x in I if x[1] > 50_000]           # el mundo que evoluciona: el intento con que sube cada nivel, y lo que llevaba hecho
+        assert m.nivel == r["nivel_final"] == t["medida"]["nivel"], (m.nivel, r["nivel_final"], t["medida"]["nivel"])
+        for paso, nivel in m.cambios:
+            H = [x for x in D if x[1] <= paso]
+            assert H[-1][1] == paso
+            a, b, salio = H[-1]
+            subidas.append({"nivel": nivel, "cuadros": [C[i] for i in range(a, b)], "salio": salio, "logrados": sum(x[2] for x in H), "fallados": sum(1 - x[2] for x in H)})
+        evolucion = [sum(x[2] for x in D), len(D)]
         I = [x for x in I if x[1] <= 50_000]          # con la dificultad fija
         T = 50_000
     else:
@@ -238,9 +259,9 @@ def grabar(j: str, t: dict) -> dict:
     if mal:
         raise SystemExit(f"{j}: la vida grabada no es la medida: {mal}")
     muestra = I[:J.nacida[0]], I[-J.sabe[0]:]
-    reg = {**t, "juego": j, "intentos": I, "domina": d["domina"], "T": T,
+    reg = {**t, "juego": j, "intentos": I, "domina": d["domina"], "T": T, **({"subidas": subidas, "evolucion": evolucion} if subidas else {}),
            "cuadros": [[C[a:b] for a, b, _ in M] for M in muestra],
-           "codigo": subprocess.run(["git", "-C", str(RAIZ), "rev-parse", "--short=7", "HEAD"], capture_output=True, text=True).stdout.strip()}
+           "codigo": subprocess.run(["git", "-C", str(RAIZ), "log", "-1", "--format=%h", "--abbrev=7", "--", "bioelastic", "nucleo"], capture_output=True, text=True).stdout.strip()}
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps(reg, default=float))
     return reg
@@ -267,14 +288,16 @@ def pie(p: Pantalla, reg: dict):
     p.centrado(1312, f"{PV.AUTOR}  ·  semilla {reg['semilla']}  ·  código {reg['codigo']}", 30, SUAVE, False)
 
 
-def cuadro(p: Pantalla, J, reg, sabe: bool, n: int, c, hechos: list[int], salio, vel: int, avance: float):
+def cuadro(p: Pantalla, J, reg, sabe: bool, n: int, c, hechos: list[int], salio, vel: int, avance: float, nivel=None, dice: str = ""):
+    """nivel: (el de ahora, el último, logrados, fallados), en la parte de Pong que se hace cada vez más difícil."""
     p.rect(0, 0, W, H, FONDO)
     p.centrado(74, J.titulo, 58)
     p.centrado(124, J.meta, 31, SUAVE, False)
-    col = VERDE if sabe else AMBAR
+    col = AZUL if nivel else VERDE if sabe else AMBAR
     p.caja(40, 152, W - 80, 124, col, 26, 0.20)
-    p.centrado(207, "YA APRENDIÓ" if sabe else "RECIÉN NACIDA", 50, col)
-    p.centrado(256, f"Intento número {PV._miles(n)} de su vida" + (f"  ·  velocidad ×{vel}" if vel > 1 else ""), 29, BLANCO, False)
+    p.centrado(207, f"NIVEL {nivel[0]}" if nivel else "YA APRENDIÓ" if sabe else "RECIÉN NACIDA", 50, col)
+    p.centrado(256, "Más rápida la pelota, más chica la paleta  ·  velocidad ×2" if nivel else
+               f"Intento número {PV._miles(n)} de su vida" + (f"  ·  velocidad ×{vel}" if vel > 1 else ""), 29, BLANCO, False)
     p.caja(PX, PY, PW, PH, PANEL)
     p.cr.save()
     redondo(p.cr, PX, PY, PW, PH, 24)
@@ -292,16 +315,27 @@ def cuadro(p: Pantalla, J, reg, sabe: bool, n: int, c, hechos: list[int], salio,
         p.cr.set_line_width(14)
         redondo(p.cr, PX + 7, PY + 7, PW - 14, PH - 14, 20)
         p.cr.stroke()
-        t = J.si if salio else J.no
+        t = dice or (J.si if salio else J.no)
         w = min(PW - 100, p.ancho_texto(t, 78, True) + 90)
-        p.caja(W / 2 - w / 2, PY + 34, w, 118, q, 28)
-        p.centrado(PY + 121, t, 78, (0.03, 0.05, 0.04), ancho=w - 40)
-    a, b = sum(hechos), len(hechos) - sum(hechos)
+        cx, y = (W / 2 - 75, PY + PH / 2 - 60) if J is Pong else (W / 2, PY + PH - 190 if J is Acrobot and salio else PY + 34)      # que no tape lo que importa
+        if J is Pong:
+            w = min(w, 430)
+        p.caja(cx - w / 2, y, w, 118, q, 28)
+        p.centrado(y + 87, t, 78, (0.03, 0.05, 0.04), x=cx, ancho=w - 40)
+    a, b = nivel[2:] if nivel else (sum(hechos), len(hechos) - sum(hechos))
     for x, n_, t, q in ((40, a, "LOGRADOS", VERDE), (W / 2 + 10, b, "FALLADOS", ROJO)):
         w = W / 2 - 50
         p.caja(x, 962, w, 162, q, 26, 0.18)
-        p.centrado(1070, str(n_), 104, q, x=x + w / 4)
-        p.centrado(1057, t, 38, BLANCO, x=x + w * 0.67, ancho=w * 0.6)
+        if n_ < 100:
+            p.centrado(1070, str(n_), 104, q, x=x + w / 4)
+            p.centrado(1057, t, 38, BLANCO, x=x + w * 0.67, ancho=w * 0.6)
+        else:
+            p.centrado(1048, PV._miles(n_), 84, q, x=x + w / 2)
+            p.centrado(1104, t, 34, BLANCO, x=x + w / 2)
+    if nivel:                                        # la escalera de niveles
+        w = (W - 80) / nivel[1]
+        for i in range(nivel[1]):
+            p.caja(40 + i * w + 3, 1152, w - 6, 36, AZUL if i < nivel[0] else LINEA, 8, 1.0 if i < nivel[0] else 0.4)
     k = len(hechos)
     paso = min(64, (W - 100) / max(1, k))
     for i, x in enumerate(hechos):                   # una marca por intento
@@ -338,16 +372,38 @@ def video(j: str, reg: dict, salida: Path) -> dict:
         for i, E in enumerate(C):
             salio, f = I[base + i][2], 0
             while (q := int(f * vel * J.real / FPS)) < len(E) - 1:
+                J.previos = E[max(0, q - 8):q]
                 cuadro(p, J, reg, sabe, base + i + 1, E[q], hechos, None, vel, (q + 1) / (J.limite or 1))
                 mandar()
                 f += 1
             hechos.append(salio)
             cuadro(p, J, reg, sabe, base + i + 1, E[-1], hechos, salio, vel, len(E) / (J.limite or 1))
             mandar(int((0.35 if j == "pong" and salio else 0.8) * FPS))
+    if reg.get("subidas"):
+        S = reg["subidas"]
+        cartel(p, reg, [("Y ahora el mundo", 58, SUAVE), ("se pone más difícil", 66, AZUL), ("", 40, SUAVE), ("Cada vez que domina un nivel,", 42, SUAVE), ("sube al siguiente.", 42, SUAVE),
+                        ("Este es el golpe con que sube cada uno", 42, SUAVE)])
+        mandar(int(3.2 * FPS))
+        for u in S:
+            E, f, niv = u["cuadros"], 0, (u["nivel"] - 1, S[-1]["nivel"])
+            antes = (u["logrados"] - u["salio"], u["fallados"] - 1 + u["salio"])
+            while (q := int(f * 2 * J.real / FPS)) < len(E) - 1:
+                J.previos = E[max(0, q - 8):q]
+                cuadro(p, J, reg, True, 0, E[q], [], None, 2, 0, (*niv, *antes))
+                mandar()
+                f += 1
+            cuadro(p, J, reg, True, 0, E[-1], [], u["salio"], 2, 0, (*niv, u["logrados"], u["fallados"]), f"¡AL NIVEL {u['nivel']}!")
+            mandar(int(0.6 * FPS))
     fin, desde = [x[2] for x in I if x[1] > 0.8 * reg["T"]], [x[2] for x in I if x[1] > reg["domina"]]
-    cartel(p, reg, [("Desde que lo aprendió", 48, SUAVE), (f"logró {PV._miles(sum(desde))} de {PV._miles(len(desde))}", 84, VERDE), ("", 50, SUAVE),
-                    (f"Es la vida típica de {reg['vidas']}.", 40, SUAVE), (f"En {reg['sin_fallar']} de {reg['vidas']}, el último quinto", 44, BLANCO),
-                    ("de la vida sale sin un solo fallo", 44, BLANCO)])
+    if reg.get("subidas"):
+        e = reg["evolucion"]
+        cartel(p, reg, [("Con la dificultad fija, desde que aprendió", 42, SUAVE), (f"{PV._miles(sum(desde))} golpes de {PV._miles(len(desde))}", 66, VERDE), ("", 40, SUAVE),
+                        ("Después subió hasta el", 42, SUAVE), (f"NIVEL {reg['subidas'][-1]['nivel']}", 100, AZUL), (f"con {PV._miles(e[0])} golpes de {PV._miles(e[1])}", 44, BLANCO),
+                        ("", 40, SUAVE), (f"Es la vida típica de {reg['vidas']}", 38, SUAVE)])
+    else:
+        cartel(p, reg, [("Desde que lo aprendió", 48, SUAVE), (f"logró {PV._miles(sum(desde))} de {PV._miles(len(desde))}", 84, VERDE), ("", 50, SUAVE),
+                        (f"Es la vida típica de {reg['vidas']}.", 40, SUAVE), (f"En {reg['sin_fallar']} de {reg['vidas']}, el último quinto", 44, BLANCO),
+                        ("de la vida sale sin un solo fallo", 44, BLANCO)])
     mandar(4 * FPS)
     ff.stdin.close()
     if ff.wait():
