@@ -230,5 +230,103 @@
   "fecha": "2026-12-28, después de leer la confirmación entera",
   "que_se_vio": "en W4 la red con todo vive 4 240 pasos menos [2 900, 5 590] y mueren 49 de 200 contra 6. Es daño",
   "que_sigue": "diagnóstico: en W4, con 100 de las mismas semillas (78500 a 78599), todo menos cada pieza. Busca la causa y no decide. Lo que se cambie se confirma en W4 con semillas nuevas, desde 78700, contra la 0.5.0, y en los demás mundos si la red cambia ahí"
+ },
+ "regla_w4_primero": "desde 2026-12-28: W4 se mira en el piloto de cualquier cambio, y antes que nada. Una red que muere más no entra, por más que gane en los otros mundos",
+ "enmienda_4": {
+  "fecha": "2026-12-28, después del diagnóstico en W4 y antes de correr ninguna vida de esta confirmación",
+  "causa": {
+   "premio": "en W4 la energía cambia un poco en casi todos los pasos. El premio toma cada migaja por un acierto y mide su valor contra lo último cobrado, que también son migajas: mirar sin apostar se premia como comer. La red deja de apostar y muere cuando termina la crianza",
+   "azar con horizonte": "sin el premio siguen muriendo 20 de 200 contra 6. El azar baja porque hay pocos fallos, aunque falte energía; con el horizonte largo, la red queda fija en lo que hace"
+  },
+  "diagnostico_en_semillas_ya_vistas": {
+   "vidas": "78500 a 78699",
+   "mueren_de_200": {
+    "v05": 6,
+    "todo": 49,
+    "horizonte y repaso": 4,
+    "repaso y azar": 10,
+    "horizonte y azar": 22,
+    "sin_premio": 20,
+    "sin_premio, azar con necesidad": 3,
+    "sin_premio, la mitad del azar": 5,
+    "premio solo por consecuencias": 28,
+    "lo mismo, azar con evidencia": 16,
+    "lo mismo, azar con necesidad": 21,
+    "lo mismo, azar con las dos": 6,
+    "con la media corregida al nacer, las dos": 11
+   }
+  },
+  "candidata": "la 0.5.0 con separa, horizonte, repaso y el azar que baja en cada rama, que con necesidad de energía no baja (pulso_por = rama_nec: la necesidad es la de la compuerta g3, el hambre de ahora o la prevista). El premio sale: vuelve a estudiarse para la versión que sigue",
+  "por_que_esa": "es la que menos muere y la que menos agrega. La evidencia de aciertos no la mejora sin el premio, y con él apaga el azar que baja en CartPole, donde todo cobro es de un paso cualquiera (vidas de diseño 79500 a 79529). El precio de la elección es rapidez: en diseño domina la familia sin símbolo en 24 650 pasos contra 19 360 de la red con todo; la 0.5.0 tarda 31 350",
+  "se_eligio_entre": "unas 20 formas en las mismas 200 semillas: la confirmación tiene que valerse sola",
+  "brazos": [
+   "v05",
+   "cand",
+   "cand_sin_horizonte",
+   "cand_sin_repaso",
+   "cand_sin_azar"
+  ],
+  "mundos": {
+   "w4": [
+    92000,
+    92600
+   ],
+   "secuencia": [
+    92600,
+    92800
+   ],
+   "familia_muda": [
+    92800,
+    92900
+   ],
+   "carro": [
+    92900,
+    93000
+   ],
+   "montana": [
+    93000,
+    93100
+   ],
+   "acrobot": [
+    93100,
+    93200
+   ],
+   "pong": [
+    93200,
+    93300
+   ],
+   "atrapar": [
+    93300,
+    93400
+   ],
+   "calle": [
+    93400,
+    93500
+   ],
+   "quietud": [
+    93500,
+    93540
+   ],
+   "quietud_carro": [
+    93540,
+    93580
+   ],
+   "familia": [
+    93600,
+    93700
+   ],
+   "familia_espejo": [
+    93700,
+    93800
+   ],
+   "montana_lenta": [
+    93800,
+    93840
+   ]
+  },
+  "orden": "W4 primero y entero. Si no pasa, no se corren los demás",
+  "w4_pasa": "las tres: la vida no muestra pérdida demostrada (IC 97.5 %); la diferencia en la parte de vidas que mueren no pasa de 3 puntos en el lado malo del intervalo; y las que mueren antes de los 10 000 pasos no son más de forma demostrada. Aparte se informa cuántas mueren en los 1 000 pasos que siguen al fin de la crianza, a los 4 000",
+  "despues": "en los demás mundos, el balance de la regla 13 contra la 0.5.0, y la regla 11 para cada pieza con las medidas principales de antes: horizonte en MountainCar y la montaña lenta; repaso en MountainCar, Acrobot y la montaña lenta; azar en CartPole (terminan sin fallar) y la secuencia. Para el azar cuenta también W4: si sin él mueren menos de forma demostrada, sale",
+  "se_informa_siempre": "además de la media, el décimo peor de los pasos hasta dominar y cuántas vidas no dominan"
  }
 }
