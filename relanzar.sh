@@ -16,4 +16,5 @@ lanzar entera cola_entera.sh results/entera/cola.log               # la red ente
 lanzar elegir cola_elegir.sh results/elegir/cola.log              # atrapar y esquivar: elegir qué experiencia sirve; por el candado
 lanzar camino cola_camino.sh results/camino/cola.log              # el horizonte aprendido y el repaso del camino, contra la 0.4.0
 lanzar caida cola_azar.sh results/azar/cola.log                   # el azar que baja; espera a cola_camino.sh
+lanzar turnos cola_turnos2.sh results/turnos/cola2.log            # separar sola: va antes
 lanzar turnos cola_turnos.sh results/turnos/cola.log              # separar y turnos sobre la 0.5.0; por el candado de transferencia
