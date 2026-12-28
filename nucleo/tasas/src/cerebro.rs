@@ -1669,6 +1669,24 @@ impl Cerebro {
                 self.sueno.clone_from(&otra.sueno);
                 self.pendientes = 0;
             }
+            // dónde está cada línea que este desafío enciende, y nada de lo que se hace con eso: en la abierta y en todas las guardadas
+            "lugares" => {
+                let (Some(m), Some(mut o)) = (self.ejes.as_mut(), otra.ejes.clone()) else { return Err("lugares: sin marco".into()) };
+                let (n, desde) = (m.de_cada_situacion()[1].len(), 44);
+                m.traer(&o, desde);
+                let o: Vec<Vec<f64>> = o.de_cada_situacion().iter().map(|x| x.to_vec()).collect();
+                let pone = |v: &mut [f64], b: &[f64]| {
+                    for (a, b) in v.chunks_exact_mut(n).zip(b.chunks_exact(n)) {
+                        a[desde..].copy_from_slice(&b[desde..]);
+                    }
+                };
+                for (v, b) in m.de_cada_situacion().into_iter().zip(&o) {
+                    pone(v, b);
+                }
+                if let Some(r) = self.ramas.as_mut() {
+                    r.lugares(|v, i| pone(v, &o[i]));
+                }
+            }
             x => return Err(format!("parte {x:?} desconocida")),
         }
         self.ea.fill(0.0);

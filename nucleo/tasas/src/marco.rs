@@ -72,6 +72,18 @@ impl Ejes {
         [&mut self.w, &mut self.visto, &mut self.ajeno, &mut self.cambia, &mut self.obedece]
     }
 
+    /// Diagnóstico: de `desde` en adelante, lo que otra ya sabe de esas líneas. Lo de las demás no se toca.
+    pub fn traer(&mut self, otra: &Self, desde: usize) {
+        let n = self.n;
+        for (a, b) in self.s.chunks_exact_mut(n).zip(otra.s.chunks_exact(n)).enumerate().filter(|(i, _)| i % n >= desde).map(|(_, x)| x) {
+            a[desde..].copy_from_slice(&b[desde..]);
+        }
+        for (a, b) in self.juntas.chunks_exact_mut(n).zip(otra.juntas.chunks_exact(n)).skip(desde) {
+            a[desde..].copy_from_slice(&b[desde..]);
+        }
+        self.hay = false;
+    }
+
     /// Qué líneas son lugares de una misma cosa se ve de nuevo (`separa` de ramas.rs).
     pub fn otra_situacion(&mut self) {
         self.juntas.fill(false);
