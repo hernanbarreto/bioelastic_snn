@@ -1,0 +1,55 @@
+== espejo, 200 pares
+  al_volver_40           0.5825 contra     0.3425   +0.24 [+0.184, +0.296]  distintas 190
+  volver_a_dominar       1074.5 contra     1779.1   -704.6 [-986.5, -422.7]  distintas 196
+  sabe_espejo            0.6301 contra    0.53681   +0.09329 [+0.01306, +0.1735]  distintas 198
+  sabe_atrapar          0.98571 contra    0.99081   -0.005101 [-0.01938, +0.009174]  distintas 45
+  domina_espejo          2278.7 contra     2299.7   -21.06 [-158.5, +116.4]  distintas 173
+  caidas                  2.515 contra          0   +2.515 [+2.297, +2.733]  distintas 192
+== pong, 300 pares
+  nivel                  16.573 contra      16.95   -0.3767 [-0.5968, -0.1565]  distintas 214
+  domina                  10609 contra      10706   -96.74 [-212.9, +19.46]  distintas 13
+  gasto              0.00068744 contra 0.00069904   -1.16e-05 [-1.525e-05, -7.949e-06]  distintas 297
+== w4, 200 pares
+  vida                    26981 contra      26293   +687.6 [-931.2, +2306]  distintas 69
+  anticipacion          0.95353 contra    0.95428   -0.000749 [-0.005456, +0.003958]  distintas 200
+  reglas_nuevas             nan contra    0.89557   +nan [+nan, +nan]  distintas 199
+  gasto              0.00082442 contra 0.00088226   -5.785e-05 [-7.857e-05, -3.712e-05]  distintas 200
+== secuencia, 200 pares
+  domina                  39049 contra      35882   +3167 [+616.1, +5718]  distintas 136
+  visitas               0.93569 contra    0.95143   -0.01574 [-0.02443, -0.007048]  distintas 199
+  sin_fallar            0.61833 contra    0.61708   +0.00125 [-0.01565, +0.01815]  distintas 98
+  final                 0.95024 contra    0.95672   -0.006472 [-0.01437, +0.001423]  distintas 190
+  gasto              0.00030699 contra  0.0003312   -2.421e-05 [-3.139e-05, -1.702e-05]  distintas 200
+== familia_muda, 100 pares
+  domina                  17639 contra      17045   +593.8 [-688.6, +1876]  distintas 98
+  final                 0.93221 contra     0.9463   -0.01408 [-0.04105, +0.01288]  distintas 91
+  gasto              1.3233e-05 contra 1.2926e-05   +3.073e-07 [-1.286e-07, +7.431e-07]  distintas 98
+== calle, 100 pares
+  domina                 5511.9 contra     5509.3   +2.64 [-3.369, +8.649]  distintas 1
+  volver                 5459.5 contra     5464.9   -5.34 [-18.37, +7.692]  distintas 2
+  primeros                0.993 contra     0.9935   -0.0005 [-0.001301, +0.0003006]  distintas 2
+  gasto                0.000273 contra  0.0002755   -2.493e-06 [-7.022e-06, +2.035e-06]  distintas 7
+== carro, 100 pares
+  retorno                 479.3 contra     479.92   -0.6226 [-1.739, +0.4936]  distintas 3
+  domina                  12279 contra      12279   +0 [+0, +0]  distintas 0
+  gasto              0.00059646 contra 0.00059817   -1.703e-06 [-3.936e-06, +5.29e-07]  distintas 3
+== quietud, 60 pares
+  acierto               0.99977 contra    0.99976   +1.517e-05 [-1.972e-05, +5.007e-05]  distintas 1
+  domina                  11217 contra      11263   -46.52 [-459.5, +366.4]  distintas 3
+  gasto               1.654e-06 contra 1.6298e-06   +2.421e-08 [-2.781e-08, +7.622e-08]  distintas 3
+== quietud_carro, 60 pares
+  acierto               0.99614 contra    0.99587   +0.0002641 [-0.0003433, +0.0008715]  distintas 1
+  domina                 4310.3 contra     4310.3   +0 [+0, +0]  distintas 0
+  gasto              3.9112e-06 contra 4.0742e-06   -1.63e-07 [-5.38e-07, +2.119e-07]  distintas 1
+== montana, 60 pares
+  retorno               -135.22 contra    -135.52   +0.2955 [-0.6948, +1.286]  distintas 9
+  domina                 9942.5 contra     9938.3   +4.183 [-181.3, +189.7]  distintas 6
+  gasto              0.00076917 contra 0.00076706   +2.106e-06 [-4.114e-06, +8.325e-06]  distintas 9
+== acrobot, 60 pares
+  retorno               -112.37 contra    -112.39   +0.022 [-0.1925, +0.2365]  distintas 2
+  domina                   5034 contra     5069.8   -35.73 [-117.9, +46.46]  distintas 1
+  gasto              0.00060437 contra  0.0006033   +1.077e-06 [-1.224e-06, +3.379e-06]  distintas 2
+== atrapar, 60 pares
+  retorno                 0.999 contra    0.99867   +0.0003333 [-0.002453, +0.003119]  distintas 4
+  domina                   2214 contra       2214   +0 [+0, +0]  distintas 0
+  gasto              0.00048773 contra 0.00049177   -4.035e-06 [-1.099e-05, +2.92e-06]  distintas 27
