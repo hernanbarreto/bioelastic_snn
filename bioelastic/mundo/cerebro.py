@@ -286,7 +286,7 @@ SUENO_DEFECTO = {"memoria": "episodica", "por_asamblea": 50, "n_dg": 512, "k_dg"
 # la red entera del default (README 6.36, 6.39 y 6.41), con los parámetros con que se midió: los recuerdos (ramas.py), soltar el hábito, el marco
 # propio con las coordenadas de cada rama (marco.py), y el mismo repaso repartido en la vigilia, porque con ramas en toda la red no se puede dormir
 RECUERDOS = {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True, "vuelve": True, "mejora": True}
-SUFICIENCIA = {"evidencia": True}                # donde no hay energía que contar no se declara conforme (README 6.41)
+SUFICIENCIA = {"evidencia": True}                # donde no hay energía que contar no se declara conforme (README 6.36)
 SOLTAR, MARCO = 0.01, 6.0
 REPASO_DEFECTO = {**SUENO_DEFECTO, "goteo": True}
 

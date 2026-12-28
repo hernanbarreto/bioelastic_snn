@@ -34,6 +34,7 @@ olvida mucho menos desde que duerme, y todavía olvida. Lo aprendido le sirve en
 | Dormir | Si hace falta, o si alcanza con repasar en reposo | El repaso está demostrado en los bancos; que haga falta dormir para hacerlo, no | `agent/restituir` |
 | Explorar solo si hace falta | Encontrar lo que nunca vio sin arriesgar lo que ya sostiene | **Entra a la versión que junta las piezas.** MountainCar, 40 pares: llega a la cima en 40 vidas contra 0. Acrobot, 60 pares: cumple en 60 contra 53 y 44 115 pasos antes. No daña W4 en 136 y otros 272 pares; Breakout queda en duda ([6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)) | fusionada, apagada |
 | Necesidad de cada función | Sacar lo que sobra (regla 11) | Medida: cuatro piezas sobran solas, y sacarlas juntas atrasa el aprendizaje. La causa: a la red que ahorra, con la reserva llena, acertar casi no la premia. Abrir la compuerta por el fallo no alcanza; sigue el premio del propio desafío (24) ([6.38](#638-qué-es-necesario-auditoría-del-default)) | `agent/necesaria` |
+| Saber si va por buen camino y no fallar lo que ya sabe | Que una vez que aprende lo sostenga | **La 0.4.0 no domina MountainCar:** termina llegando siempre en 12 de 100 vidas. Con el horizonte que sale de su experiencia y el repaso del camino que llegó, en 97, y tarda 15 540 pasos contra 95 300; en la montaña lenta, 83 % contra 0; atrapar y la secuencia no pierden. CartPole ya lo sabe y se cae por el azar al elegir; en piloto, bajarlo lo arregla. Siguen Acrobot, CartPole, W4, la calle y Pong ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | `agent/buen-camino` y `agent/caida` |
 | Usar lo que sabe en lo nuevo | Punto 5 del principio rector | **La red vigente solo lo hace porque el mundo le da un rótulo común; sin él, nada.** Una pieza lo logra sin rótulo ni premio, el marco propio, que separa su cuerpo del mundo: transfiere de atrapar a Pong (0.830 de acierto en los primeros 100 intentos contra 0.702 de la recién nacida, y domina en 9 396 pasos contra 17 414) y de Pong a atrapar (0.376 contra 0.296), 120 semillas sobre la 0.4.0. Soltar el hábito saturado resuelve el espejo sobre la 0.4.0: 3 163 pasos contra 35 414; costo, 1.8 % del nivel final de Pong. En medición, la red entera con los recuerdos ([6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común)) | fusionada, apagada |
 
 El sustrato se elige por evidencia, en este orden: la red que mejor aprende, después la que aprende
@@ -169,7 +170,7 @@ prueba de versión, y la vida grabada da el mismo número que la medida. En esa 
 | | |
 |---|---|
 | [![Pong: 0.4.0, 0.3.0 y azar](results/galeria/v040_pong_comparacion.gif)](results/version04/videos/pong_comparacion_s41002.mp4)<br>Pong: las dos redes terminan en el nivel 15 | [![CartPole: 0.4.0, 0.3.0 y azar](results/galeria/v040_carro_comparacion.gif)](results/version04/videos/carro_comparacion_s41106.mp4)<br>CartPole: 482 y 483 pasos en pie al final; 22 al azar |
-| [![Acrobot: 0.4.0, 0.3.0 y azar](results/galeria/v040_acrobot_comparacion.gif)](results/version04/videos/acrobot_comparacion_s41046.mp4)<br>Acrobot: llega en 95 pasos; la 0.3.0 no llega | [![MountainCar: 0.4.0, 0.3.0 y azar](results/galeria/v040_montana_comparacion.gif)](results/version04/videos/montana_comparacion_s41021.mp4)<br>MountainCar: llega en parte de los intentos, 187 pasos de media; la 0.3.0 no llega |
+| [![Acrobot: 0.4.0, 0.3.0 y azar](results/galeria/v040_acrobot_comparacion.gif)](results/version04/videos/acrobot_comparacion_s41046.mp4)<br>Acrobot: llega en 95 pasos; la 0.3.0 no llega | [![MountainCar: 0.4.0, 0.3.0 y azar](results/galeria/v040_montana_comparacion.gif)](results/version04/videos/montana_comparacion_s41021.mp4)<br>MountainCar: llega en parte de los intentos y **no lo domina**, 187 pasos de media; la 0.3.0 no llega |
 
 **Versiones anteriores**
 
@@ -1778,8 +1779,9 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 
 | Fecha | Decisión | Evidencia | Regla |
 |---|---|---|---|
-| 2026-12-28 | **La red entera pasa al default (versión 0.5.0):** recuerdos por contraste, soltar, marco propio con las coordenadas de cada rama y repaso repartido en la vigilia. La interfaz de cada mundo dice qué actos se oponen, que es saber del propio cuerpo; queda pendiente que la red lo aprenda sola de lo que cada acto anuncia | Contra la 0.4.0 gana en las familias, la secuencia, el espejo, la calle, el nivel de Pong y la quietud de Pong; pierde en Acrobot, la anticipación y la vida de W4, la quietud de CartPole, Pong bajo y los primeros intentos al volver del espejo ([6.41](#641-la-red-entera-recuerdos-soltar-y-marco-juntos)) | Regla 13 de [2.5](#25-plan-de-investigación-por-etapas): decide el balance |
+| 2026-12-28 | **La red entera pasa al default (versión 0.5.0):** recuerdos por contraste, soltar, marco propio con las coordenadas de cada rama y repaso repartido en la vigilia. La interfaz de cada mundo dice qué actos se oponen, que es saber del propio cuerpo; queda pendiente que la red lo aprenda sola de lo que cada acto anuncia | Contra la 0.4.0 gana en las familias, la secuencia, el espejo, la calle, el nivel de Pong y la quietud de Pong; pierde en la anticipación de W4, la quietud de CartPole, Pong bajo y los primeros intentos al volver del espejo. Acrobot y la vida de W4 perdían con la forma sin «mejora»; con ella no se demuestra ([6.41](#641-la-red-entera-recuerdos-soltar-y-marco-juntos)) | Regla 13 de [2.5](#25-plan-de-investigación-por-etapas): decide el balance |
 | 2026-12-28 | Las coordenadas del marco son de cada rama y el repaso se queda, aunque los dos se podrían sacar por simpleza | Con las comunes se olvida del espejo, 0.162 contra 0.453; sin repaso el MNIST dividido cae de 0.824 a 0.303 ([6.41](#641-la-red-entera-recuerdos-soltar-y-marco-juntos)) | Reglas 11 y 13 de [2.5](#25-plan-de-investigación-por-etapas) |
+| 2026-12-28 | Los juegos se informan también con el éxito sostenido y con lo que la red sabe aparte de lo que hace. El default no cambia | El retorno medio de MountainCar subía y solo 12 de 100 vidas terminan llegando siempre; CartPole sabe y se cae ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | Regla 10 de [2.5](#25-plan-de-investigación-por-etapas) |
 | 2026-12-27 | Soltar usa la señal que no depende del símbolo, y el marco queda en la forma con ejes. Las dos van a la red entera | Sobre la 0.4.0, soltar resuelve el espejo y su costo es 1.8 % del nivel de Pong. Los ejes ganan a la forma anterior en la suma, aunque son más lentos en atrapar ([6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común)) | Regla 13 de [2.5](#25-plan-de-investigación-por-etapas): decide el balance |
 | 2026-12-27 | **La vuelta que aprende y la exploración corregida pasan al default (versión 0.4.0), con la tasa 0.1 para todos los mundos.** Lo que se mida desde ahora se compara con esta | W4 +1 338 [+1 001, +1 675] pasos, 1 000 pares; gana en Pong, CartPole, Acrobot, MountainCar y los desafíos; en Atrapar aprende antes y empata al final; en el MNIST dividido gana con la tasa del banco y empata con la única. Gasta 10 % más en MountainCar. Los permutados y Breakout, en curso ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | Reglas 9 y 13 de [2.5](#25-plan-de-investigación-por-etapas); criterios preinscritos |
 | 2026-12-27 | Soltar el hábito es candidata a la versión que junta las piezas; leer lo que anticipa no entra. El default no cambia | Soltar gana en el espejo y en atrapar y no daña los mundos medidos; leer lo que anticipa daña CartPole ([6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común)) | Regla 9 de [2.5](#25-plan-de-investigación-por-etapas), preinscrita antes de medir |
@@ -8398,15 +8400,20 @@ mundos, semillas nuevas, IC del 97.5 %, una lectura por mundo. Metadato: 2026-12
 
 **En medición** (`experiments/maximo_criterios.json`, rama `agent/mellizas`): la red entera, con esas dos correcciones, contra la 0.4.0.
 
-**Reposo atento: lo nuevo despierta a la que ya sabía** (`suficiencia=dict(despierta="sin_pago")`; `experiments/exp_atento.py`, criterios en `experiments/atento_criterios.json`; en medición).
-La suficiencia lee los fallos en la energía. Donde no hay energía que contar no hay fallos, y una red en reposo no aprendía nada de lo nuevo. Diagnóstico, 3 vidas: tras saber Pong bajo, 4 000 imágenes de
-MNIST dividido no abrieron ningún evento de aprendizaje, y acertaba entre 0.16 y 0.39, con cuatro clases. La 0.4.0 no tiene el problema, porque no descansa. La pieza suma lo que el error de anticipación pasa de lo
-habitual en la misma rama, y despierta si la suma llega al doble de lo más que había llegado en lo suyo. Entonces recuerda, y si nada guardado es de esto aprende en una copia.
+**Sin evidencia no se declara conforme** (`suficiencia=dict(evidencia=True)`; `experiments/exp_atento.py`, criterios en `experiments/atento3_criterios.json`; vidas en `results/atento3`).
+La suficiencia dice que lo que sabe alcanza contando cobros y fallos en la energía. Donde no hay energía que contar no puede saberlo, y una red en reposo no aprendía nada de lo nuevo: tras saber Pong bajo, 4 000 imágenes
+de MNIST dividido no abrieron ningún evento de aprendizaje, y acertaba 0.26 con cuatro clases (20 vidas que llegaron al banco en reposo). La 0.4.0 no tiene el problema, porque no descansa. Con la pieza, si pasa sin energía el
+doble de lo que suele pasar entre dos consecuencias, y al menos los 100 pasos que tarda en saber qué ve, la red deja el reposo o la práctica y aprende en una rama aparte. Al volver la energía repone la que estaba.
 
-- **Pendiente: despertar por sorpresa también donde hay energía** (`despierta="siempre"`, construida y sin medir). Con `sin_pago`, en un mundo con energía algo nuevo que todavía no costó nada no la despierta: espera
-  a fallar. Esa no es la forma final. Se eligió primero porque donde hay energía la red es bit a bit la misma, y las mediciones hechas siguen valiendo. Falta comparar las dos, y contar cuántas veces la otra
-  despierta donde nada cambió.
-- **El núcleo en Rust no tiene mundos sin energía.** Con energía da lo mismo que la referencia en Python; el camino sin energía está escrito y ninguna prueba lo recorre. La medición es en Python.
+**Las 20 vidas aprenden el banco desde antes de la imagen 200, y lo que sabían queda intacto** (20 semillas nuevas, IC 97.5 %). Termina el banco en 0.936, contra 0.934 de la 0.4.0 y 0.569 de la misma red sin la pieza. Las primeras 20 al volver a Pong, 0.997 contra 0.770 de la 0.4.0. **No cumple una parte del criterio
+preinscrito:** al volver al banco, las primeras 50 imágenes quedan en 0.921 contra 0.951 (−0.030 [−0.057, −0.003]); en las primeras 200 ya no se distinguen. Entra por el balance, con ese costo a la vista.
+
+- **Despertar por sorpresa no alcanzó, y no entra.** La primera forma despertaba cuando el error de anticipar el símbolo pasaba, sostenido, el doble de lo más que había pasado en lo suyo (224d7c86). Con 10 semillas
+  preinscritas despertaron 9: la marca había subido mientras la red practicaba. Corregido eso, con otras 20, una no despertó y tres lo hicieron unas 2 000 imágenes tarde, y perdieron los primeros dígitos
+  (`results/atento`, `results/atento2`). El criterio preinscrito contaba si despertaba alguna vez, y por su letra pasaba con 19 de 20. Con dos clases, el error de contestar siempre lo mismo se parece al que ya tenía en Pong.
+- **Pendiente: notar lo nuevo donde hay energía.** Esta pieza actúa solo sin energía, y por eso las demás mediciones siguen valiendo. En un mundo con energía, algo nuevo que todavía no costó nada no
+  despierta a la red hasta que falla. Falta una señal: la sorpresa por el símbolo y por lo que se ve, juntas, es la candidata.
+- **El núcleo en Rust no tiene mundos sin energía**, así que ahí la pieza no actúa. La medición es en Python.
 
 **Limitaciones.** Dos juegos y una variante de uno: nada fuera de los juegos. El injerto y las ramas se midieron en la misma secuencia. Salvo donde se
 dice, el default es el que no duerme (la forma completa se midió contra el 0.3.0, que duerme); las enmiendas 4 y 6 usan semillas distintas y sus columnas no se comparan entre sí. Son decenas de medidas: una sola que apenas se separa de cero pesa poco.
@@ -8557,7 +8564,68 @@ con semillas nuevas y pareadas y los criterios escritos antes (`experiments/vers
 - **Videos** en `results/version04/videos/`, con `experiments/videos_v04.py`: la comparación, las cuatro ventanas de la vida y su evolución, en Pong, CartPole, Acrobot y MountainCar.
 - **Lo que sigue: más capas en los desafíos.** La vuelta sostiene tres capas en los bancos; falta saber si lo hace en una vida con varios juegos. Está preinscrito, con el control de una red más ancha con las mismas sinapsis y otro con la vuelta fija
   (`experiments/desafios_profundidad_criterios.json`).
-- **Falta** medir los dos MNIST permutados y Breakout. Están preinscritos y en curso, y se informan aparte.
+- **MNIST permutado, parcial.** Con la tasa única, el acierto final sube de 0.895 a 0.912 en el protocolo de A-GEM (3 pares, los que pedía el criterio) y de 0.902 a 0.918 en el de HLOP (2 pares de 3); gana
+  en los cinco. **Falta** el tercer par de HLOP, los dos con la tasa calibrada y Breakout. Están preinscritos y en pausa.
+- **MountainCar no está dominado.** Gana porque la 0.3.0 no llega; en la mayoría de las vidas la 0.4.0 llega algunas veces y no lo sostiene. Es lo que sigue.
+
+**Llegar una vez no es haber aprendido: el éxito sostenido de la 0.4.0** (metadato: 2026-12-28). El retorno medio esconde a la red que llega por suerte. Desde acá, cada juego se informa también así: una vida
+*termina logrando siempre* si logra el 95 % o más de los intentos de su último quinto, y *domina* cuando logra 95 % en 20 intentos seguidos (100 en Pong y atrapar). Lograr es llegar en MountainCar y Acrobot, los 500 pasos en CartPole
+y devolver o atrapar la pelota en los otros dos.
+
+| Juego | Vidas | Terminan logrando siempre | Dominan alguna vez | Logrado después de dominar | Logrado en el último quinto | Sabe / hace (20 vidas piloto) |
+|---|---|---|---|---|---|---|
+| MountainCar | 100 | **12 %** | 26 % | 0.952 | 0.376 | 0.39 / 0.43 |
+| CartPole | 60, piloto | **15 %** | 50 % | 0.831 | 0.724 | **1.00 / 0.71** |
+| Pong, dificultad fija | 60, piloto | 92 % | — | 0.980 | 0.972 | 1.00 / 0.97 |
+| Atrapar | 100 | 94 % | 94 % | 0.983 | 0.978 | 1.00 / 0.99 |
+| Acrobot | en curso | | | | | 0.95 / 1.00 |
+
+*Sabe* es una copia congelada al final de la vida que elige siempre lo que cree mejor; *hace* es la misma red viviendo. Separa dos fallas que se ven iguales en un video: en MountainCar no sabe, y en CartPole sabe y se cae.
+
+**Por qué en MountainCar llega y no aprende.** Llegar lleva más de 130 pasos, y con el descuento de la red, 0.97, lo que pasa a más de unos 33 pasos casi no cuenta. En una vida que falla se ve entero:
+
+1. El valor sube solo en los últimos 30 pasos. En el resto del camino la red no distingue si se acerca: nada le dice que va bien.
+2. Los intentos que llegan los decide el impulso de explorar, no lo aprendido: ese impulso pesa 102 nats por intento en esa vida, contra 6 o 7 en las que dominan.
+3. Al llegar, la exploración se calla, porque algo ya enseña. En los dos intentos siguientes no llega nunca. El actor se cierra sobre algo inútil: su entropía baja de 1.06 a 0.04.
+
+El éxito, entonces, tenía cara de suerte porque lo era.
+
+**Cómo puede saber que va por buen camino.** No hace falta decirle qué es estar cerca: el valor aprendido es esa señal, si alcanza a todo el camino. Los antecedentes van en el mismo sentido (leídos en resumen o en parte). La dopamina del
+estriado sube en rampa hacia una meta lejana, según la distancia y el tamaño del premio ([Howe et al. 2013](https://www.nature.com/articles/nature12475)), y esa rampa se comporta como un error de predicción, la derivada del valor
+([Kim et al. 2020](https://pmc.ncbi.nlm.nih.gov/articles/PMC7736562)). Si aparece depende también de cada cuánto llega el premio ([Floeder et al. 2024](https://elifesciences.org/articles/98666)). Después de llegar, el hipocampo repasa el
+camino al revés ([Foster y Wilson 2006](https://www.nature.com/articles/nature04587)), y solo ese repaso inverso cambia con el premio ([Ambrose et al. 2016](https://pmc.ncbi.nlm.nih.gov/articles/PMC6013068)). Y de un premio que llega
+muy de vez en cuando se aprende más por vez ([Burke et al. 2026](https://www.nature.com/articles/s41593-026-02206-2)). Son dos piezas, apagadas:
+
+- **Horizonte aprendido** (`horizonte=1.0, consecuencia=True`). El descuento sale de su experiencia: mira tan lejos como tarda en pasarle algo que importe, 1 − 1/H, con H los pasos entre consecuencias. No baja de los 33 pasos actuales ni pasa de 1 000.
+- **Repaso del camino** (`rastro=10.0`). Cuando llega algo bueno que no esperaba, recorre hacia atrás el camino desde la última consecuencia y refuerza los actos que la acercaron. Pesa más cuanto más raro es el éxito, y menos en los pasos que decidió
+  la exploración. Antecedentes en máquinas: [Lee et al. 2019](https://arxiv.org/abs/1805.12375) y [Oh et al. 2018](https://arxiv.org/abs/1806.05635).
+
+**Confirmado en cuatro mundos** (semillas nuevas, pareadas, IC 95 %; `experiments/camino_criterios.json` en `agent/buen-camino`, escrito antes de medir). La montaña lenta es el mismo valle con cuatro veces más pasos hasta la cima.
+Los pasos hasta dominar cuentan el largo de la vida si no llega a dominar.
+
+| Mundo y medida | Vidas | 0.4.0 | Descuento 0.99 fijo | Solo horizonte | Solo repaso | Las dos | Las dos contra la 0.4.0 |
+|---|---|---|---|---|---|---|---|
+| MountainCar, terminan llegando siempre | 100 | 12 % | 98 % | 79 % | 89 % | **97 %** | +85 puntos [78, 92] |
+| MountainCar, pasos hasta dominar | 100 | 95 300 | 43 840 | 45 990 | 54 760 | **15 540** | 79 750 menos [76 930, 82 580] |
+| MountainCar, retorno al final | 100 | −177.6 | −130.1 | −139.7 | −128.7 | −130.9 | +46.8 [41.5, 52.0] |
+| Montaña lenta, terminan llegando siempre | 30 | 0 % | 0 % | 17 % | 0 % | **83 %** | +83 puntos [69, 97] |
+| Atrapar, terminan logrando siempre | 100 | 94 % | **73 %** | 94 % | 97 % | 97 % | +3 puntos [−2, 8] |
+| Secuencia de juegos, pasos hasta dominar cada uno | 100 | 61 150 | 54 310 | 54 980 | 62 670 | 52 760 | 8 383 menos [4 017, 12 750] |
+| Secuencia, acierto en las visitas | 100 | 0.907 | 0.923 | 0.932 | 0.897 | 0.928 | +0.021 [0.011, 0.032] |
+
+- **Una vez que aprende, lo sostiene.** En MountainCar, después de dominar logra el 99.1 % de los intentos, contra 95.2 % de la 0.4.0 en las pocas vidas que llegan a dominar. No es 100 %: 3 de 100 vidas terminan debajo del 95 %.
+- **Las cuatro predicciones escritas antes se cumplen.** Un número fijo más largo resuelve MountainCar, se rompe cuando el camino se alarga y daña atrapar (−21 puntos [−30, −12]). El aprendido, no.
+- **Las dos piezas hacen falta.** Con el horizonte solo, MountainCar tarda el triple; con el repaso solo, la montaña lenta no se domina. En la secuencia la mejora es del horizonte, y el repaso no suma nada demostrado sobre él.
+- **En curso:** Acrobot, CartPole, W4, la calle y Pong. La duda es Acrobot: en piloto domina antes y por un camino unos 14 pasos más largo.
+
+**CartPole: sabe, y se cae por el azar** (piloto). La copia que elige lo mejor sostiene el palo los 500 pasos en todas las vidas; la red viva sigue sorteando sus actos con la misma temperatura que cuando no sabía. La pieza, apagada, baja ese azar según cuánto
+le falta para lo mejor que ya logró, y lo devuelve si empieza a fallar (`pulso=0.2, pulso_por="fallo"`). Es la idea de que el cerebro explora cuando la utilidad de lo que hace decae
+([Aston-Jones y Cohen 2005](https://collaborate.princeton.edu/en/publications/an-integrative-theory-of-locus-coeruleus-norepinephrine-function-/)). Con las dos piezas de arriba, 60 vidas piloto: terminan en pie siempre 87 % contra 15 %; Pong queda igual, 93 % contra 92 %. En la secuencia de juegos la mejora desaparece,
+59 800 pasos contra 59 560: es la duda de esta señal, y la que mira la energía no la tiene (52 090). Las dos se confirman con semillas nuevas (`experiments/azar_criterios.json` en `agent/caida`).
+
+**Qué arregla cada cosa.** El horizonte y el repaso hacen que llegue a saberlo. Bajar el azar evita que falle lo que ya sabe. Ninguna reemplaza a la otra.
+
+**Lo que se probó y se cayó** está en el [registro](#7-registro-de-resultados-negativos), con fecha 2026-12-28. Las piezas no están en esta rama: siguen en `agent/buen-camino` y `agent/caida`, y el default no cambia hasta juzgar la red entera.
 
 **Sin la ráfaga de base** ([6.38](#638-qué-es-necesario-auditoría-del-default)) la forma sirve igual: la ráfaga solo cambia el cálculo cuando recorta, y recorta a lo sumo el 4 % de las señales de una oculta. En 100
 vidas piloto de W4, anticipación 0.974 sin ella y 0.973 con ella, y 40 % menos de energía al aprender.
@@ -9205,7 +9273,7 @@ transfiere donde el de la interfaz transfería. Antes conviene medir lo barato y
 ### 6.41 La red entera: recuerdos, soltar y marco juntos
 
 **La 0.4.0 con recuerdos, soltar y marco domina antes que cualquiera de las anteriores un desafío nuevo que se parece por dentro a uno viejo y se ve distinto, y también el que se ve igual y pide lo contrario. En la secuencia de siempre empata con
-los recuerdos solos.** Pierde un poco en Acrobot sin la corrección, en la anticipación de W4 y en Pong bajo, y conserva peor que los recuerdos solos dos mundos que se ven iguales. **Con el repaso repartido es el default de la 0.5.0.** Metadato: 2026-12-27 y 2026-12-28.
+los recuerdos solos.** Pierde un poco en la anticipación de W4, en la quietud de CartPole, en atrapar suelto y en Pong bajo, y conserva peor que los recuerdos solos dos mundos que se ven iguales. **Con el repaso repartido es el default de la 0.5.0.** Metadato: 2026-12-27 y 2026-12-28.
 
 Criterios en `experiments/entera_criterios.json`, subidos antes de medir (ada5c834); banco en `experiments/exp_entera.py`; vidas en `results/entera/`; tests en `tests/test_transferencia.py`. La red da lo mismo en Python y en el núcleo, bit a bit, en vidas
 cortas que pasan por guardar, probar y aprender en una copia. Decide la regla 13 de [2.5](#25-plan-de-investigación-por-etapas): el balance contra la red vigente en la vida entera.
@@ -9273,7 +9341,30 @@ común a todas las ramas; las coordenadas son de cada una y en reposo no cambian
 **Por qué lleva el repaso.** En los mundos con acción no mejora ninguna medida demostrada contra `entera` y gasta más. En los bancos, donde no hay acción ni ramas que protejan, es lo único que evita olvidar: sin él, 0.303 y 0.272 en el MNIST dividido (`version05_criterios.json`). Con ramas en toda la red no se puede dormir, porque el
 sueño cambiaría la rama abierta.
 
-**Lo que se le suma en la 0.5.0**, medido aparte en `agent/mellizas` y `agent/sueno-ramas`: practicar mientras mejore y seguir en una copia de lo último que aprendió, que devuelven Acrobot (+10.9 [6.6, 15.3] contra la forma de esta tabla, 100 pares); y despertar del reposo por la sorpresa sostenida donde no hay energía que contar.
+**Lo que se le suma en la 0.5.0**, medido aparte: practicar mientras mejore, y seguir en una copia de lo último que aprendió cuando busca y no encuentra (`entera_got_mej`, rama `agent/mellizas`). Semillas nuevas, IC 97.5 %; positivo es a favor.
+
+| Mundo | Medida | Pares | Con las dos | 0.4.0 | Contra la 0.4.0 | Contra la forma de la tabla de arriba |
+|---|---|---|---|---|---|---|
+| Acrobot suelto | retorno final | 100 | | | −2.8 [−7.7, 2.0] | **+10.9 [6.6, 15.3]** |
+| Secuencia | pasos en dominar las cinco | 300 | **53 560** | 62 030 | +8 467 [5 074, 11 860] | −148 [−2 848, 2 552] |
+| Secuencia | lo que sabe al final | 300 | **0.932** | 0.897 | +0.035 [0.023, 0.048] | +0.002 [−0.005, 0.009] |
+| Secuencia | CartPole después de aprender otros | 300 | **0.986** | 0.028 | | +0.010 [0.004, 0.015] |
+| Secuencia | gasto de aprender | 300 | **52.3** | 64.5 | +12.2 [10.7, 13.7] | **−4.8 [−6.1, −3.5]** |
+| Secuencia | visitas a CartPole | 300 | | | | **−0.020 [−0.031, −0.010]** |
+| W4 | vida | 600 | | | −21 [−233, 191] | |
+| W4 | anticipación | 600 | | | −0.0057 | |
+| Quietud en CartPole | acierto | 100 | 0.993 | 0.996 | **−0.0031 [−0.0050, −0.0013]** | +0.0003 [−0.0009, 0.0015] |
+| Atrapar suelto | acierto final | 100 | 0.964 | 0.985 | **−0.020 [−0.023, −0.017]** | 0, vidas idénticas |
+| MNIST dividido después de Pong, sin energía | acierto final | 20 | 0.936 | 0.934 | +0.002 [−0.021, 0.026] | |
+| MNIST dividido después de Pong, sin energía | primeras 20 al volver a Pong | 20 | **0.997** | 0.770 | +0.227 [0.064, 0.391] | |
+| MNIST dividido después de Pong, sin energía | primeras 50 al volver al banco | 20 | 0.921 | 0.951 | **−0.030 [−0.057, −0.003]** | |
+
+Con ellas ya no se demuestra la pérdida de Acrobot ni la de vida en W4. A cambio gasta más y acierta menos al volver a CartPole.
+
+- **Atrapar suelto pierde, y no viene de estas dos piezas:** la forma de la tabla de arriba da las mismas vidas. En la tanda anterior, con otras semillas, la media no lo mostraba, 0.965 contra 0.961, pero la pérdida ya estaba: la red entera quedaba abajo en 79 de 100 vidas,
+  con mediana −0.014. La tapaban 8 vidas en que la 0.4.0 terminó por debajo de 0.9, cuatro de ellas por debajo de 0.6; a la red entera le pasó en una. En la tanda nueva no le pasó a ninguna de las dos y pierde en 94 de 100. Diez vidas de las dos tandas, repetidas con el mismo código, dan idéntico.
+  **La vida típica acierta unas dos centésimas menos.** Que la red entera falle menos veces, 1 de 200 contra 8 de 200, se vio al mirar y queda por confirmar.
+- **Las tres filas del MNIST dividido son de la pieza del reposo**, que también entra: sin evidencia no se declara conforme ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)). Cuesta al volver al banco: las primeras 50 imágenes. En las primeras 200 ya no se distinguen (+0.001 [−0.011, 0.012]). En los mundos con energía no actúa.
 
 **¿Arranca desde el que más se le parece?** No, y en estas familias no hace falta. Al llegar a Pong en otras líneas, `entera` copia de CartPole, lo que estaba abierto, en 76 de 100 vidas, y de atrapar en 23. Sin símbolo, 70 y 24. Tarda lo mismo venga de donde venga: 8 460 y 8 450 pasos, y
 9 150 y 8 980. **Lectura propuesta: lo que transfiere viaja en cómo el actor lee el marco, que pasa de copia en copia.** No está aislado: estos juegos piden lo mismo ante la misma coordenada, ir hacia la cosa, así que no pueden distinguir eso de elegir bien.
@@ -9308,7 +9399,7 @@ igual. Cada uno se aprende en sus propias líneas, y después llega un tercero e
 **El marco se apaga después de CartPole.** Diagnóstico, 22 vidas de diseño. Dos líneas que alguna vez se encendieron juntas dejan de contar como lugares de una misma cosa. CartPole enciende muchas a la vez, en las mismas líneas que después usa Pong, y desde ahí el marco no ubica nada: por eso la secuencia no mejoraba. Si al abrir otra rama se olvida
 qué líneas se encendieron juntas, el acierto en toda la vida sube +0.016 ± 0.011, lo que sabe al final +0.023 ± 0.018 y el gasto baja 4.2 ± 2.3 (IC 95 %). Falta confirmarlo con semillas nuevas; no está en la 0.5.0.
 
-**Limitaciones.** Los juegos de las familias son parecidos y el cuerpo dice qué actos se oponen. Falta Breakout. La tabla de ganancias y pérdidas es de `entera_got`; las piezas que se le suman se midieron por separado. La red vigente al preinscribir era la 0.3.0; al leer, la 0.4.0: se informan las dos.
+**Limitaciones.** Los juegos de las familias son parecidos y el cuerpo dice qué actos se oponen. Falta Breakout. Las familias, el espejo, la calle y Pong se midieron con `entera_got`, sin las piezas que se le suman. La red vigente al preinscribir era la 0.3.0; al leer, la 0.4.0: se informan las dos.
 
 
 ### 6.42 El resultado del propio desafío como premio
@@ -9370,6 +9461,13 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-28 | Descuento 0.99 fijo | Mirar más lejos con un número fijo, 100 vidas en MountainCar y atrapar y 30 en la montaña lenta ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | Resuelve MountainCar, 98 %. No domina la montaña lenta en ninguna vida y daña atrapar: terminan logrando siempre 73 % contra 94 %, −21 puntos [−30, −12] | El número sirve para un largo de camino. Se reemplazó por el horizonte que sale de la experiencia |
+| 2026-12-28 | Recortar menos la sorpresa | Subir el tope del error de TD de 5 a 20, con 0.99, 20 vidas piloto en MountainCar ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | Igual: domina en 41 700 pasos contra 41 760 | Lo que faltaba era que el valor alcanzara el camino, no el tamaño de la sorpresa |
+| 2026-12-28 | Repaso del camino sin sus dos pesos | Quitar el peso por lo que exploraba o el peso por lo raro del éxito, 20 vidas piloto ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | Sin el primero, Pong cae a 5.5 niveles contra 14.8. Sin el segundo, atrapar se domina en 10 640 pasos contra 3 495 | Donde el éxito es frecuente, repasarlo todo agranda lo que ya hacía |
+| 2026-12-28 | Aprender más de lo raro, como pieza aparte | `suerte`: agranda el paso cuando hacía mucho que no le salía, sumada a las otras dos; 20 y 30 vidas piloto ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | Atrapar se domina en 8 678 pasos contra 3 495 sin ella; en la calle domina 0.53 de los desafíos contra 1.00 de la 0.4.0 | Lectura propuesta: lo raro ya pesa dentro del repaso, y dos veces es demasiado |
+| 2026-12-28 | Premio contra su media | `media`: el premio se compara con lo habitual, sumado al horizonte; 20 y 10 vidas piloto ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | Atrapar se domina en 7 045 pasos contra 4 822 sin ella; en la montaña lenta terminan llegando siempre 5 de 10, contra 9 de 10 con el repaso | No reemplaza al repaso |
+| 2026-12-28 | Repaso de la caída | Recorrer también el camino que llevó a fallar, 60 vidas piloto ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | CartPole mejora, 67 % contra 15 % terminan en pie siempre, y Pong baja a 13.7 niveles contra 14.9 | La causa en CartPole es el azar al elegir: bajándolo se llega a 87 % sin esta pieza |
+| 2026-12-28 | Bajar el azar por la separación del mejor acto | `margen`: menos azar cuanto más separado está el mejor acto, 20 vidas piloto ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | En MountainCar terminan llegando siempre 70 % contra 100 % sin ella | Un actor puede estar muy seguro de algo inútil. Tiene que mirar el resultado |
 | 2026-12-28 | Recuerdos sobre la 0.4.0, en Acrobot | La forma con ramas contra la 0.4.0, 100 pares (6.36) | Retorno final −110 contra −96, −13.7 [−20.1, −7.3] | Se conforma: descansa cuando casi no falla, y llegar tarde cuenta como acierto. En piloto pierde también sin ramas |
 | 2026-12-28 | Recuerdos sobre la 0.4.0, en W4 | La misma, 600 pares (6.36) | Vive 404 pasos menos [79, 729] y anticipa 0.953 contra 0.967 | En piloto, volver a empezar desde una rama vieja al buscar y no encontrar |
 | 2026-12-28 | Repaso repartido, sobre los recuerdos | Sumado a la misma forma, 200 pares en la secuencia (6.36) | 4 237 pasos más hasta dominar las cinco [1 124, 7 350] y 18 más de gasto | Lo que hay que conservar ya está en las ramas. En piloto, darle a cada rama solo sus episodios gasta menos y visita peor |
@@ -10696,6 +10794,7 @@ experiments/lanzar_fase4.sh 0 1 100 f4r                     # mundo, fase 4 redu
 |---|---|---|
 | `main` (= `master` y `v0.3-dev`, versión 0.4.0) | cerebro en tasas en el mundo digital (etapa 4), banco de conjunciones, núcleo en spikes en Rust, línea de base con su batería, piezas del sueño | integración |
 | `agent/capas` | capas con la vuelta del error que aprende | en medición |
+| `agent/buen-camino` y `agent/caida` | saber si va por buen camino: horizonte aprendido y repaso del camino; el azar que baja y el examen final ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | en medición |
 | `agent/desafios` | la vida de desafíos y recordar antes de aprender ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | fusionada |
 | `agent/convivencia` y `agent/restituir` | ramas solo en la acción con el sueño encendido; sueño que restituye la actividad de las ocultas | en medición |
 | `agent/necesaria` | qué funciones del default hacen falta (regla 11; [6.38](#638-qué-es-necesario-auditoría-del-default)) | medida: cuatro piezas sobran solas; juntas no, por los sesgos y porque con la reserva llena acertar casi no premia |
@@ -10919,6 +11018,14 @@ Referencias de la batería de juegos ([6.21](#621-batería-de-juegos-breakout-mo
 - Células de lugar: O'Keefe y Dostrovsky 1971 — https://doi.org/10.1016/0006-8993(71)90358-1 · códigos de población: Pouget, Dayan y Zemel 2000 — https://doi.org/10.1038/35039062 · campos receptivos gaussianos: Bohte, Kok y La Poutré 2002 — https://doi.org/10.1016/S0925-2312(01)00658-0
 - Actor-crítico con células de lugar: Foster, Morris y Dayan 2000 — https://doi.org/10.1002/(SICI)1098-1063(2000)10:1%3C1::AID-HIPO1%3E3.0.CO;2-1 · Frémaux, Sprekeler y Gerstner 2013 — https://doi.org/10.1371/journal.pcbi.1003024
 - Control por energía: Åström y Furuta 2000 — https://doi.org/10.1016/S0005-1098(99)00140-5
+
+Referencias de saber si va por buen camino ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)):
+
+- Rampas de dopamina hacia la meta: Howe et al. 2013 — https://www.nature.com/articles/nature12475 · como errores de predicción: Kim et al. 2020 — https://pmc.ncbi.nlm.nih.gov/articles/PMC7736562 · según los tiempos del ambiente: Floeder et al. 2024 — https://elifesciences.org/articles/98666
+- Repaso inverso y premio: Ambrose, Pfeiffer y Foster 2016 — https://pmc.ncbi.nlm.nih.gov/articles/PMC6013068
+- Cuánto se aprende según el tiempo entre premios: Burke et al. 2026 — https://www.nature.com/articles/s41593-026-02206-2
+- Repasar el episodio hacia atrás: Lee, Choi y Chung 2019 — https://arxiv.org/abs/1805.12375 · imitarse cuando salió mejor de lo esperado: Oh et al. 2018 — https://arxiv.org/abs/1806.05635
+- Explorar cuando la utilidad decae: Aston-Jones y Cohen 2005, Annu. Rev. Neurosci. 28, 403–450 — https://collaborate.princeton.edu/en/publications/an-integrative-theory-of-locus-coeruleus-norepinephrine-function-/
 
 Referencias de la velocidad de aprendizaje ([6.25](#625-velocidad-de-aprendizaje-repaso-despierto-y-tercer-factor-en-las-ocultas)):
 
