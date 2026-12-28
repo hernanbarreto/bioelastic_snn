@@ -177,6 +177,8 @@ pub struct Acierta {
     tramo: f64,
     k: u32,
     tramos: VecDeque<f64>,
+    /// Cuántos tramos ya contaron: sin historia propia no avisa.
+    contados: u32,
 }
 
 const VEINTE: f64 = 20.0;
@@ -209,6 +211,7 @@ impl Acierta {
             (self.k, self.tramo) = (0, self.s);
             if self.tramos.len() > 10 {
                 self.marca = self.marca.max(self.tramos.pop_front().unwrap());
+                self.contados += 1;
             }
         }
         self.espera.push_back(bien);
@@ -217,7 +220,7 @@ impl Acierta {
             let x = self.espera.pop_front().unwrap() as u8 as f64;
             self.p += (1.0 / VEINTE).max(1.0 / self.n) * (x - self.p);
         }
-        self.n >= VEINTE && self.s > (2.0 * self.marca).max((VEINTE * self.n).ln())
+        self.contados >= 10 && self.s > (2.0 * self.marca).max((VEINTE * self.n).ln())
     }
 
     /// Hace más lo que espera que lo contrario.
@@ -227,7 +230,7 @@ impl Acierta {
 
     /// Falló y hay que buscar: ¿ya hay indicios, veinte a uno, de que los actos están cambiados?
     fn sospecha(&self) -> bool {
-        self.sirve() && self.n >= VEINTE && self.s > VEINTE.ln()
+        self.sirve() && self.contados >= 10 && self.s > VEINTE.ln()
     }
 
     /// A prueba: Some(true), es la de esto; Some(false), no lo es.
@@ -1144,6 +1147,9 @@ impl Ramas {
         self.elegida(mejor);
         // si recién salió de lo suyo puede ser la caída misma: la copia empieza en la situación de la que viene
         let misma = self.normal(&self.cerca, mejor) || self.vino == Some(mejor) && self.dudosa;
+        if !sigue && !misma {
+            self.acierta = Acierta::default(); // se ve distinto: qué hacen sus actos ahí todavía no se sabe
+        }
         if vuelve {
             self.desmentida(mejor);
         }
