@@ -12,6 +12,7 @@ from bioelastic.mundo import pong as PG
 from bioelastic.mundo.juegos import AgenteCerebro
 
 a, b = map(int, sys.argv[1].split("-"))
+PG.base_anterior("0.3.0")      # medido contra ese default (README 6.39)
 PG.VERSIONES["diag"] = {"sueno": None, **ast.literal_eval(sys.argv[2])}
 
 
