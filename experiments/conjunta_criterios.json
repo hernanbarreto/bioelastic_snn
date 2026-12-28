@@ -327,6 +327,23 @@
   "orden": "W4 primero y entero. Si no pasa, no se corren los demás",
   "w4_pasa": "las tres: la vida no muestra pérdida demostrada (IC 97.5 %); la diferencia en la parte de vidas que mueren no pasa de 3 puntos en el lado malo del intervalo; y las que mueren antes de los 10 000 pasos no son más de forma demostrada. Aparte se informa cuántas mueren en los 1 000 pasos que siguen al fin de la crianza, a los 4 000",
   "despues": "en los demás mundos, el balance de la regla 13 contra la 0.5.0, y la regla 11 para cada pieza con las medidas principales de antes: horizonte en MountainCar y la montaña lenta; repaso en MountainCar, Acrobot y la montaña lenta; azar en CartPole (terminan sin fallar) y la secuencia. Para el azar cuenta también W4: si sin él mueren menos de forma demostrada, sale",
-  "se_informa_siempre": "además de la media, el décimo peor de los pasos hasta dominar y cuántas vidas no dominan"
+  "se_informa_siempre": "además de la media, el décimo peor de los pasos hasta dominar y cuántas vidas no dominan",
+  "ampliar_w4": "escrito el 2026-12-28 con W4 corriendo y sin haberlo leído. Si la candidata no pasa solo porque el intervalo de las muertes llega más allá de 3 puntos, y no muestra más muertes ni menos vida de forma demostrada, es duda y no rechazo: se suman 600 pares, 94000 a 94599, una sola vez, y decide el conjunto de 1 200 con la misma regla. Si muere más de forma demostrada, no entra",
+  "orden_de_los_demas": [
+   "secuencia",
+   "carro",
+   "montana",
+   "pong",
+   "montana_lenta",
+   "familia_muda",
+   "acrobot",
+   "atrapar",
+   "familia",
+   "familia_espejo",
+   "calle",
+   "quietud_carro",
+   "quietud"
+  ],
+  "para_la_0.7.0": "el premio vuelve con otra pregunta: cómo sabe la red cuánto importa algo. Donde hay necesidad, importa lo que cambia su energía de verdad, y la señal ya está: la necesidad de la compuerta g3"
  }
 }
