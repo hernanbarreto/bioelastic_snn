@@ -171,6 +171,7 @@ def config_cerebro(kw: dict) -> dict:
     if set(kw) - set(_DEFECTO):
         raise TypeError(f"CerebroTasas no tiene {sorted(set(kw) - set(_DEFECTO))}")
     c = {**_DEFECTO, **kw}
+    c["suficiencia"], c["ramas"] = _cerebro.con_recuerdos(**c)
     for k, v in c.items():
         if k not in _CONOCE | _IGNORA and v != _DEFECTO[k] and v:
             raise SinNucleo(f"{k}={v!r} no está en el núcleo")

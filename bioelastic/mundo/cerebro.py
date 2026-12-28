@@ -51,7 +51,7 @@ nuevas, anticipa 0.952 contra 0.830 y vive 9 986 pasos más que el default anter
 con la tasa 0.1, sin modos). Desde la versión 0.3.0 duerme: el sueño de episodios, por necesidad y seguro (README 6.26;
 SUENO_DEFECTO), que gana en los tres bancos y no daña W4 ni Pong. Desde la versión 0.4.0 la vuelta del error aprende (retro=0.0), la
 red explora cuando nada de lo que pasa enseña (explorar, silencio y sustento) y la tasa es 0.1 (README 6.35 y 6.37); con
-**DEFECTO_030 es el default 0.3.0, y sumando sueno=None el 0.2.0, bit a bit. Es el cerebro por defecto del agente.
+**DEFECTO_040 es el default 0.4.0, sin recuerdos; **DEFECTO_030 el 0.3.0, y sumando sueno=None el 0.2.0, bit a bit. Es el cerebro por defecto del agente.
 
 Proyección ortogonal hebbiana (etapa 5, segunda prueba; proyeccion.py): con proyeccion = tau > 0, cada
 capa plástica tiene un circuito lateral que aprende con la regla hebbiana generalizada el subespacio de
@@ -264,10 +264,15 @@ SALIDAS = ("h3c", "logodds")
 # el sueño del default (README 6.26): de episodios, por necesidad y seguro, con los parámetros con que se midió
 SUENO_DEFECTO = {"memoria": "episodica", "por_asamblea": 50, "n_dg": 512, "k_dg": 16, "n_sonda": 100, "muestras": 4,
                  "max_ausentes": 8, "n_ausente": 100, "max_repasos": 2000, "chequeo": 50, "margen_fiel": 1e9, "k": 12,
-                 "seguro": True, "bloque": 20, "repasos_por_paso": 10, "theta_on": 0.02}
+                 "seguro": True, "bloque": 20, "repasos_por_paso": 10, "theta_on": 0.02, "hasta_ramas": True}
 
+# los recuerdos del default (README 6.36; ramas.py), con los parámetros con que se midieron
+RECUERDOS = {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True, "vuelve": True}
+
+# lo que la versión 0.5.0 cambió (README 6.36): con estos argumentos la red es la del default 0.4.0, bit a bit
+DEFECTO_040 = {"suficiencia": None, "ramas": 0}
 # lo que la versión 0.4.0 cambió (README 6.37): con estos argumentos la red es la del default 0.3.0, bit a bit
-DEFECTO_030 = {"eta": 0.3, "explorar": 0.0, "silencio": False, "sustento": False, "retro": None}
+DEFECTO_030 = {**DEFECTO_040, "eta": 0.3, "explorar": 0.0, "silencio": False, "sustento": False, "retro": None}
 
 
 # piezas que se pueden sacar y qué queda sin cada una (README 6.38)
@@ -337,6 +342,23 @@ class _RedH3c(RateNet):
         return d
 
 
+def con_recuerdos(suficiencia, ramas, plasticidad="completa", sueno=None, sin=(), **otros) -> tuple:
+    """La suficiencia y las ramas, resueltas. "defecto" las enciende si no se dijo nada de ninguna y las demás piezas lo permiten. Quien pide una
+    sola, o una pieza con la que no se combinan, tiene la red de siempre: lo que falta queda apagado."""
+    if ramas != "defecto" or suficiencia != "defecto":
+        return None if suficiencia == "defecto" else suficiencia, 0 if ramas == "defecto" else ramas
+    sin = (sin,) if isinstance(sin, str) else tuple(sin)
+    no = plasticidad != "completa" or "reactivacion" in sin or (sueno and not (sueno.get("hasta_ramas") and not sueno.get("reposo")))
+    if no or any(otros.get(k) for k in SIN_RECUERDOS):
+        return None, 0
+    return True, dict(RECUERDOS)
+
+
+# lo que todavía no se combina con las ramas
+SIN_RECUERDOS = ("consolidacion", "repaso", "lee_anticipo", "marco", "proyeccion", "rala", "tercer_factor", "prospectiva", "curiosidad", "desconocido",
+                 "bajo_consumo", "compuerta_accion")
+
+
 class CerebroTasas(AprendizTresFactores):
     predice = True
     SPK_POR_UNIDAD = 10.0
@@ -354,14 +376,18 @@ class CerebroTasas(AprendizTresFactores):
                  consolidacion: dict | None = None, bajo_consumo: dict | None = None,
                  curiosidad: float = 0.0, prospectiva=(), desconocido: float = 0.0, explorar: float = 1000.0,
                  tau_explorar: float = 4000.0, silencio: bool = True,
-                 sustento: bool = True, suficiencia: bool | dict | None = None, precios=(0.0004, 1.0e-6, 4.0e-8),
-                 ramas: int | dict = 0, profundidad: dict | None = None,
+                 sustento: bool = True, suficiencia: bool | dict | str | None = "defecto", precios=(0.0004, 1.0e-6, 4.0e-8),
+                 ramas: int | dict | str = "defecto", profundidad: dict | None = None,
                  retro: float | None = 0.0, sin=(), lee_anticipo: float | dict = 0.0, soltar: float = 0.0, tau_soltar: float = 500.0,
                  marco: float = 0.0, eta_marco: float = 0.3, marco_azar: bool = False):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
             raise ValueError(f"compuerta {compuerta!r}: una de {COMPUERTAS}")
+        suficiencia, ramas = con_recuerdos(
+            suficiencia, ramas, plasticidad, sueno, sin, consolidacion=consolidacion, repaso=repaso, lee_anticipo=lee_anticipo, marco=marco,
+            proyeccion=proyeccion, rala=rala, tercer_factor=tercer_factor, prospectiva=prospectiva, curiosidad=curiosidad, desconocido=desconocido,
+            bajo_consumo=bajo_consumo, compuerta_accion=compuerta_accion)
         self.sin = frozenset((sin,) if isinstance(sin, str) else sin)
         if self.sin - set(SACABLES):
             raise ValueError(f"sin {sorted(self.sin - set(SACABLES))}: solo {sorted(SACABLES)}")

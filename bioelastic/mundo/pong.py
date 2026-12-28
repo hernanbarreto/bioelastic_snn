@@ -37,7 +37,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from .cerebro import DEFECTO_030, CerebroTasas
+from .cerebro import DEFECTO_030, DEFECTO_040, CerebroTasas
 from .genoma import Genoma
 from .repaso_despierto import MemoriaReciente
 from .senales import Emocion, Homeostasis
@@ -274,8 +274,10 @@ def codificar(o: ObsPong, cfg: ConfigPong, previo: np.ndarray, accion_previa: in
 # ---------------------------------------------------------------------- versiones del cerebro
 VERSIONES = {
     # el default vigente (README 4.1): salida en log-odds, velocidad por modo 0.3, tasa 0.1, período crítico de
-    # 4 000 pasos, compuerta g3, sueño de episodios, vuelta que aprende y exploración corregida
+    # 4 000 pasos, compuerta g3, sueño de episodios hasta la primera rama, vuelta que aprende, exploración corregida y recuerdos
     "default": {},
+    # el default 0.4.0: el mismo, sin recuerdos
+    "v040": dict(DEFECTO_040),
     # el default entre 6.26 y 6.37 (paquete 0.3.0): tasa 0.3, sin la vuelta que aprende ni la exploración
     "v030": dict(DEFECTO_030),
     # el default entre 6.14 y 6.26 (paquete 0.2.0): el mismo, sin sueño
@@ -299,7 +301,9 @@ BASE: dict = {}
 def base_anterior(paquete: str = "0.2.0") -> None:
     """Para los experimentos medidos contra un default anterior: en este proceso, «default» y las versiones que parten de él
     vuelven a ser las de ese paquete. Se llama solo al correr el experimento, no al importarlo."""
-    BASE.update(DEFECTO_030, **({"sueno": None} if paquete == "0.2.0" else {}))
+    if paquete not in ("0.2.0", "0.3.0", "0.4.0"):
+        raise ValueError(f"no hay un default {paquete!r}")
+    BASE.update(DEFECTO_040 if paquete == "0.4.0" else DEFECTO_030, **({"sueno": None} if paquete == "0.2.0" else {}))
 
 
 def config_version(version: str) -> dict:
