@@ -34,7 +34,7 @@ olvida mucho menos desde que duerme, y todavía olvida. Lo aprendido le sirve en
 | Dormir | Si hace falta, o si alcanza con repasar en reposo | El repaso está demostrado en los bancos; que haga falta dormir para hacerlo, no | `agent/restituir` |
 | Explorar solo si hace falta | Encontrar lo que nunca vio sin arriesgar lo que ya sostiene | **Entra a la versión que junta las piezas.** MountainCar, 40 pares: llega a la cima en 40 vidas contra 0. Acrobot, 60 pares: cumple en 60 contra 53 y 44 115 pasos antes. No daña W4 en 136 y otros 272 pares; Breakout queda en duda ([6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)) | fusionada, apagada |
 | Necesidad de cada función | Sacar lo que sobra (regla 11) | Medida: cuatro piezas sobran solas, y sacarlas juntas atrasa el aprendizaje. La causa: a la red que ahorra, con la reserva llena, acertar casi no la premia. Abrir la compuerta por el fallo no alcanza; sigue el premio del propio desafío (24) ([6.38](#638-qué-es-necesario-auditoría-del-default)) | `agent/necesaria` |
-| Saber si va por buen camino y no fallar lo que ya sabe | Que una vez que aprende lo sostenga | **La 0.4.0 no domina MountainCar:** termina llegando siempre en 12 de 100 vidas. Con el horizonte que sale de su experiencia y el repaso del camino que llegó, en 97, y tarda 15 540 pasos contra 95 300; en la montaña lenta, 83 % contra 0; atrapar y la secuencia no pierden. CartPole ya lo sabe y se cae por el azar al elegir; en piloto, bajarlo lo arregla. Siguen Acrobot, CartPole, W4, la calle y Pong ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | `agent/buen-camino` y `agent/caida` |
+| Saber si va por buen camino y no fallar lo que ya sabe | Que una vez que aprende lo sostenga | **La 0.4.0 no domina MountainCar:** termina llegando siempre en 12 de 100 vidas. Con el horizonte que sale de su experiencia y el repaso del camino que llegó, en 97, y tarda 15 540 pasos contra 95 300; en la montaña lenta, 83 % contra 0; en CartPole terminan en pie siempre 33 % contra 16 %. Acrobot se domina en menos de la mitad de los pasos, con un camino final 5 % más largo: es la única pérdida, en nueve mundos. Lo que queda en CartPole es el azar al elegir; bajarlo se confirma en la red que junta las piezas ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | `agent/buen-camino` y `agent/caida` |
 | Usar lo que sabe en lo nuevo | Punto 5 del principio rector | **La red vigente solo lo hace porque el mundo le da un rótulo común; sin él, nada.** Una pieza lo logra sin rótulo ni premio, el marco propio, que separa su cuerpo del mundo: transfiere de atrapar a Pong (0.830 de acierto en los primeros 100 intentos contra 0.702 de la recién nacida, y domina en 9 396 pasos contra 17 414) y de Pong a atrapar (0.376 contra 0.296), 120 semillas sobre la 0.4.0. Soltar el hábito saturado resuelve el espejo sobre la 0.4.0: 3 163 pasos contra 35 414; costo, 1.8 % del nivel final de Pong. En medición, la red entera con los recuerdos ([6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común)) | fusionada, apagada |
 
 El sustrato se elige por evidencia, en este orden: la red que mejor aprende, después la que aprende
@@ -8609,10 +8609,10 @@ y devolver o atrapar la pelota en los otros dos.
 | Juego | Vidas | Terminan logrando siempre | Dominan alguna vez | Logrado después de dominar | Logrado en el último quinto | Sabe / hace (20 vidas piloto) |
 |---|---|---|---|---|---|---|
 | MountainCar | 100 | **12 %** | 26 % | 0.952 | 0.376 | 0.39 / 0.43 |
-| CartPole | 60, piloto | **15 %** | 50 % | 0.831 | 0.724 | **1.00 / 0.71** |
-| Pong, dificultad fija | 60, piloto | 92 % | — | 0.980 | 0.972 | 1.00 / 0.97 |
+| CartPole | 260 | **16 %** | 45 % | 0.832 | 0.728 | **1.00 / 0.71** |
+| Pong, dificultad fija | 1 600 | 90.5 % | 99.3 % | 0.983 | 0.981 | 1.00 / 0.97 |
 | Atrapar | 100 | 94 % | 94 % | 0.983 | 0.978 | 1.00 / 0.99 |
-| Acrobot | en curso | | | | | 0.95 / 1.00 |
+| Acrobot | 300 | 100 % | 100 % | 1.000 | 1.000 | 0.95 / 1.00 |
 
 *Sabe* es una copia congelada al final de la vida que elige siempre lo que cree mejor; *hace* es la misma red viviendo. Separa dos fallas que se ven iguales en un video: en MountainCar no sabe, y en CartPole sabe y se cae.
 
@@ -8634,7 +8634,7 @@ muy de vez en cuando se aprende más por vez ([Burke et al. 2026](https://www.na
 - **Repaso del camino** (`rastro=10.0`). Cuando llega algo bueno que no esperaba, recorre hacia atrás el camino desde la última consecuencia y refuerza los actos que la acercaron. Pesa más cuanto más raro es el éxito, y menos en los pasos que decidió
   la exploración. Antecedentes en máquinas: [Lee et al. 2019](https://arxiv.org/abs/1805.12375) y [Oh et al. 2018](https://arxiv.org/abs/1806.05635).
 
-**Confirmado en cuatro mundos** (semillas nuevas, pareadas, IC 95 %; `experiments/camino_criterios.json` en `agent/buen-camino`, escrito antes de medir). La montaña lenta es el mismo valle con cuatro veces más pasos hasta la cima.
+**Confirmado en nueve mundos** (semillas nuevas, pareadas, IC 95 %; `experiments/camino_criterios.json` en `agent/buen-camino`, escrito antes de medir). La montaña lenta es el mismo valle con cuatro veces más pasos hasta la cima.
 Los pasos hasta dominar cuentan el largo de la vida si no llega a dominar.
 
 | Mundo y medida | Vidas | 0.4.0 | Descuento 0.99 fijo | Solo horizonte | Solo repaso | Las dos | Las dos contra la 0.4.0 |
@@ -8646,16 +8646,34 @@ Los pasos hasta dominar cuentan el largo de la vida si no llega a dominar.
 | Atrapar, terminan logrando siempre | 100 | 94 % | **73 %** | 94 % | 97 % | 97 % | +3 puntos [−2, 8] |
 | Secuencia de juegos, pasos hasta dominar cada uno | 100 | 61 150 | 54 310 | 54 980 | 62 670 | 52 760 | 8 383 menos [4 017, 12 750] |
 | Secuencia, acierto en las visitas | 100 | 0.907 | 0.923 | 0.932 | 0.897 | 0.928 | +0.021 [0.011, 0.032] |
+| CartPole, terminan en pie siempre | 260 | 16 % | 32 % | 33 % | 16 % | **33 %** | +17 puntos [10, 23] |
+| Acrobot, pasos hasta dominar | 300; las partes, 60 | 14 320 | 12 360 | 36 190 | 7 471 | **6 382** | 7 934 menos [7 238, 8 630] |
+| Acrobot, terminan llegando siempre | 300; las partes, 60 | 100 % | 100 % | **87 %** | 100 % | 100 % | igual |
+| Acrobot, retorno al final | 300; las partes, 60 | −97.2 | −94.2 | −149.0 | −105.8 | −102.1 | **−4.9** [−7.6, −2.2] |
+| Pong, terminan logrando siempre | 260 | 92 % | 95 % | 97 % | 90 % | 92 % | +0.4 puntos [−4, 5] |
+| Pong, dificultad fija, terminan logrando siempre | 1 600 | 90.5 % | — | — | — | **93.4 %** | +2.9 puntos [1.0, 4.7] |
+| Pong, dificultad fija, pasos hasta dominar | 1 600 | 20 380 | — | — | — | 19 860 | 520 menos [88, 953] |
+| Pong que evoluciona, nivel | 260 | 14.91 | 15.23 | 15.15 | 14.98 | **15.17** | +0.27 [0.03, 0.50] |
+| W4, pasos vividos | 300 | 29 810 | 29 620 | — | — | 29 670 | −140 [−426, 146] |
+| La calle, pasos hasta dominar cada tramo | 100 | 42 810 | — | — | — | 38 770 | 4 044 menos [−863, 8 951] |
 
 - **Una vez que aprende, lo sostiene.** En MountainCar, después de dominar logra el 99.1 % de los intentos, contra 95.2 % de la 0.4.0 en las pocas vidas que llegan a dominar. No es 100 %: 3 de 100 vidas terminan debajo del 95 %.
 - **Las cuatro predicciones escritas antes se cumplen.** Un número fijo más largo resuelve MountainCar, se rompe cuando el camino se alarga y daña atrapar (−21 puntos [−30, −12]). El aprendido, no.
 - **Las dos piezas hacen falta.** Con el horizonte solo, MountainCar tarda el triple; con el repaso solo, la montaña lenta no se domina. En la secuencia la mejora es del horizonte, y el repaso no suma nada demostrado sobre él.
-- **En curso:** Acrobot, CartPole, W4, la calle y Pong. La duda es Acrobot: en piloto domina antes y por un camino unos 14 pasos más largo.
+- **Lo que cuesta.** En Acrobot domina en menos de la mitad de los pasos y se queda con un camino 4.9 pasos más largo, un 5 %. Es la única pérdida demostrada contra la 0.4.0 en las medidas preinscritas.
+  Fuera de ellas, en Pong hay más vidas que no llegan a dominar en 50 000 pasos: 28 de 1 600 contra 12, +1 punto [0.2, 1.8]. Es chico, y apunta a lo mismo que el atraso del repaso.
+- **El repaso protege en Acrobot y atrasa en Pong.** Con el horizonte solo, 8 de 60 vidas de Acrobot dejan de llegar siempre, y con el repaso ninguna. En Pong, agregarle el repaso al horizonte atrasa el dominio 1 883 pasos [1 026, 2 740] y baja 4 puntos
+  [0.2, 8] las vidas que terminan logrando siempre.
+- **Contar también las consecuencias malas hace falta.** Sin eso (`consecuencia=False`) CartPole termina en pie siempre en 19 % de las vidas y no en 33 %: ahí nada premia, y lo único que pasa es caerse. En MountainCar da lo mismo.
+- **El número fijo no es malo en todos lados.** 0.99 iguala o supera a las dos piezas en CartPole, en el camino final de Acrobot y en Pong. Se cae donde el camino es más largo que su horizonte o mucho más corto.
+- **CartPole no queda resuelto.** El horizonte duplica las vidas que terminan en pie siempre, y todavía son una de cada tres. Lo que falta ahí es el azar.
+- **La W4 se rehízo.** El núcleo en Rust cobraba con decimales los spikes del repaso y la referencia cobra enteros. Las vidas viejas no cuentan; las de la tabla llevan la corrección y dan casi lo mismo (`agent/camino-w4`).
 
 **CartPole: sabe, y se cae por el azar** (piloto). La copia que elige lo mejor sostiene el palo los 500 pasos en todas las vidas; la red viva sigue sorteando sus actos con la misma temperatura que cuando no sabía. La pieza, apagada, baja ese azar según cuánto
 le falta para lo mejor que ya logró, y lo devuelve si empieza a fallar (`pulso=0.2, pulso_por="fallo"`). Es la idea de que el cerebro explora cuando la utilidad de lo que hace decae
 ([Aston-Jones y Cohen 2005](https://collaborate.princeton.edu/en/publications/an-integrative-theory-of-locus-coeruleus-norepinephrine-function-/)). Con las dos piezas de arriba, 60 vidas piloto: terminan en pie siempre 87 % contra 15 %; Pong queda igual, 93 % contra 92 %. En la secuencia de juegos la mejora desaparece,
-59 800 pasos contra 59 560: es la duda de esta señal, y la que mira la energía no la tiene (52 090). Las dos se confirman con semillas nuevas (`experiments/azar_criterios.json` en `agent/caida`).
+59 800 pasos contra 59 560. La causa, vista después en la red con ramas: una sola cuenta para toda la vida hace que un juego nuevo arranque casi sin probar. La forma que sigue lleva una cuenta por rama (`pulso_por="rama"`) y se confirma dentro de la red que junta las
+piezas (`agent/version06`).
 
 **Qué arregla cada cosa.** El horizonte y el repaso hacen que llegue a saberlo. Bajar el azar evita que falle lo que ya sabe. Ninguna reemplaza a la otra.
 
