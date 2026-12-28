@@ -4,6 +4,8 @@ Los aprendices están en nucleo/rivales (Rust). Criterios: experiments/vara_crit
     python experiments/rivales.py validar [algo,...]          contra lo publicado, con la observación de Gymnasium y los ajustes de rl-zoo
     python experiments/rivales.py tamiz|final|elegir [algo,...]   el piloto que elige los ajustes
     python experiments/rivales.py medir primera|ampliacion    las vidas de los rivales con los ajustes elegidos; retoma
+    python experiments/rivales.py red primera|ampliacion      las de la red vigente, con su default y en las mismas semillas; retoma
+    python experiments/rivales.py leer                        la red contra cada rival, mundo por mundo
 """
 from __future__ import annotations
 
@@ -308,6 +310,61 @@ def elegir(algos=()) -> dict:
     return E
 
 
+# ---------------------------------------------------------------------- la red
+def vida_red(m: str, s: int) -> dict:
+    """La red vigente con su default: la misma vida, medida con las mismas funciones. Los juegos sueltos piden el examen final de nucleo.vida."""
+    import exp_desafios as X
+
+    from bioelastic.mundo import nucleo
+    if m == "breakout":
+        raise NotImplementedError("la red vive Breakout en Python: experiments/exp_bateria.py")
+    if m in SUELTOS:
+        q, cfg = C["sueltos"][m], cfg_suelto(m)
+        r = nucleo.vida(m.removesuffix("_lenta"), s, q["pasos"], cfg=cfg, examen=q["examen"])
+        return {**medir_suelto(m, r, getattr(cfg, "limite", None)), "sinapsis_por_paso": r["sinapsis_por_paso"]}
+    if m == "elegir":
+        V = vidas_elegir(s)
+        return medir_elegir(dict(zip(V, nucleo.vidas_desafios([nucleo.pedido_desafios(g, len(g), C["desafios"], s) for g in V.values()]))))
+    g, d = guion(m, s)
+    return medir_guion(m, nucleo.vidas_desafios([nucleo.pedido_desafios(g, len(C["guiones"][m]["fases"]), d, s, cerebro=X.CONDICIONES.get("default"), examen=C["examen"])])[0])
+
+
+def medir_red(tanda: str) -> None:
+    for s in range(*C["medicion"]["semillas"][tanda]):
+        for m in MUNDOS:
+            f = SAL / "medicion" / m / "red" / f"s{s}.json"
+            if m != "breakout" and not f.exists():
+                guardar(f, vida_red(m, s))
+        print("semilla", s, flush=True)
+
+
+def leer() -> dict:
+    """Por mundo y rival: la diferencia pareada en domina, sabe y conserva, a favor de la red si es positiva, y el veredicto de la regla."""
+    from exp_desafios import ic
+    E, out = json.loads((SAL / "elegidas.json").read_text()), {}
+    vidas = lambda d: {int(f.stem[1:]): json.loads(f.read_text()) for f in d.glob("s*.json")}  # noqa: E731
+    for m in MUNDOS:
+        A = vidas(SAL / "medicion" / m / "red")
+        for al, e in E.items():
+            for forma, i in (("por_mundo", e["por_mundo"][m]), ("una_sola", e["una_sola"])):
+                B = vidas(SAL / "medicion" / m / f"{al}_{i:02d}")
+                S = sorted(set(A) & set(B))
+                if len(S) < 2:
+                    continue
+                r = {"n": len(S)}
+                for q in ("domina", "sabe", "conserva"):
+                    if q in A[S[0]] and q in B[S[0]]:
+                        d = np.array([A[s][q] - B[s][q] for s in S]) * (-1 if q == "domina" else 1)
+                        r[q] = {"red": float(np.mean([A[s][q] for s in S])), "rival": float(np.mean([B[s][q] for s in S])), "ic": ic(d, C["medicion"]["confianza"])}
+                gana, pierde = [q for q in r if q != "n" and r[q]["ic"][0] > 0], [q for q in r if q != "n" and r[q]["ic"][1] < 0]
+                r["veredicto"] = "supera" if gana and not pierde else "pierde" if pierde and not gana else "gana y pierde" if gana else "sin diferencia demostrada"
+                out[f"{m} | {al} | {forma}"] = r
+                print(f"{m:14s} {al:6s} {forma:9s} n {r['n']:3d} {r['veredicto']:26s}", " · ".join(
+                    f"{q} {r[q]['red']:.4g} contra {r[q]['rival']:.4g} [{r[q]['ic'][0]:+.3g}, {r[q]['ic'][1]:+.3g}]" for q in ("domina", "sabe", "conserva") if q in r))
+    guardar(SAL / "veredicto.json", out)
+    return out
+
+
 def medir(tanda: str) -> None:
     E = json.loads((SAL / "elegidas.json").read_text())
     for s in range(*C["medicion"]["semillas"][tanda]):
@@ -328,5 +385,7 @@ if __name__ == "__main__":
         etapa(que, algos)
     elif que == "elegir":
         elegir(algos)
+    elif que == "leer":
+        leer()
     else:
-        medir(sys.argv[2])
+        {"medir": medir, "red": medir_red}[que](sys.argv[2])

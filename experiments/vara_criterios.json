@@ -280,7 +280,8 @@
   "sabe": "acierto de una copia congelada que elige lo mejor, en un mundo nuevo; en los guiones, la media de todos los desafíos que vivió",
   "conserva": "en la secuencia, el acierto en las visitas; en los demás guiones, sabe del primer desafío al final",
   "siempre": "la vida logra el 95 % o más de los intentos de su último quinto; en la secuencia, de cada visita",
-  "otras": "nivel en el Pong que evoluciona; retorno; pasos del tercer desafío en las familias; p100, el acierto en los primeros 100 intentos del tercero, en atrapar y esquivar. Y el costo: productos por paso y números guardados, que no se comparan con la energía de la red"
+  "otras": "nivel en el Pong que evoluciona; retorno; pasos del tercer desafío en las familias; p100, el acierto en los primeros 100 intentos del tercero, en atrapar y esquivar. Y el costo: productos por paso y números guardados, que no se comparan con la energía de la red",
+  "falta": "el examen de los guiones elige, en la red, con el azar que ella tiene, y en los rivales, lo mejor. Antes de medir hay que darle a la red el mismo examen; si no, sabe se compara con sabe_azar de los rivales y se dice. Los juegos sueltos piden el examen final de nucleo.vida, que entra con la 0.6.0"
  },
  "piloto": {
   "semillas": {
