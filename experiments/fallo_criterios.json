@@ -52,8 +52,7 @@
    "base": "v04_rec",
    "sin": [
     "modo",
-    "rafaga",
-    "reactivacion"
+    "rafaga"
    ]
   },
   "v04_rec_red_fallo": {
@@ -139,12 +138,17 @@
   "por_que": "la 0.4.0 pasó a ser el default, así que la red vigente es v04 y v030 queda de referencia. Y es probable que la suficiencia entre al default junto con los recuerdos: la red reducida se mide también sobre esa forma",
   "brazos": {
    "v04_rec": "v04_ctr_got de agent/contraste: v04 con suficiencia, ramas en toda la red, contraste, práctica directa y el repaso repartido en la vigilia",
-   "v04_rec_red": "v04_rec sin modos, ráfaga ni segunda propagación",
+   "v04_rec_red": "v04_rec sin modos ni ráfaga (enmienda 2)",
    "v04_rec_red_fallo": "v04_rec_red con la compuerta «siempre»: mientras no alcanza, aprende en cada paso",
    "v04_rec_fallo": "v04_rec con la compuerta «siempre»: separa la compuerta de las piezas que salen"
   },
   "mundos": "los tres de la etapa 1, con las mismas semillas; v04 y v030 son los de la etapa 1. La etapa 2, en los mismos casos",
   "donde": "en una rama aparte, con el código de agent/contraste, que todavía no está en main. Antes, las tres formas nuevas contra Python, bit a bit, y v04 en ese código contra las vidas ya guardadas",
   "decide": "la regla 13: contra v04, y contra v04_rec para decir si sacar las piezas la mejora"
+ },
+ "enmienda_2": {
+  "fecha": "2026-12-27, al verificar los motores, sin haber corrido ni leído ninguna vida de estos brazos",
+  "que": "sobre la 0.4.0 con recuerdos la segunda propagación no se puede sacar: al abrir otra rama cambian los pesos entre percibir y aprender, y las activaciones guardadas serían de la otra. v04_rec_red es v04_rec sin modos ni ráfaga",
+  "despues": "si las piezas salen, falta ver si alcanza con volver a propagar solo cuando cambió la rama, que es casi nunca"
  }
 }
