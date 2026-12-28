@@ -331,6 +331,7 @@ pub struct Ramas {
     deuda: f64,
     pub historia: Vec<(u64, &'static str, i64)>,
     xn: Vec<f32>,
+    xd: Vec<f64>,
     pub mantiene: bool,
     igual: f64,
     n_casos: usize,
@@ -443,6 +444,7 @@ impl Ramas {
             deuda: 0.0,
             historia: Vec::new(),
             xn: vec![0.0; lineas],
+            xd: Vec::with_capacity(lineas),
             mantiene: c.mantiene,
             igual: c.igual,
             n_casos: c.n_casos,
@@ -494,7 +496,9 @@ impl Ramas {
 
     /// Con cada otra guardada: suma lo que se parece esto a la otra menos lo que se parece a lo propio, y nunca baja de cero.
     fn contrastar(&mut self) {
-        let x: Vec<f64> = self.xn.iter().map(|v| *v as f64).collect();
+        let mut x = std::mem::take(&mut self.xd);
+        x.clear();
+        x.extend(self.xn.iter().map(|v| *v as f64));
         let mio = parecido(&x, &self.propio);
         let actual = self.actual;
         self.lados.retain(|l| self.r.contains(&l.otra) && Some(l.otra) != actual);
@@ -517,6 +521,7 @@ impl Ramas {
                 }
             }
         }
+        self.xd = x;
     }
 
     /// La otra a la que lo que se ve se parece el doble de lo que nunca se pareció estando en lo suyo. Una sola percepción no alcanza.
