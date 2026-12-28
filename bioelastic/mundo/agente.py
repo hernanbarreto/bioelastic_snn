@@ -50,7 +50,7 @@ class Agente:
         genoma, rng) -> AprendizTresFactores.
         curiosidad: 'progreso' (Oudeyer) o 'error' (diagnóstico: premia el error crudo; es el
         reemplazo que cae en el televisor con estática).
-        logro: None (default) o los argumentos de senales.Logro, el resultado como premio (README 6.42).
+        logro: None (default), lo que diga el cerebro, o los argumentos de senales.Logro, el resultado como premio (README 6.42).
         tendencia: 0 (default) o tau_u > 0, la temperatura por la tendencia de la utilidad de
         `Emocion` (README 6.23)."""
         self.genoma = genoma or Genoma.defecto()
@@ -87,6 +87,7 @@ class Agente:
         self.curio = Curiosidad(g, K)
         self.novedad = Novedad()
         self.emo = Emocion(g, tendencia=tendencia)
+        logro = logro or getattr(self.red, "logro", None)
         self.logro = Logro(self.red.precios, **logro) if logro else None
         self.recompensa = recompensa
         self.modo_curiosidad = curiosidad

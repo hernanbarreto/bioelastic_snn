@@ -31,11 +31,11 @@ COMO = {"secuencia": "desafios"}                       # con qué nombre lo mide
 
 
 def brazo(b: str) -> dict:
-    """v05 es el default 0.5.0, sin argumentos; v05_escrita, el mismo escrito entero. Los demás van sobre él con separa (enmienda 2)."""
-    if b == "v05":
+    """v05 es el default 0.5.0 escrito entero (da las mismas vidas que sin argumentos); default, el vigente. Los demás van sobre él con separa (enmienda 2)."""
+    if b in ("v05", "separa"):
+        return dict(X.CONDICIONES["v05" if b == "v05" else "v05_sep"])
+    if b == "default":
         return {}
-    if b in ("v05_escrita", "separa"):
-        return dict(X.CONDICIONES["v05" if b == "v05_escrita" else "v05_sep"])
     fuera = b.removeprefix("sin_") if b != "todo" else None
     if fuera and fuera not in C["piezas"]:
         raise ValueError(b)
