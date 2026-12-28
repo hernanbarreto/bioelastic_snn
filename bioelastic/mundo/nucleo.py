@@ -187,7 +187,8 @@ def config_cerebro(kw: dict) -> dict:
         raise SinNucleo("el núcleo solo tiene el sueño de episodios por necesidad")
     out["sueno"] = s
     suf = c.get("suficiencia")
-    out["suficiencia"] = dict(suf) if isinstance(suf, dict) else {} if suf else None
+    # evidencia solo cambia la vida donde falta la energía, y en los mundos del núcleo no falta nunca
+    out["suficiencia"] = {k: v for k, v in suf.items() if k != "evidencia"} if isinstance(suf, dict) else {} if suf else None
     r = c.get("ramas")
     r = dict(r) if isinstance(r, dict) else {"maximo": int(r)} if r else None
     if r is not None:

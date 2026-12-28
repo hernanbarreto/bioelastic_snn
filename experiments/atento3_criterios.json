@@ -1,0 +1,65 @@
+{
+ "cuando": "2026-12-28, antes de correr ninguna vida con estas semillas",
+ "pregunta": "¿una red que ya sabía, y a la que le llega algo sin energía que contar, aprende desde el principio como la 0.4.0, con lo que sabía intacto?",
+ "parten_de": {
+  "entera_got_mej_evi": [
+   "entera_got_mej",
+   "entera_got_mej_evi"
+  ],
+  "v04": [
+   "v04"
+  ]
+ },
+ "minimo": 10000,
+ "tope": 40000,
+ "vuelta": 3000,
+ "quieta": 5000,
+ "banco": {
+  "por_tarea": 2000,
+  "prueba": 250,
+  "otra_vez": 1000
+ },
+ "semillas": {
+  "primera": [
+   64040,
+   64060
+  ]
+ },
+ "comparaciones": [
+  [
+   "entera_got_mej_evi",
+   "v04"
+  ],
+  [
+   "entera_got_mej_evi",
+   "entera_got_mej"
+  ],
+  [
+   "entera_got_mej",
+   "v04"
+  ]
+ ],
+ "se_lee": "una vez, con las 20. IC del 97.5 %, pareado por semilla, junto y por separado según cómo llega el banco. Se mira cada vida, no solo la media",
+ "llega_practicando": true,
+ "quieta_en": [
+  "entera_got_mej",
+  "entera_got_mej_evi",
+  "v04"
+ ],
+ "llega": "semillas pares: el banco llega en reposo. Impares: llega practicando, pasados 300 pasos de una vuelta de práctica",
+ "de_donde": "la segunda medición: despertar por sorpresa falló en 4 de 20. Con esta forma, 5 corridas de diseño sobre esas mismas cuatro vidas: final del banco 0.90 a 0.96, vuelta a Pong 0.95 a 1.00 en las primeras 20, vuelta al banco 0.92 a 0.98 en las primeras 50, y en la quietud 1.00. En ellas el rato usaba el intervalo más largo reciente y una empezó en la imagen 218; acá usa la media",
+ "condiciones_dichas": {
+  "v04": "la red vigente, 0.4.0: no tiene suficiencia ni reposo; juega los mismos pasos que jugó la otra hasta que llega el banco",
+  "entera_got_mej": "la 0.5.0 propuesta, sin la pieza",
+  "entera_got_mej_evi": "la candidata: la misma, que sin energía que contar no se declara conforme. Pasado el doble de lo que suele pasar entre dos consecuencias, y al menos los 100 pasos que tarda en saber qué ve, deja el reposo o la práctica y aprende en una rama aparte; al volver la energía repone la que estaba (suficiencia.evidencia)"
+ },
+ "criterio_principal": "en cuántas de las 20 vidas empieza a aprender antes de la imagen 200: la primera de 20 seguidas en que al menos 10 abrieron el aprendizaje de la corteza",
+ "decide": "la regla 13, el balance contra la 0.4.0. Entra en la 0.5.0 si las 20 empiezan antes de la imagen 200, ninguna termina el banco por debajo de 0.75, y no pierde con el IC entero contra la 0.4.0 el final del banco, la vuelta al juego ni la vuelta al banco. Una sola vida que no aprenda el banco reabre el hueco",
+ "que_refutaria": {
+  "aprende_desde_el_principio": "alguna vida no empieza antes de la imagen 200",
+  "no_pisa": "al volver al juego acierta menos que la red sin la pieza con el IC entero",
+  "ambas_conviven": "al volver al banco, las primeras 50 pierden contra la 0.4.0 con el IC entero",
+  "no_estropea_lo_que_no_cambio": "en el mismo juego con la energía tapada, o al volver la energía, acierta menos que sin la pieza con el IC entero"
+ },
+ "costo_que_se_informa": "en la quietud con la energía tapada sigue aprendiendo, a propósito: se informa el gasto de aprender contra las otras dos"
+}

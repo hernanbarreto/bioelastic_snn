@@ -17,11 +17,11 @@ CLAVES = ("suficiencia", "ramas", "sueno", "soltar", "soltar_por", "marco", "mar
 
 
 def test_el_default_es_la_red_medida():
-    """La misma configuración que entera_got_mej_dsp, en cada cuerpo."""
+    """La misma configuración que entera_got_mej_evi, en cada cuerpo."""
     import exp_desafios as X
     from bioelastic.mundo import nucleo
     for mundo, opuestos in (("juegos", ((0, 2),)), ("carro", ((0, 1),)), ("w4", ())):
-        assert nucleo.config_cerebro(con_cuerpo({}, opuestos)) == nucleo.config_cerebro(X.con_cuerpo(X.CONDICIONES["entera_got_mej_dsp"], mundo))
+        assert nucleo.config_cerebro(con_cuerpo({}, opuestos)) == nucleo.config_cerebro(X.con_cuerpo(X.CONDICIONES["entera_got_mej_evi"], mundo))
 
 
 def test_va_junta_o_no_va():
@@ -69,3 +69,21 @@ def test_el_default_vive_en_python_y_usa_sus_piezas():
         o = m.paso(ag.paso(o), ag.spikes, ag.sinapsis)
     r = ag.red
     assert np.isfinite(r.W_a.w).all() and r.ejes.visto.sum() > 0 and r.cuenta["syn_ramas"] > 0 and r.gana + r.pierde > 0
+
+
+def test_el_default_a_oscuras_aprende_aparte_y_al_volver_repone_lo_que_sabia():
+    """La pieza de 6.36 con el resto de la red entera: el marco de cada rama y el repaso repartido (test_atento.py la mide sin ellos)."""
+    import test_atento as T
+    from bioelastic.mundo.cerebro import CerebroTasas
+    from bioelastic.mundo.genoma import Genoma
+    red = CerebroTasas(10, 3, Genoma.defecto().valores(), np.random.default_rng(4), semilla=4, sentidos=np.arange(8), periodo_critico=200,
+                       marco_ejes=((0, 2),))
+    assert red.suf.evidencia and red.goteo and red.ejes is not None
+    T._ver(red, *T.JUEGO, 3000, 1.0)
+    red.suf.cerrada, red.suf.premio, red.suf.intervalo, red.suf.hace = True, 1.0, 50, 0
+    red.ram.guardar(True)
+    sabia, e0 = T._pesos(red), red.cuenta["eventos"]
+    T._ver(red, *T.NUEVO, 1500, None)
+    assert red.cuenta["eventos"] - e0 > 1300 and not red.sabe and T._iguales(sabia, T._pesos(red))
+    T._ver(red, *T.JUEGO, 1, 1.0)
+    assert red.suf.cerrada and red.ram.actual is red.ram.R[0] and T._iguales(sabia, red.sinapsis_de_rama())
