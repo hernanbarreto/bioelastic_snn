@@ -41,3 +41,6 @@ pgrep -f cola_transferencia2.sh >/dev/null || ( cd /home/claude/wt/transferencia
 # el marco con ejes y soltar sobre la 0.4.0 (ejes_criterios.json y soltar04_criterios.json), en Rust; retoma de la caché
 pgrep -f cola_ejes.sh >/dev/null || ( cd /home/claude/wt/transferencia; mkdir -p results/transferencia/ejes
   setsid nohup bash experiments/cola_ejes.sh >> results/transferencia/ejes/cola.log 2>&1 < /dev/null & )
+# la red entera (entera_criterios.json), en Rust; retoma de la caché. Se turna con cola_ejes.sh por un candado
+pgrep -f cola_entera.sh >/dev/null || ( cd /home/claude/wt/entera; mkdir -p results/entera
+  setsid nohup bash experiments/cola_entera.sh >> results/entera/cola.log 2>&1 < /dev/null & )
