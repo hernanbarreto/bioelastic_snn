@@ -1,0 +1,1 @@
+{"cond": "entera_got_mej", "semilla": 700, "juego": true, "juego_acierto": 1.0, "ramas": 1, "en_reposo": false, "tras_0": [1.0, 1.0, 0.0, 0.0], "tras_1": [0.932, 0.936, 0.964, 0.972], "final": 0.951, "primeras_recien": 1.0, "primeras_al_final": 0.934, "eventos": 4000.0, "repasos": 1900.0, "alarmas": 12.0}

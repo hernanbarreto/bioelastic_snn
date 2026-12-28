@@ -267,7 +267,7 @@ from ..dendritas.rala import CapaRala
 from ..dendritas.rate import RateNet
 from .aprendiz import AprendizTresFactores, _Plastica
 from .ramas import Ramas
-from .suficiencia import Suficiencia
+from .suficiencia import Sorpresa, Suficiencia
 
 PLASTICIDADES = ("completa", "reservorio", "congelada")
 COMPUERTAS = ("siempre", "deficit", "azar", "alostatica", "alostatica_sorpresa", "alostatica_informacion")
@@ -708,6 +708,7 @@ class CerebroTasas(AprendizTresFactores):
 
         self.ram = None
         self.ram_accion = False
+        self.sor = Sorpresa(self.red.sizes[0]) if self.suf is not None and self.suf.despierta and not ramas else None
         if ramas:
             kr = dict(ramas) if isinstance(ramas, dict) else {"maximo": int(ramas)}
             donde = kr.pop("donde", "toda")
@@ -726,6 +727,10 @@ class CerebroTasas(AprendizTresFactores):
                 kr["semilla"] = semilla
             self.ram = Ramas(self.sinapsis_de_rama(donde), self.red.sizes[0], **kr)
             self.ram.decide = self._decide_rama
+            if self.suf.despierta:
+                if self.ram.reconoce != "ver" or self.ram_accion:
+                    raise ValueError("despierta con ramas: solo en toda la red y con reconoce ver")
+                self.ram.sor = Sorpresa(self.red.sizes[0])
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta
@@ -814,6 +819,13 @@ class CerebroTasas(AprendizTresFactores):
             n = self.ram.sostener()
             self._syn += n
             c["syn_ramas"] += n
+        elif E is None and self.ram is not None and self.suf.despierta and self.pendientes <= 0:
+            n, otra = self.ram.sin_pago(self.suf, self._vigila)
+            self._syn += n
+            c["syn_ramas"] += n
+            if otra:
+                self.W_a.eleg[...] = 0.0
+                self.w_c.eleg[...] = 0.0
         c["pasos"] += 1
         c["necesidad"] += float(np.clip(necesidad, 0.0, 1.0))
         self._nec, self._E = necesidad, E
@@ -860,6 +872,8 @@ class CerebroTasas(AprendizTresFactores):
             else:
                 self.aprendiendo = self.error > self.theta + self.delta or dif > self.delta
             c["modo_aprender"] += int(self.aprendiendo)
+            if self.suf is not None and self.suf.despierta:
+                self._sorprender(err, E)
             if self.ph is not None:
                 ph = self.ph
                 rho = float(ph.novedad(ph.aumentar(self._x_prev[None]))[0])
@@ -1025,6 +1039,24 @@ class CerebroTasas(AprendizTresFactores):
             self._syn += y
             self.cuenta["spk_aprender"] += s
             self.cuenta["syn_red"] += y
+
+    def _sorprender(self, err: float, E: float | None) -> None:
+        """Reposo atento (suficiencia.py): lo que falla al anticipar, contra lo suyo. Si se sostiene, despierta."""
+        sor, c = self.ram.sor if self.ram is not None else self.sor, self.cuenta
+        puede = E is None or self.suf.despierta == "siempre"
+        n = sor.paso(err, self._x_prev if puede else None)
+        if puede and self._vigila and sor.avisa:
+            c["sorpresas"] = c.get("sorpresas", 0) + 1
+            if self.ram is None:
+                sor.avisada()
+                self.suf.abrir()
+            else:
+                m = self.ram.despertar(self.suf)
+                n += m
+                c["syn_ramas"] += m
+                self.W_a.eleg[...] = 0.0
+                self.w_c.eleg[...] = 0.0
+        self._syn += n
 
     def _gotear(self, E: float | None) -> None:
         """Repasar sin dormir: con la alarma del olvido encendida, cada paso vivido repasa además unos episodios, hasta que la revisión da

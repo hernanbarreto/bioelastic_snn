@@ -1,5 +1,9 @@
 //! ¿Lo que sé alcanza? (`mundo/suficiencia.py`): la prueba secuencial sobre los fallos, leída en la energía y el gasto propios.
 
+use std::collections::VecDeque;
+
+use crate::blas::sdot;
+
 #[derive(Clone, Debug, serde::Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct ConfSuficiencia {
@@ -9,11 +13,89 @@ pub struct ConfSuficiencia {
     pub sequia: f64,
     pub tau_gasto: f64,
     pub alerta: bool,
+    /// Fallar al anticipar también despierta: "siempre", o "sin_pago", solo donde no hay energía que contar.
+    pub despierta: Option<String>,
 }
 
 impl Default for ConfSuficiencia {
     fn default() -> Self {
-        Self { tasa: 0.05, razon: 10.0, alfa: 0.05, sequia: 2.0, tau_gasto: 1000.0, alerta: false }
+        Self { tasa: 0.05, razon: 10.0, alfa: 0.05, sequia: 2.0, tau_gasto: 1000.0, alerta: false, despierta: None }
+    }
+}
+
+const CADA: u64 = 100;
+const ESPERA: usize = 10;
+
+/// El error de anticipación contra su propia variación (Sorpresa). Una por rama.
+#[derive(Clone)]
+pub struct Sorpresa {
+    a: f64,
+    media: f64,
+    desvio: f64,
+    t: u64,
+    n: usize,
+    pub s: f64,
+    tramo: f64,
+    marca: f64,
+    /// Los tramos que todavía no cuentan, para que el cambio no se compare consigo mismo.
+    cola: VecDeque<f64>,
+    /// Lo que ve desde que empezó a sorprenderse.
+    visto: Vec<f64>,
+    van: u64,
+}
+
+impl Sorpresa {
+    pub fn nueva(lineas: usize) -> Self {
+        Self { a: 1.0 / 1000.0, media: 0.0, desvio: 0.0, t: 0, n: 0, s: 0.0, tramo: 0.0, marca: 0.0, cola: VecDeque::with_capacity(ESPERA + 1), visto: vec![0.0; lineas], van: 0 }
+    }
+
+    /// x: lo que ve, o nada si ahora no puede despertar y no hace falta. Devuelve las sinapsis que cuesta.
+    pub fn paso(&mut self, err: f64, x: Option<&[f32]>) -> f64 {
+        self.t += 1;
+        let madura = self.n >= ESPERA;
+        let s = if self.t > CADA { (self.s + (err - self.media - self.desvio)).max(0.0) } else { 0.0 };
+        let x = x.filter(|_| s > 0.0);
+        if let Some(x) = x {
+            self.van += 1;
+            let norma = (sdot(x, x).sqrt() as f64).max(1e-9) as f32;
+            let van = self.van as f64;
+            for (v, x) in self.visto.iter_mut().zip(x) {
+                *v += ((*x / norma) as f64 - *v) / van;
+            }
+        } else {
+            self.van = 0;
+        }
+        self.s = s;
+        self.tramo = self.tramo.max(s);
+        if !madura || s <= self.marca {
+            // lo que se sale de lo suyo no cambia lo que es suyo
+            let a = self.a.max(1.0 / self.t as f64);
+            self.desvio += a * ((err - self.media).abs() - self.desvio);
+            self.media += a * (err - self.media);
+        }
+        if self.t % CADA == 0 {
+            self.cola.push_back(self.tramo);
+            self.tramo = s;
+            if self.cola.len() > ESPERA {
+                self.marca = self.marca.max(self.cola.pop_front().unwrap());
+                self.n += 1;
+            }
+        }
+        x.map_or(0.0, |x| x.iter().filter(|v| **v != 0.0).count() as f64)
+    }
+
+    pub fn avisa(&self) -> bool {
+        self.n >= ESPERA && self.s > (2.0 * self.marca).max(1.0)
+    }
+
+    /// Ya despertó: la marca sube hasta ahí. Devuelve lo que se veía.
+    pub fn avisada(&mut self) -> Vec<f64> {
+        self.marca = self.marca.max(self.s);
+        self.s = 0.0;
+        self.tramo = 0.0;
+        self.van = 0;
+        self.cola.clear();
+        self.visto.clone()
     }
 }
 
@@ -76,6 +158,15 @@ impl Suficiencia {
         } else {
             1.0
         }
+    }
+
+    /// Lo que ve la sorprende: deja el reposo sin haber fallado.
+    pub fn abrir(&mut self) {
+        self.cerrada = false;
+        self.fallo = false;
+        self.a = 0.0;
+        self.m = 0.0;
+        self.cambios.push((self.t, false));
     }
 
     /// En reposo, con la vigilancia desde cero.
