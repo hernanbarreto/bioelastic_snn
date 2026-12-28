@@ -93,10 +93,12 @@ ZOO = {
 }
 
 
-def validar(algos=(), semillas=range(83000, 83003)) -> None:
+def validar(algos=(), semillas=range(83000, 83003), mundos=()) -> None:
     """Una corrida por archivo; retoma."""
     for al in algos or ZOO:
         for m, (ag, T, copias, publicado) in ZOO[al].items():
+            if mundos and m not in mundos:
+                continue
             R = []
             for s in semillas:
                 f = SAL / "validacion" / f"{al}_{m}_{s}.json"

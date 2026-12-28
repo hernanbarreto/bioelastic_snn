@@ -1,5 +1,6 @@
 //! Los cuatro aprendices. Todos ven lo mismo y se manejan igual: `ver` prepara la observación, `actuar` elige, `aprender` recibe lo que
-//! pasó. Un corte por tiempo no es un final: el valor que sigue se toma del estado en que se actuó, uno antes del último.
+//! pasó. Un corte por tiempo no es un final, y el mundo no muestra dónde quedó: el último paso no enseña nada y el valor sale del estado en que
+//! se actuó por última vez. Es la misma cuenta que si el corte hubiera caído un paso antes.
 
 use std::collections::VecDeque;
 
@@ -238,15 +239,16 @@ impl Agente for Dqn {
     }
 
     fn aprender(&mut self, _: usize, p: Paso) {
-        self.cola.push_back((self.x.clone(), self.acto as u8, p.r));
-        let antes = self.x.clone();
-        let x2 = if p.corte { &antes[..] } else { p.x };
-        if p.fin || p.corte {
+        if p.corte {
+            let ultimo = self.x.clone();
             while !self.cola.is_empty() {
-                self.guardar(x2, p.fin);
+                self.guardar(&ultimo, false);
             }
-        } else if self.cola.len() == self.c.n_pasos {
-            self.guardar(x2, false);
+        } else {
+            self.cola.push_back((self.x.clone(), self.acto as u8, p.r));
+            while !self.cola.is_empty() && (p.fin || self.cola.len() == self.c.n_pasos) {
+                self.guardar(p.x, p.fin);
+            }
         }
         self.t += 1;
         if self.t % self.c.objetivo == 0 {
@@ -376,6 +378,7 @@ struct Vivido {
     a: usize,
     r: f32,
     acaba: bool,
+    corte: bool,
     logp: f32,
     v: f32,
     ventaja: f32,
@@ -428,7 +431,7 @@ impl Ppo {
             let (mut g, mut sig) = (0.0, self.v.adelante(x, &mut self.cinta[1])[0]);
             for q in t.iter_mut().rev() {
                 let vale = if q.acaba { 0.0 } else { 1.0 };
-                g = q.r + c.gamma * sig * vale - q.v + c.gamma * c.lam * vale * g;
+                g = if q.corte { 0.0 } else { q.r + c.gamma * sig * vale - q.v + c.gamma * c.lam * vale * g };
                 q.ventaja = g;
                 sig = q.v;
             }
@@ -492,7 +495,7 @@ impl Agente for Ppo {
         if modo == Modo::Vive {
             self.cuentas += self.v.p.len() as f64;
             let v = self.v.adelante(x, &mut self.cinta[1])[0];
-            self.tramos[copia].push(Vivido { x: x.to_vec(), a, r: 0.0, acaba: false, logp: self.p[a].max(1e-30).ln(), v, ventaja: 0.0 });
+            self.tramos[copia].push(Vivido { x: x.to_vec(), a, r: 0.0, acaba: false, corte: false, logp: self.p[a].max(1e-30).ln(), v, ventaja: 0.0 });
         }
         a
     }
@@ -501,8 +504,7 @@ impl Agente for Ppo {
         let acaba = p.fin || p.corte;
         let r = if self.c.normaliza { self.escala.escalar(copia, p.r, acaba).clamp(-10.0, 10.0) } else { p.r };
         let q = self.tramos[copia].last_mut().unwrap();
-        q.r = r + if p.corte { self.c.gamma * q.v } else { 0.0 };
-        q.acaba = acaba;
+        (q.r, q.acaba, q.corte) = (r, p.fin, p.corte);
         self.ultimo[copia].copy_from_slice(p.x);
         self.t += 1;
         if self.tramos.iter().all(|t| t.len() == self.c.tramo) {
@@ -602,7 +604,10 @@ impl Agente for Acl {
     }
 
     fn aprender(&mut self, _: usize, p: Paso) {
-        let sig = if p.fin { 0.0 } else { self.red.adelante(if p.corte { &self.x } else { p.x }, &mut self.otra)[self.actos] };
+        if p.corte {
+            return self.traza.fill(0.0);
+        }
+        let sig = if p.fin { 0.0 } else { self.red.adelante(p.x, &mut self.otra)[self.actos] };
         let delta = p.r + self.c.gamma * sig - self.v;
         self.t += 1;
         let g = self.c.g_rms as f32;
@@ -612,7 +617,7 @@ impl Agente for Acl {
             *m = g * *m + (1.0 - g) * u * u;
             *w += self.c.alfa * u / (*m * sesgo + self.c.e_rms).sqrt();
         }
-        if p.fin || p.corte {
+        if p.fin {
             self.traza.fill(0.0);
         }
         self.cuentas += 2.0 * self.red.p.len() as f64;
@@ -762,9 +767,12 @@ impl Agente for Stream {
     }
 
     fn aprender(&mut self, _: usize, p: Paso) {
-        let acaba = p.fin || p.corte;
-        let r = self.escala.escalar(0, p.r, acaba);
-        let sig = if p.fin { 0.0 } else { self.v.red.adelante(if p.corte { &self.x } else { p.x }, &mut self.otra)[0] };
+        let r = self.escala.escalar(0, p.r, p.fin || p.corte);
+        if p.corte {
+            self.pi.e.fill(0.0);
+            return self.v.e.fill(0.0);
+        }
+        let sig = if p.fin { 0.0 } else { self.v.red.adelante(p.x, &mut self.otra)[0] };
         let v = self.v.red.adelante(&self.x, &mut self.v.cinta)[0];
         let delta = r + self.c.gamma * sig - v;
         let ent = self.c.entropia * if delta > 0.0 { 1.0 } else if delta < 0.0 { -1.0 } else { 0.0 };
@@ -776,8 +784,8 @@ impl Agente for Stream {
         self.pi.red.atras(&mut self.pi.cinta, &d, &mut self.pi.g);
         self.v.red.atras(&mut self.v.cinta, &[1.0], &mut self.v.g);
         let gl = self.c.gamma * self.c.lam;
-        self.pi.aprender(self.c.paso, true, gl, delta, acaba);
-        self.v.aprender(self.c.paso, false, gl, delta, acaba);
+        self.pi.aprender(self.c.paso, true, gl, delta, p.fin);
+        self.v.aprender(self.c.paso, false, gl, delta, p.fin);
         self.cuentas += 4.0 * self.pi.red.p.len() as f64 + 6.0 * self.v.red.p.len() as f64;
     }
 
@@ -862,6 +870,20 @@ mod pruebas {
         m.g = vec![0.0, 0.0];
         m.aprender(paso, true, 0.5, -1.0, false);       // traza (0.1, -0.05); el mayor, max(0.4/2, 0.1) y max(0.2/2, 0.05)
         cerca(&m.red.p, [0.51 - 0.01 * 0.5, -0.26 + 0.01 * 0.5]);
+    }
+
+    /// Una caminata de premio −1 que el tiempo siempre corta: con gamma 0.9 vale −10, y no menos ni más por el corte.
+    #[test]
+    fn el_corte_no_es_un_final() {
+        let c = r#"{"algo":"dqn","lr":0.01,"ocultas":[8],"gamma":0.9,"memoria":500,"lote":16,"objetivo":20,"inicio":20,"eps_fin":0.1,"eps_pasos":100,"cada":1,"ajustes":1,"n_pasos":3}"#;
+        let Conf::Dqn(c) = serde_json::from_str(c).unwrap() else { unreachable!() };
+        let mut ag = Dqn::nuevo(c, 1, 2, Azar::nuevo(&[4]));
+        for t in 1..8000 {
+            ag.actuar(0, &[1.0], Modo::Vive);
+            ag.aprender(0, Paso { r: -1.0, fin: false, corte: t % 5 == 0, x: &[1.0] });
+        }
+        let q = ag.q.adelante(&[1.0], &mut Cinta::default()).to_vec();
+        assert!(q.iter().all(|v| (v + 10.0).abs() < 0.3), "{q:?}");
     }
 
     #[test]

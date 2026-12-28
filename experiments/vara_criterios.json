@@ -35,7 +35,8 @@
   },
   "vale": "la mejor de las tres semillas a menos de 10 % de la cifra publicada, que sale de un solo agente. Si no llega, se busca el error antes de seguir",
   "sin_cifra": "AC(λ) y stream AC(λ) no tienen cifra publicada en estos tres. AC(λ) se compara con la versión en NumPy del repositorio en CartPole (README 6.21); stream AC(λ), con el código publicado por sus autores, con los ajustes de ellos",
-  "enmienda_1": "2026-12-28, antes de elegir ningún ajuste. La comparación de stream AC(λ) contra el código de sus autores no se corrió: queda pendiente de autorización. En su lugar, los dos pasos publicados se comprueban a mano en un test, y se informan CartPole y Acrobot con los ajustes de los autores. Hasta que se haga, el informe dice que stream AC(λ) es una implementación propia sin comparar con la original"
+  "enmienda_1": "2026-12-28, antes de elegir ningún ajuste. La comparación de stream AC(λ) contra el código de sus autores no se corrió: queda pendiente de autorización. En su lugar, los dos pasos publicados se comprueban a mano en un test, y se informan CartPole y Acrobot con los ajustes de los autores. Hasta que se haga, el informe dice que stream AC(λ) es una implementación propia sin comparar con la original",
+  "enmienda_2": "2026-12-28. DQN en MountainCar no llegó: −122.8 la mejor de tres, contra −100.8. Buscando el error: la dinámica repite a Gymnasium sin diferencia, y lo que no era exacto era el corte por tiempo, que tomaba como estado siguiente el anterior. Ahora el último paso antes de un corte no enseña, que es la cuenta exacta. Se repite toda la validación con las mismas semillas; lo viejo queda en validacion_corte_viejo. En esa celda se corren además siete semillas, 83003 a 83009, para ver cuánto varía el algoritmo: no cambian el criterio, se informan"
  },
  "desafios": {
   "carro": {
