@@ -1598,3 +1598,12 @@ secuencia v04 61497 [('carro', 14843, True, 0.585), ('bajo', 28666, True, 0.916)
 secuencia entera_got 61497 [('carro', 16553, True, 0.623), ('bajo', 28330, True, 0.904), ('alto', 23738, True, 0.848), ('carro', 12000, True, 1.0), ('bajo', 14715, True, 1.0), ('alto', 3000, False, 0.743)] 7.9 s
 secuencia entera_got_mej 61497 [('carro', 16553, True, 0.623), ('bajo', 19332, True, 0.917), ('alto', 13059, True, 0.737), ('carro', 12000, True, 1.0), ('bajo', 14715, True, 1.0), ('alto', 3000, False, 0.816)] 6.9 s
 secuencia entera_mej_has 61497 [('carro', 16553, True, 0.632), ('bajo', 20054, True, 0.93), ('alto', 18027, True, 0.801), ('carro', 12000, True, 1.0), ('bajo', 14715, True, 1.0), ('alto', 3000, False, 0.639)] 8.9 s
+secuencia v04 61498 [('carro', 16460, True, 0.558), ('bajo', 30176, True, 0.827), ('alto', 23005, True, 0.864), ('carro', 17840, True, 0.567), ('bajo', 20078, True, 0.995), ('carro', 3000, False, 0.867)] 15.8 s
+secuencia entera_got 61498 [('carro', 14577, True, 0.522), ('bajo', 35122, True, 0.944), ('alto', 27362, True, 0.796), ('carro', 12000, True, 0.983), ('bajo', 15973, True, 1.0), ('carro', 3000, False, 1.0)] 9.0 s
+secuencia entera_got_mej 61498 [('carro', 14577, True, 0.522), ('bajo', 30322, True, 0.917), ('alto', 39672, True, 0.838), ('carro', 12000, True, 1.0), ('bajo', 15973, True, 1.0), ('carro', 3000, False, 0.867)] 9.8 s
+secuencia entera_mej_has 61498 [('carro', 14577, True, 0.522), ('bajo', 22543, True, 0.908), ('alto', 36481, True, 0.818), ('carro', 12000, True, 1.0), ('bajo', 15973, True, 1.0), ('carro', 3000, False, 1.0)] 8.4 s
+secuencia v04 61499 [('carro', 17353, True, 0.585), ('bajo', 24459, True, 0.943), ('alto', 14256, True, 0.789), ('carro', 14906, True, 0.96), ('bajo', 14949, True, 1.0), ('alto', 3000, False, 0.829)] 12.7 s
+secuencia entera_got 61499 [('carro', 16191, True, 0.537), ('bajo', 28941, True, 0.891), ('alto', 30304, True, 0.808), ('carro', 12000, True, 0.983), ('bajo', 14949, True, 1.0), ('alto', 3000, False, 0.886)] 11.8 s
+secuencia entera_got_mej 61499 [('carro', 16191, True, 0.545), ('bajo', 30134, True, 0.857), ('alto', 13758, True, 0.898), ('carro', 12000, True, 1.0), ('bajo', 14949, True, 1.0), ('alto', 3000, False, 0.813)] 7.8 s
+secuencia entera_mej_has 61499 [('carro', 16191, True, 0.545), ('bajo', 24871, True, 0.871), ('alto', 14252, True, 0.834), ('carro', 12000, True, 1.0), ('bajo', 14949, True, 1.0), ('alto', 3000, False, 0.75)] 5.5 s
+== 2026-12-28T08:00:17Z pong
