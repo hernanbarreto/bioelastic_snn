@@ -1,6 +1,6 @@
 {
  "experimento": "¿La vuelta que aprende sostiene más capas en la vida de desafíos, y no solo en los bancos?",
- "fecha_preinscripcion": "2026-12-27, sin haber corrido ninguna vida de estos brazos, ni piloto",
+ "fecha_preinscripcion": "2026-12-27, sin haber corrido ninguna vida de estos brazos, ni piloto, salvo una vida de p3 con la semilla 12500 en cada guion para probar el programa",
  "base": "el default 0.4.0. Los brazos solo cambian las ocultas y, en dos, la vuelta",
  "brazos": {
   "default": {"cerebro": {"ocultas": [32, 32]}, "sinapsis": 4440},
