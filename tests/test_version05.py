@@ -1,4 +1,4 @@
-"""El default 0.5.0 (README 6.41): la red entera. El 0.4.0 se reproduce con DEFECTO_040."""
+"""El default 0.5.0 (README 6.41), con DEFECTO_050: la red entera. El 0.4.0 se reproduce con DEFECTO_040."""
 import pathlib
 import sys
 
@@ -9,7 +9,7 @@ from bioelastic.mundo import atrapar, breakout, buscar, carro
 from bioelastic.mundo import desafios as D
 from bioelastic.mundo import pong as P
 from bioelastic.mundo.agente import Agente
-from bioelastic.mundo.cerebro import DEFECTO_040, RECUERDOS, REPASO_DEFECTO, SUENO_DEFECTO, con_cuerpo, resolver
+from bioelastic.mundo.cerebro import DEFECTO_040, DEFECTO_050, RECUERDOS, REPASO_DEFECTO, SUENO_DEFECTO, con_cuerpo, resolver
 from bioelastic.mundo.juegos import AgenteCerebro
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
@@ -21,11 +21,11 @@ def test_el_default_es_la_red_medida():
     import exp_desafios as X
     from bioelastic.mundo import nucleo
     for mundo, opuestos in (("juegos", ((0, 2),)), ("carro", ((0, 1),)), ("w4", ())):
-        assert nucleo.config_cerebro(con_cuerpo({}, opuestos)) == nucleo.config_cerebro(X.con_cuerpo(X.CONDICIONES["entera_got_mej_evi"], mundo))
+        assert nucleo.config_cerebro(con_cuerpo(dict(DEFECTO_050), opuestos)) == nucleo.config_cerebro(X.con_cuerpo(X.CONDICIONES["entera_got_mej_evi"], mundo))
 
 
 def test_va_junta_o_no_va():
-    on = resolver({"marco_ejes": ((0, 2),)})
+    on = resolver({"marco_ejes": ((0, 2),), **DEFECTO_050})
     assert on["ramas"] == RECUERDOS and on["suficiencia"] and on["sueno"] == REPASO_DEFECTO and on["soltar"] and on["marco"] and on["marco_rama"]
     off = {"suficiencia": None, "ramas": 0, "sueno": SUENO_DEFECTO, "soltar": 0.0, "marco": 0.0}
     for pide in (dict(ramas=0), dict(suficiencia=True), dict(plasticidad="reservorio"), dict(consolidacion={"variables": 2}), dict(marco=6.0),

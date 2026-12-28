@@ -101,9 +101,13 @@ def _nucleo():
         pytest.skip("sin núcleo")
 
 
-def test_iguales_en_el_nucleo(criterios):
+@pytest.mark.parametrize("base", ["separa", "hr"])
+def test_iguales_en_el_nucleo(criterios, base):
     _nucleo()
     X, C = criterios
+    import exp_conjunta as J
+    k = J.brazo(base)
+    X.CONDICIONES["_actos"] = {**k, "ramas": {**k["ramas"], "actos": True}}
     a, b = X.vivir("corto", "_actos", 3, C), X.vivir_nucleo("corto", "_actos", 3, C)
     for r in (a, b):
         for k in ("segundos", "motor", "codigo"):

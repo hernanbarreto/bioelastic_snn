@@ -2,7 +2,7 @@
 
     python experiments/exp_actos.py correr <etapa> [mundo,...] | leer <etapa>
 
-Brazos: v05 y v06, y v05_actos y v06_actos, las mismas con la pieza. cambio_<cual> es atrapar, atrapar con los actos cambiados y otra vez
+Brazos: v05; hr, la 0.5.0 con separa, horizonte y repaso (escalón 1 de conjunta_criterios.json); v06, el paquete de cuatro piezas; y cada una con la pieza, <base>_actos. cambio_<cual> es atrapar, atrapar con los actos cambiados y otra vez
 atrapar; pong_<cual>, lo mismo en Pong; las demás vidas y medidas son las de exp_conjunta. `cambios` cuenta cuántas veces en la vida la red cambió qué acto hace cada cosa.
 Una vida por archivo, en results/actos/<mundo>/<brazo>/s<semilla>.json; retoma.
 """
@@ -31,7 +31,7 @@ CAMBIO = {"espejo": {"actos": [2, 1, 0]}, "par": {"actos": [1, 0, 2]}, "ciclo": 
 
 def brazo(b: str) -> dict:
     base = b.removesuffix("_actos")
-    k = dict(de_antes({"v05": "v05_escrita", "v06": "todo"}[base]))
+    k = dict(de_antes({"v06": "todo"}.get(base, base)))
     return {**k, "ramas": {**k["ramas"], "actos": True}} if b != base else k
 
 

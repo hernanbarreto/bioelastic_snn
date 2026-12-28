@@ -334,7 +334,7 @@ pub struct Ramas {
     pub r: Vec<usize>,
     pub actual: Option<usize>,
     /// Con cada rama abierta, cuánto le pasa lo malo y lo peor que le fue; y cuál es la de la abierta. Una copia nueva empieza de cero.
-    pub cuentas: Vec<[f64; 2]>,
+    pub cuentas: Vec<[f64; 4]>,
     pub cuenta: usize,
     pub prueba: bool,
     cola: Vec<usize>,
@@ -449,7 +449,7 @@ impl Ramas {
             todas: Vec::new(),
             r: Vec::new(),
             actual: None,
-            cuentas: vec![[0.0; 2]],
+            cuentas: vec![[0.0; 4]],
             cuenta: 0,
             prueba: false,
             cola: Vec::new(),
@@ -993,7 +993,7 @@ impl Ramas {
             && (mejor == self.aguante[0].1 || (self.reconoce != Reconoce::No && self.normal(&self.cerca, mejor)));
         self.actual = sigue.then_some(mejor);
         if !sigue {
-            self.cuentas.push([0.0; 2]);
+            self.cuentas.push([0.0; 4]);
             self.cuenta = self.cuentas.len() - 1;
         }
         self.dejada = None;
@@ -1036,7 +1036,7 @@ impl Ramas {
         let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor));
         self.actual = sigue.then_some(mejor);
         if !sigue {
-            self.cuentas.push([0.0; 2]);
+            self.cuentas.push([0.0; 4]);
             self.cuenta = self.cuentas.len() - 1;
         }
         if !sigue {

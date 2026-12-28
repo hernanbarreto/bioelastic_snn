@@ -20,11 +20,15 @@ pub struct ConfLogro {
     pub alfa: f64,
     pub sequia: f64,
     pub olvido: f64,
+    /// Lo que paga un acierto se olvida con el tiempo (en estos pasos) y no con cada cobro. 0: con cada cobro.
+    pub en_juego: f64,
+    /// Solo es un resultado lo que da o quita más de estas veces lo de un paso cualquiera. 0: todo.
+    pub bastante: f64,
 }
 
 impl Default for ConfLogro {
     fn default() -> Self {
-        Self { piso: 0.0, contra: 0.0, alfa: 0.05, sequia: 2.0, olvido: 0.02 }
+        Self { piso: 0.0, contra: 0.0, alfa: 0.05, sequia: 2.0, olvido: 0.02, en_juego: 0.0, bastante: 0.0 }
     }
 }
 
@@ -39,30 +43,53 @@ pub struct Logro {
     costo: f64,
     sin_cobrar: f64,
     pub m: f64,
+    dura: f64,
+    ultimo: f64,
+    comun: f64,
+    peso: f64,
+    /// Lo cobrado en este paso sobre lo que está en juego; 0 si no cobró.
+    pub bien: f64,
 }
 
 impl Logro {
     pub fn nuevo(c: &ConfLogro, precios: [f64; 3]) -> Self {
-        Self { c: c.clone(), precios, memoria: 1.0 - c.olvido, e_previa: None, tope: 0.0, premio: 0.0, costo: 0.0, sin_cobrar: 0.0, m: 0.0 }
+        let dura = if c.en_juego > 0.0 { 1.0 - 1.0 / c.en_juego } else { 0.0 };
+        Self { dura, ultimo: 0.0, comun: 0.0, peso: 0.0, bien: 0.0, c: c.clone(), precios, memoria: 1.0 - c.olvido, e_previa: None, tope: 0.0, premio: 0.0, costo: 0.0, sin_cobrar: 0.0, m: 0.0 }
     }
 
     /// El premio de este paso: el del impulso, `r`, y el del resultado. `gastado`: los spikes y las sinapsis del paso anterior.
     pub fn paso(&mut self, e: f64, gastado: (f64, f64), mut r: f64) -> f64 {
         let Some(antes) = self.e_previa.replace(e) else {
             self.tope = e;
+            self.bien = 0.0;
             return r;
         };
         let [b, s, y] = self.precios;
         let gasto = b + s * gastado.0 + y * gastado.1;
         let ingreso = e - antes + gasto;
-        let tol = 0.01 * gasto;
+        let mut tol = 0.01 * gasto;
         self.sin_cobrar += gasto;
+        if self.c.bastante > 0.0 {
+            let da = if ingreso.abs() > tol { ingreso.abs() } else { 0.0 };
+            self.comun += (da - self.comun) / 1000.0;
+            self.peso += (1.0 - self.peso) / 1000.0;
+            tol = tol.max(self.c.bastante * self.comun / self.peso);
+        }
+        if self.dura > 0.0 {
+            self.premio *= self.dura;
+        }
         let mut u = 0.0;
         let mut evento = false;
         if ingreso > tol {
             let lleno = e >= self.tope;
-            let cobro = if lleno { ingreso.max(self.premio) } else { ingreso };
-            self.premio = if lleno { cobro } else { ingreso.max(self.premio * self.memoria) };
+            let cobro;
+            if self.dura > 0.0 {
+                cobro = if lleno { ingreso.max(self.ultimo) } else { ingreso };
+                (self.ultimo, self.premio) = (cobro, cobro.max(self.premio));
+            } else {
+                cobro = if lleno { ingreso.max(self.premio) } else { ingreso };
+                self.premio = if lleno { cobro } else { ingreso.max(self.premio * self.memoria) };
+            }
             self.sin_cobrar = 0.0;
             (u, evento) = (cobro / self.premio.max(self.costo), true);
         } else if ingreso < -tol {
@@ -74,6 +101,7 @@ impl Logro {
             evento = true;
         }
         self.tope = self.tope.max(e);
+        self.bien = u.max(0.0);
         if u > 0.0 {
             r = r.max(self.c.piso * u);
         }
