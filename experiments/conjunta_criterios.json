@@ -225,5 +225,10 @@
   "base": "la 0.5.0 de main (65840ba3)",
   "piloto": "se cortó en la montaña lenta, 6 de 10 vidas, y sin W4, porque la forma del azar cambió. Lo que falta se mide en la confirmación con la forma nueva",
   "antes": "hasta acá la pieza azar era pulso 0.2 por fallo"
+ },
+ "enmienda_3": {
+  "fecha": "2026-12-28, después de leer la confirmación entera",
+  "que_se_vio": "en W4 la red con todo vive 4 240 pasos menos [2 900, 5 590] y mueren 49 de 200 contra 6. Es daño",
+  "que_sigue": "diagnóstico: en W4, con 100 de las mismas semillas (78500 a 78599), todo menos cada pieza. Busca la causa y no decide. Lo que se cambie se confirma en W4 con semillas nuevas, desde 78700, contra la 0.5.0, y en los demás mundos si la red cambia ahí"
  }
 }
