@@ -1,0 +1,24 @@
+## cambios_por_la_vista
+  entera_got                       1.22
+  entera_got_mej                   1.26
+  entera_mej_has                   1.37
+## entera_got_mej contra v04
+  dominar_el_espejo                n100 3300 contra 3.068e+04  mejora 2.738e+04 [2.427e+04, 3.049e+04] gana
+  volver_a_dominar                 n100 2337 contra 1.697e+04  mejora 1.464e+04 [1.101e+04, 1.827e+04] gana
+  primeros_40_al_volver            n100 0.2403 contra 0.389  mejora -0.1487 [-0.2071, -0.09044] daña
+## entera_got_mej contra entera_got
+  dominar_el_espejo                n100 3300 contra 3465  mejora 165.2 [-21.86, 352.3] no daña
+  volver_a_dominar                 n100 2337 contra 2398  mejora 61.47 [-151, 274] no daña
+  primeros_40_al_volver            n100 0.2403 contra 0.2685  mejora -0.02825 [-0.05968, 0.003184] duda
+## entera_mej_has contra v04
+  dominar_el_espejo                n100 3276 contra 3.068e+04  mejora 2.741e+04 [2.433e+04, 3.048e+04] gana
+  volver_a_dominar                 n100 2044 contra 1.697e+04  mejora 1.493e+04 [1.129e+04, 1.857e+04] gana
+  primeros_40_al_volver            n100 0.2538 contra 0.389  mejora -0.1352 [-0.2036, -0.06691] daña
+## entera_mej_has contra entera_got_mej
+  dominar_el_espejo                n100 3276 contra 3300  mejora 23.94 [-344.9, 392.8] duda
+  volver_a_dominar                 n100 2044 contra 2337  mejora 292.3 [1.999, 582.6] gana
+  primeros_40_al_volver            n100 0.2538 contra 0.2403  mejora 0.0135 [-0.03733, 0.06433] duda
+## entera_got contra v04
+  dominar_el_espejo                n100 3465 contra 3.068e+04  mejora 2.722e+04 [2.411e+04, 3.033e+04] gana
+  volver_a_dominar                 n100 2398 contra 1.697e+04  mejora 1.458e+04 [1.096e+04, 1.819e+04] gana
+  primeros_40_al_volver            n100 0.2685 contra 0.389  mejora -0.1205 [-0.1847, -0.05627] daña
