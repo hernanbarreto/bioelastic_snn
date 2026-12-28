@@ -99,8 +99,7 @@ CONDICIONES.update(v04_sol=dict(_V04, **_SOL), v04_sol_mar=dict(_V04, **_SOL, **
 # la red entera con las dos correcciones: vuelve a lo último que aprendió, y practica mientras mejore
 CONDICIONES.update(entera_got_mej=dict(CONDICIONES["entera_got"], ramas=_MEJ))          # la que sigue en medición
 CONDICIONES.update(entera_vue=dict(CONDICIONES["entera"], ramas=_VUE), entera_mej=dict(CONDICIONES["entera"], ramas=_MEJ),
-                   entera_got_mej_des=dict(CONDICIONES["entera_got"], ramas=_MEJ, suficiencia={"despierta": "siempre"}),
-                   entera_got_mej_dsp=dict(CONDICIONES["entera_got"], ramas=_MEJ, suficiencia={"despierta": "sin_pago"}),
+                   entera_got_mej_evi=dict(CONDICIONES["entera_got"], ramas=_MEJ, suficiencia={"evidencia": True}),
                    entera_mej_has=dict(CONDICIONES["entera"], ramas=_MEJ, sueno={**SUENO_DEFECTO, "hasta_ramas": True}))
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
 _OPUESTOS = {"carro": ((0, 1),), "w4": ()}

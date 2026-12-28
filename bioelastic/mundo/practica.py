@@ -78,14 +78,13 @@ class Practica:
             suf.cerrada = True
             suf.cambios.append((suf.t, True))
         suf.A = suf.M = 0.0
-        self.fase, ram.sor = None, self.de.sor
+        self.fase = None
         ram.anota(que)
         return self._poner(ram, self.de.pesos)
 
     def cancelar(self, ram) -> None:
         if self.fase is not None:
             self._poner(ram, self.de.pesos)
-            ram.sor = self.de.sor
         self.fase = self.copia = None
 
     def paso(self, ram, suf, antes: bool, sabe: bool) -> tuple[int, bool] | None:
@@ -109,8 +108,6 @@ class Practica:
                 self.copia = [w.copy() for w in o.pesos]
             self.fase, self.quedan, self.n, self.k = "practica", T * 2 ** o.vueltas, 0.0, 0
             self.ingreso, self.pasos = 0.0, 0
-            if ram.sor is not None:
-                ram.sor = ram.sor.copia()                   # la copia se equivoca a su manera
             ram.anota("practica")
             return self._poner(ram, self.copia), True
         self.quedan -= u
@@ -137,7 +134,6 @@ class Practica:
                 o.tasa, o.mejoraba = tasa, True
                 for a, w in zip(o.pesos, ram.vivos):
                     a[...] = w
-                o.sor = ram.sor
                 o.n, o.k, o.vueltas, self.copia, self.espera = self.n, self.k, 0, None, 0.0
                 return self._volver(ram, suf, "adopta"), False
             for a, w in zip(self.copia, ram.vivos):

@@ -8,7 +8,9 @@ Hasta el reposo hay energía, y ahí la candidata y la 0.5.0 sin la pieza son la
 corteza tiene cuatro símbolos, así que no entran los diez dígitos. En Python: el núcleo no tiene mundos sin energía.
 
 La primera medición (atento_criterios.json, results/atento) encontró una vida de 10 que no despertaba. La segunda (atento2_criterios.json,
-results/atento2) mide la pieza corregida, y en la mitad de las vidas el banco llega mientras practica y no en reposo.
+results/atento2) midió esa pieza corregida, y en la mitad de las vidas el banco llegaba mientras practica y no en reposo: 4 de 20 no despertaban, o
+tarde. Las dos eran de la sorpresa por el símbolo (224d7c86), que ya no está en esta rama. La tercera (atento3_criterios.json, results/atento3) mide
+no declararse conforme sin evidencia (suficiencia.py, evidencia).
 
     python experiments/exp_atento.py correr primera [i n]      # retoma desde la caché; i de n: solo esa parte de las semillas
     python experiments/exp_atento.py leer
@@ -30,7 +32,7 @@ from bioelastic.mundo import desafios as D
 from bioelastic.mundo import pong as PG
 from bioelastic.mundo.juegos import AgenteCerebro
 
-CUAL = os.environ.get("ATENTO", "atento2")
+CUAL = os.environ.get("ATENTO", "atento3")
 CRITERIOS = json.loads((X.RAIZ / "experiments" / f"{CUAL}_criterios.json").read_text())
 SALIDA = X.RAIZ / "results" / CUAL
 
@@ -62,33 +64,44 @@ def banco(ag, s: int) -> dict:
         return [float(np.mean([int(np.argmax(red.red.forward(entra(x)[red.sentidos].astype(np.float32))[-1])) == d for x in F[d]])) for d in range(4)]
 
     def ver(ii):
-        bien = []
+        bien, vio = [], out.setdefault("evento", [])
         for x, y in zip(B.imagenes(Xtr[ii]), ytr[ii]):
+            e0 = red.cuenta["eventos"]
             red.percibir(entra(x), None)
             bien.append(int(np.argmax(red.pred)) == int(y))
             red.resultado(int(y), True, 1.0, E=None)
             while red.pendientes > 0:                        # dormida, el mundo espera
                 red.resultado(0, False, 1.0, E=None)
+            vio.append(red.cuenta["eventos"] > e0)
         return bien
     c0 = dict(red.cuenta)
     for t in range(2):
         ver(rng.choice(np.flatnonzero(np.isin(ytr, (2 * t, 2 * t + 1))), K["por_tarea"], replace=False))
         out[f"tras_{t}"] = acierto()
-    out.update({k: float(red.cuenta[k] - c0[k]) for k in ("eventos", "repasos")}, final=float(np.mean(out["tras_1"])))
+    # desde qué imagen aprende: la primera de 20 seguidas en que al menos la mitad abrió la corteza
+    v = np.convolve(out.pop("evento"), np.ones(20), "valid") >= 10
+    out.update({k: float(red.cuenta[k] - c0[k]) for k in ("eventos", "repasos")}, desde=int(np.argmax(v)) if v.any() else len(v), final=float(np.mean(out["tras_1"])))
     I = jugar(ag, CRITERIOS["vuelta"], s + 500000)
     out.update(juego_20=float(np.mean(I[:20])), juego_resto=float(np.mean(I[20:])))
     bien = ver(rng.choice(np.flatnonzero(ytr < 4), K["otra_vez"], replace=False))
+    out.pop("evento")
     out.update(otra_50=float(np.mean(bien[:50])), otra_200=float(np.mean(bien[50:200])), otra_final=float(np.mean(acierto())),
-               despierta=red.cuenta.get("sorpresas", 0), camino=[h[1] for h in red.ram.historia] if red.ram else [])
+               camino=[h[1] for h in red.ram.historia] if red.ram else [])
     return out
+
+
+def gasto(c: dict) -> float:
+    """Lo que cuesta aprender, en energía: como en exp_desafios."""
+    return 1e-6 * c["spk_aprender"] + 4e-8 * (c["syn_red"] + c["syn_lectura"] + c["syn_lateral"] + c.get("syn_ramas", 0.0))
 
 
 def quieta(ag, s: int) -> dict:
     red = ag.red
     c0 = dict(red.cuenta)
     I = jugar(ag, CRITERIOS["quieta"], s + 600000, tapada=True)
-    return {"quieta_acierto": float(np.mean(I)), "quieta_despierta": red.cuenta.get("sorpresas", 0) - c0.get("sorpresas", 0),
-            "quieta_eventos": float(red.cuenta["eventos"] - c0["eventos"]), "quieta_en_reposo": bool(red.sabe)}
+    out = {"quieta_acierto": float(np.mean(I)), "quieta_eventos": float(red.cuenta["eventos"] - c0["eventos"]), "quieta_gasto": gasto(red.cuenta) - gasto(c0)}
+    J = jugar(ag, CRITERIOS["vuelta"], s + 700000)              # y al volver la energía, ¿juega como antes?
+    return {**out, "quieta_vuelve_20": float(np.mean(J[:20])), "quieta_vuelve": float(np.mean(J)), "quieta_ramas": len(red.ram.R) if red.ram else 0}
 
 
 def vida(s: int) -> dict:
@@ -106,7 +119,7 @@ def vida(s: int) -> dict:
                 b = copy.deepcopy(ag)
                 d = X.CONDICIONES[c].get("suficiencia")
                 if b.red.suf is not None:
-                    b.red.suf.despierta = d.get("despierta") if isinstance(d, dict) else None
+                    b.red.suf.evidencia = isinstance(d, dict) and d.get("evidencia", False)
                 q.update(f(b, s))
             R[c] = q
     return R
@@ -121,18 +134,20 @@ def ic(d) -> tuple[float, float, float]:
 def leer() -> None:
     V = [json.loads(f.read_text()) for f in sorted(SALIDA.glob("s*.json"))]
     conds = [c for q in CRITERIOS["parten_de"].values() for c in q]
-    claves = [k for k, v in V[0]["entera_got_mej_dsp"].items() if isinstance(v, (int, float))]
+    claves = [k for k, v in V[0][conds[1]].items() if isinstance(v, (int, float))]
     print(f"{len(V)} vidas. Ya sabían al llegar el banco:", {c: sum(v[c].get("sabia", v[c]["en_reposo"]) for v in V) for c in conds})
     for q in sorted({v[conds[0]].get("llega", "reposo") for v in V}):
-        W = [v["entera_got_mej_dsp"] for v in V if v[conds[0]].get("llega", "reposo") == q]
-        print(f"llega en {q}: despertaron {sum(w['despierta'] > 0 for w in W)} de {len(W)}; final del banco:",
+        W = [v[conds[1]] for v in V if v[conds[0]].get("llega", "reposo") == q]
+        if "desde" not in W[0]:
+            continue
+        print(f"llega en {q}: aprenden desde antes de la imagen 200, {sum(w['desde'] < 200 for w in W)} de {len(W)}, la más tardía en la {max(w['desde'] for w in W)}; final del banco:",
               {c: round(float(np.mean([v[c]["final"] for v in V if v[conds[0]].get("llega", "reposo") == q])), 3) for c in conds})
     for k in claves:
         print(f"{k:18s}", "  ".join(f"{c} {np.mean([v[c][k] for v in V]):.3f}" for c in conds if k in V[0][c]))
     for a, b in CRITERIOS["comparaciones"]:
         U = [v for v in V if v["entera_got_mej"].get("sabia", v["entera_got_mej"]["en_reposo"])]
         print(f"\n{a} contra {b}, {len(U)} pares que ya sabían, IC del 97.5 %")
-        for k in ("final", "juego_20", "juego_resto", "otra_50", "otra_200", "otra_final", "quieta_acierto"):
+        for k in ("final", "juego_20", "juego_resto", "otra_50", "otra_200", "otra_final", "quieta_acierto", "quieta_vuelve_20", "quieta_vuelve"):
             if k not in U[0][a] or k not in U[0][b]:
                 continue
             print("  {:16s} {:+.3f} [{:+.3f}, {:+.3f}]".format(k, *ic([v[a][k] - v[b][k] for v in U])))

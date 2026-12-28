@@ -12,7 +12,7 @@ use crate::modos::Circuito;
 use crate::profunda::{nacer, volver, ConfProfundidad, Siguiente};
 use crate::ramas::{ConfRamas, Decisor, Ramas, Vivos};
 use crate::red::Red;
-use crate::suficiencia::{ConfSuficiencia, Sorpresa, Suficiencia};
+use crate::suficiencia::{ConfSuficiencia, Suficiencia};
 use crate::suma::suma;
 
 /// Los genes que usa la vida (`mundo/genoma.py`); los valores llegan de Python.
@@ -156,7 +156,6 @@ pub struct Cuenta {
     pub sesgo_explorar: f64,
     pub silencio: f64,
     pub pasos_sabe: f64,
-    pub sorpresas: f64,
     pub syn_ramas: f64,
     /// Lo que cuesta el hipocampo, se cobre o no.
     pub spk_giro: f64,
@@ -363,9 +362,6 @@ pub struct Cerebro {
     pub aprendiendo: bool,
     pub(crate) spk: f64,
     pub(crate) syn: f64,
-    /// La sorpresa sostenida saca del reposo (suficiencia.despierta); con ramas, cada una lleva la suya.
-    despierta: bool,
-    sor: Option<Sorpresa>,
     pub(crate) sueno: Option<Sueno>,
     pub(crate) pendientes: i64,
     pub(crate) a_prev: usize,
@@ -593,7 +589,7 @@ impl Cerebro {
             wx: vec![0.0; n_acc * nf],
             b: vec![0.0; n_acc],
         });
-        let mut ramas = match &c.ramas {
+        let ramas = match &c.ramas {
             Some(r) => {
                 let vuelta = if c.profundidad.is_some() { red.y.len() } else { 0 };
                 let corteza = if ramas_accion { 0 } else { red.w.len() + red.b.len() + vuelta };
@@ -601,17 +597,6 @@ impl Cerebro {
             }
             None => None,
         };
-        let despierta = match c.suficiencia.as_ref().and_then(|s| s.despierta.as_deref()) {
-            None => false,
-            Some("siempre" | "sin_pago") => true,
-            Some(x) => return Err(format!("despierta {x:?}: siempre o sin_pago")),
-        };
-        if let Some(r) = ramas.as_mut().filter(|_| despierta) {
-            if ramas_accion || !r.nota_al_ver() || c.ramas.as_ref().unwrap().practica && !c.ramas.as_ref().unwrap().directa {
-                return Err("despierta con ramas: solo en toda la red, con reconoce ver y con la práctica directa".into());
-            }
-            r.sorpresas.push(Sorpresa::nueva(ns));
-        }
         Ok(Self {
             ramas,
             ramas_accion,
@@ -672,8 +657,6 @@ impl Cerebro {
             aprendiendo: true,
             spk: 0.0,
             syn: 0.0,
-            despierta,
-            sor: (despierta && c.ramas.is_none()).then(|| Sorpresa::nueva(ns)),
             sueno,
             pendientes: 0,
             a_prev: 0,
@@ -822,11 +805,6 @@ impl Cerebro {
                 self.cuenta.syn_ramas += n;
             }
         }
-        if self.despierta && energia.is_none() && !dormia && self.pendientes <= 0 && self.ramas.is_some() {
-            let (r, s, mut v) = self.con_ramas().unwrap();
-            let (n, otra) = r.sin_pago(&mut v, s.unwrap(), vigilaba);
-            self.otra_rama(n, otra);
-        }
         self.cuenta.pasos += 1;
         self.cuenta.necesidad += necesidad.clamp(0.0, 1.0);
         if let Some(e) = energia {
@@ -868,9 +846,6 @@ impl Cerebro {
                 self.error > theta + delta || dif > delta
             };
             self.cuenta.modo_aprender += self.aprendiendo as u8 as f64;
-            if self.despierta {
-                self.sorprender(err, energia.is_none());
-            }
         }
         if self.congelada || !valido || !self.hay_previo {
             return;
@@ -887,42 +862,6 @@ impl Cerebro {
             return;
         }
         self.evento(simbolo);
-    }
-
-    fn otra_rama(&mut self, n: f64, otra: bool) {
-        self.syn += n;
-        self.cuenta.syn_ramas += n;
-        if otra {
-            self.ea.fill(0.0);
-            self.ec.fill(0.0);
-            self.e_vale = false;
-        }
-    }
-
-    /// Reposo atento: lo que falla al anticipar, contra lo suyo. Si se sostiene, despierta.
-    fn sorprender(&mut self, err: f64, sin_pago: bool) {
-        let sabe = self.sabe();
-        let puede = sin_pago || self.c.suficiencia.as_ref().unwrap().despierta.as_deref() == Some("siempre");
-        let sor = match self.ramas.as_mut() {
-            Some(r) => {
-                let i = r.sor;
-                &mut r.sorpresas[i]
-            }
-            None => self.sor.as_mut().unwrap(),
-        };
-        self.syn += sor.paso(err, puede.then_some(&self.e[..self.sentidos.len()]), sabe);
-        if !(puede && sor.avisa()) {
-            return;
-        }
-        self.cuenta.sorpresas += 1.0;
-        if let Some(s) = self.sor.as_mut() {
-            s.avisada();
-            self.suf.as_mut().unwrap().abrir();
-            return;
-        }
-        let (r, s, mut v) = self.con_ramas().unwrap();
-        let n = r.despertar(&mut v, s.unwrap());
-        self.otra_rama(n as f64, true);
     }
 
     /// El evento de plasticidad: la corteza aprende con la percepción anterior y el símbolo que llegó.

@@ -117,11 +117,10 @@ from collections import deque
 import numpy as np
 
 from .practica import Practica
-from .suficiencia import Sorpresa
 
 
 class Rama:
-    __slots__ = ("alcanza", "casos", "iguales", "k", "marcas", "mejoraba", "n", "pesos", "rango", "saltos", "sor", "tasa", "usada", "usos", "visto", "vueltas")
+    __slots__ = ("alcanza", "casos", "iguales", "k", "marcas", "mejoraba", "n", "pesos", "rango", "saltos", "tasa", "usada", "usos", "visto", "vueltas")
 
     def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
         self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
@@ -130,7 +129,6 @@ class Rama:
         self.usos = [int(usada)]                # el último paso de cada vez que sirvió
         self.n, self.k, self.vueltas = 0.0, 0, 0        # en reposo: oportunidades, fallos y prácticas sin mejorar (practica.py)
         self.casos: list[np.ndarray] = []       # percepciones de su situación, en uint8 (mantiene)
-        self.sor: Sorpresa | None = None        # lo que se equivoca al anticipar en lo suyo (despierta)
         self.saltos = 0                         # búsquedas seguidas en que se la probó y no se la eligió
         self.iguales: list[Rama] = []           # las que se ven igual aunque el rango no lo diga: lo mostraron los fallos (reconoce="ver")
         self.marcas: dict[int, tuple[float, int]] = {}      # contrasta: por id de otra, lo más que se le pareció esto, y en cuántos tramos
@@ -164,7 +162,7 @@ class Ramas:
         if vuelve and reconoce != "ver":
             raise ValueError("vuelve: solo con reconoce ver")
         self.vuelve = bool(vuelve)
-        self.sor: Sorpresa | None = None        # la de la rama abierta; la pone la red si la suficiencia despierta con la sorpresa
+        self.estaba: Rama | None = None         # la que estaba abierta cuando se quedó sin energía que contar (sin_energia)
         if orden not in ("vista", "mano", "azar"):
             raise ValueError(f"orden {orden!r}: vista, mano o azar")
         if orden != "vista" and reconoce != "ver":
@@ -415,7 +413,6 @@ class Ramas:
             r.rango = float(self.piso)
         if self.mantiene:
             r.casos = list(self.casos)
-        r.sor = self.sor
         self.historia.append((self.t, "guarda" if alcanza else "guarda a medias", len(self.R)))
         if self.mantiene:
             self._juntar()
@@ -428,9 +425,6 @@ class Ramas:
         for w, a in zip(self.vivos, r.pesos):
             w[...] = a
         self.abierta = self.t
-        if self.sor is not None:
-            self.sor = r.sor
-            self.sor.s = 0.0
         self._desde(r.visto)
         return self.n
 
@@ -552,8 +546,6 @@ class Ramas:
         self.actual, self.dejada = mejor if sigue else None, None
         if not sigue:
             self.lados, self.duena = [], None
-            if self.sor is not None:
-                self.sor = Sorpresa(len(self.cerca))
         self.prueba = False
         self._elegida(mejor, [q for _, q in self.aguante])
         # recién salida de lo suyo puede ser la caída misma: la copia empieza en la situación de la que viene
@@ -591,32 +583,63 @@ class Ramas:
             self.partida, self.aviso = self.actual, aviso
         return n + self._recordar(suf)
 
-    def despertar(self, suf) -> int:
-        """Falla al anticipar mucho más que nunca en lo suyo, sin haber perdido energía: busca, y si nada es de esto aprende en una copia."""
-        v = self.sor.avisada()
-        if self.practica is not None and self.practica.fase is not None:
-            self.practica.cancelar(self)
-        suf.abrir()
-        self.anota("sorpresa")
-        self.cerca, self.corta = v, v.copy()
-        if self.prueba:
-            self.aguante.append((self.van, self.actual))
-            return self._siguiente(suf)
-        n = self.guardar(True) if self.actual is None else 0
-        self.actual.usada, self.partida = self.t, None
-        self._usar(self.actual)
-        return n + self._recordar(suf)
+    def sin_energia(self, suf) -> tuple[int, bool]:
+        """Un paso sin energía que contar (suficiencia.py, evidencia): nada puede decir si lo que sabe alcanza. Si lo que ve es de otra guardada, sigue
+        en esa. Si no, y pasó un rato, deja el reposo o la práctica y aprende en una copia. Lo guardado queda intacto."""
+        aviso = self._avisa() if self.contrasta else None
+        rato = suf.a_oscuras() and suf.hace > self._cada        # antes, lo que tarda en saber qué ve: puede ser de otra guardada
+        if aviso is None and not (rato and suf.cerrada):
+            return 0, False
+        n = self._dejar(suf)
+        if aviso is not None:
+            r = self.actual = aviso[0]
+            self.cerca, self.corta = r.visto.copy(), r.visto.copy()
+            n += self._abrir(r)
+            suf.hace = 0
+            suf.poner(r.alcanza)                # una a medias sigue aprendiendo; una completa, hasta que pase un rato
+            self.anota("ve otra a oscuras")
+        else:
+            self.anota("a oscuras")
+            self.actual, self.lados, self.duena = None, [], None
+            self._desde(self.cerca)
+            suf.poner(False)
+        self.prueba, self.cola, self.aguante, self.dejada, self.partida, self.aviso = False, [], [], None, None, None
+        return n, True
 
-    def sin_pago(self, suf, antes: bool) -> tuple[int, bool]:
-        """Un paso sin energía que contar: no hay fallos, y solo la vista puede decir que esto es de otra. Tampoco se puede saber si practicar
-        mejora: deja la práctica y vuelve a lo guardado."""
-        if self.practicando:
+    def _dejar(self, suf) -> int:
+        """Guarda la abierta antes de cambiarla. Sin energía, la primera que se deja es a la que se vuelve."""
+        if self.practica is not None:
             self.practica.cancelar(self)
-            self.anota("deja de practicar")
-            return self.n, True
-        if self.contrasta and suf.premio > 0 and self._avisa() is not None:
-            return self._cambio(suf, antes), True
-        return 0, False
+        n = 0
+        if not suf.cerrada or self.actual is None:              # aprendía: lo que lleva queda a medias
+            n = self.guardar(suf.cerrada)
+        if self.contrasta:
+            self._guardar_marcas()
+        self.actual.usada = self.t
+        self._usar(self.actual)
+        if self.estaba is None:
+            self.estaba = self.actual
+        return n
+
+    def con_energia(self, suf) -> int:
+        """Volvió la energía: repone la que estaba. Lo aprendido a oscuras queda guardado, salvo que se viera lo mismo que en aquella."""
+        r, self.estaba = self.estaba, None
+        if self.actual is r:
+            return 0
+        n = 0
+        if self.actual is None and self._normal(self.cerca, r):
+            self.anota("se veía lo mismo")
+        else:
+            n = self._dejar(suf)
+            self.estaba = None
+        self.actual = r
+        n += self._abrir(r)
+        self.prueba, self.cola, self.aguante, self.dejada, self.partida, self.aviso = False, [], [], None, None, None
+        self.cerca, self.corta = r.visto.copy(), r.visto.copy()
+        suf.poner(r.alcanza)
+        suf.hace = 0
+        self.anota("volvió la energía")
+        return n
 
     def sostener(self) -> int:
         """Pasa un paso y se paga el sostén de lo guardado; dormida, es lo único que ocurre."""
