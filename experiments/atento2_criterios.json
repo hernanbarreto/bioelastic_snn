@@ -1,0 +1,63 @@
+{
+ "cuando": "2026-12-28, después de leer la primera medición y antes de correr ninguna vida con estas semillas",
+ "pregunta": "¿la pieza corregida despierta siempre que llega algo nuevo sin energía de por medio, en reposo o practicando, sin olvidar lo que sabía y sin despertar donde nada cambió?",
+ "de_donde": "la primera medición: 9 de 10 despertaron. En la 64005 la marca había subido a 53 mientras practicaba en la copia, y en reposo la sorpresa no pasaba de 6. Corrección: la marca se mide solo en reposo, la copia que practica lleva su propia cuenta, y sin energía deja la práctica y vuelve a lo guardado. Con la corrección, en diseño: la 64005 despierta en los dos casos y la 700 también. Costo visto en piloto con energía, 38 vidas de 230 000 pasos: despierta de más 0.7 veces por vida, antes 0.08",
+ "parten_de": {
+  "entera_got_mej_dsp": [
+   "entera_got_mej",
+   "entera_got_mej_dsp"
+  ],
+  "v04": [
+   "v04"
+  ]
+ },
+ "condiciones_dichas": {
+  "v04": "la red vigente, 0.4.0. No tiene suficiencia, así que nunca está en reposo: juega los mismos pasos que jugó la otra hasta llegar a él",
+  "entera_got_mej": "la 0.5.0 propuesta, sin la pieza",
+  "entera_got_mej_dsp": "la candidata: la misma, y donde no hay energía que contar la despierta la sorpresa sostenida (suficiencia.despierta = sin_pago)"
+ },
+ "minimo": 10000,
+ "tope": 40000,
+ "vuelta": 3000,
+ "quieta": 5000,
+ "banco": {
+  "por_tarea": 2000,
+  "prueba": 250,
+  "otra_vez": 1000
+ },
+ "semillas": {
+  "primera": [
+   64020,
+   64040
+  ]
+ },
+ "comparaciones": [
+  [
+   "entera_got_mej_dsp",
+   "entera_got_mej"
+  ],
+  [
+   "entera_got_mej_dsp",
+   "v04"
+  ],
+  [
+   "entera_got_mej",
+   "v04"
+  ]
+ ],
+ "se_lee": "una vez, con las 20. IC del 97.5 %, pareado por semilla, y por separado según cómo llega el banco",
+ "decide": "entra en la 0.5.0 si despiertan 19 o 20 de 20 y no pierde el juego ni la quietud. Con 18 o menos el hueco sigue abierto y se vuelve a la causa",
+ "que_refutaria": {
+  "la_despierta": "no despiertan 2 vidas o más",
+  "no_pisa": "al volver al juego acierta menos que la red sin la pieza con el IC entero",
+  "ambas_conviven": "al volver al banco, lo que anticipa antes de ver las primeras 50 etiquetas está cerca del azar, 0.25",
+  "sigue_en_reposo": "en la quietud despierta más de 1 vez por vida en promedio"
+ },
+ "llega_practicando": true,
+ "quieta_en": [
+  "entera_got_mej",
+  "entera_got_mej_dsp"
+ ],
+ "llega": "semillas pares: el banco llega en reposo. Impares: llega practicando, pasados 300 pasos de una vuelta de práctica",
+ "criterio_principal": "cuántas de las 20 vidas despiertan. Con 20 de 20, la cota inferior exacta del 97.5 % de una cola es 0.83; con 19, 0.75"
+}

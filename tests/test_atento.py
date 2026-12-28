@@ -1,4 +1,4 @@
-"""Reposo atento (suficiencia.py): lo nuevo despierta a la que ya sabía, y nada más que lo nuevo."""
+"""Sin evidencia no se declara conforme (suficiencia.py, evidencia): donde no hay energía que contar aprende aparte, y al volver repone lo que estaba."""
 from __future__ import annotations
 
 import numpy as np
@@ -6,42 +6,23 @@ import pytest
 
 from bioelastic.mundo.cerebro import CerebroTasas
 from bioelastic.mundo.genoma import Genoma
-from bioelastic.mundo.suficiencia import Sorpresa, Suficiencia
+from bioelastic.mundo.suficiencia import Suficiencia
 
 RECUERDOS = {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True, "vuelve": True, "mejora": True}
+JUEGO, NUEVO = ((0, 1, 2), (0, 1, 2)), ((3, 4, 5), (2, 0, 1))
 
 
-def _pasos(q: Sorpresa, errores) -> int:
-    """Cuántas veces avisa."""
-    n = 0
-    for e in errores:
-        q.paso(float(e), np.ones(3, np.float32))
-        if q.avisa:
-            q.avisada()
-            n += 1
-    return n
+def test_un_rato_es_el_doble_de_lo_que_suele_pasar_entre_dos_consecuencias():
+    s = Suficiencia(evidencia=True)
+    for t in range(4000):
+        s.paso(0.5 if t % 40 == 0 else -0.01, 0.01)
+    espera = next(k for k in range(1, 1000) if s.a_oscuras())
+    assert 60 <= espera + 39 <= 100
 
 
-def test_su_propia_variacion_no_la_sorprende():
-    avisos = [_pasos(Sorpresa(3), np.random.default_rng(s).beta(1, 6, 20000)) for s in range(20)]
-    assert np.mean(avisos) <= 0.5
-
-
-def test_fallar_sostenido_la_sorprende_enseguida_y_un_error_suelto_no():
-    r = np.random.default_rng(0)
-    q = Sorpresa(3)
-    assert _pasos(q, r.beta(1, 9, 5000)) == 0 and _pasos(q, [1.0]) == 0 and _pasos(q, r.beta(1, 9, 200)) == 0
-    assert _pasos(q, np.full(60, 0.8)) >= 1
-
-
-def test_despierta_admite_dos_formas():
-    with pytest.raises(ValueError):
-        Suficiencia(despierta="a_veces")
-
-
-def _red(despierta: str | None) -> CerebroTasas:
+def _red(evidencia: bool) -> CerebroTasas:
     return CerebroTasas(10, 3, Genoma.defecto().valores(), np.random.default_rng(4), semilla=4, sentidos=np.arange(8), sueno=None, periodo_critico=200,
-                        suficiencia={"despierta": despierta}, ramas=RECUERDOS)
+                        suficiencia={"evidencia": evidencia}, ramas=RECUERDOS)
 
 
 def _ver(red, lineas, simbolos, n: int, E: float | None) -> None:
@@ -54,36 +35,62 @@ def _ver(red, lineas, simbolos, n: int, E: float | None) -> None:
         red.resultado(simbolos[t % len(lineas)], True, 1.0, E=E)
 
 
-def _que_sabe(despierta: str | None) -> CerebroTasas:
-    red = _red(despierta)
-    _ver(red, (0, 1, 2), (0, 1, 2), 3000, 1.0)
-    red.suf.cerrada, red.suf.premio = True, 1.0          # lo que sabe le alcanza
+def _que_sabe(evidencia: bool = True, practicando: bool = False) -> CerebroTasas:
+    red = _red(evidencia)
+    _ver(red, *JUEGO, 3000, 1.0)
+    red.suf.cerrada, red.suf.premio, red.suf.intervalo, red.suf.hace = True, 1.0, 50, 0          # lo que sabe le alcanza
     red.ram.guardar(True)
+    if practicando:
+        _ver(red, *JUEGO, 5, 1.0)
+    assert red.ram.practicando == practicando
     return red
 
 
-def test_en_reposo_y_sin_energia_lo_nuevo_se_aprende_y_lo_guardado_queda():
-    nuevo = ((3, 4, 5), (2, 0, 1), 1500, None)
-    sin, con = _que_sabe(None), _que_sabe("sin_pago")
-    guardado = [w.copy() for w in con.ram.R[0].pesos]
-    e0 = sin.cuenta["eventos"], con.cuenta["eventos"]
-    _ver(sin, *nuevo)
-    _ver(con, *nuevo)
-    assert sin.cuenta["eventos"] == e0[0]                # sin la pieza no aprende nada
-    assert con.cuenta["eventos"] > e0[1] + 1000 and con.cuenta["sorpresas"] == 1
-    assert con.error < 0.4 < sin.error
-    assert all(np.array_equal(a, b) for a, b in zip(guardado, con.ram.R[0].pesos))
+def _pesos(red) -> list[np.ndarray]:
+    return [w.copy() for w in red.ram.R[0].pesos]
 
 
-def test_en_reposo_y_sin_energia_lo_de_siempre_no_la_despierta():
-    red = _que_sabe("sin_pago")
+def _iguales(a, b) -> bool:
+    return all(np.array_equal(x, y) for x, y in zip(a, b))
+
+
+@pytest.mark.parametrize("practicando", [False, True])
+def test_a_oscuras_aprende_aparte_y_al_volver_repone_la_que_estaba(practicando):
+    red = _que_sabe(practicando=practicando)
+    sabia, e0 = _pesos(red), red.cuenta["eventos"]
+    _ver(red, *NUEVO, 1500, None)
+    assert red.cuenta["eventos"] - e0 > 1300 and red.error < 0.4 and not red.sabe
+    assert _iguales(sabia, _pesos(red))
+    _ver(red, *JUEGO, 1, 1.0)
+    assert red.suf.cerrada and red.ram.actual is red.ram.R[0] and _iguales(sabia, red.sinapsis_de_rama()) and len(red.ram.R) == 2
+
+
+def test_sin_la_pieza_en_reposo_no_aprende_nada():
+    red = _que_sabe(evidencia=False)
     e0 = red.cuenta["eventos"]
-    _ver(red, (0, 1, 2), (0, 1, 2), 3000, None)
-    assert red.sabe and red.cuenta.get("sorpresas", 0) == 0 and red.cuenta["eventos"] == e0
+    _ver(red, *NUEVO, 1500, None)
+    assert red.cuenta["eventos"] == e0 and red.error > 0.4
 
 
-def test_donde_hay_energia_sin_pago_es_la_misma_red():
-    a, b = _red(None), _red("sin_pago")
+def test_otra_vez_a_oscuras_sigue_en_lo_que_habia_aprendido():
+    red = _que_sabe()
+    _ver(red, *NUEVO, 4000, None)
+    _ver(red, *JUEGO, 2500, 1.0)
+    _ver(red, *NUEVO, 60, None)
+    assert red.ram.actual is red.ram.R[1] and not red.suf.cerrada and red.error < 0.6
+
+
+def test_si_a_oscuras_ve_lo_mismo_no_guarda_otra():
+    red = _que_sabe()
+    red.ram.R[0].rango = 0.5
+    sabia = _pesos(red)
+    _ver(red, *JUEGO, 1000, None)
+    _ver(red, *JUEGO, 1, 1.0)
+    assert len(red.ram.R) == 1 and _iguales(sabia, red.sinapsis_de_rama())
+
+
+def test_donde_hay_energia_es_la_misma_red():
+    a, b = _red(False), _red(True)
     for red in (a, b):
         for t in range(1500):
             x = np.zeros(10)
@@ -91,4 +98,4 @@ def test_donde_hay_energia_sin_pago_es_la_misma_red():
             red.percibir(x, None)
             red.aprender(0.1 * (t % 3 - 1), 1.0)
             red.resultado(t * 7 % 4, True, 0.5, E=1.0 + 0.1 * (t % 5 == 0))
-    assert a._syn == b._syn and all(np.array_equal(x, y) for x, y in zip(a.sinapsis_de_rama(), b.sinapsis_de_rama()))
+    assert a._syn == b._syn and _iguales(a.sinapsis_de_rama(), b.sinapsis_de_rama())
