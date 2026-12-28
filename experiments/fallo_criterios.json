@@ -9,23 +9,123 @@
  "la_refuta": "para la 1, que v04_red_suf no tarde más que v04. Para la 2, que v04_red_fallo tarde más que v04, con el IC entero del lado malo, en dominar la secuencia o la calle cruzada",
  "si_sale": "con esa compuerta sobran, además, la necesidad de energía, su parte prospectiva, la de información y los modos: las reemplaza una sola señal. Y se cierra la tensión con la regla 10",
  "brazos": {
-  "v030": {"explorar": 0.0, "silencio": false, "sustento": false, "retro": null, "eta": 0.3},
-  "v04": {"explorar": 1000.0, "silencio": true, "sustento": true, "retro": 0.0, "eta": 0.1},
-  "v04_red": {"base": "v04", "sin": ["modo", "rafaga", "reactivacion"]},
-  "v04_red_suf": {"base": "v04_red", "suficiencia": true},
-  "v04_red_fallo": {"base": "v04_red", "suficiencia": true, "compuerta": "siempre"},
-  "v04_fallo": {"base": "v04", "suficiencia": true, "compuerta": "siempre"}
+  "v030": {
+   "explorar": 0.0,
+   "silencio": false,
+   "sustento": false,
+   "retro": null,
+   "eta": 0.3
+  },
+  "v04": {
+   "explorar": 1000.0,
+   "silencio": true,
+   "sustento": true,
+   "retro": 0.0,
+   "eta": 0.1
+  },
+  "v04_red": {
+   "base": "v04",
+   "sin": [
+    "modo",
+    "rafaga",
+    "reactivacion"
+   ]
+  },
+  "v04_red_suf": {
+   "base": "v04_red",
+   "suficiencia": true
+  },
+  "v04_red_fallo": {
+   "base": "v04_red",
+   "suficiencia": true,
+   "compuerta": "siempre"
+  },
+  "v04_fallo": {
+   "base": "v04",
+   "suficiencia": true,
+   "compuerta": "siempre"
+  }
  },
  "brazos_nota": "los sesgos no salen: en la 0.3.0 su falta atrasa CartPole. v030 va con todos sus valores escritos: es la misma red aunque el default del paquete cambie. El crítico no cambia",
- "etapa_1": {"mundos": {"desafios": [61000, 61200], "calle": [61200, 61400], "carro": [61400, 61600]}, "brazos": ["v030", "v04", "v04_red", "v04_red_suf", "v04_red_fallo"]},
- "etapa_2": {"cuando": "si v04_red_fallo no tarda más que v04 en la etapa 1. Si no, se lee y se para",
-  "mundos": {"w4": [61600, 62000], "pong": [62000, 62200], "atrapar": [62200, 62300], "acrobot": [62300, 62400], "montana": [62400, 62500]},
-  "brazos": ["v030", "v04", "v04_red_fallo", "v04_fallo"], "tambien": "v04_fallo en los tres mundos de la etapa 1: separa la compuerta de las piezas que salen"},
+ "etapa_1": {
+  "mundos": {
+   "desafios": [
+    61000,
+    61200
+   ],
+   "calle": [
+    61200,
+    61400
+   ],
+   "carro": [
+    61400,
+    61600
+   ]
+  },
+  "brazos": [
+   "v030",
+   "v04",
+   "v04_red",
+   "v04_red_suf",
+   "v04_red_fallo"
+  ]
+ },
+ "etapa_2": {
+  "cuando": "si v04_red_fallo no tarda más que v04 en la etapa 1. Si no, se lee y se para",
+  "mundos": {
+   "w4": [
+    61600,
+    62000
+   ],
+   "pong": [
+    62000,
+    62200
+   ],
+   "atrapar": [
+    62200,
+    62300
+   ],
+   "acrobot": [
+    62300,
+    62400
+   ],
+   "montana": [
+    62400,
+    62500
+   ]
+  },
+  "brazos": [
+   "v030",
+   "v04",
+   "v04_red_fallo",
+   "v04_fallo"
+  ],
+  "tambien": "v04_fallo en los tres mundos de la etapa 1: separa la compuerta de las piezas que salen"
+ },
  "miradas": "una por mundo. Se amplía, una vez y con el doble, solo el mundo donde la duda cambie la decisión",
  "confianza": 0.975,
  "decide": {
   "regla": "la 13 de README 2.5: el balance contra la red vigente en la vida entera, y contra la 0.4.0 para decir si la mejora",
-  "orden": ["cuánto tarda en dominar: las cinco fases de la secuencia, la calle cruzada, CartPole", "cuánto acierta y vive: visitas, retornos, nivel de Pong, vida y anticipación en W4", "cuánto conserva: examen final y volver a la calle", "cuánto gasta"],
-  "cortes": "ninguno deja afuera por sí solo. Cada pérdida demostrada se informa con su intervalo y se pesa"},
- "riesgo": "en W4 las reglas cambian siempre y casi nunca alcanza (en la 0.2.0 la suficiencia cerraba el 0.9 % del tiempo): ahí la compuerta «siempre» aprende todo el tiempo y puede gastar más que la 0.4.0"
+  "orden": [
+   "cuánto tarda en dominar: las cinco fases de la secuencia, la calle cruzada, CartPole",
+   "cuánto acierta y vive: visitas, retornos, nivel de Pong, vida y anticipación en W4",
+   "cuánto conserva: examen final y volver a la calle",
+   "cuánto gasta"
+  ],
+  "cortes": "ninguno deja afuera por sí solo. Cada pérdida demostrada se informa con su intervalo y se pesa"
+ },
+ "riesgo": "en W4 las reglas cambian siempre y casi nunca alcanza (en la 0.2.0 la suficiencia cerraba el 0.9 % del tiempo): ahí la compuerta «siempre» aprende todo el tiempo y puede gastar más que la 0.4.0",
+ "enmienda_1": {
+  "fecha": "2026-12-27, con la secuencia de la etapa 1 corriendo y sin haber leído ninguna vida",
+  "por_que": "la 0.4.0 pasó a ser el default, así que la red vigente es v04 y v030 queda de referencia. Y es probable que la suficiencia entre al default junto con los recuerdos: la red reducida se mide también sobre esa forma",
+  "brazos": {
+   "v04_rec": "v04_ctr_got de agent/contraste: v04 con suficiencia, ramas en toda la red, contraste, práctica directa y el repaso repartido en la vigilia",
+   "v04_rec_red": "v04_rec sin modos, ráfaga ni segunda propagación",
+   "v04_rec_red_fallo": "v04_rec_red con la compuerta «siempre»: mientras no alcanza, aprende en cada paso",
+   "v04_rec_fallo": "v04_rec con la compuerta «siempre»: separa la compuerta de las piezas que salen"
+  },
+  "mundos": "los tres de la etapa 1, con las mismas semillas; v04 y v030 son los de la etapa 1. La etapa 2, en los mismos casos",
+  "donde": "en una rama aparte, con el código de agent/contraste, que todavía no está en main. Antes, las tres formas nuevas contra Python, bit a bit, y v04 en ese código contra las vidas ya guardadas",
+  "decide": "la regla 13: contra v04, y contra v04_rec para decir si sacar las piezas la mejora"
+ }
 }
