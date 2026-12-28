@@ -389,3 +389,53 @@ quietud_carro v04 62695 [('carro', 7359, True, 0.443), ('carro', 100000, False, 
 quietud_carro entera_got 62695 [('carro', 4206, True, 0.22), ('carro', 100000, False, 0.992)] 3.8 s
 quietud_carro entera_got_mej 62695 [('carro', 4206, True, 0.22), ('carro', 100000, False, 0.99)] 4.3 s
 quietud_carro entera_mej_has 62695 [('carro', 4206, True, 0.22), ('carro', 100000, False, 0.994)] 3.9 s
+quietud_carro v04 62696 [('carro', 4747, True, 0.241), ('carro', 100000, False, 0.996)] 8.9 s
+quietud_carro entera_got 62696 [('carro', 5601, True, 0.227), ('carro', 100000, False, 0.998)] 3.5 s
+quietud_carro entera_got_mej 62696 [('carro', 5601, True, 0.227), ('carro', 100000, False, 0.992)] 3.9 s
+quietud_carro entera_mej_has 62696 [('carro', 5601, True, 0.227), ('carro', 100000, False, 0.992)] 3.7 s
+quietud_carro v04 62697 [('carro', 5402, True, 0.267), ('carro', 100000, False, 1.0)] 2.9 s
+quietud_carro entera_got 62697 [('carro', 5505, True, 0.309), ('carro', 100000, False, 0.988)] 3.5 s
+quietud_carro entera_got_mej 62697 [('carro', 5505, True, 0.309), ('carro', 100000, False, 0.99)] 3.7 s
+quietud_carro entera_mej_has 62697 [('carro', 5505, True, 0.309), ('carro', 100000, False, 0.994)] 3.5 s
+quietud_carro v04 62698 [('carro', 7833, True, 0.439), ('carro', 100000, False, 0.996)] 2.7 s
+quietud_carro entera_got 62698 [('carro', 6051, True, 0.297), ('carro', 100000, False, 0.992)] 3.5 s
+quietud_carro entera_got_mej 62698 [('carro', 6051, True, 0.297), ('carro', 100000, False, 0.988)] 4.1 s
+quietud_carro entera_mej_has 62698 [('carro', 6051, True, 0.297), ('carro', 100000, False, 0.992)] 3.6 s
+quietud_carro v04 62699 [('carro', 5804, True, 0.27), ('carro', 100000, False, 0.994)] 2.9 s
+quietud_carro entera_got 62699 [('carro', 7332, True, 0.289), ('carro', 100000, False, 0.994)] 3.8 s
+quietud_carro entera_got_mej 62699 [('carro', 7332, True, 0.289), ('carro', 100000, False, 0.996)] 3.8 s
+quietud_carro entera_mej_has 62699 [('carro', 7332, True, 0.289), ('carro', 100000, False, 0.998)] 3.6 s
+== 2026-12-28T05:45:28Z secuencia
+secuencia v04 61200 [('carro', 14634, True, 0.598), ('bajo', 19552, True, 0.92), ('alto', 47159, True, 0.862), ('carro', 22038, True, 0.736), ('bajo', 15680, True, 1.0), ('alto', 3000, False, 0.844)] 9.2 s
+secuencia entera_got 61200 [('carro', 14261, True, 0.551), ('bajo', 36184, True, 0.857), ('alto', 48278, True, 0.843), ('carro', 12000, True, 0.967), ('bajo', 15680, True, 1.0), ('alto', 3000, False, 0.859)] 7.2 s
+secuencia entera_got_mej 61200 [('carro', 14261, True, 0.561), ('bajo', 28200, True, 0.902), ('alto', 27988, True, 0.834), ('carro', 12000, True, 1.0), ('bajo', 15680, True, 1.0), ('alto', 3000, False, 0.775)] 6.5 s
+secuencia entera_mej_has 61200 [('carro', 14261, True, 0.561), ('bajo', 25733, True, 0.898), ('alto', 23689, True, 0.799), ('carro', 12000, True, 1.0), ('bajo', 15680, True, 1.0), ('alto', 3000, False, 0.718)] 5.1 s
+secuencia v04 61201 [('carro', 15080, True, 0.566), ('bajo', 26289, True, 0.861), ('alto', 11663, True, 0.833), ('carro', 18320, True, 0.642), ('bajo', 15288, True, 1.0), ('alto', 3000, False, 0.784)] 7.5 s
+secuencia entera_got 61201 [('carro', 16668, True, 0.605), ('bajo', 25192, True, 0.866), ('alto', 17317, True, 0.833), ('carro', 12000, True, 0.983), ('bajo', 15288, True, 1.0), ('alto', 3000, False, 0.84)] 5.7 s
+secuencia entera_got_mej 61201 [('carro', 16668, True, 0.605), ('bajo', 30306, True, 0.887), ('alto', 18204, True, 0.867), ('carro', 12696, True, 0.851), ('bajo', 15288, True, 1.0), ('alto', 3000, False, 0.789)] 6.0 s
+secuencia entera_mej_has 61201 [('carro', 16668, True, 0.605), ('bajo', 26561, True, 0.856), ('alto', 33796, True, 0.871), ('carro', 12000, True, 1.0), ('bajo', 15288, True, 1.0), ('alto', 3000, False, 0.803)] 5.1 s
+secuencia v04 61202 [('carro', 16418, True, 0.581), ('bajo', 34196, True, 0.959), ('alto', 31174, True, 0.806), ('carro', 17591, True, 0.737), ('bajo', 14790, True, 1.0), ('carro', 3000, False, 1.0)] 8.5 s
+secuencia entera_got 61202 [('carro', 16019, True, 0.579), ('bajo', 25482, True, 0.872), ('alto', 20752, True, 0.858), ('carro', 12000, True, 0.934), ('bajo', 14790, True, 1.0), ('carro', 3000, False, 0.933)] 5.4 s
+secuencia entera_got_mej 61202 [('carro', 16019, True, 0.579), ('bajo', 26777, True, 0.914), ('alto', 38555, True, 0.852), ('carro', 12000, True, 0.671), ('bajo', 14790, True, 1.0), ('carro', 3000, False, 0.867)] 6.8 s
+secuencia entera_mej_has 61202 [('carro', 16019, True, 0.57), ('bajo', 23211, True, 0.889), ('alto', 40701, True, 0.859), ('carro', 12000, True, 0.605), ('bajo', 15870, True, 0.994), ('carro', 3000, False, 0.933)] 5.5 s
+secuencia v04 61203 [('carro', 20561, True, 0.606), ('bajo', 28015, True, 0.912), ('alto', 34438, True, 0.792), ('carro', 20383, True, 0.821), ('bajo', 15728, True, 1.0), ('carro', 3000, False, 0.471)] 9.0 s
+secuencia entera_got 61203 [('carro', 14935, True, 0.53), ('bajo', 20602, True, 0.909), ('alto', 29479, True, 0.829), ('carro', 13972, True, 0.971), ('bajo', 15728, True, 1.0), ('carro', 3000, False, 1.0)] 6.3 s
+secuencia entera_got_mej 61203 [('carro', 14935, True, 0.53), ('bajo', 25466, True, 0.883), ('alto', 14423, True, 0.861), ('carro', 12980, True, 0.969), ('bajo', 15728, True, 1.0), ('carro', 3000, False, 0.933)] 6.3 s
+secuencia entera_mej_has 61203 [('carro', 14935, True, 0.53), ('bajo', 31341, True, 0.908), ('alto', 11392, True, 0.823), ('carro', 12374, True, 0.716), ('bajo', 15728, True, 1.0), ('carro', 3000, False, 0.933)] 5.8 s
+secuencia v04 61204 [('carro', 21114, True, 0.636), ('bajo', 25036, True, 0.899), ('alto', 29240, True, 0.828), ('carro', 33885, True, 0.768), ('bajo', 15051, True, 1.0), ('carro', 3000, False, 0.867)] 8.9 s
+secuencia entera_got 61204 [('carro', 17487, True, 0.567), ('bajo', 33121, True, 0.889), ('alto', 41231, True, 0.877), ('carro', 12000, True, 1.0), ('bajo', 15051, True, 1.0), ('carro', 3000, False, 1.0)] 7.0 s
+secuencia entera_got_mej 61204 [('carro', 17487, True, 0.567), ('bajo', 30410, True, 0.868), ('alto', 34292, True, 0.844), ('carro', 12000, True, 1.0), ('bajo', 15051, True, 1.0), ('carro', 3000, False, 1.0)] 7.4 s
+secuencia entera_mej_has 61204 [('carro', 17487, True, 0.575), ('bajo', 29539, True, 0.89), ('alto', 11395, True, 0.855), ('carro', 12000, True, 1.0), ('bajo', 15051, True, 1.0), ('carro', 3000, False, 1.0)] 5.2 s
+secuencia v04 61205 [('carro', 15434, True, 0.557), ('bajo', 29783, True, 0.885), ('alto', 39433, True, 0.849), ('carro', 18960, True, 0.589), ('bajo', 15398, True, 1.0), ('carro', 3000, False, 0.8)] 9.5 s
+secuencia entera_got 61205 [('carro', 15501, True, 0.609), ('bajo', 28615, True, 0.861), ('alto', 12955, True, 0.892), ('carro', 13181, True, 0.97), ('bajo', 15398, True, 1.0), ('carro', 3000, False, 0.933)] 6.2 s
+secuencia entera_got_mej 61205 [('carro', 15501, True, 0.618), ('bajo', 25129, True, 0.865), ('alto', 22270, True, 0.798), ('carro', 12000, True, 0.983), ('bajo', 15398, True, 1.0), ('carro', 3000, False, 1.0)] 6.8 s
+secuencia entera_mej_has 61205 [('carro', 15501, True, 0.618), ('bajo', 33766, True, 0.86), ('alto', 22088, True, 0.81), ('carro', 12000, True, 0.983), ('bajo', 15398, True, 1.0), ('carro', 3000, False, 0.933)] 6.7 s
+secuencia v04 61206 [('carro', 17279, True, 0.562), ('bajo', 23578, True, 0.941), ('alto', 18112, True, 0.841), ('carro', 13010, True, 0.829), ('bajo', 21218, True, 0.987), ('carro', 3000, False, 1.0)] 7.7 s
+secuencia entera_got 61206 [('carro', 14882, True, 0.5), ('bajo', 26371, True, 0.898), ('alto', 14418, True, 0.831), ('carro', 13320, True, 0.941), ('bajo', 15390, True, 1.0), ('carro', 3000, False, 1.0)] 5.8 s
+secuencia entera_got_mej 61206 [('carro', 14882, True, 0.517), ('bajo', 27528, True, 0.798), ('alto', 24105, True, 0.825), ('carro', 12000, True, 0.383), ('bajo', 15390, True, 1.0), ('carro', 3000, False, 0.867)] 6.7 s
+secuencia entera_mej_has 61206 [('carro', 14882, True, 0.517), ('bajo', 22776, True, 0.888), ('alto', 28177, True, 0.825), ('carro', 12000, True, 0.983), ('bajo', 15390, True, 1.0), ('carro', 3000, False, 0.933)] 5.1 s
+secuencia v04 61207 [('carro', 16060, True, 0.584), ('bajo', 27714, True, 0.898), ('alto', 18758, True, 0.789), ('carro', 16878, True, 0.774), ('bajo', 15142, True, 1.0), ('carro', 3000, False, 1.0)] 7.4 s
+secuencia entera_got 61207 [('carro', 15386, True, 0.579), ('bajo', 27082, True, 0.858), ('alto', 31429, True, 0.793), ('carro', 12000, True, 0.983), ('bajo', 15142, True, 1.0), ('carro', 3000, False, 1.0)] 5.8 s
+secuencia entera_got_mej 61207 [('carro', 15386, True, 0.579), ('bajo', 31311, True, 0.789), ('alto', 16305, True, 0.823), ('carro', 12000, True, 1.0), ('bajo', 15142, True, 0.994), ('carro', 3000, False, 1.0)] 7.0 s
+secuencia entera_mej_has 61207 [('carro', 15386, True, 0.574), ('bajo', 37596, True, 0.881), ('alto', 31482, True, 0.845), ('carro', 12000, True, 1.0), ('bajo', 15142, True, 1.0), ('carro', 3000, False, 1.0)] 5.7 s
+secuencia v04 61208 [('carro', 15552, True, 0.584), ('bajo', 24792, True, 0.937), ('alto', 12927, True, 0.834), ('carro', 19835, True, 0.843), ('bajo', 14674, True, 1.0), ('alto', 3000, False, 0.9)] 6.7 s

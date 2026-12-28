@@ -1,0 +1,14 @@
+## cambios_por_la_vista
+  entera_got                       0.06
+  entera_got_mej                   0.11
+  entera_mej_has                   0.22
+## entera_got_mej contra v04
+  acierto                          n100 0.9926 contra 0.9957  mejora -0.003148 [-0.004999, -0.001298] daña
+## entera_got_mej contra entera_got
+  acierto                          n100 0.9926 contra 0.9923  mejora 0.0003029 [-0.0008504, 0.001456] no daña
+## entera_mej_has contra v04
+  acierto                          n100 0.9928 contra 0.9957  mejora -0.002991 [-0.004576, -0.001407] daña
+## entera_mej_has contra entera_got_mej
+  acierto                          n100 0.9928 contra 0.9926  mejora 0.000157 [-0.001008, 0.001322] no daña
+## entera_got contra v04
+  acierto                          n100 0.9923 contra 0.9957  mejora -0.003451 [-0.004919, -0.001983] daña
