@@ -22,7 +22,7 @@ organismo aprende porque sí, y la etapa en curso se evalúa por la vida en el m
    las combina; si no, aprende solo lo que falta. Prueba y controles en el punto 23 de «Lo que sigue».
 
 Estado: es el objetivo de diseño. La red actual no lo cumple todavía: sigue aprendiendo lo que ya domina. En los bancos externos
-olvida mucho menos desde que duerme, y todavía olvida. Lo aprendido le sirve en un problema que se ve distinto solo si el mundo le da un rótulo común
+olvida mucho menos desde que duerme, y todavía olvida. Lo aprendido le sirve en un problema que se ve distinto solo si el mundo le da un rótulo común; hay una pieza, apagada, que lo logra sin él
 ([6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común)).
 
 **En medición** (metadato: 2026-12-27). Todavía no forma parte de la red; cada línea entra a esta rama cuando se cierra.
@@ -34,7 +34,7 @@ olvida mucho menos desde que duerme, y todavía olvida. Lo aprendido le sirve en
 | Dormir | Si hace falta, o si alcanza con repasar en reposo | El repaso está demostrado en los bancos; que haga falta dormir para hacerlo, no | `agent/restituir` |
 | Explorar solo si hace falta | Encontrar lo que nunca vio sin arriesgar lo que ya sostiene | **Entra a la versión que junta las piezas.** MountainCar, 40 pares: llega a la cima en 40 vidas contra 0. Acrobot, 60 pares: cumple en 60 contra 53 y 44 115 pasos antes. No daña W4 en 136 y otros 272 pares; Breakout queda en duda ([6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)) | fusionada, apagada |
 | Necesidad de cada función | Sacar lo que sobra (regla 11) | Sobran la segunda propagación al aprender y la ráfaga de base: sin ellas gasta 64 a 67 % menos y en W4 vive 2 362 pasos más; también dos modos internos y los sesgos. Hacen falta las trazas, el crítico, el período crítico, la compuerta y el premio por progreso. Falta medir la red reducida | `agent/necesaria` |
-| Usar lo que sabe en lo nuevo | Punto 5 del principio rector | **La red vigente solo lo hace porque el mundo le da un rótulo común; sin él, nada.** Primera pieza que lo logra sin rótulo ni premio, el marco propio: en Pong con otra apariencia, viniendo de atrapar, 0.745 de acierto en los primeros 20 intentos contra 0.466 de la recién nacida, 120 semillas. En atrapar no transfiere, y no domina antes. Soltar el hábito saturado resuelve el espejo: 4 449 pasos contra 37 708 ([6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común)) | fusionada, apagada |
+| Usar lo que sabe en lo nuevo | Punto 5 del principio rector | **La red vigente solo lo hace porque el mundo le da un rótulo común; sin él, nada.** Una pieza lo logra sin rótulo ni premio, el marco propio, que separa su cuerpo del mundo: transfiere de atrapar a Pong (0.830 de acierto en los primeros 100 intentos contra 0.702 de la recién nacida, y domina en 9 396 pasos contra 17 414) y de Pong a atrapar (0.376 contra 0.296), 120 semillas sobre la 0.4.0. Soltar el hábito saturado resuelve el espejo sobre la 0.4.0: 3 163 pasos contra 35 414; costo, 1.8 % del nivel final de Pong. En medición, la red entera con los recuerdos ([6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común)) | fusionada, apagada |
 
 El sustrato se elige por evidencia, en este orden: la red que mejor aprende, después la que aprende
 más rápido y después la que menos energía consume ([2.5](#25-plan-de-investigación-por-etapas)).
@@ -205,8 +205,8 @@ Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías compl
 | Ramas: recordar antes de aprender | Prueba formal, 30 pares: conserva CartPole, 0.80 contra 0.03, y pierde en las visitas de Pong. Calle cerrada, 430 pares: gana en las tres medidas | Candidato, en medición | 6.36 |
 | Ramas que reconocen por lo que se ve | Prueba formal, 60 pares: gana a las ramas solas en las visitas de los tres desafíos; contra el default daña Pong bajo y atrasa el Pong alto | No reemplaza al default: con mantenimiento, 200 a 800 pares por mundo, daña seis medidas | 6.36 |
 | Ramas solo en la acción | Prueba formal, 60 pares: conserva CartPole; con reconocer pierde 0.10 contra las ramas en toda la red | Candidato apagado; falta la transferencia | 6.36 |
-| Soltar el hábito cuando falla y anticipa bien | Prueba formal: el espejo en 4 449 pasos contra 37 708; sin daño en cinco juegos ni en W4 | Candidato a la versión que junta las piezas; faltan Breakout y las ramas | 6.39 |
-| Marco propio: lo común sale del efecto de los actos | Prueba formal, 120 semillas sin símbolo: transfiere en Pong, no en atrapar | Candidato, en diseño | 6.39 |
+| Soltar el hábito cuando pierde más de lo que cobra | Prueba formal sobre la 0.4.0: el espejo en 3 163 pasos contra 35 414; atrapar y la sesión de Pong mejoran, el nivel final de Pong baja 1.8 %, W4 igual en 1 000 vidas | Candidato a la versión que junta las piezas; falta Breakout; con los recuerdos, en medición | 6.39 |
+| Marco propio: lo común sale del efecto de los actos | Prueba formal, 120 semillas sin símbolo sobre las dos bases: con ejes transfiere de Pong a atrapar y de atrapar a Pong, y la recién nacida domina antes | Candidato; con los recuerdos, en medición | 6.39 |
 | Leer lo que anticipa | Prueba formal: acelera Pong, atrapar, MountainCar y Acrobot, y daña CartPole. La ventaja es del rótulo que da el mundo | No entra | 6.39 |
 | Capas con la vuelta del error que aprende | Piloto, 3 semillas | Candidato, en medición | Lo que sigue, 19 |
 | Herencia entre generaciones | Diseño | Posterior | Lo que sigue |
@@ -416,7 +416,7 @@ Pasos propuestos; cada criterio se preinscribe antes de medir.
    qué tipo de problema es; ver qué herramientas propias sirven; juzgar si alcanzan; y si no, aprender solo lo que falta. Se resuelve
    nuevo con lo viejo, no solo se recuerda.
    - **Medido en [6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común).** Con otra apariencia, la red usa lo que sabe solo si el mundo da el mismo símbolo en los dos problemas.
-     El marco propio transfiere sin símbolo en Pong y no en atrapar. El problema que se ve igual y pide lo contrario se resuelve soltando el hábito. Falta el que combina dos.
+     El marco propio, cuando separa el cuerpo del mundo, transfiere sin símbolo en los dos sentidos. El problema que se ve igual y pide lo contrario se resuelve soltando el hábito. Falta el que combina dos.
    - **Tensión de diseño.** Las ramas separadas evitan el olvido porque aíslan, y lo aislado no se aprovecha en otro lado. Hipótesis: lo
      común a varios problemas vive en las capas compartidas y lo propio de cada uno en las ramas. Depende de los puntos 19 y 20.
    - **Prueba, por distancia creciente.** El mismo problema con otra apariencia (Pong y después atrapar: ir adonde va a caer la pelota);
@@ -1743,6 +1743,7 @@ por qué regla. Las filas van de la más reciente a la más antigua. La fecha es
 
 | Fecha | Decisión | Evidencia | Regla |
 |---|---|---|---|
+| 2026-12-27 | Soltar usa la señal que no depende del símbolo, y el marco queda en la forma con ejes. Las dos van a la red entera | Sobre la 0.4.0, soltar resuelve el espejo y su costo es 1.8 % del nivel de Pong. Los ejes ganan a la forma anterior en la suma, aunque son más lentos en atrapar ([6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común)) | Regla 13 de [2.5](#25-plan-de-investigación-por-etapas): decide el balance |
 | 2026-12-27 | Soltar el hábito es candidata a la versión que junta las piezas; leer lo que anticipa no entra. El default no cambia | Soltar gana en el espejo y en atrapar y no daña los mundos medidos; leer lo que anticipa daña CartPole ([6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común)) | Regla 9 de [2.5](#25-plan-de-investigación-por-etapas), preinscrita antes de medir |
 | 2026-12-27 | Auditoría del default: una pieza sobra solo si se demuestra que sin ella no se pierde el 10 % en lo que aprende, en la rapidez ni en el gasto; con duda, queda. Las que sobren se sacan juntas en una prueba final | 15 de 27 funciones y partes nunca se probaron sacándolas ([6.38](#638-qué-es-necesario-auditoría-del-default)) | Regla 11 de [2.5](#25-plan-de-investigación-por-etapas), preinscrita antes de medir |
 | 2026-12-26 | **El sueño de episodios pasa al default (versión 0.3.0).** Lo medido o en curso contra el default anterior no se mezcla con lo que se mida contra este | Gana en los tres bancos, cumple en W4 con 272 semillas y no daña Pong con 90 pares. CartPole, 20 pares, y MountainCar, 10, sin daño demostrado en el retorno ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | Regla 9 de [2.5](#25-plan-de-investigación-por-etapas): ganar en un mundo alcanza si no daña los otros |
@@ -8593,9 +8594,9 @@ en una vida corta por mundo. Una pieza puede hacer falta en un mundo que no est�
 ### 6.39 Usar lo aprendido en otro problema: de dónde sale lo común
 
 Punto 5 del principio rector y punto 23 de «Lo que sigue». **La red actual usa lo que sabe en un problema que se ve distinto, pero solo porque el mundo le da un
-rótulo común. Sin ese rótulo no transfiere nada. Una pieza que ordena lo que ve según el efecto de sus propios actos sí transfiere sin rótulo, en
-Pong y no en atrapar.** Lo que frenaba era otra cosa: un hábito tan seguro que castigarlo no lo cambia. Soltarlo cuando falla y
-anticipa bien resuelve el caso que se ve igual y pide lo contrario, 4 449 pasos contra 37 708, y no daña ningún juego de los cinco medidos ni W4. Todas las
+rótulo común. Sin ese rótulo no transfiere nada. Una pieza que ordena lo que ve según el efecto de sus propios actos, y que separa su cuerpo de lo que se mueve por su cuenta, sí transfiere sin rótulo, de
+Pong a atrapar y de atrapar a Pong, y además acelera a la recién nacida.** Lo que frenaba era otra cosa: un hábito tan seguro que castigarlo no lo cambia. Soltarlo cuando pierde más de lo que
+cobra resuelve el caso que se ve igual y pide lo contrario: sobre la 0.4.0, 3 163 pasos contra 35 414. Su costo demostrado es un 1.8 % del nivel final de Pong. Todas las
 piezas están apagadas. Metadato: 2026-12-27.
 
 Criterios en `experiments/anticipo_criterios.json`, subidos antes de medir (1dc73269) con una enmienda (ef2ae6f6); banco en `experiments/exp_transferencia2.py`;
@@ -8726,12 +8727,154 @@ sorteadas al nacer.
 - **El daño de CartPole viene de lo que dice el símbolo.** En 5 semillas de diseño crece con el peso de la lectura, y con la salida que no aprende no aparece. En Pong el símbolo casi nombra el acto; en CartPole
   junta en cuatro grupos situaciones que piden actos distintos.
 
-**Qué queda.** Un rótulo común puesto por el mundo alcanza para transferir, pero la herramienta la puso el mundo y no la encontró la red. Con el marco propio la red saca lo común sola, en un solo
-juego de llegada y con un supuesto sobre su cuerpo. Sigue separar lo que siempre se mueve con el acto, el cuerpo, de lo que además se mueve solo, el mundo; y que el marco se arme sin suponer
-qué actos son opuestos.
+**Segunda medición: separar el cuerpo del mundo.** Criterios en `experiments/cuerpo_criterios.json`, subidos antes de medir (8688d912); banco en `experiments/exp_cuerpo.py`. Sin ningún símbolo, 120 semillas
+nuevas y con la paleta a la vista en los dos juegos: a Pong se le agregan cinco sitios con la altura de la paleta, así que acá es más difícil que arriba. Todas las redes llevan soltar sin condición de anticipar
+(`soltar_por="siempre"`), que no usa el símbolo.
+
+- **La causa era el cuerpo.** Con semillas de diseño, sin la paleta a la vista el mismo marco transfiere también a atrapar, 0.55 y 0.47 contra 0.30 en los primeros 100 intentos, y acelera a la recién nacida.
+- **La pieza** (`marco_por="ajeno"`). Cada línea aprende, por acto, qué línea se va a encender después; compiten entre sí las que nunca se encendieron juntas, que son los lugares de una misma cosa. Lo que ni el acto ni otra línea anuncian es ajeno. De lo
+  que se ve a la vez, manda en la coordenada lo más ajeno. No hay umbral.
+- **De dónde sale.** En los peces eléctricos, las células granulares llevan copias de la orden motora y una regla que debilita lo que coincide arma la imagen negativa de lo que el propio acto produce, en 5 a 15 minutos
+  ([Requarth y Sawtell 2014](https://pmc.ncbi.nlm.nih.gov/articles/PMC4032477)). En el cerebelo del mono, las neuronas del núcleo fastigio responden cerca de un 70 % menos al movimiento propio que al ajeno; si cambia la relación entre la orden y
+  el movimiento vuelven a responder, y se apagan otra vez en unos 50 ensayos ([Brooks, Carriot y Cullen 2015](https://pmc.ncbi.nlm.nih.gov/articles/PMC6102711), dos monos). En la corteza premotora hay neuronas que siguen la probabilidad de que lo visto y lo
+  sentido tengan una causa común ([Fang et al. 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6778219), dos monos; la probabilidad previa se ajusta a los datos, no se muestra cómo se aprende). Los tres dicen cómo se predice lo propio. Ninguno dice que lo que sobra sirva de
+  coordenada: eso es de este proyecto.
+
+| Primeros 100 intentos, sin símbolo | Recién nacida | Viniendo de CartPole | Viniendo de atrapar | Viniendo de Pong |
+|---|---|---|---|---|
+| Pong con otras líneas | 0.642 | 0.640 | **0.771**, +0.129 [0.104, 0.154] | **0.828**, +0.186 [0.161, 0.211] |
+| atrapar con otras líneas | 0.281 | 0.296 | **0.458**, +0.177 [0.148, 0.206] | **0.334**, +0.053 [0.026, 0.080] |
+
+- **Transfiere en los dos sentidos**, contra la recién nacida y contra la que viene de CartPole (la diferencia de la tabla es contra la recién nacida, IC 97.5 %).
+- **La cláusula más exigente no se cumple entera.** Pedía que la ventaja sobre CartPole fuera mayor que con coordenadas sorteadas en las dos llegadas. De atrapar a Pong, sí: +0.099 [0.062, 0.136]. De Pong a atrapar, no: +0.032 [−0.002, 0.066]. Contra la
+  red sin marco, +0.035 [0.009, 0.061].
+- **No atrasa a la recién nacida, la acelera.** atrapar en 3 224 pasos contra 8 990 sin marco; Pong en 18 655 contra 45 390.
+
+**Llegar sabiendo y no dominar antes: es el hábito.** La misma red con y sin soltar, 120 semillas.
+
+| Pasos hasta dominar, con marco | Sin soltar | Con soltar | Menos pasos, IC 97.5 % | Su recién nacida, con soltar |
+|---|---|---|---|---|
+| De atrapar a atrapar con otras líneas | 9 898 | **3 070** | +6 829 [4 090, 9 567] | 3 224 |
+| De atrapar a Pong con otras líneas | 33 452 | **21 012** | +12 441 [8 058, 16 823] | 18 655 |
+| De atrapar a su espejo | 8 605 | **2 918** | | |
+
+Soltar quita el freno. Con él, la red que viene de Pong domina Pong antes que la recién nacida (+4 526 [2 697, 6 356]), pero la que viene de atrapar todavía tarda más en Pong (−2 357 [−4 627, −87]): sabe hacia dónde ir desde el primer
+intento y le cuesta aprender lo que atrapar no pide. Que soltar dañara de Pong a Pong, como parecía con 60 semillas (−3 204 pasos), no se confirmó con 120 (−24).
+
+**Tercera medición: con ejes, para más actos y más de una dimensión.** Criterios en `experiments/ejes_criterios.json`, subidos antes de medir (99ad7cae); banco en `experiments/exp_ejes.py`. La forma final (`marco_ejes`,
+`bioelastic/mundo/marco.py`) recibe del cuerpo solo qué actos se oponen, un par por eje. Lo que se sabe de una cosa pasa de un lugar a otro cuando la cosa se mueve, cada cosa es del eje al que más obedece y en cada eje manda la más ajena.
+Dos bases, 120 semillas por condición y sin símbolo; todas llevan soltar.
+
+| Primeros 100 intentos | Recién nacida | Viniendo de atrapar | Viniendo de Pong |
+|---|---|---|---|
+| Pong con otras líneas, base 0.3.0 | 0.704 | **0.826**, +0.123 [0.101, 0.144] | **0.851**, +0.147 [0.129, 0.165] |
+| atrapar con otras líneas, base 0.3.0 | 0.312 | **0.402**, +0.089 [0.061, 0.117] | **0.387**, +0.075 [0.053, 0.096] |
+| Pong con otras líneas, base 0.4.0 | 0.702 | **0.830**, +0.128 [0.105, 0.150] | **0.845**, +0.143 [0.122, 0.163] |
+| atrapar con otras líneas, base 0.4.0 | 0.296 | **0.341**, +0.045 [0.016, 0.073] | **0.376**, +0.080 [0.057, 0.103] |
+
+- **Transfiere en los dos sentidos en las dos bases**, también contra la que viene de CartPole.
+- **La cláusula de las coordenadas sorteadas.** Sobre la 0.3.0 se cumple entera: de atrapar a Pong +0.054 [0.010, 0.099] y de Pong a atrapar +0.082 [0.048, 0.116]. Sobre la 0.4.0, de Pong a atrapar sí, +0.064 [0.031, 0.096], y de
+  atrapar a Pong queda en el borde, +0.045 [−0.001, 0.090].
+- **De atrapar a Pong ya domina antes.** 9 764 pasos contra 18 717 de la recién nacida sobre la 0.3.0, y 9 396 contra 17 414 sobre la 0.4.0. Era lo que la forma anterior no hacía. Hacia atrapar no hay ventaja en los pasos; viniendo de Pong sobre la 0.3.0
+  tarda más, 4 979 contra 4 068 (−911 [−1 470, −352]).
+- **No atrasa a la recién nacida.** Contra la misma red sin marco, sobre la 0.4.0: Pong en 17 414 pasos contra 45 252 y atrapar en 4 539 contra 8 551. En CartPole no hay diferencia demostrada, 20 540 contra 19 650 (−890 [−2 320, 541]).
+- **Contra la forma anterior.** El criterio escrito no la reemplaza: en atrapar es más lenta, de 750 a 1 550 pasos según de dónde venga. En la suma es mejor: gana unos 11 000 a 13 000 pasos de atrapar a Pong, acierta más de entrada en Pong y sirve con más de un eje. Queda la forma
+  con ejes; la anterior sigue en el código, apagada.
+- **Dos dimensiones y cinco actos** (`bioelastic/mundo/buscar.py`): en medición.
+
+**Soltar sobre la 0.4.0.** Criterios en `experiments/soltar04_criterios.json`, subidos antes de medir (99ad7cae); banco en `experiments/exp_soltar04.py`. Contra la 0.4.0 sola, con la señal que no usa el símbolo (`soltar_por="siempre"`).
+
+| Pasos hasta dominar, 60 semillas | 0.4.0 | Con soltar | Menos pasos, IC 97.5 % |
+|---|---|---|---|
+| De atrapar a su espejo | 35 414 | **3 163** | +32 251 [28 957, 35 545] |
+| Lo mismo, sin símbolo | 40 000 (el tope) | **11 150** | +28 850 [28 517, 29 183] |
+| De Pong a atrapar con otras líneas | 15 020 | **3 293** | +11 727 [6 914, 16 540] |
+| Recién nacida en atrapar | 7 608 | **3 526** | +4 082 [984, 7 181] |
+| Recién nacida en Pong, sin símbolo | 56 420 | **45 361** | +11 060 [5 667, 16 453] |
+
+| Vida larga | Pares | 0.4.0 | Con soltar | Diferencia, IC 97 % |
+|---|---|---|---|---|
+| Pong, golpes por peloteo en la sesión | 400 | 1.77 | **2.00** | +0.23 [0.10, 0.36] |
+| Pong, nivel final | 400 | 14.95 | 14.69 | **−0.27 [−0.46, −0.07]** |
+| atrapar, retorno final | 200 | 0.962 | **0.984** | +0.022 [0.008, 0.036] |
+| CartPole, retorno final | 200 | 475.5 | 474.7 | −0.8 [−6.4, 4.8] |
+| Acrobot y MountainCar | 100 | | | ninguna vida cambia |
+| W4, vida | 1 000 | 29 837 | 29 725 | −113 [−289, 63] |
+| W4, anticipación | 1 000 | 0.968 | 0.968 | −0.0004 [−0.0011, 0.0002] |
+
+- **La 0.4.0 sola no resuelve el espejo; con soltar cuesta lo mismo que a una recién nacida.** La señal que no usa el símbolo reemplaza a la primera, que se apagaba sin él.
+- **Costo demostrado:** el nivel final de Pong baja 1.8 %.
+- **Sin resolver:** CartPole sin símbolo, 19 783 pasos contra 17 644 (−2 139 [−4 969, 690]), y Breakout, sin medir.
+
+**Qué queda.** Un rótulo común puesto por el mundo alcanza para transferir, pero la herramienta la puso el mundo y no la encontró la red. Con el marco propio la red saca lo común sola, en los dos sentidos, con un supuesto sobre su cuerpo:
+qué actos se oponen. Sigue juntarlo con los recuerdos y medir la red entera, y que ese supuesto también se aprenda.
 
 **Limitaciones.** Vidas de dos desafíos y dos juegos parecidos. No se midió un problema que combine dos conocidos. Los pasos hasta dominar tienen mucha dispersión y no decidían. El peso de cada pieza se
 eligió con 8 semillas de diseño.
+
+### 6.40 El rótulo que da el mundo: qué resultados dependen de él y qué lo reemplazaría
+
+**Análisis y propuesta; no hay ninguna medición nueva.** La corteza aprende a anticipar un símbolo de cuatro valores. En W4 y W2 ese símbolo es un dato que la red percibe y del que vive. En los
+seis juegos lo calcula la interfaz, que ya trae resuelto qué importa: el lado y la distancia de la pelota, el signo de la velocidad, la dirección. **Es una enseñanza regalada, y toda la
+plasticidad de las ocultas en los juegos sale de ella.** En un mundo sin interfaz a medida nadie la da. Metadato: 2026-12-27.
+
+**Qué dice el símbolo en cada mundo** (leído del código de cada interfaz).
+
+| Mundo | Qué anticipa la corteza | ¿Quién lo pone? | Relación con el acto correcto |
+|---|---|---|---|
+| W2, W3 y W4 | El próximo símbolo de la fuente atendida | El mundo: es lo que se percibe y lo que se apuesta | Es la tarea misma |
+| Pong | El sitio de la pelota, en cuatro grupos: lejos y cerca, abajo y arriba | La interfaz | Casi lo nombra |
+| atrapar | Izquierda, encima o derecha | La interfaz | Lo nombra |
+| MountainCar | El signo de la velocidad y el lado del valle | La interfaz | El primero es el acto del control programado |
+| CartPole | El signo del ángulo y el de su velocidad | La interfaz | Lo orienta; junta situaciones que piden actos distintos |
+| Acrobot | El signo del ángulo y el de la velocidad del primer brazo | La interfaz | Lo orienta |
+| Breakout | La dirección diagonal de la pelota | La interfaz | Dice adónde va, no qué hacer |
+| Bancos externos | La clase del ejemplo | El banco | Es la respuesta: aprendizaje con etiquetas, como el de los métodos con que se compara |
+
+El símbolo de los juegos no agrega información: en todos sale de lo que las líneas del ojo ya muestran, un paso después. Lo que regala es la agrupación, qué diferencias importan y cuáles no.
+
+**Cuánto pesa, donde está medido** ([6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común), red recién nacida, con la pieza de soltar en los dos brazos). Son semillas en parte distintas: 60 con símbolo y 120 sin él.
+
+| Pasos hasta dominar | Con símbolo | Sin símbolo |
+|---|---|---|
+| Pong | 27 017 | 51 713 |
+| atrapar | 4 598 | 10 963 |
+
+Aun sin símbolo la red domina los dos juegos en la mayoría de las vidas: el actor aprende del premio con la entrada y con unas ocultas que quedan al azar.
+
+**Qué resultados dependen de él.**
+
+| Resultado | Dependencia | Qué se sostiene y qué no |
+|---|---|---|
+| W4: etapa 4, salida en log-odds, velocidad por modo, compuerta g3 ([6.2](#62-mundo-digital-y-etapa-4), [6.12](#612-error-de-salida-en-el-dominio-log-odds-prueba-formal), [6.14](#614-velocidad-propia-por-modo-local-prueba-formal)) | Ninguna del rótulo de los juegos | Se sostiene. La red anticipa lo que percibe |
+| Bancos: olvido, sueño, consolidación, proyección ([6.7](#67-consolidación-por-marcado-y-captura-etapa-5-primera-prueba) a [6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | De las etiquetas del banco | Se sostiene como aprendizaje con etiquetas, que es lo que ahí se compara |
+| Pong y la batería contra DQN y AC(λ) ([6.19](#619-pong-banco-de-vida-real), [6.21](#621-batería-de-juegos-breakout-mountaincar-y-cartpole)) | **Fuerte** | **La comparación no es pareja: esos métodos reciben la misma entrada y no reciben el símbolo.** Donde la red pierde, la conclusión se sostiene. Donde gana, falta repetirla sin símbolo o dándoselo también a ellos |
+| Las ocultas que aprenden hacen falta en Pong ([6.19](#619-pong-banco-de-vida-real)) | **Fuerte** | Vale con el símbolo. Sin él no aprenden: la necesidad demostrada es la de ocultas enseñadas por la interfaz |
+| La vuelta que aprende, en los juegos ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)) | **Fuerte** | Lo que baja por la vuelta es el error del símbolo. En W4 y en los bancos de capas la ganancia no depende de los juegos |
+| Transferencia de la red actual ([6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común)) | **Total, medida** | Sin símbolo no hay |
+| Compuerta de información, modos y sorpresa, en los juegos | Media | La señal es el error de anticipar el símbolo. En W4 no cambia nada |
+| Sueño de episodios, en los juegos ([6.26](#626-sueño-de-episodios-por-necesidad-y-seguro-etapa-5-décima-prueba)) | Media | El hipocampo ordena sus episodios por símbolo y se sondea con él. Que no dañe Pong está medido con símbolo |
+| Vida de desafíos y ramas ([6.36](#636-una-vida-de-desafíos-olvidar-descansar-y-recordar-antes-de-aprender)) | Media, sin medir | Los juegos usan los mismos cuatro números para cosas distintas. Parte de lo que se pisa en la corteza puede venir de ese choque. Lo que se perdía estaba sobre todo en la acción, que no lee el símbolo |
+| Exploración, curiosidad y silencio de la vida ([6.28](#628-curiosidad-y-memoria-temporal-la-novedad-como-premio-y-la-predicción-larga) a [6.35](#635-el-silencio-de-la-vida-explorar-solo-cuando-nada-de-lo-que-pasa-enseña)) | Débil | Leen las líneas y la energía. El contraste es entre dos redes que reciben el mismo símbolo; que la diferencia sea igual sin él no está medido |
+| Suficiencia y marco propio (6.36 y 6.39) | Ninguna | Leen la energía y los actos. La alerta de la suficiencia, apagada por defecto, sí usa la sorpresa |
+
+**Qué lo reemplazaría.** Que la red forme sus propias clases de lo que viene. Las condiciones: local, sin premio obligatorio, sin una cantidad de clases elegida por juego, y que no se degenere en una sola clase, que
+siempre se anticipa bien.
+
+- **Lo que se leyó.** Anticipar la propia representación siguiente se degenera si nada lo impide, y las reglas locales que lo evitan mantienen la variación de cada neurona
+  ([Halvagal y Zenke 2023](https://www.nature.com/articles/s41593-023-01460-y.pdf)†) o contrastan con lo que no siguió ([Illing et al. 2021](https://papers.nips.cc/paper_files/paper/2021/file/feade1d2047977cd0cefdafc40175a99-Paper.pdf)†). En este proyecto la
+  primera colapsó en la tercera capa. En control, un buen resumen es el que alcanza para anticipar el premio y el resumen siguiente ([Gelada et al. 2019](https://arxiv.org/pdf/1906.02736)†), y si además se pide que los actos muevan
+  el resumen siempre igual, el mismo plan sirve en estados que se ven distintos ([van der Pol et al. 2020](https://arxiv.org/pdf/2002.11963)†). De los cuatro se leyó solo el resumen o un extracto; hay que leerlos enteros antes de construir.
+- **Propuesta: el símbolo propio.** El marco que separa el cuerpo del mundo ya da las dos cosas que la interfaz regalaba. Dice qué mirar: la cosa que ni el acto ni otra línea anuncian. Y dice cómo agrupar: por su coordenada, de un lado o
+  del otro y lejos o cerca. La clase propia es en qué tramo de esa coordenada va a estar la cosa en el paso siguiente. En Pong eso reconstruye, sin que nadie lo diga, los cuatro grupos de la interfaz. La corteza lo anticipa con la misma regla de
+  hoy; solo cambia de dónde sale la enseñanza.
+- **Para cuando no hay una recta.** En CartPole, MountainCar o Breakout lo que importa no es una cosa que el acto corre de a un lugar. Ahí la forma general es una competencia entre unidades: cada una se queda con situaciones que, con el mismo acto, llevan
+  a las mismas clases y al mismo premio, con un uso parejo entre ellas para que no quede una sola. Es más difícil y va después.
+
+**Prueba propuesta, sin preinscribir.** Tres redes en cada juego: con el símbolo de la interfaz, con el propio y sin ninguno; más un control con clases sorteadas al nacer. Se mira cuánto de la distancia entre las dos primeras cierra el propio, y si
+transfiere donde el de la interfaz transfería. Antes conviene medir lo barato y pendiente: el default sin símbolo en los seis juegos, y DQN y AC(λ) con el símbolo agregado a su entrada. **Lo que la refutaría:** que con el propio la red no aprenda más rápido que sin ninguno.
+
+**Propuesta para lo que sigue.** Que una pieza que se mida en los juegos informe también qué le pasa sin símbolo.
 
 ## 7. Registro de resultados negativos
 
@@ -8744,6 +8887,8 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 | 2026-12-27 | Repasar sin dormir, con ramas en toda la red | El goteo sumado a la forma completa (6.36) | Gana una de 20 medidas, por 937 pasos [42, 1 831], y daña la energía de aprender, 10.3 contra 5.7 | Con ramas en toda la red no hay nada compartido que cuidar: el repaso solo mueve la rama abierta |
 | 2026-12-27 | Reconocer por lo que se ve, en la calle cerrada | Contra las ramas solas, 800 pares (6.36) | Domina el cruce 2 141 pasos después [588, 3 693] y vuelve 1 181 después [426, 1 936] | El cruce se ve igual: reconocer no puede ayudar ahí. Por qué además cuesta no está aislado |
 | 2026-12-27 | Leer lo que la corteza anticipa | El actor y el crítico leen la anticipación, en dos juegos vistos con otras líneas (60 semillas) y en seis mundos ([6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común)) | Transfiere, y con el símbolo permutado no. Daña CartPole: 28 284 pasos contra 17 853 | Lo común lo pone el símbolo que da el mundo: leerlo directo, sin corteza, es mejor. En CartPole junta situaciones que piden actos distintos |
+| 2026-12-27 | Marco propio, forma `ajeno`: la ventaja contra coordenadas sorteadas | Marco que separa el cuerpo, 120 semillas ([6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común)) | De Pong a atrapar no se demuestra, +0.032 [−0.002, 0.066], y de atrapar a Pong tarda más que la recién nacida, 21 012 pasos contra 18 655 | La forma con ejes cumple las dos cosas sobre la 0.3.0; sobre la 0.4.0 la primera, de atrapar a Pong, queda en +0.045 [−0.001, 0.090] |
+| 2026-12-27 | Elegir lo que manda por ajeno × obediencia | Semillas de diseño ([6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común)) | En Pong gana el cuerpo y ninguna vida domina | La pelota se mueve más sola que por el acto. Se reemplazó por una competencia por eje |
 | 2026-12-27 | Marco propio, en atrapar | Coordenadas aprendidas del efecto de los actos, sin símbolo, 120 semillas ([6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común)) | No transfiere en atrapar, 0.22, y atrasa a la recién nacida, 13 190 pasos contra 10 963. En Pong sí transfiere | En la vida mirada, la posición de la paleta se queda con la coordenada: el acto la mueve sin falta. No separa el cuerpo del blanco |
 | 2026-12-27 | Castigo que no se satura | Una segunda elegibilidad, que no mira cuán seguro era el acto, para el error negativo; 8 semillas piloto ([6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común)) | No domina Pong en 80 000 pasos, en ninguna. Retirado del código (queda en 3b1b9afe) | Lectura propuesta: también borra lo que está bien, porque el error negativo es frecuente en cualquier política |
 | 2026-12-27 | Actor del default, en atrapar | Mirar qué hacen las vidas que tardan más de 12 000 pasos ([6.39](#639-usar-lo-aprendido-en-otro-problema-de-dónde-sale-lo-común)) | Las 24 van siempre hacia la pelota y casi nunca se quedan quietas cuando está encima | El castigo no cambia un acto que ya es seguro. Soltar el hábito lo corrige |
