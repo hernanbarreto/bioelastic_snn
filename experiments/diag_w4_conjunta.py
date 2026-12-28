@@ -12,20 +12,58 @@ import exp_conjunta as J  # noqa: E402
 import numpy as np  # noqa: E402
 
 T, C = {"logro": {"contra": 2.0, "en_juego": 1000.0}}, {"logro": {"contra": 2.0, "bastante": 3.0}}
-VARIANTES = {"tiempo": T, "bastante": C, "tiempo_bastante": {"logro": {"contra": 2.0, "en_juego": 1000.0, "bastante": 3.0}},
-             **{f"{n}_{q}": {**k, "pulso_por": f"rama_{q}"} for n, k in (("tiempo", T), ("bastante", C)) for q in ("evi", "nec", "dos")}}
+VARIANTES = {"tiempo": T, "cons": C, "tiempo_bastante": {"logro": {"contra": 2.0, "en_juego": 1000.0, "bastante": 3.0}},
+             **{f"{n}_{q}": {**k, "pulso_por": f"rama_{q}"} for n, k in (("tiempo", T), ("cons", C)) for q in ("evi", "nec", "dos")}}
 SAL = J.N.RAIZ / "results" / "conjunta" / "diag_w4"
+
+
+P = J.C["piezas"]
+BASE = J.X.CONDICIONES["v05_sep"]
+SOLO = {f"solo_{'_'.join(q)}": {**BASE, **{k: v for n in q for k, v in P[n].items()}} for q in
+        (("premio",), ("azar",), ("horizonte",), ("repaso",), ("horizonte", "azar"), ("repaso", "azar"), ("horizonte", "repaso"), ("horizonte", "premio"), ("repaso", "premio"), ("premio", "azar"))}
+SOLO.update({f"sin_premio_{q}": {**J.brazo("sin_premio"), "pulso_por": f"rama_{q}"} for q in ("evi", "nec", "dos")}, sin_premio_medio={**J.brazo("sin_premio"), "pulso": 0.5})
+
+
+_brazo = J.brazo
+
+
+def argumentos(b: str) -> dict:
+    return {**J.brazo("todo"), **VARIANTES[b]} if b in VARIANTES else SOLO.get(b) or _brazo(b)
 
 
 def vida(b: str, s: int) -> dict:
     f = SAL / b / f"s{s}.json"
     if not f.exists():
-        r = J.N.vida_w4(J.X.con_cuerpo({**J.brazo("todo"), **VARIANTES[b]} if b in VARIANTES else J.brazo(b), "w4"), s)
+        r = J.N.vida_w4(J.X.con_cuerpo(argumentos(b), "w4"), s)
         J.N.XF._guardar(f, r)
     return json.loads(f.read_text())
 
 
-if __name__ == "__main__":
+def juegos(m: str, B: list[str], n: int, a: int = 79500) -> None:
+    """Las medidas de la conjunta en los demás mundos, vidas de diseño, contra el primer brazo. Con el peor décimo."""
+    J.brazo = argumentos
+    V = {}
+    for b in B:
+        for s in range(a, a + n):
+            f = SAL.parent / "diag_juegos" / m / b / f"s{s}.json"
+            if not f.exists():
+                J.N.XF._guardar(f, J.vida(m, b, s))
+            V.setdefault(b, []).append(json.loads(f.read_text()))
+    J.brazo = _brazo
+    print(f"\n== {m}, {n} vidas")
+    for q in V[B[0]][0]:
+        print(f"   {q:14s}", "  ".join(f"{b} {np.mean([v[q] for v in V[b]]):.4g}" for b in B))
+    print("   domina, décimo peor", "  ".join(f"{b} {np.percentile([v['domina'] for v in V[b]], 90):.0f}" for b in B))
+    for b in B[1:]:
+        d = {q: np.array([x[q] - y[q] for x, y in zip(V[b], V[B[0]])]) for q in V[b][0]}
+        e = {q: 2.3 * v.std(ddof=1) / n ** 0.5 for q, v in d.items()}
+        print(f"   {b} - {B[0]}: " + " · ".join(f"{q} {v.mean():+.3g} ± {e[q]:.2g}*" for q, v in d.items() if abs(v.mean()) > e[q] > 0), flush=True)
+
+
+if __name__ == "__main__" and sys.argv[1] == "juegos":
+    for m_ in sys.argv[2].split(","):
+        juegos(m_, sys.argv[3].split(","), int(sys.argv[4]))
+elif __name__ == "__main__":
     a, n = int(sys.argv[2]) if len(sys.argv) > 2 else 78500, int(sys.argv[3]) if len(sys.argv) > 3 else 100
     for b in sys.argv[1].split(","):
         V = [vida(b, s) for s in range(a, a + n)]

@@ -46,6 +46,7 @@ pub struct Logro {
     dura: f64,
     ultimo: f64,
     comun: f64,
+    peso: f64,
     /// Lo cobrado en este paso sobre lo que está en juego; 0 si no cobró.
     pub bien: f64,
 }
@@ -53,7 +54,7 @@ pub struct Logro {
 impl Logro {
     pub fn nuevo(c: &ConfLogro, precios: [f64; 3]) -> Self {
         let dura = if c.en_juego > 0.0 { 1.0 - 1.0 / c.en_juego } else { 0.0 };
-        Self { dura, ultimo: 0.0, comun: 0.0, bien: 0.0, c: c.clone(), precios, memoria: 1.0 - c.olvido, e_previa: None, tope: 0.0, premio: 0.0, costo: 0.0, sin_cobrar: 0.0, m: 0.0 }
+        Self { dura, ultimo: 0.0, comun: 0.0, peso: 0.0, bien: 0.0, c: c.clone(), precios, memoria: 1.0 - c.olvido, e_previa: None, tope: 0.0, premio: 0.0, costo: 0.0, sin_cobrar: 0.0, m: 0.0 }
     }
 
     /// El premio de este paso: el del impulso, `r`, y el del resultado. `gastado`: los spikes y las sinapsis del paso anterior.
@@ -70,8 +71,9 @@ impl Logro {
         self.sin_cobrar += gasto;
         if self.c.bastante > 0.0 {
             let da = if ingreso.abs() > tol { ingreso.abs() } else { 0.0 };
-            tol = tol.max(self.c.bastante * self.comun);
             self.comun += (da - self.comun) / 1000.0;
+            self.peso += (1.0 - self.peso) / 1000.0;
+            tol = tol.max(self.c.bastante * self.comun / self.peso);
         }
         if self.dura > 0.0 {
             self.premio *= self.dura;

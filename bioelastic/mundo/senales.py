@@ -318,7 +318,7 @@ class Logro:
         # juego; y con la reserva llena un cobro vale lo último que cobró, no lo mayor. Donde todos los aciertos pagan lo mismo no cambia nada
         self.dura, self.ultimo = 1.0 - 1.0 / float(en_juego) if en_juego else 0.0, 0.0
         # bastante = k > 0: solo es un resultado lo que da o quita más de k veces lo de un paso cualquiera (la consecuencia de cerebro.py)
-        self.bastante, self.comun = float(bastante), 0.0
+        self.bastante, self.comun, self.peso = float(bastante), 0.0, 0.0
         self.u = 0.0
         self.evento = False
         self.cobros = self.golpes = self.sequias = 0
@@ -337,8 +337,9 @@ class Logro:
         self.sin_cobrar += gasto
         if self.bastante > 0.0:
             da = abs(ingreso) if abs(ingreso) > tol else 0.0
-            tol = max(tol, self.bastante * self.comun)
             self.comun += (da - self.comun) / 1000.0
+            self.peso += (1.0 - self.peso) / 1000.0         # la media es la de lo vivido desde que nació: el primer cobro de una vida que cobra en cada
+            tol = max(tol, self.bastante * self.comun / self.peso)          # paso no es una consecuencia
         if self.dura:
             self.premio *= self.dura
         if ingreso > tol:
