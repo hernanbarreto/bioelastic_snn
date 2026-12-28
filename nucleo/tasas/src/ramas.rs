@@ -31,6 +31,8 @@ pub struct ConfRamas {
     pub vuelve: bool,
     /// Los resultados dicen si esto sigue siendo lo suyo: cada rama recuerda cuánto acierta.
     pub juzga: bool,
+    /// De prueba: 1, da vuelta las coordenadas y nada más.
+    pub juzga_v: u32,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
     pub turnos: bool,
     /// Al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa.
@@ -60,6 +62,7 @@ impl Default for ConfRamas {
             contrasta: false,
             vuelve: false,
             juzga: false,
+            juzga_v: 0,
             turnos: false,
             separa: false,
             mantiene: false,
@@ -390,6 +393,7 @@ pub struct Ramas {
     /// Si buscó mientras aprendía y ninguna sirvió, sigue desde lo último que aprendió, salvo que una a medias sea de esto.
     vuelve: bool,
     juzga: bool,
+    juzga_v: u32,
     /// Cuánto acierta la abierta.
     pub acierta: Acierta,
     /// La que dejó de servir mientras aprendía, y la que estaba abierta al empezar a buscar, si no fue por la vista.
@@ -519,6 +523,7 @@ impl Ramas {
             contrasta: c.contrasta,
             vuelve: c.vuelve,
             juzga: c.juzga,
+            juzga_v: c.juzga_v,
             acierta: Acierta::default(),
             cayo: None,
             fotos: Vec::new(),
@@ -1119,11 +1124,6 @@ impl Ramas {
         self.vanas = if vuelve && !self.contrasta { self.vanas + 1 } else { 0 };
         let es_suya = es_suya && self.dejada == Some(mejor);
         let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor)) && self.cayo != Some(mejor);
-        if !sigue {
-            // una racha así puede volver a pasar en lo mismo: la copia ya la conoce
-            let marca = self.cayo.map_or(0.0, |i| self.todas[i].acierta.marca);
-            self.acierta = Acierta { marca, ..Acierta::default() };
-        }
         self.cayo = None;
         self.juzgando = false;
         self.actual = sigue.then_some(mejor);
@@ -1169,15 +1169,19 @@ impl Ramas {
     /// Sus actos ya no hacen lo que hacían: esto es otra cosa, aunque se vea igual. De lo que servía queda una foto, aparte de las ramas. Si alguna foto o rama
     /// se ve igual y sus actos hacen lo contrario, la prueba; si no hay ninguna, todo sigue como siempre.
     fn caer(&mut self, v: &mut Vivos, suf: &mut Suficiencia, sabe: bool) -> Option<usize> {
+        if self.juzga_v == 1 {
+            self.invertir(v);
+            self.anota("invierte");
+            return None;
+        }
         let lenta = v.lenta.as_ref()?.to_vec();
         let i = self.foto(v, &lenta, sabe);
-        let marca = self.acierta.marca.max(self.acierta.s); // una racha así puede volver a pasar en lo mismo
         let contraria = |q: usize| ddot(&self.todas[q].pesos.marco[0], &lenta) < 0.0 && self.todas[q].acierta.sirve();
         let c: Vec<usize> = self.fotos.iter().copied().filter(|&q| q != i && contraria(q) && (self.normal(&self.cerca, q) || self.se_ven_igual(i, q))).collect();
         self.anota(if c.is_empty() { "foto" } else { "cae" });
         if c.is_empty() {
-            self.acierta = Acierta { marca, ..Acierta::default() };
-            v.lenta.as_mut()?.copy_from_slice(&v.marco.as_ref()?[0]);
+            // la primera vez: lo que sabe sigue valiendo con las coordenadas al revés
+            self.invertir(v);
             return None;
         }
         if self.practica.as_ref().is_some_and(|p| p.fase != Fase::Reposo) {
@@ -1195,6 +1199,13 @@ impl Ramas {
         Some(m)
     }
 
+    fn invertir(&mut self, v: &mut Vivos) {
+        let (Some(l), Some(m)) = (v.lenta.as_mut(), v.marco.as_mut()) else { return };
+        l.iter_mut().for_each(|w| *w = -*w);
+        m[0].copy_from_slice(l);
+        self.acierta.abre();
+    }
+
     /// Abre la foto que sigue, a prueba. Si ninguna es la de esto, aprende desde la que cayó, en una copia.
     fn otra_foto(&mut self, v: &mut Vivos, suf: &mut Suficiencia) -> usize {
         self.van = 0.0;
@@ -1202,7 +1213,9 @@ impl Ramas {
             self.juzgando = false;
             self.actual = self.cayo;
             self.aguante.clear();
-            return self.a_aprender(v);
+            let n = self.a_aprender(v);
+            self.invertir(v);
+            return n;
         };
         self.juzgando = true;
         let f = &self.todas[q];
@@ -1254,6 +1267,11 @@ impl Ramas {
         });
         let i = self.todas.len() - 1;
         let vieja = self.fotos.iter().copied().find(|&q| ddot(&self.todas[q].pesos.marco[0], lenta) > 0.0 && self.se_ven_igual(i, q));
+        if vieja.is_some() {
+            // ya había avisado en esto mismo, y no era otra cosa: era una racha, y puede volver a pasar
+            self.acierta.marca = self.acierta.marca.max(self.acierta.s);
+            self.todas[i].acierta.marca = self.acierta.marca;
+        }
         self.fotos.retain(|q| Some(*q) != vieja);
         self.fotos.push(i);
         if self.fotos.len() > self.maximo {

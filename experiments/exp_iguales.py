@@ -29,7 +29,7 @@ SAL, brazo_de_antes = N.RAIZ / "results" / "iguales", J.brazo
 def brazo(b: str) -> dict:
     """v06: la red de la 0.6.0. juzga: la misma, y los resultados juzgan."""
     k = dict(brazo_de_antes("todo"))
-    return {**k, "ramas": {**k["ramas"], "juzga": True}} if b == "juzga" else k
+    return {**k, "ramas": {**k["ramas"], "juzga": True}} if b == "juzga" else {**k, "ramas": {**k["ramas"], "juzga": True, "juzga_v": 1}} if b == "invierte" else k
 
 
 J.brazo = brazo

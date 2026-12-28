@@ -100,7 +100,6 @@ impl Ejes {
         for (l, w) in self.lenta.iter_mut().zip(&self.w) {
             *l += self.lento * (w - *l);
         }
-        let mut mejor = 0.0;
         on.clear();
         on.extend((0..n).filter(|&i| x[i] > 0.0));
         if on.is_empty() {
@@ -110,6 +109,22 @@ impl Ejes {
             return 0.0;
         }
         let mut k = 0u64;
+        if self.hay {
+            // comparar lo que hizo el acto con lo que hacía no es aprender: también congelada
+            let mut mejor = 0.0;
+            for &q in on.iter().filter(|&&q| !self.antes[q]) {
+                for v in (0..n).filter(|&v| self.antes[v] && x[v] <= 0.0 && !self.juntas[q * n + v]) {
+                    for e in 0..dd {
+                        let o = self.m[acto * dd + e] * (self.lenta[e * n + q] - self.lenta[e * n + v]);
+                        let sabe = self.obedece[e * n + q];
+                        if o != 0.0 && sabe > mejor {
+                            mejor = sabe;
+                            self.obedecio = Some(o > 0.0);
+                        }
+                    }
+                }
+            }
+        }
         if aprende && self.hay {
             vino.clear();
             vino.extend((0..n).filter(|&i| self.antes[i]));
@@ -131,18 +146,7 @@ impl Ejes {
                             k += 1;
                         }
                     }
-                    if x[v] > 0.0 || self.juntas[q * n + v] {
-                        continue;
-                    }
-                    for e in 0..dd {
-                        let o = m[e] * (self.lenta[e * n + q] - self.lenta[e * n + v]);
-                        let sabe = self.obedece[e * n + q];
-                        if o != 0.0 && sabe > mejor {
-                            mejor = sabe;
-                            self.obedecio = Some(o > 0.0);
-                        }
-                    }
-                    if quieta {
+                    if quieta || x[v] > 0.0 || self.juntas[q * n + v] {
                         continue;
                     }
                     // la misma cosa, que pasó de v a q

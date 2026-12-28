@@ -165,7 +165,7 @@ class Ramas:
                  tau_corto: float = 100.0, tau_largo: float = 1000.0, minimo: int = 19, azar: int | None = None, reconoce: str | None = None,
                  practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False,
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
-                 contrasta: bool = False, vuelve: bool = False, juzga: bool = False,
+                 contrasta: bool = False, vuelve: bool = False, juzga: bool = False, juzga_v: int = 0,
                  mejora: bool = False, turnos: bool = False, separa: bool = False):
         self.turnos, self.con_turnos = None, bool(turnos)         # la pone la red, que sabe dónde está el marco en el actor (turnos.py)
         self.separa = bool(separa)              # al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa
