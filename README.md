@@ -1829,6 +1829,7 @@ minuto por semilla, la misma regla se repite con 20 semillas, de la 0 a la 19.
 ### 5.6 Reglas de trabajo
 
 - La red es una sola y todo va encendido.
+- La portada del README muestra siempre la versión vigente, sus alcances y sus límites. Se actualiza en el mismo cambio que publica una versión o cierra una medición que la afecta, y un test comprueba que la versión de la portada es la del código.
 - Cada bloque termina en un cambio por defecto o en borrar el mecanismo.
 - Antes de cada cambio, leer los originales.
 - Fijar el criterio antes de medir.

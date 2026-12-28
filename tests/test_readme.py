@@ -78,3 +78,11 @@ def test_enlaces_de_la_portada_a_la_version_vigente():
     destino = _anclas(_sin_codigo((RAIZ / "docs" / "version-vigente.md").read_text(encoding="utf-8")))
     enlaces = re.findall(r"\]\(docs/version-vigente\.md#([^)\s]+)\)", README.read_text(encoding="utf-8"))
     assert enlaces and not {e for e in enlaces if e not in destino}
+
+
+def test_la_portada_dice_la_version_del_codigo():
+    """Quien entra al repositorio ve la versión vigente: la de la portada, la del paquete y la de pyproject son la misma."""
+    portada = re.search(r"\*\*Versión vigente: (\d+\.\d+\.\d+)\*\*", README.read_text(encoding="utf-8")[:2000]).group(1)
+    paquete = re.search(r'__version__ = "([^"]+)"', (RAIZ / "bioelastic" / "__init__.py").read_text(encoding="utf-8")).group(1)
+    proyecto = re.search(r'^version = "([^"]+)"', (RAIZ / "pyproject.toml").read_text(encoding="utf-8"), re.M).group(1)
+    assert portada == paquete == proyecto
