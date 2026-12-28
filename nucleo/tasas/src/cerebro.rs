@@ -1593,7 +1593,10 @@ impl Cerebro {
                 self.pre2 += a * (r * r - self.pre2);
             }
         }
-        if self.pendientes > 0 || !(self.c.suerte || self.c.media || self.c.rastro > 0.0) {
+        if self.pendientes <= 0 && self.sabe() {
+            self.camino.clear();
+        }
+        if self.pendientes > 0 || self.sabe() || !(self.c.suerte || self.c.media || self.c.rastro > 0.0) {
             return self.aprender_(delta, ganancia);
         }
         let (mut delta, mut r) = (delta, delta - self.gamma * self.valor + self.v_antes);
