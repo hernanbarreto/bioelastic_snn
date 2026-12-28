@@ -1153,8 +1153,9 @@ impl Cerebro {
         if self.marco.is_some() {
             self.ubicar();
         }
+        let quieta = self.c.marco_rama && self.sabe();
         if let Some(m) = self.ejes.as_mut() {
-            let k = m.ver(&self.e, self.a_prev, !self.congelada);
+            let k = m.ver(&self.e, self.a_prev, !self.congelada, quieta);
             self.syn += k;
             self.cuenta.syn_marco += k;
         }

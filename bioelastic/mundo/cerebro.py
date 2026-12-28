@@ -231,7 +231,8 @@ de 1 - S en todos sus lugares, con S la de la línea que mejor lo anunciaba. As�
 mira adónde va y no cuándo cambia: un lugar es ancho, y cuándo se cruza su borde no lo dice el acto ni en el propio cuerpo. De las líneas encendidas manda la más ajena: la coordenada es la suya, y solo aprende cuando esa se apagó y otra se
 encendió. No hay umbral: es una competencia entre lo que se ve a la vez. marco_ejes = ((atrás, adelante), ...) es la forma con cualquier
 cantidad de ejes y de actos (marco.py): manda en cada eje lo que obedece a ese eje y además se mueve solo. Con ramas, las coordenadas son una sola
-para todas, porque dicen cómo el cuerpo mueve lo que se ve; con marco_rama=True cada rama guarda las suyas, y lo que anuncia S sigue siendo común.
+para todas, porque dicen cómo el cuerpo mueve lo que se ve; con marco_rama=True cada rama guarda las suyas, que en reposo y a
+prueba no cambian, como todo lo de una rama; lo que anuncia S sigue siendo común.
 
 Soltar el hábito (candidata; soltar = rho > 0; README 6.39). La elegibilidad del actor es (acto - pi) phi: si un acto ya es seguro,
 pi = 1 y castigarlo no cambia nada, el mismo defecto que tenía la salida de la corteza antes del error en log-odds (6.12). Con rho > 0,
@@ -1233,7 +1234,7 @@ class CerebroTasas(AprendizTresFactores):
         if self.w_des > 0 or self.w_exp > 0:
             self._conocer(xr)
         if self.ejes is not None:
-            n = self.ejes.ver(xr, self._a_prev, self.plasticidad != "congelada")
+            n = self.ejes.ver(xr, self._a_prev, self.plasticidad != "congelada", self.marco_rama and self.sabe)
             self.lugar = self.ejes.lugar
             self._syn += n
             self.cuenta["syn_marco"] = self.cuenta.get("syn_marco", 0.0) + n

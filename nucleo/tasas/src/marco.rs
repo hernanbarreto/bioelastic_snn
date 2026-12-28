@@ -68,8 +68,9 @@ impl Ejes {
         self.hay = false;
     }
 
-    /// Llegó una percepción después de hacer `acto`. Deja `lugar` y devuelve cuántas sinapsis cambiaron.
-    pub fn ver(&mut self, x: &[f32], acto: usize, aprende: bool) -> f64 {
+    /// Llegó una percepción después de hacer `acto`. Deja `lugar` y devuelve cuántas sinapsis cambiaron. `quieta`: solo aprende lo que es de
+    /// todas las ramas, `s` y `juntas`.
+    pub fn ver(&mut self, x: &[f32], acto: usize, aprende: bool, quieta: bool) -> f64 {
         let (n, dd) = (self.n, self.d);
         let on: Vec<usize> = (0..n).filter(|&i| x[i] > 0.0).collect();
         if on.is_empty() {
@@ -84,8 +85,10 @@ impl Ejes {
             let m = &self.m[acto * dd..(acto + 1) * dd];
             for &q in on.iter().filter(|&&q| !self.antes[q]) {
                 let max = vino.iter().fold(f64::NEG_INFINITY, |a, v| a.max(s[v * n + q]));
-                self.ajeno[q] += self.lento * (1.0 - max - self.ajeno[q]);
-                self.cambia[q] += self.lento * (1.0 - self.cambia[q]);
+                if !quieta {
+                    self.ajeno[q] += self.lento * (1.0 - max - self.ajeno[q]);
+                    self.cambia[q] += self.lento * (1.0 - self.cambia[q]);
+                }
                 let mut ob = vec![0.0; dd];
                 for &v in &vino {
                     let anuncio = s[v * n + q];
@@ -96,7 +99,7 @@ impl Ejes {
                             k += 1;
                         }
                     }
-                    if x[v] > 0.0 || self.juntas[q * n + v] {
+                    if quieta || x[v] > 0.0 || self.juntas[q * n + v] {
                         continue;
                     }
                     // la misma cosa, que pasó de v a q
@@ -124,7 +127,7 @@ impl Ejes {
                     self.visto[q] += 1.0;
                     self.visto[v] += 1.0;
                 }
-                for (e, o) in ob.iter().enumerate() {
+                for (e, o) in ob.iter().enumerate().filter(|_| !quieta) {
                     let p = &mut self.obedece[e * n + q];
                     *p += self.lento * (o - *p);
                 }
