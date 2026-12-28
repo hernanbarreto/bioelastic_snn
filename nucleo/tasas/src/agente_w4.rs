@@ -524,7 +524,7 @@ impl AgenteW4 {
         self.visita = if a == 1 + k || a == 0 || a > self.k { self.visita + 1 } else { 0 };
         self.apuesta = (a == self.k + 1).then_some(resp);
         let (spk, syn) = self.cerebro.actividad();
-        (a, resp, spk, syn)
+        (a, resp, spk.trunc(), syn)         // W4 cobra spikes enteros (mundo.Salida); los del repaso hacia atrás no lo son
     }
 }
 
