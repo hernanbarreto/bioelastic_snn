@@ -1811,3 +1811,4 @@ warning: push negotiation failed; proceeding anyway with push
    pmnist_agem 0.03 100 {'A': 0.5002117647058822, 'en_linea': 0.9379088235294117, 'cpu_s': 438.430611007}
    pmnist_agem 0.03 101 {'A': 0.5066058823529411, 'en_linea': 0.9368852941176471, 'cpu_s': 434.95752207}
 experiments/cola_capas5.sh: line 1: kill: (12439) - No such process
+Terminated

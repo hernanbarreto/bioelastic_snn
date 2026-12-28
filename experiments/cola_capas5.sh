@@ -26,8 +26,6 @@ nice python3 experiments/version04.py veredicto > results/capas/version04.txt
 # otra vez: la primera pasada usó el camino en Rust, que no aprendía la vuelta (nucleo_externo.py)
 nice python3 experiments/version04.py calibrar smnist_mir && nice python3 experiments/version04.py medir smnist_mir smnist_mir_comun
 nice python3 experiments/version04.py veredicto > results/capas/version04.txt
-nice python3 experiments/version04.py calibrar pmnist_agem pmnist_hlop && nice python3 experiments/version04.py medir
-nice python3 experiments/version04.py veredicto > results/capas/version04.txt
 # primero la tasa única, la que usa el default 0.4.0; después Breakout, y al final los permutados con su tasa calibrada
 nice python3 experiments/version04.py medir pmnist_agem_comun pmnist_hlop_comun
 nice python3 experiments/version04.py veredicto > results/capas/version04.txt
