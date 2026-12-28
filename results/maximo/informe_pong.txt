@@ -1,0 +1,15 @@
+## entera_got_mej contra v04
+  nivel                            n100 15.85 contra 14.94  mejora 0.91 [0.4723, 1.348] gana
+  tasa_final                       n100 0.9964 contra 0.977  mejora 0.01942 [0.005498, 0.03335] gana
+## entera_got_mej contra entera_got
+  nivel                            n100 15.85 contra 16.07  mejora -0.22 [-0.6559, 0.2159] no daña
+  tasa_final                       n100 0.9964 contra 0.9967  mejora -0.0002291 [-0.002401, 0.001943] duda
+## entera_mej_has contra v04
+  nivel                            n100 15.8 contra 14.94  mejora 0.86 [0.4236, 1.296] gana
+  tasa_final                       n100 0.9967 contra 0.977  mejora 0.01969 [0.005786, 0.03359] gana
+## entera_mej_has contra entera_got_mej
+  nivel                            n100 15.8 contra 15.85  mejora -0.05 [-0.425, 0.325] no daña
+  tasa_final                       n100 0.9967 contra 0.9964  mejora 0.0002617 [-0.002194, 0.002718] duda
+## entera_got contra v04
+  nivel                            n100 16.07 contra 14.94  mejora 1.13 [0.656, 1.604] gana
+  tasa_final                       n100 0.9967 contra 0.977  mejora 0.01965 [0.005813, 0.03349] gana
