@@ -596,7 +596,7 @@ class CerebroTasas(AprendizTresFactores):
         # suerte: lo cobrado sin esperarlo no cuenta como lo que ya sabe hacer; no calla la exploración (_que_sabia)
         self.suerte, self.bal_exp, self._pago, self._V_ant = bool(suerte), 0.0, None, 0.0
         # rastro: al cobrar lo que no esperaba, repasa hacia atrás el camino que lo trajo (_repasar_camino)
-        self.rastro, self.camino = float(rastro), deque()
+        self.rastro, self.camino, self._hubo = float(rastro), deque(), 0
         # media: el premio se siente contra el habitual, así mirar lejos no es sumar lo que siempre cuesta vivir
         self.media, self.r_media = bool(media), 0.0
         self.error = 0.75           # media móvil del error de anticipación (azar con 4 símbolos)
@@ -767,13 +767,17 @@ class CerebroTasas(AprendizTresFactores):
             self.gana += self.a_sol * (max(da, 0.0) - self.gana)
             self.pierde += self.a_sol * (max(-da, 0.0) - self.pierde)
         pasa = E is not None and self._E_prev is not None and E > self._E_prev
-        if self.consecuencia and E is not None and self._E_prev is not None:
+        self._hubo = 0
+        if (self.consecuencia or self.rastro > 0) and E is not None and self._E_prev is not None:
             # una consecuencia: el mundo dio o quitó bastante más que en un paso cualquiera
             b, s, y = self.precios
             gasto = b + s * self._spk + y * self._syn
+            bien = E - self._E_prev + gasto > 0.0
             da = abs(E - self._E_prev + gasto)
             da = da if da > 0.01 * gasto else 0.0
-            pasa = da > 3.0 * self.comun
+            if da > 3.0 * self.comun:
+                self._hubo = 1 if bien else -1
+            pasa = self._hubo != 0 if self.consecuencia else pasa
             self.comun += (da - self.comun) / self.tau
         self._spk = 0
         self._syn = 0
@@ -1472,9 +1476,9 @@ class CerebroTasas(AprendizTresFactores):
             self._aprender(delta, ganancia)
             if self.rastro > 0 and self.camino:
                 self.camino[-1][2] = r
-                if f > 0.5 and self.plasticidad != "congelada":
+                if f > 0.5 and self._hubo > 0 and self.plasticidad != "congelada":
                     self._repasar_camino(ganancia)
-                if r > 0.0:
+                if self._hubo:            # lo de antes de una consecuencia no es el camino a la que sigue
                     self.camino.clear()
             return
         self._aprender(delta, ganancia)

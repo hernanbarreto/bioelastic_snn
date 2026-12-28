@@ -301,6 +301,7 @@ pub struct Cerebro {
     pago: Option<f64>,
     v_ant: f64,
     temp: f64,
+    hubo: i8,
     r_media: f64,
     /// El camino desde el último cobro: lo que leía el actor, el acto y el premio que siguió.
     camino: std::collections::VecDeque<(Vec<f64>, usize, f64)>,
@@ -590,6 +591,7 @@ impl Cerebro {
             pago: None,
             v_ant: 0.0,
             temp: 1.0,
+            hubo: 0,
             r_media: 0.0,
             camino: Default::default(),
             error: 0.75,
@@ -718,12 +720,19 @@ impl Cerebro {
             self.pierde += a * ((-da).max(0.0) - self.pierde);
         }
         let mut pasa = matches!((energia, self.e_previa), (Some(e), Some(antes)) if e > antes);
-        if let (true, Some(e), Some(antes)) = (self.c.consecuencia, energia, self.e_previa) {
+        self.hubo = 0;
+        if let (true, Some(e), Some(antes)) = (self.c.consecuencia || self.c.rastro > 0.0, energia, self.e_previa) {
             let [b, p, y] = self.c.precios;
             let gasto = b + p * self.spk + y * self.syn;
+            let bien = e - antes + gasto > 0.0;
             let da = (e - antes + gasto).abs();
             let da = if da > 0.01 * gasto { da } else { 0.0 };
-            pasa = da > 3.0 * self.comun;
+            if da > 3.0 * self.comun {
+                self.hubo = if bien { 1 } else { -1 };
+            }
+            if self.c.consecuencia {
+                pasa = self.hubo != 0;
+            }
             self.comun += (da - self.comun) / self.c.tau;
         }
         self.spk = 0.0;
@@ -1330,10 +1339,10 @@ impl Cerebro {
         self.aprender_(delta, ganancia);
         if self.c.rastro > 0.0 && !self.camino.is_empty() {
             self.camino.back_mut().unwrap().2 = r;
-            if f > 0.5 && !self.congelada {
+            if f > 0.5 && self.hubo > 0 && !self.congelada {
                 self.repasar_camino(ganancia);
             }
-            if r > 0.0 {
+            if self.hubo != 0 {
                 self.camino.clear();
             }
         }
