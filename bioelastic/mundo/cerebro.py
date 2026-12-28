@@ -717,10 +717,12 @@ class CerebroTasas(AprendizTresFactores):
         # de dónde sale lo que falta: energia, la que pierde; fallo, cuánto le pasa lo malo contra lo peor que le fue; ambos, la mayor de
         # las dos; margen, cuánto se despega su mejor acto; rama, como fallo pero cada rama con su cuenta, que en una copia nueva empieza de cero;
         # sabe, igual, y además todo el azar mientras lo que sabe no alcanza
-        if pulso_por not in ("energia", "fallo", "ambos", "margen", "rama", "sabe", "rama_evi", "rama_nec", "rama_dos"):
+        if pulso_por not in ("energia", "fallo", "ambos", "margen", "rama", "sabe", "rama_evi", "rama_nec", "rama_dos", "rama_duda", "rama_nec_duda", "rama_sor"):
             raise ValueError(f"pulso_por {pulso_por!r}")
         # rama_evi: además, el azar vuelve si cobra menos que cuando mejor le fue; el que no cobra no tiene evidencia de que sabe. bien: lo cobrado sobre
         # lo que está en juego, lo pone el agente (senales.Logro). rama_nec: además, con necesidad de energía no baja. rama_dos: las dos
+        # rama_duda: además, no baja mientras la necesidad de información dice que está aprendiendo (lo que anticipa falla más que antes: lo que sabe dejó de
+        # alcanzar). rama_nec_duda: las dos. rama_sor: no baja según cuánto pasa el error de ahora al habitual, sobre delta
         self.bien = 0.0
         self.pulso_por, self.fallo, self.fallo_max, self.confianza = pulso_por, 0.0, 0.0, 0.0
         self.rastro_lam = float(rastro_lam)     # 1: todo el camino responde por el final; menos: más, el paso en que el valor cambió
@@ -1862,7 +1864,11 @@ class CerebroTasas(AprendizTresFactores):
                 falta = f / peor if peor > 0.0 and (self.pulso_por != "sabe" or self._vigila) else 1.0
                 if self.pulso_por in ("rama_evi", "rama_dos") and mejor > 0.0:
                     falta = max(falta, 1.0 - b / mejor)
-                if self.pulso_por in ("rama_nec", "rama_dos") and self._E is not None:
+                if self.aprendiendo and self.pulso_por in ("rama_duda", "rama_nec_duda"):
+                    falta = 1.0
+                if self.pulso_por == "rama_sor":
+                    falta = max(falta, min(1.0, (self.error - self.error_lento) / self.delta))
+                if self.pulso_por in ("rama_nec", "rama_dos", "rama_nec_duda") and self._E is not None:
                     falta = max(falta, self._hambre(self._E), self._hambre(self._E + self.tau * self.balance))
             elif self.pulso_por == "margen":
                 falta = 1.0 - self.confianza

@@ -22,6 +22,7 @@ BASE = J.X.CONDICIONES["v05_sep"]
 SOLO = {f"solo_{'_'.join(q)}": {**BASE, **{k: v for n in q for k, v in P[n].items()}} for q in
         (("premio",), ("azar",), ("horizonte",), ("repaso",), ("horizonte", "azar"), ("repaso", "azar"), ("horizonte", "repaso"), ("horizonte", "premio"), ("repaso", "premio"), ("premio", "azar"))}
 HR = {**P["horizonte"], **P["repaso"]}
+SOLO.update({f"hra_{q}": {**BASE, **HR, "pulso": 0.2, "pulso_por": f"rama_{q}"} for q in ("nec", "duda", "nec_duda", "sor")})
 SOLO.update(separa=dict(BASE), hr_sin_separa={**J.X.CONDICIONES["v05"], **HR}, hr={**BASE, **HR})
 SOLO.update({f"sin_premio_{q}": {**J.brazo("sin_premio"), "pulso_por": f"rama_{q}"} for q in ("evi", "nec", "dos")}, sin_premio_medio={**J.brazo("sin_premio"), "pulso": 0.5})
 

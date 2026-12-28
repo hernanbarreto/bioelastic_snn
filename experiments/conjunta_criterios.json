@@ -432,7 +432,18 @@
    },
    "se_informa": "el décimo peor y cuántas vidas no dominan, además de la media"
   },
-  "escalon_2": "el azar que baja, sobre lo que quede, con la necesidad mandando. Tres formas como mucho, pensadas desde lo que se vea por dentro en las 21 muertes, y diagnóstico con 92000 a 92599, ya leídas, antes de preinscribir",
+  "escalon_2": {
+   "fecha": "2026-12-28, antes de medir ninguna de las tres",
+   "que_se_vio": "de las 21 muertes de la candidata, en 19 el último cambio fue a una estación con reglas nunca vistas. Llegando sin hambre, en los primeros 100 pasos las que mueren apuestan en 13.5 % de los pasos y erran 0.48 por apuesta; las mismas redes en estaciones nuevas anteriores, 7.1 % y 0.29; la candidata en vidas no elegidas, 6.9 % y 0.26; la 0.5.0, 5.4 % y 0.30. Apostar algo más ante reglas nuevas lo hacen todas; el doble, las que mueren, y antes de tener hambre",
+   "idea": "el azar no baja cuando lo que anticipa falla más que antes: lo que sabe dejó de alcanzar, y esa señal llega antes que el hambre",
+   "formas": {
+    "rama_duda": "no baja mientras la necesidad de información está en modo aprender",
+    "rama_nec_duda": "eso y la necesidad de energía",
+    "rama_sor": "no baja según cuánto pasa el error de ahora al habitual, sobre delta"
+   },
+   "diagnostico": "W4 con 92000 a 92599, ya leídas: 0.5.0 6 muertes, horizonte y repaso 14, con el azar por necesidad 21. Queda la que menos muere; si hay empate dentro de 5 vidas, la que menos agrega. Después, los juegos en vidas de diseño, y la confirmación con semillas nuevas",
+   "no_se_sabe": "que apostar de más sea la causa: va con morir, y viene antes que el hambre, pero nadie lo sacó para ver"
+  },
   "escalon_3": "el premio, rehecho"
  }
 }

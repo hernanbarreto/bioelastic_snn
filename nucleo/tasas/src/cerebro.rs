@@ -628,7 +628,7 @@ impl Cerebro {
             "fallo" => (true, false, false),
             "ambos" => (true, true, false),
             "margen" => (false, false, true),
-            "rama" | "sabe" | "rama_evi" | "rama_nec" | "rama_dos" => (true, false, false),
+            "rama" | "sabe" | "rama_evi" | "rama_nec" | "rama_dos" | "rama_duda" | "rama_nec_duda" | "rama_sor" => (true, false, false),
             q => return Err(format!("pulso_por {q}")),
         };
         if c.lee_anticipo.k < 0.0 || c.soltar < 0.0 || (c.soltar > 0.0 && c.tau_soltar < 1.0) {
@@ -1699,7 +1699,13 @@ impl Cerebro {
             if self.c.pulso_por.starts_with("rama") || self.c.pulso_por == "sabe" {
                 let [f, peor, b, mejor] = self.ramas.as_ref().map_or([self.fallo, self.fallo_max, 0.0, 0.0], |r| r.cuentas[r.cuenta]);
                 falta = if peor > 0.0 && (self.c.pulso_por != "sabe" || self.vigila()) { f / peor } else { 1.0 };
-                let (evi, nec) = (self.c.pulso_por == "rama_evi" || self.c.pulso_por == "rama_dos", self.c.pulso_por == "rama_nec" || self.c.pulso_por == "rama_dos");
+                let (evi, nec) = (self.c.pulso_por == "rama_evi" || self.c.pulso_por == "rama_dos", self.c.pulso_por.starts_with("rama_nec") || self.c.pulso_por == "rama_dos");
+                if self.aprendiendo && self.c.pulso_por.ends_with("duda") {
+                    falta = 1.0;
+                }
+                if self.c.pulso_por == "rama_sor" {
+                    falta = falta.max(((self.error - self.error_lento) / self.c.delta).min(1.0));
+                }
                 if evi && mejor > 0.0 {
                     falta = falta.max(1.0 - b / mejor);
                 }
