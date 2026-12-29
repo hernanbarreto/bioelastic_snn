@@ -2,6 +2,10 @@
 
     nice -n 15 python experiments/tomografo.py espejo [carro breakout ...]        # graba, comprueba y arma results/tomografo/<caso>.html
     python experiments/tomografo.py --pagina espejo                               # solo rearma la página con lo ya grabado
+    python experiments/tomografo.py --ysi espejo 24797 rama=A sin_azar             # la misma vida desde ese paso, cambiando una sola cosa por vez
+
+Los cambios de --ysi: rama=X (abre la rama guardada X), sin_azar (elige siempre su preferido), congelar (no aprende más), abrir (vuelve a aprender),
+o1=3,7 y o2=5 (apaga esas neuronas de la oculta 1 o 2, contadas desde 1), entrada=2 (apaga ese grupo de la entrada, contado desde 1).
 
 De dónde sale cada dato. El núcleo en Rust anota por paso el acto, los spikes, las sinapsis, la energía y el valor (`registrar`), y los pesos solo al
 final (`estado`): no deja ver neuronas, pesos ni ramas paso a paso. Por eso se graba la referencia en Python, que es la misma red bit a bit, con
@@ -408,6 +412,11 @@ class VidaDesafios:
         mal += [f"cuenta: {k}" for k in ("repasos", "alarmas", "sondas", "eventos") if float(ag.red.cuenta[k]) != q["sueno"][k]]
         return mal
 
+    def sigue_igual(self, paso: int, _, intentos: list) -> bool:
+        todos = "".join(f["intentos"] for f in self.medida["fases"])
+        k = sum(len(f["intentos"]) for f in self.m.fases)
+        return todos[k - (self.m._obs.intento >= 0):].startswith("".join(str(x) for x in intentos))
+
     def lo_comprobado(self) -> str:
         q = self.medida
         return (f"los {sum(f['n'] for f in q['fases'])} intentos uno por uno, la energía final, los {len(q['cambios'])} cambios de estado, los {len(q['ramas'])} hechos de las ramas "
@@ -455,6 +464,9 @@ class VidaSuelta:
         R = self.r["registro"]
         mal = [i for i, (a, b) in enumerate(zip(registro, R)) if list(a) != list(b)]
         return ([f"paso {mal[0] + 1}: {registro[mal[0]]} contra {R[mal[0]]}, y {len(mal)} pasos en total"] if mal else []) + ["largo"] * (len(R) != len(registro))
+
+    def sigue_igual(self, paso: int, actos: list, _) -> bool:
+        return actos == [q[0] for q in self.r["registro"][paso:paso + len(actos)]]
 
     def lo_comprobado(self) -> str:
         return f"los {self.pasos} pasos uno por uno: acto, spikes, sinapsis, energía y valor"
@@ -562,10 +574,127 @@ def grabar(caso: str) -> dict:
             "examenes": {"nombres": [NOMBRES[n] for n in D_ex], "claves": list(D_ex), "abierta": ex, "guardadas": sabe, "pasos": n_ex}, "K": K, "tramos": tramos}
 
 
+# ---------------------------------------------------------------------- ¿y si…?
+def cambiar(ag, cambio: str, letras: dict[str, int], grupos: list[dict]) -> str:
+    """Cambia una sola cosa en esta copia y dice cuál."""
+    red, (que, _, v) = ag.red, cambio.partition("=")
+    if que == "rama":
+        ram = red.ram
+        r = ram.R[letras[v]]
+        ram._abrir(r)
+        ram.actual, ram.cola, ram.aguante, ram.dejada, ram.partida, ram.aviso, ram.prueba = r, [], [], None, None, None, False
+        red.suf.poner(r.alcanza)
+        red.camino.clear()                      # las trazas eran de los pesos de la otra rama
+        red._separar()
+        red.W_a.eleg[...] = 0.0
+        red.w_c.eleg[...] = 0.0
+        return f"abre la rama {v}"
+    if que == "sin_azar":
+        actuar = red.actuar
+        red.actuar = lambda sesgo, _: actuar(sesgo, 1e-3)
+        return "elige siempre su acto preferido"
+    if que == "congelar":
+        red.plasticidad, red.capas = "congelada", []
+        return "deja de aprender"
+    if que == "abrir":
+        red.suf.poner(False)
+        return "vuelve a aprender"
+    if que in ("o1", "o2"):
+        quietas, capa, forward = [int(x) - 1 for x in v.split(",")], int(que[1]), red.red.forward
+
+        def apagada(x):
+            if capa == 1:                       # lo que sigue se calcula con esas neuronas en cero
+                W, red.red.W[2] = red.red.W[2], red.red.W[2].copy()
+                red.red.W[2][:, quietas] = 0.0
+                e = forward(x)
+                red.red.W[2] = W
+            else:
+                W, red.red.W[3] = red.red.W[3], red.red.W[3].copy()
+                red.red.W[3][:, quietas] = 0.0
+                e = forward(x)
+                red.red.W[3] = W
+            e[capa][quietas] = 0.0
+            return e
+        red.red.forward = apagada
+        return f"apaga {'la neurona' if len(quietas) == 1 else 'las neuronas'} {v} de la oculta {capa}"
+    if que == "entrada":
+        i = int(v) - 1
+        a = sum(g["n"] for g in grupos[:i])
+        percibir = red.percibir
+
+        def ciega(x, ctx):
+            x = np.array(x)
+            x[a:a + grupos[i]["n"]] = 0.0
+            return percibir(x, ctx)
+        red.percibir = ciega
+        return f"no ve «{grupos[i]['nombre']}»"
+    raise ValueError(cambio)
+
+
+def seguir(foto, cambio: str | None, letras, grupos, pasos: int, dibuja: int) -> dict:
+    """Una continuación de la vida: como fue, o con un cambio. Dibuja los primeros pasos y mide hasta el final de los pasos pedidos."""
+    v, m, ag, o = foto
+    nombre = "como fue" if cambio is None else cambiar(ag, cambio, letras, grupos)
+    f = {k: [] for k in ("cuadro", "a", "pi", "intento", "h", "estado")}
+    I, actos, t0, viejo = [], [], m.t, v.m
+    v.m = m                                     # el cuadro y el intento se leen del mundo de esta copia
+    tm = Tomografo(ag)
+    try:
+        while m.t < t0 + pasos and not v.fin():
+            x, c = v.intento(o), v.cuadro()
+            a = ag.paso(o)
+            if x >= 0:
+                I.append([m.t, x])
+            if len(f["a"]) < dibuja:
+                for k, z in (("cuadro", c), ("a", int(a)), ("intento", int(x)), ("estado", tm.estado())):
+                    f[k].append(z)
+                f["pi"].append(np.rint(ag.red.pi * 255).astype(np.uint8))
+                f["h"].append(np.rint(np.concatenate(ag.red._e[1:3]) * 255).astype(np.uint8))
+            actos.append(int(a))
+            o = m.paso(a, ag.spikes, ag.sinapsis)
+    finally:
+        v.m = viejo
+    return {"nombre": nombre, "cuadro": f["cuadro"], **{k: b64(np.array(f[k], np.int8)) for k in ("a", "intento", "estado")}, "pi": b64(np.array(f["pi"])), "h": b64(np.array(f["h"])),
+            "T": len(f["a"]), "intentos": I, "actos": actos}
+
+
+def ysi(caso: str, paso: int, cambios: list[str], pasos: int = 3000, dibuja: int = 450) -> dict:
+    """La vida hasta `paso`, y desde ahí una copia como fue y otra por cada cambio. El azar de cada copia sigue siendo el mismo: solo cambia lo que se cambió."""
+    c = CASOS[caso]
+    v = c["vida"]()
+    ag = v.agente()
+    tm, o = Tomografo(ag), v.m.observar()
+    while v.m.t < paso:
+        tm.antes = ag.red.ram.actual
+        a = ag.paso(o)
+        tm.hechos()
+        o = v.m.paso(a, ag.spikes, ag.sinapsis)
+    letras = {tm.letra(r): i for i, r in enumerate(ag.red.ram.R)}
+    m, juego, grupos = v.m, v.juego(), v.grupos()
+    B = [seguir((v, copy.deepcopy(m), tm.copia(), o), q, letras, grupos, pasos, dibuja) for q in (None, *cambios)]
+    real = B[0].pop("actos")
+    if not v.sigue_igual(paso, real, [x for _, x in B[0]["intentos"]]):
+        raise SystemExit("la continuación sin cambios no es la vida medida")
+    B[0]["separa"] = None
+    for b in B[1:]:
+        x = b.pop("actos")
+        b["separa"] = next((paso + i for i, (p, q) in enumerate(zip(real, x)) if p != q), None)
+    for b in B:
+        r = [x for _, x in b["intentos"]]
+        b["medidas"] = {"primeros40": float(np.mean(r[:40])) if r else None, "todos": float(np.mean(r)) if r else None, "n": len(r)}
+        print("  ", caso, paso, b["nombre"], b["medidas"], "se separa en", b["separa"], flush=True)
+    return {"paso": paso, "pasos": pasos, "juego": juego, "brazos": B}
+
+
+copy._deepcopy_dispatch[type(sys)] = lambda x, _: x           # los mundos guardan el módulo de su juego, que no se copia
+
+
 def pagina(caso: str) -> Path:
     d = json.loads((SALIDA / f"{caso}.json").read_text())
+    q = SALIDA / f"{caso}_ysi.json"
+    d["ysi"] = json.loads(q.read_text()) if q.exists() else []
     f = SALIDA / f"{caso}.html"
-    datos = json.dumps({**d, "lectura": CASOS[caso].get("lectura", [])}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    datos = json.dumps({**d, "lectura": CASOS[caso].get("lectura", []), "acierto": CASOS[caso].get("acierto")}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     f.write_text(PLANTILLA.read_text().replace("{{TITULO}}", f"{d['titulo']}: la red por dentro").replace("/*DATOS*/null", datos))
     print(f, f"{f.stat().st_size / 1e6:.2f} MB", flush=True)
     return f
@@ -587,14 +716,25 @@ CASOS = {
                     "en lugar de a los 2 511. Es una sola vida.", None)]},
     "carro": {"titulo": "CartPole", "caidas": 100, "vida": lambda: VidaSuelta("carro", 126285, 50_000),
               "tramos": [("Recién nacida", 0, 250), ("Empieza a sostenerlo", 3_300, 3_550), ("Da por sabido lo que sabe", 33_520, 33_800), ("Deja de alcanzar", 35_600, 35_880),
-                         ("Vuelve a dejar de alcanzar", 39_000, 39_250), ("Final de la vida", 49_750, 50_000)]},
-    "breakout": {"titulo": "Breakout", "vida": lambda: VidaSuelta("breakout", 140307, 200_000),
+                         ("Vuelve a dejar de alcanzar", 39_000, 39_250), ("Final de la vida", 49_750, 50_000)],
+              "lectura": [
+                  ("Junta lo que pide sin fallar: en el paso 33 636 guarda entera la rama A y deja de aprender. Enseguida practica en una copia.", 33_636),
+                  ("La copia falla dos veces cerca y se descarta. La guardada no se toca. Esa caída es la única por azar.", 35_722),
+                  ("Las 7 caídas desde entonces son iguales: el carro se sale por el borde derecho con el palo en pie. Lo que le falla es la posición, no el palo.", 39_108)]},
+    "breakout": {"titulo": "Breakout", "acierto": "De los últimos 40 ladrillos rotos y pelotas perdidas, qué parte son ladrillos", "vida": lambda: VidaSuelta("breakout", 140307, 200_000),
                  "tramos": [("Recién nacida", 0, 220), ("Llega al criterio", 78_800, 79_000), ("Da por sabido lo que sabe", 124_780, 124_980), ("Vuelve a aprender", 125_140, 125_340),
                             ("Final de la vida", 199_750, 200_000)]},
 }
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--ysi":
+        caso, q = sys.argv[2], SALIDA / f"{sys.argv[2]}_ysi.json"
+        nueva = ysi(caso, int(sys.argv[3]), sys.argv[4:])
+        ya = [x for x in (json.loads(q.read_text()) if q.exists() else []) if x["paso"] != nueva["paso"]]
+        q.write_text(json.dumps(sorted([*ya, nueva], key=lambda x: x["paso"]), ensure_ascii=False, separators=(",", ":")))
+        pagina(caso)
+        raise SystemExit
     solo = "--pagina" in sys.argv
     for caso in [x for x in sys.argv[1:] if not x.startswith("--")]:
         SALIDA.mkdir(parents=True, exist_ok=True)
