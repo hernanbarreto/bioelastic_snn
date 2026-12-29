@@ -8,7 +8,7 @@ BioElastic es una red neuronal bioinspirada que aprende mientras actúa, muestra
 
 En una vida con cinco desafíos sucesivos, sin aviso de cambio, conserva 0.985 ± 0.007 de acierto en el primer juego después de aprender otros. En tres juegos emparentados que se presentan en entradas distintas, domina los tres en las 100 vidas medidas, también cuando ninguna señal externa los vincula. En los entornos clásicos de control, el 88 % [80, 93] de las vidas termina MountainCar sin ningún fallo y el 95 % [89, 98] Acrobot. En un mundo con reglas que cambian y energía limitada, sobrevive el 97.3 % de 6 000 vidas.
 
-La red es chica, dos capas ocultas de 32 unidades. CartPole se aprende pero no se sostiene sin fallos (9 % [5, 16]). No se midió con imágenes naturales, voz ni lenguaje.
+La red es chica, dos capas ocultas de 32 unidades. CartPole se aprende pero no se sostiene sin fallos (9 % [5, 16]). Cuando dos tareas se ven iguales y piden lo contrario, olvida la primera: 0.091 ± 0.035 de acierto final. No se midió con imágenes naturales, voz ni lenguaje.
 
 ## 1. Problema
 
@@ -144,11 +144,19 @@ Tres juegos presentados en líneas sensoriales distintas dentro de la misma vida
 
 | Mundo | n | Dominan los tres | Pasos en dominarlos | Acierto final |
 |---|---|---|---|---|
-| Con un símbolo común | 100 | 100 % [96, 100] | 18 920 ± 650 | 0.957 ± 0.010 |
-| Sin símbolo común | 100 | 100 % [96, 100] | 28 990 ± 1 520 | 0.858 ± 0.020 |
-| Con uno que pide lo contrario (espejo), sin símbolo | 100 | 100 % [96, 100] | 17 690 ± 850 | 0.603 ± 0.021 |
+| Con un símbolo común | 100 | 100 % [96, 100] | 18 920 ± 660 | 0.957 ± 0.010 |
+| Sin símbolo común | 100 | 100 % [96, 100] | 28 990 ± 1 540 | 0.858 ± 0.020 |
+| Con uno que pide lo contrario (espejo), sin símbolo | 100 | 100 % [96, 100] | 17 690 ± 860 | 0.603 ± 0.021 |
 
-Al volver del espejo a la tarea original, el acierto en los primeros 40 intentos es 0.236: la red recupera la tarea, pero no de inmediato.
+Acierto al final de la vida en cada juego:
+
+| Mundo | Atrapar | Segundo juego | Pong |
+|---|---|---|---|
+| Con un símbolo común | 0.894 ± 0.029 | CartPole, 0.986 ± 0.008 | 0.992 ± 0.010 |
+| Sin símbolo común | 0.837 ± 0.039 | CartPole, 0.743 ± 0.047 | 0.995 ± 0.004 |
+| Con el espejo, sin símbolo | **0.091 ± 0.035** | Espejo de Atrapar, 0.736 ± 0.050 | 0.983 ± 0.018 |
+
+Con el espejo, la red olvida Atrapar casi por completo. En otro ensayo (100 vidas: Atrapar, su espejo y Atrapar otra vez), el acierto en los primeros 40 intentos al volver es 0.236 ± 0.024, frente a 0.219 ± 0.015 la primera vez que lo ve: al regreso no se aprecia lo aprendido. Al final de esas vidas acierta 0.879 ± 0.033 en Atrapar y 0.426 ± 0.065 en el espejo.
 
 ### 4.5 Supervivencia
 
@@ -161,9 +169,9 @@ Mundo W4, 6 000 vidas de hasta 30 000 pasos.
 | Acierto al anticipar | 0.962 |
 | Acierto al anticipar con reglas nunca vistas | 0.904 |
 
-| [![MountainCar](results/galeria/vigente_mountaincar.gif)](results/version06/videos/mountaincar_v060_s126350.mp4) | [![Pong, dificultad creciente](results/galeria/v060_pong.gif)](results/version06/videos/pong_v060_s126585.mp4) |
+| [![MountainCar](results/galeria/vigente_mountaincar.gif)](results/version06/videos/mountaincar_v060_s126350.mp4) | [![Pong](results/galeria/vigente_pong.gif)](results/version06/videos/pong_dificultad_v060_s126585.mp4) |
 |---|---|
-| **MountainCar.** Últimos 4 000 pasos de la vida: 31 llegadas, 0 fallos; 88 de 100 vidas terminan sin fallos. Semilla 126350, de 100. | **Pong, dificultad creciente.** El intento con que alcanza cada nivel; llega al 16. Semilla 126585, de 200. |
+| **MountainCar.** Últimos 4 000 pasos de la vida: 31 llegadas, 0 fallos; 88 de 100 vidas terminan sin fallos. Semilla 126350, de 100. | **Pong.** Dificultad fija: 14 devoluciones, 0 fallos. Creciente: 34 y 0 en los niveles 4, 8 y 12; 6 y 5 en el 16, el último que alcanza. Semilla 126585, de 200. |
 
 **Figura 1.** Cada imagen enlaza al video completo. Se muestra la vida más cercana a la mediana de la medida de cada juego, con la regla de elección escrita antes de mirar.
 
@@ -175,7 +183,7 @@ En medición con la versión vigente: MNIST dividido por clases y MNIST permutad
 
 - **Escala.** Dos ocultas de 32 unidades y entradas vectoriales, no píxeles. No hay evidencia sobre imágenes naturales, voz ni lenguaje.
 - **Estabilidad.** CartPole se aprende y no se sostiene sin fallos. En Acrobot, 12 de 100 vidas quedan en una solución lenta (4.1).
-- **Tareas que se ven iguales y piden lo contrario.** Las conserva mal: 0.603 de acierto final (4.4).
+- **Tareas que se ven iguales y piden lo contrario.** No las conserva: después del espejo, el acierto en la tarea original cae a 0.091 (4.4).
 - **Selección de la experiencia.** Ante un problema nuevo parte de lo último que aprendió, sin elegir qué experiencia sirve.
 - **Conocimiento del cuerpo.** La interfaz informa qué actos se oponen. La red no lo aprende.
 - **Localidad.** Es de la regla, no del error: el error de salida llega a las ocultas por una vía propia. No se calcula un gradiente global.
