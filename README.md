@@ -193,14 +193,21 @@ Mundo W4, 6 000 vidas de hasta 30 000 pasos.
 | **MountainCar lento.** Cada paso dividido en cuatro. Últimos 16 000 pasos: 31 llegadas, 0 fallos. Terminan sin fallos 36 de 40 vidas. Semilla 126605. | **Tres juegos en una vida**, sin símbolo común. Las 200 vidas alcanzan el dominio en los tres. Al cerrar cada tarea: Atrapar, 14 aciertos y 1 fallo; CartPole, 6 y 5; Pong, 13 y 0. Semilla 126828. | **Atrapar, su contrario y regreso.** Al volver no conserva lo aprendido: 1 acierto y 9 fallos; después lo reaprende. En los primeros 40 intentos del regreso, 0.236 de acierto, 100 vidas. Semilla 128499. |
 | [![Pong con reglas cambiadas](results/galeria/vigente_reglas.gif)](results/version06/videos/reglas_v060_s127396.mp4) | [![Supervivencia](results/galeria/vigente_w4.gif)](results/version06/videos/w4_v060_s124270.mp4) | [![Buscar un blanco](results/galeria/vigente_buscar.gif)](results/version06/videos/buscar_v060_s140246.mp4) |
 | **Pong con reglas cambiadas y regreso.** 32 aciertos, 0 fallos. Al volver, 0.999 de acierto en los primeros 40 intentos, 100 vidas. Semilla 127396. | **Supervivencia (W4).** Una vida completa: energía y acierto al anticipar; el acierto cae con cada regla nueva y se recupera. Sobrevive el 97.3 % de 6 000 vidas. Semilla 124270. | **Buscar un blanco.** Últimos 450 pasos: 46 aciertos, 4 fallos, mejor que lo habitual: en el último quinto, 0.785 en esta vida y 0.778 de media en 100. Semilla 140246. |
-| [![Esquivar](results/galeria/vigente_esquivar.gif)](results/version06/videos/esquivar_v060_s140152.mp4) |  |  |
-| **Esquivar.** Últimos 450 pasos: 45 aciertos, 5 fallos. Acierto en el último quinto, 0.927 de media en 100 vidas; ninguna termina sin fallos. Semilla 140152. |  |  |
+| [![Esquivar](results/galeria/vigente_esquivar.gif)](results/version06/videos/esquivar_v060_s140152.mp4) | [![Breakout de MinAtar](results/galeria/vigente_breakout.gif)](results/version06/videos/breakout_v060_s140307.mp4) |  |
+| **Esquivar.** Últimos 450 pasos: 45 aciertos, 5 fallos. Acierto en el último quinto, 0.927 de media en 100 vidas; ninguna termina sin fallos. Semilla 140152. | **Breakout de MinAtar.** Últimos 450 pasos: 39 ladrillos, 3 pelotas perdidas. Al final de la vida, 8.6 ladrillos por episodio de media en 30 vidas. Semilla 140307. |  |
 
 **Figura 1.** Cada imagen enlaza al video completo. Se muestra la vida más cercana a la mediana de la medida de cada juego, con la regla de elección escrita antes de mirar.
 
 ## 5. Bancos públicos de aprendizaje continuo
 
-En medición con la versión vigente: MNIST dividido por clases y MNIST permutado, de una sola pasada. Se informan acá al cerrar.
+Clasificación de imágenes en una sola pasada. En estos bancos no hay actos: de la red queda el aprendizaje, con el repaso repartido en la vigilia. No se mide la red completa. La tasa es la de siempre, sin calibrar para el banco.
+
+| Banco | n | Medida | Valor |
+|---|---|---|---|
+| MNIST dividido por clases, 5 tareas de 1 000 imágenes, ocultas de 400 | 20 | acierto final medio en las 5 tareas | 0.870 [0.863, 0.875] |
+| MNIST dividido por clases | 20 | acierto en línea | 0.876 ± 0.002 |
+
+MNIST permutado, con dos protocolos, está en medición.
 
 ## 6. Limitaciones
 
