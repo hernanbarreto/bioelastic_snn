@@ -1621,6 +1621,24 @@ Las trabadas casi no encuentran el camino corto: antes del paso 30 000 llegan en
 
 **Escalón 2, el azar que baja.** Que vuelva a subir cuando la red anticipa peor que antes no sirvió en ninguna de tres formas: mueren 23, 39 y 56 de 600, contra 14 sin bajarlo.
 
+**Escalón 2, segunda medición: tampoco pasa.** El azar que baja en cada rama y no baja con necesidad, sobre la 0.6.0. Preinscrito, 6 000 pares nuevos, semillas 200000 a 205999, IC del 97.5 %. Mueren 234 vidas solo con la pieza, 116 solo sin ella y 8 con las dos.
+
+| W4 | 0.6.0 | Con la pieza | Diferencia |
+|---|---|---|---|
+| Mueren antes de terminar | **124 (2.07 %)** | 242 (4.03 %) | +1.97 puntos [1.27, 2.66] |
+| Mueren antes de los 10 000 pasos | **12** | 27 | +0.25 puntos [0.02, 0.48] |
+| Pasos vividos | **29 800** | 29 550 | −253 [−342, −164] |
+| Acierto al anticipar | 0.9624 | **0.9647** | +0.0023 [0.0019, 0.0027] |
+
+No entra, y los otros mundos no se corren. Cómo mueren, en 80 de las 234 que mueren solo con la pieza, repetidas paso a paso (`experiments/diag_w4_azar.py`). Es exploratorio, y están elegidas por haber muerto:
+
+- **No es por darse por sabida.** La rama está dada por sabida en 1 a 2 % de los últimos 5 000 pasos, igual que sin la pieza.
+- **No es por quedarse en una fuente.** Cambia de fuente menos que la 0.6.0 en la vida normal (43 contra 68 veces cada 1 000 pasos), pero más en los últimos 300 pasos. Los golpes de amenaza no aumentan.
+- **Caen después de un cambio de reglas.** Mueren a los 200 pasos del último cambio (mediana); 52 de 80, después de reglas nuevas. En los 50 pasos que siguen a reglas nuevas yerran 2.2 apuestas, contra 1.1 de la 0.6.0 en las mismas vidas. En 60 vidas en que sobreviven las dos la diferencia es chica, 1.2 contra 1.1.
+- **El azar vuelve tarde.** En esos 50 pasos tiene el 80 % del azar. Lo recupera entero cuando la energía ya bajó a 0.51 (mediana); de ahí a la muerte pasan 255 pasos.
+- **Dos finales.** En 45 vidas, seis o más apuestas erradas en los últimos 300 pasos. En las otras 35, pocas erradas y muchos actos de apostar que no cuentan, 35 contra 10: gasta más de lo que gana.
+- **El mundo no castiga de más.** Al morir casi nunca tenía energía ganada sin cobrar: 6 de 80 tenían una apuesta entera o más pendiente. Apostar donde no queda nada cuesta el acto y no da ninguna señal.
+
 **Notar que los actos cambiaron de efecto** (`actos`, rama `agent/actos`; diseño, sin confirmar; preinscripción en `experiments/version07_criterios.json`, sin correr; IC del 97.5 %). En cada paso la red sabe qué quiso hacer y ve qué pasó, y compara las dos cosas, como la copia eferente (Crapse y Sommer 2008, https://doi.org/10.1038/nrn2457).
 Aprende qué efecto tiene cada acto en cada lugar. Cada asignación posible de actos a intenciones es una explicación, y la inversión es una más. Si otra explica mucho mejor los veinte últimos efectos, usa para cada cosa el acto que ahora la hace. Es una prueba: si el acto nuevo hace lo de siempre, todo vuelve a como estaba.
 
@@ -1785,3 +1803,127 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
   **Pérdidas demostradas de la pieza de los actos.** Sola, en el tercer juego tarda 581 pasos más [42, 1 120] y acierta 0.016 menos [0.005, 0.028]; sumada al mapa, 0.007 menos [0.001, 0.014]. Actúa sin que los actos cambien en 85 de 200 vidas sola y en 56 con el mapa.
 
 **Limitaciones.** Falta Breakout con la 0.6.0. Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.
+
+### 6.44 Por qué no guarda lo que sabe
+
+**En la 0.6.0, Atrapar se pierde en la familia del espejo porque casi nunca llega a guardarse: la vara para darse por sabido es casi no fallar.** Diagnóstico sobre las 100 vidas publicadas (semillas 128300 a 128399), repetidas idénticas y con cada rama examinada sola: `experiments/diag_espejo.py`, `results/espejo/`. «Saber» es acertar 0.8 o más. Metadato: 2026-12-28.
+
+| Qué pasó con Atrapar | Vidas de 100 | Acierto final |
+|---|---|---|
+| Nunca se guardó una rama que lo supiera | 68 | 0.069 |
+| La rama existe y no la usa | 15 | 0.130 |
+| Se guardó y se siguió aprendiendo encima | 9 | 0.061 |
+| Se guardó y se borró | 6 | 0.024 |
+| Lo conserva y lo usa | 2 | 0.887 |
+
+- **Lo sabe y no lo da por sabido.** Cuando cambia el juego, los pesos en uso saben Atrapar en 88 vidas; en ninguna hay una rama completa que lo sepa.
+- **La vara.** Pide 65 oportunidades sin fallos y 51 más por cada fallo. En Atrapar es fallar menos de 0.15 % de los intentos. Jugando solo Atrapar, 57 de 60 vidas no la alcanzan en 50 000 pasos.
+- **Los fallos son sobre todo del azar al elegir** (`experiments/diag_fallos.py`). Después de dominar, una copia que elige siempre lo que prefiere habría logrado el 67 % de los intentos fallados en Atrapar y el 100 % en CartPole. Al final de la vida, 91 de 100 copias no fallan nunca en Atrapar.
+- **Con las piezas de la 0.7.0 en medición la causa es otra.** En las mismas 100 vidas siempre queda una rama que sabe Atrapar, y en 62 el examen final da menos de 0.8.
+
+**Formas probadas, en diseño y con semillas ya leídas** (`experiments/diag_memoria.py`, `results/memoria/`). No confirman nada. Familia del espejo, 40 vidas; W4, 600.
+
+| | 0.6.0 | Copia del mejor momento | Examinarse | Examinarse con la reserva llena |
+|---|---|---|---|---|
+| Espejo: dominan los tres juegos | 100 % | 100 % | 100 % | 100 % |
+| Espejo: pasos en dominarlos | 17 750 | 25 200, pierde | 17 840 | 17 850 |
+| Espejo: acierto final en Atrapar | 0.07 | **0.48** | **0.48** | **0.29** |
+| Espejo: acierto final en Pong | 0.98 | 0.94 | 0.98 | 1.00 |
+| Espejo: ramas borradas por vida | 1.3 | 6.2 | 1.0 | 1.0 |
+| W4: mueren, de 600 | 14 | 22 | 17 | 10 |
+| W4: mueren antes de los 10 000 pasos | 0 | 9, demostrado | 1 | 0 |
+
+- **Copia del mejor momento.** Mientras aprende guarda cómo era en su mejor bloque; si pasa a fallar diez veces más, eso queda guardado como completo y sigue en otra rama. Queda atrás: tarda más, llena las ramas y mata temprano en W4.
+- **Examinarse.** Cuando deja de mejorar juega sin azar. Si así falla mucho menos que en su último bloque, se da por sabida y en reposo sigue eligiendo lo que prefiere. Si no, sigue aprendiendo y espera el doble para volver a probar.
+
+Examinarse con la reserva llena contra la 0.6.0, en los demás mundos. 40 pares, ± al 97.5 %, semillas ya leídas:
+
+| Mundo | Medida | 0.6.0 | Con examen |
+|---|---|---|---|
+| Buscar | acierto en el último quinto | 0.768 | **0.896** (+0.128 ± 0.047) |
+| Atrapar | terminan sin fallos | 0 % | **25 %** (+25 puntos ± 16) |
+| CartPole | pasos en dominarlo | 33 380 | **26 940** (−6 440 ± 5 200) |
+| CartPole | terminan sin caerse | 5 % | 17.5 %, sin demostrar |
+| Familia con símbolo | acierto final en Atrapar | 0.916 | **0.959** (+0.044 ± 0.037) |
+| Familia con símbolo | acierto final en CartPole | 0.980 | 0.928, sin demostrar |
+| Familia sin símbolo | pasos en dominar los tres | 29 960 | 31 390, sin demostrar |
+| Familia sin símbolo | acierto final en CartPole | 0.708 | 0.667, sin demostrar |
+| Familia sin símbolo | acierto final en Pong | **0.998** | 0.993 (−0.004 ± 0.004) |
+| Secuencia, Pong, Acrobot, MountainCar, Esquivar | todas | | sin diferencias demostradas |
+
+CartPole baja en las dos familias sin demostrarse: es lo que hay que cuidar en la confirmación.
+
+**Números anulados. No citar.** Las primeras mediciones de estas formas (quedan en el historial de git, rama `agent/memoria`, commits hasta el 2026-12-28) tenían un error: una rama guardada a medias heredaba el nivel flojo de cuando recién aprendía, y al probarla en otro juego pasaba sin saberlo. En el espejo la red se quedaba en reposo toda la fase de Pong acertando 0.43. Quedan sin valor, de esas tandas:
+
+| Forma | Número anulado |
+|---|---|
+| Copia del mejor momento | Atrapar 0.51, Pong 0.82, 4.4 avisos por vida; W4, 10 muertes de 300 |
+| Examinarse | Atrapar 72 % y 30 % sin fallos; CartPole 17.5 %; Esquivar 15 %; Buscar 33 200, 29 300 y 24 700 pasos (además corría con los ejes de un juego de una dimensión); secuencia 0.944; espejo 75 % y 52 %; W4, 28, 29, 34 y 22 muertes de 600 |
+| Dejar de aprender al dejar de mejorar | los del espejo y Atrapar; W4, 51 % de 300 muertas. No se repitió: esa forma no sigue |
+| Perdonar el fallo con actos al azar | no usa niveles: el error no la toca. En el espejo dominan los tres 40 % |
+
+### 6.45 De qué se cae en CartPole
+
+**No se cae por un acto: se cae por muchos desvíos chicos que se acumulan, y el valor del estado lo avisa.** Diagnóstico sobre la 0.6.0, 26 vidas ya vistas (126200 a 126225), último quinto de cada una. En cada paso, una copia congelada prueba qué pasa si hace siempre lo que prefiere, y qué pasa si antes se desvía una vez. Metadato: 2026-12-28.
+
+- **Un desvío solo casi nunca tira el palo:** 145 de 208 942 pasos en que lo preferido lo salvaba, 0.07 %.
+- **La caída se decide antes.** En 71 caídas de 20 vidas, el último momento en que todavía se salvaba fue 63 pasos antes (mediana). En ese paso había hecho lo que prefería en 65 de cada 100.
+- **La preferencia no avisa.** La ventaja del acto preferido separa los pasos a 60-120 de una caída como el azar: área bajo la curva de 0.44 a 0.56 según la vida.
+- **El valor del estado sí avisa.** En los mismos pasos, de 0.86 a 1.00 en las 19 vidas medibles de la segunda tanda y en 4 de 5 de la primera, 0.56 en la otra.
+- **Lo que no tiene** es el valor de cada acto. Pesar el azar por lo que cuesta cada desvío pediría aprenderlo.
+
+**Probar menos en el peligro conocido: no sostiene CartPole.** La pieza (`cuida`, rama `agent/peligro`, apagada) quita azar cuando el estado vale menos de lo habitual y lo que la red anticipa se cumple; si lo que anticipa falla, prueba como siempre. Diseño, semillas ya leídas.
+
+| CartPole, 40 vidas | 0.6.0 | Con la pieza |
+|---|---|---|
+| Terminan sin caerse | 5 % | 12.5 %, sin demostrar |
+| Llegan a dominarlo | 82.5 % | 77.5 %, sin demostrar |
+| Retorno | **459.3** | 447.8 (−11.5 ± 7.9) |
+
+- **Por qué no alcanza.** Cerca de caerse, la anticipación también empeora. A 60-120 pasos de una caída el valor está bajo en el 95 % de los pasos, pero lo que anticipa se cumple solo en el 45 %. La segunda condición la apaga cuando más falta. Medido en 20 vidas de la 0.6.0.
+- **En W4 las condiciones sí distinguen lo conocido de lo nuevo.** Se cumplen las dos en 8.6 % de los pasos de 30 vidas al azar, y en 0.8 % de los 200 que siguen a reglas nuevas. En 20 542 desvíos con las dos condiciones, hacer lo preferido no cambia la energía a los 300 pasos (−0.001 ± 0.006). El desvío no salvó ninguna vida; en 6 casos la vida se perdió con el desvío y no sin él. W4 no se midió con la pieza puesta.
+
+**El mismo azar, repartido: evita la caída cuando la red no aprende, y arruina lo que aprende si se usa siempre.** Repartir es que cada acto acumule la probabilidad que le tocaba y no usó, y salga el que más debe, como neuronas que integran hasta un umbral y compiten. Cada acto sale tantas veces como con la moneda, sin rachas. Diseño, semillas ya leídas, ± al 97.5 %. Metadato: 2026-12-29.
+
+*Con la red congelada* al final de la vida (`experiments/diag_sorteo.py`, rama `agent/peligro`), CartPole:
+
+| Cómo sortea | Intentos sin caerse, 40 vidas | Vidas sin una caída |
+|---|---|---|
+| Una moneda en cada paso, como hoy | 0.848 | 0 de 40 |
+| La misma moneda 2, 4 y 8 pasos | 0.660, 0.294 y 0.098 | 0 |
+| La opuesta cada dos pasos | 0.913 | 3 de 40 |
+| Repartido | **0.999** (+0.151 ± 0.048) | **38 de 40** |
+
+En Atrapar y MountainCar (20 vidas) y en Acrobot (15) logra lo mismo que hoy. El retorno baja 2.3 ± 1.7 en Acrobot y 1.5 ± 1.3 en MountainCar.
+
+*Con la red viva, usado siempre: no.*
+
+| 40 vidas; W4, 600 | 0.6.0 | Repartido siempre | Parejo, sin deuda |
+|---|---|---|---|
+| CartPole, lo dominan | **82.5 %** | 12.5 % | 35 % |
+| CartPole, la copia que elige lo mejor | **1.00** | 0.38 | 0.96 |
+| Atrapar, la copia que elige lo mejor | **0.978** | 0.894 | |
+| W4, acierto al anticipar | **0.963** | 0.956 | |
+| W4, mueren | 14 | 22, sin demostrar | |
+
+- **Por qué.** El actor aprende suponiendo que cada acto salió con la probabilidad que le da la política en ese momento. Repartido, el acto depende de lo que se debe de antes, y el premio se le atribuye a lo que no fue. Es la explicación más probable; la prueba a favor es que el daño desaparece si se usa solo cuando no aprende.
+- **«Parejo»** avanza el sorteo siempre la misma parte de la vuelta y elige con la política de ahora: no arrastra deuda, y también daña. Mientras aprende hace falta la moneda.
+
+**Repartir solo cuando no aprende, con el examen y con descanso: CartPole se sostiene en 55 % de las vidas de diseño, contra 5 %.** Moneda mientras aprende; repartido en reposo y con una rama a prueba, y la deuda se borra al volver a aprender. Descansar es que la rama que aprobó el examen no practique mientras no falle: practicar es con azar. Sobre la 0.6.0, 40 pares por mundo, W4 con 600, semillas ya leídas, ± al 97.5 %. Se confirma sobre la 0.7.0 en medición (`experiments/examen_sabe_criterios.json`, enmienda 1).
+
+| Mundo | Medida | 0.6.0 | Examen | Examen y repartir | Las tres |
+|---|---|---|---|---|---|
+| CartPole | terminan sin caerse | 5 % | 17.5 % | 45 % | **55 %** (+50 ± 18) |
+| CartPole | acierto en el último quinto | 0.827 | 0.869 | 0.925 | **0.933** (+0.107 ± 0.065) |
+| W4 | mueren, de 600 | 14 | 10 | 12 | 12 |
+| Atrapar | terminan sin fallos | 0 % | 25 % | 30 % | **32.5 %** (+32.5 ± 17) |
+| Buscar | terminan sin fallos | 0 % | 5 % | 7.5 % | **47.5 %** (+47.5 ± 18) |
+| Buscar | acierto en el último quinto | 0.768 | 0.896 | 0.921 | **0.922** (+0.154 ± 0.053) |
+| Secuencia | acierto en las visitas | 0.935 | 0.935 | 0.950 | **0.950** (+0.015 ± 0.009) |
+| Familia sin símbolo | CartPole al final | 0.708 | 0.667 | 0.865 | **0.935** (+0.227 ± 0.12) |
+| Familia con símbolo | Atrapar al final | 0.916 | 0.959 | 0.947 | **0.957** (+0.042 ± 0.037) |
+| **Acrobot** | **retorno** | **−102.9** | −102.9 | −106.8 | **−106.8 (−3.9 ± 1.4)** |
+| Acrobot | trabadas | 3 | 3 | 3 | 3 |
+
+- **La pérdida es de eficiencia:** en Acrobot repartir alarga el camino final 3.9 pasos. En la secuencia, una vida de 40 no domina los cinco, contra ninguna.
+- **En qué estaba la red al caerse,** con el examen solo, 30 vidas, 91 caídas del último quinto: 50 aprendiendo, 19 practicando, 19 con una rama a prueba, 3 en reposo con azar y ninguna en reposo sin azar.
