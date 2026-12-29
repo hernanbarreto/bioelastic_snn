@@ -34,6 +34,7 @@ pub fn centros<const N: usize>() -> [f64; N] {
     std::array::from_fn(|i| if i == N - 1 { 1.0 } else { i as f64 * paso })
 }
 
+#[derive(Clone)]
 pub struct Carro {
     pub(crate) c: Conf,
     pub(crate) eco: Economia,

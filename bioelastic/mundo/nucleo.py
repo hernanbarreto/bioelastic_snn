@@ -24,7 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import acrobot, atrapar, carro, montana, pong
+from . import acrobot, atrapar, buscar, carro, montana, pong
 from . import cerebro as _cerebro
 from .cerebro import CerebroTasas
 from .desafios import Interfaz as _DESAFIOS
@@ -223,12 +223,16 @@ def _numeros(x):
 
 
 MUNDOS = {"pong": (pong.ConfigPong, 1), "carro": (carro.ConfigCarro, None), "montana": (montana.ConfigMontana, montana.NADA),
-          "acrobot": (acrobot.ConfigAcrobot, acrobot.NADA), "atrapar": (atrapar.ConfigAtrapar, atrapar.NADA)}
-OPUESTOS = {"pong": pong.OPUESTOS, **{m.__name__.rpartition(".")[2]: m.Interfaz.OPUESTOS for m in (carro, montana, acrobot, atrapar)}}
+          "acrobot": (acrobot.ConfigAcrobot, acrobot.NADA), "atrapar": (atrapar.ConfigAtrapar, atrapar.NADA),
+          "buscar": (buscar.ConfigBuscar, buscar.Interfaz.ACTO_REPOSO)}
+OPUESTOS = {"pong": pong.OPUESTOS, **{m.__name__.rpartition(".")[2]: m.Interfaz.OPUESTOS for m in (carro, montana, acrobot, atrapar, buscar)}}
 
 
 def _mundo(nombre: str):
-    """(configuración, acto de reposo). Breakout corre solo en Python, con el paquete minatar."""
+    """(configuración, acto de reposo). Breakout se suma al pedirlo: su referencia necesita el paquete minatar."""
+    if nombre == "breakout" and nombre not in MUNDOS:
+        from . import breakout
+        MUNDOS[nombre], OPUESTOS[nombre] = (breakout.ConfigBreakout, breakout.Interfaz.ACTO_REPOSO), breakout.Interfaz.OPUESTOS
     if nombre not in MUNDOS:
         raise SinNucleo(f"mundo {nombre}")
     return MUNDOS[nombre]

@@ -132,6 +132,7 @@ class Practica:
                     self.copia = None
                     return self._volver(ram, suf, "no mejora"), True
                 o.tasa, o.mejoraba = tasa, True
+                o.nivel = suf.nivel = max(suf.piso_nivel, min(suf.nivel, self.k / self.n))
                 for a, w in zip(o.pesos, ram.vivos):
                     a[...] = w
                 o.n, o.k, o.vueltas, self.copia, self.espera = self.n, self.k, 0, None, 0.0

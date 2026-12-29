@@ -209,6 +209,9 @@ pub struct Rama {
     mapa: Vec<usize>,
     /// Las coordenadas de siempre (marco.rs).
     lenta: Vec<f64>,
+    /// Los fallos por oportunidad que tenía cuando se guardó, y si pasó el examen.
+    nivel: f64,
+    serena: bool,
 }
 
 fn parecido(a: &[f64], b: &[f64]) -> f64 {
@@ -278,7 +281,7 @@ fn sum_py(x: impl Iterator<Item = f64>) -> f64 {
     }
 }
 
-fn evidencia(k_o: i64, n_o: f64, k_c: i64, n_c: f64) -> f64 {
+pub(crate) fn evidencia(k_o: i64, n_o: f64, k_c: i64, n_c: f64) -> f64 {
     if n_o <= 0.0 || n_c <= 0.0 {
         return 0.0;
     }
@@ -368,6 +371,10 @@ pub struct Ramas {
     dejada: Option<usize>,
     pub t: u64,
     deuda: f64,
+    /// El nivel de la abierta, y cómo era al terminar su mejor bloque: sus pesos y lo que veía.
+    nivel: f64,
+    serena: bool,
+    foto: Option<(Pesos, Vec<f64>)>,
     pub historia: Vec<(u64, &'static str, i64)>,
     xn: Vec<f32>,
     xd: Vec<f64>,
@@ -490,6 +497,9 @@ impl Ramas {
             dejada: None,
             t: 0,
             deuda: 0.0,
+            nivel: 0.0,
+            serena: false,
+            foto: None,
             historia: Vec::new(),
             xn: vec![0.0; lineas],
             xd: Vec::with_capacity(lineas),
@@ -815,6 +825,8 @@ impl Ramas {
                     mejoraba: true,
                     mapa: Vec::new(),
                     lenta: Vec::new(),
+                    nivel: 0.0,
+                    serena: false,
                 });
                 let i = self.todas.len() - 1;
                 self.r.push(i);
@@ -842,6 +854,7 @@ impl Ramas {
             self.todas[i].pesos.marco[0].copy_from_slice(w);
         }
         self.todas[i].lenta = v.lenta.as_ref().map(|l| l.to_vec()).unwrap_or_default();
+        (self.todas[i].nivel, self.todas[i].serena) = (self.nivel, self.serena);
         if self.mantiene {
             self.todas[i].casos = self.casos.iter().cloned().collect();
         }
@@ -1041,6 +1054,7 @@ impl Ramas {
             self.actual = Some(i);
             self.prueba = true;
             suf.poner_cerrada();
+            (suf.nivel, suf.lleva, suf.serena) = (suf.piso_nivel.max(self.todas[i].nivel), 0, self.todas[i].serena);
             suf.cambios.push((suf.t, true));
             self.anota("prueba");
             return self.abrir(v, i);
@@ -1140,8 +1154,46 @@ impl Ramas {
         n
     }
 
-    /// Un paso, después de contar fallos: (sinapsis cambiadas, si se abrió otra rama).
+    /// El paso, con la cuenta del nivel propio de cada rama.
     pub fn paso(&mut self, v: &mut Vivos, suf: &mut Suficiencia, antes: bool, sabe: bool) -> (f64, bool) {
+        self.nivel = if sabe || antes { suf.nivel } else { 0.0 };
+        self.serena = (sabe || antes) && suf.serena;
+        let aprende = !antes && !sabe;
+        let mut n = 0.0;
+        if aprende && suf.es_mejor {
+            self.foto = Some((v.copia(), self.propio.clone()));
+            n = self.n as f64;
+        }
+        let (m, otra) = if aprende && suf.cayo && self.foto.is_some() { (self.sostener() + self.cayo(v, suf) as f64, true) } else { self.paso_(v, suf, antes, sabe) };
+        if otra {
+            self.foto = None;
+            if !suf.cerrada {
+                suf.empezar();
+            }
+        }
+        (n + m, otra)
+    }
+
+    /// Guarda como completo lo que era al terminar su mejor bloque.
+    fn mejor_momento(&mut self, v: &mut Vivos, suf: &Suficiencia) -> usize {
+        let (pesos, propio) = self.foto.take().unwrap();
+        v.poner(&pesos);
+        (self.propio, self.nivel) = (propio, suf.mejor.unwrap());
+        self.guardar(v, true)
+    }
+
+    /// Falla mucho más que en su mejor momento: cambió el desafío. Aquello se guarda como completo, y lo de ahora se aprende en otra rama.
+    fn cayo(&mut self, v: &mut Vivos, suf: &mut Suficiencia) -> usize {
+        self.intento = 0;
+        let n = self.mejor_momento(v, suf);
+        self.anota("cayó");
+        self.partida = None;
+        self.usar(self.actual.unwrap());
+        n + self.recordar(v, suf)
+    }
+
+    /// Un paso, después de contar fallos: (sinapsis cambiadas, si se abrió otra rama).
+    fn paso_(&mut self, v: &mut Vivos, suf: &mut Suficiencia, antes: bool, sabe: bool) -> (f64, bool) {
         let n = self.sostener();
         if suf.fallo {
             self.intento = 0;
@@ -1170,13 +1222,16 @@ impl Ramas {
             }
             // una rama que se abrió hace menos de lo que tarda en saber qué ve no es de nadie: no se guarda
             if !self.prueba && (self.actual.is_some() || antes || self.abre >= self.cada) {
-                if !antes || self.actual.is_none() {
+                let entero = !antes && suf.propio && suf.quieto && self.foto.is_some();
+                if entero {
+                    m += self.mejor_momento(v, suf);
+                } else if !antes || self.actual.is_none() {
                     m += self.guardar(v, antes);
                 }
                 let i = self.actual.unwrap();
                 self.todas[i].usada = self.t;
                 self.usar(i);
-                if !antes {
+                if !antes && !entero {
                     self.dejada = Some(i);
                 }
             }
@@ -1259,8 +1314,9 @@ impl Ramas {
             self.lejos = if lejos { self.lejos + 1 } else { 0 };
             self.fuera = if matches!(self.reconoce, Reconoce::Previo | Reconoce::Ahora) && self.salio() { self.fuera + 1 } else { 0 };
             if self.lejos >= 2 || self.fuera >= 2 {
-                let m = self.guardar(v, false);
-                self.dejada = self.actual;
+                let entero = suf.propio && suf.quieto && self.foto.is_some();
+                let m = if entero { self.mejor_momento(v, suf) } else { self.guardar(v, false) };
+                self.dejada = self.actual.filter(|_| !entero);
                 self.partida = None;
                 return (n + (m + self.recordar(v, suf)) as f64, true);
             }
@@ -1362,6 +1418,8 @@ impl Practica {
                     return Some((self.volver(r, v, suf, "no mejora"), true));
                 }
                 (q.tasa, q.mejoraba) = (Some(tasa), true);
+                suf.nivel = suf.piso_nivel.max(suf.nivel.min(self.k as f64 / self.n));
+                q.nivel = suf.nivel;
                 q.pesos = v.copia();
                 (q.n, q.k, q.vueltas) = (self.n, self.k, 0);
                 self.copia = None;

@@ -534,6 +534,7 @@ class CerebroTasas(AprendizTresFactores):
             self._v_des = None          # V_u de la percepción anterior y la potencia de su entrada
             self._p_des = 1.0
         # explorar en la elección: el mismo crítico enseña a unas preferencias aparte, que solo sesgan la elección
+        self._desobedecio = False
         self.w_exp = float(explorar)
         self.tau_exp = float(tau_explorar)
         self.silencio = bool(silencio)
@@ -900,7 +901,7 @@ class CerebroTasas(AprendizTresFactores):
             b, s, y = self.precios      # lo que gastó en el paso anterior, que el mundo ya cobró
             # la sorpresa es la de g3: el error de anticipación reciente pasó al habitual
             self.suf.paso(E - self._E_prev, b + s * self._spk + y * self._syn,
-                          self.error - self.error_lento > self.delta)
+                          self.error - self.error_lento > self.delta, E, self._desobedecio)
             self.cuenta["pasos_sabe"] = self.cuenta.get("pasos_sabe", 0) + int(self.sabe)
         else:
             antes = None
@@ -941,6 +942,8 @@ class CerebroTasas(AprendizTresFactores):
                 self.raro, self.t_mal = min(1.0, self.t_mal / self.tau), 0
             pasa = self._hubo != 0 if self.consecuencia else pasa
             self.comun += (da - self.comun) / self.tau
+        if self._hubo != 0 or (self.suf is not None and self.suf.fallo):
+            self._desobedecio = False           # empieza otro intento
         self._spk = 0
         self._syn = turno
         c = self.cuenta
@@ -1913,6 +1916,8 @@ class CerebroTasas(AprendizTresFactores):
             elif self.pulso_por == "margen":
                 falta = 1.0 - self.confianza
             temperatura = temperatura * (self.pulso + (1.0 - self.pulso) * falta)
+        if self.suf is not None and (self.suf.examen or (self.suf.serena and self.sabe)):
+            temperatura = 0.0               # se examina, o ya demostró que sin azar le va mejor
         logit = self.W_a.w @ self.phi
         if self._con_turnos():
             self.ram.turnos.actua(self.W_a.w, self.phi, logit)
@@ -1929,6 +1934,7 @@ class CerebroTasas(AprendizTresFactores):
         pi = np.exp(z)
         pi /= pi.sum()
         a = int(np.searchsorted(np.cumsum(pi), self.rng.random() * (1 - 1e-12)))
+        self._desobedecio = self._desobedecio or bool(logit[a] < logit.max())          # hizo algo distinto de lo que prefería
         self.pi = pi
         if self.pulso_por == "margen":
             u = 1.0 / self.n_acciones

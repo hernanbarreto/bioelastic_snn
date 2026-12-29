@@ -8,7 +8,7 @@ use crate::agente::Agente;
 use crate::agente_w4::{AgenteW4, GenesW4, Preparacion};
 use crate::cerebro::{mayor, Cerebro, ConfCerebro, Genes};
 use crate::mate::Funciones;
-use crate::mundos::{acrobot, atrapar, carro, montana, pong, w4, Mundo};
+use crate::mundos::{acrobot, atrapar, breakout, buscar, carro, montana, pong, w4, Mundo};
 
 #[derive(Clone, Debug, serde::Deserialize)]
 #[serde(tag = "tipo", content = "cfg", rename_all = "lowercase")]
@@ -18,6 +18,8 @@ pub enum ConfMundo {
     Montana(montana::Conf),
     Acrobot(acrobot::Conf),
     Atrapar(atrapar::Conf),
+    Breakout(breakout::Conf),
+    Buscar(buscar::Conf),
 }
 
 #[derive(Clone, Debug, serde::Deserialize)]
@@ -101,7 +103,10 @@ impl Ventana for carro::Carro {}
 impl Ventana for montana::Montana {}
 impl Ventana for acrobot::Acrobot {}
 impl Ventana for atrapar::Atrapar {}
+impl Ventana for breakout::Breakout {}
+impl Ventana for buscar::Buscar {}
 
+#[derive(Clone)]
 pub(crate) struct PongAnotado {
     pub m: pong::Pong,
     pub golpes: u64,
@@ -160,15 +165,39 @@ impl Ventana for PongAnotado {
     }
 }
 
-fn vivir<M: Ventana>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Result<Value, String> {
+fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Result<Value, String> {
     let mut m = nace(c.semilla);
     let mut ag = Agente::nuevo(&m, c.semilla, c.genes, c.cerebro, c.tendencia, fx)?.con_logro(&c.logro);
     let (mut spk, mut syn, mut vs) = (0.0, 0.0, 0.0);
     let mut serie = Vec::new();
     let mut registro: Vec<(usize, f64, f64, f64, f64)> = Vec::with_capacity(if c.registrar { c.pasos as usize } else { 0 });
     let mut sin_energia = None;
+    // diagnóstico, no cambia la vida: en cada intento, si la misma red eligiendo siempre lo que prefiere lo habría logrado, y cuántas veces
+    // el acto no fue el preferido: (el intento sin azar, actos no preferidos, pasos)
+    let mira = std::env::var_os("BIOELASTIC_FALLOS").is_some();
+    let mut fallos: Vec<(Option<Value>, u32, u32)> = Vec::new();
+    let mut hechos = usize::MAX;
+    let cuantos = |m: &M| m.episodios().len();
     for t in 1..=c.pasos {
+        if mira && hechos != cuantos(&m) {
+            hechos = cuantos(&m);
+            let (mut q, mut w) = (ag.para_examen(), m.clone());
+            q.sin_azar = true;
+            let mut tope = 2000;
+            while tope > 0 && cuantos(&w) == hechos && w.vivo() {
+                let (a, s, y) = q.paso(&mut w);
+                w.paso(a, s, y);
+                tope -= 1;
+            }
+            fallos.push((json!(w.episodios()).get(hechos).cloned(), 0, 0));
+        }
         let (a, s, y) = ag.paso(&mut m);
+        if mira {
+            let z = &ag.cerebro.logit;
+            let f = fallos.last_mut().unwrap();
+            f.1 += z.iter().any(|v| *v > z[a]) as u32;
+            f.2 += 1;
+        }
         spk += s;
         syn += y;
         vs += s;
@@ -191,6 +220,9 @@ fn vivir<M: Ventana>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Res
     let mut r = resumir(&m, &ag, spk, syn, serie, sin_energia, c.estado);
     if c.registrar {
         r["registro"] = json!(registro);
+    }
+    if mira {
+        r["fallos"] = json!(fallos);
     }
     for (nombre, sin_azar) in [("azar", false), ("mejor", true)] {
         if c.examen > 0 {
@@ -247,6 +279,8 @@ pub fn correr(c: ConfVida, fx: Funciones) -> Result<Value, String> {
         ConfMundo::Montana(k) => vivir(|s| montana::Montana::nueva(k.clone(), s, fx), c, fx),
         ConfMundo::Acrobot(k) => vivir(|s| acrobot::Acrobot::nuevo(k.clone(), s, fx), c, fx),
         ConfMundo::Atrapar(k) => vivir(|s| atrapar::Atrapar::nuevo(k.clone(), s), c, fx),
+        ConfMundo::Breakout(k) => vivir(|s| breakout::Breakout::nuevo(k.clone(), s), c, fx),
+        ConfMundo::Buscar(k) => vivir(|s| buscar::Buscar::nuevo(k.clone(), s), c, fx),
     }
 }
 
@@ -285,6 +319,8 @@ pub fn correr_w4(c: ConfVidaW4, fx: Funciones) -> Result<Value, String> {
     let mut pred: Vec<(u64, u8)> = Vec::with_capacity(c.horizonte as usize);
     let (mut serie_e, mut serie_act, mut cambios) = (Vec::new(), Vec::new(), Vec::new());
     let mut registro: Vec<(usize, usize, f64, f64, f64, f64)> = Vec::new();
+    let traza = std::env::var_os("BIOELASTIC_TRAZA_W4").is_some();
+    let mut paso_a_paso: Vec<(f64, usize, u8, usize, u8, f64, i8, u8, u8, f64)> = Vec::new();
     let (mut spk_v, mut n_v) = (0.0, 0u64);
     let mut h_v = vec![0f64; ag.cerebro.ocultas_vistas().len()];
     let mut destete = None;
@@ -323,6 +359,19 @@ pub fn correr_w4(c: ConfVidaW4, fx: Funciones) -> Result<Value, String> {
                 ingreso += e;
             }
         }
+        if traza {
+            let q = &ag.cerebro;
+            let rol = |f: usize| match m.c.fuentes[f] {
+                w4::Rol::Real => 0,
+                w4::Rol::Falsa => 1,
+                _ => 2,
+            };
+            let ok = m.apuesta.map_or(-1, |x| x.1 as i8);
+            let bien = (mayor(&ag.pred) == m.simbolo[fuente]) as u8;
+            let s = q.suf.as_ref().unwrap();
+            let max = q.pi.iter().copied().fold(0.0, f64::max);
+            paso_a_paso.push((m.v.e, fuente, rol(fuente), a, s.cerrada as u8, q.falta, ok, bien, s.fallo as u8, max));
+        }
         if m.causa.is_some() {
             break;
         }
@@ -355,6 +404,10 @@ pub fn correr_w4(c: ConfVidaW4, fx: Funciones) -> Result<Value, String> {
         "serie_act": serie_act, "cambios": cambios, "flujos": m.flujos, "flujos_destete": destete, "cuenta": cer.cuenta,
         "sueno": resumen_sueno(cer), "pasos_acotados": cer.acotados(),
     });
+    if traza {
+        r["traza"] = json!(paso_a_paso);
+        r["ramas"] = json!(cer.ramas.as_ref().map(|r| r.historia.clone()));
+    }
     if c.registrar {
         r["registro"] = json!(registro);
     }

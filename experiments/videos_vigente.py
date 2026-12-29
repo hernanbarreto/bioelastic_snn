@@ -19,11 +19,13 @@ from videos_telefono import AZUL, BLANCO, FPS, PANEL, PH, PV, PW, PX, PY, ROJO, 
 
 RAIZ, V5, SAL, GAL, VERSION = V6.RAIZ, V6.V5, V6.SAL, V6.GAL, V6.VERSION
 LADO, ALTO = 1080, 720                          # el video, cuadrado, y el alto del panel
-ESCALA = {T.Montana: 1.0, T.Lenta: 1.0, T.Carro: 1.0, T.Pong: 1.125, T.Acrobot: 1.125, T.Atrapar: 1.09}
+ESCALA = {T.Montana: 1.0, T.Lenta: 1.0, T.Carro: 1.0, T.Pong: 1.125, T.Acrobot: 1.125, T.Atrapar: 1.09, T.Esquivar: 1.09, T.Buscar: 1.09, T.Breakout: 1.09}
 N = PV._miles
 
 
 class Video:
+    cuentas = ("Aciertos", "Fallos")
+
     def __init__(self, f: Path, entorno: str, semilla: int, total: int):
         f.parent.mkdir(parents=True, exist_ok=True)
         self.f, self.entorno, self.total, self.cuadros, self.marcas = f, entorno, total, 0, []
@@ -38,7 +40,8 @@ class Video:
         p, k = self.p, ESCALA[J]
         p.rect(0, 0, LADO, LADO, T.FONDO)
         p.texto(40, 58, self.entorno, 38, BLANCO, True)
-        p.texto(LADO - 40 - p.ancho_texto(etapa, 32, True), 57, etapa, 32, AZUL, True)
+        tam = next(n for n in range(32, 15, -1) if p.ancho_texto(etapa, n, True) < LADO - 110 - p.ancho_texto(self.entorno, 38, True))
+        p.texto(LADO - 40 - p.ancho_texto(etapa, tam, True), 57, etapa, tam, AZUL, True)
         p.caja(40, 82, PW, ALTO, PANEL)
         p.cr.save()
         T.redondo(p.cr, 40, 82, PW, ALTO, 24)
@@ -53,7 +56,7 @@ class Video:
             p.cr.set_line_width(8)
             T.redondo(p.cr, 44, 86, PW - 8, ALTO - 8, 20)
             p.cr.stroke()
-        for x, n, t, q, b in ((40, si, "Aciertos", VERDE, brillo == 1), (LADO / 2 + 8, no, "Fallos", ROJO, brillo == 0)):
+        for x, n, t, q, b in ((40, si, self.cuentas[0], VERDE, brillo == 1), (LADO / 2 + 8, no, self.cuentas[1], ROJO, brillo == 0)):
             w = LADO / 2 - 48
             p.caja(x, 822, w, 104, q, 18, 0.34 if b else 0.15)
             p.texto(x + 28, 886, t, 34, BLANCO)
@@ -257,7 +260,259 @@ def reglas():
                    ("Regreso, dominado", 2, "fin", 600)], f"n {len(A)}, llegan {int(sum(r['llega'] for r in A.values()))}, primeros al volver {sum(r['primeros'] for r in A.values()) / len(A):.3f}")
 
 
-VIDEOS = {q.__name__: q for q in (mountaincar, pong, cartpole, acrobot, retencion, atrapar, mountaincar_lento, familias, espejo, reglas)}
+def _corta(j: str, entorno: str, clave: str, T_: int, actos, inicio: int, fin: int, cuentas=("Aciertos", "Fallos"), cierre: str = "") -> tuple[Path, float]:
+    """Los juegos medidos en bancos060.py. actos(s, medida) -> los cuadros de la vida entera, comprobada contra lo medido."""
+    A, J = V6.medidas(RAIZ / "results" / "version06" / "bancos" / j), {"esquivar": T.Esquivar, "buscar": T.Buscar, "breakout": T.Breakout}[j]
+    s = V5.tipica({k: r[clave] for k, r in A.items()}, {k: r["pasos"] for k, r in A.items()})
+    m = A[s]
+    print(j, s, m, flush=True)
+
+    def hacer():
+        C, d = actos(s, m), int(m["pasos"]) // 2
+        V = [(-1 if (x := J.fin(c)) is None else x, c) for c in C]
+        return {"semilla": s, "codigo": V5.codigo(), "tramos": [["Inicio", 0, V[:inicio]], ["Aprendizaje", d, V[d:d + inicio]], ["Dominado" if m["criterio"] else "Final de la vida", T_ - fin, V[-fin:]]]}
+    reg = V5.guardado(SAL / "registros" / f"{j}_accion_s{s}.json", hacer)
+    v = Video(SAL / f"{j}_v060_s{s}.mp4", entorno, s, T_)
+    v.cuentas = cuentas
+    cuenta = [v.tramo(J, cierre or e if a == T_ - fin else e, V, a, 1) for e, a, V in reg["tramos"]]
+    return v.cerrar(f"{j}, semilla {s}, n {len(A)}, llegan al criterio {sum(r['criterio'] for r in A.values())}", cuenta), v.marcas[-1][1]
+
+
+def esquivar():
+    import bancos060 as B
+
+    def actos(s, medida):
+        D = V5.X.D
+        m, ag, C = D.MundoDesafios([B.ESQUIVAR], s), D.agente(s), []
+        o = m.observar()
+        while not m.fin:
+            o = m.paso(ag.paso(o), ag.spikes, ag.sinapsis)
+            C.append(T.Atrapar.cuadro(m.j.m))
+        I = m.fases[0]["intentos"]
+        assert B.final([x for _, x in I], [t for t, _ in I], 50_000)["acierto_final"] == medida["acierto_final"], "la vida grabada no es la medida"
+        return C
+    return _corta("esquivar", "Esquivar", "acierto_final", 50_000, actos, 45, 450)
+
+
+def buscar():
+    import bancos060 as B
+    from bioelastic.mundo import buscar as BU
+
+    class Mirado(BU.MundoBuscar):
+        def _nuevo(self):
+            self.quedo = [int(x) for x in (*self.cuerpo, *self.blanco)] if self.t else None
+            super()._nuevo()
+
+    def actos(s, medida):
+        r, m, C = V6.nucleo.vida("buscar", s, 50_000, registrar=True), Mirado(s), []
+        for a, *_ in r["registro"]:
+            x = m.paso(int(a)).intento
+            C.append([m.t, *(m.quedo if x >= 0 else [int(v) for v in (*m.cuerpo, *m.blanco)]), x])
+        assert B.final([x for _, x in m.intentos], [t for t, _ in m.intentos], 50_000)["acierto_final"] == medida["acierto_final"], "la vida grabada no es la medida"
+        return C
+    return _corta("buscar", "Buscar un blanco", "acierto_final", 50_000, actos, 45, 450)
+
+
+def breakout():
+    from bioelastic.mundo import breakout as BK
+
+    def actos(s, medida):
+        r, m, C = V6.nucleo.vida("breakout", s, 200_000, registrar=True), BK.MundoBreakout(BK.ConfigBreakout(), s), []
+        for a, *_ in r["registro"]:
+            o = m.paso(int(a))
+            c = m.cuadro()
+            if o.perdida:                     # el muro y la pelota como quedaron, no los del episodio nuevo
+                c[1:6], c[6] = [o.antes.bx, o.antes.by, o.antes.tx, o.antes.ty, o.antes.pos], C[-1][6]
+            C.append(c)
+        assert abs(sum(e[2] for e in m.episodios[-100:]) / 100 - medida["ladrillos"]) < 1e-9, "la vida grabada no es la medida"
+        return C
+    return _corta("breakout", "Breakout de MinAtar", "ladrillos", 200_000, actos, 60, 450, ("Ladrillos", "Pelotas perdidas"), "Final de la vida")          # enmienda 6
+
+
+class Figuras:
+    """W4 no es un tablero: se dibuja lo que atiende la red, su energía y sus aciertos."""
+    p, previos = None, []
+    TINTES = ((0.50, 0.74, 1.0), (1.0, 0.78, 0.30), (0.78, 0.58, 1.0), (0.90, 0.92, 0.96))
+
+    @classmethod
+    def figura(cls, x: float, y: float, s: int, r: float, a: float):
+        """Un símbolo, de cuatro: círculo, cuadrado, triángulo o rombo."""
+        cr = cls.p.cr
+        cr.set_source_rgba(*cls.TINTES[s], a)
+        if s == 0:
+            cr.arc(x, y, r, 0, 7)
+        elif s == 1:
+            cr.rectangle(x - 0.88 * r, y - 0.88 * r, 1.76 * r, 1.76 * r)
+        else:
+            q = [(0, -1.1), (1.05, 0.8), (-1.05, 0.8)] if s == 2 else [(0, -1.2), (1.1, 0), (0, 1.2), (-1.1, 0)]
+            for i, (dx, dy) in enumerate(q):
+                (cr.line_to if i else cr.move_to)(x + dx * r, y + dy * r)
+            cr.close_path()
+        cr.fill()
+
+
+class Cinta(Figuras):
+    """c: [los últimos pasos: (símbolo de cada fuente, fuente atendida, 1 bien, 0 mal, -1 sin regla), energía, corrimiento, estación]."""
+    VE = 11
+
+    @classmethod
+    def dibujar(cls, cr, c, _):
+        pasos, E, corre, estacion = c
+        p, x0, paso = cls.p, PX + 170, 64
+        for k, nombre in enumerate(("Fuente 1", "Fuente 2", "Ruido")):
+            y = PY + 130 + 170 * k
+            p.caja(PX + 170, y - 62, 712, 124, T.LINEA, 16, 0.14)
+            p.texto(PX + 24, y + 10, nombre, 27, SUAVE)
+        p.texto(PX + 24, PY + 32, f"Estación {'A' if estacion == 0 else 'B'}", 30, AZUL, True)
+        p.texto(PX + 230, PY + 32, "Lo que emite cada fuente; con borde, la que atiende la red", 24, SUAVE)
+        cr.save()
+        cr.rectangle(PX + 170, PY + 40, 712, 560)
+        cr.clip()
+        for i, (S, f, ok) in enumerate(pasos):
+            x = x0 + 28 + (i + 1 - corre + cls.VE - len(pasos)) * paso
+            for k, s in enumerate(S):
+                y = PY + 130 + 170 * k
+                cls.figura(x, y, s, 18, 1.0 if k == f else 0.35)
+                if k == f:
+                    cr.set_source_rgb(*(VERDE if ok == 1 else ROJO if ok == 0 else SUAVE))
+                    cr.set_line_width(6)
+                    cr.arc(x, y, 29, 0, 7)
+                    cr.stroke()
+        cr.restore()
+        p.texto(PX + 902, PY + 66, "Energía", 23, SUAVE)
+        p.caja(PX + 920, PY + 78, 50, 476, T.LINEA, 14, 0.25)
+        h = max(8.0, 476 * min(1.0, E))
+        p.caja(PX + 920, PY + 554 - h, 50, h, AZUL, 14)
+        p.texto(PX + 914, PY + 594, f"{E:.2f}", 28, BLANCO, True)
+
+
+class Curso(Figuras):
+    """c: [hasta qué paso, energía cada 100, acierto cada 100, cambios (paso, si es nueva)]; la vida entera, que se va escribiendo."""
+
+    @classmethod
+    def dibujar(cls, cr, c, _):
+        t, E, A, cambios, total = c
+        p, x0, w = cls.p, PX + 70, PW - 100
+        X = lambda q: x0 + w * q / total  # noqa: E731
+        for y, nombre, V, col in ((PY + 50, "Energía", E, AZUL), (PY + 350, "Acierto al anticipar, últimas 200", A, VERDE)):
+            h = 220
+            a, b = 0, 0
+            for q, _n in [*cambios, (total, False)]:                    # las dos estaciones, en dos fondos
+                q = min(q, t)
+                p.cr.set_source_rgba(*(AZUL if b % 2 else SUAVE), 0.11 if b % 2 else 0.05)
+                p.cr.rectangle(X(a), y, X(q) - X(a), h)
+                p.cr.fill()
+                a, b = q, b + 1
+                if q >= t:
+                    break
+            for q, nueva in cambios:
+                if q <= t:
+                    p.cr.set_source_rgba(*(T.AMBAR if nueva else SUAVE), 0.95 if nueva else 0.35)
+                    p.cr.set_line_width(4 if nueva else 2)
+                    p.cr.move_to(X(q), y)
+                    p.cr.line_to(X(q), y + h)
+                    p.cr.stroke()
+            p.cr.set_source_rgb(*T.LINEA)
+            p.cr.set_line_width(3)
+            p.cr.rectangle(x0, y, w, h)
+            p.cr.stroke()
+            p.texto(x0, y - 14, nombre, 27, col, True)
+            p.texto(PX + 40, y + 18, "1", 24, SUAVE)
+            p.texto(PX + 40, y + h, "0", 24, SUAVE)
+            V = [(q, v) for q, v in V if q <= t]
+            p.cr.set_source_rgb(*col)
+            p.cr.set_line_width(4)
+            for i, (q, v) in enumerate(V):
+                (p.cr.line_to if i else p.cr.move_to)(X(q), y + h * (1 - min(1.0, v)))
+            p.cr.stroke()
+            if V:
+                p.cr.arc(X(V[-1][0]), y + h * (1 - min(1.0, V[-1][1])), 9, 0, 7)
+                p.cr.fill()
+        p.cr.set_source_rgb(*T.AMBAR)
+        p.cr.rectangle(x0, PY + 598, 8, 26)
+        p.cr.fill()
+        p.texto(x0 + 20, PY + 620, "llegan reglas nuevas", 25, T.AMBAR)
+        p.cr.set_source_rgb(*SUAVE)
+        p.cr.rectangle(x0 + 330, PY + 598, 4, 26)
+        p.cr.fill()
+        p.texto(x0 + 346, PY + 620, "vuelven reglas conocidas", 25, SUAVE)
+
+
+ESCALA.update({Cinta: 1.0, Curso: 1.0})
+
+
+def vida_w4(s: int, medida: dict) -> dict:
+    """La vida en Rust y sus actos repetidos en el mundo de Python, con la misma crianza: lo que emitió cada fuente, qué atendió y si acertó."""
+    XN, EX = XC.N.XF.XN if hasattr(XC.N.XF, "XN") else __import__("exp_necesidad"), __import__("examen")
+    from bioelastic.mundo import Agente, Mundo, config
+    from bioelastic.mundo.mundo import Salida
+    d = EX.condicion_w4({"cerebro": {}}, "video_w4")
+    m = Mundo(config(**{k: tuple(v) if isinstance(v, list) else v for k, v in d["mundo"].items()}), semilla=s)
+    fab = XN.fabrica("video_w4", s, d, m.cfg.K)
+    ag = Agente(None, semilla=10_000 + s, K=m.cfg.K, aprendiz=fab, tendencia=fab.tendencia)
+    r = V6.nucleo.vidas_w4([V6.nucleo.pedido_w4(m.cfg, s, 10_000 + s, {**fab.args, "tendencia": fab.tendencia}, d["crianza"], d["horizonte"], XN.VENTANA_ACTIVIDAD, genoma=ag.genoma, registrar=True)])[0]
+    ok = dict(map(tuple, r["pred"]))
+    assert r["t"] == medida["vida"] and abs(sum(ok.values()) / len(ok) - medida["anticipacion"]) < 1e-12, "la vida grabada no es la medida"
+
+    class Repite:
+        def __init__(self):
+            self.i = -1
+
+        def paso(self, _):
+            self.i += 1
+            a, q, x, y, *_r = r["registro"][self.i]
+            return Salida(int(a), int(q), int(x), int(y))
+    i, C = m.agregar_agente(Repite()), []
+    for t in range(1, r["t"] + 1):
+        if t <= d["crianza"]["pasos"]:
+            x = min(d["crianza"]["racion_max"], max(0.0, d["crianza"]["E_cria"] - m.agentes[i].vit.contenido_energia()))
+            if x > 0:
+                m.pagar(i, x)
+        f = m.agentes[i].fuente
+        m.paso()
+        assert abs(m.agentes[i].vit.E - r["registro"][t - 1][4]) < 1e-9, (t, "otro mundo")
+        C.append([[int(x) for x in m.simbolo], f, ok.get(t, -1), round(float(m.agentes[i].vit.E), 4), int(m.contexto)])
+    return {"semilla": s, "codigo": V5.codigo(), "pasos": C, "cambios": [[t, q == "nueva"] for t, q in r["cambios"]]}
+
+
+def w4():
+    A = V6.medidas(V6.ESC / "w4" / "hr")
+    s = V5.tipica({k: r["anticipacion"] for k, r in A.items()}, {k: r["reglas_nuevas"] if r["reglas_nuevas"] == r["reglas_nuevas"] else float("inf") for k, r in A.items()})
+    print("w4", s, A[s], flush=True)
+    reg = V5.guardado(SAL / "registros" / f"w4_s{s}.json", lambda: vida_w4(s, A[s]))
+    C, total, cuenta = reg["pasos"], len(reg["pasos"]), []
+    v = Video(SAL / f"w4_v060_s{s}.mp4", "Supervivencia", s, total)
+    Figuras.p = v.p
+
+    def paso_a_paso(etapa, a, b):
+        v.marcas.append((etapa, round(v.cuadros / FPS, 1)))
+        si = no = 0
+        for i in range(a, b):
+            si, no = si + (C[i][2] == 1), no + (C[i][2] == 0)
+            for k in range(1, 4):
+                v.cuadro(Cinta, etapa, [[c[:3] for c in C[max(0, i - Cinta.VE):i + 1]], C[i][3], k / 3, C[i][4]], [], si, no, i + 1, "10 pasos por segundo", None, None)
+        cuenta.append((si, no))
+    paso_a_paso("Primeros pasos", 0, 60)
+    E, acierto, ult = [], [], []
+    for t, c in enumerate(C, 1):
+        if c[2] >= 0:
+            ult = (ult + [c[2]])[-200:]
+        if t % 50 == 0:
+            E.append((t, c[3]))
+            if len(ult) >= 50:
+                acierto.append((t, sum(ult) / len(ult)))
+    v.marcas.append(("Vida completa", round(v.cuadros / FPS, 1)))
+    si = no = 0
+    for t in range(25, total + 1, 25):
+        si, no = si + sum(c[2] == 1 for c in C[t - 25:t]), no + sum(c[2] == 0 for c in C[t - 25:t])
+        v.cuadro(Curso, "Vida completa", [t, E, acierto, reg["cambios"], total], [], si, no, t, "750 pasos por segundo", None, None)
+    cuenta.append((si, no))
+    paso_a_paso("Final de la vida", total - 100, total)
+    x = [r["vida"] for r in A.values()]
+    return v.cerrar(f"w4, semilla {s}, n {len(A)}, llegan al final {sum(q >= 30_000 for q in x)}, cambios {len(reg['cambios'])}, nuevas {sum(q for _, q in reg['cambios'])}", cuenta), v.marcas[1][1] + 32
+
+
+VIDEOS = {q.__name__: q for q in (mountaincar, pong, cartpole, acrobot, retencion, atrapar, mountaincar_lento, familias, espejo, reglas, w4, breakout, buscar, esquivar)}
 
 if __name__ == "__main__":
     for q in sys.argv[1:] or VIDEOS:
