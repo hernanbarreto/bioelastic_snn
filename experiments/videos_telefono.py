@@ -17,7 +17,7 @@ import numpy as np
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ), str(RAIZ / "experiments")]
 import pong_video as PV  # noqa: E402
-from bioelastic.mundo import acrobot, carro, montana, pong  # noqa: E402
+from bioelastic.mundo import acrobot, atrapar, carro, montana, pong  # noqa: E402
 from bioelastic.mundo.montana import altura  # noqa: E402
 
 W, H, FPS = 1080, 1350, 30
@@ -189,7 +189,41 @@ class Pong(Juego):
             cr.fill()
 
 
-JUEGOS = {"montana": Montana, "carro": Carro, "acrobot": Acrobot, "pong": Pong}
+class Lenta(Montana):
+    """El mismo valle con el tiempo partido en cuatro."""
+    cfg, pasos, limite, real = montana.ConfigMontana(lentitud=4), 400_000, 800, 120
+
+
+class Atrapar(Juego):
+    mundo, cfg, pasos = atrapar.MundoAtrapar, atrapar.ConfigAtrapar(), 50_000
+    titulo, real = "Atrapar", 10
+    suave = True                              # va a pocos pasos por segundo: entre un paso y otro se interpola
+    fin = staticmethod(lambda c: None if not c[4] else int(c[5] > 0))
+
+    @staticmethod
+    def dibujar(cr, c, salio):
+        filas, cols = 10, 5                   # c: [t, fila, columna, paleta, terminó, premio]
+        lado = (PH - 30) / filas
+        x0, y0 = PX + (PW - 1.6 * lado * cols) / 2, PY + 15
+        ancho = 1.6 * lado
+        cr.set_source_rgb(0.13, 0.16, 0.21)
+        for k in range(cols):
+            if k % 2 == 0:
+                cr.rectangle(x0 + k * ancho, y0, ancho, lado * filas)
+                cr.fill()
+        cr.set_source_rgb(*LINEA)
+        cr.set_line_width(5)
+        cr.rectangle(x0, y0, ancho * cols, lado * filas)
+        cr.stroke()
+        cr.set_source_rgb(*(VERDE if salio == 1 else ROJO if salio == 0 else AZUL))
+        redondo(cr, x0 + c[3] * ancho + 8, y0 + (filas - 1) * lado + 30, ancho - 16, 26, 10)
+        cr.fill()
+        cr.set_source_rgb(1.0, 0.88, 0.35)
+        cr.arc(x0 + (c[2] + 0.5) * ancho, y0 + (c[1] + 0.5) * lado, 24, 0, 2 * math.pi)
+        cr.fill()
+
+
+JUEGOS = {"montana": Montana, "carro": Carro, "acrobot": Acrobot, "pong": Pong, "montana_lenta": Lenta, "atrapar": Atrapar}
 
 
 def redondo(cr, x, y, w, h, r):
