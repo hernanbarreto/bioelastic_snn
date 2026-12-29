@@ -52,6 +52,12 @@ def vida(mundo: str, k: dict, s: int) -> dict:
         import exp_necesaria as N
         x = N.medidas("w4", N.vida_w4(k, s))
         return {"vida": float(x["vida"]), "mejor": float(x["anticipacion"]), "azar": float(x["reglas_nuevas"]), "desvio": -float(x["gasto"])}
+    if mundo == "pong_sube":                       # «viviendo», el nivel que alcanza cuando la dificultad crece
+        from dataclasses import replace
+
+        from bioelastic.mundo.pong import ConfigPong
+        r = P.nucleo.vida("pong", s, 150_000, cerebro=k, cfg=replace(ConfigPong(), evolucion_desde=50_000))
+        return {"vida": float(r["nivel_final"]), "mejor": float("nan"), "azar": float("nan"), "desvio": r["desvio"]}
     if mundo in ("acrobot", "montana", "carro", "atrapar", "pong"):
         r = P.nucleo.vida(mundo, s, {"carro": 50_000, "atrapar": 50_000, "pong": 50_000, "montana": 100_000, "acrobot": 100_000}[mundo], cerebro=k, examen=10_000)
         import exp_logro as L
@@ -67,7 +73,13 @@ def vida(mundo: str, k: dict, s: int) -> dict:
         r = X.vivir_nucleo(mundo, "diag", s, K)
         F = r["fases"][:5]
         sabe = {n: v["acierto"] for n, v in r["sabe_final"].items()}
-        return {"vida": float(np.mean(list(sabe.values()))), "mejor": -float(sum(X.hasta_dominar(f, K) for f in F)), "azar": float("nan"), "tercero": float(X.hasta_dominar(F[min(2, len(F) - 1)], K)), "sabe": sabe}
+        vistos, vuelve = set(), []                 # los primeros intentos cada vez que vuelve a un juego que ya vivió, sin aviso
+        for f in r["fases"]:
+            if f["nombre"] in vistos:
+                vuelve.append(float(np.mean([int(x) for x in f["primeros"][:40]])))
+            vistos.add(f["nombre"])
+        return {"vida": float(np.mean(list(sabe.values()))), "mejor": -float(sum(X.hasta_dominar(f, K) for f in F)), "azar": float("nan"), "tercero": float(X.hasta_dominar(F[min(2, len(F) - 1)], K)), "sabe": sabe,
+                **({"vuelve": float(np.mean(vuelve))} if vuelve else {})}
     T, X = (50_000, 9_000) if mundo == "buscar" else (300_000, 30_000)
     cfg = P.BK.ConfigBreakout(ve_caida=True) if mundo == "ideal" else None
     r = P.nucleo.vida("buscar" if mundo == "buscar" else "breakout", s, T, cerebro=k, cfg=cfg, examen=X)
@@ -94,7 +106,7 @@ def leer(a: int = 0, b: int = 10 ** 9) -> None:
     for f in SAL.glob("*/*/s*.json"):
         if a <= int(f.stem[1:]) < b:
             V[f.parts[-3], f.parts[-2]][int(f.stem[1:])] = json.loads(f.read_text())
-    for m in ("breakout", "ideal", "enseñadas", "buscar", "llega", "llega_nueva", *FAMILIAS, "w4", "acrobot", "montana", "carro", "atrapar", "pong"):
+    for m in ("breakout", "ideal", "enseñadas", "buscar", "llega", "llega_nueva", *FAMILIAS, "w4", "acrobot", "montana", "carro", "atrapar", "pong", "pong_sube"):
         base = V.get((m, "base"), {})
         for c in CONDICIONES:
             R = V.get((m, c.replace(" ", "_").replace("/", "-")))
