@@ -158,30 +158,6 @@ para diseñarla, llega al dominio en 37 726 pasos contra 81 841. Entra a la vers
 La primera generación, `Cortex` con el `Thinker`, queda como vara de comparación
 ([4.5](04-arquitectura.md#45-línea-de-base-cortex-y-thinker)).
 
-### Videos
-
-Fragmentos cortos en GIF; cada uno enlaza al video completo. Las galerías completas están en
-[6.19](06b-resultados-6.19-a-6.35.md#619-pong-banco-de-vida-real), [6.19.1](06b-resultados-6.19-a-6.35.md#6191-prueba-de-maestría) y
-[6.21](06b-resultados-6.19-a-6.35.md#621-batería-de-juegos-breakout-mountaincar-y-cartpole).
-
-**Versión 0.4.0** ([6.37](06c-resultados-6.36-a-6.43.md#637-capas-que-pagan-la-vuelta-del-error-que-aprende)), contra la 0.3.0 y el azar en la misma vida. La semilla no se eligió mirando: en cada juego es la vida de la 0.4.0 más cercana a la mediana de la
-prueba de versión, y la vida grabada da el mismo número que la medida. En esa vida, la 0.3.0 rinde igual en Pong y en CartPole; en Acrobot y MountainCar no llega a la meta ni una vez en el último quinto de la vida.
-
-| | |
-|---|---|
-| [![Pong: 0.4.0, 0.3.0 y azar](../../results/galeria/v040_pong_comparacion.gif)](../../results/version04/videos/pong_comparacion_s41002.mp4)<br>Pong: las dos redes terminan en el nivel 15 | [![CartPole: 0.4.0, 0.3.0 y azar](../../results/galeria/v040_carro_comparacion.gif)](../../results/version04/videos/carro_comparacion_s41106.mp4)<br>CartPole: 482 y 483 pasos en pie al final; 22 al azar |
-| [![Acrobot: 0.4.0, 0.3.0 y azar](../../results/galeria/v040_acrobot_comparacion.gif)](../../results/version04/videos/acrobot_comparacion_s41046.mp4)<br>Acrobot: llega en 95 pasos; la 0.3.0 no llega | [![MountainCar: 0.4.0, 0.3.0 y azar](../../results/galeria/v040_montana_comparacion.gif)](../../results/version04/videos/montana_comparacion_s41021.mp4)<br>MountainCar: llega en parte de los intentos y **no lo domina**, 187 pasos de media; la 0.3.0 no llega |
-
-**Versiones anteriores**
-
-| | |
-|---|---|
-| [![Pong: final de la racha de 1 000 golpes seguidos sin errar](../../results/galeria/pong_racha_mil.gif)](../../results/pong/videos/maestria/racha_completa_8_s500.mp4)<br>Pong, maestría: la racha de 1 000 golpes seguidos sin errar (video completo de 80 s) | [![Pong: nivel 25 del mundo que evoluciona](../../results/galeria/pong_nivel25.gif)](../../results/pong/videos/maestria/maestria_8_s500_nivel25_maximo.mp4)<br>Pong, mundo que evoluciona: nivel 25, pelota 4,75 por paso y paleta de 6 |
-| [![Pong: red actual, versión anterior y azar](../../results/galeria/pong_comparacion.gif)](../../results/pong/videos/medicion/comparacion_default_h3c_azar_s0.mp4)<br>Pong: red actual, versión anterior y paleta al azar en la misma vida | [![Breakout: red actual, versión anterior y AC(λ)](../../results/galeria/breakout_comparacion.gif)](../../results/juegos/breakout/videos/breakout_comparacion_s0.mp4)<br>Breakout de MinAtar: red actual, versión anterior y AC(λ) |
-| [![MountainCar: comparación](../../results/galeria/montana_comparacion.gif)](../../results/juegos/montana/videos/montana_comparacion_s0.mp4)<br>MountainCar con premio escaso: comparación | [![CartPole: comparación](../../results/galeria/carro_comparacion.gif)](../../results/juegos/carro/videos/carro_comparacion_s0.mp4)<br>CartPole: comparación |
-| [![MountainCar: primera llegada a la cima con curiosidad](../../results/galeria/curiosidad_montana.gif)](../../results/curiosidad/montana/videos/montana_primera_llegada_curiosidad_s4002.mp4)<br>MountainCar: primera llegada a la cima con curiosidad (candidata), junto a la red actual | [![Breakout: red actual y con curiosidad](../../results/galeria/curiosidad_breakout.gif)](../../results/curiosidad/breakout/videos/breakout_comparacion_curiosidad_s4000.mp4)<br>Breakout: red actual y con curiosidad (candidata), semilla 4000 |
-| [![MountainCar: primera llegada a la cima con el valor de lo desconocido](../../results/galeria/desconocido_montana.gif)](../../results/progreso/montana/videos/montana_primera_llegada_desconocido_s210.mp4)<br>MountainCar: primera llegada a la cima con el valor de lo desconocido (candidata, semilla piloto 210), en el episodio 26, junto a la red actual | |
-
 ### Nivel de evidencia de cada mecanismo
 
 | Mecanismo | Evidencia | Estado | Secciones |
