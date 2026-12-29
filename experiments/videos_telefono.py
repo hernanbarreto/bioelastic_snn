@@ -169,7 +169,7 @@ class Pong(Juego):
         cr.rectangle(x0, y0, s * k.ancho, s * k.alto)
         cr.stroke()
         h = (c[9] if len(c) > 9 else k.paleta) / 2
-        cr.set_source_rgb(*(VERDE if salio == 1 else ROJO if salio == 0 else AZUL))
+        cr.set_source_rgb(*(VERDE if salio == 1 else ROJO if salio == 0 else AMBAR if len(c) > 10 and c[10] else AZUL))   # c[10]: en ese paso los actos están cambiados
         redondo(cr, x0 + s * k.ancho - 26, y0 + (k.alto - c[4] - h) * s, 22, 2 * h * s, 8)
         cr.fill()
         bola = lambda q: (x0 + q[2] * s, y0 + (k.alto - q[3]) * s)  # noqa: E731
@@ -199,6 +199,18 @@ class Atrapar(Juego):
     titulo, real = "Atrapar", 10
     suave = True                              # va a pocos pasos por segundo: entre un paso y otro se interpola
     fin = staticmethod(lambda c: None if not c[4] else int(c[5] > 0))
+
+    @staticmethod
+    def cuadro(m) -> list:
+        o = m.observar()
+        q = o.antes or o                      # al terminar, dónde quedó todo y no la caída nueva
+        return [m.t, q.fila, q.col, q.paleta, int(o.fin), o.r_juego]
+
+    @staticmethod
+    def entre(a, b, k: float) -> list:
+        """El cuadro a una fracción k del camino entre dos pasos; tras una caída terminada, se parte de la nueva."""
+        f, p = (0, 2) if a is None or a[4] else (a[1], a[3])
+        return [b[0], f + k * (b[1] - f), b[2], p + k * (b[3] - p), *b[4:]]
 
     @staticmethod
     def dibujar(cr, c, salio):
