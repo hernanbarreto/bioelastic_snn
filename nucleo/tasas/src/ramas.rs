@@ -248,6 +248,9 @@ enum Fase {
 pub struct Marca {
     pub cuantil: f64,
     pub vueltas: i32,
+    /// Llegar a tiempo se siente siempre igual, el mayor premio reciente, y no lo que faltaba para llenar la reserva: con la reserva cerca del tope, cobrar es
+    /// recuperar lo gastado, y tardar más se sentía mejor.
+    pub parejo: f64,
     llevo: f64,
     ultimos: VecDeque<f64>,
     copia: VecDeque<f64>,
@@ -293,7 +296,7 @@ impl Marca {
         }
         self.n += 1;
         self.k += (c < self.que(0.5)) as u32;
-        c > self.que(self.cuantil)
+        self.cuantil <= 1.0 && c > self.que(self.cuantil) // más de 1: el control, la misma búsqueda sin marca
     }
 
     /// Logaritmo de la evidencia de que la copia cobra gastando menos: k de n veces por debajo de la mediana de la otra.
@@ -484,7 +487,7 @@ impl Ramas {
             practica: c.practica.then(|| Practica {
                 marca: std::env::var("MARCA").ok().map(|x| {
                     let x: Vec<f64> = x.split(',').map(|y| y.parse().unwrap()).collect();
-                    Marca { cuantil: x[0], vueltas: x[1] as i32, llevo: 0.0, ultimos: VecDeque::new(), copia: VecDeque::new(), n: 0, k: 0, van: 0 }
+                    Marca { cuantil: x[0], vueltas: x[1] as i32, parejo: x.get(2).copied().unwrap_or(0.0), llevo: 0.0, ultimos: VecDeque::new(), copia: VecDeque::new(), n: 0, k: 0, van: 0 }
                 }),
                 umbral: 20f64.ln(),
                 fase: Fase::Reposo,
@@ -835,6 +838,17 @@ impl Ramas {
     pub fn tarde(&mut self, suf: &Suficiencia) -> bool {
         let p = self.practicando();
         self.practica.as_mut().and_then(|x| x.marca.as_mut()).is_some_and(|m| m.paso(suf, p))
+    }
+
+    /// En la copia que practica con marca, lo que se siente al llegar a tiempo.
+    pub fn parejo(&self, suf: &Suficiencia) -> Option<(f64, f64)> {
+        let m = self.practica.as_ref()?.marca.as_ref()?;
+        (m.parejo > 0.0 && suf.cobro && self.practicando()).then_some((suf.premio, m.parejo))
+    }
+
+    /// Practica con una reserva imaginada: parejo negativo.
+    pub fn imagina(&self) -> bool {
+        self.practicando() && self.practica.as_ref().and_then(|p| p.marca.as_ref()).is_some_and(|m| m.parejo < 0.0 && m.ultimos.len() >= ULTIMOS)
     }
 
     pub fn practicando(&self) -> bool {
