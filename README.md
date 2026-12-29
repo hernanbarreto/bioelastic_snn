@@ -153,11 +153,11 @@ Las vidas de la tabla 4.1.
 
 En CartPole una copia congelada, sin azar al elegir, no falla: la red sabe la tarea y cae por su propia exploración.
 
-| [![MountainCar: la 0.6.0 y la 0.5.0 en la misma vida](results/galeria/v060_montana.gif)](results/version06/videos/montana_v060_v050_s126350.mp4) | [![Pong que evoluciona](results/galeria/v060_pong.gif)](results/version06/videos/pong_v060_s126585.mp4) |
-|---|---|
-| **MountainCar,** del paso 20 000 al 22 000 de la misma vida: la 0.6.0, arriba, llega 14 de 14; la 0.5.0, 3 de 10. Semilla 126350, de 100. | **Pong que evoluciona:** el intento con que sube cada nivel; termina en el 16, con 2 014 pelotas devueltas de 2 690. Semilla 126585, de 200. |
+| [![MountainCar: la 0.6.0 y la 0.5.0 en la misma vida](results/galeria/v060_montana.gif)](results/version06/videos/montana_v060_v050_s126350.mp4) | [![Pong que evoluciona](results/galeria/v060_pong.gif)](results/version06/videos/pong_v060_s126585.mp4) | [![No olvidar: la 0.6.0 y la 0.4.0 al volver a CartPole](results/galeria/v060_no_olvidar.gif)](results/version06/videos/no_olvidar_v060_v040_s128074.mp4) |
+|---|---|---|
+| **MountainCar,** del paso 20 000 al 22 000 de la misma vida: la 0.6.0, arriba, llega 14 de 14; la 0.5.0, 3 de 10. Semilla 126350, de 100. | **Pong que evoluciona:** el intento con que sube cada nivel; termina en el 16, con 2 014 pelotas devueltas de 2 690. Semilla 126585, de 200. | **No olvidar:** vuelve a CartPole después de dos Pong, sin aviso. En los mismos 2 000 pasos la 0.6.0, arriba, logra 9 de 10; la 0.4.0, 2 de 20. Semilla 128074, de 100. |
 
-**Figura 1.** Cada imagen enlaza al video completo. Se muestra la vida de la 0.6.0 más cercana a la mediana de lo que mide el video, con la regla escrita antes de mirar: en MountainCar, el acierto final, y en Pong, el nivel alcanzado. En la vida de MountainCar la 0.5.0 también termina aprendiéndolo, a los 69 962 pasos; la 0.6.0, a los 9 350. Ese tramo se agregó después de ver que al final las dos llegaban siempre.
+**Figura 1.** Cada imagen enlaza al video completo. Se muestra la vida de la 0.6.0 más cercana a la mediana de lo que mide el video, con la regla escrita antes de mirar: en MountainCar, el acierto final; en Pong, el nivel alcanzado; en no olvidar, lo que sabe de CartPole después de los otros juegos. Los empates se resuelven por los pasos hasta dominar. En la vida de MountainCar la 0.5.0 también termina aprendiéndolo, a los 69 962 pasos; la 0.6.0, a los 9 350. Ese tramo se agregó después de ver que al final las dos llegaban siempre. Al volver a CartPole, donde un intento logrado son 200 pasos en pie, los primeros 10 salen todos en 82 de 100 vidas con la 0.6.0 y en ninguna con la 0.4.0.
 
 ## 5. Comparación con otros métodos
 
