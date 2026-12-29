@@ -86,7 +86,8 @@ def medidas(m: str, V: dict) -> dict:
         if m == "secuencia":
             D = {s: L.medir_desafios("desafios", r) for s, r in V.items()}
             out.update({k: ({s: d[k] for s, d in D.items()}, g, p) for k, g, p in (("domina", -1, False), ("visitas", 1, True), ("sostiene", 1, True))})
-            out.update({f"sabe_al_final_{n}": ({s: r["sabe_final"][n]["acierto"] for s, r in V.items()}, 1, True) for n in next(iter(V.values()))["sabe_final"]})
+        # cada juego por separado: el promedio tapa el que se olvidó
+        out.update({f"sabe_al_final_{n}": ({s: r["sabe_final"][n]["acierto"] for s, r in V.items()}, 1, True) for n in next(iter(V.values()))["sabe_final"]})
         return out
     ks = [k for k, v in next(iter(V.values())).items() if k not in ("cambios", "tanteos") and isinstance(v, (int, float))]
     return {k: ({s: float(r[k]) for s, r in V.items()}, -1 if k in MENOS else 1, k in PROPORCION or k.startswith("sabe_")) for k in ks}

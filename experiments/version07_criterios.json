@@ -43,7 +43,8 @@
   "juntas": "¿juntas dan al menos lo que da cada una en lo suyo? hr_todo contra hr_nunca en elegir y las familias; hr_todo contra hr_actos en los permutados",
   "elegir": "¿la red elige qué experiencia le sirve?",
   "actos": "¿nota que sus actos cambiaron de efecto y sigue acertando?",
-  "vida": "¿la forma entera es mejor que la base en la vida entera, sin morir más?"
+  "vida": "¿la forma entera es mejor que la base en la vida entera, sin morir más?",
+  "olvido": "cuando dos juegos se ven iguales y piden lo contrario, ¿conserva el primero?"
  },
  "mundos": {
   "w4": {
@@ -74,6 +75,16 @@
    "ampliacion": [
     161200,
     161400
+   ]
+  },
+  "familia_espejo": {
+   "primera": [
+    167000,
+    167200
+   ],
+   "ampliacion": [
+    167200,
+    167400
    ]
   },
   "cambio_ciclo": {
@@ -196,16 +207,6 @@
     164120
    ]
   },
-  "familia_espejo": {
-   "primera": [
-    167000,
-    167040
-   ],
-   "ampliacion": [
-    167040,
-    167080
-   ]
-  },
   "pong_espejo": {
    "primera": [
     168000,
@@ -283,11 +284,6 @@
    "hr_actos",
    "hr_todo"
   ],
-  "familia_espejo": [
-   "hr",
-   "hr_actos",
-   "hr_todo"
-  ],
   "pong_espejo": [
    "hr",
    "hr_actos",
@@ -313,10 +309,12 @@
   "capacidad_elegir": "p100, el acierto en los primeros 100 intentos del tercer juego en líneas nuevas. Un juego mide elegir si haber vivido solo la que ayuda supera a la recién nacida. Elige si, con las dos vividas y la que estorba última, supera a la recién nacida con las mismas piezas. «Elige» a secas solo si elige en todos los que valen y valen dos o más; si no, se dice en cuáles",
   "capacidad_actos": "cambio_40 y volver_40 en cambio_espejo, cambio_ciclo, cambio_par y un_eje, contra el mismo brazo sin la pieza: el intervalo entero por encima de 0. Si uno falla, ese cambio no se afirma y los demás siguen",
   "juntas": "hr_todo contra la pieza sola, en lo de cada una: elegir (estorba última, los tres juegos) y pasos_los_tres de las familias contra hr_nunca; cambio_40, domina_cambio, volver_40 y volver de los permutados contra hr_actos. Se dice que juntas dan al menos lo de cada una si en todas el estado es gana o no daña. Donde diga daña, se estorban ahí, y se dice cuánto. En duda después de la ampliación, se dice que no se sabe",
-  "que_entra": "si hr_todo gana en el balance contra hr, entra entera. Si no, por la regla 14 se mira cada brazo por separado contra hr y entra el que gane el suyo. hr_nunca no se parte: en diseño los turnos necesitan el mapa"
+  "que_entra": "si hr_todo gana en el balance contra hr, entra entera. Si no, por la regla 14 se mira cada brazo por separado contra hr y entra el que gane el suyo. hr_nunca no se parte: en diseño los turnos necesitan el mapa",
+  "capacidad_olvido": "cada juego por separado, porque el promedio tapa el que se olvidó. En familia_espejo, sabe_al_final_atrapar mudo y sabe_al_final_atrapar espejo mudo; en cambio_espejo, sabe_propio, sabe_cambiado y volver_40, los primeros 40 intentos al volver, junto a primera_40, los de la primera vez. hr_todo contra hr: lo conserva mejor si en familia_espejo Atrapar sube con el intervalo entero por encima de 0 y el espejo no muestra pérdida demostrada. Que suba no es que esté resuelto: se escribe siempre el valor alcanzado, con su intervalo",
+  "por_juego": "en todo mundo con examen final se informa lo que sabe de cada juego, no solo el promedio"
  },
  "se_mira_aparte": {
-  "secuencia": "visitas_carro, sabe_al_final_carro y visitas. En diseño lo que CartPole sabe al final bajó en una tanda y no se repitió en la más grande; las visitas quedan un poco abajo en las dos últimas. Los números están en se_sabe",
+  "secuencia": "visitas_carro, sabe_al_final_carro y visitas. En diseño lo que CartPole sabe al final bajó en una tanda y no se repitió en la más grande; las visitas quedan un poco abajo en las dos últimas. Los números están en se_sabe. Si con los 300 pares la pérdida en visitas se demuestra, va a la tabla de pérdidas",
   "falsos_avisos": "en cada mundo donde los actos no cambian: cuántas veces por vida cambió de actos, en cuántas vidas, y la diferencia contra su par solo en esas vidas. Se informa siempre. En nunca_visto, cuántas copias abrió sin que cambiaran las líneas",
   "familia_muda": "es donde las dos piezas se pueden estorbar: en diseño actos avisa en falso en 8 de cada 40 vidas de la forma unida, casi siempre poco después de abrir la copia para el Pong en líneas nuevas",
   "acrobot": "además de las medias, cuántas vidas terminan trabadas, con retorno peor que -130, y la prueba exacta sobre las que cambian. Sobre la 0.6.0 el mapa perdió 7.8 [1.1, 14.6]",
@@ -366,7 +364,8 @@
   "familia_muda": "hr_todo contra hr_nunca, pasos de los tres juegos: +1 314 ± 1 270, casi todo de una vida, y +420 ± 300 en otras 40 semillas (41640 a 41679). hr_nunca contra hr: -844 ± 1 560 y -793 ± 1 500: la ganancia de +3 039 ± 1 650 vista antes no se repitió con ese tamaño",
   "secuencia": "hr_actos, 40 de 40 vidas idénticas a hr. Con el mapa, lo que CartPole sabe al final: -0.029 ± 0.013 en 30 pares, -0.018 ± 0.017 en 40, y +0.005 ± 0.008 (hr_ubica) y +0.006 ± 0.010 (hr_nunca) en 100 nuevos (41700 a 41799). Las visitas de CartPole: -0.029 [-0.051, -0.006] en 40 y -0.005 ± 0.006 en los 100. En 200 pares sobre la 0.6.0, ninguna de las dos. Onda sola y averiguar solo tampoco muestran nada: -0.003 ± 0.005 y -0.002 ± 0.006",
   "se_probo_y_no_entra": "comparar los actos solo en líneas donde alguna vez alcanzó: apaga la capacidad. Pesar la comparación por lo visto en la línea: los avisos falsos bajaron de 8 a 3 vidas y en semillas nuevas de 8 a 6. Callar averiguar donde ya sabe: ninguna diferencia demostrada",
-  "un_eje": "sobre la 0.6.0 no está probado que lo recupere al volver: en una vida de humo (41900) acierta 0.05 la base, 0.125 los actos solos, con 11 cambios de actos, y 0.125 juntas; en otra (15000), con una corrección que no entró, 0.90. Las 4 vidas de 0.83 a 1.00 son sobre el paquete de cuatro piezas. Si falla, no se afirma dos ejes y lo demás sigue"
+  "un_eje": "sobre la 0.6.0 no está probado que lo recupere al volver: en una vida de humo (41900) acierta 0.05 la base, 0.125 los actos solos, con 11 cambios de actos, y 0.125 juntas; en otra (15000), con una corrección que no entró, 0.90. Las 4 vidas de 0.83 a 1.00 son sobre el paquete de cuatro piezas. Si falla, no se afirma dos ejes y lo demás sigue",
+  "familia_espejo": "40 pares, semillas 41600 a 41639, lo que sabe de cada juego al final, hr, hr_ubica, hr_nunca, hr_actos y hr_todo. Atrapar: 0.140 ± 0.038, 0.350 ± 0.049, 0.268 ± 0.020, 0.304 ± 0.056 y 0.559 ± 0.058. Su espejo: 0.799, 0.911, 0.963, 0.889 y 0.946. Pong: de 0.987 a 0.996. Pasos del tercer juego: 9 823, 9 215, 8 371, 12 010 y 8 895: los actos solos parecen demorarlo. En la confirmación de la 0.6.0, Atrapar 0.091 ± 0.035 en 100 vidas"
  },
  "potencia": {
   "como": "medio ancho esperado del IC del 97.5 % con los pares de la primera tanda y los desvíos de diseño",
@@ -378,7 +377,8 @@
   "secuencia, hr_todo contra hr": "visitas_carro ± 0.008, sabe_al_final_carro ± 0.014, visitas ± 0.004, domina ± 2 500 de 47 700",
   "cambio_muerto/volver": "con 450 pares ± 235 de un desvío de 1 831 a 2 214",
   "pong/nivel": "con 200 pares ± 0.13 si casi ninguna vida cambia (desvío 0.82, hr_actos), y ± 0.24 si cambian casi todas (desvío 1.52)",
-  "atrapar/sostiene": "desvío 0.27; con 300 pares ± 0.035"
+  "atrapar/sostiene": "desvío 0.27; con 300 pares ± 0.035",
+  "familia_espejo/sabe_al_final_atrapar": "desvío de cada brazo de 0.13 a 0.37; con 200 pares, a lo sumo ± 0.08 para una diferencia vista de 0.42"
  },
  "se_espera": {
   "gana": "los permutados, elegir en los tres juegos, dominar y volver en el espejo, y los permutados más con las dos piezas que con una",

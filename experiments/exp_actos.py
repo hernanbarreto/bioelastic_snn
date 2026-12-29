@@ -1,4 +1,4 @@
-"""¿Mis actos hacen lo que espero? (ramas.py, actos), sobre la red de la 0.5.0 o la de la 0.6.0. Criterios: experiments/actos_criterios.json.
+"""¿Mis actos hacen lo que espero? (ramas.py, actos), sobre la red de la 0.5.0 o la de la 0.6.0. Criterios: experiments/version07_criterios.json, que se corre con exp_version07.py.
 
     python experiments/exp_actos.py correr <etapa> [mundo,...] | leer <etapa>
 
@@ -48,7 +48,7 @@ def cambio(b: str, juego: str, cual: str, s: int) -> dict:
     r = X.vivir_motor("cambio", "actos_" + b, s, K)
     P = r["fases"]
     prim = [float(np.mean([int(x) for x in p["intentos"][:40]])) for p in P]
-    return {"cambio_40": prim[1], "cambio_final": float(np.mean([int(x) for x in P[1]["intentos"][-200:]])), "domina_cambio": float(X.hasta_dominar(P[1], K)),
+    return {"primera_40": prim[0], "cambio_40": prim[1], "cambio_final": float(np.mean([int(x) for x in P[1]["intentos"][-200:]])), "domina_cambio": float(X.hasta_dominar(P[1], K)),
             "volver_40": prim[2], "volver": float(X.hasta_dominar(P[2], K)), **{"sabe_" + k: v["acierto"] for k, v in r["sabe_final"].items()}}
 
 

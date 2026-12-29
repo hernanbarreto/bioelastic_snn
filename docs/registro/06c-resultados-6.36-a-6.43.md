@@ -1677,8 +1677,11 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 | Dos actos permutados | 6 184 | 3 465 | 814 | **611** |
 | Familia sin símbolo, pasos de los tres juegos | 27 310 | 26 460 | 27 670 | 27 780 |
 | Secuencia, visitas | 0.947 | 0.932 | 0.947 | 0.932 |
+| Familia del espejo, lo que sabe de Atrapar al final | 0.140 ± 0.038 | 0.268 ± 0.020 | 0.304 ± 0.056 | **0.559 ± 0.058** |
+| Familia del espejo, lo que sabe de su espejo | 0.799 ± 0.039 | 0.963 ± 0.019 | 0.889 ± 0.025 | 0.946 ± 0.023 |
 
 - **Juntas dan lo de cada una en lo suyo.** En elegir, la diferencia con el mapa solo no pasa de 0.016 y no se demuestra en ningún juego. Con los actos invertidos o rotados dominan antes que con los actos solos (−448 pasos [−834, −62] y −357 [−630, −84], IC del 97.5 %); con dos permutados no se demuestra (−203 [−606, 200]).
+- **El olvido entre dos juegos que se ven iguales baja y no se resuelve.** En la familia del espejo, juntas conservan Atrapar mejor que cualquiera de las dos sola, y todavía falla casi la mitad. El promedio de los tres juegos lo tapaba: 0.645 en la base. Los actos solos tardan más en el tercer juego, 12 010 pasos contra 9 823; juntas, 8 895.
 - **W4:** 40 vidas idénticas en los cuatro brazos. **Secuencia:** los actos solos, 40 de 40 idénticas a la base.
 - **Dónde se pueden estorbar: la familia sin símbolo.** En 8 de 40 vidas la pieza de actos se activa sin que los actos cambien, casi siempre entre 250 y 900 pasos después de abrir la copia para el Pong en líneas nuevas. Juntas tardan 1 314 ± 1 270 pasos más que el mapa solo, casi todo por una vida, y 420 ± 300 en otras 40 semillas. No está demostrado.
 - **La familia sin símbolo gana menos de lo que se había visto.** El mapa solo contra la base: −844 ± 1 560 y −793 ± 1 500 pasos en dos tandas, contra los −3 039 ± 1 650 de antes.
