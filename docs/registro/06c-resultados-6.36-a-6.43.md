@@ -1757,4 +1757,19 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 
   Con dos permutados queda en duda si juntas dan al volver lo mismo que los actos solos: −0.006 [−0.048, 0.036] y 299 pasos antes [−209, 806]. Lleva la única ampliación escrita, 100 pares.
 
+- **La familia sin símbolo: empata en el total y pierde en el tercer juego.** Atrapar, CartPole y Pong en líneas nuevas; 200 pares, semillas 164400 a 164599. La diferencia es juntas menos la 0.6.0:
+
+| Medida | 0.6.0 | Mapa | Actos | Juntas | Diferencia |
+|---|---|---|---|---|---|
+| Pasos de los tres juegos | 27 760 | 27 650 | 28 560 | 27 790 | +26 [−1 518, 1 570] |
+| **Pasos del tercero (pérdida)** | 8 234 | 9 183 | 8 930 | 9 375 | **+1 141 [200, 2 081]** |
+| Primeros 100 del tercero | 0.875 | 0.923 | 0.864 | **0.921** | +0.046 [0.033, 0.059] |
+| Sabe Atrapar al final | 0.863 | 0.960 | 0.857 | **0.952** | +0.089 [0.059, 0.119] |
+| Sabe CartPole al final | 0.743 | 0.715 | 0.751 | 0.717 | −0.026 [−0.084, 0.032] |
+| Sabe Pong al final | 0.982 | 0.985 | 0.990 | 0.986 | +0.004 [−0.013, 0.020] |
+| Energía de aprender | 0.912 | 0.757 | 0.921 | **0.758** | −0.154 [−0.186, −0.121] |
+
+  La pérdida viene del mapa, que solo ya tarda 949 pasos más [26, 1 872]. No es pareja: juntas dominan antes en 105 vidas y después en 95, y la media sube por las lentas; el décimo peor pasa de 11 240 a 14 770 pasos. No se sabe por qué. En el primer juego ganan 2 126 pasos.
+  **Los actos solos pierden 800 pasos en los tres juegos [62, 1 539]:** avisan sin motivo en 77 de 200 vidas; con el mapa, en 43.
+
 **Limitaciones.** Falta Breakout con la 0.6.0. Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.
