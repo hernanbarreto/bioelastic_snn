@@ -25,8 +25,7 @@ lanzar() { # carpeta, cola, registro
 # lista (29-12), entra: lanzar w4 cola_escalon1b.sh results/conjunta/cola_escalon1b.log       # escalón 1 de la 0.6.0: W4 pasó; los otros 13 mundos
 # CERRADA 2026-12-29: lanzar esc2 cola_escalon2.sh results/conjunta/cola_escalon2.log       # escalón 2: el azar que no baja con necesidad, W4, 6 000 pares
 lanzar version07 cola_version07.sh results/version07/cola.log       # la 0.7.0 en estudio: ubicarse, elegir y los actos, solos y juntos; W4 primero; por el candado de transferencia
-lanzar version07 cola_w4largo.sh results/version07/cola_w4largo.log   # W4, 3 000 pares, las dos piezas juntas contra la 0.6.0; espera a cola_version07.sh por el candado
-lanzar version07 cola_vuelta.sh results/version07/cola_vuelta.log       # la vuelta a Atrapar con la red viva en la familia del espejo; espera por el candado
+lanzar version07 cola_w4largo.sh results/version07/cola_w4largo.log   # W4, 3 000 pares, las dos piezas juntas contra la 0.6.0; en paralelo con cola_version07.sh
 pgrep -f "cola_examen_sabe.sh w4$" >/dev/null || ( cd /home/claude/wt/memoria07 && setsid nohup bash experiments/cola_examen_sabe.sh w4 >> results/examen_sabe/cola.log 2>&1 < /dev/null & )   # examinarse, sobre version07: W4, 6 000 pares
 pgrep -f "cola_examen_sabe.sh w4 QELD" >/dev/null || ( cd /home/claude/wt/memoria07b && setsid nohup bash experiments/cola_examen_sabe.sh w4 QELD >> results/examen_sabe/cola.log 2>&1 < /dev/null & )   # el brazo con repartir y descansar: W4, 6 000 vidas
 pgrep -f "cola_premio.sh" >/dev/null || ( cd /home/claude/control && setsid nohup bash /home/claude/control/cola_premio.sh >> /home/claude/wt/videos060/results/cola_premio.log 2>&1 < /dev/null & )   # el premio hasta las ocultas: confirmación (a7bef)
