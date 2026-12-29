@@ -113,12 +113,19 @@ Todos los valores son de la versión 0.6.0.
 
 | Mundo | n | Medida | Valor |
 |---|---|---|---|
+| Atrapar | 100 | alcanzan el dominio | 100 % [96, 100] |
+| Atrapar | 100 | pasos hasta el dominio, mediana [p10, p90] | 3 010 [2 000, 4 160] |
 | Atrapar | 100 | acierto en el último quinto de la vida | 0.982 ± 0.001 |
+| Pong, dificultad fija | 200 | alcanzan el dominio | 100 % [98, 100] |
 | Pong, dificultad fija | 200 | pasos hasta el dominio, mediana [p10, p90] | 12 530 [9 440, 16 640] |
 | Pong, dificultad fija | 200 | acierto en el último quinto | 0.9985 ± 0.0007 |
 | Pong, dificultad fija | 200 | estabilidad | 90 % [84, 93] |
 | Pong, dificultad creciente | 200 | nivel alcanzado, de 30 | 16.1 ± 0.2 |
 | Pong ya dominado, 200 000 pasos sin cambios | 40 | acierto | 0.9990 ± 0.0006 |
+| CartPole ya dominado, 100 000 pasos sin cambios, 200 pasos por intento | 40 | acierto | 0.993 ± 0.002 |
+| Pong con un cruce que cambia la regla | 100 | dominan la regla nueva | 100 % [96, 100] |
+| Pong con un cruce que cambia la regla | 100 | pasos en dominarla, mediana [p10, p90] | 5 500 [5 010, 6 490] |
+| Pong con un cruce que cambia la regla | 100 | acierto en los primeros 40 intentos al volver a la regla original | 0.999 ± 0.001 |
 
 ### 4.3 Retención y aprendizaje de tareas sucesivas
 
