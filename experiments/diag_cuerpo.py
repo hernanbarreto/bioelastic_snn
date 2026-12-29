@@ -15,6 +15,33 @@ T = V.X.CONDICIONES["hr_todo"]
 con = lambda **k: dict(T, ramas=dict(T["ramas"], **k))  # noqa: E731
 V.X.CONDICIONES.update(cu_base=T, cu_C=con(cuerpo=True), cu_R=con(repetido=True), cu_CR=con(cuerpo=True, repetido=True))
 SAL = Path(V.X.RAIZ) / "results" / "cuerpo"
+ALTERNA = "alterna"                                    # dos cuerpos que se turnan: Atrapar derecho e invertido, tres veces cada uno
+_correr, _medidas = V.correr, V.medidas
+
+
+def guion() -> dict:
+    K = V.X.criterios()
+    at = {"juego": "atrapar", "racha": 40, "tope": 40000, "quedarse": 5000}
+    K["desafios"].update(derecho=at, invertido={**at, "actos": [2, 1, 0]})
+    K["guiones"][ALTERNA] = {"fases": ["derecho", "invertido"] * 3, "examen": 4000}
+    return K
+
+
+def correr(m, S, B, sal) -> None:
+    if m != ALTERNA:
+        return _correr(m, S, B, sal)
+    V.X.SALIDA = sal
+    V.X.correr(m, B, S, guion())
+
+
+def medidas(m, R) -> dict:
+    if m != ALTERNA:
+        return _medidas(m, R)
+    n = lambda r, k, a: float(np.mean([int(x) for x in r["fases"][k]["intentos"][:a]]))  # noqa: E731
+    f = {"primera_40": lambda r: n(r, 0, 40), "cambio_40": lambda r: n(r, 1, 40), "vuelve_10": lambda r: np.mean([n(r, k, 10) for k in range(2, 6)]),
+         "vuelve_40": lambda r: np.mean([n(r, k, 40) for k in range(2, 6)]), "final_derecho": lambda r: r["sabe_final"]["derecho"]["acierto"],
+         "final_invertido": lambda r: r["sabe_final"]["invertido"]["acierto"], "ramas": lambda r: r["ramas_guardadas"]["total"], "avisos": lambda r: sum(x[1] == "actos" for x in r["ramas"])}
+    return {k: ({s: float(g(r)) for s, r in R.items()}, 1, k not in ("ramas", "avisos")) for k, g in f.items()}
 
 
 def verificar() -> None:
@@ -42,9 +69,9 @@ if __name__ == "__main__":
     else:
         m, S, B = sys.argv[2], range(int(sys.argv[3]), int(sys.argv[4])), [f"cu_{b}" for b in sys.argv[5].split(",")]
         if sys.argv[1] == "correr":
-            V.correr(m, S, B, SAL)
-        R = {b: V.datos(m, b, S, SAL) for b in B}
-        Q = {b: V.medidas(m, R[b]) for b in B}
+            correr(m, S, B, SAL)
+        R = {b: V.datos(m, b, S, SAL) if m != ALTERNA else {s: json.loads((SAL / m / b / f"s{s}.json").read_text()) for s in S} for b in B}
+        Q = {b: medidas(m, R[b]) for b in B}
         print(f"\n== {m}, {len(S)} vidas por brazo")
         for k in Q[B[0]]:
             y = np.array([Q[B[0]][k][0][s] for s in S], float)

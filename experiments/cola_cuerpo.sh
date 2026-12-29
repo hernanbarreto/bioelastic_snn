@@ -1,9 +1,9 @@
 #!/bin/bash
-# El marco que separa el cuerpo del mundo (cuerpo_criterios.json). En Rust, un proceso; retoma de la caché.
-export BIOELASTIC_NUCLEO=1 OPENBLAS_CORETYPE=Haswell OPENBLAS_NUM_THREADS=1
+# Diseño de «el mapa es del cuerpo» (cuerpo_criterios.json). Retoma desde lo guardado.
 cd "$(dirname "$0")/.." || exit 1
-mkdir -p results/transferencia/cuerpo
-nice python3 experiments/exp_cuerpo.py correr primera
-nice python3 experiments/exp_cuerpo.py correr ampliacion cuerpo,sorteado,nada,cuerpo_sin_soltar
-git add results/transferencia/cuerpo && git commit -qm "Marco que separa el cuerpo: caché de la medición" && git push -q
-echo LISTO ampliacion
+export BIOELASTIC_NUCLEO=1 OPENBLAS_CORETYPE=Haswell OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+python3 -c "
+import json; [print(m,*v) for m,v in json.load(open('experiments/cuerpo_criterios.json'))['mundos'].items()]" | while read m a b; do
+  nice -n 5 python3 experiments/diag_cuerpo.py correr $m $a $b base,C,R,CR < /dev/null
+done
+echo TERMINO

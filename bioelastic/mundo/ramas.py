@@ -121,17 +121,21 @@ el sostén, cada sinapsis guardada una vez cada `sosten` pasos, que hace que cad
 from __future__ import annotations
 
 from collections import deque
+from itertools import count
 
 import numpy as np
 
 from .practica import Practica
 
+_CLAVES = count()
+
 
 class Rama:
-    __slots__ = ("alcanza", "casos", "cuenta", "iguales", "k", "lenta", "mapa", "marcas", "mejoraba", "n", "nivel", "pesos", "rango", "saltos", "serena", "tasa", "usada", "usos", "visto", "vueltas")
+    __slots__ = ("alcanza", "casos", "clave", "cuenta", "iguales", "k", "lenta", "mapa", "marcas", "mejoraba", "n", "nivel", "pesos", "rango", "saltos", "serena", "tasa", "usada", "usos", "visto", "vueltas")
 
     def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
         self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
+        self.clave = next(_CLAVES)              # quién es, también en una copia de la red: el id del objeto cambia al copiarla
         self.tasa: float | None = None          # lo que cobró por paso la mejor vuelta de práctica
         self.serena = False                     # pasó el examen
         self.nivel = 0.0                        # los fallos por oportunidad que tenía cuando se guardó (suficiencia.py)
@@ -142,7 +146,7 @@ class Rama:
         self.cuenta = [0.0, 0.0, 0.0, 0.0]                # con ella abierta: cuánto le pasa lo malo, y lo peor que le fue (pulso_por="rama")
         self.saltos = 0                         # búsquedas seguidas en que se la probó y no se la eligió
         self.iguales: list[Rama] = []           # las que se ven igual aunque el rango no lo diga: lo mostraron los fallos (reconoce="ver")
-        self.marcas: dict[int, tuple[float, int]] = {}      # contrasta: por id de otra, lo más que se le pareció esto, y en cuántos tramos
+        self.marcas: dict[int, tuple[float, int]] = {}      # contrasta: por la clave de otra, lo más que se le pareció esto, y en cuántos tramos
         self.mapa, self.lenta = None, None      # qué acto hacía para cada intención, y las coordenadas de siempre (actos.py)
         self.rango: float | None = None         # el menor parecido con su media que tuvo en su situación; None si no se sabe
 
@@ -326,7 +330,7 @@ class Ramas:
         self.lados = [z for z in self.lados if z.otra is not a and any(z.otra is r for r in self.R)]
         for r in self.R:
             if r is not a and not any(z.otra is r for z in self.lados):
-                self.lados.append(Lado(r, *(a.marcas.get(id(r), (0.0, 0)) if a is not None else (0.0, 0))))
+                self.lados.append(Lado(r, *(a.marcas.get(r.clave, (0.0, 0)) if a is not None else (0.0, 0))))
         cierra = (self._k + 1) % self._cada == 0
         for z in self.lados:
             z.s = max(z.s + parecido(x, z.otra.visto) - mio, 0.0)
@@ -349,7 +353,7 @@ class Ramas:
         """Lo que midió la abierta contra las otras, a su memoria."""
         if self.duena is not None:
             for z in self.lados:
-                self.duena.marcas[id(z.otra)] = (z.marca, z.n)
+                self.duena.marcas[z.otra.clave] = (z.marca, z.n)
 
     def _mirar(self, x: np.ndarray) -> None:
         """¿Sigue viendo lo normal de la rama abierta, o de las que se guardaron viendo lo mismo?"""
@@ -380,8 +384,8 @@ class Ramas:
         if self.contrasta:
             if self.partida is r and self.aviso is not None:
                 q, s = self.aviso
-                if id(q) in r.marcas:
-                    r.marcas[id(q)] = (max(r.marcas[id(q)][0], s), r.marcas[id(q)][1])
+                if q.clave in r.marcas:
+                    r.marcas[q.clave] = (max(r.marcas[q.clave][0], s), r.marcas[q.clave][1])
             self.partida = self.aviso = None
             return
         if self.partida is r:

@@ -40,7 +40,7 @@ class Turnos:
         self.busca = True
 
     def _de(self, r) -> list:
-        return self.cuenta.setdefault(None if r is None else id(r), [0.0, 0.0, 0])
+        return self.cuenta.setdefault(None if r is None else r.clave, [0.0, 0.0, 0])
 
     def actua(self, w: np.ndarray, phi: np.ndarray, logit: np.ndarray) -> None:
         """La que tiene el turno reemplaza a lo propio en el marco. w: los pesos del actor de la rama abierta."""
