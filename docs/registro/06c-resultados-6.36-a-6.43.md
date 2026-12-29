@@ -1733,3 +1733,22 @@ En Atrapar y MountainCar (20 vidas) y en Acrobot (15) logra lo mismo que hoy. El
 
 - **Por qué.** El actor aprende suponiendo que cada acto salió con la probabilidad que le da la política en ese momento. Repartido, el acto depende de lo que se debe de antes, y el premio se le atribuye a lo que no fue. Es la explicación más probable; la prueba a favor es que el daño desaparece si se usa solo cuando no aprende.
 - **«Parejo»** avanza el sorteo siempre la misma parte de la vuelta y elige con la política de ahora: no arrastra deuda, y también daña. Mientras aprende hace falta la moneda.
+
+**Repartir solo cuando no aprende, con el examen y con descanso: CartPole se sostiene en 55 % de las vidas de diseño, contra 5 %.** Moneda mientras aprende; repartido en reposo y con una rama a prueba, y la deuda se borra al volver a aprender. Descansar es que la rama que aprobó el examen no practique mientras no falle: practicar es con azar. Sobre la 0.6.0, 40 pares por mundo, W4 con 600, semillas ya leídas, ± al 97.5 %. Se confirma sobre la 0.7.0 en medición (`experiments/examen_sabe_criterios.json`, enmienda 1).
+
+| Mundo | Medida | 0.6.0 | Examen | Examen y repartir | Las tres |
+|---|---|---|---|---|---|
+| CartPole | terminan sin caerse | 5 % | 17.5 % | 45 % | **55 %** (+50 ± 18) |
+| CartPole | acierto en el último quinto | 0.827 | 0.869 | 0.925 | **0.933** (+0.107 ± 0.065) |
+| W4 | mueren, de 600 | 14 | 10 | 12 | 12 |
+| Atrapar | terminan sin fallos | 0 % | 25 % | 30 % | **32.5 %** (+32.5 ± 17) |
+| Buscar | terminan sin fallos | 0 % | 5 % | 7.5 % | **47.5 %** (+47.5 ± 18) |
+| Buscar | acierto en el último quinto | 0.768 | 0.896 | 0.921 | **0.922** (+0.154 ± 0.053) |
+| Secuencia | acierto en las visitas | 0.935 | 0.935 | 0.950 | **0.950** (+0.015 ± 0.009) |
+| Familia sin símbolo | CartPole al final | 0.708 | 0.667 | 0.865 | **0.935** (+0.227 ± 0.12) |
+| Familia con símbolo | Atrapar al final | 0.916 | 0.959 | 0.947 | **0.957** (+0.042 ± 0.037) |
+| **Acrobot** | **retorno** | **−102.9** | −102.9 | −106.8 | **−106.8 (−3.9 ± 1.4)** |
+| Acrobot | trabadas | 3 | 3 | 3 | 3 |
+
+- **La pérdida es de eficiencia:** en Acrobot repartir alarga el camino final 3.9 pasos. En la secuencia, una vida de 40 no domina los cinco, contra ninguna.
+- **En qué estaba la red al caerse,** con el examen solo, 30 vidas, 91 caídas del último quinto: 50 aprendiendo, 19 practicando, 19 con una rama a prueba, 3 en reposo con azar y ninguna en reposo sin azar.
