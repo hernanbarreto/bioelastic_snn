@@ -1707,3 +1707,29 @@ CartPole baja en las dos familias sin demostrarse: es lo que hay que cuidar en l
 
 - **Por qué no alcanza.** Cerca de caerse, la anticipación también empeora. A 60-120 pasos de una caída el valor está bajo en el 95 % de los pasos, pero lo que anticipa se cumple solo en el 45 %. La segunda condición la apaga cuando más falta. Medido en 20 vidas de la 0.6.0.
 - **En W4 las condiciones sí distinguen lo conocido de lo nuevo.** Se cumplen las dos en 8.6 % de los pasos de 30 vidas al azar, y en 0.8 % de los 200 que siguen a reglas nuevas. En 20 542 desvíos con las dos condiciones, hacer lo preferido no cambia la energía a los 300 pasos (−0.001 ± 0.006). El desvío no salvó ninguna vida; en 6 casos la vida se perdió con el desvío y no sin él. W4 no se midió con la pieza puesta.
+
+**El mismo azar, repartido: evita la caída cuando la red no aprende, y arruina lo que aprende si se usa siempre.** Repartir es que cada acto acumule la probabilidad que le tocaba y no usó, y salga el que más debe, como neuronas que integran hasta un umbral y compiten. Cada acto sale tantas veces como con la moneda, sin rachas. Diseño, semillas ya leídas, ± al 97.5 %. Metadato: 2026-12-29.
+
+*Con la red congelada* al final de la vida (`experiments/diag_sorteo.py`, rama `agent/peligro`), CartPole:
+
+| Cómo sortea | Intentos sin caerse, 40 vidas | Vidas sin una caída |
+|---|---|---|
+| Una moneda en cada paso, como hoy | 0.848 | 0 de 40 |
+| La misma moneda 2, 4 y 8 pasos | 0.660, 0.294 y 0.098 | 0 |
+| La opuesta cada dos pasos | 0.913 | 3 de 40 |
+| Repartido | **0.999** (+0.151 ± 0.048) | **38 de 40** |
+
+En Atrapar y MountainCar (20 vidas) y en Acrobot (15) logra lo mismo que hoy. El retorno baja 2.3 ± 1.7 en Acrobot y 1.5 ± 1.3 en MountainCar.
+
+*Con la red viva, usado siempre: no.*
+
+| 40 vidas; W4, 600 | 0.6.0 | Repartido siempre | Parejo, sin deuda |
+|---|---|---|---|
+| CartPole, lo dominan | **82.5 %** | 12.5 % | 35 % |
+| CartPole, la copia que elige lo mejor | **1.00** | 0.38 | 0.96 |
+| Atrapar, la copia que elige lo mejor | **0.978** | 0.894 | |
+| W4, acierto al anticipar | **0.963** | 0.956 | |
+| W4, mueren | 14 | 22, sin demostrar | |
+
+- **Por qué.** El actor aprende suponiendo que cada acto salió con la probabilidad que le da la política en ese momento. Repartido, el acto depende de lo que se debe de antes, y el premio se le atribuye a lo que no fue. Es la explicación más probable; la prueba a favor es que el daño desaparece si se usa solo cuando no aprende.
+- **«Parejo»** avanza el sorteo siempre la misma parte de la vuelta y elige con la política de ahora: no arrastra deuda, y también daña. Mientras aprende hace falta la moneda.
