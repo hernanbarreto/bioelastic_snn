@@ -59,6 +59,8 @@ def correr(m: str, S, B, sal: Path = SALIDA) -> None:
         X.SALIDA = sal
         X.correr(m, B, S, criterios(m))
     else:
+        if m == "un_eje":                                               # dos ejes: el peso del marco se reparte
+            A.brazo = A.J.brazo = lambda c: {**X.CONDICIONES[c], "marco": X.CONDICIONES[c]["marco"] / 2}
         for s in S:
             for c in B:
                 f = sal / m / c / f"s{s}.json"

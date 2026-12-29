@@ -444,6 +444,7 @@
   "que": "la 0.7.0 reparte el peso del marco entre los ejes: 6 sobre la cantidad de ejes, en lugar de 6 en cada uno (agent/marco-ejes, confirmado aparte con 200 pares). un_eje tiene dos ejes y se corre con el peso repartido en todos los brazos",
   "los_demas": "tienen un solo eje: 6 / 1 es lo de antes, y no cambian. Se comprueba con vidas idénticas antes de correr un_eje",
   "sigue_igual": "semillas, brazos, medidas y regla",
-  "espera": true
+  "espera": false,
+  "como": "los brazos están escritos enteros, con marco = 6; en un_eje se les pone marco = 6 / 2 = 3 a los tres (exp_version07.py, un_eje). Es lo que hace el default nuevo (agent/marco-ejes, 1244c4f7), que solo cambia ese valor: con un eje es 6 / 1 y los demás mundos no cambian"
  }
 }
