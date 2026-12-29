@@ -73,3 +73,9 @@ def test_la_portada_dice_la_version_del_codigo():
     paquete = re.search(r'__version__ = "([^"]+)"', (RAIZ / "bioelastic" / "__init__.py").read_text(encoding="utf-8")).group(1)
     proyecto = re.search(r'^version = "([^"]+)"', (RAIZ / "pyproject.toml").read_text(encoding="utf-8"), re.M).group(1)
     assert portada == paquete == proyecto
+
+
+def test_el_readme_solo_habla_de_la_version_vigente():
+    """Las comparaciones con versiones anteriores van al registro."""
+    versiones = set(re.findall(r"(?<![\d.])0\.\d\.\d(?![\d.])", README.read_text(encoding="utf-8")))
+    assert versiones == {re.search(r'__version__ = "([^"]+)"', (RAIZ / "bioelastic" / "__init__.py").read_text(encoding="utf-8")).group(1)}

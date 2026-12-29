@@ -39,5 +39,96 @@
   "no_olvidar": "los mismos cuatro tramos, solo la 0.6.0",
   "pong": "los mismos intentos, con otro texto",
   "proporciones": "se informan sobre todas las vidas de la prueba, también cuando la que se ve sale mejor o peor"
+ },
+ "enmienda_3": {
+  "cuando": "2026-12-28, antes de mirar ninguno de estos tramos, salvo los últimos 2000 pasos de MountainCar y los primeros 2000 del regreso a CartPole, ya vistos",
+  "que_cambia": "los videos no llevan láminas ni pausas: acción continua, etapas cortas al principio y la mayor parte ya dominado. Las vidas ya elegidas no cambian. Se suma Acrobot. Cada tramo es de pasos seguidos y sale lo que haya, también los fallos",
+  "montana": {
+   "velocidad": 3,
+   "tramos": [
+    [
+     "Inicio",
+     "pasos 0 a 400"
+    ],
+    [
+     "Aprendizaje",
+     "400 pasos desde la mitad de los que tarda en alcanzar el criterio"
+    ],
+    [
+     "Dominado",
+     "los últimos 4000 de la vida"
+    ]
+   ]
+  },
+  "acrobot": {
+   "de": "results/conjunta/escalon1/acrobot, hr, 100 vidas",
+   "medida": "retorno: la media de los últimos 100 episodios",
+   "desempate": "domina",
+   "velocidad": 3,
+   "tramos": [
+    [
+     "Inicio",
+     "pasos 0 a 250"
+    ],
+    [
+     "Aprendizaje",
+     "250 pasos desde la mitad de los que tarda en alcanzar el criterio"
+    ],
+    [
+     "Dominado",
+     "los últimos 2000 de la vida"
+    ]
+   ]
+  },
+  "pong": {
+   "velocidad": 2,
+   "tramos": [
+    [
+     "Inicio",
+     "pasos 0 a 300"
+    ],
+    [
+     "Aprendizaje",
+     "300 pasos desde la mitad de los que tarda en alcanzar el criterio"
+    ],
+    [
+     "Dominado, dificultad fija",
+     "los 1500 anteriores al 50 000"
+    ],
+    [
+     "Dificultad creciente, niveles 4, 8 y 12",
+     "los 400 anteriores a pasar de cada uno, o todos los del nivel si son menos"
+    ],
+    [
+     "Dificultad creciente, nivel final",
+     "los últimos 400 de la vida"
+    ]
+   ]
+  },
+  "no_olvidar": {
+   "velocidad": 2,
+   "tramos": [
+    [
+     "CartPole, inicio",
+     "los primeros 300 de la tarea 1"
+    ],
+    [
+     "CartPole, dominado",
+     "los últimos 1000 de la tarea 1"
+    ],
+    [
+     "Pong",
+     "los últimos 360 de la tarea 2"
+    ],
+    [
+     "Pong, nivel 8",
+     "los últimos 360 de la tarea 3"
+    ],
+    [
+     "Regreso a CartPole",
+     "los primeros 3000 de la tarea 4"
+    ]
+   ]
+  }
  }
 }
