@@ -18,14 +18,32 @@ import numpy as np  # noqa: E402
 
 SAL = J.N.RAIZ / "results" / "memoria"
 HR = J.brazo("hr")
-PIEZAS = {"A": "perdona", "B": "propio", "C": "cae"}
+PIEZAS = {"A": "perdona", "B": "propio", "C": "cae", "E": "examina"}
 
 
 def brazo(b: str) -> dict:
     return {} if b == "base" else {**HR, "suficiencia": {"evidencia": True, **{PIEZAS[p]: True for p in b}}}
 
 
+def vida_suelta(m: str, b: str, s: int) -> dict:
+    import bancos060 as BC
+    from bioelastic.mundo import nucleo
+    k = J.X.con_cuerpo(brazo(b), "atrapar") if m == "esquivar" else brazo(b)
+    if m == "esquivar":
+        r = nucleo.vidas_desafios([nucleo.pedido_desafios([BC.ESQUIVAR], 1, {"esquivar": BC.ESQUIVAR}, s, k)])[0]["fases"][0]
+        ok = [int(x) for x in r["intentos"]]
+        q = {**BC.final(ok, [9 * (i + 1) for i in range(len(ok))], 50_000), "pasos": float(r["t_racha"].get("40", 50_000))}
+    else:
+        E = nucleo.vida("buscar", s, 50_000, cerebro=k)["episodios"]
+        ok = [int(e[2] > 0) for e in E]
+        i = next((i for i in range(99, len(ok)) if sum(ok[i - 99:i + 1]) >= 80), None)
+        q = {**BC.final(ok, [e[1] for e in E], 50_000), "pasos": float(50_000 if i is None else E[i][1])}
+    return {x: float(v) for x, v in q.items()}
+
+
 def vida(m: str, b: str, s: int) -> dict:
+    if m in ("buscar", "esquivar"):
+        return vida_suelta(m, b, s)
     if m not in ("familia_espejo", "familia_muda", "familia", "secuencia"):
         return J.vida(m, b, s)
     J.X.CONDICIONES["_m"] = J.X.con_cuerpo(brazo(b), m)
@@ -48,7 +66,7 @@ def vida(m: str, b: str, s: int) -> dict:
 
 def verificar(m: str) -> None:
     from verificar_nucleo_necesaria import diferencias
-    for b in ("base", "A", "B", "C", "ABC"):
+    for b in ("E", "BE", "CE"):
         r = []
         for motor in "01":
             os.environ["BIOELASTIC_NUCLEO"] = motor

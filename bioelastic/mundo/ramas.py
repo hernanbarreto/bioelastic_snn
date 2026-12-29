@@ -122,11 +122,12 @@ from .practica import Practica
 
 
 class Rama:
-    __slots__ = ("alcanza", "casos", "cuenta", "iguales", "k", "marcas", "mejoraba", "n", "nivel", "pesos", "rango", "saltos", "tasa", "usada", "usos", "visto", "vueltas")
+    __slots__ = ("alcanza", "casos", "cuenta", "iguales", "k", "marcas", "mejoraba", "n", "nivel", "pesos", "rango", "saltos", "serena", "tasa", "usada", "usos", "visto", "vueltas")
 
     def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
         self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
         self.tasa: float | None = None          # lo que cobró por paso la mejor vuelta de práctica
+        self.serena = False                     # pasó el examen
         self.nivel = 0.0                        # los fallos por oportunidad que tenía cuando se guardó (suficiencia.py)
         self.mejoraba = True                    # la última vuelta todavía mejoraba
         self.usos = [int(usada)]                # el último paso de cada vez que sirvió
@@ -214,6 +215,7 @@ class Ramas:
         if self.reconoce and azar is not None:
             raise ValueError("ramas: reconocer y elegir al azar no se combinan")
         self.nivel = 0.0                        # el de la abierta
+        self.serena = False
         self.foto: tuple | None = None          # cómo era al terminar su mejor bloque: sus pesos y lo que veía
         self.vivos = vivos                      # las sinapsis de la rama abierta: los arreglos que usa la red
         self.n = int(sum(w.size for w in vivos))
@@ -424,7 +426,7 @@ class Ramas:
             r.rango = float(self.piso)
         if self.mantiene:
             r.casos = list(self.casos)
-        r.cuenta, r.nivel = self.cuenta, self.nivel
+        r.cuenta, r.nivel, r.serena = self.cuenta, self.nivel, self.serena
         self.historia.append((self.t, "guarda" if alcanza else "guarda a medias", len(self.R)))
         if self.mantiene:
             self._juntar()
@@ -526,7 +528,7 @@ class Ramas:
             r = self.actual = self.cola.pop(0)
             self.prueba = True
             suf.cerrada, suf.A, suf.M = True, 0.0, 0.0
-            suf.nivel, suf.lleva = max(suf.piso_nivel, r.nivel), 0
+            suf.nivel, suf.lleva, suf.serena = max(suf.piso_nivel, r.nivel), 0, r.serena
             suf.cambios.append((suf.t, True))
             self.historia.append((self.t, "prueba", next(i for i, q in enumerate(self.R) if q is r)))
             return self._abrir(r)
@@ -592,11 +594,14 @@ class Ramas:
             self.practica.cancelar(self)
         # una rama que se abrió hace menos de lo que tarda en saber qué ve no se guarda
         if not self.prueba and (self.actual is not None or antes or self.abre >= self._cada):
-            if not antes or self.actual is None:
+            entero = not antes and suf.propio and suf.quieto and self.foto is not None
+            if entero:
+                n += self._mejor_momento(suf)
+            elif not antes or self.actual is None:
                 n += self.guardar(antes)
             self.actual.usada = self.t
             self._usar(self.actual)
-            if not antes:
+            if not antes and not entero:
                 self.dejada = self.actual
         self.anota("ve otra")
         if not self.prueba:
@@ -672,8 +677,9 @@ class Ramas:
     def paso(self, suf, antes: bool, sabe: bool) -> tuple[int, bool]:
         """El paso, con la cuenta del nivel propio de cada rama."""
         self.nivel = suf.nivel if sabe or antes else suf.mejor or 0.0
+        self.serena = (sabe or antes) and suf.serena
         n, m, otra = 0, 0, False
-        if not antes and not sabe and suf.es_mejor and suf.cae:
+        if not antes and not sabe and suf.es_mejor:
             self.foto, n = ([w.copy() for w in self.vivos], self.propio.copy()), self.n
         if not antes and not sabe and suf.cayo and self.foto is not None:
             n, otra = self.sostener() + self._cayo(suf), True
@@ -685,13 +691,17 @@ class Ramas:
                 suf.empezar()
         return n + m, otra
 
+    def _mejor_momento(self, suf) -> int:
+        """Guarda como completo lo que era al terminar su mejor bloque."""
+        for w, a in zip(self.vivos, self.foto[0]):
+            w[...] = a
+        self.propio, self.nivel = self.foto[1].copy(), suf.mejor
+        return self.guardar(True)
+
     def _cayo(self, suf) -> int:
         """Falla mucho más que en su mejor momento: cambió el desafío. Aquello se guarda como completo, y lo de ahora se aprende en otra rama."""
         self.intento = 0
-        for w, a in zip(self.vivos, self.foto[0]):
-            w[...] = a
-        self.propio = self.foto[1].copy()
-        n = self.guardar(True)
+        n = self._mejor_momento(suf)
         self.anota("cayó")
         self.partida = None
         self._usar(self.actual)
@@ -746,7 +756,8 @@ class Ramas:
             self.lejos = self.lejos + 1 if lejos else 0
             self.fuera = self.fuera + 1 if self.reconoce in ("previo", "ahora") and self._salio() else 0
             if self.lejos >= 2 or self.fuera >= 2:
-                n += self.guardar(False)
-                self.dejada, self.partida = self.actual, None
+                entero = suf.propio and suf.quieto and self.foto is not None
+                n += self._mejor_momento(suf) if entero else self.guardar(False)
+                self.dejada, self.partida = None if entero else self.actual, None
                 return n + self._recordar(suf), True
         return n, False

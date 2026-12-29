@@ -24,6 +24,7 @@ const ESPEJO_X: [u8; 4] = [1, 0, 3, 2];
 const ESPEJO_Y: [u8; 4] = [3, 2, 1, 0];
 const VUELTA: [u8; 4] = [2, 3, 0, 1];
 
+#[derive(Clone)]
 pub struct Breakout {
     c: Conf,
     eco: Economia,

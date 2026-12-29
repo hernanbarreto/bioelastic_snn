@@ -1868,6 +1868,8 @@ class CerebroTasas(AprendizTresFactores):
             elif self.pulso_por == "margen":
                 falta = 1.0 - self.confianza
             temperatura = temperatura * (self.pulso + (1.0 - self.pulso) * falta)
+        if self.suf is not None and (self.suf.examen or (self.suf.serena and self.sabe)):
+            temperatura = 0.0               # se examina, o ya demostró que sin azar le va mejor
         logit = self.W_a.w @ self.phi
         if self._con_turnos():
             self.ram.turnos.actua(self.W_a.w, self.phi, logit)

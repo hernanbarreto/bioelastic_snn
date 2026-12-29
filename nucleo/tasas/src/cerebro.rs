@@ -1720,6 +1720,9 @@ impl Cerebro {
             }
             temperatura *= self.c.pulso + (1.0 - self.c.pulso) * falta;
         }
+        if self.suf.as_ref().is_some_and(|s| s.examen || s.serena && self.sabe()) {
+            temperatura = 0.0;
+        }
         dgemv(&self.wa, &self.phi, &mut self.logit);
         if self.con_turnos() {
             self.ramas.as_mut().unwrap().actua(&self.wa, &self.phi, &mut self.logit);
