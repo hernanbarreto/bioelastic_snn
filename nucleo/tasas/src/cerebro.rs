@@ -148,6 +148,18 @@ pub struct ConfCerebro {
     /// Cuánto azar le queda al elegir cuando no le falta nada (1: el de siempre).
     #[serde(default = "entera")]
     pub pulso: f64,
+    /// Prueba menos en el peligro conocido (candidata).
+    #[serde(default)]
+    pub cuida: bool,
+    /// El mismo azar, sin rachas: hace el acto que más debe (candidata).
+    #[serde(default)]
+    pub reparte: bool,
+    /// Solo cuando no aprende.
+    #[serde(default)]
+    pub reparte_sabe: bool,
+    /// El sorteo avanza siempre la parte áurea (candidata).
+    #[serde(default)]
+    pub parejo: bool,
     /// De dónde sale lo que falta: energia, fallo, ambos o margen.
     #[serde(default = "por_energia")]
     pub pulso_por: String,
@@ -457,8 +469,18 @@ pub struct Cerebro {
     pub(crate) logit: Vec<f64>,
     /// En este intento hizo algo distinto de lo que prefería.
     desobedecio: bool,
+    pub v_media: f64,
+    pub v_cuad: f64,
     /// Diagnóstico: la parte del azar que le quedó en el último acto.
     pub falta: f64,
+    /// Diagnóstico: en el próximo acto hace lo que prefiere, con el azar ya sorteado.
+    pub forzar: bool,
+    /// Diagnóstico: cómo sortea. 0, en cada paso; k > 0, el mismo sorteo k pasos; -1, el opuesto cada dos; -2, reparte: hace el acto que más debe.
+    pub sorteo: i64,
+    previo_u: f64,
+    fase_u: Option<f64>,
+    va: i64,
+    debe: Vec<f64>,
     pub(crate) pi: Vec<f64>,
 }
 
@@ -793,7 +815,15 @@ impl Cerebro {
             xp: vec![0.0; ancho],
             logit: vec![0.0; n_acc],
             desobedecio: false,
+            v_media: 0.0,
+            v_cuad: 0.0,
             falta: 1.0,
+            forzar: false,
+            sorteo: 0,
+            previo_u: 0.5,
+            fase_u: None,
+            va: 0,
+            debe: vec![0.0; n_acc],
             pi: vec![0.0; n_acc],
             red,
             g,
@@ -1756,6 +1786,11 @@ impl Cerebro {
         self.sueltos.extend(self.camino.drain(..).map(|q| q.0));
     }
 
+    pub fn preferido(&self) -> usize {
+        let z = &self.logit;
+        (0..z.len()).fold(0, |b, i| if z[i] > z[b] { i } else { b })
+    }
+
     pub fn actuar(&mut self, sesgo: &[f64], temperatura: f64) -> usize {
         if self.pendientes > 0 {
             return self.c.accion_reposo.unwrap_or(self.a_prev);
@@ -1785,6 +1820,14 @@ impl Cerebro {
         }
         if self.suf.as_ref().is_some_and(|s| s.examen || s.serena && self.sabe()) {
             temperatura = 0.0;
+        }
+        if self.c.cuida {
+            let d = (self.v_cuad - self.v_media * self.v_media).max(0.0).sqrt();
+            if self.valor < self.v_media && self.error <= self.error_lento {
+                temperatura *= (1.0 - (self.v_media - self.valor) / d.max(1e-9)).max(0.0);
+            }
+            self.v_media += (self.valor - self.v_media) / self.c.tau;
+            self.v_cuad += (self.valor * self.valor - self.v_cuad) / self.c.tau;
         }
         dgemv(&self.wa, &self.phi, &mut self.logit);
         if self.con_turnos() {
@@ -1834,7 +1877,18 @@ impl Cerebro {
             let (u, max) = (1.0 / self.n_acc as f64, self.pi.iter().copied().fold(f64::NEG_INFINITY, f64::max));
             self.confianza += ((max - u) / (1.0 - u) - self.confianza) / self.c.tau;
         }
-        let u = self.rng.uniforme01() * (1.0 - 1e-12);
+        let mut u = self.rng.uniforme01();
+        if self.c.parejo || self.sorteo == -3 {
+            u = self.fase_u.map_or(u, |f| (f + 0.6180339887498949) % 1.0);
+            self.fase_u = Some(u);
+        }
+        u *= 1.0 - 1e-12;
+        if self.sorteo > 0 && self.va % self.sorteo != 0 {
+            u = self.previo_u;
+        } else if self.sorteo == -1 && self.va % 2 == 1 {
+            u = (1.0 - self.previo_u) * (1.0 - 1e-12);
+        }
+        (self.previo_u, self.va) = (u, self.va + 1);
         let mut acum = 0.0;
         let mut a = self.n_acc;
         for (i, p) in self.pi.iter().enumerate() {
@@ -1845,6 +1899,20 @@ impl Cerebro {
             }
         }
         assert!(a < self.n_acc, "la probabilidad acumulada no llega a 1");
+        let sabe = self.sabe();
+        if self.c.reparte_sabe && !sabe {
+            self.debe.fill(0.0);
+        }
+        if self.sorteo == -2 || (self.c.reparte || self.c.reparte_sabe && sabe) && temperatura > 1e-3 {
+            for (d, p) in self.debe.iter_mut().zip(&self.pi) {
+                *d += p;
+            }
+            a = (0..self.n_acc).fold(0, |b, i| if self.debe[i] > self.debe[b] { i } else { b });
+            self.debe[a] -= 1.0;
+        }
+        if std::mem::take(&mut self.forzar) {
+            a = self.preferido();
+        }
         self.desobedecio = self.desobedecio || self.logit.iter().any(|l| *l > self.logit[a]);
         let gl = self.gamma * self.g.lam;
         for (e, f) in self.ec.iter_mut().zip(&self.phi) {

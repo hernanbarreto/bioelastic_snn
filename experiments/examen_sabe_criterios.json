@@ -4,7 +4,8 @@
  "pieza": "suficiencia: examina y llena (bioelastic/mundo/suficiencia.py). Cuando deja de mejorar y tiene la reserva llena, juega sin azar. Si así falla mucho menos que en su último bloque de 10 fallos (evidencia 20 a 1), se da por sabida y en reposo sigue eligiendo lo que prefiere. Si no, o apenas ya no puede demostrarlo, sigue aprendiendo y espera el doble de bloques",
  "brazos": {
   "base": "hr_todo",
-  "EL": "hr_todo con la pieza"
+  "EL": "hr_todo con la pieza",
+  "QELD": "hr_todo con la pieza, y además repartir el azar cuando no aprende (reparte_sabe) y que la rama que aprobó el examen no practique mientras no falle (suficiencia: descansa)"
  },
  "de_donde": "diseño con semillas ya leídas, registro 6.44. Se eligió entre unas ocho formas: la confirmación vale sola",
  "w4": {
@@ -102,5 +103,32 @@
  ],
  "se_informa": "el décimo peor y cuántas vidas no dominan o quedan trabadas, además de la media",
  "miradas": "una. Cada mundo se lee completo; ninguna semilla se agrega después, salvo la duda de W4",
- "diseno_sobre_version07": "semillas ya leídas, ± al 97.5 %. W4, 600: mueren 10 contra 14; las piezas de version07 no existen ahí, y las vidas son las de la 0.6.0. Familia del espejo, 40, examen congelado: Atrapar 0.749 contra 0.455 (+0.294 ± 0.15), su espejo 0.810 contra 0.946, sin demostrar, y guarda 2.95 ramas contra 1.8. Atrapar solo, 40: termina sin fallos 15 % contra 0"
+ "diseno_sobre_version07": "semillas ya leídas, ± al 97.5 %. W4, 600: mueren 10 contra 14; las piezas de version07 no existen ahí, y las vidas son las de la 0.6.0. Familia del espejo, 40, examen congelado: Atrapar 0.749 contra 0.455 (+0.294 ± 0.15), su espejo 0.810 contra 0.946, sin demostrar, y guarda 2.95 ramas contra 1.8. Atrapar solo, 40: termina sin fallos 15 % contra 0",
+ "enmienda_1": {
+  "cuando": "2026-12-29, con W4 de base y EL corriendo y sin haber leído ninguna de estas vidas, y antes de correr ninguna de QELD. Nada de lo escrito antes cambia para EL",
+  "que": "se suma el brazo QELD, con las mismas semillas, en W4 y en todos los mundos",
+  "de_donde": "diseño sobre la 0.6.0, semillas ya leídas, ± al 97.5 %. CartPole, 40: terminan sin caerse 5 %, con examen 17.5 %, con examen y repartir 45 %, con las tres 55 %. W4, 600: mueren 12 contra 14. Atrapar, 40: terminan sin fallos 32.5 % contra 0. Acrobot, 40: pierde retorno, −3.9 ± 1.4 pasos, por repartir; vidas trabadas 3 y 3; descansar no cambia ninguna vida ahí",
+  "medida_principal": "carro.sostiene: cuántas vidas de CartPole terminan sin caerse",
+  "comparaciones": [
+   [
+    "EL",
+    "base"
+   ],
+   [
+    "QELD",
+    "base"
+   ],
+   [
+    "QELD",
+    "EL"
+   ]
+  ],
+  "intervalo": "son tres comparaciones. Una ganancia se llama demostrada con el intervalo de 1 − 0.025/3, 99.17 %. Los daños se miran con el del 97.5 %, que los encuentra antes: el ajuste no puede servir para no ver un daño",
+  "w4": "decide primero y para cada brazo por separado contra base, con las tres condiciones ya escritas y el 97.5 %. Si QELD no pasa y EL sí, sigue EL. Si no pasa ninguno, no se corren los otros mundos. Un brazo que no pasa no se corre en los otros mundos",
+  "que_entra": "QELD si pasa W4, gana en carro.sostiene contra base y contra EL, y el balance de la regla 13 contra base es a favor. Si no gana contra EL, entra a lo sumo EL. EL por lo ya escrito",
+  "tambien_se_mide": "en acrobot, montana y montana_lenta: primera, el paso en que logra el juego por primera vez; retorno, el largo del camino final; y en acrobot, trabadas, las vidas con retorno peor que −130",
+  "descansar": "resuelto un problema, tiene que poder buscar una manera más eficiente. Si QELD deja más vidas trabadas que EL en acrobot de forma demostrada, descansar no entra así: el descanso tendría que terminar cuando aparece una razón. Se informa siempre el largo del camino final",
+  "olvido": "si en vuelta sube Atrapar y baja su espejo de forma demostrada, no se escribe que olvida menos",
+  "identidad": "el código de QELD está en agent/memoria07b. Base y EL dan ahí las mismas vidas: 80 de 80 en W4 y 20 de 20 en la familia del espejo y Atrapar, comparadas sin mirar sus medidas"
+ }
 }

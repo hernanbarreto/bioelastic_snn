@@ -18,12 +18,20 @@ import numpy as np  # noqa: E402
 
 SAL = J.N.RAIZ / "results" / "memoria07"
 HR = dict(J.X.CONDICIONES["hr_todo"])                     # la candidata a la 0.7.0
-PIEZAS = {"A": "perdona", "B": "propio", "C": "cae", "E": "examina", "G": "cobra", "Z": "azarosa", "L": "llena"}
+PIEZAS = {"A": "perdona", "B": "propio", "C": "cae", "E": "examina", "G": "cobra", "Z": "azarosa", "L": "llena", "D": "descansa"}
 
 
 def brazo(b: str) -> dict:
     if b == "hr":                           # la vigente escrita entera: tiene que dar lo mismo que sin argumentos
         return dict(HR)
+    if b.startswith("P"):                   # P: el sorteo parejo, sin deuda
+        return {**(HR if b == "P" else brazo(b[1:])), "parejo": True}
+    if b.startswith("Q"):                   # Q: el azar repartido solo cuando no aprende
+        return {**(HR if b == "Q" else brazo(b[1:])), "reparte_sabe": True}
+    if b.startswith("R"):                   # R: el azar repartido; R y más letras: con esas piezas
+        return {**(HR if b == "R" else brazo(b[1:])), "reparte": True}
+    if b.startswith("V"):                   # V: prueba menos en el peligro conocido; V y una letra más: con esa pieza
+        return {**(HR if b == "V" else brazo(b[1:])), "cuida": True}
     return dict(HR) if b == "base" else {**HR, "suficiencia": {"evidencia": True, **{PIEZAS[p]: True for p in b}}}
 
 
@@ -72,7 +80,7 @@ def vida(m: str, b: str, s: int) -> dict:
 
 def verificar(m: str) -> None:
     from verificar_nucleo_necesaria import diferencias
-    for b in ("base", "E", "EL"):
+    for b in ("base", "EL", "QELD"):
         r = []
         for motor in "01":
             os.environ["BIOELASTIC_NUCLEO"] = motor

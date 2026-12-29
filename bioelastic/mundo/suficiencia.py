@@ -50,6 +50,7 @@ bloques de 10 fallos (la razón), y el nivel de un bloque son sus fallos por opo
            a probar. Donde elegir lo preferido sale peor que con azar, no pasa;
   cobra    para pasar, además, no puede ganar menos energía por oportunidad que en ese bloque: no fallar por no intentar no es saber;
   llena    se examina solo con la reserva llena: probarse es un riesgo, y se toma cuando no falta nada;
+  descansa la que aprobó no practica mientras no falle. Practicar es con azar, en una copia, y ahí volvía a caerse: en CartPole, 19 de 91 caídas;
   azarosa  pasa el examen y guarda, pero en reposo sigue actuando con el azar de siempre;
   perdona  un fallo en un intento con algún acto distinto del que prefería no cuenta: no dice que no sepa.
 """
@@ -63,7 +64,8 @@ from .practica import evidencia
 class Suficiencia:
     def __init__(self, tasa: float = 0.05, razon: float = 10.0, alfa: float = 0.05, sequia: float = 2.0,
                  tau_gasto: float = 1000.0, alerta: bool = False, evidencia: bool = False,
-                 propio: bool = False, cae: bool = False, perdona: bool = False, examina: bool = False, cobra: bool = False, azarosa: bool = False, llena: bool = False):
+                 propio: bool = False, cae: bool = False, perdona: bool = False, examina: bool = False, cobra: bool = False, azarosa: bool = False, llena: bool = False, descansa: bool = False):
+        self.descansa = bool(descansa)
         self.llena = bool(llena)
         self.cobra, self.azarosa = bool(cobra), bool(azarosa)   # variantes del examen: ver arriba
         self.examina, self.serena = bool(examina), False     # serena: pasó el examen, y en reposo hace lo que prefiere

@@ -26,11 +26,13 @@ pub struct ConfSuficiencia {
     pub azarosa: bool,
     #[serde(default)]
     pub llena: bool,
+    #[serde(default)]
+    pub descansa: bool,
 }
 
 impl Default for ConfSuficiencia {
     fn default() -> Self {
-        Self { tasa: 0.05, razon: 10.0, alfa: 0.05, sequia: 2.0, tau_gasto: 1000.0, alerta: false, propio: false, cae: false, perdona: false, examina: false, cobra: false, azarosa: false, llena: false }
+        Self { tasa: 0.05, razon: 10.0, alfa: 0.05, sequia: 2.0, tau_gasto: 1000.0, alerta: false, propio: false, cae: false, perdona: false, examina: false, cobra: false, azarosa: false, llena: false, descansa: false }
     }
 }
 
@@ -48,6 +50,7 @@ pub struct Suficiencia {
     cobra: bool,
     azarosa: bool,
     llena: bool,
+    pub descansa: bool,
     ref_g: f64,
     x_e: f64,
     /// Pasó el examen: en reposo hace lo que prefiere.
@@ -106,6 +109,7 @@ impl Suficiencia {
             cobra: c.cobra,
             azarosa: c.azarosa,
             llena: c.llena,
+            descansa: c.descansa,
             ref_g: 0.0,
             x_e: 0.0,
             serena: false,
