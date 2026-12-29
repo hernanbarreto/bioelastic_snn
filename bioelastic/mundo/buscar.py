@@ -34,6 +34,7 @@ class ConfigBuscar:
     largo: int = 9
     deriva: float = 0.1
     E0: float = 0.5
+    muda: int = 0           # solo en el núcleo: desde ese paso la escena se dibuja en las líneas 44 en adelante, sin aviso
 
 
 class MundoBuscar:

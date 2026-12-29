@@ -10,6 +10,7 @@
   "marco 3, marco 1": "si estorba menos con menos peso, tapa a los demás rasgos: los rasgos del marco pesan 6 y la norma del paso los paga todos",
   "marco sorteado": "si coordenadas al azar estorban igual, lo que daña es el peso y no lo que aprende",
   "marco comun": "con las coordenadas comunes a todas las ramas",
+  "tasa del marco 0.1, 0.03, 0.01": "agregado después de leer la confirmación y de mirar cuatro vidas: los ejes están bien separados y orientados, pero la coordenada del lugar alineado baila entre -0.5 y 0.4",
   "sin ramas": "el mismo marco, sin ramas ni suficiencia"
  },
  "nota": "las causas son diseño: orientan el arreglo, no lo deciden"

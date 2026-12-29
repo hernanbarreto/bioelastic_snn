@@ -11,11 +11,15 @@ pub struct Conf {
     pub deriva: f64,
     #[serde(rename = "E0")]
     pub e0: f64,
+    /// Desde este paso la misma escena se dibuja en otras líneas, sin aviso; 0: nunca.
+    #[serde(default)]
+    pub muda: u64,
 }
 
 const L: usize = 5;
 const OJO: usize = 90;
 const EJE: usize = 3 * L - 1;
+const OTRAS: usize = 44;
 const PAGA: f64 = 0.05;
 const CUESTA: f64 = 0.1;
 
@@ -75,9 +79,10 @@ impl Mundo for Buscar {
         None
     }
     fn codificar(&mut self, previa: i64, x: &mut [f64]) {
+        let d = if self.c.muda > 0 && self.t >= self.c.muda { OTRAS } else { 0 };
         for e in 0..2 {
-            x[e * EJE + self.blanco[e] + L - 1 - self.cuerpo[e]] = 1.0;
-            x[e * EJE + 2 * L - 1 + self.cuerpo[e]] = 1.0;
+            x[d + e * EJE + self.blanco[e] + L - 1 - self.cuerpo[e]] = 1.0;
+            x[d + e * EJE + 2 * L - 1 + self.cuerpo[e]] = 1.0;
         }
         if previa >= 0 {
             x[OJO + previa as usize] = 1.0;

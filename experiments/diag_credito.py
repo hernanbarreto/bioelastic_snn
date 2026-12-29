@@ -2,6 +2,8 @@
 Diseño: semillas 151400 a 151499, la red de la 0.6.0 y un cambio por vez. Se mide la vida al final y la copia congelada eligiendo lo mejor, que separa
 lo que sabe del azar con que elige.
 
+    En las familias, la secuencia y la calle, «viviendo» es lo que sabe al final y «lo mejor», menos los pasos en dominar todo.
+
     python experiments/diag_credito.py correr mundo,... condición,... desde hasta | leer        mundos: breakout, ideal (ve dónde cae la pelota), buscar
 """
 from __future__ import annotations
@@ -15,18 +17,45 @@ import diag_breakout_por_que as P          # fija el entorno antes de importar N
 import numpy as np
 
 SAL = P.RAIZ / "results" / "diag" / "credito"
+DOS = ((1, 2), (3, 4))
 CONDICIONES = {
     "base": {}, "traza 0.95": {"genes": {"lam": 0.95}}, "traza 0.98": {"genes": {"lam": 0.98}}, "traza 0.5": {"genes": {"lam": 0.5}},
     "azar mitad": {"genes": {"temperatura": 0.25}}, "azar quinto": {"genes": {"temperatura": 0.1}},
     "tasa x3": {"genes": {"eta_actor": 0.06, "eta_critico": 0.06}}, "tasa /3": {"genes": {"eta_actor": 0.0067, "eta_critico": 0.0067}},
     "sin soltar": {"soltar": 0.0}, "sin marco": {"marco": 0.0}, "sin repaso inverso": {"rastro": 0.0}, "horizonte fijo": {"horizonte": 0.0},
     # buscar_marco_criterios.json: por qué estorba el marco en buscar
-    "solo eje 1": {"marco_ejes": ((1, 2),)}, "solo eje 2": {"marco_ejes": ((3, 4),)}, "marco 3": {"marco": 3.0}, "marco 1": {"marco": 1.0}, "marco sorteado": {"marco_azar": True},
-    "marco comun": {"marco_rama": False}, "sin ramas": {"ramas": 0, "suficiencia": None, "soltar": 0.01, "soltar_por": "siempre", "marco": 6.0, "marco_ejes": ((1, 2), (3, 4))},
+    "solo eje 1": {"marco_ejes": ((1, 2),)}, "solo eje 2": {"marco_ejes": ((3, 4),)}, "marco 3": {"marco": 3.0, "marco_ejes": DOS}, "marco 1": {"marco": 1.0, "marco_ejes": DOS}, "marco sorteado": {"marco": 6.0, "marco_azar": True, "marco_ejes": DOS},
+    **{f"tasa del marco {x}": {"eta_marco": x} for x in (0.1, 0.03, 0.01)},          # su coordenada baila cerca de 0: aprende siempre con 0.3
+    # el arreglo que se busca: que el marco no deje sin paso a las líneas que dicen el lugar exacto
+    "marco repartido": {"marco": 6.0 / 2 ** 0.5, "marco_ejes": DOS}, "marco 2": {"marco": 2.0, "marco_ejes": DOS},
+    "marco comun": {"marco_rama": False}, "sin ramas": {"ramas": 0, "suficiencia": None, "soltar": 0.01, "soltar_por": "siempre", "marco": 6.0, "marco_ejes": DOS},
 }
 
 
+FAMILIAS = ("familia", "familia_muda", "familia_espejo", "secuencia", "calle")
+
+
+def llega(k: dict, s: int, nueva: bool) -> dict:
+    """Transferencia en buscar: 30 000 pasos y después la misma escena en otras líneas, o recién nacida en esas líneas. «viviendo», los últimos 400
+    intentos de la escena que conoce; «lo mejor», los primeros 200 en las líneas nuevas; «azar», los 200 que siguen."""
+    from bioelastic.mundo.buscar import ConfigBuscar
+    T = 1 if nueva else 30_000
+    E = P.nucleo.vida("buscar", s, T + 6_000, cerebro=k, cfg=ConfigBuscar(muda=T))["episodios"]
+    antes, despues = [e[2] > 0 for e in E if e[1] <= T], [e[2] > 0 for e in E if e[1] > T + 9]
+    return {"vida": float(np.mean(antes[-400:])) if antes else float("nan"), "mejor": float(np.mean(despues[:200])), "azar": float(np.mean(despues[200:400]))}
+
+
 def vida(mundo: str, k: dict, s: int) -> dict:
+    if mundo in ("llega", "llega_nueva"):
+        return llega(k, s, mundo == "llega_nueva")
+    if mundo in FAMILIAS:                          # lo que ya sabe hacer: pasos en dominar todo y lo que sabe al final, cada tarea congelada
+        import exp_conjunta as XC
+        X, K = XC.X, XC.guiones(mundo)
+        X.CONDICIONES["diag"] = {**k, **({"marco_ejes": ((0, 2),)} if "marco_ejes" in k else {})}
+        r = X.vivir_nucleo(mundo, "diag", s, K)
+        F = r["fases"][:5]
+        sabe = {n: v["acierto"] for n, v in r["sabe_final"].items()}
+        return {"vida": float(np.mean(list(sabe.values()))), "mejor": -float(sum(X.hasta_dominar(f, K) for f in F)), "azar": float("nan"), "tercero": float(X.hasta_dominar(F[min(2, len(F) - 1)], K)), "sabe": sabe}
     T, X = (50_000, 9_000) if mundo == "buscar" else (300_000, 30_000)
     cfg = P.BK.ConfigBreakout(ve_caida=True) if mundo == "ideal" else None
     r = P.nucleo.vida("buscar" if mundo == "buscar" else "breakout", s, T, cerebro=k, cfg=cfg, examen=X)
@@ -53,7 +82,7 @@ def leer(a: int = 0, b: int = 10 ** 9) -> None:
     for f in SAL.glob("*/*/s*.json"):
         if a <= int(f.stem[1:]) < b:
             V[f.parts[-3], f.parts[-2]][int(f.stem[1:])] = json.loads(f.read_text())
-    for m in ("breakout", "ideal", "enseñadas", "buscar"):
+    for m in ("breakout", "ideal", "enseñadas", "buscar", "llega", "llega_nueva", *FAMILIAS):
         base = V.get((m, "base"), {})
         for c in CONDICIONES:
             R = V.get((m, c.replace(" ", "_").replace("/", "-")))
