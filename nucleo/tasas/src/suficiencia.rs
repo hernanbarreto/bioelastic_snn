@@ -20,11 +20,15 @@ pub struct ConfSuficiencia {
     pub perdona: bool,
     #[serde(default)]
     pub examina: bool,
+    #[serde(default)]
+    pub cobra: bool,
+    #[serde(default)]
+    pub azarosa: bool,
 }
 
 impl Default for ConfSuficiencia {
     fn default() -> Self {
-        Self { tasa: 0.05, razon: 10.0, alfa: 0.05, sequia: 2.0, tau_gasto: 1000.0, alerta: false, propio: false, cae: false, perdona: false, examina: false }
+        Self { tasa: 0.05, razon: 10.0, alfa: 0.05, sequia: 2.0, tau_gasto: 1000.0, alerta: false, propio: false, cae: false, perdona: false, examina: false, cobra: false, azarosa: false }
     }
 }
 
@@ -39,6 +43,10 @@ pub struct Suficiencia {
     pub cae: bool,
     perdona: bool,
     examina: bool,
+    cobra: bool,
+    azarosa: bool,
+    ref_g: f64,
+    x_e: f64,
     /// Pasó el examen: en reposo hace lo que prefiere.
     pub serena: bool,
     pub examen: bool,
@@ -92,6 +100,10 @@ impl Suficiencia {
             cae: c.cae,
             perdona: c.perdona,
             examina: c.examina,
+            cobra: c.cobra,
+            azarosa: c.azarosa,
+            ref_g: 0.0,
+            x_e: 0.0,
             serena: false,
             examen: false,
             x_k: 0,
@@ -177,6 +189,7 @@ impl Suficiencia {
         let nivel = self.piso_nivel.max(self.b_k as f64 / self.b_n.max(1e-9));
         let vive = antes >= e0 || antes >= 0.99 * self.tope;
         let mejora = self.mejor.is_none_or(|m| nivel < m);
+        let gana = (antes - e0) / n.max(1e-9);
         (self.b_k, self.b_n, self.b_e) = (0, 0.0, Some(antes));
         if vive && mejora {
             (self.mejor, self.es_mejor, self.cayo, self.c, self.lleva) = (Some(nivel), true, false, 0.0, 0);
@@ -186,16 +199,20 @@ impl Suficiencia {
             self.falta -= 1;
             if self.falta < 0 {
                 (self.examen, self.x_k, self.x_n, self.ref_n) = (true, 0, 0.0, n);
+                (self.ref_g, self.x_e) = (gana, antes);
             }
         }
     }
 
     /// Durante el examen: ¿ya demostró que sin azar falla mucho menos?
-    fn aprobo(&mut self) -> bool {
-        if evidencia(self.razon as i64, self.ref_n, self.x_k, self.x_n) >= 20f64.ln() {
+    fn aprobo(&mut self, e: f64) -> bool {
+        if evidencia(self.razon as i64, self.ref_n, self.x_k, self.x_n) >= 20f64.ln()
+            && (!self.cobra || e >= 0.99 * self.tope || (e - self.x_e) / self.x_n >= self.ref_g)
+        {
             return true;
         }
-        if self.x_n >= self.ref_n {
+        // ya no puede pasar
+        if self.x_n >= self.ref_n || evidencia(self.razon as i64, self.ref_n, self.x_k, self.ref_n) < 20f64.ln() {
             (self.examen, self.falta, self.espera) = (false, self.espera, 2 * self.espera);
             (self.b_k, self.b_n, self.b_e) = (0, 0.0, None);
         }
@@ -249,7 +266,7 @@ impl Suficiencia {
         let mut aprobo = false;
         if !self.cerrada && (self.propio || self.cae || self.examina) {
             self.bloque(u, de, e);
-            aprobo = self.examen && self.aprobo();
+            aprobo = self.examen && self.aprobo(e);
         }
         if self.cerrada {
             if self.alerta && sorpresa {
@@ -265,7 +282,7 @@ impl Suficiencia {
             self.m = (self.m + x).min(0.0);
             if self.m <= -self.h || aprobo {
                 self.nivel = if aprobo { self.piso_nivel.max(self.x_k as f64 / self.x_n) } else { self.piso_nivel };
-                (self.serena, self.examen) = (aprobo, false);
+                (self.serena, self.examen) = (aprobo && !self.azarosa, false);
                 self.lleva = 0;
                 self.cerrada = true;
                 self.a = 0.0;

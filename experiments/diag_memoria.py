@@ -18,7 +18,7 @@ import numpy as np  # noqa: E402
 
 SAL = J.N.RAIZ / "results" / "memoria"
 HR = J.brazo("hr")
-PIEZAS = {"A": "perdona", "B": "propio", "C": "cae", "E": "examina"}
+PIEZAS = {"A": "perdona", "B": "propio", "C": "cae", "E": "examina", "G": "cobra", "Z": "azarosa"}
 
 
 def brazo(b: str) -> dict:
@@ -66,7 +66,7 @@ def vida(m: str, b: str, s: int) -> dict:
 
 def verificar(m: str) -> None:
     from verificar_nucleo_necesaria import diferencias
-    for b in ("E", "BE", "CE"):
+    for b in ("E", "CE"):
         r = []
         for motor in "01":
             os.environ["BIOELASTIC_NUCLEO"] = motor

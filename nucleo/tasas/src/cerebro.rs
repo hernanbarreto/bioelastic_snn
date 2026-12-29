@@ -453,6 +453,8 @@ pub struct Cerebro {
     pub(crate) logit: Vec<f64>,
     /// En este intento hizo algo distinto de lo que prefería.
     desobedecio: bool,
+    /// Diagnóstico: la parte del azar que le quedó en el último acto.
+    pub falta: f64,
     pub(crate) pi: Vec<f64>,
 }
 
@@ -776,6 +778,7 @@ impl Cerebro {
             xp: vec![0.0; ancho],
             logit: vec![0.0; n_acc],
             desobedecio: false,
+            falta: 1.0,
             pi: vec![0.0; n_acc],
             red,
             g,
@@ -1718,6 +1721,7 @@ impl Cerebro {
             } else if margen {
                 falta = 1.0 - self.confianza;
             }
+            self.falta = falta;
             temperatura *= self.c.pulso + (1.0 - self.c.pulso) * falta;
         }
         if self.suf.as_ref().is_some_and(|s| s.examen || s.serena && self.sabe()) {

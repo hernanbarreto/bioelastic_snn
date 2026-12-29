@@ -316,6 +316,8 @@ pub fn correr_w4(c: ConfVidaW4, fx: Funciones) -> Result<Value, String> {
     let mut pred: Vec<(u64, u8)> = Vec::with_capacity(c.horizonte as usize);
     let (mut serie_e, mut serie_act, mut cambios) = (Vec::new(), Vec::new(), Vec::new());
     let mut registro: Vec<(usize, usize, f64, f64, f64, f64)> = Vec::new();
+    let traza = std::env::var_os("BIOELASTIC_TRAZA_W4").is_some();
+    let mut paso_a_paso: Vec<(f64, usize, u8, usize, u8, f64, i8, u8, u8, f64)> = Vec::new();
     let (mut spk_v, mut n_v) = (0.0, 0u64);
     let mut h_v = vec![0f64; ag.cerebro.ocultas_vistas().len()];
     let mut destete = None;
@@ -354,6 +356,19 @@ pub fn correr_w4(c: ConfVidaW4, fx: Funciones) -> Result<Value, String> {
                 ingreso += e;
             }
         }
+        if traza {
+            let q = &ag.cerebro;
+            let rol = |f: usize| match m.c.fuentes[f] {
+                w4::Rol::Real => 0,
+                w4::Rol::Falsa => 1,
+                _ => 2,
+            };
+            let ok = m.apuesta.map_or(-1, |x| x.1 as i8);
+            let bien = (mayor(&ag.pred) == m.simbolo[fuente]) as u8;
+            let s = q.suf.as_ref().unwrap();
+            let max = q.pi.iter().copied().fold(0.0, f64::max);
+            paso_a_paso.push((m.v.e, fuente, rol(fuente), a, s.cerrada as u8, q.falta, ok, bien, s.fallo as u8, max));
+        }
         if m.causa.is_some() {
             break;
         }
@@ -386,6 +401,10 @@ pub fn correr_w4(c: ConfVidaW4, fx: Funciones) -> Result<Value, String> {
         "serie_act": serie_act, "cambios": cambios, "flujos": m.flujos, "flujos_destete": destete, "cuenta": cer.cuenta,
         "sueno": resumen_sueno(cer), "pasos_acotados": cer.acotados(),
     });
+    if traza {
+        r["traza"] = json!(paso_a_paso);
+        r["ramas"] = json!(cer.ramas.as_ref().map(|r| r.historia.clone()));
+    }
     if c.registrar {
         r["registro"] = json!(registro);
     }
