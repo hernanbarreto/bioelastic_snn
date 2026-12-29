@@ -209,10 +209,13 @@ Clasificación de imágenes en una sola pasada. En estos bancos no hay actos: de
 
 | Banco | n | Medida | Valor |
 |---|---|---|---|
-| MNIST dividido por clases, 5 tareas de 1 000 imágenes, ocultas de 400 | 20 | acierto final medio en las 5 tareas | 0.870 [0.863, 0.875] |
+| MNIST dividido por clases, 5 tareas de 1 000 imágenes, dos ocultas de 400 | 20 | acierto final medio en las 5 tareas | 0.870 [0.863, 0.875] |
 | MNIST dividido por clases | 20 | acierto en línea | 0.876 ± 0.002 |
+| MNIST permutado, 10 tareas de 60 000 imágenes, dos ocultas de 800 | 10 | acierto final medio en las 10 tareas | 0.920 [0.919, 0.921] |
+| MNIST permutado, 10 tareas | 10 | acierto final en la primera tarea, después de las otras nueve | 0.886 |
+| MNIST permutado, 10 tareas | 10 | acierto en línea | 0.915 [0.914, 0.915] |
 
-MNIST permutado, con dos protocolos, está en medición.
+MNIST permutado con 17 tareas está en medición.
 
 ## 6. Limitaciones
 
