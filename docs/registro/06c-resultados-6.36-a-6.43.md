@@ -1679,3 +1679,14 @@ con tres actos rotados, 0.06 → 0.85 (±0.11); con dos permutados, 0.15 → 0.8
 - **La preferencia no avisa.** La ventaja del acto preferido separa los pasos a 60-120 de una caída como el azar: área bajo la curva de 0.44 a 0.56 según la vida.
 - **El valor del estado sí avisa.** En los mismos pasos, de 0.86 a 1.00 en las 19 vidas medibles de la segunda tanda y en 4 de 5 de la primera, 0.56 en la otra.
 - **Lo que no tiene** es el valor de cada acto. Pesar el azar por lo que cuesta cada desvío pediría aprenderlo.
+
+**Probar menos en el peligro conocido: no sostiene CartPole.** La pieza (`cuida`, rama `agent/peligro`, apagada) quita azar cuando el estado vale menos de lo habitual y lo que la red anticipa se cumple; si lo que anticipa falla, prueba como siempre. Diseño, semillas ya leídas.
+
+| CartPole, 40 vidas | 0.6.0 | Con la pieza |
+|---|---|---|
+| Terminan sin caerse | 5 % | 12.5 %, sin demostrar |
+| Llegan a dominarlo | 82.5 % | 77.5 %, sin demostrar |
+| Retorno | **459.3** | 447.8 (−11.5 ± 7.9) |
+
+- **Por qué no alcanza.** Cerca de caerse, la anticipación también empeora. A 60-120 pasos de una caída el valor está bajo en el 95 % de los pasos, pero lo que anticipa se cumple solo en el 45 %. La segunda condición la apaga cuando más falta. Medido en 20 vidas de la 0.6.0.
+- **En W4 las condiciones sí distinguen lo conocido de lo nuevo.** Se cumplen las dos en 8.6 % de los pasos de 30 vidas al azar, y en 0.8 % de los 200 que siguen a reglas nuevas. En 20 542 desvíos con las dos condiciones, hacer lo preferido no cambia la energía a los 300 pasos (−0.001 ± 0.006). El desvío no salvó ninguna vida; en 6 casos la vida se perdió con el desvío y no sin él. W4 no se midió con la pieza puesta.
