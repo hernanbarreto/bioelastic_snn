@@ -31,5 +31,13 @@
   "que_cambia": "solo los tramos de MountainCar: los primeros 600 pasos y los 2000 que siguen al paso 20 000, un quinto de la vida. Sale el tramo final. La vida, 126350, y la regla que la eligió no cambian",
   "por_que": "la vida elegida es una de las 8 de 100 en que la 0.5.0 también termina llegando siempre: en los últimos 2000 pasos las dos llegan en todos los intentos, 16 de 16 y 14 de 14, y lo que las separa ahí no se ve. En esa vida la 0.6.0 lo domina a los 9 350 pasos y la 0.5.0 a los 69 962",
   "se_dice": "el cierre dice a los cuántos pasos lo dominó cada una, que la 0.5.0 también lo aprendió en esta vida, y en cuántas de las 100 termina llegando siempre cada una. Lo que pase en el tramo sale igual, también si la 0.6.0 falla"
+ },
+ "enmienda_2": {
+  "cuando": "2026-12-28, después de ver los videos comparativos",
+  "que_cambia": "los videos del README muestran solo la versión vigente, sin otra red al lado, con texto científico. Las vidas son las mismas, elegidas con la misma regla: MountainCar 126350, secuencia 128074 y Pong 126585. Los comparativos quedan para el registro",
+  "montana": "tres tramos: los primeros 600 pasos, los 2000 que siguen al 20 000 y los últimos 2000. El último ya se había visto en la primera versión: 16 aciertos de 16",
+  "no_olvidar": "los mismos cuatro tramos, solo la 0.6.0",
+  "pong": "los mismos intentos, con otro texto",
+  "proporciones": "se informan sobre todas las vidas de la prueba, también cuando la que se ve sale mejor o peor"
  }
 }
