@@ -36,6 +36,7 @@ fn potencial(fx: &Funciones, x: f64, v: f64) -> f64 {
     (GRAVEDAD * fx.sen(3.0 * x) / 3.0 + 0.5 * v * v - min) / (meta - min)
 }
 
+#[derive(Clone)]
 pub struct Montana {
     pub(crate) c: Conf,
     pub(crate) eco: Economia,

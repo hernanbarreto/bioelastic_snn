@@ -102,6 +102,7 @@ impl Ventana for montana::Montana {}
 impl Ventana for acrobot::Acrobot {}
 impl Ventana for atrapar::Atrapar {}
 
+#[derive(Clone)]
 pub(crate) struct PongAnotado {
     pub m: pong::Pong,
     pub golpes: u64,
@@ -160,15 +161,39 @@ impl Ventana for PongAnotado {
     }
 }
 
-fn vivir<M: Ventana>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Result<Value, String> {
+fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Result<Value, String> {
     let mut m = nace(c.semilla);
     let mut ag = Agente::nuevo(&m, c.semilla, c.genes, c.cerebro, c.tendencia, fx)?.con_logro(&c.logro);
     let (mut spk, mut syn, mut vs) = (0.0, 0.0, 0.0);
     let mut serie = Vec::new();
     let mut registro: Vec<(usize, f64, f64, f64, f64)> = Vec::with_capacity(if c.registrar { c.pasos as usize } else { 0 });
     let mut sin_energia = None;
+    // diagnóstico, no cambia la vida: en cada intento, si la misma red eligiendo siempre lo que prefiere lo habría logrado, y cuántas veces
+    // el acto no fue el preferido: (el intento sin azar, actos no preferidos, pasos)
+    let mira = std::env::var_os("BIOELASTIC_FALLOS").is_some();
+    let mut fallos: Vec<(Option<Value>, u32, u32)> = Vec::new();
+    let mut hechos = usize::MAX;
+    let cuantos = |m: &M| m.episodios().len();
     for t in 1..=c.pasos {
+        if mira && hechos != cuantos(&m) {
+            hechos = cuantos(&m);
+            let (mut q, mut w) = (ag.para_examen(), m.clone());
+            q.sin_azar = true;
+            let mut tope = 2000;
+            while tope > 0 && cuantos(&w) == hechos && w.vivo() {
+                let (a, s, y) = q.paso(&mut w);
+                w.paso(a, s, y);
+                tope -= 1;
+            }
+            fallos.push((json!(w.episodios()).get(hechos).cloned(), 0, 0));
+        }
         let (a, s, y) = ag.paso(&mut m);
+        if mira {
+            let z = &ag.cerebro.logit;
+            let f = fallos.last_mut().unwrap();
+            f.1 += z.iter().any(|v| *v > z[a]) as u32;
+            f.2 += 1;
+        }
         spk += s;
         syn += y;
         vs += s;
@@ -191,6 +216,9 @@ fn vivir<M: Ventana>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Res
     let mut r = resumir(&m, &ag, spk, syn, serie, sin_energia, c.estado);
     if c.registrar {
         r["registro"] = json!(registro);
+    }
+    if mira {
+        r["fallos"] = json!(fallos);
     }
     for (nombre, sin_azar) in [("azar", false), ("mejor", true)] {
         if c.examen > 0 {
