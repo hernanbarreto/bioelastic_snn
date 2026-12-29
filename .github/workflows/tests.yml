@@ -35,4 +35,33 @@ jobs:
       - name: Dependencias
         run: pip install -e ".[dev]"
       - name: Pruebas
-        run: python -m pytest -q
+        run: python -m pytest -q -rs
+
+  # La igualdad entre la referencia en Python y el núcleo en Rust. Pide OpenBLAS en la ruta con la que el núcleo es fiel.
+  nucleo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      OPENBLAS_CORETYPE: Haswell
+      BIOELASTIC_NUCLEO: "1"
+      BIOELASTIC_GOLDEN_RTOL: "1e-4"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - uses: actions/cache@v4
+        with:
+          path: data
+          key: datos-v1
+      - name: Dependencias
+        run: pip install -e ".[dev]"
+      - name: Compilar el núcleo
+        run: |
+          cargo build --release --manifest-path nucleo/tasas/Cargo.toml
+          python -c "from bioelastic.mundo import nucleo; nucleo.verificar()"
+      - name: Pruebas del núcleo
+        run: python -m pytest -q -rs $(grep -lE "nucleo|NUCLEO" tests/*.py)
