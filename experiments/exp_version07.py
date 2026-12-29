@@ -53,7 +53,7 @@ def correr(m: str, S, B, sal: Path = SALIDA) -> None:
             for c in B:
                 f = sal / m / c / f"s{s}.json"
                 if not f.exists():
-                    EN._guardar(f, A.vida(m, c, s))
+                    EN._guardar(f, A.vida(CR.get("como", {}).get(m, m), c, s))
 
 
 def datos(m: str, c: str, S, sal: Path = SALIDA) -> dict:

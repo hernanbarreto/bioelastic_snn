@@ -66,3 +66,17 @@ def test_la_preinscripcion_no_se_pisa():
     assert all(a < b for a, b in I) and all(x[1] <= y[0] for x, y in zip(I, I[1:])) and I[0][0] >= 80_000
     assert {b for q in (C["brazos"], C["aparte"]["brazos"], *C["solo"].values()) for b in q} <= set(X.CONDICIONES)
     assert set(C["solo"]) <= set(C["mundos"]) and next(iter(C["mundos"])) == "w4"
+
+
+@pytest.mark.parametrize("cond", ["hr", "hr_todo"])
+def test_en_w4_solo_puede_actuar_nunca_visto(cond):
+    """Sin actos opuestos no hay marco: la onda, averiguar, los turnos y los actos no existen, no es que no actúen. nunca_visto sí existe, y por eso W4 se
+    mide con miles de pares (version07_criterios.json, w4_largo)."""
+    import exp_desafios as X
+
+    from bioelastic.mundo.agente import Agente, indices_sentidos
+    from bioelastic.mundo.cerebro import CerebroTasas
+    k = X.con_cuerpo(X.CONDICIONES[cond], "w4")
+    red = Agente(aprendiz=lambda n, a, g, rng: CerebroTasas(n, a, g, rng, semilla=1, sentidos=indices_sentidos(7), **k)).red
+    assert red.ejes is None and red.ram.turnos is None and red.ram.actos is None and red.que_hace(3) == 3
+    assert red.ram.nunca_visto == (cond == "hr_todo")

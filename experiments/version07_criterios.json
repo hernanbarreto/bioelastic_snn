@@ -266,6 +266,16 @@
     162420,
     162440
    ]
+  },
+  "w4_largo": {
+   "primera": [
+    170000,
+    173000
+   ],
+   "ampliacion": [
+    173000,
+    176000
+   ]
   }
  },
  "solo": {
@@ -287,6 +297,10 @@
   "pong_espejo": [
    "hr",
    "hr_actos",
+   "hr_todo"
+  ],
+  "w4_largo": [
+   "hr",
    "hr_todo"
   ]
  },
@@ -387,5 +401,15 @@
  },
  "semillas_ya_vistas": "mapa y unión: 40000 a 41799 y 41900. Actos: 15000 a 15029, 15100 a 15111, 18000 a 18039, 19000 a 19039, 21000 a 21039 y 25000 a 25059",
  "ordenes": "correr y leer: experiments/exp_version07.py; todo seguido, W4 primero: experiments/cola_version07.sh, que no está en ninguna cola",
- "costo_de_correr": "unas 12 horas de un proceso con la máquina como estuvo en el diseño. W4, elegir, los permutados, las dos familias y la secuencia, que responden las preguntas, van primero y son unas 4"
+ "costo_de_correr": "unas 12 horas de un proceso con la máquina como estuvo en el diseño. W4, elegir, los permutados, las dos familias y la secuencia, que responden las preguntas, van primero y son unas 4",
+ "como": {
+  "w4_largo": "w4"
+ },
+ "w4_largo": {
+  "cuando": "2026-12-28, con w4, 100 vidas, ya leído, elegir corriendo sin leer, y antes de correr ninguna de estas semillas. No cambia nada de lo escrito antes",
+  "por_que": "100 vidas idénticas no dicen que la supervivencia no cambia: acotan a menos de 3.6 % las que podrían cambiar (IC del 95 %), y la mortalidad de base es 2.7 %. La regla de W4 pide 3 000 pares",
+  "que_queda_vivo": "en W4 no hay marco: la onda, averiguar, los turnos y los actos no existen, y un test lo comprueba. nunca_visto sí existe, y es improbable y no imposible que actúe: recién abierta una copia, puede pasar el doble de lo que suele pasar entre dos consecuencias sin ver ninguna línea de las que ya vio en ella",
+  "se_lee": "cuántas vidas difieren. Si ninguna, la parte de vidas que las piezas pueden cambiar es menor que 0.12 % (IC del 95 %), y la mortalidad no puede cambiar más que eso. Si alguna difiere, las reglas de muerte del escalón 1 sobre los 3 000: no muere más de forma demostrada, no hay más muertes antes de los 10 000 pasos, y el lado malo del intervalo de las muertes no pasa de 1 punto. Si solo falla esto último, es duda y se suman los otros 3 000, una sola vez",
+  "orden": "al final de la cola, con experiments/cola_w4largo.sh, que espera el mismo candado"
+ }
 }
