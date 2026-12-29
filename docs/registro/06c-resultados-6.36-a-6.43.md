@@ -636,6 +636,9 @@ la mejor de dos tasas).
 
 1. **La vuelta aprende** ([Kolen y Pollack, en Akrout et al. 2019](https://arxiv.org/abs/1904.05391)). La sinapsis que baja cambia lo mismo que la que sube
    entre las mismas dos neuronas. Con tres capas, sin nada más, iguala a la retropropagación (piloto: 0.968 y 0.951 a las 80 000 muestras).
+   **Cómo se mantiene alineada** (`bioelastic/dendritas/profunda.py`). W e Y nacen al azar, por separado. En cada evento ΔW = η d x̃ᵀ e ΔY = ΔWᵀ: el mismo producto, calculado con señales que están en las dos neuronas. Es la regla de Kolen y Pollack con el decaimiento en cero (`olvido` 0), así que Y − Wᵀ no
+   cambia nunca: vale lo que valía al nacer. No converge a la simetría exacta; el ángulo se achica porque lo aprendido, que es común, crece. **Dos límites.** Supone que las dos sinapsis hacen el mismo cambio, sin ruido ni error entre ellas, y eso en el tejido no está mostrado. Y no se midió qué pasa si difieren, ni el ángulo entre
+   Y y Wᵀ a lo largo de una vida con la versión vigente.
 2. **Las ocultas nacen en columna:** cada unidad recibe una sinapsis fuerte de su par de abajo y le devuelve otra, más un azar chico. Con seis
    capas, el acierto al final pasa de 0.43 a 0.74 (piloto, 2 semillas).
 
@@ -1450,7 +1453,13 @@ Ninguna de las tres ve un cambio de meta con todo lo demás igual, como atrapar 
 **Limitaciones.** Los juegos de las familias son parecidos y el cuerpo dice qué actos se oponen. Falta Breakout. Las familias, el espejo, la calle y Pong se midieron con `entera_got`, sin las piezas que se le suman. La red vigente al preinscribir era la 0.3.0; al leer, la 0.4.0: se informan las dos.
 
 
-**Videos de la 0.5.0** (`results/version05/videos/`, `experiments/videos_v05.py`; Figura 1 del README). Cada vida grabada repite, con el default del paquete, los números de la vida medida. La regla de elección es la vida más cercana a la mediana de lo que el video muestra. **En «No olvidar» la regla se cambió después de ver un video:** la primera, por
+| [![No olvidar: la 0.5.0 y la 0.4.0 al volver a CartPole](../../results/galeria/v050_no_olvidar.gif)](../../results/version05/videos/no_olvidar_v050_v040_s61417.mp4) | [![Pong que evoluciona](../../results/galeria/v050_pong.gif)](../../results/version05/videos/pong_v050_s61803.mp4) | [![Acrobot](../../results/galeria/v050_acrobot.gif)](../../results/version05/videos/acrobot_v050_s63205.mp4) |
+|---|---|---|
+| **No olvidar.** Vuelve a CartPole después de dos Pong, sin aviso: arriba la 0.5.0, abajo la línea de base (0.4.0), en la misma vida. Semilla 61417, de 300. | **Pong que evoluciona.** Un golpe por nivel, el que lo hace subir; termina en el 16. Semilla 61803, de 100. | **Acrobot.** Intentos seguidos ya aprendidos. Semilla 63205, de 100. |
+
+**Tres vidas de la 0.5.0;** cada imagen enlaza al video completo. En cada una se muestra la vida más cercana a la mediana de lo que mide: lo que sabe de CartPole después de los otros juegos, el nivel final y el retorno final. Los empates se resuelven por los pasos hasta dominar los cinco desafíos, si se midieron, y por la semilla menor. En los primeros 10 intentos al volver a CartPole, de 200 pasos cada uno, no falla ninguno en 235 de 300 vidas con la 0.5.0 y en 2 con la línea de base.
+
+**Videos de la 0.5.0** (`results/version05/videos/`, `experiments/videos_v05.py`). Cada vida grabada repite, con el default del paquete, los números de la vida medida. La regla de elección es la vida más cercana a la mediana de lo que el video muestra. **En «No olvidar» la regla se cambió después de ver un video:** la primera, por
 pasos hasta dominar los cinco desafíos, daba la semilla 61236, que al volver a CartPole falla 7 de sus primeros 14 intentos. La publicada, 61417, no falla. Por eso la figura informa la proporción: 235 de 300 vidas no fallan ninguno de los primeros 10.
 
 ### 6.42 El resultado del propio desafío como premio
@@ -1576,7 +1585,7 @@ Criterios subidos antes de medir en `experiments/conjunta_criterios.json`, banco
 - **Cumple las tres condiciones escritas:** no muere más de forma demostrada, el lado malo del intervalo no pasa de 1 punto, y no pierde vida ni muere antes de forma demostrada. Las muertes tempranas apuntan para el lado malo, sin demostrarse.
 - **Costo conocido:** en Acrobot, 11 de 100 vidas de diseño quedan trabadas en un camino mediocre, contra 2 de la 0.5.0. Las trabadas no encuentran nunca el camino corto. En otra tanda de 200 vidas de diseño, practicar con el triple de azar las baja de 20 a 10; premiar llegar antes, solo, no cambia nada (20). No está confirmado.
 
-**Escalón 1 en los otros trece mundos: entra.** Semillas nuevas, 126000 a 127479. La tabla principal está en el [README](../../README.md#41-qué-cambia-respecto-de-la-050); acá, lo que falta ahí. Diferencia: 0.6.0 menos 0.5.0.
+**Escalón 1 en los otros trece mundos: entra.** Semillas nuevas, 126000 a 127479. La tabla principal está en el [README](12-comparaciones-de-la-0.6.0.md#41-qué-cambia-respecto-de-la-050); acá, lo que falta ahí. Diferencia: 0.6.0 menos 0.5.0.
 
 | Mundo | Medida | Pares | 0.6.0 | 0.5.0 | Diferencia |
 |---|---|---|---|---|---|
@@ -1599,7 +1608,7 @@ Criterios subidos antes de medir en `experiments/conjunta_criterios.json`, banco
 - **Lo que cuestan.** En las familias sin símbolo gasta más en aprender, 3 % y 14 %. En CartPole ya dominado y sin cambios, lo que decide se mueve más, 0.047 contra 0.016 [+0.001, +0.062].
 - **Lo publicado es lo medido.** `experiments/verificar_conjunta.py 3` repite vidas de los catorce mundos con los argumentos por defecto y con `DEFECTO_050`: 110 iguales, ninguna distinta.
 
-**La 0.6.0 contra la 0.4.0.** Criterios en `experiments/version06_criterios.json`, vidas en `results/version06/`, 100 pares nuevos por mundo, semillas 128000 a 128499. Mantiene lo que la 0.5.0 había ganado en memoria y transferencia, y su pérdida en el espejo: en los primeros 40 intentos al volver acierta 0.236 contra 0.392. La tabla está en el [README](../../README.md#42-memoria-y-uso-de-lo-aprendido-respecto-de-la-040).
+**La 0.6.0 contra la 0.4.0.** Criterios en `experiments/version06_criterios.json`, vidas en `results/version06/`, 100 pares nuevos por mundo, semillas 128000 a 128499. Mantiene lo que la 0.5.0 había ganado en memoria y transferencia, y su pérdida en el espejo: en los primeros 40 intentos al volver acierta 0.236 contra 0.392. La tabla está en el [README](12-comparaciones-de-la-0.6.0.md#42-memoria-y-uso-de-lo-aprendido-respecto-de-la-040).
 
 **Las vidas trabadas de Acrobot.** En 200 vidas de diseño por forma, terminan con un camino de más de 130 pasos:
 
