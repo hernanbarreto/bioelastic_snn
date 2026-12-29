@@ -180,6 +180,28 @@ def test_corteza_profunda():
     _comparar("carro", 9, 2500, {**DEFECTO_040, "profundidad": {"siguiente": 0.3, "olvido": 1e-4, "azar": 0.5}, "ocultas": (20, 20, 20)})     # sin ramas
 
 
+def test_buscar_en_dos_dimensiones():
+    from bioelastic.mundo import buscar
+    s, pasos = 11, 6000
+    r = nucleo.vida("buscar", s, pasos, registrar=True)
+    ag, m, reg = juegos.AgenteCerebro(buscar.Interfaz, s), buscar.MundoBuscar(s), []
+    o = m.observar()
+    for _ in range(pasos):
+        a = ag.paso(o)
+        o = m.paso(a, ag.spikes, ag.sinapsis)
+        reg.append((a, ag.spikes, ag.sinapsis, o.E, ag.red.valor))
+    assert np.array_equal(np.array(reg, float), np.array(r["registro"], float))
+    assert [t for t, _ in m.intentos] == [e[1] for e in r["episodios"]] and [x for _, x in m.intentos] == [int(e[2] > 0) for e in r["episodios"]]
+
+
+def test_breakout_de_minatar(monkeypatch):
+    pytest.importorskip("minatar")
+    from bioelastic.mundo import breakout
+    monkeypatch.setitem(MUNDOS, "breakout", (breakout, "MundoBreakout"))
+    _, m, r = _comparar("breakout", 11, 6000)
+    assert [e[:5] for e in m.episodios] == [list(e) for e in r["episodios"]] and r["gasto"] == m.gasto
+
+
 def test_lo_que_no_esta_da_un_error_claro():
     with pytest.raises(nucleo.SinNucleo):
         nucleo.pedido("carro", 1, 10, cerebro={"curiosidad": 0.1})

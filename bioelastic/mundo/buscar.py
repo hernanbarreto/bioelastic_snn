@@ -10,6 +10,7 @@ ningún símbolo. Actos: 0 quedarse; 1 y 2, atrás y adelante en el primer eje; 
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import NamedTuple
 
 import numpy as np
@@ -25,6 +26,14 @@ class Obs(NamedTuple):
     lineas: np.ndarray
     E: float
     intento: int            # 1 acierto, 0 fallo, -1 si en este paso no terminó un intento
+
+
+@dataclass(frozen=True)
+class ConfigBuscar:
+    """Lo que el núcleo en Rust deja elegir: los dos ejes en juego y el dibujo desde la primera línea."""
+    largo: int = 9
+    deriva: float = 0.1
+    E0: float = 0.5
 
 
 class MundoBuscar:
