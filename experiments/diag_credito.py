@@ -48,6 +48,16 @@ def llega(k: dict, s: int, nueva: bool) -> dict:
 
 
 def vida(mundo: str, k: dict, s: int) -> dict:
+    if mundo == "w4":                              # «viviendo», pasos vividos; «lo mejor», acierto al anticipar; «azar», con reglas nunca vistas
+        import exp_necesaria as N
+        x = N.medidas("w4", N.vida_w4(k, s))
+        return {"vida": float(x["vida"]), "mejor": float(x["anticipacion"]), "azar": float(x["reglas_nuevas"]), "desvio": -float(x["gasto"])}
+    if mundo in ("acrobot", "montana", "carro", "atrapar", "pong"):
+        r = P.nucleo.vida(mundo, s, {"carro": 50_000, "atrapar": 50_000, "pong": 50_000, "montana": 100_000, "acrobot": 100_000}[mundo], cerebro=k, examen=10_000)
+        import exp_logro as L
+        ok = lambda q: float(np.mean(L.aciertos(mundo, q, r["cfg"])))  # noqa: E731
+        A = L.aciertos(mundo, r, r["cfg"])
+        return {"vida": float(np.mean(A[-len(A) // 5:])), "mejor": ok(r["examen"]["mejor"]), "azar": ok(r["examen"]["azar"]), "desvio": r["desvio"]}
     if mundo in ("llega", "llega_nueva"):
         return llega(k, s, mundo == "llega_nueva")
     if mundo in FAMILIAS:                          # lo que ya sabe hacer: pasos en dominar todo y lo que sabe al final, cada tarea congelada
@@ -84,7 +94,7 @@ def leer(a: int = 0, b: int = 10 ** 9) -> None:
     for f in SAL.glob("*/*/s*.json"):
         if a <= int(f.stem[1:]) < b:
             V[f.parts[-3], f.parts[-2]][int(f.stem[1:])] = json.loads(f.read_text())
-    for m in ("breakout", "ideal", "enseñadas", "buscar", "llega", "llega_nueva", *FAMILIAS):
+    for m in ("breakout", "ideal", "enseñadas", "buscar", "llega", "llega_nueva", *FAMILIAS, "w4", "acrobot", "montana", "carro", "atrapar", "pong"):
         base = V.get((m, "base"), {})
         for c in CONDICIONES:
             R = V.get((m, c.replace(" ", "_").replace("/", "-")))
