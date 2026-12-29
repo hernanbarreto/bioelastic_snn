@@ -46,7 +46,7 @@ flowchart LR
 
 - *Salida:* d = t − e, donde *t* es el símbolo que llegó.
 - *Ocultas:* d = (p − p<sub>b</sub>) e / a, con ráfaga esperada p = clip(p<sub>b</sub> + a h u, 0, 1), ganancia apical h ∝ 1 − e, y *u* la señal que baja de la capa superior; p<sub>b</sub> = 0.5 y a = 0.125.
-- *Retroalimentación:* nace al azar y cambia lo mismo que la sinapsis ascendente entre las mismas neuronas, sin copiar pesos [3].
+- *Retroalimentación:* las matrices de subida y de bajada nacen al azar e independientes. En cada evento la que baja suma el mismo producto que la que sube, η d<sub>j</sub> x̃<sub>i</sub>, con señales presentes en las dos neuronas (regla de Kolen y Pollack [3], sin decaimiento). No se copia ni se lee ningún peso: la diferencia inicial se conserva y pesa menos a medida que aprenden.
 - *x̃* es la actividad presináptica con sus modos más fuertes frenados por un circuito lateral que aprende con la regla de Sanger [4].
 
 **Compuerta.** La plasticidad está abierta durante un período crítico de 4 000 pasos [5]. Después ocurre con probabilidad N = max(N<sub>E</sub>, N<sub>I</sub>): el hambre presente o prevista, y el error de anticipación.
@@ -120,7 +120,7 @@ En las tablas, la diferencia es la 0.6.0 menos la línea de base; en negrita, el
 | **CartPole ya dominado, sin cambios** | **cuánto cambia lo que decide** | 40 | 0.047 | **0.016** | **+0.032 [0.001, 0.062]** |
 
 - **Las dos piezas hacen falta.** Sin el repaso inverso, MountainCar tarda 31 400 pasos más [24 300, 38 500]; sin el horizonte, 39 100 más [33 800, 44 400]. El lento lo dominan 40 vidas de 40 con las dos, 5 con el horizonte solo y ninguna con el repaso solo.
-- **Lo que pierde en Acrobot son pocas vidas.** La mediana queda en 98 pasos contra 95. En 12 de 100 vidas la red se conforma con un camino que tarda más de 130 pasos. En vidas de diseño, las que terminan así casi nunca encontraron el corto.
+- **Lo que pierde en Acrobot son pocas vidas.** La mediana queda en 98 pasos contra 95. Las 100 vidas lo dominan y 95 terminan sin ningún fallo; en 12 el camino final tarda más de 130 pasos, y 4 de las 5 que fallan alguna vez están entre ellas. En vidas de diseño, las que terminan así casi nunca encontraron el corto.
 
 ### 4.2 Memoria y uso de lo aprendido, respecto de la 0.4.0
 
@@ -153,11 +153,11 @@ Las vidas de la tabla 4.1.
 
 En CartPole una copia congelada, sin azar al elegir, no falla: la red sabe la tarea y cae por su propia exploración.
 
-| [![No olvidar: la 0.5.0 y la 0.4.0 al volver a CartPole](results/galeria/v050_no_olvidar.gif)](results/version05/videos/no_olvidar_v050_v040_s61417.mp4) | [![Pong que evoluciona](results/galeria/v050_pong.gif)](results/version05/videos/pong_v050_s61803.mp4) | [![Acrobot](results/galeria/v050_acrobot.gif)](results/version05/videos/acrobot_v050_s63205.mp4) |
-|---|---|---|
-| **No olvidar.** Vuelve a CartPole después de dos Pong, sin aviso: arriba la 0.5.0, abajo la línea de base (0.4.0), en la misma vida. Semilla 61417, de 300. | **Pong que evoluciona.** Un golpe por nivel, el que lo hace subir; termina en el 16. Semilla 61803, de 100. | **Acrobot.** Intentos seguidos ya aprendidos. Semilla 63205, de 100. |
+| [![MountainCar: la 0.6.0 y la 0.5.0 en la misma vida](results/galeria/v060_montana.gif)](results/version06/videos/montana_v060_v050_s126350.mp4) |
+|---|
+| **MountainCar,** del paso 20 000 al 22 000 de la misma vida: la 0.6.0, arriba, llega 14 de 14; la 0.5.0, 3 de 10. Semilla 126350, de 100. |
 
-**Figura 1.** Tres vidas de la versión anterior, la 0.5.0; cada imagen enlaza al video completo. En cada una se muestra la vida más cercana a la mediana de lo que mide: lo que sabe de CartPole después de los otros juegos, el nivel final y el retorno final. Los empates se resuelven por los pasos hasta dominar los cinco desafíos, si se midieron, y por la semilla menor. En los primeros 10 intentos al volver a CartPole, de 200 pasos cada uno, no falla ninguno en 235 de 300 vidas con la 0.5.0 y en 2 con la línea de base.
+**Figura 1.** La vida de la 0.6.0 más cercana a la mediana del acierto final, con la regla escrita antes de mirar. En esta vida la 0.5.0 también termina aprendiéndolo, a los 69 962 pasos; la 0.6.0, a los 9 350. El tramo se agregó después de ver que al final las dos llegaban siempre. La imagen enlaza al video completo.
 
 ## 5. Comparación con otros métodos
 
