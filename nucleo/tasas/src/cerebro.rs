@@ -144,6 +144,9 @@ pub struct ConfCerebro {
     /// Cuánto azar le queda al elegir cuando no le falta nada (1: el de siempre).
     #[serde(default = "entera")]
     pub pulso: f64,
+    /// Prueba menos en el peligro conocido (candidata).
+    #[serde(default)]
+    pub cuida: bool,
     /// De dónde sale lo que falta: energia, fallo, ambos o margen.
     #[serde(default = "por_energia")]
     pub pulso_por: String,
@@ -453,6 +456,8 @@ pub struct Cerebro {
     pub(crate) logit: Vec<f64>,
     /// En este intento hizo algo distinto de lo que prefería.
     desobedecio: bool,
+    pub v_media: f64,
+    pub v_cuad: f64,
     /// Diagnóstico: la parte del azar que le quedó en el último acto.
     pub falta: f64,
     /// Diagnóstico: en el próximo acto hace lo que prefiere, con el azar ya sorteado.
@@ -780,6 +785,8 @@ impl Cerebro {
             xp: vec![0.0; ancho],
             logit: vec![0.0; n_acc],
             desobedecio: false,
+            v_media: 0.0,
+            v_cuad: 0.0,
             falta: 1.0,
             forzar: false,
             pi: vec![0.0; n_acc],
@@ -1734,6 +1741,14 @@ impl Cerebro {
         }
         if self.suf.as_ref().is_some_and(|s| s.examen || s.serena && self.sabe()) {
             temperatura = 0.0;
+        }
+        if self.c.cuida {
+            let d = (self.v_cuad - self.v_media * self.v_media).max(0.0).sqrt();
+            if self.valor < self.v_media && self.error <= self.error_lento {
+                temperatura *= (1.0 - (self.v_media - self.valor) / d.max(1e-9)).max(0.0);
+            }
+            self.v_media += (self.valor - self.v_media) / self.c.tau;
+            self.v_cuad += (self.valor * self.valor - self.v_cuad) / self.c.tau;
         }
         dgemv(&self.wa, &self.phi, &mut self.logit);
         if self.con_turnos() {

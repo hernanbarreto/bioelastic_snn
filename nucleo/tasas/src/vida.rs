@@ -199,7 +199,11 @@ fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones
             // ¿cae la copia que desde acá hace siempre lo que prefiere? ¿y si antes hace una vez lo que no prefiere?
             let z = &ag.cerebro.logit;
             let pref = (0..z.len()).fold(0, |b, i| if z[i] > z[b] { i } else { b });
+            let mira_cae = std::env::var_os("BIOELASTIC_SIN_COPIAS").is_none();
             let cae = |forzado: Option<usize>| {
+                if !mira_cae {
+                    return false;
+                }
                 let (mut q, mut w) = (q0.para_examen(), m0.clone());
                 q.sin_azar = true;
                 let n0 = cuantos(&w);
@@ -221,7 +225,7 @@ fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones
             let otro = (0..z.len()).filter(|i| *i != pref).fold(usize::MAX, |b, i| if b == usize::MAX || z[i] > z[b] { i } else { b });
             let d = ag.cerebro.pi.clone();
             desvios.push(json!([t, a, pref, d[pref], d[otro], z[pref] - z[otro], ag.cerebro.valor, cae(None) as u8, cae(Some(otro)) as u8, cuantos(&m),
-                if t % 5 == 0 { json!(ag.cerebro.phi) } else { Value::Null }]));
+                (ag.cerebro.error <= ag.cerebro.error_lento) as u8, ag.cerebro.v_media, (ag.cerebro.v_cuad - ag.cerebro.v_media * ag.cerebro.v_media).max(0.0).sqrt()]));
         }
         if mira {
             let z = &ag.cerebro.logit;

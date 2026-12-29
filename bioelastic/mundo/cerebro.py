@@ -256,6 +256,7 @@ trazas): k_temp_valencia y k_temp_activacion, k_plast_activacion, lam, eta_criti
 """
 from __future__ import annotations
 
+import math
 from collections import deque
 
 import numpy as np
@@ -436,7 +437,7 @@ class CerebroTasas(AprendizTresFactores):
                  soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto",
                  horizonte: float | str = "defecto", recorte: float = 5.0,
                  consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
-                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia",
+                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", cuida: bool = False,
                  logro: dict | None = None, separa: bool | str = "defecto"):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
@@ -534,6 +535,9 @@ class CerebroTasas(AprendizTresFactores):
             self._p_des = 1.0
         # explorar en la elección: el mismo crítico enseña a unas preferencias aparte, que solo sesgan la elección
         self._desobedecio = False
+        # cuida (candidata; registro 6.45): el peligro conocido. Cuando el estado vale menos de lo habitual y lo que anticipa se cumple, prueba menos: tanto
+        # menos cuanto más bajo, y nada a un desvío estándar. Si lo que anticipa falla, el mundo cambió y prueba como siempre
+        self.cuida, self.v_media, self.v_cuad = bool(cuida), 0.0, 0.0
         self.w_exp = float(explorar)
         self.tau_exp = float(tau_explorar)
         self.silencio = bool(silencio)
@@ -1870,6 +1874,12 @@ class CerebroTasas(AprendizTresFactores):
             temperatura = temperatura * (self.pulso + (1.0 - self.pulso) * falta)
         if self.suf is not None and (self.suf.examen or (self.suf.serena and self.sabe)):
             temperatura = 0.0               # se examina, o ya demostró que sin azar le va mejor
+        if self.cuida:
+            d = math.sqrt(max(self.v_cuad - self.v_media * self.v_media, 0.0))
+            if self.valor < self.v_media and self.error <= self.error_lento:
+                temperatura = temperatura * max(0.0, 1.0 - (self.v_media - self.valor) / max(d, 1e-9))
+            self.v_media += (self.valor - self.v_media) / self.tau
+            self.v_cuad += (self.valor * self.valor - self.v_cuad) / self.tau
         logit = self.W_a.w @ self.phi
         if self._con_turnos():
             self.ram.turnos.actua(self.W_a.w, self.phi, logit)
