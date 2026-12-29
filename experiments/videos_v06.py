@@ -22,7 +22,7 @@ RAIZ, X = V5.RAIZ, V5.X
 ESC, V06 = RAIZ / "results" / "conjunta" / "escalon1", RAIZ / "results" / "version06" / "secuencia"
 SAL, GAL, VERSION = RAIZ / "results" / "version06" / "videos", RAIZ / "results" / "galeria", "0.6.0"
 X.CONDICIONES["v060"] = {}
-GIFS = {"montana": 14.0, "no_olvidar": 24.5, "pong": 47.0}
+GIFS = {"montana": 10.0, "no_olvidar": 24.5, "pong": 47.0}
 
 
 def medidas(d: Path) -> dict[int, dict]:
@@ -112,7 +112,7 @@ def dos_redes(f: Path, reg: dict, titulo: str, redes: tuple[str, str], entrada: 
 def montana() -> Path:
     A, B = medidas(ESC / "montana" / "hr"), medidas(ESC / "montana" / "v05")
     s = V5.tipica({k: r["acierto_final"] for k, r in A.items()}, {k: r["domina"] for k, r in A.items()})
-    J, tramos = T.Montana, ((0, 600), (J_FIN := T.Montana.pasos - 2000, J_FIN + 2000))
+    J, tramos = T.Montana, ((0, 600), (20_000, 22_000))          # enmienda 1
 
     def hacer():
         out = []
@@ -129,13 +129,12 @@ def montana() -> Path:
     def cierre(c):
         cuenta[:] = c
         (a, b), (d, e) = c
-        return [("Al final de la vida,", 46, SUAVE), ("en la misma cantidad de pasos", 46, SUAVE), ("", 16, SUAVE), (f"0.6.0: llegó {a} de {a + b}", 62, VERDE if a > b else ROJO),
-                (f"0.5.0: llegó {d} de {d + e}", 62, VERDE if d > e else ROJO), ("", 30, SUAVE), ("Pero en aprenderlo tardaron", 40, SUAVE),
-                (f"{PV._miles(A[s]['domina'])} pasos y {PV._miles(B[s]['domina'])}", 50, BLANCO), ("", 30, SUAVE), (f"Es la vida típica de la 0.6.0, de {len(A)}.", 36, SUAVE), ("Terminan llegando siempre", 38, SUAVE),
-                (f"{siempre[0]} vidas con la 0.6.0 y {siempre[1]} con la 0.5.0", 38, BLANCO)]
+        return [("A un quinto de la vida", 46, SUAVE), (f"0.6.0: llegó {a} de {a + b}", 62, VERDE if a > b else ROJO), (f"0.5.0: llegó {d} de {d + e}", 62, VERDE if d > e else ROJO), ("", 30, SUAVE),
+                ("La 0.5.0 también lo aprendió en esta vida,", 40, SUAVE), (f"a los {PV._miles(B[s]['domina'])} pasos. La 0.6.0, a los {PV._miles(A[s]['domina'])}", 40, BLANCO), ("", 30, SUAVE),
+                (f"Es la vida típica de la 0.6.0, de {len(A)}.", 38, SUAVE), ("Terminan llegando siempre", 38, SUAVE), (f"{siempre[0]} vidas con la 0.6.0 y {siempre[1]} con la 0.5.0", 42, BLANCO)]
     dos_redes(f, reg, "Subir la montaña", ("0.6.0", "0.5.0"), [("El motor solo no alcanza:", 54, BLANCO), ("hay que tomar envión", 54, BLANCO), ("", 40, SUAVE), ("La versión 0.6.0 y la 0.5.0", 44, SUAVE), ("en la misma vida", 44, SUAVE)],
               [dict(titulo="RECIÉN NACIDAS", sub="Los primeros 600 pasos  ·  logrado: llegar en menos de 200", juego=J, vel=3, color=AMBAR, vidas=[v[0] for v in reg["vidas"]]),
-               dict(titulo="AL FINAL DE LA VIDA", sub="Los últimos 2 000 pasos  ·  logrado: llegar en menos de 200", juego=J, vel=3, color=AZUL, vidas=[v[1] for v in reg["vidas"]])], cierre)
+               dict(titulo="A UN QUINTO DE LA VIDA", sub="Del paso 20 000 al 22 000  ·  logrado: llegar en menos de 200", juego=J, vel=3, color=AZUL, vidas=[v[1] for v in reg["vidas"]])], cierre)
     print("montana, semilla", s, "0.6.0", {k: A[s][k] for k in ("domina", "acierto_final", "retorno")}, "0.5.0", {k: B[s][k] for k in ("domina", "acierto_final", "retorno")}, "se ve", cuenta,
           "terminan llegando siempre", siempre, f, flush=True)
     return f
@@ -193,4 +192,4 @@ def pong() -> Path:
 
 if __name__ == "__main__":
     for q in sys.argv[1:] or GIFS:
-        V5.gif({"montana": montana, "no_olvidar": no_olvidar, "pong": pong}[q](), GAL / f"v060_{q}.gif", GIFS[q])
+        V5.gif({"montana": montana, "no_olvidar": no_olvidar, "pong": pong}[q](), GAL / f"v060_{q}.gif", GIFS[q], 8 if q == "montana" else 6)
