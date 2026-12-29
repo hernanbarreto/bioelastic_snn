@@ -432,6 +432,7 @@ pub struct Cerebro {
     camino: std::collections::VecDeque<(Vec<f64>, usize, f64, f64)>,
     /// Lo gastado actuando desde la última consecuencia, y los spikes de percibir del último paso.
     tramo: f64,
+    sale: bool,
     spk_actuar: f64,
     /// Los arreglos del camino olvidado, para no reservar en cada paso.
     sueltos: Vec<Vec<f64>>,
@@ -774,6 +775,7 @@ impl Cerebro {
             r_media: 0.0,
             camino: Default::default(),
             tramo: 0.0,
+            sale: false,
             spk_actuar: 0.0,
             sueltos: Vec::new(),
             error: 0.75,
@@ -945,6 +947,7 @@ impl Cerebro {
                 q.cobro = (self.hubo > 0).then_some(self.tramo);
                 if self.hubo != 0 {
                     self.tramo = 0.0;
+                    self.sale = true;
                 }
             }
         }
@@ -1451,6 +1454,13 @@ impl Cerebro {
         }
         self.v_antes = self.valor;
         self.valor = ddot(&self.wc, &self.phi);
+        if self.sale {
+            // lo primero que ve después de cobrar o fallar
+            self.sale = false;
+            if let Some(q) = self.ramas.as_mut().and_then(|r| r.practica.as_mut()) {
+                q.salida.clone_from(&self.phi);
+            }
+        }
         self.valor
     }
 

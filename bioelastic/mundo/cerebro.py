@@ -726,6 +726,7 @@ class CerebroTasas(AprendizTresFactores):
         self.pulso_por, self.fallo, self.fallo_max, self.confianza = pulso_por, 0.0, 0.0, 0.0
         self.rastro_lam = float(rastro_lam)     # 1: todo el camino responde por el final; menos: más, el paso en que el valor cambió
         self.rastro, self.camino, self._hubo = float(rastro), deque(), 0
+        self._sale = False
         self._tramo, self._spk_actuar = 0.0, 0.0          # practica.py, ahorra
         self.rastro_malo = bool(rastro_malo)        # también repasa el camino que llevó a lo malo, tanto más cuanto más hacía que no le pasaba
         # media: el premio se siente contra el habitual, así mirar lejos no es sumar lo que siempre cuesta vivir
@@ -945,6 +946,7 @@ class CerebroTasas(AprendizTresFactores):
                 self._tramo += b + s * self._spk_actuar             # lo que gastó actuando, sin lo de aprender
                 self.ram.practica.cobro = self._tramo if self._hubo > 0 else None
                 self._tramo = 0.0 if self._hubo else self._tramo
+                self._sale = self._sale or self._hubo != 0
             self.comun += (da - self.comun) / self.tau
         self._spk = 0
         self._syn = turno
@@ -1483,6 +1485,8 @@ class CerebroTasas(AprendizTresFactores):
             self.phi = np.concatenate([self.phi, self.k_marco * self.lugar])
         self._V_ant = self.valor
         self.valor = float(self.w_c.w[0] @ self.phi)
+        if self._sale and self._ahorra:                     # lo primero que ve después de cobrar o fallar
+            self._sale, self.ram.practica.salida = False, self.phi.copy()
         return self.valor
 
     def _ubicar(self, xr: np.ndarray) -> None:

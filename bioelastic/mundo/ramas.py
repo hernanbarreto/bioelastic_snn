@@ -128,12 +128,13 @@ from .practica import Practica
 
 
 class Rama:
-    __slots__ = ("alcanza", "casos", "cuenta", "cuesta", "descanso", "fiascos", "iguales", "k", "lenta", "mapa", "marcas", "mejoraba", "n", "pesos", "rango", "saltos", "tasa", "ultimos", "usada", "usos", "visto", "vueltas")
+    __slots__ = ("alcanza", "casos", "cuenta", "cuesta", "descanso", "fiascos", "iguales", "k", "lenta", "mapa", "marcas", "mejoraba", "n", "pesos", "rango", "saltos", "tasa", "ultimos", "usada", "usos", "visto", "vueltas", "w_gasto")
 
     def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
         self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
         self.tasa: float | None = None          # lo que cobró por paso la mejor vuelta de práctica
         self.mejoraba = True                    # la última vuelta todavía mejoraba
+        self.w_gasto = None                     # cuánto suele gastar hasta cobrar según lo que ve al empezar (practica.py, ahorra)
         self.cuesta, self.ultimos = 0.0, []     # lo que suele gastar para cobrar una vez, y las últimas (practica.py, ahorra)
         self.descanso, self.fiascos = 0.0, 0    # oportunidades que faltan para volver a hacerle caso a algo más barato, y veces que no era mejor
         self.usos = [int(usada)]                # el último paso de cada vez que sirvió

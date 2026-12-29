@@ -4,6 +4,7 @@ import os
 import pathlib
 import sys
 
+import numpy as np
 import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
@@ -62,16 +63,19 @@ def test_la_deuda_se_nota_aunque_siga_llegando(reserva):
         assert (s.fallos > 0) == (reserva and nota), (pago, s.fallos)
 
 
-def test_un_cobro_mas_barato_se_ensaya_en_la_copia_y_lo_guardado_no_se_toca():
-    """Llega por el largo muchas veces y una por el corto: la copia lo ensaya, y la guardada sigue igual hasta que la copia demuestre que cuesta menos."""
+def test_la_sorpresa_es_contra_lo_que_esperaba_gastar_desde_ahi():
+    """De una salida suele gastar 0.012 y de otra 0.004: gastar 0.004 desde la segunda no es sorpresa; desde la primera, sí. Y lo guardado no se toca."""
     from bioelastic.mundo.practica import Practica
+    from bioelastic.mundo.ramas import Rama
+    p, o, lejos, cerca = Practica(directa=True, mejora=True, ahorra=True), Rama([np.ones(2)], np.ones(2), True, 0), np.array([1.0, 0.0]), np.array([0.0, 1.0])
 
-    class Rama:
-        pesos, alcanza, k, n, mejoraba, vueltas, tasa = ["guardada"], True, 0, 0.0, False, 0, 0.1
-        cuesta, ultimos, descanso, fiascos = 0.0, [], 0.0, 0
-    p, o = Practica(directa=True, mejora=True, ahorra=True), Rama()
-    for c in [0.012] * 19:
-        p.cobro = c
-        assert not p._barato(o, 65.0, 0.1, 0.1)
-    p.cobro = 0.004
-    assert p._barato(o, 65.0, 0.1, 0.1) and abs(p.ensaya - 65 * 0.1 * 2 / 3) < 1e-9 and o.pesos == ["guardada"] and abs(o.cuesta - 0.012) < 1e-9
+    def paga(c, desde):
+        p.cobro, p.salida = c, desde
+        return p._barato(o, 65.0, 0.1, 0.1)
+    for _ in range(200):
+        o.descanso = 1e9                                    # todavía no: que solo aprenda cuánto suele gastar
+        paga(0.012, lejos), paga(0.004, cerca)
+    o.descanso = 0.0
+    assert not paga(0.004, cerca) and p.ensaya is None
+    o.descanso = 0.0
+    assert paga(0.004, lejos) and p.ensaya > 0 and (o.pesos[0] == 1).all()
