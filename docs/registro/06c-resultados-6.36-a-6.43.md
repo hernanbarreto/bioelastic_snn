@@ -636,6 +636,9 @@ la mejor de dos tasas).
 
 1. **La vuelta aprende** ([Kolen y Pollack, en Akrout et al. 2019](https://arxiv.org/abs/1904.05391)). La sinapsis que baja cambia lo mismo que la que sube
    entre las mismas dos neuronas. Con tres capas, sin nada más, iguala a la retropropagación (piloto: 0.968 y 0.951 a las 80 000 muestras).
+   **Cómo se mantiene alineada** (`bioelastic/dendritas/profunda.py`). W e Y nacen al azar, por separado. En cada evento ΔW = η d x̃ᵀ e ΔY = ΔWᵀ: el mismo producto, calculado con señales que están en las dos neuronas. Es la regla de Kolen y Pollack con el decaimiento en cero (`olvido` 0), así que Y − Wᵀ no
+   cambia nunca: vale lo que valía al nacer. No converge a la simetría exacta; el ángulo se achica porque lo aprendido, que es común, crece. **Dos límites.** Supone que las dos sinapsis hacen el mismo cambio, sin ruido ni error entre ellas, y eso en el tejido no está mostrado. Y no se midió qué pasa si difieren, ni el ángulo entre
+   Y y Wᵀ a lo largo de una vida con la versión vigente.
 2. **Las ocultas nacen en columna:** cada unidad recibe una sinapsis fuerte de su par de abajo y le devuelve otra, más un azar chico. Con seis
    capas, el acierto al final pasa de 0.43 a 0.74 (piloto, 2 semillas).
 

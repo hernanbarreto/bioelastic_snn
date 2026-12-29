@@ -46,7 +46,7 @@ flowchart LR
 
 - *Salida:* d = t − e, donde *t* es el símbolo que llegó.
 - *Ocultas:* d = (p − p<sub>b</sub>) e / a, con ráfaga esperada p = clip(p<sub>b</sub> + a h u, 0, 1), ganancia apical h ∝ 1 − e, y *u* la señal que baja de la capa superior; p<sub>b</sub> = 0.5 y a = 0.125.
-- *Retroalimentación:* nace al azar y cambia lo mismo que la sinapsis ascendente entre las mismas neuronas, sin copiar pesos [3].
+- *Retroalimentación:* las matrices de subida y de bajada nacen al azar e independientes. En cada evento la que baja suma el mismo producto que la que sube, η d<sub>j</sub> x̃<sub>i</sub>, con señales presentes en las dos neuronas (regla de Kolen y Pollack [3], sin decaimiento). No se copia ni se lee ningún peso: la diferencia inicial se conserva y pesa menos a medida que aprenden.
 - *x̃* es la actividad presináptica con sus modos más fuertes frenados por un circuito lateral que aprende con la regla de Sanger [4].
 
 **Compuerta.** La plasticidad está abierta durante un período crítico de 4 000 pasos [5]. Después ocurre con probabilidad N = max(N<sub>E</sub>, N<sub>I</sub>): el hambre presente o prevista, y el error de anticipación.
@@ -120,7 +120,7 @@ En las tablas, la diferencia es la 0.6.0 menos la línea de base; en negrita, el
 | **CartPole ya dominado, sin cambios** | **cuánto cambia lo que decide** | 40 | 0.047 | **0.016** | **+0.032 [0.001, 0.062]** |
 
 - **Las dos piezas hacen falta.** Sin el repaso inverso, MountainCar tarda 31 400 pasos más [24 300, 38 500]; sin el horizonte, 39 100 más [33 800, 44 400]. El lento lo dominan 40 vidas de 40 con las dos, 5 con el horizonte solo y ninguna con el repaso solo.
-- **Lo que pierde en Acrobot son pocas vidas.** La mediana queda en 98 pasos contra 95. En 12 de 100 vidas la red se conforma con un camino que tarda más de 130 pasos. En vidas de diseño, las que terminan así casi nunca encontraron el corto.
+- **Lo que pierde en Acrobot son pocas vidas.** La mediana queda en 98 pasos contra 95. Las 100 vidas lo dominan y 95 terminan sin ningún fallo; en 12 el camino final tarda más de 130 pasos, y 4 de las 5 que fallan alguna vez están entre ellas. En vidas de diseño, las que terminan así casi nunca encontraron el corto.
 
 ### 4.2 Memoria y uso de lo aprendido, respecto de la 0.4.0
 
