@@ -203,6 +203,8 @@ pub struct Rama {
     mapa: Vec<usize>,
     /// Las coordenadas de siempre (marco.rs).
     lenta: Vec<f64>,
+    /// Qué hacen los actos ahí (actos.rs).
+    tabla: Option<(Vec<f64>, Vec<f64>)>,
 }
 
 fn parecido(a: &[f64], b: &[f64]) -> f64 {
@@ -788,6 +790,7 @@ impl Ramas {
                     mejoraba: true,
                     mapa: Vec::new(),
                     lenta: Vec::new(),
+                    tabla: None,
                 });
                 let i = self.todas.len() - 1;
                 self.r.push(i);
@@ -810,6 +813,7 @@ impl Ramas {
         }
         self.todas[i].cuenta = self.cuenta;
         self.todas[i].mapa = self.actos.mapa.clone();
+        self.todas[i].tabla = self.actos.tabla();
         if let Some((mapa, w)) = self.actos.firme() {
             self.todas[i].mapa.copy_from_slice(mapa);
             self.todas[i].pesos.marco[0].copy_from_slice(w);
@@ -839,6 +843,7 @@ impl Ramas {
         self.abierta = self.t;
         self.cuenta = self.todas[i].cuenta;
         self.actos.abrir(&self.todas[i].mapa);
+        self.actos.poner(&self.todas[i].tabla);
         if let Some(l) = v.lenta.as_mut() {
             l.copy_from_slice(&self.todas[i].lenta);
         }

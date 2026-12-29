@@ -122,7 +122,7 @@ from .practica import Practica
 
 
 class Rama:
-    __slots__ = ("alcanza", "casos", "cuenta", "iguales", "k", "lenta", "mapa", "marcas", "mejoraba", "n", "pesos", "rango", "saltos", "tasa", "usada", "usos", "visto", "vueltas")
+    __slots__ = ("alcanza", "casos", "cuenta", "iguales", "k", "lenta", "mapa", "marcas", "mejoraba", "n", "pesos", "rango", "saltos", "tabla", "tasa", "usada", "usos", "visto", "vueltas")
 
     def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
         self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
@@ -135,6 +135,7 @@ class Rama:
         self.saltos = 0                         # búsquedas seguidas en que se la probó y no se la eligió
         self.iguales: list[Rama] = []           # las que se ven igual aunque el rango no lo diga: lo mostraron los fallos (reconoce="ver")
         self.marcas: dict[int, tuple[float, int]] = {}      # contrasta: por id de otra, lo más que se le pareció esto, y en cuántos tramos
+        self.tabla = None                       # y qué hacen los actos ahí, si tantea
         self.mapa, self.lenta = None, None      # qué acto hacía para cada intención, y las coordenadas de siempre (actos.py)
         self.rango: float | None = None         # el menor parecido con su media que tuvo en su situación; None si no se sabe
 
@@ -428,7 +429,7 @@ class Ramas:
             r.casos = list(self.casos)
         r.cuenta = self.cuenta
         if self.actos is not None:
-            r.mapa, r.lenta = list(self.actos.mapa), self.marco.lenta.copy()
+            r.mapa, r.lenta, r.tabla = list(self.actos.mapa), self.marco.lenta.copy(), self.actos.tabla()
             if self.actos.firme() is not None:              # lo que está a prueba no se guarda
                 r.mapa, W = list(self.actos.firme()[0]), self.actos.firme()[1]
                 r.pesos[-5][...] = W
@@ -449,6 +450,7 @@ class Ramas:
             self.turnos.abrir()
         if self.actos is not None:
             self.actos.abrir(r.mapa)
+            self.actos.poner(r.tabla)
             self.marco.lenta[...] = r.lenta
         self._desde(r.visto)
         return self.n

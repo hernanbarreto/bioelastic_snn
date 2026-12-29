@@ -374,6 +374,25 @@ impl Actos {
         false
     }
 
+    /// Qué hacen los actos en la situación de esta rama: las mismas líneas dicen otra cosa en otro juego. Solo si tantea.
+    pub fn tabla(&self) -> Option<(Vec<f64>, Vec<f64>)> {
+        self.tantea.then(|| (self.f.clone(), self.vistos.clone()))
+    }
+
+    pub fn poner(&mut self, tabla: &Option<(Vec<f64>, Vec<f64>)>) {
+        if let Some((f, vistos)) = tabla {
+            self.f.copy_from_slice(f);
+            self.vistos.copy_from_slice(vistos);
+            self.ultimos.clear();
+            self.quieto = 0.0;
+            for (c, v) in self.conocia.iter_mut().zip(self.vistos[self.n..].chunks(self.n)) {
+                *c = v.iter().sum::<f64>() > 0.0;
+            }
+            self.vio.copy_from_slice(&self.conocia);
+            self.rato = 0;
+        }
+    }
+
     /// Se abre una rama que usaba otra asignación: lo que venía midiendo era con la otra.
     pub fn abrir(&mut self, mapa: &[usize]) {
         if self.mapa != mapa {

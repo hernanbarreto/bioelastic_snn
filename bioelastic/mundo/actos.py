@@ -19,7 +19,8 @@ Tantear (tantea=True). A veces cambiaron y jugando no hay cómo saberlo: en Pong
 paleta queda contra un extremo y casi nada se mueve. Entonces prueba sus actos a propósito. Hacen falta las dos cosas: que lo que hace haya dejado de
 mover algo, y que lo que sabía haya dejado de alcanzar (suficiencia.py). Perder solo no es motivo, porque un juego más difícil también se pierde, y no
 moverse tampoco, porque se puede estar esperando. Pide cada acto veinte pasos seguidos, con un empujón a las preferencias, hasta que una asignación les
-gana a todas, la de siempre incluida, o hasta `HASTA` pasos. En líneas
+gana a todas, la de siempre incluida, o hasta `HASTA` pasos. Qué hace cada acto en cada lugar lo guarda
+cada rama, como las coordenadas: las mismas líneas dicen otra cosa en otro juego. En líneas
 que no conocía no tantea: no hay efecto que esperar. Y no pregunta si
 la respuesta no puede llegar: donde los efectos no dicen qué acto los hizo, como en CartPole. La duda vence:
 pasados otros tantos pasos sin alcanzar, ya está aprendiendo otra cosa. No vuelve a hacerlo hasta que alcance y deje de alcanzar otra vez.
@@ -276,6 +277,18 @@ class Actos:
         if x < -alarma:
             self.prueba = None
         return False
+
+    def tabla(self):
+        """Qué hacen los actos en la situación de esta rama: las mismas líneas dicen otra cosa en otro juego. Solo si tantea."""
+        return (self.f.copy(), self.vistos.copy()) if self.tantea else None
+
+    def poner(self, tabla) -> None:
+        if tabla is not None:
+            self.f[...], self.vistos[...] = tabla
+            self.ultimos.clear()
+            self.quieto = 0.0
+            self.conocia = self.vistos[self.n:].reshape(-1, self.n).sum(1) > 0.0
+            self.vio, self.rato = self.conocia.copy(), 0
 
     def abrir(self, mapa) -> None:
         """Se abre una rama que usaba otra asignación: lo que venía midiendo era con la otra."""
