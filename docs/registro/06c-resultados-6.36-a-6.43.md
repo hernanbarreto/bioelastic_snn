@@ -1772,4 +1772,20 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
   La pérdida viene del mapa, que solo ya tarda 949 pasos más [26, 1 872]. No es pareja: juntas dominan antes en 105 vidas y después en 95, y la media sube por las lentas; el décimo peor pasa de 11 240 a 14 770 pasos. No se sabe por qué. En el primer juego ganan 2 126 pasos.
   **Los actos solos pierden 800 pasos en los tres juegos [62, 1 539]:** avisan sin motivo en 77 de 200 vidas; con el mapa, en 43.
 
+  **Por qué tarda más en dominarlo** (exploratorio, mirado después de leer). Hasta completar la racha falla menos, 8.5 veces contra 12.7, pero el último fallo cae más tarde, en el intento 47 contra 34 (+12.6 [2.0, 23.3]), y la racha de 60 empieza de nuevo. La diferencia está en las 40 vidas más lentas de cada 200. El mapa sin turnos ya tarda 739 pasos más [−218, 1 695] y sumarle los turnos agrega 210 [−457, 877]: no parece venir de ellos.
+
+- **La familia con símbolo: gana y no pierde contra la 0.6.0.** 200 pares, semillas 140400 a 140599:
+
+| Medida | 0.6.0 | Mapa | Actos | Juntas | Diferencia |
+|---|---|---|---|---|---|
+| Pasos de los tres juegos | 19 240 | 17 000 | 19 740 | **17 190** | −2 050 [−2 898, −1 203] |
+| Pasos del tercero | 8 068 | 7 968 | 8 649 | 8 114 | +46 [−652, 744] |
+| Primeros 100 del tercero | 0.885 | 0.934 | 0.868 | **0.927** | +0.042 [0.029, 0.055] |
+| Sabe Atrapar al final | 0.900 | 0.975 | 0.893 | **0.975** | +0.076 [0.053, 0.098] |
+| Sabe CartPole al final | 0.978 | 0.979 | 0.979 | 0.978 | −0.000 [−0.016, 0.016] |
+| Sabe Pong al final | 0.978 | 0.988 | 0.981 | 0.983 | +0.005 [−0.014, 0.023] |
+| Energía de aprender | 22.86 | 19.84 | 23.16 | **20.02** | −2.84 [−3.48, −2.20] |
+
+  **Pérdidas demostradas de la pieza de los actos.** Sola, en el tercer juego tarda 581 pasos más [42, 1 120] y acierta 0.016 menos [0.005, 0.028]; sumada al mapa, 0.007 menos [0.001, 0.014]. Actúa sin que los actos cambien en 85 de 200 vidas sola y en 56 con el mapa.
+
 **Limitaciones.** Falta Breakout con la 0.6.0. Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.
