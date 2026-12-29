@@ -75,6 +75,12 @@ button[aria-pressed="true"] { background: var(--tinta); color: var(--sup); borde
 .rama.uso { box-shadow: inset 4px 0 0 var(--tinta); padding-left: 10px; }
 .rama.prueba { box-shadow: inset 4px 0 0 var(--cambia); padding-left: 10px; }
 .cuenta { grid-column: 2 / -1; color: var(--tinta2); font-size: 0.8125rem; }
+.emp { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 3.6em; gap: 8px; align-items: center; font-size: 0.875rem; padding: 3px 0; line-height: 1.2; }
+.emp output { text-align: right; font-variant-numeric: tabular-nums; }
+.emp > div { height: 12px; position: relative; background: linear-gradient(var(--base), var(--base)) 50% 0 / 1px 100% no-repeat; }
+.emp > div > div { position: absolute; top: 1px; bottom: 1px; background: var(--a2); } .emp > div > div.neg { background: var(--tinta2); }
+.condicion { border-top: 1px solid var(--linea); padding: 6px 0; font-size: 0.875rem; }
+@media (max-width: 519px) { .emp { grid-template-columns: minmax(0, 8.6em) minmax(0, 1fr) 3.4em; } }
 .sabe { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sabe span { display: block; } .sabe i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; }
 .numeros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 0; }
@@ -99,9 +105,9 @@ table { border-collapse: collapse; width: 100%; font-size: 0.8125rem; } td, th {
 summary { cursor: pointer; min-height: 32px; font-weight: 600; } details p { margin-top: 8px; font-size: 0.9375rem; }
 @media (min-width: 720px) { .juego { grid-template-columns: 170px minmax(0, 1fr); } h1 { font-size: 1.875rem; } .botones { grid-template-columns: repeat(5, 72px); justify-content: center; } .lectura li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
 @media (min-width: 1080px) {
-  .mesa { grid-template-columns: 280px minmax(0, 1fr) 320px; grid-template-rows: auto 1fr; align-items: start; }
+  .mesa { grid-template-columns: 280px minmax(0, 1fr) 320px; grid-template-rows: auto auto 1fr; align-items: start; }
   .juego { grid-template-columns: minmax(0, 1fr); } .juego canvas { max-width: 190px; margin: 0 auto; }
-  .red { grid-column: 2; grid-row: 1; } .panel { grid-column: 3; grid-row: 1 / span 3; } .panel.dos { grid-column: 2; grid-row: 2; grid-template-columns: 1fr 1fr; } #cajahechos { grid-column: 1; grid-row: 2; } .hechos { max-height: 460px; }
+  .red { grid-column: 2; grid-row: 1; } .panel { grid-column: 3; grid-row: 1 / span 3; } .porque { grid-column: 2; grid-row: 2; } .panel.dos { grid-column: 2; grid-row: 3; grid-template-columns: 1fr 1fr; } #cajahechos { grid-column: 1; grid-row: 2 / span 2; } .hechos { max-height: 460px; }
 }
 </style>
 </head>
@@ -116,6 +122,7 @@ summary { cursor: pointer; min-height: 32px; font-weight: 600; } details p { mar
     <h2 id="hv">La vida entera</h2>
     <canvas id="vida" height="230" role="img" aria-label="Acierto y evidencia a lo largo de la vida"></canvas>
     <div class="leyenda" id="leyvida"></div>
+    <p class="sec" id="caidas" style="margin-top:8px"></p>
     <div id="cajaex"><h2 style="margin-top:14px">Qué sabe la rama en uso, jugando sola y sin aprender</h2>
     <canvas id="exam" height="130" role="img" aria-label="Acierto de la rama en uso en cada juego"></canvas></div>
     <div class="tramos" id="tramos"></div>
@@ -142,8 +149,12 @@ summary { cursor: pointer; min-height: 32px; font-weight: 600; } details p { mar
         <div class="medidor" role="img" id="medidor"><div id="evid"></div></div>
         <div class="escalas" id="escala"><span>Evidencia de que lo que sabe alcanza</span><b id="evidn"></b></div>
         <p class="sec" id="corteza" style="margin-top:8px"></p></section>
+      <section class="bloque" id="cajacond"><h2>Por qué pasó, en este paso</h2><div id="condiciones"></div></section>
       <section class="bloque"><h2>Ramas de memoria</h2><p class="sec" id="rtexto"></p><div class="ramas" id="ramas"></div></section>
     </div>
+    <section class="bloque porque" aria-labelledby="hp"><h2 id="hp"></h2><p class="sec">Tocá un acto para comparar. A la derecha, lo que empuja a favor; a la izquierda, lo que empuja en contra.</p>
+      <div class="capas" id="contra"></div><div id="grupos"></div><h2 style="margin-top:12px">Lo que más empuja, de a uno</h2><div id="unos"></div>
+      <p class="sec" id="suma" style="margin-top:8px"></p></section>
     <div class="panel dos">
       <section class="bloque"><h2>Lo que anticipó y lo que pasó</h2><div id="anticipa"></div><p class="dice" id="acerto"></p></section>
       <section class="bloque"><h2>Números del paso</h2><dl class="numeros" id="numeros"></dl></section>
@@ -190,12 +201,13 @@ const TR = D.tramos.map(t => {
   const o = { ...t, con: {} };
   for (const k of ["x", "h1", "h2", "pred", "pi"]) o[k] = bytes(t[k]);
   for (const k of ["a", "s", "estado", "evento", "intento"]) o[k] = leer(t[k], Int8Array);
-  for (const k of [...PANEL, "lugar"]) o[k] = leer(t[k], Float32Array);
+  for (const k of [...PANEL, "lugar", "sesgo", "temp"]) o[k] = leer(t[k], Float32Array);
+  o.aporte = leer(t.aporte, Int16Array); o.nf = o.aporte.length / o.T / A;
   for (const k in t.con) o.con[k] = { i: leer(t.con[k].i, Uint16Array), v: leer(t.con[k].v, Int8Array), escala: t.con[k].escala };
   o.nx = o.x.length / o.T; o.hechos = hechosDe(o);
   return o;
 });
-let q = 0, i = 0, anda = null, sel = null, color = {}, ver = { pesan: true, cambian: true }, hits = [];
+let q = 0, i = 0, anda = null, sel = null, explica = null, color = {}, ver = { pesan: true, cambian: true }, hits = [];
 
 // ------------------------------------------------------------------ hechos
 function faseEn(t) { return D.fases.find(f => t < f.t1) || D.fases[D.fases.length - 1]; }
@@ -262,6 +274,7 @@ function dibujarVida() {
   const n = 40; let s = 0; g.beginPath();
   for (let k = 0; k < ir.length; k++) { s += ir[k]; if (k >= n) s -= ir[k - n]; if (k >= n - 1) g[k === n - 1 ? "moveTo" : "lineTo"](X(it[k]), Y(s / n)); }
   g.strokeStyle = color.tinta; g.lineWidth = 2; g.lineJoin = "round"; g.stroke();
+  for (const [t, libra] of D.caidas || []) { g.strokeStyle = g.fillStyle = color.mal; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X(t), y1 - 9); g.lineTo(X(t) - 4, y1 - 1); g.lineTo(X(t) + 4, y1 - 1); g.closePath(); if (libra) { g.fillStyle = color.sup; g.fill(); g.stroke(); } else { g.fill(); g.stroke(); } }
   TR.forEach((t, k) => { g.fillStyle = k === q ? color.tinta : color.base; g.fillRect(X(t.t0), y1 + 6, Math.max(6, X(t.t0 + t.T) - X(t.t0)), 7); });
   g.fillStyle = color.tinta2; g.textAlign = "left"; g.fillText("0", L, h - 8); g.textAlign = "right"; g.fillText(N(D.pasos) + " pasos", w - 4, h - 8);
   g.strokeStyle = color.a2; g.lineWidth = 2; g.beginPath(); g.moveTo(X(TR[q].t0 + i), y0 - 2); g.lineTo(X(TR[q].t0 + i), y1 + 14); g.stroke();
@@ -411,7 +424,7 @@ function panel() {
   $("eligio").textContent = a === m ? `Eligió ${D.actos[a]}, su preferido.` : `Eligió ${D.actos[a]} por azar: prefería ${D.actos[m]}.`;
   $("abierto").textContent = ["Aprendizaje abierto", "Aprendizaje abierto", "Aprendizaje cerrado", "Aprendizaje cerrado", "Aprendizaje abierto en una copia"][e];
   $("porque").textContent = [`Período crítico: hasta el paso ${N(D.critico)} aprende siempre.`,
-    `Todavía no da por sabido lo que sabe. Para guardarlo entero y descansar pide unos ${N(t.pide[i])} pasos seguidos sin fallar. Cada fallo le resta ${pc(RESTA)} de la evidencia.`,
+    `Todavía no da por sabido lo que sabe. Para guardarlo entero y descansar pide unos ${N(t.pide[i])} pasos seguidos sin fallar. Le faltan ${N(t.pide[i] * (1 - ev))}. Cada fallo le resta ${pc(RESTA)} de la evidencia.`,
     "Lo que sabe alcanza: actúa sin cambiar nada. Dos fallos cercanos vuelven a abrirlo.", `Está probando la rama ${s.abierta} sin cambiarla. Dos fallos cercanos la descartan.`,
     "Practica en una copia; lo guardado no se toca."][e];
   $("medidor").hidden = $("escala").hidden = e === 3;
@@ -444,13 +457,53 @@ function panel() {
   const L = $("hechos").children; let act_ = -1; t.lista.forEach((h, k) => { if (h.t <= i) act_ = k; }); for (let k = 0; k < L.length; k++) L[k].firstChild.className = k === act_ ? "ya" : ""; if (act_ >= 0) { const c = $("hechos"), b = L[act_]; if (b.offsetTop - c.offsetTop < c.scrollTop || b.offsetTop - c.offsetTop + b.offsetHeight > c.scrollTop + c.clientHeight) c.scrollTop = b.offsetTop - c.offsetTop - 40; }
   const tira = $("tira"); tira.setAttribute("aria-valuemin", t.t0); tira.setAttribute("aria-valuemax", t.t0 + t.T - 1); tira.setAttribute("aria-valuenow", T);
 }
+// ------------------------------------------------------------------ por qué
+function origen(j) { return (fuente("ac", j) || { n: "" }).n; }
+function partes() {             // los rasgos que lee la acción, por de dónde vienen
+  const t = TR[q], G = []; let j = 0;
+  t.grupos.forEach(g => { G.push([g.sobra ? "Líneas sin uso" : g.nombre, j, j + g.n]); j += g.n; });
+  G.push(["Oculta 1", j, j += H1], ["Oculta 2", j, j += H2]); if (j < t.nf) G.push(["Marco propio", j, t.nf]); return G;
+}
+function empujes(id, F) {
+  const c = $(id), m = Math.max(...F.map(f => Math.abs(f[1])), 1e-9); c.textContent = "";
+  for (const [n, v] of F) { const d = el("div", null, "emp"), b = el("div"), p = el("div", null, v < 0 ? "neg" : ""), w = 50 * Math.abs(v) / m; p.style.width = w + "%"; p.style.left = (v < 0 ? 50 - w : 50) + "%"; b.append(p); d.append(el("span", n), b, el("output", (v < 0 ? "−" : "+") + Math.abs(v).toFixed(2))); c.append(d); }
+}
+function porque() {
+  const t = TR[q], pi = k => t.pi[i * A + k] / 255, a = explica != null ? explica : t.a[i]; let b = -1; for (let k = 0; k < A; k++) if (k !== a && (b < 0 || pi(k) > pi(b))) b = k;
+  const te = t.temp[i], e = t.aporte_escala / 32767, ap = (k, j) => t.aporte[(i * A + k) * t.nf + j] * e, dif = j => (ap(a, j) - ap(b, j)) / te;
+  $("hp").textContent = `Por qué ${D.actos[a]} y no ${D.actos[b]}`;
+  const c = $("contra"); if (c.children.length !== A) { c.textContent = ""; D.actos.forEach((n, k) => { const x = el("button", n); x.onclick = () => { explica = explica === k ? null : k; porque(); }; c.append(x); }); }
+  [...c.children].forEach((x, k) => x.setAttribute("aria-pressed", k === a));
+  const F = partes().map(([n, x, y]) => { let s = 0; for (let j = x; j < y; j++) s += dif(j); return [n, s]; }), ex = (t.sesgo[i * A + a] - t.sesgo[i * A + b]) / te; if (Math.abs(ex) > 5e-4) F.push(["Ganas de explorar", ex]);
+  const total = F.reduce((s, f) => s + f[1], 0); empujes("grupos", F.filter(f => Math.abs(f[1]) >= 5e-3).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])));
+  const U = Array.from({ length: t.nf }, (_, j) => [j, dif(j)]).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 6); empujes("unos", U.map(([j, v]) => [origen(j), v]));
+  $("suma").textContent = `Suma ${total < 0 ? "−" : "+"}${Math.abs(total).toFixed(2)}: ${D.actos[a]} es ${Math.exp(Math.abs(total)) > 1000 ? "más de mil" : Math.exp(Math.abs(total)).toFixed(1)} veces ${total < 0 ? "menos" : "más"} probable que ${D.actos[b]}. Es la cuenta entera y exacta, no una estimación: al grabar se comprobó en cada paso que da la probabilidad con que eligió.`;
+}
+function condiciones() {
+  const t = TR[q], T = t.t0 + i, z = (D.razones || {})[T], H = D.hechos.filter(h => h[0] === T), c = $("condiciones"); c.textContent = ""; $("cajacond").hidden = !z || !H.length; if ($("cajacond").hidden) return;
+  const f = x => x == null ? "sin medir" : x.toFixed(3), pon = (que, txt) => { const d = el("div", null, "condicion"); d.append(el("strong", que), el("br"), txt); c.append(d); };
+  const otra = H.some(h => h[1] === "ve otra"), pre = H.find(h => h[1] === "estado");
+  for (const h of H) {
+    if (h[1] === "guarda") pon(dicho(h), `Evidencia ${pc(z.evidencia)}; el corte es 100\u00a0%.`);
+    if (h[1] === "guarda a medias") pon(dicho(h), otra && z.contraste ? `Lo que ve se parece más a ${z.contraste[2]} que a lo suyo: ${z.contraste[0].toFixed(2)}; el corte es ${z.contraste[1].toFixed(2)}.`
+      : `Falló ${z.fallos_fuera[0]} veces seguidas viendo algo que no es lo suyo; el corte es ${z.fallos_fuera[1]}. Lo que ve se parece ${f(z.parecido[0])} a lo que venía viendo, y nunca había bajado de ${f(z.parecido[1])}. No era evidencia suficiente para darlo por sabido: ${pc(z.evidencia)} de 100\u00a0%.`);
+    if (h[1] === "recuerda") { const b = (D.busca.find(x => x[0] === T) || [0, []])[1]; pon(dicho(h), b.map(x => `${x[0]}: ${x[1].toFixed(3)}${x[2] == null ? ", sin corte" : `, pide ${x[2].toFixed(3)}`}`).join("; ") + "."); }
+    if (h[1] === "aprende") pon(dicho(h), "No quedaba ninguna rama para probar." + (z.alarma >= 1 ? ` La que estaba a prueba falló dos veces cerca: alarma ${pc(z.alarma)}, el corte es 100\u00a0%.` : ""));
+    if (h[1] === "prueba" && z.alarma >= 1) pon(dicho(h), `La anterior falló dos veces cerca: alarma ${pc(z.alarma)}, el corte es 100\u00a0%.`);
+    if (h[1] === "alcanza") pon(dicho(h), `Aguantó ${z.aguante[0]} oportunidades; el corte es ${z.aguante[1]}.`);
+    if (h[1] === "no mejora" || h[1] === "adopta" || h[1] === "practica") pon(dicho(h), { "no mejora": "La copia practicó una vuelta entera y no cobró más por paso que la mejor vuelta anterior.", adopta: "La copia practicó una vuelta entera sin dejar de alcanzar y cobró más que antes.", practica: "Lo que sabe alcanza, pero todavía puede mejorar." }[h[1]]);
+    if (h[1] === "descarta la copia") pon(dicho(h), `La copia falló dos veces cerca: alarma ${pc(z.alarma)}, el corte es 100\u00a0%.`);
+  }
+  if (pre && pre[3] === 1 && (pre[2] === 2 || pre[2] === 4) && z.alarma >= 1) pon("Abre el aprendizaje", `Dos fallos cercanos: alarma ${pc(z.alarma)}, el corte es 100\u00a0%.`);
+  if (!c.children.length) $("cajacond").hidden = true;
+}
 function tabla() {
   const c = $("tabla"); if (!c.parentElement.open) return; c.textContent = ""; const tb = el("table"), r = el("tr"); ["Qué", "De", "A", "Cuánto"].forEach(x => r.append(el("th", x))); tb.append(r);
   for (const que of ["pesan", "cambian"]) conexiones(que).filter(x => x.de).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 25).forEach(x => { const f = el("tr"); [que === "pesan" ? "pesa" : "cambia", x.de.n, x.a.n, x.real.toPrecision(2)].forEach(y => f.append(el("td", y))); tb.append(f); });
   c.append(tb);
 }
 
-function todo() { dibujarJuego(); dibujarRed(); dibujarTira(); panel(); dibujarVida(); dibujarExamen(); tabla(); }
+function todo() { dibujarJuego(); dibujarRed(); dibujarTira(); panel(); porque(); condiciones(); dibujarVida(); dibujarExamen(); tabla(); }
 function ir_(k) { i = Math.max(0, Math.min(TR[q].T - 1, k)); todo(); }
 function tramo(k, j = 0) {
   q = k; sel = null; prepararTira(); [...$("tramos").children].forEach((b, m) => b.setAttribute("aria-pressed", m === k));
@@ -475,7 +528,8 @@ function toca(e) { const b = $("red").getBoundingClientRect(), x = e.clientX - b
 $("titulo").textContent = D.titulo;
 $("sub").textContent = `La red por dentro, paso a paso. Versión ${D.version}, semilla ${D.semilla}. La vida grabada es idéntica a la medida.`;
 $("fuente").textContent = `Es una vida real de la red, sin nada simulado para la página. Se comprobó contra la que midió el núcleo: ${D.comprobado}.`;
-[["Acierto en los últimos 40 intentos", "--tinta"], ["Evidencia de que lo que sabe alcanza; al llegar a 100 % guarda y descansa", "--cambia"]].forEach(([n, c]) => { const s = el("span"), k = el("i"); k.style.borderColor = `var(${c})`; s.append(k, n); $("leyvida").append(s); });
+[["Acierto en los últimos 40 intentos", "--tinta"], ["Evidencia de que lo que sabe alcanza. Al llegar a 100 % lo guarda y deja de aprender, hasta que vuelve a fallar", "--cambia"]].forEach(([n, c]) => { const s = el("span"), k = el("i"); k.style.borderColor = `var(${c})`; s.append(k, n); $("leyvida").append(s); });
+if ((D.caidas || []).length) { const n = D.caidas.length, a = D.caidas.filter(c => c[1]).length; $("caidas").textContent = `Triángulos: las ${n} caídas desde que lo dio por sabido. ${a} ${a === 1 ? "fue" : "fueron"} por azar (triángulo vacío): repetida la vida desde ${D.caidas_antes} pasos antes, o desde el comienzo del intento, pero eligiendo siempre su acto preferido, no cae. En las otras ${n - a} cae igual.`; }
 TR.forEach((t, k) => { const b = el("button", t.nombre); b.append(el("small", `pasos ${N(t.t0)} a ${N(t.t0 + t.T)}`)); b.onclick = () => { parar(); tramo(k); }; $("tramos").append(b); });
 if (!D.lectura.length) $("cajalec").hidden = true;
 D.lectura.forEach(([x, t]) => { const l = el("li"); l.append(el("p", x.replace(/(\d) (?=\d{3})/g, "$1\u202f").replace(/ %/g, "\u00a0%"))); if (t != null) { const b = el("button", "Ir al paso " + N(t)); b.onclick = () => { alPaso(t); document.querySelector(".mesa").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }; l.append(b); } $("lectura").append(l); });

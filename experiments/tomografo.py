@@ -23,18 +23,20 @@ import json
 import os
 import sys
 import time
+from collections import deque
 from pathlib import Path
 
 for k_, v_ in {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}.items():
     os.environ.setdefault(k_, v_)
 
-import exp_desafios as X  # noqa: E402
-import exp_entera as XE  # noqa: E402
-import numpy as np  # noqa: E402
-from bioelastic.mundo import desafios as D  # noqa: E402
-from bioelastic.mundo import nucleo  # noqa: E402
-from bioelastic.mundo.juegos import AgenteCerebro  # noqa: E402
-from bioelastic.mundo.ramas import parecido  # noqa: E402
+import exp_desafios as X
+import exp_entera as XE
+import numpy as np
+
+from bioelastic.mundo import desafios as D
+from bioelastic.mundo import nucleo
+from bioelastic.mundo.juegos import AgenteCerebro
+from bioelastic.mundo.ramas import parecido
 
 RAIZ = X.RAIZ
 SALIDA = RAIZ / "results" / "tomografo"
@@ -65,6 +67,7 @@ class Tomografo:
         self.H = 0                          # cuántos hechos de las ramas ya se leyeron
         self.origen = None                  # de qué rama es copia la que está abierta y todavía no se guardó
         self.antes = None                   # la rama que estaba abierta al empezar el paso
+        self.antes_de: dict | None = None   # con qué valores se decidió en este paso
         self.busca: list = []               # las cuentas de cada búsqueda entre lo guardado, en este paso
         self.dW = self.dA = None
         self.delta = self.compuerta = self.temperatura = 0.0
@@ -131,8 +134,27 @@ class Tomografo:
             def siguiente_(suf):
                 self._busca(r.ram)
                 return siguiente(suf)
-            self._poner(r.ram, "paso", con_base(r.ram.paso))
+            paso = r.ram.paso
+
+            def paso_(suf, antes, sabe):
+                self.antes_de = self._condiciones(r.ram, suf)
+                return paso(suf, antes, sabe)
+            self._poner(r.ram, "paso", con_base(paso_))
             self._poner(r.ram, "_siguiente", siguiente_)
+
+    @staticmethod
+    def _condiciones(ram, suf) -> dict:
+        """Con qué se decidió en este paso: lo que miran suficiencia.py y ramas.py (paso, _cambio) justo antes de decidir. [valor, corte]."""
+        fallo = bool(suf.fallo and suf.premio > 0)
+        fuera = ram.salida > 0
+        lados = [(z.s, max(2.0 * z.marca, 1.0), z.otra) for z in ram.lados if z.n >= ram._espera and z.otra.rango is not None]
+        c = {"fallo": int(suf.fallo), "evidencia": round(float(-suf.M / suf.h), 4), "alarma": round(float(suf.A / suf.h), 4), "salida": int(ram.salida),
+             "fallos_fuera": [ram.lejos + 1 if fallo and fuera else 0 if fallo else ram.lejos, 2], "parecido": [round(parecido(ram.cerca, ram.propio), 4), None if np.isinf(ram.piso) else round(float(ram.piso), 4)],
+             "aguante": [round(ram.van, 1), round(suf.h / suf.pend, 1)]}
+        if lados:
+            v, corte, otra = max(lados, key=lambda q: q[0] / q[1])
+            c["contraste"] = [round(float(v), 2), round(float(corte), 2), otra]
+        return c
 
     def _busca(self, ram) -> None:
         """La cuenta de una búsqueda (ramas.py, _siguiente). Entra la rama para la que lo que se ve es lo normal: el parecido con lo que ella vio
@@ -223,7 +245,7 @@ def mayores(M: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
 class Tramo:
     def __init__(self, nombre: str, t0: int):
         self.nombre, self.t0 = nombre, t0
-        self.f: dict[str, list] = {k: [] for k in ("x", "h1", "h2", "pred", "pi", "a", "s", "estado", "evento", "intento", "cuadro", "lugar", *PANEL)}
+        self.f: dict[str, list] = {k: [] for k in ("x", "h1", "h2", "pred", "pi", "a", "s", "estado", "evento", "intento", "cuadro", "lugar", "aporte", "sesgo", "temp", *PANEL)}
         self.con = {f"{q}_{n}": ([], []) for q in ("pesan", "cambian") for n in K}
 
     def anotar(self, tm: Tomografo, a: int, E: float, intento: int, cuadro: list) -> None:
@@ -233,11 +255,16 @@ class Tramo:
             f[k].append(np.rint(np.clip(np.asarray(v, float), 0, 1) * 255).astype(np.uint8))
         ev, al = tm.evidencia()
         for k, v in (("a", a), ("s", tm.simbolo), ("estado", tm.estado()), ("evento", int(tm.evento)), ("intento", intento), ("cuadro", cuadro),
+                     ("aporte", (r.W_a.w * r.phi).astype(np.float32)), ("sesgo", np.asarray(getattr(r, "sesgo_exp", np.zeros(len(r.pi))), float)), ("temp", r._temp if r.rastro > 0 else tm.temperatura),
                      ("lugar", r.phi[r.n_entrada + len(r.h):].astype(np.float32)), ("E", E), ("valor", r.valor), ("delta", tm.delta), ("compuerta", tm.compuerta),
                      ("error", r.error), ("evidencia", ev), ("alarma", al), ("temperatura", tm.temperatura), ("spikes", tm.ag.spikes), ("sinapsis", tm.ag.sinapsis),
                      ("pide", tm.pide()), ("cambia_corteza", sum(int((np.abs(d) >= r.resolucion).sum()) for d in tm.dW)),
                      ("cambia_accion", int((np.abs(tm.dA) >= r.resolucion).sum()) if tm.dA is not None else 0)):
             f[k].append(v)
+        z = ((r.W_a.w * r.phi).sum(1) + f["sesgo"][-1]) / f["temp"][-1]              # la explicación tiene que dar la misma probabilidad con que se eligió
+        z = np.exp(z - z.max())
+        if np.abs(z / z.sum() - r.pi).max() > 1e-9:
+            raise RuntimeError("la suma de los aportes no da la probabilidad con que eligió")
         W = r.red.W
         lee = np.vstack([r.W_a.w, r.w_c.w])
         dA = tm.dA if tm.dA is not None else np.zeros_like(lee)
@@ -255,7 +282,10 @@ class Tramo:
             out[k] = b64(np.array(f[k], np.uint8))
         for k in ("a", "s", "estado", "evento", "intento"):
             out[k] = b64(np.array(f[k], np.int8))
-        for k in (*PANEL, "lugar"):
+        ap = np.array(f["aporte"])
+        esc = float(np.abs(ap).max()) or 1.0
+        out["aporte"], out["aporte_escala"] = b64(np.rint(ap / esc * 32767).astype(np.int16)), esc
+        for k in (*PANEL, "lugar", "sesgo", "temp"):
             out[k] = b64(np.array(f[k], np.float32))
         out["con"] = {}
         for k, (i, v) in self.con.items():
@@ -286,7 +316,7 @@ SIMBOLOS = {"atrapar": ["—", "pelota a la izquierda", "pelota encima", "pelota
 
 def grupos_ojo(juego: str) -> list[dict]:
     """Qué quiere decir cada línea de la entrada."""
-    pob = lambda q: _g(q, 11)  # noqa: E731
+    pob = lambda q: _g(q, 11)
     if juego == "atrapar":
         rel = [f"{-d} a la izquierda" if d < 0 else "encima" if d == 0 else f"{d} a la derecha" for d in range(-4, 5)]
         return [_g("Pelota respecto de la paleta", 9, rel), _g("Columna de la paleta", 5)]
@@ -430,6 +460,20 @@ class VidaSuelta:
         return f"los {self.pasos} pasos uno por uno: acto, spikes, sinapsis, energía y valor"
 
 
+# ---------------------------------------------------------------------- ¿la caída fue por azar?
+def sin_azar(foto, hasta: int) -> bool:
+    """La misma vida desde una foto, eligiendo siempre su acto preferido: ¿termina ese intento sin fallar?"""
+    m, ag, o, intento = foto
+    actuar = ag.red.actuar
+    ag.red.actuar = lambda sesgo, _: actuar(sesgo, 1e-3)
+    for _ in range(hasta):
+        o = m.paso(ag.paso(o), ag.spikes, ag.sinapsis)
+        x = intento(o)
+        if x >= 0:
+            return x == 1
+    return True
+
+
 # ---------------------------------------------------------------------- grabar
 def grabar(caso: str) -> dict:
     c = CASOS[caso]
@@ -438,9 +482,10 @@ def grabar(caso: str) -> dict:
     tm = Tomografo(ag)
     tramos, abiertos = [], sorted(c["tramos"], key=lambda q: q[1])
     vida = {k: [] for k in ("E", "evidencia", "estado")}
-    intentos, hechos, ramas, ex, registro, busca, maxima = [], [], [], [], [], [], {}
+    intentos, hechos, ramas, ex, registro, busca, maxima, razones = [], [], [], [], [], [], {}, {}
     sabe, firma, antes_r, antes_e, tramo = {}, {}, None, None, None
     D_ex, n_ex, cada_ex = v.examenes(), c.get("examen", 0), c.get("cada_examen", 500)
+    fotos, caidas, empieza = deque(maxlen=1000), [], 0        # con "caidas": desde que se da por sabido, cada caída se repite sin azar
     o, t0 = v.m.observar(), time.time()
     while not v.fin():
         t = v.m.t
@@ -451,7 +496,7 @@ def grabar(caso: str) -> dict:
         tm.antes = ag.red.ram.actual if ag.red.ram is not None else None
         r, cuadro = v.intento(o), v.cuadro() if tramo is not None else None
         a = ag.paso(o)
-        hechos += [[t, *h] for h in tm.hechos()]
+        nuevos = [[t, *h] for h in tm.hechos()]
         busca += [[t, b] for b in tm.busca]
         tm.busca = []
         if tm.estado() == 1:
@@ -462,10 +507,23 @@ def grabar(caso: str) -> dict:
             ramas.append([t, q])
             antes_r = q
         if est != antes_e:
-            hechos.append([t, "estado", None, est])
+            nuevos.append([t, "estado", antes_e, est])
             antes_e = est
+        if nuevos:
+            hechos += nuevos
+            if tm.antes_de is not None:
+                z = tm.antes_de.get("contraste")
+                razones[t] = {**tm.antes_de, **({"contraste": [z[0], z[1], tm.letra(z[2])]} if z else {})}
+        tm.antes_de = None
         if r >= 0:
             intentos.append([t, r])
+            if r == 0 and fotos and c.get("caidas"):
+                n = c["caidas"]
+                foto = next((q for q in reversed(fotos) if empieza <= q[0] <= t - n), next((q for q in fotos if q[0] >= empieza), None))
+                if foto is not None:
+                    caidas.append([t, int(sin_azar(foto[1], 5000)), t - foto[0]])
+            fotos.clear()
+            empieza = t
         if t % CADA == 0:
             for k, x in (("E", float(o.E)), ("evidencia", tm.evidencia()[0]), ("estado", est)):
                 vida[k].append(x)
@@ -483,6 +541,8 @@ def grabar(caso: str) -> dict:
             if t % cada_ex == 0:
                 ex.append([t, *[round(v.examinar(tm.copia(), d, n_ex), 4) for d in D_ex.values()]])
         o = v.m.paso(a, ag.spikes, ag.sinapsis)
+        if c.get("caidas") and any(h[1] == "guarda" for h in hechos) and v.m.t % 20 == 0:
+            fotos.append((v.m.t, (copy.deepcopy(v.m), tm.copia(), o, v.intento)))
         registro.append((a, float(ag.spikes), float(ag.sinapsis), float(o.E), float(ag.red.valor)))
         if tramo is not None and (v.m.t >= hasta or v.fin()):
             tramos.append({**tramo.cerrar(), "juego": tramo.juego, "grupos": tramo.grupos})
@@ -498,7 +558,7 @@ def grabar(caso: str) -> dict:
     return {"caso": caso, "titulo": c["titulo"], "version": "0.6.0", "semilla": v.semilla, "pasos": v.m.t, "comprobado": v.lo_comprobado(), "cada": CADA, "critico": r.periodo_critico,
             "actos": v.actos, "simbolos": {j: SIMBOLOS.get(j) for j in {f["juego"] for f in v.fases()}}, "ocultas": [int(n) for n in r.red.sizes[1:3]], "ejes": len(r.phi) - r.n_entrada - len(r.h),
             "fases": v.fases(), "intentos": {"t": b64(np.array([x[0] for x in intentos], np.uint32)), "r": b64(np.array([x[1] for x in intentos], np.uint8))},
-            "vida": {k: b64(np.rint(np.clip(np.array(x) * (1 if k == "estado" else 255), 0, 255)).astype(np.uint8)) for k, x in vida.items()}, "hechos": hechos, "ramas": ramas, "busca": busca, "maxima": maxima,
+            "vida": {k: b64(np.rint(np.clip(np.array(x) * (1 if k == "estado" else 255), 0, 255)).astype(np.uint8)) for k, x in vida.items()}, "hechos": hechos, "ramas": ramas, "busca": busca, "maxima": maxima, "razones": razones, "caidas": caidas, "caidas_antes": c.get("caidas", 0),
             "examenes": {"nombres": [NOMBRES[n] for n in D_ex], "claves": list(D_ex), "abierta": ex, "guardadas": sabe, "pasos": n_ex}, "K": K, "tramos": tramos}
 
 
@@ -525,7 +585,7 @@ CASOS = {
                    ("Busca otra vez y prueba D y F, que aciertan 53 % y 18 % en Atrapar. A tampoco entra.", 25_103),
                    ("Comprobado cambiando una sola cosa: si en el paso 24 797 abre A, acierta 88 % de los 40 intentos siguientes en lugar de 25 %, y domina a los 774 pasos del regreso "
                     "en lugar de a los 2 511. Es una sola vida.", None)]},
-    "carro": {"titulo": "CartPole", "vida": lambda: VidaSuelta("carro", 126285, 50_000),
+    "carro": {"titulo": "CartPole", "caidas": 100, "vida": lambda: VidaSuelta("carro", 126285, 50_000),
               "tramos": [("Recién nacida", 0, 250), ("Empieza a sostenerlo", 3_300, 3_550), ("Da por sabido lo que sabe", 33_520, 33_800), ("Deja de alcanzar", 35_600, 35_880),
                          ("Vuelve a dejar de alcanzar", 39_000, 39_250), ("Final de la vida", 49_750, 50_000)]},
     "breakout": {"titulo": "Breakout", "vida": lambda: VidaSuelta("breakout", 140307, 200_000),
