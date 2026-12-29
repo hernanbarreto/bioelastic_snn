@@ -43,8 +43,9 @@ pub struct Actos {
     buscando: bool,
     /// Cuánto mejor se explica lo que ve si nada de lo que hace mueve algo, acumulado desde cero.
     quieto: f64,
-    /// Cuánto explica cada asignación, la de siempre primero; cuántos pasos lleva; con cuánto empezó.
-    pub tanteo: Option<(Vec<f64>, usize, f64)>,
+    /// Cuánto explica cada asignación, la de siempre primero; cuántos pasos lleva; con cuánto empezó; y cuánto peor que lo que suele explica
+    /// cada una.
+    pub tanteo: Option<(Vec<f64>, usize, f64, Vec<f64>)>,
     /// Lo que podría haber pasado: el acto de la intención i hace ahora lo de otras[q][i]. Las que cambian menos actos, primero.
     otras: Vec<Vec<usize>>,
     /// Con cada intención, la frecuencia de cada efecto: en total, y en cada línea.
@@ -191,7 +192,7 @@ impl Actos {
             && 2 * self.ultimos.iter().filter(|u| self.conocia[u.0]).count() > self.ultimos.len()
             && HASTA as f64 * self.distingue() > (VEINTE as f64 * self.total).ln()
         {
-            self.tanteo = Some((vec![0.0; 1 + self.otras.len()], 0, self.quieto));
+            self.tanteo = Some((vec![0.0; 1 + self.otras.len()], 0, self.quieto, vec![0.0; 1 + self.otras.len()]));
             self.sabia = false;
         }
         false
@@ -251,14 +252,18 @@ impl Actos {
 
     fn tantear(&mut self, v: usize, i: usize, c: usize, peso: f64) -> bool {
         let l: Vec<f64> = (0..self.n).map(|j| peso * self.p(v, j, c).ln()).collect();
-        let (suma, pasos, desde) = self.tanteo.as_mut().unwrap();
-        suma[0] += l[i];
-        for (s, otra) in suma[1..].iter_mut().zip(&self.otras) {
-            *s += l[otra[i]];
+        let h: Vec<f64> = (0..self.n).map(|j| peso * (0..self.efectos).map(|x| self.p(v, j, x)).fold(0.0, |s, p| s + p * p.ln())).collect();
+        let (suma, pasos, desde, raro) = self.tanteo.as_mut().unwrap();
+        for q in 0..suma.len() {
+            let j = if q == 0 { i } else { self.otras[q - 1][i] };
+            suma[q] += l[j];
+            raro[q] += h[j] - l[j];
         }
         let q = (1..suma.len()).fold(0, |b, k| if suma[k] > suma[b] { k } else { b });
         let otra = suma.iter().enumerate().filter(|(k, _)| *k != q).fold(f64::NEG_INFINITY, |m, (_, x)| m.max(*x));
-        let gana = suma[q] - otra > (VEINTE as f64 * self.total).ln();
+        let alarma = (VEINTE as f64 * self.total).ln();
+        // si gana otra, además la de siempre tiene que haber dejado de explicar lo que explicaba: donde las dos explican mal, no se sabe
+        let gana = suma[q] - otra > alarma && (q == 0 || raro[0] - raro[q] > alarma);
         if !gana && *pasos < HASTA {
             return false;
         }

@@ -68,7 +68,8 @@ class Actos:
         self.engano = 0.0                                   # lo más que la llevó a tantear por nada: es lo que tiene que superar la próxima
         self.hace = 0                                       # hace cuántos pasos que no alcanza
         self.quieto = 0.0                                   # cuánto mejor se explica lo que ve si nada de lo que hace mueve algo, acumulado desde cero
-        self.tanteo: list | None = None                     # cuánto explica cada asignación, la de siempre primero; cuántos pasos lleva; con cuánto empezó
+        self.tanteo: list | None = None                     # cuánto explica cada asignación, la de siempre primero; cuántos pasos lleva; con cuánto empezó; y
+                                                            # cuánto peor que lo que suele explica cada una
 
     def p(self, v: int, i: int, c: int) -> float:
         """Con qué probabilidad la intención i tiene el efecto c en la línea v: lo visto ahí, y mientras es poco, lo visto en todas."""
@@ -131,7 +132,7 @@ class Actos:
         if self.tantea and self.sabia and not self.alcanza and not self.buscando and self.quieto > max(log(VEINTE * self.total), self.marca[-1], self.engano) \
                 and 2 * sum(bool(self.conocia[u[0]]) for u in self.ultimos) > len(self.ultimos) \
                 and HASTA * self._distingue() > log(VEINTE * self.total):
-            self.tanteo, self.sabia = [[0.0] * (1 + len(self.otras)), 0, self.quieto], False
+            self.tanteo, self.sabia = [[0.0] * (1 + len(self.otras)), 0, self.quieto, [0.0] * (1 + len(self.otras))], False
         return False
 
     def ahora(self, alcanza: bool, buscando: bool) -> None:
@@ -176,13 +177,23 @@ class Actos:
         return (self.tanteo[1] - 1) // VEINTE % self.n
 
     def _tantear(self, v: int, i: int, c: int, peso: float) -> bool:
-        suma, pasos, desde = self.tanteo
-        L = [peso * log(self.p(v, j, c)) for j in range(self.n)]
-        suma[0] += L[i]
-        for q, otra in enumerate(self.otras):
-            suma[q + 1] += L[otra[i]]
+        suma, pasos, desde, raro = self.tanteo
+        L, H = [], []
+        for j in range(self.n):
+            h = 0.0
+            for x in range(self.efectos):
+                p = self.p(v, j, x)
+                h += p * log(p)
+            L.append(peso * log(self.p(v, j, c)))
+            H.append(peso * h)
+        for q in range(len(suma)):
+            j = i if q == 0 else self.otras[q - 1][i]
+            suma[q] += L[j]
+            raro[q] += H[j] - L[j]
         q = suma.index(max(suma))
-        gana = suma[q] - max(x for k, x in enumerate(suma) if k != q) > log(VEINTE * self.total)
+        alarma = log(VEINTE * self.total)
+        # si gana otra, además la de siempre tiene que haber dejado de explicar lo que explicaba: donde las dos explican mal, no se sabe
+        gana = suma[q] - max(x for k, x in enumerate(suma) if k != q) > alarma and (q == 0 or raro[0] - raro[q] > alarma)
         if not gana and pasos < HASTA:
             return False
         self.tanteo, self.quieto = None, 0.0

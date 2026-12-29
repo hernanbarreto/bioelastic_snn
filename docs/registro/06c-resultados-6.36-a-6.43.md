@@ -1559,7 +1559,7 @@ mundo recorta el pago: sabe que cobró, porque gastó y la energía no bajó, y 
 
 **Escalón 2, el azar que baja.** Que vuelva a subir cuando la red anticipa peor que antes no sirvió en ninguna de tres formas: mueren 23, 39 y 56 de 600, contra 14 sin bajarlo.
 
-**Notar que los actos cambiaron de efecto** (`actos`, rama `agent/actos`; diseño, sin confirmar; preinscripción en `experiments/actos_criterios.json`, sin correr; IC del 97.5 %). En cada paso la red sabe qué quiso hacer y ve qué pasó, y compara las dos cosas, como la copia eferente (Crapse y Sommer 2008, https://doi.org/10.1038/nrn2457).
+**Notar que los actos cambiaron de efecto** (`actos`, rama `agent/actos`; diseño, sin confirmar; preinscripta en `experiments/version07_criterios.json`, rama `agent/version07`, sin correr; IC del 97.5 %). En cada paso la red sabe qué quiso hacer y ve qué pasó, y compara las dos cosas, como la copia eferente (Crapse y Sommer 2008, https://doi.org/10.1038/nrn2457).
 Aprende qué efecto tiene cada acto en cada lugar. Cada asignación posible de actos a intenciones es una explicación, y la inversión es una más. Si otra explica mucho mejor los veinte últimos efectos, usa para cada cosa el acto que ahora la hace. Es una prueba: si el acto nuevo hace lo de siempre, todo vuelve a como estaba.
 
 Atrapar, atrapar con los actos cambiados y otra vez atrapar. Aciertos en los primeros 40 intentos, sin la pieza → con ella, 20 pares, semillas 19000 a 19019, no usadas para ajustarla (código ed576e55):
@@ -1575,8 +1575,8 @@ Atrapar, atrapar con los actos cambiados y otra vez atrapar. Aciertos en los pri
 - **Efecto doble:** no se ve diferencia.
 - **Pong con los mandos invertidos: no lo nota.** La red ve la pelota respecto de la paleta, y la paleta queda contra un extremo: no se mueve nada en el 93 % de los pasos, contra el 65 % antes. En los primeros 200 efectos «invertido» no explica mejor que «igual» lo que ve (mediana −22, 12 vidas). Sosteniendo cada acto diez pasos sí: de +5 a +109 en
   4 vidas, y de −34 a −54 sin invertir. Lo que falta es probar los actos a propósito cuando nada explica lo que se ve (`experiments/diag_actos.py`).
-- **Dos ejes, uno solo invertido** (`buscar.py`, 4 vidas, código posterior a la tabla): acierta de 0.98 a 1.00 en los primeros 40 intentos, contra 0.08 a 0.15 sin la pieza, y de 0.83 a 1.00 al volver. Antes lo aprovechaba en 1 de 6: la vara recordaba para siempre un pico de cuando aprendía. Ahora se olvida despacio (5 000 efectos) y pide cinco
-  veces lo más alto, en lugar de tres. Con esa vara, sobre la 0.5.0 con separa, horizonte y repaso, la tabla se repite (8 pares por cambio) y la familia muda no muestra pérdida: −443 pasos ± 2 210, 24 pares.
+- **Dos ejes, uno solo invertido** (`buscar.py`, 4 vidas, sobre el paquete de cuatro piezas, código posterior a la tabla): acierta de 0.98 a 1.00 en los primeros 40 intentos, contra 0.08 a 0.15 sin la pieza, y de 0.83 a 1.00 al volver. Antes lo aprovechaba en 1 de 6: la vara recordaba para siempre un pico de cuando aprendía. Ahora se olvida despacio (5 000 efectos) y pide cinco
+  veces lo más alto, en lugar de tres. Sobre la 0.5.0 con separa, horizonte y repaso no está probado que lo recupere al volver: hay una vida en la que no, con 11 cambios de actos. En el resto, con esa vara, sobre la 0.5.0 con separa, horizonte y repaso, la tabla se repite (8 pares por cambio) y la familia muda no muestra pérdida: −443 pasos ± 2 210, 24 pares.
 - **De qué números depende.** En registros de 24 vidas por mundo y 6 de dos ejes: olvidar la vara en la mitad o el doble de pasos cambia poco (nota 72 y 70 de 72 cambios, contra 72). El margen sí pesa: con la mitad nota todo y salta de más (en Pong, 11 de 24 vidas contra 0); con el doble pierde 10 de 72, y la mitad de los de dos ejes.
 - **Un acto muerto, sobre la 0.5.0 con separa, horizonte y repaso:** al volver tarda 549 pasos más (± 493, 60 pares). Es un costo demostrado en diseño.
 
