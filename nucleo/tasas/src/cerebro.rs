@@ -10,6 +10,7 @@ use crate::hipocampo::{ConfSueno, Hipocampo, Vigilancia};
 use crate::mate::Funciones;
 use crate::modos::Circuito;
 use crate::profunda::{nacer, volver, ConfProfundidad, Siguiente};
+use crate::turnos::Turnos;
 use crate::ramas::{ConfRamas, Decisor, Ramas, Vivos};
 use crate::red::Red;
 use crate::suficiencia::{ConfSuficiencia, Suficiencia};
@@ -113,6 +114,51 @@ pub struct ConfCerebro {
     pub marco_ejes: Vec<[usize; 2]>,
     /// Con ramas: cada una guarda sus coordenadas, en lugar de una sola para todas.
     pub marco_rama: bool,
+    /// Hasta dónde mira, en intervalos entre cobros (0: el descuento del genoma).
+    #[serde(default)]
+    pub horizonte: f64,
+    /// El error de TD más grande que siente.
+    #[serde(default = "cinco")]
+    pub recorte: f64,
+    /// El horizonte sale de cada cuánto el mundo da o quita algo, y no solo de cada cuánto cobra.
+    #[serde(default)]
+    pub consecuencia: bool,
+    /// Lo cobrado sin esperarlo no calla la exploración.
+    #[serde(default)]
+    pub suerte: bool,
+    /// Al cobrar lo que no esperaba, repasa hacia atrás el camino con este paso.
+    #[serde(default)]
+    pub rastro: f64,
+    /// El premio se siente contra el habitual.
+    #[serde(default)]
+    pub media: bool,
+    /// También repasa el camino que llevó a lo malo, y aprende de lo que salió peor.
+    #[serde(default)]
+    pub rastro_malo: bool,
+    /// Control: repasa siempre con todo el paso, y no según cuánto hacía que no le salía.
+    #[serde(default)]
+    pub rastro_siempre: bool,
+    /// 1: todo el camino responde por el final; menos: más, el paso en que el valor cambió.
+    #[serde(default = "entera")]
+    pub rastro_lam: f64,
+    /// Cuánto azar le queda al elegir cuando no le falta nada (1: el de siempre).
+    #[serde(default = "entera")]
+    pub pulso: f64,
+    /// De dónde sale lo que falta: energia, fallo, ambos o margen.
+    #[serde(default = "por_energia")]
+    pub pulso_por: String,
+}
+
+fn por_energia() -> String {
+    "energia".into()
+}
+
+fn entera() -> f64 {
+    1.0
+}
+
+fn cinco() -> f64 {
+    5.0
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -357,6 +403,31 @@ pub struct Cerebro {
     pub balance: f64,
     pub potencia: f64,
     pub cobrado: f64,
+    /// El descuento de ahora, los pasos desde el último cobro y cada cuánto cobra.
+    pub gamma: f64,
+    pub t_cobro: u64,
+    pub intervalo: f64,
+    comun: f64,
+    bal_exp: f64,
+    pago: Option<f64>,
+    v_antes: f64,
+    temp: f64,
+    hubo: i8,
+    t_bien: u64,
+    /// Lo cobrado en este paso sobre lo que está en juego: lo pone el agente.
+    pub bien: f64,
+    t_mal: u64,
+    fallo: f64,
+    fallo_max: f64,
+    confianza: f64,
+    por: (bool, bool, bool),
+    raro: f64,
+    n_exp: f64,
+    r_media: f64,
+    /// El camino desde el último cobro: lo que leía el actor, el acto y el premio que siguió.
+    camino: std::collections::VecDeque<(Vec<f64>, usize, f64, f64)>,
+    /// Los arreglos del camino olvidado, para no reservar en cada paso.
+    sueltos: Vec<Vec<f64>>,
     pub error: f64,
     pub error_lento: f64,
     pub aprendiendo: bool,
@@ -552,6 +623,14 @@ impl Cerebro {
             }
         }
         let n_oculta = red.forma.ocultas();
+        let por = match c.pulso_por.as_str() {
+            "energia" => (false, false, false),
+            "fallo" => (true, false, false),
+            "ambos" => (true, true, false),
+            "margen" => (false, false, true),
+            "rama" | "sabe" | "rama_evi" | "rama_nec" | "rama_dos" => (true, false, false),
+            q => return Err(format!("pulso_por {q}")),
+        };
         if c.lee_anticipo.k < 0.0 || c.soltar < 0.0 || (c.soltar > 0.0 && c.tau_soltar < 1.0) {
             return Err("lee_anticipo y soltar no pueden ser negativos, y tau_soltar es 1 o más".into());
         }
@@ -593,7 +672,11 @@ impl Cerebro {
             Some(r) => {
                 let vuelta = if c.profundidad.is_some() { red.y.len() } else { 0 };
                 let corteza = if ramas_accion { 0 } else { red.w.len() + red.b.len() + vuelta };
-                Some(Ramas::nuevas(r, (n_acc + 1) * nf + corteza + if c.marco_rama { (2 * c.marco_ejes.len() + 3) * (ns - n_acc) } else { 0 }, ns, c.semilla)?)
+                let mut q = Ramas::nuevas(r, (n_acc + 1) * nf + corteza + if c.marco_rama { (2 * c.marco_ejes.len() + 3) * (ns - n_acc) } else { 0 }, ns, c.semilla)?;
+                if r.turnos && ejes.is_some() {
+                    q.turnos = Some(Turnos::nuevos(nf, nf - 3 * c.marco_ejes.len(), c.marco));
+                }
+                Some(q)
             }
             None => None,
         };
@@ -652,6 +735,27 @@ impl Cerebro {
             balance: 0.0,
             potencia: 0.0,
             cobrado: 0.0,
+            gamma: g.gamma,
+            t_cobro: 0,
+            intervalo: 0.0,
+            comun: 0.0,
+            bal_exp: 0.0,
+            pago: None,
+            v_antes: 0.0,
+            temp: 1.0,
+            hubo: 0,
+            t_bien: 0,
+            bien: 0.0,
+            t_mal: 0,
+            fallo: 0.0,
+            fallo_max: 0.0,
+            confianza: 0.0,
+            por,
+            raro: 0.0,
+            n_exp: 0.0,
+            r_media: 0.0,
+            camino: Default::default(),
+            sueltos: Vec::new(),
             error: 0.75,
             error_lento: 0.75,
             aprendiendo: true,
@@ -768,6 +872,7 @@ impl Cerebro {
                 conto = true;
             }
         }
+        let mut turno = 0.0;
         if let (true, Some(e), Some(antes)) = (self.c.soltar > 0.0, energia, self.e_previa) {
             let [b, p, y] = self.c.precios;
             let gasto = b + p * self.spk + y * self.syn;
@@ -776,9 +881,46 @@ impl Cerebro {
             let a = 1.0 / self.c.tau_soltar;
             self.gana += a * (da.max(0.0) - self.gana);
             self.pierde += a * ((-da).max(0.0) - self.pierde);
+            if da != 0.0 && self.con_turnos() {
+                turno = self.ramas.as_mut().unwrap().resultado(da > 0.0, self.pierde > self.gana, &mut self.wa);
+            }
+        }
+        let mut pasa = matches!((energia, self.e_previa), (Some(e), Some(antes)) if e > antes);
+        self.hubo = 0;
+        if let (true, Some(e), Some(antes)) = (self.c.consecuencia || self.c.suerte || self.c.rastro > 0.0 || self.por.0, energia, self.e_previa) {
+            let [b, p, y] = self.c.precios;
+            let gasto = b + p * self.spk + y * self.syn;
+            let bien = e - antes + gasto > 0.0;
+            let da = (e - antes + gasto).abs();
+            let da = if da > 0.01 * gasto { da } else { 0.0 };
+            if da > 3.0 * self.comun {
+                self.hubo = if bien { 1 } else { -1 };
+            }
+            self.t_bien += 1;
+            self.t_mal += 1;
+            self.fallo += ((self.hubo < 0) as u8 as f64 - self.fallo) / self.c.tau;
+            self.fallo_max = self.fallo_max.max(self.fallo);
+            if let Some(r) = self.ramas.as_mut() {
+                let q = &mut r.cuentas[r.cuenta];
+                q[0] += ((self.hubo < 0) as u8 as f64 - q[0]) / self.c.tau;
+                q[1] = q[1].max(q[0]);
+                q[2] += (self.bien - q[2]) / self.c.tau;
+                q[3] = q[3].max(q[2]);
+            }
+            if self.hubo > 0 {
+                self.raro = (self.t_bien as f64 / self.c.tau).min(1.0);
+                self.t_bien = 0;
+            } else if self.hubo < 0 {
+                self.raro = (self.t_mal as f64 / self.c.tau).min(1.0);
+                self.t_mal = 0;
+            }
+            if self.c.consecuencia {
+                pasa = self.hubo != 0;
+            }
+            self.comun += (da - self.comun) / self.c.tau;
         }
         self.spk = 0.0;
-        self.syn = 0.0;
+        self.syn = turno;
         if self.ramas.is_some() {
             if conto && self.cuenta.pasos > self.c.periodo_critico {
                 let vigila = self.vigila();
@@ -795,6 +937,8 @@ impl Cerebro {
                     self.pendientes = 0;
                 }
                 if otra {
+                    self.olvidar_camino();
+                    self.separa();
                     self.ea.fill(0.0);
                     self.ec.fill(0.0);
                     self.e_vale = false;
@@ -811,11 +955,26 @@ impl Cerebro {
             if let Some(antes) = self.e_previa {
                 let a = 1.0 / self.c.tau_balance;
                 let de = e - antes;
+                if self.c.horizonte > 0.0 {
+                    self.t_cobro += 1;
+                    if pasa {
+                        self.intervalo += (self.t_cobro as f64 - self.intervalo) * if self.intervalo > 0.0 { 0.1 } else { 1.0 };
+                        self.t_cobro = 0;
+                    }
+                    let h = self.c.horizonte * self.intervalo.max(self.t_cobro as f64);
+                    self.gamma = self.g.gamma.max(1.0 - 1.0 / h.max(1.0).min(self.c.tau));
+                }
                 self.balance += a * (de - self.balance);
-                if self.c.silencio {
+                if self.c.suerte {
+                    if self.pago.is_some() {
+                        self.que_sabia(0.0);
+                    }
+                    self.pago = Some(de);
+                }
+                if self.c.silencio && !self.c.suerte {
                     self.potencia += a * (self.fx.cuadrado(de) - self.potencia);
                 }
-                if self.c.sustento {
+                if self.c.sustento && !self.c.suerte {
                     self.cobrado = self.g.E_eq.min((self.cobrado + de).max(0.0));
                 }
             }
@@ -1234,6 +1393,7 @@ impl Cerebro {
                 *v = self.c.marco * l;
             }
         }
+        self.v_antes = self.valor;
         self.valor = ddot(&self.wc, &self.phi);
         self.valor
     }
@@ -1304,7 +1464,7 @@ impl Cerebro {
             *z /= s;
         }
         if let Some(v) = q.v {
-            q.delta = self.g.gamma * ddot(&q.z, &q.u) - v;
+            q.delta = self.gamma * ddot(&q.z, &q.u) - v;
             if !self.congelada {
                 let k = self.g.eta_critico * q.delta / q.p;
                 let mut n = 0u64;
@@ -1318,7 +1478,7 @@ impl Cerebro {
                 self.cuenta.syn_desconocido += n as f64;
             }
         }
-        let gl = self.g.gamma * self.g.lam;
+        let gl = self.gamma * self.g.lam;
         for (e, z) in q.e.iter_mut().zip(&q.z) {
             *e = gl * *e + z;
         }
@@ -1329,16 +1489,100 @@ impl Cerebro {
         self.cuenta.valor_desconocido += v;
     }
 
+    /// La cuenta de lo que sabe conseguir, sin la parte f que no esperaba.
+    fn que_sabia(&mut self, f: f64) {
+        let d = self.pago.take().unwrap() * (1.0 - f);
+        let a = 1.0 / self.c.tau_balance;
+        self.bal_exp += a * (d - self.bal_exp);
+        self.potencia += a * (d * d - self.potencia);
+        self.cobrado = self.g.E_eq.min((self.cobrado + d).max(0.0));
+    }
+
+    /// Hacia atrás desde el cobro: donde salió mejor de lo que creía, el crítico y el actor aprenden con más paso.
+    fn repasar_camino(&mut self, ganancia: f64) {
+        let (mut vale, mut n, mut spk) = (self.valor, 0.0, 0.0);
+        let mut p = vec![0.0; self.n_acc];
+        let mut d = vec![0.0; self.wa.len()];
+        let res = self.c.resolucion;
+        let paso = self.c.rastro * if self.c.rastro_siempre { 1.0 } else { self.raro };
+        let (mut v, lam) = (self.valor, self.c.rastro_lam);
+        for (phi, a, r, w) in self.camino.iter().rev() {
+            vale = r + self.gamma * ((1.0 - lam) * v + lam * vale);
+            v = ddot(&self.wc, phi);
+            let w = if self.hubo < 0 { 1.0 } else { *w };
+            if w < 0.01 {
+                continue;
+            }
+            spk += suma(&phi[self.n_entrada..self.n_entrada + self.h.len()]);
+            let adv = (vale - ddot(&self.wc, phi)).clamp(-self.c.recorte, self.c.recorte);
+            if adv * self.hubo as f64 <= 0.0 {
+                continue;
+            }
+            dgemv(&self.wa, phi, &mut p);
+            p.iter_mut().for_each(|z| *z /= self.temp);
+            let max = p.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+            p.iter_mut().for_each(|z| *z -= max);
+            self.fx.exp(&mut p);
+            let total = suma(&p);
+            p.iter_mut().for_each(|z| *z /= total);
+            let resta = if self.hubo < 0 { p[*a] } else { 1.0 };
+            p.iter_mut().for_each(|z| *z = -*z);
+            p[*a] += 1.0;
+            let k = paso * w * ganancia * adv / (1.0 + ddot(phi, phi));
+            n += aplicar(&mut self.wc, phi, self.g.eta_critico * k, res);
+            for (f, q) in d.chunks_exact_mut(self.nf).zip(&p) {
+                f.iter_mut().zip(phi).for_each(|(d, x)| *d = q * x);
+            }
+            n += aplicar(&mut self.wa, &d, self.g.eta_actor * (k * resta), res);
+        }
+        let s = self.red.k_spk * spk;
+        self.spk += s;
+        self.syn += n;
+        self.cuenta.spk_aprender += s;
+        self.cuenta.syn_lectura += n;
+    }
+
     pub fn aprender(&mut self, delta: f64, ganancia: f64) {
         if self.c.soltar > 0.0 && self.c.soltar_por == "critico" {
             let antes = self.v_ant.replace(self.valor);
             if let (Some(v), true) = (antes, self.pendientes <= 0) {
-                let r = delta - self.g.gamma * self.valor + v;
+                let r = delta - self.gamma * self.valor + v;
                 let a = 1.0 / self.c.tau_soltar;
                 self.err2 += a * (delta * delta - self.err2);
                 self.pre2 += a * (r * r - self.pre2);
             }
         }
+        if self.pendientes <= 0 && self.sabe() {
+            self.olvidar_camino();
+        }
+        if self.pendientes > 0 || self.sabe() || !(self.c.suerte || self.c.media || self.c.rastro > 0.0) {
+            return self.aprender_(delta, ganancia);
+        }
+        let (mut delta, mut r) = (delta, delta - self.gamma * self.valor + self.v_antes);
+        if self.c.media {
+            let antes = self.r_media;
+            self.r_media += (r - antes) / self.c.tau;
+            delta -= antes;
+            r -= antes;
+        }
+        let f = if r > 0.0 { (delta / r).clamp(0.0, 1.0) } else { 0.0 };
+        if self.pago.is_some() {
+            self.que_sabia(if self.hubo > 0 { f * self.raro } else { 0.0 });
+        }
+        self.aprender_(delta, ganancia);
+        if self.c.rastro > 0.0 && !self.camino.is_empty() {
+            self.camino.back_mut().unwrap().2 = r;
+            let mal = self.c.rastro_malo && self.hubo < 0 && r < 0.0 && delta / r > 0.5;
+            if (f > 0.5 && self.hubo > 0 || mal) && self.raro > 0.05 && !self.congelada {
+                self.repasar_camino(ganancia);
+            }
+            if self.hubo != 0 {
+                self.olvidar_camino();
+            }
+        }
+    }
+
+    fn aprender_(&mut self, delta: f64, ganancia: f64) {
         if let Some((q, azar, cola)) = self.expl.as_mut().and_then(|q| q.baraja.take().map(|(a, c)| (q, a, c))) {
             let (mut azar, mut cola) = (azar, cola);
             cola.push_back(q.delta);
@@ -1351,7 +1595,7 @@ impl Cerebro {
         if self.pendientes > 0 || self.sabe() {
             return;
         }
-        let delta = delta.clamp(-5.0, 5.0);
+        let delta = delta.clamp(-self.c.recorte, self.c.recorte);
         let g = &self.g;
         let res = self.c.resolucion;
         if let Some(q) = self.expl.as_mut().filter(|_| !self.congelada) {
@@ -1413,9 +1657,10 @@ impl Cerebro {
         if self.sabe() {
             return 0.0;
         }
-        let mut n = (-self.c.tau * self.balance / self.g.E_eq).clamp(0.0, 1.0);
+        let bal = if self.c.suerte { self.bal_exp } else { self.balance };
+        let mut n = (-self.c.tau * bal / self.g.E_eq).clamp(0.0, 1.0);
         if self.c.silencio {
-            let s = if self.potencia > 0.0 { self.fx.cuadrado(self.balance) / self.potencia } else { 0.0 };
+            let s = if self.potencia > 0.0 { self.fx.cuadrado(bal) / self.potencia } else { 0.0 };
             self.cuenta.silencio += s;
             n *= s;
         }
@@ -1425,16 +1670,60 @@ impl Cerebro {
         n
     }
 
+    /// Al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa.
+    fn separa(&mut self) {
+        if self.c.ramas.as_ref().is_some_and(|r| r.separa) {
+            if let Some(m) = self.ejes.as_mut() {
+                m.otra_situacion();
+            }
+        }
+    }
+
+    /// Prueba por turnos, solo en la rama que todavía aprende (turnos.rs).
+    fn con_turnos(&self) -> bool {
+        self.ramas.as_ref().is_some_and(|r| r.turnos.is_some() && r.suelta() && !r.prueba) && !self.sabe()
+    }
+
+    fn olvidar_camino(&mut self) {
+        self.sueltos.extend(self.camino.drain(..).map(|q| q.0));
+    }
+
     pub fn actuar(&mut self, sesgo: &[f64], temperatura: f64) -> usize {
         if self.pendientes > 0 {
             return self.c.accion_reposo.unwrap_or(self.a_prev);
         }
+        let mut temperatura = temperatura;
+        if self.c.pulso < 1.0 {
+            let mut falta = (-self.c.tau * self.balance / self.g.E_eq).clamp(0.0, 1.0);
+            let (fallo, ambos, margen) = self.por;
+            if self.c.pulso_por.starts_with("rama") || self.c.pulso_por == "sabe" {
+                let [f, peor, b, mejor] = self.ramas.as_ref().map_or([self.fallo, self.fallo_max, 0.0, 0.0], |r| r.cuentas[r.cuenta]);
+                falta = if peor > 0.0 && (self.c.pulso_por != "sabe" || self.vigila()) { f / peor } else { 1.0 };
+                let (evi, nec) = (self.c.pulso_por == "rama_evi" || self.c.pulso_por == "rama_dos", self.c.pulso_por == "rama_nec" || self.c.pulso_por == "rama_dos");
+                if evi && mejor > 0.0 {
+                    falta = falta.max(1.0 - b / mejor);
+                }
+                if let (true, Some(e)) = (nec, self.e_previa) {
+                    falta = falta.max(self.hambre(e)).max(self.hambre(e + self.c.tau * self.balance));
+                }
+            } else if fallo {
+                let f = if self.fallo_max > 0.0 { self.fallo / self.fallo_max } else { 1.0 };
+                falta = if ambos { f.max(falta) } else { f };
+            } else if margen {
+                falta = 1.0 - self.confianza;
+            }
+            temperatura *= self.c.pulso + (1.0 - self.c.pulso) * falta;
+        }
         dgemv(&self.wa, &self.phi, &mut self.logit);
+        if self.con_turnos() {
+            self.ramas.as_mut().unwrap().actua(&self.wa, &self.phi, &mut self.logit);
+        }
         for (l, s) in self.logit.iter_mut().zip(sesgo) {
             *l += s;
         }
         if self.expl.is_some() {
             let n = self.necesidad_explorar();
+            self.n_exp = n;
             let q = self.expl.as_mut().unwrap();
             dgemv(&q.wx, &self.phi, &mut q.b);
             for b in q.b.iter_mut() {
@@ -1463,6 +1752,10 @@ impl Cerebro {
         for p in self.pi.iter_mut() {
             *p /= total;
         }
+        if self.por.2 {
+            let (u, max) = (1.0 / self.n_acc as f64, self.pi.iter().copied().fold(f64::NEG_INFINITY, f64::max));
+            self.confianza += ((max - u) / (1.0 - u) - self.confianza) / self.c.tau;
+        }
         let u = self.rng.uniforme01() * (1.0 - 1e-12);
         let mut acum = 0.0;
         let mut a = self.n_acc;
@@ -1474,7 +1767,7 @@ impl Cerebro {
             }
         }
         assert!(a < self.n_acc, "la probabilidad acumulada no llega a 1");
-        let gl = self.g.gamma * self.g.lam;
+        let gl = self.gamma * self.g.lam;
         for (e, f) in self.ec.iter_mut().zip(&self.phi) {
             *e = *e * gl + f;
         }
@@ -1494,6 +1787,16 @@ impl Cerebro {
             self.ec[ocultas].fill(0.0);
         }
         self.a_prev = a;
+        if self.c.rastro > 0.0 {
+            self.temp = temperatura.max(1e-3);
+            let w = if self.c.rastro_siempre { 1.0 } else { self.n_exp };
+            let mut phi = self.sueltos.pop().unwrap_or_default();
+            phi.clone_from(&self.phi);
+            self.camino.push_back((phi, a, 0.0, w));
+            while self.camino.len() as f64 > 1.0 / (1.0 - self.gamma) {
+                self.sueltos.extend(self.camino.pop_front().map(|q| q.0));
+            }
+        }
         a
     }
 
@@ -1582,6 +1885,7 @@ impl Cerebro {
             }
             x => return Err(format!("parte {x:?} desconocida")),
         }
+        self.olvidar_camino();
         self.ea.fill(0.0);
         self.ec.fill(0.0);
         self.e_vale = false;
@@ -1595,6 +1899,10 @@ impl Cerebro {
     }
 
     /// Spikes y sinapsis cambiadas desde el último `resultado`.
+    pub fn precios(&self) -> [f64; 3] {
+        self.c.precios
+    }
+
     pub fn actividad(&self) -> (f64, f64) {
         (self.spk, self.syn)
     }

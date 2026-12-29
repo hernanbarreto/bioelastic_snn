@@ -289,6 +289,88 @@ class Novedad:
         return 1.0 / np.sqrt(1.0 + n)
 
 
+class Logro:
+    """El resultado del propio desafío como premio, aparte del hambre (README 6.38; candidata, apagada).
+
+    El premio del default es lo que baja el impulso de energía: con la reserva llena, acertar no premia. Acá el resultado se lee en lo que la
+    red ya siente, su energía y su gasto, como en suficiencia.py: ingreso = cambio de energía + gasto propio.
+      cobró     ingreso > 0. Con la reserva llena el mundo recorta el pago: se sabe que cobró, porque gastó y la energía no bajó, y no cuánto;
+                vale lo último que se recuerda que paga un acierto.
+      golpe     ingreso < 0.
+      sequía    gastó sin cobrar el doble de lo que está en juego: no llegó nada.
+    u = lo cobrado o lo perdido sobre lo que está en juego, el mayor entre lo que paga un acierto y lo que cuesta un fallo. No tiene unidades.
+    Ningún mundo avisa que se acertó, y que un intento termine sin golpe ni pago no se siente.
+
+    piso = a > 0       cobrar premia por lo menos a u, aunque no haya hambre.
+    contra = b > 0     suma b (u - m), con m la media de los últimos resultados (1 / alfa): premia acertar más de lo que venía acertando y castiga
+                       fallar cuando ya acertaba. Se apaga sola al dominar y vuelve si el mundo cambia.
+    """
+
+    def __init__(self, precios, piso: float = 0.0, contra: float = 0.0, alfa: float = 0.05, sequia: float = 2.0, olvido: float = 0.02,
+                 en_juego: float = 0.0, bastante: float = 0.0):
+        self.precios = tuple(float(v) for v in precios)
+        self.piso, self.contra = float(piso), float(contra)
+        self.alfa, self.sequia, self.memoria = float(alfa), float(sequia), 1.0 - float(olvido)
+        self.E_prev = None
+        self.tope = 0.0             # la mayor energía que tuvo: su reserva llena
+        self.premio = self.costo = self.sin_cobrar = self.m = 0.0
+        # en_juego = tau > 0: lo que paga un acierto se olvida con el tiempo y no con cada cobro, así una lluvia de migajas no pasa a ser lo que está en
+        # juego; y con la reserva llena un cobro vale lo último que cobró, no lo mayor. Donde todos los aciertos pagan lo mismo no cambia nada
+        self.dura, self.ultimo = 1.0 - 1.0 / float(en_juego) if en_juego else 0.0, 0.0
+        # bastante = k > 0: solo es un resultado lo que da o quita más de k veces lo de un paso cualquiera (la consecuencia de cerebro.py)
+        self.bastante, self.comun, self.peso = float(bastante), 0.0, 0.0
+        self.u = 0.0
+        self.evento = False
+        self.cobros = self.golpes = self.sequias = 0
+
+    def paso(self, E: float, spikes: float, sinapsis: float, r: float) -> float:
+        """El premio de este paso: el del impulso, r, y el del resultado. spikes y sinapsis: lo que gastó en el paso anterior."""
+        antes, self.E_prev = self.E_prev, E
+        self.u, self.evento = 0.0, False
+        if antes is None:
+            self.tope = E
+            return r
+        b, s, y = self.precios
+        gasto = b + s * spikes + y * sinapsis
+        ingreso = E - antes + gasto
+        tol = 0.01 * gasto
+        self.sin_cobrar += gasto
+        if self.bastante > 0.0:
+            da = abs(ingreso) if abs(ingreso) > tol else 0.0
+            self.comun += (da - self.comun) / 1000.0
+            self.peso += (1.0 - self.peso) / 1000.0         # la media es la de lo vivido desde que nació: el primer cobro de una vida que cobra en cada
+            tol = max(tol, self.bastante * self.comun / self.peso)          # paso no es una consecuencia
+        if self.dura:
+            self.premio *= self.dura
+        if ingreso > tol:
+            lleno = E >= self.tope
+            if self.dura:
+                cobro = max(ingreso, self.ultimo) if lleno else ingreso
+                self.ultimo, self.premio = cobro, max(cobro, self.premio)
+            else:
+                cobro = max(ingreso, self.premio) if lleno else ingreso
+                self.premio = cobro if lleno else max(ingreso, self.premio * self.memoria)
+            self.sin_cobrar = 0.0
+            self.u, self.evento = cobro / max(self.premio, self.costo), True
+            self.cobros += 1
+        elif ingreso < -tol:
+            self.costo = -ingreso if self.costo == 0.0 else self.costo + 0.1 * (-ingreso - self.costo)
+            self.sin_cobrar = 0.0
+            self.u, self.evento = max(ingreso / max(self.premio, self.costo), -1.0), True
+            self.golpes += 1
+        elif self.premio > 0.0 and self.sin_cobrar > self.sequia * max(self.premio, self.costo):
+            self.sin_cobrar = 0.0
+            self.evento = True
+            self.sequias += 1
+        self.tope = max(self.tope, E)
+        if self.u > 0.0:
+            r = max(r, self.piso * self.u)
+        if self.evento and self.contra > 0.0:
+            r = r + self.contra * (self.u - self.m)
+            self.m += self.alfa * (self.u - self.m)
+        return r
+
+
 class Emocion:
     """Valencia v (media móvil de tanh(r), tau_valencia) y activación a (de la excitación,
     tau_activacion). Fijan la temperatura de la política, la ganancia de la plasticidad y los umbrales.

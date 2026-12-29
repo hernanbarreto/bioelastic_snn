@@ -27,7 +27,7 @@ from .cerebro import CerebroTasas, con_cuerpo
 from .genoma import Genoma
 from .pong import config_version
 from .repaso_despierto import MemoriaReciente
-from .senales import Emocion, Homeostasis
+from .senales import Emocion, Homeostasis, Logro
 
 
 class AgenteCerebro:
@@ -50,6 +50,7 @@ class AgenteCerebro:
                                 sentidos=np.arange(n), **kw)
         self.homeo = Homeostasis(g)
         self.emo = Emocion(g, tendencia=tendencia)
+        self.logro = Logro(self.red.precios, **self.red.logro) if self.red.logro else None      # el resultado como premio (README 6.42)
         # repaso despierto (README 6.25): la memoria reciente la guarda el mundo, no el cerebro
         self.memoria = MemoriaReciente.para(self.red)
         self.accion = -1
@@ -65,6 +66,9 @@ class AgenteCerebro:
             self.E_prev = o.E
         Dp, Dn = self.homeo.D(self.E_prev, 0.0, 0.0), self.homeo.D(o.E, 0.0, 0.0)
         r = g.g_recompensa * min(Dp - Dn, Dp)
+        if self.logro is not None:
+            r = self.logro.paso(o.E, self.spikes, self.sinapsis, r)
+            self.red.bien = max(self.logro.u, 0.0)
         self.E_prev = o.E
         hambre = float(np.clip(2.0 * (g.E_eq - o.E) / g.E_eq, 0.0, 1.0))
         self.emo.paso(r, abs(r))
@@ -76,7 +80,7 @@ class AgenteCerebro:
         x = np.concatenate([self.it.codificar(o, self.accion), self._extra])
         V = self.red.percibir(x, None)
         if self.V_prev is not None:
-            delta = r + g.gamma * V - self.V_prev
+            delta = r + getattr(self.red, "gamma", g.gamma) * V - self.V_prev
             self.red.aprender(delta, self.emo.ganancia())
         self.V_prev = V
         if self.memoria is not None:

@@ -4,7 +4,7 @@ use crate::azar::Azar;
 use crate::cerebro::{Cerebro, ConfCerebro, Genes};
 use crate::mate::Funciones;
 use crate::mundos::Mundo;
-use crate::senales::{impulso, Emocion};
+use crate::senales::{impulso, ConfLogro, Emocion, Logro};
 
 #[derive(Clone)]
 pub struct Agente {
@@ -12,6 +12,9 @@ pub struct Agente {
     pub(crate) g: Genes,
     pub(crate) fx: Funciones,
     pub emo: Emocion,
+    logro: Option<Logro>,
+    /// Elige siempre lo que más vale: solo para examinar.
+    pub sin_azar: bool,
     pub(crate) accion: i64,
     pub(crate) v_previo: Option<f64>,
     pub(crate) impulso_previo: Option<f64>,
@@ -27,12 +30,20 @@ impl Agente {
             g,
             fx,
             emo: Emocion::nueva(tendencia),
+            logro: None,
+            sin_azar: false,
             accion: -1,
             v_previo: None,
             impulso_previo: None,
             x: vec![0.0; n + 2],
             sesgo: vec![0.0; m.n_actos()],
         })
+    }
+
+    /// Con el resultado del propio desafío como premio.
+    pub fn con_logro(mut self, c: &Option<ConfLogro>) -> Self {
+        self.logro = c.as_ref().map(|c| Logro::nuevo(c, self.cerebro.precios()));
+        self
     }
 
     /// La entrada del último paso, con la copia del acto que se acaba de elegir.
@@ -59,7 +70,11 @@ impl Agente {
         let e = m.energia();
         let dn = impulso(g, &self.fx, e, 0.0, 0.0);
         let dp = self.impulso_previo.replace(dn).unwrap_or(dn);
-        let r = g.g_recompensa * (dp - dn).min(dp);
+        let mut r = g.g_recompensa * (dp - dn).min(dp);
+        if let Some(l) = self.logro.as_mut() {
+            r = l.paso(e, self.cerebro.actividad(), r);
+            self.cerebro.bien = l.bien;
+        }
         let hambre = (2.0 * (g.E_eq - e) / g.E_eq).clamp(0.0, 1.0);
         self.emo.paso(g, &self.fx, r, r.abs());
         let s = m.simbolo();
@@ -71,10 +86,11 @@ impl Agente {
         self.x[n - 1] = 1.0;
         let v = self.cerebro.percibir(&self.x);
         if let Some(antes) = self.v_previo {
-            self.cerebro.aprender(r + g.gamma * v - antes, self.emo.ganancia(g));
+            self.cerebro.aprender(r + self.cerebro.gamma * v - antes, self.emo.ganancia(g));
         }
         self.v_previo = Some(v);
-        let a = self.cerebro.actuar(&self.sesgo, self.emo.temperatura(g, &self.fx));
+        let t = if self.sin_azar { 0.0 } else { self.emo.temperatura(g, &self.fx) };
+        let a = self.cerebro.actuar(&self.sesgo, t);
         self.accion = a as i64;
         let (spk, syn) = self.cerebro.actividad();
         (a, spk, syn)

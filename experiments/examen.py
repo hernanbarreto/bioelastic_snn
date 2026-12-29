@@ -52,7 +52,7 @@ RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ))
 sys.path.insert(0, str(RAIZ / "experiments"))
 
-from bioelastic.mundo.cerebro import DEFECTO_030, REPASO_DEFECTO, SUENO_DEFECTO, CerebroTasas, resolver  # noqa: E402
+from bioelastic.mundo.cerebro import DEFECTO_030, DEFECTO_050, REPASO_DEFECTO, SUENO_DEFECTO, CerebroTasas, resolver  # noqa: E402
 from bioelastic.mundo.pong import BASE, VERSIONES  # noqa: E402
 
 DEFECTO = {k: inspect.signature(CerebroTasas).parameters[k].default for k in DEFECTO_030}
@@ -183,10 +183,10 @@ def externo_aprendiz(c: dict, banco: str, cr: dict) -> tuple[str, dict] | None:
     """El aprendiz de exp_externo.py que corresponde a la configuración, o None si no tiene
     equivalente. La tasa por defecto es la del default calibrada para cada banco."""
     cer = resolver({"salida": "logodds", "modos": 0.3, "rala": 0, "rala_activas": 16, "sueno": "defecto", **DEFECTO, **BASE, **c["cerebro"]})
-    # sin acción no hay suficiencia, ramas, hábito ni marco: de la red entera queda el repaso, que con ramas se reparte en la vigilia
+    # sin acción no hay suficiencia, ramas, hábito ni marco, ni premio, horizonte, camino o azar que bajar: de la red entera queda el repaso, que con ramas se reparte en la vigilia
     entera = bool(cer["ramas"])
-    for k in ("soltar_por", "marco_rama"):
-        cer.pop(k)
+    for k in ("soltar_por", "marco_rama", *DEFECTO_050):
+        cer.pop(k, None)
     vuelta = {} if cer["retro"] is None else {"retro": cer["retro"]}
     eta = cr["externo"]["eta_default" if vuelta else "eta_030"][banco]
     if "externo" in c:

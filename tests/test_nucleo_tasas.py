@@ -101,12 +101,59 @@ PIEZAS = {
     "sin_varias": {"sin": ("reactivacion", "rafaga", "sesgos")},
     "tres_ocultas": {"ocultas": (16, 24, 40), "sueno": None},
     "sin_modos": {"modos": 0.0, "sueno": None},
+    "horizonte_y_rastro": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0},
+    "suerte_media_y_rastro_malo": {"horizonte": 1.0, "suerte": True, "media": True, "rastro": 10.0, "rastro_malo": True, "recorte": 20.0},
 }
+
+
+CONJUNTA = {"logro": {"contra": 2.0}, "horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "pulso": 0.2, "pulso_por": "rama"}
+
+
+@pytest.mark.parametrize("mundo, semilla, pasos", (("carro", 21, 2500), ("atrapar", 21, 2500), ("acrobot", 21, 2500), ("montana", 61002, 5000), ("pong", 21, 2500)))
+def test_las_piezas_de_la_conjunta_a_la_vez(mundo, semilla, pasos):
+    """El premio por el resultado, el horizonte, el repaso hacia atrás y el azar que baja, sobre el default."""
+    red, _, _ = _comparar(mundo, semilla, pasos, CONJUNTA)
+    assert red.gamma != 0.97 or mundo not in ("montana", "carro")
+
+
+@pytest.mark.parametrize("por", ("rama", "sabe"))
+def test_el_azar_que_baja_con_la_cuenta_de_cada_rama(por, monkeypatch):
+    """La vida de dos desafíos y una visita abre ramas, vuelve y empieza copias nuevas."""
+    X = pytest.importorskip("exp_desafios")
+    C = copy.deepcopy(X.criterios())
+    C["guiones"]["corta"] = {"fases": ["carro", "bajo"], "visitas": {"de": ["carro", "bajo"], "rondas": 1, "pasos": 600}, "examen": 200}
+    for d in C["desafios"].values():
+        if "tope" in d:
+            d["tope"], d["quedarse"] = 6000, 500
+    monkeypatch.setitem(X.CONDICIONES, "_por", {**CONJUNTA, "pulso_por": por})
+    a = X.vivir("corta", "_por", 5, C)
+    assert any(q == "aprende" for _, q, _ in a["ramas"])
+    _iguales(a, X.vivir_nucleo("corta", "_por", 5, C))
 
 
 @pytest.mark.parametrize("pieza", PIEZAS)
 def test_cada_pieza(pieza):
     _comparar("carro", 21, 2500, PIEZAS[pieza])
+
+
+def test_el_repaso_del_camino_al_llegar():
+    """En MountainCar, hasta pasar la primera cima: el horizonte se alarga y el camino se repasa hacia atrás."""
+    red, _, _ = _comparar("montana", 61002, 5000, PIEZAS["horizonte_y_rastro"])
+    assert red.cuenta["repasos_camino"] > 0 and 0.97 < red.gamma <= 0.999
+
+
+def test_montana_lenta():
+    from bioelastic.mundo.montana import AgenteBombeo, ConfigMontana, MundoMontana
+    _comparar("montana", 11, 2500, cfg=ConfigMontana(lentitud=4))
+    largos = {}
+    for k in (1, 4):
+        m, a = MundoMontana(ConfigMontana(lentitud=k), 3), AgenteBombeo()
+        o = m.observar()
+        while len(m.episodios) < 3:
+            o = m.paso(a.paso(o))
+        assert all(e[4] for e in m.episodios)
+        largos[k] = sum(e[3] for e in m.episodios)
+    assert 3.5 < largos[4] / largos[1] < 4.5
 
 
 def test_explorar_azar(monkeypatch):
@@ -207,6 +254,18 @@ def test_una_vida_de_w4(monkeypatch):
     a = XN.vida("_nucleo", 5, d)
     monkeypatch.setenv("BIOELASTIC_NUCLEO", "1")
     _iguales(a, XN.vida("_nucleo", 5, d))
+
+
+def test_w4_con_las_piezas_de_la_conjunta(monkeypatch):
+    """El repaso hacia atrás gasta spikes con decimales y W4 los cobra enteros: en 60 pasos la semilla 90100 ya repasó uno."""
+    XN, EX = pytest.importorskip("exp_necesidad"), pytest.importorskip("examen")
+    d = EX.condicion_w4({"cerebro": CONJUNTA}, "_nucleo")
+    d["horizonte"] = 3000
+    r = []
+    for motor in "01":
+        monkeypatch.setenv("BIOELASTIC_NUCLEO", motor)
+        r.append(XN.vida("_nucleo", 90100, d))
+    _iguales(*r)
 
 
 def test_una_cadena_de_llegadas():

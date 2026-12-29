@@ -1,0 +1,157 @@
+{
+ "experimento": "el resultado del propio desafío como premio, aparte del hambre (senales.Logro)",
+ "fecha_preinscripcion": "2026-12-28, sin haber corrido ninguna vida con la pieza, salvo las de los tests",
+ "de_donde": "README 6.38: el premio del actor es lo que baja el impulso de energía, así que con la reserva llena acertar casi no premia (6.69 contra 1.24 en Pong) y la red que ahorra se atrasa",
+ "formas": {
+  "piso": "cobrar premia por lo menos a u, sin importar el hambre. Es querer aparte de necesitar",
+  "contra": "suma b (u - lo que venía sacando). Se apaga al dominar y vuelve si el mundo cambia: el riesgo es que lo que sabe no alcance",
+  "ambas": "las dos"
+ },
+ "que_siente": "su energía y su gasto. Cobró, golpe, o sequía. Con la reserva llena sabe que cobró y no cuánto. Lo que NO le llega: que un intento terminó. En MountainCar y Acrobot quedarse sin tiempo no se siente, solo que no cobró; en CartPole la caída sí se siente, como golpe. No se agrega ninguna señal",
+ "literatura": {
+  "a_favor": [
+   "al saciarse, la dopamina ante la comida baja en el estriado ventral y el dorsomedial y no en el dorsolateral, el ventrolateral ni la cola: https://pmc.ncbi.nlm.nih.gov/articles/PMC9171911/figure/fig03",
+   "en pájaros cantores la dopamina codifica el error contra una vara interna, sin comida: https://pmc.ncbi.nlm.nih.gov/articles/PMC5464363",
+   "el refuerzo atado a la competencia es el que mejor guía aprender varias destrezas: https://pmc.ncbi.nlm.nih.gov/articles/PMC3824099"
+  ],
+  "en_contra": [
+   "la dopamina mesolímbica sí sigue el estado, y baja para lo que sacia: https://pmc.ncbi.nlm.nih.gov/articles/PMC4835543",
+   "restar una sola media alcanza para una tarea; con varias hace falta un crítico que prediga lo esperado en cada una: https://pmc.ncbi.nlm.nih.gov/articles/PMC6634722. La forma contra resta una sola media, y la vida de desafíos son varias tareas. La forma piso no resta nada: lo esperado lo pone el crítico, que ve en qué situación está"
+  ]
+ },
+ "prediccion": "piso gana en la secuencia por la razón de la última cita; contra sostiene mejor lo dominado. Sobre la reducida, las dos acortan el atraso",
+ "la_refuta": "que ninguna forma domine antes ni sostenga más que la misma red sin la pieza; y para la causa de 6.38, que con la pieza la reducida siga atrasada contra la entera",
+ "horizonte": "cada forma con gamma 0.97, el vigente, y 0.99. El recorte del error de TD queda en 5",
+ "bases": {
+  "entera": "la 0.4.0",
+  "reducida": "la 0.4.0 sin segunda propagación, ráfaga ni modos. Después, y solo con la forma que quede"
+ },
+ "medidas": {
+  "domina": "pasos hasta la primera racha de aciertos seguidos: 10 en CartPole, MountainCar y Acrobot, 40 en atrapar, 60 en Pong; en la secuencia, los pasos hasta dominar las cinco fases. Si no llega, la vida entera",
+  "sostiene": "de las vidas, cuántas no fallan ni una vez en el último quinto; y la fracción de fallos después de dominar. En la secuencia, el acierto en las 12 visitas y cuántas vidas las pasan todas sin fallar",
+  "acierto": "en CartPole, el intento que llega al límite; en MountainCar y Acrobot, el que llega a la meta; en atrapar, la que atrapa; en Pong, la que devuelve",
+  "hambre_voraz": "en la quietud, segunda mitad de la fase quieta: energía de aprender por paso y cambio de lo que decide, contra la misma red sin la pieza"
+ },
+ "piloto": {
+  "semillas": [
+   73000,
+   73008
+  ],
+  "mundos": [
+   "desafios",
+   "carro",
+   "montana",
+   "acrobot"
+  ],
+  "pesos": [
+   2,
+   6
+  ],
+  "regla": "por forma y horizonte, un solo peso para todos los mundos: el de menor media, entre los cuatro mundos, de pasos hasta dominar sobre los de la misma red sin la pieza; empate a menos de 2 %, el que más sostiene. En ambas, los dos pesos iguales. Las piloto eligen el peso y nada más"
+ },
+ "etapa_1": {
+  "brazos": "la 0.4.0 y las tres formas, con los dos horizontes: ocho",
+  "mundos": {
+   "desafios": [
+    73100,
+    73160
+   ],
+   "calle": [
+    73200,
+    73260
+   ],
+   "carro": [
+    73300,
+    73360
+   ],
+   "montana": [
+    73400,
+    73460
+   ],
+   "acrobot": [
+    73500,
+    73560
+   ],
+   "atrapar": [
+    73600,
+    73660
+   ],
+   "pong": [
+    73700,
+    73760
+   ],
+   "quietud": [
+    73800,
+    73820
+   ],
+   "quietud_carro": [
+    73850,
+    73870
+   ]
+  },
+  "lee": "qué forma y qué horizonte quedan, por la regla 13. Ordena, no confirma"
+ },
+ "etapa_2": {
+  "brazos": "la 0.4.0, la forma que quede, y las dos sobre la reducida",
+  "mundos": {
+   "desafios": [
+    74000,
+    74200
+   ],
+   "calle": [
+    74200,
+    74400
+   ],
+   "carro": [
+    74400,
+    74600
+   ],
+   "montana": [
+    74600,
+    74700
+   ],
+   "acrobot": [
+    74700,
+    74800
+   ],
+   "atrapar": [
+    74800,
+    74900
+   ],
+   "pong": [
+    74900,
+    75100
+   ],
+   "w4": [
+    75100,
+    75500
+   ],
+   "quietud": [
+    75500,
+    75540
+   ],
+   "quietud_carro": [
+    75540,
+    75580
+   ]
+  },
+  "decide": "la regla 13 de README 2.5, contra la vigente y en la vida entera: cuánto tarda en dominar, cuánto acierta y sostiene, cuánto conserva y cuánto gasta"
+ },
+ "confianza": 0.975,
+ "enmienda_1": {
+  "fecha": "2026-12-28, con la etapa 1 corriendo y sin haber leído ninguna de sus vidas",
+  "examen": "en cada juego se repite la misma vida de la etapa 1 y al final una copia congelada juega en un mundo nuevo, sin aprender ni explorar, con el azar de siempre y eligiendo lo mejor. La diferencia entre las dos es lo que el azar tapa; lo que acierta eligiendo lo mejor es lo que aprendió. Se informa por forma y horizonte: fracción de aciertos y vidas que no fallan nunca",
+  "por_que": "en CartPole la red ya sabe y se cae porque sigue probando al azar aunque domine (agent/caida). Que una forma no termine sin fallar no quiere decir que no haya enseñado",
+  "reducida": "los brazos sobre los recuerdos se retoman sobre la 0.5.0"
+ },
+ "enmienda_2": {
+  "fecha": "2026-12-28, después de leer la etapa 1 y sin haber corrido ninguna vida de la etapa 2",
+  "etapa_2": "reemplazada, no se corre. La 0.5.0 trae suficiencia y recuerdos, y siguen el horizonte aprendido, el repaso hacia atrás y el azar que baja: todas tocan la misma cuenta que el premio. Confirmarlo sobre la 0.4.0 no diría si hace falta en la red que queda. Se decide en la red conjunta (agent/version06): la red con todo contra la 0.5.0, y la red con todo menos cada pieza",
+  "elegida": "contra, peso 2. El piso queda descartado"
+ },
+ "enmienda_3": {
+  "fecha": "2026-12-28, con el examen de CartPole completo y el de MountainCar en la vida 20, sin haber leído ninguno",
+  "examen": "CartPole queda con los ocho brazos. En MountainCar y en Pong se examinan cuatro: v04_g97, v04_g99 y los dos con «contra». Atrapar y Acrobot no se examinan",
+  "por_que": "el piso ya está descartado por la enmienda 2, y en Acrobot no falla ninguna forma. La máquina hace falta para la red conjunta, que lleva su propio examen"
+ }
+}

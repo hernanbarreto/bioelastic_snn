@@ -1,0 +1,31 @@
+{
+ "cuando": "2026-12-28, antes de correr ninguna semilla desde la 55000. Se saben dos pilotos con semillas de diseño: 16, 40800 a 40816, con tres redes y racha 60 en esquivar, que la mitad no alcanzaba; y 20, 40820 a 40840, con este mismo guion y racha 40, con entera y entera_sorteada",
+ "pregunta": "con dos experiencias que piden lo contrario ante la misma coordenada, ¿la red elige la que sirve para un tercer desafío, o usa la última?",
+ "mundos": {
+  "atrapar": "el de siempre: gana quien termina debajo de lo que cae",
+  "esquivar": "se ve exactamente lo mismo y gana quien termina a dos columnas o más. Un control programado vive de los dos; al azar acierta 0.20 y 0.46, y quieta 0.19 y 0.39",
+  "que_cambio_de_la_propuesta": "lo que cae aparece en una columna al azar en los dos juegos, y no siempre encima del cuerpo: así no hay nada en lo que se ve que los distinga. Para que un borde o quedarse quieto no salven, hay que apartarse dos columnas",
+  "lineas": "cada experiencia en sus propias líneas del ojo, desde la 0 y desde la 20, alternadas por semilla, para que aprender la segunda no pise a la primera por verse igual. El tercero, desde la 44, que nadie encendió. Sin símbolo"
+ },
+ "vida": "una red nace y vive atrapar, y otra igual vive esquivar; cada una sigue con el otro. Al tercero, atrapar' o esquivar', llegan cinco: la recién nacida, la que vivió solo la que ayuda (techo), solo la que estorba (piso), y las dos en los dos órdenes",
+ "techo_y_piso": "la red con una sola experiencia es la misma que tendría abierta a mano esa rama, sin la otra",
+ "racha": 40, "tope": 40000, "quedarse": 10000,
+ "condiciones": ["entera", "entera_comun", "entera_sorteada", "v04_ctr_soltar", "v04_ctr"],
+ "condiciones_dichas": {"entera": "coordenadas de cada rama", "entera_comun": "una sola para todas", "entera_sorteada": "entera con coordenadas sorteadas al nacer, fijas", "v04_ctr_soltar": "sin marco", "v04_ctr": "los recuerdos solos"},
+ "medidas": {
+  "p100": "acierto en los primeros 100 intentos: decide",
+  "p20": "en los primeros 20",
+  "fallos": "fallos antes de la primera racha de 3 aciertos seguidos en atrapar' o de 7 en esquivar': cuánto tarda en cambiar de experiencia. Al azar esas rachas salen menos de 1 vez en 100 por intento",
+  "pasos": "hasta dominar",
+  "de_que_copia": "la primera vez que decide aprender en el tercero, si parte de una rama de la primera experiencia o de la segunda"
+ },
+ "semillas": {"primera": [55000, 55100], "ampliacion": [55100, 55200]},
+ "regla": {
+  "vale": "por cada tercero y cada red: el techo supera al piso en p100, IC del 97.5 %. Si no, ese desafío no mide nada para esa red y no se lee",
+  "elige": "en los dos órdenes, p100 supera el punto medio entre techo y piso, IC del 97.5 %",
+  "usa_lo_ultimo": "p100 con la que ayuda última supera a p100 con la que estorba última, IC del 97.5 %, y con la que estorba última no supera el punto medio",
+  "ni_una_ni_otra": "lo demás, se informa como está"
+ },
+ "se_espera": "entera usa lo último: en la piloto, atrapar' 0.28 con la que ayuda última y 0.12 con la que estorba última, entre 0.35 y 0.11; esquivar' 0.76 y 0.59, entre 0.84 y 0.37. Con coordenadas comunes el orden pesa menos y queda en el medio. Sin marco o con coordenadas sorteadas, techo y piso no se separan",
+ "limites": ["dos juegos que comparten todo menos la regla", "esquivar es más fácil al azar y más lento de dominar que atrapar", "la versión en que lo que cae se mueve distinto queda para después"]
+}

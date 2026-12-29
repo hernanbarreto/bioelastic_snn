@@ -37,10 +37,10 @@ from typing import NamedTuple
 
 import numpy as np
 
-from .cerebro import DEFECTO_030, DEFECTO_040, CerebroTasas, con_cuerpo
+from .cerebro import DEFECTO_030, DEFECTO_040, DEFECTO_050, CerebroTasas, con_cuerpo
 from .genoma import Genoma
 from .repaso_despierto import MemoriaReciente
-from .senales import Emocion, Homeostasis
+from .senales import Emocion, Homeostasis, Logro
 
 BAJAR, QUIETO, SUBIR = 0, 1, 2
 N_ACTOS = 3
@@ -275,8 +275,11 @@ def codificar(o: ObsPong, cfg: ConfigPong, previo: np.ndarray, accion_previa: in
 # ---------------------------------------------------------------------- versiones del cerebro
 VERSIONES = {
     # el default vigente (README 4.1): salida en log-odds, velocidad por modo 0.3, tasa 0.1, período crítico de
-    # 4 000 pasos, compuerta g3, vuelta que aprende, exploración corregida, recuerdos con repaso repartido, soltar y marco propio
+    # 4 000 pasos, compuerta g3, vuelta que aprende, exploración corregida, recuerdos con repaso repartido, soltar y marco propio,
+    # premio por mejorar, horizonte aprendido, repaso hacia atrás y azar que baja en cada rama
     "default": {},
+    # el default 0.5.0: el mismo, sin las cuatro últimas y con el marco que no vuelve a separar
+    "v050": dict(DEFECTO_050),
     # el default 0.4.0: el mismo, sin recuerdos, soltar ni marco, y durmiendo
     "v040": dict(DEFECTO_040),
     # el default entre 6.26 y 6.37 (paquete 0.3.0): tasa 0.3, sin la vuelta que aprende ni la exploración
@@ -302,9 +305,9 @@ BASE: dict = {}
 def base_anterior(paquete: str = "0.2.0") -> None:
     """Para los experimentos medidos contra un default anterior: en este proceso, «default» y las versiones que parten de él
     vuelven a ser las de ese paquete. Se llama solo al correr el experimento, no al importarlo."""
-    if paquete not in ("0.2.0", "0.3.0", "0.4.0"):
+    if paquete not in ("0.2.0", "0.3.0", "0.4.0", "0.5.0"):
         raise ValueError(f"no hay un default {paquete!r}")
-    BASE.update(DEFECTO_040 if paquete == "0.4.0" else DEFECTO_030, **({"sueno": None} if paquete == "0.2.0" else {}))
+    BASE.update({"0.5.0": DEFECTO_050, "0.4.0": DEFECTO_040}.get(paquete, DEFECTO_030), **({"sueno": None} if paquete == "0.2.0" else {}))
 
 
 def config_version(version: str) -> dict:
@@ -330,6 +333,7 @@ class AgentePong:
                                 sentidos=np.arange(n_sentidos(cfg)), **kw)
         self.homeo = Homeostasis(g)
         self.emo = Emocion(g, tendencia=tendencia)
+        self.logro = Logro(self.red.precios, **self.red.logro) if self.red.logro else None      # el resultado como premio (README 6.42)
         # repaso despierto (README 6.25): la memoria reciente la guarda el mundo, no el cerebro
         self.memoria = MemoriaReciente.para(self.red)
         self.previo = np.zeros(cfg.sitios)
@@ -350,6 +354,9 @@ class AgentePong:
             self.E_prev = o.E
         Dp, Dn = self._impulso(self.E_prev), self._impulso(o.E)
         r = g.g_recompensa * min(Dp - Dn, Dp)
+        if self.logro is not None:
+            r = self.logro.paso(o.E, self.spikes, self.sinapsis, r)
+            self.red.bien = max(self.logro.u, 0.0)
         self.E_prev = o.E
         hambre = float(np.clip(2.0 * (g.E_eq - o.E) / g.E_eq, 0.0, 1.0))
         self.emo.paso(r, abs(r))
@@ -360,7 +367,7 @@ class AgentePong:
         x = codificar(o, cfg, self.previo, self.accion, hambre)
         V = self.red.percibir(x, None)
         if self.V_prev is not None:
-            delta = r + g.gamma * V - self.V_prev
+            delta = r + getattr(self.red, "gamma", g.gamma) * V - self.V_prev
             self.red.aprender(delta, self.emo.ganancia())
         self.V_prev = V
         if self.memoria is not None:

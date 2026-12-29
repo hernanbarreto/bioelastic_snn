@@ -2,6 +2,8 @@
 
 use std::collections::VecDeque;
 
+use crate::turnos::Turnos;
+
 use crate::azar::Azar;
 use crate::blas::{ddot, dgemv, sdot};
 use crate::mate::Funciones;
@@ -27,6 +29,10 @@ pub struct ConfRamas {
     pub desmiente: bool,
     pub contrasta: bool,
     pub vuelve: bool,
+    /// Probar por turnos lo que saben las otras ramas (turnos.rs).
+    pub turnos: bool,
+    /// Al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa.
+    pub separa: bool,
     pub mantiene: bool,
     pub igual: f64,
     pub n_casos: usize,
@@ -51,6 +57,8 @@ impl Default for ConfRamas {
             desmiente: false,
             contrasta: false,
             vuelve: false,
+            turnos: false,
+            separa: false,
             mantiene: false,
             igual: 0.08,
             n_casos: 32,
@@ -170,6 +178,8 @@ pub struct Rama {
     k: i64,
     vueltas: i32,
     rango: Option<f64>,
+    /// Cuál de las cuentas es la suya.
+    cuenta: usize,
     /// Percepciones de su situación.
     casos: Vec<Vec<u8>>,
     /// Búsquedas seguidas en que se la probó y no se la eligió.
@@ -292,6 +302,8 @@ pub struct Ramas {
     contrasta: bool,
     /// Si buscó mientras aprendía y ninguna sirvió, sigue desde lo último que aprendió, salvo que una a medias sea de esto.
     vuelve: bool,
+    /// La pone la red, si tiene marco.
+    pub turnos: Option<Turnos>,
     lados: Vec<Lado>,
     /// De quién son esos lados; ninguna si es una copia nueva.
     duena: Option<usize>,
@@ -310,6 +322,9 @@ pub struct Ramas {
     pub todas: Vec<Rama>,
     pub r: Vec<usize>,
     pub actual: Option<usize>,
+    /// Con cada rama abierta, cuánto le pasa lo malo y lo peor que le fue; y cuál es la de la abierta. Una copia nueva empieza de cero.
+    pub cuentas: Vec<[f64; 4]>,
+    pub cuenta: usize,
     pub prueba: bool,
     cola: Vec<usize>,
     aguante: Vec<(f64, usize)>,
@@ -407,6 +422,7 @@ impl Ramas {
             desmiente: c.desmiente,
             contrasta: c.contrasta,
             vuelve: c.vuelve,
+            turnos: None,
             lados: Vec::new(),
             duena: None,
             aviso: None,
@@ -421,6 +437,8 @@ impl Ramas {
             todas: Vec::new(),
             r: Vec::new(),
             actual: None,
+            cuentas: vec![[0.0; 4]],
+            cuenta: 0,
             prueba: false,
             cola: Vec::new(),
             aguante: Vec::new(),
@@ -709,9 +727,25 @@ impl Ramas {
         self.practica.as_ref().is_some_and(|p| p.fase == Fase::Practica)
     }
 
+    /// Lo que hace la que tiene el turno.
+    pub fn actua(&mut self, wa: &[f64], phi: &[f64], logit: &mut [f64]) {
+        let t = self.turnos.as_mut().unwrap();
+        let otro = t.activa.map(|i| &self.todas[i].pesos.wa[..]);
+        t.actua(wa, otro, phi, logit);
+    }
+
+    pub fn resultado(&mut self, cobro: bool, pierde: bool, wa: &mut [f64]) -> f64 {
+        let (todas, abierta) = (&self.todas, self.actual);
+        let ramas = self.r.iter().copied().filter(|&i| Some(i) != abierta);
+        self.turnos.as_mut().unwrap().resultado(cobro, pierde, wa, ramas, |i| &todas[i].pesos.wa[..], todas.len())
+    }
+
     // ------------------------------------------------------------------ guardar y abrir
     /// Lo que sabe la rama abierta, a la memoria.
     pub fn guardar(&mut self, v: &mut Vivos, alcanza: bool) -> usize {
+        if let Some(t) = self.turnos.as_mut() {
+            t.olvidar();
+        }
         let i = match self.actual {
             None => {
                 if self.r.len() >= self.maximo {
@@ -730,6 +764,7 @@ impl Ramas {
                     k: 0,
                     vueltas: 0,
                     rango: None,
+                    cuenta: self.cuenta,
                     casos: Vec::new(),
                     saltos: 0,
                     iguales: std::mem::take(&mut self.heredadas),
@@ -756,6 +791,7 @@ impl Ramas {
         if self.reconoce != Reconoce::No && self.contadas >= self.minimo {
             self.todas[i].rango = Some(self.piso);
         }
+        self.todas[i].cuenta = self.cuenta;
         if self.mantiene {
             self.todas[i].casos = self.casos.iter().cloned().collect();
         }
@@ -773,8 +809,12 @@ impl Ramas {
             self.duena = Some(i);
         }
         v.poner(&self.todas[i].pesos);
+        if let Some(t) = self.turnos.as_mut() {
+            t.abrir();
+        }
         let visto = self.todas[i].visto.clone();
         self.abierta = self.t;
+        self.cuenta = self.todas[i].cuenta;
         self.desde(&visto);
         self.n
     }
@@ -928,6 +968,10 @@ impl Ramas {
             && self.dejada != Some(mejor)
             && (mejor == self.aguante[0].1 || (self.reconoce != Reconoce::No && self.normal(&self.cerca, mejor)));
         self.actual = sigue.then_some(mejor);
+        if !sigue {
+            self.cuentas.push([0.0; 4]);
+            self.cuenta = self.cuentas.len() - 1;
+        }
         self.dejada = None;
         self.prueba = false;
         self.elegida(mejor);
@@ -967,6 +1011,10 @@ impl Ramas {
         let es_suya = es_suya && self.dejada == Some(mejor);
         let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor));
         self.actual = sigue.then_some(mejor);
+        if !sigue {
+            self.cuentas.push([0.0; 4]);
+            self.cuenta = self.cuentas.len() - 1;
+        }
         if !sigue {
             self.lados.clear();
             self.duena = None;

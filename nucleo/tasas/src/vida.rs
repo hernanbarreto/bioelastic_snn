@@ -3,6 +3,7 @@
 
 use serde_json::{json, Value};
 
+use crate::senales::ConfLogro;
 use crate::agente::Agente;
 use crate::agente_w4::{AgenteW4, GenesW4, Preparacion};
 use crate::cerebro::{mayor, Cerebro, ConfCerebro, Genes};
@@ -28,9 +29,15 @@ pub struct ConfVida {
     pub cerebro: ConfCerebro,
     #[serde(default)]
     pub tendencia: f64,
+    /// El resultado del propio desafío como premio.
+    #[serde(default)]
+    pub logro: Option<ConfLogro>,
     pub pasos: u64,
     #[serde(default)]
     pub serie: u64,
+    /// Pasos de cada examen al terminar la vida, con la red congelada: con su azar y eligiendo lo mejor. 0: no se examina.
+    #[serde(default)]
+    pub examen: u64,
     /// Guarda, paso a paso, acto, spikes, sinapsis, energía y valor (para comparar con la referencia).
     #[serde(default)]
     pub registrar: bool,
@@ -153,8 +160,9 @@ impl Ventana for PongAnotado {
     }
 }
 
-fn vivir(mut m: impl Ventana, c: ConfVida, fx: Funciones) -> Result<Value, String> {
-    let mut ag = Agente::nuevo(&m, c.semilla, c.genes, c.cerebro, c.tendencia, fx)?;
+fn vivir<M: Ventana>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Result<Value, String> {
+    let mut m = nace(c.semilla);
+    let mut ag = Agente::nuevo(&m, c.semilla, c.genes, c.cerebro, c.tendencia, fx)?.con_logro(&c.logro);
     let (mut spk, mut syn, mut vs) = (0.0, 0.0, 0.0);
     let mut serie = Vec::new();
     let mut registro: Vec<(usize, f64, f64, f64, f64)> = Vec::with_capacity(if c.registrar { c.pasos as usize } else { 0 });
@@ -184,7 +192,29 @@ fn vivir(mut m: impl Ventana, c: ConfVida, fx: Funciones) -> Result<Value, Strin
     if c.registrar {
         r["registro"] = json!(registro);
     }
+    for (nombre, sin_azar) in [("azar", false), ("mejor", true)] {
+        if c.examen > 0 {
+            r["examen"][nombre] = examinar(&ag, nace(c.semilla + 500_000), sin_azar, c.examen);
+        }
+    }
     Ok(r)
+}
+
+/// Una copia congelada juega en un mundo nuevo: lo que sabe, sin aprender ni explorar; con `sin_azar`, eligiendo siempre lo mejor.
+fn examinar(ag: &Agente, mut m: impl Ventana, sin_azar: bool, pasos: u64) -> Value {
+    let mut q = ag.para_examen();
+    q.sin_azar = sin_azar;
+    for _ in 0..pasos {
+        let (a, s, y) = q.paso(&mut m);
+        m.paso(a, s, y);
+        m.anotar();
+        if !m.vivo() {
+            break;
+        }
+    }
+    let mut r = json!({"episodios": m.episodios(), "pasos": m.t()});
+    m.agregar(&mut r);
+    r
 }
 
 /// Lo que se devuelve de una vida.
@@ -208,13 +238,12 @@ pub(crate) fn resumir(m: &impl Ventana, ag: &Agente, spk: f64, syn: f64, serie: 
 
 /// Corre una vida entera.
 pub fn correr(c: ConfVida, fx: Funciones) -> Result<Value, String> {
-    let s = c.semilla;
     match c.mundo.clone() {
-        ConfMundo::Pong(k) => vivir(PongAnotado { m: pong::Pong::nuevo(k, s, fx), golpes: 0, errores: 0 }, c, fx),
-        ConfMundo::Carro(k) => vivir(carro::Carro::nuevo(k, s, fx), c, fx),
-        ConfMundo::Montana(k) => vivir(montana::Montana::nueva(k, s, fx), c, fx),
-        ConfMundo::Acrobot(k) => vivir(acrobot::Acrobot::nuevo(k, s, fx), c, fx),
-        ConfMundo::Atrapar(k) => vivir(atrapar::Atrapar::nuevo(k, s), c, fx),
+        ConfMundo::Pong(k) => vivir(|s| PongAnotado { m: pong::Pong::nuevo(k.clone(), s, fx), golpes: 0, errores: 0 }, c, fx),
+        ConfMundo::Carro(k) => vivir(|s| carro::Carro::nuevo(k.clone(), s, fx), c, fx),
+        ConfMundo::Montana(k) => vivir(|s| montana::Montana::nueva(k.clone(), s, fx), c, fx),
+        ConfMundo::Acrobot(k) => vivir(|s| acrobot::Acrobot::nuevo(k.clone(), s, fx), c, fx),
+        ConfMundo::Atrapar(k) => vivir(|s| atrapar::Atrapar::nuevo(k.clone(), s), c, fx),
     }
 }
 
@@ -230,6 +259,9 @@ pub struct ConfVidaW4 {
     pub preparacion: Preparacion,
     pub cerebro: ConfCerebro,
     pub tendencia: f64,
+    /// El resultado del propio desafío como premio.
+    #[serde(default)]
+    pub logro: Option<ConfLogro>,
     pub horizonte: u64,
     pub crianza: u64,
     #[serde(rename = "E_cria")]
@@ -243,7 +275,7 @@ pub struct ConfVidaW4 {
 /// Devuelve lo que se fue anotando; las medidas salen de ahí en Python, con el código de la referencia.
 pub fn correr_w4(c: ConfVidaW4, fx: Funciones) -> Result<Value, String> {
     let k = c.mundo.fuentes.len();
-    let mut ag = AgenteW4::nuevo(k, c.semilla, c.genes, c.genes_w4, &c.preparacion, c.cerebro, c.tendencia, fx)?;
+    let mut ag = AgenteW4::nuevo(k, c.semilla, c.genes, c.genes_w4, &c.preparacion, c.cerebro, c.tendencia, fx)?.con_logro(&c.logro);
     let mut m = w4::W4::nuevo(c.mundo, c.semilla_mundo);
     let (mut gasto, mut racion, mut ingreso, mut spk, mut syn) = (0.0, 0.0, 0.0, 0.0, 0.0);
     let mut apuestas = [[0u64; 2]; 3];

@@ -82,6 +82,8 @@ hasta ahí: dos situaciones que se ven parecidas, o una vista que cambia con có
 Volver a lo último (vuelve=True). Al buscar mientras aprende y no encontrar, la red seguía desde la que más había aguantado, que podía ser vieja:
 perdía lo aprendido desde entonces. Ahora sigue desde lo último que aprendió, salvo que una probada quedó a medias y lo que ve es lo suyo. Una
 completa que falló acá no es la de esto. Si lo que ve no es lo suyo, sigue en una copia: la que dejó queda como estaba. Hace falta donde se falla seguido, como en W4: existir cuesta energía, y cada paso sin comer es un fallo.
+Turnos (turnos=True): turnos.py. Separar (separa=True). El marco recuerda qué líneas se encendieron juntas alguna vez, porque esas no son lugares de una
+misma cosa. CartPole enciende muchas a la vez, y en las mismas líneas Pong ya no ubicaba nada. Al abrir otra rama ese recuerdo empieza de nuevo.
 A mano (orden="mano"). Guardado y a mano son dos cosas distintas. La vista propone las que se guardaron viendo esto; entre ellas no distingue, y
 se prueba primero la que está más a mano: cada vez que sirvió pesa la inversa del tiempo que pasó desde entonces. Lo frecuente y lo reciente
 sube, lo viejo baja y nunca llega a cero. Solo ordena: no borra ni degrada. La inversa es la potencia más simple, sin escala de tiempo que elegir;
@@ -120,7 +122,7 @@ from .practica import Practica
 
 
 class Rama:
-    __slots__ = ("alcanza", "casos", "iguales", "k", "marcas", "mejoraba", "n", "pesos", "rango", "saltos", "tasa", "usada", "usos", "visto", "vueltas")
+    __slots__ = ("alcanza", "casos", "cuenta", "iguales", "k", "marcas", "mejoraba", "n", "pesos", "rango", "saltos", "tasa", "usada", "usos", "visto", "vueltas")
 
     def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
         self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
@@ -129,6 +131,7 @@ class Rama:
         self.usos = [int(usada)]                # el último paso de cada vez que sirvió
         self.n, self.k, self.vueltas = 0.0, 0, 0        # en reposo: oportunidades, fallos y prácticas sin mejorar (practica.py)
         self.casos: list[np.ndarray] = []       # percepciones de su situación, en uint8 (mantiene)
+        self.cuenta = [0.0, 0.0, 0.0, 0.0]                # con ella abierta: cuánto le pasa lo malo, y lo peor que le fue (pulso_por="rama")
         self.saltos = 0                         # búsquedas seguidas en que se la probó y no se la eligió
         self.iguales: list[Rama] = []           # las que se ven igual aunque el rango no lo diga: lo mostraron los fallos (reconoce="ver")
         self.marcas: dict[int, tuple[float, int]] = {}      # contrasta: por id de otra, lo más que se le pareció esto, y en cuántos tramos
@@ -156,12 +159,15 @@ class Ramas:
                  practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False,
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
-                 mejora: bool = False):
+                 mejora: bool = False, turnos: bool = False, separa: bool = False):
+        self.turnos, self.con_turnos = None, bool(turnos)         # la pone la red, que sabe dónde está el marco en el actor (turnos.py)
+        self.separa = bool(separa)              # al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa
         if mejora and not directa:
             raise ValueError("mejora: solo con la práctica directa")
         if vuelve and reconoce != "ver":
             raise ValueError("vuelve: solo con reconoce ver")
         self.vuelve = bool(vuelve)
+        self.cuenta = [0.0, 0.0, 0.0, 0.0]                # la de la rama abierta; en una copia nueva empieza de cero
         self.estaba: Rama | None = None         # la que estaba abierta cuando se quedó sin energía que contar (sin_energia)
         if orden not in ("vista", "mano", "azar"):
             raise ValueError(f"orden {orden!r}: vista, mano o azar")
@@ -392,6 +398,8 @@ class Ramas:
     # ------------------------------------------------------------------ guardar y abrir
     def guardar(self, alcanza: bool) -> int:
         """Lo que sabe la rama abierta, a la memoria."""
+        if self.turnos is not None:
+            self.turnos.olvidar()
         r = self.actual
         if r is None:
             if len(self.R) >= self.maximo:
@@ -413,6 +421,7 @@ class Ramas:
             r.rango = float(self.piso)
         if self.mantiene:
             r.casos = list(self.casos)
+        r.cuenta = self.cuenta
         self.historia.append((self.t, "guarda" if alcanza else "guarda a medias", len(self.R)))
         if self.mantiene:
             self._juntar()
@@ -425,6 +434,9 @@ class Ramas:
         for w, a in zip(self.vivos, r.pesos):
             w[...] = a
         self.abierta = self.t
+        self.cuenta = r.cuenta
+        if self.turnos is not None:
+            self.turnos.abrir()
         self._desde(r.visto)
         return self.n
 
@@ -519,6 +531,8 @@ class Ramas:
         sigue = not mejor.alcanza and mejor is not self.dejada and (
             mejor is self.aguante[0][1] or (self.reconoce and self._normal(self.cerca, mejor)))
         self.actual, self.dejada = mejor if sigue else None, None
+        if not sigue:
+            self.cuenta = [0.0, 0.0, 0.0, 0.0]
         self.prueba = False
         self._elegida(mejor, [q for _, q in self.aguante])
         self._desde(self.cerca)
@@ -544,6 +558,8 @@ class Ramas:
         n = self._abrir(mejor)
         sigue = not mejor.alcanza and ((es_suya and mejor is d) or self._normal(self.cerca, mejor))
         self.actual, self.dejada = mejor if sigue else None, None
+        if not sigue:
+            self.cuenta = [0.0, 0.0, 0.0, 0.0]
         if not sigue:
             self.lados, self.duena = [], None
         self.prueba = False
@@ -600,7 +616,7 @@ class Ramas:
             self.anota("ve otra a oscuras")
         else:
             self.anota("a oscuras")
-            self.actual, self.lados, self.duena = None, [], None
+            self.actual, self.lados, self.duena, self.cuenta = None, [], None, [0.0, 0.0, 0.0, 0.0]
             self._desde(self.cerca)
             suf.poner(False)
         self.prueba, self.cola, self.aguante, self.dejada, self.partida, self.aviso = False, [], [], None, None, None
