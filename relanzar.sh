@@ -32,3 +32,4 @@ pgrep -f "cola_examen_sabe.sh w4 QELD" >/dev/null || ( cd /home/claude/wt/memori
 pgrep -f "cola_premio.sh" >/dev/null || ( cd /home/claude/control && setsid nohup bash /home/claude/control/cola_premio.sh >> /home/claude/wt/videos060/results/cola_premio.log 2>&1 < /dev/null & )   # el premio hasta las ocultas: confirmación (a7bef)
 pgrep -f "cola_premio2.sh" >/dev/null || ( cd /home/claude/control && setsid nohup bash /home/claude/control/cola_premio2.sh >> /home/claude/wt/videos060/results/cola_premio2.log 2>&1 < /dev/null & )   # azar repartido en Breakout y W4 del premio; espera a la anterior
 pgrep -f "bancos060.py correr" >/dev/null || ( cd /home/claude/wt/videos060 && setsid nohup bash experiments/cola_bancos060.sh >> results/cola_bancos060.log 2>&1 < /dev/null & )   # MNIST permutado, 17 tareas
+lanzar deuda cola_deuda.sh results/deuda/cola.log       # la deuda (notar que se vacía aunque siga cobrando) en W4, 3 000 pares
