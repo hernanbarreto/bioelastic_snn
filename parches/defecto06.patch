@@ -1,0 +1,25 @@
+diff --git a/experiments/diag_w4_conjunta.py b/experiments/diag_w4_conjunta.py
+index 261850d8..f0a497d9 100644
+--- a/experiments/diag_w4_conjunta.py
++++ b/experiments/diag_w4_conjunta.py
+@@ -11,14 +11,19 @@ con_nucleo.preparar_entorno()
+ import exp_conjunta as J  # noqa: E402
+ import numpy as np  # noqa: E402
+ 
++SOLA = {f"solo_{n}": {**J.X.CONDICIONES["v05_sep"], **q} for n, q in J.C["piezas"].items()}
+ VARIANTES = {}
+ SAL = J.N.RAIZ / "results" / "conjunta" / "diag_w4"
+ 
+ 
++def argumentos(b: str) -> dict:
++    return {**J.brazo("todo"), **VARIANTES[b]} if b in VARIANTES else SOLA.get(b) or J.brazo(b)
++
++
+ def vida(b: str, s: int) -> dict:
+     f = SAL / b / f"s{s}.json"
+     if not f.exists():
+-        r = J.N.vida_w4(J.X.con_cuerpo({**J.brazo("todo"), **VARIANTES[b]} if b in VARIANTES else J.brazo(b), "w4"), s)
++        r = J.N.vida_w4(J.X.con_cuerpo(argumentos(b), "w4"), s)
+         J.N.XF._guardar(f, r)
+     return json.loads(f.read_text())
+ 

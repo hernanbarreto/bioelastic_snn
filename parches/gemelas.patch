@@ -1,0 +1,236 @@
+diff --git a/experiments/exp_desafios.py b/experiments/exp_desafios.py
+index 4030d823..c0ae25a2 100644
+--- a/experiments/exp_desafios.py
++++ b/experiments/exp_desafios.py
+@@ -97,6 +97,7 @@ CONDICIONES.update(v04_sol=dict(_V04, **_SOL), v04_sol_mar=dict(_V04, **_SOL, **
+                    entera=dict(CONDICIONES["v04_ctr"], **_SOL, **_MAR, marco_rama=True),
+                    entera_got=dict(CONDICIONES["v04_ctr_got"], **_SOL, **_MAR, marco_rama=True))
+ # la red entera con las dos correcciones: vuelve a lo último que aprendió, y practica mientras mejore
++CONDICIONES.update(entera_cae=dict(CONDICIONES["entera"], ramas=dict(_MEJ, cae=True)))
+ CONDICIONES.update(entera_vue=dict(CONDICIONES["entera"], ramas=_VUE), entera_mej=dict(CONDICIONES["entera"], ramas=_MEJ),
+                    entera_mej_has=dict(CONDICIONES["entera"], ramas=_MEJ, sueno={**SUENO_DEFECTO, "hasta_ramas": True}))
+ # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
+diff --git a/nucleo/tasas/src/ramas.rs b/nucleo/tasas/src/ramas.rs
+index c9348fcf..9b2630ad 100644
+--- a/nucleo/tasas/src/ramas.rs
++++ b/nucleo/tasas/src/ramas.rs
+@@ -27,6 +27,7 @@ pub struct ConfRamas {
+     pub desmiente: bool,
+     pub contrasta: bool,
+     pub vuelve: bool,
++    pub cae: bool,
+     pub mantiene: bool,
+     pub igual: f64,
+     pub n_casos: usize,
+@@ -51,6 +52,7 @@ impl Default for ConfRamas {
+             desmiente: false,
+             contrasta: false,
+             vuelve: false,
++            cae: false,
+             mantiene: false,
+             igual: 0.08,
+             n_casos: 32,
+@@ -146,6 +148,19 @@ impl Vivos<'_> {
+     }
+ }
+ 
++/// Lo que cobra por paso la rama abierta, y cuánto llegó a caer por debajo de eso estando en lo suyo.
++#[derive(Clone, Default)]
++struct Rinde {
++    media: f64,
++    pasos: u64,
++    s: f64,
++    tramo: f64,
++    espera: VecDeque<f64>,
++    marca: f64,
++    n: u64,
++    mejor: f64,
++}
++
+ /// Contraste entre la rama abierta y otra guardada: cuánto más se parece lo que ve a la otra, acumulado desde cero.
+ #[derive(Clone)]
+ struct Lado {
+@@ -181,6 +196,9 @@ pub struct Rama {
+     /// Lo que cobró por paso la mejor vuelta de práctica, y si la última todavía mejoraba.
+     tasa: Option<f64>,
+     mejoraba: bool,
++    /// Se guardó cobrando más de lo que perdía.
++    sirvio: bool,
++    rinde: Rinde,
+ }
+ 
+ fn parecido(a: &[f64], b: &[f64]) -> f64 {
+@@ -292,6 +310,13 @@ pub struct Ramas {
+     contrasta: bool,
+     /// Si buscó mientras aprendía y ninguna sirvió, sigue desde lo último que aprendió, salvo que una a medias sea de esto.
+     vuelve: bool,
++    /// Lo que servía y de golpe cobra menos se deja como estaba: prueba las que se ven igual y, si ninguna, aprende en una copia.
++    cae: bool,
++    rinde: Rinde,
++    cayo: Option<usize>,
++    /// Cuántas veces se abrió una rama.
++    abiertas: u64,
++    origen: Option<usize>,
+     lados: Vec<Lado>,
+     /// De quién son esos lados; ninguna si es una copia nueva.
+     duena: Option<usize>,
+@@ -406,6 +431,11 @@ impl Ramas {
+             desmiente: c.desmiente,
+             contrasta: c.contrasta,
+             vuelve: c.vuelve,
++            cae: c.cae,
++            rinde: Rinde::default(),
++            cayo: None,
++            abiertas: 0,
++            origen: None,
+             lados: Vec::new(),
+             duena: None,
+             aviso: None,
+@@ -710,7 +740,7 @@ impl Ramas {
+         let i = match self.actual {
+             None => {
+                 if self.r.len() >= self.maximo {
+-                    let clave = |i: &usize| (self.todas[*i].alcanza, self.todas[*i].usada);
++                    let clave = |i: &usize| (self.todas[*i].alcanza, self.todas[*i].sirvio, self.todas[*i].usada);
+                     let viejo = *self.r.iter().min_by_key(|i| clave(i)).unwrap();
+                     self.r.retain(|q| *q != viejo);
+                     self.historia.push((self.t, "borra", self.r.len() as i64));
+@@ -731,6 +761,8 @@ impl Ramas {
+                     marcas: Vec::new(),
+                     tasa: None,
+                     mejoraba: true,
++                    sirvio: false,
++                    rinde: Rinde::default(),
+                 });
+                 let i = self.todas.len() - 1;
+                 self.r.push(i);
+@@ -767,6 +799,10 @@ impl Ramas {
+             self.guardar_marcas();
+             self.duena = Some(i);
+         }
++        self.abiertas += 1;
++        self.rinde = self.todas[i].rinde.clone();
++        (self.rinde.s, self.rinde.tramo) = (0.0, 0.0);
++        self.rinde.espera.clear();
+         v.poner(&self.todas[i].pesos);
+         let visto = self.todas[i].visto.clone();
+         self.abierta = self.t;
+@@ -864,7 +900,8 @@ impl Ramas {
+         };
+         self.aguante.clear();
+         // la abierta acaba de mostrar que no alcanza: no se la vuelve a probar, y es de donde se sigue
+-        self.vino = self.actual.filter(|&i| self.reconoce == Reconoce::Ver && suf.fallo && !self.prueba && self.todas[i].alcanza);
++        self.vino = self.actual.filter(|&i| self.reconoce == Reconoce::Ver && suf.fallo && !self.prueba && self.todas[i].alcanza).or(self.cayo);
++        self.origen = self.vino;
+         self.dudosa = self.salida < self.cada;
+         self.heredadas.clear();
+         self.historia.push((self.t, "recuerda", self.cola.len() as i64));
+@@ -882,7 +919,7 @@ impl Ramas {
+         if self.reconoce == Reconoce::Ver {
+             // las que se guardaron viendo esto; si ninguna, las que dejó `recordar`
+             let probada = |i: usize| self.vino == Some(i) || self.aguante.iter().any(|q| q.1 == i);
+-            let c: Vec<usize> = self.r.iter().copied().filter(|&i| !probada(i) && self.normal(&self.cerca, i)).collect();
++            let c: Vec<usize> = self.r.iter().copied().filter(|&i| !probada(i) && (self.normal(&self.cerca, i) || self.cae && self.origen.is_some_and(|d| self.se_ven_igual(d, i)))).collect();
+             self.cola = if c.is_empty() { self.cola.iter().copied().filter(|&i| !probada(i)).collect() } else { self.entre_iguales(c) };
+             if self.cola.is_empty() {
+                 return self.a_aprender(v);
+@@ -961,7 +998,12 @@ impl Ramas {
+         self.vanas = if vuelve && !self.contrasta { self.vanas + 1 } else { 0 };
+         let es_suya = es_suya && self.dejada == Some(mejor);
+         let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor));
++        let sigue = sigue && self.cayo != Some(mejor);
++        self.cayo = None;
+         self.actual = sigue.then_some(mejor);
++        if !sigue {
++            self.rinde = Rinde::default();
++        }
+         if !sigue {
+             self.lados.clear();
+             self.duena = None;
+@@ -1003,7 +1045,10 @@ impl Ramas {
+         if suf.fallo {
+             self.intento = 0;
+         }
+-        let aviso = if self.contrasta { self.avisa() } else { None };
++        let mut aviso = if self.contrasta { self.avisa() } else { None };
++        if self.cae && self.prueba && aviso.is_some_and(|x| self.aguante.iter().any(|q| q.1 == x.0)) {
++            aviso = None; // esa ya se probó en esta búsqueda y no alcanzó
++        }
+         if self.reconoce == Reconoce::Ver && suf.premio > 0.0 && if self.contrasta { aviso.is_some() } else { self.otra_situacion() } {
+             // cambió el desafío, y no hizo falta fallar: lo que se ve es de otra
+             if let Some((i, _)) = aviso {
+@@ -1044,6 +1089,12 @@ impl Ramas {
+                 return (n + m as f64, otra);
+             }
+         }
++        if self.cae && !self.prueba && !sabe && !antes && suf.premio > 0.0 {
++            let abierta = self.abiertas;
++            if let Some(q) = self.rendir(v, suf) {
++                return (n + q as f64, self.abiertas != abierta);
++            }
++        }
+         if self.prueba {
+             self.van += 1.0 / suf.oportunidad();
+             self.suya = self.suya || (self.reconoce != Reconoce::No && self.normal(&self.cerca, self.actual.unwrap()));
+@@ -1103,7 +1154,9 @@ impl Ramas {
+             let lejos = self.salida > 0 || propio && self.contadas >= self.minimo && parecido(&self.cerca, &self.propio) < self.piso;
+             self.lejos = if lejos { self.lejos + 1 } else { 0 };
+             self.fuera = if matches!(self.reconoce, Reconoce::Previo | Reconoce::Ahora) && self.salio() { self.fuera + 1 } else { 0 };
+-            if self.lejos >= 2 || self.fuera >= 2 {
++            // lo que nunca sirvió no es un recuerdo: sigue aprendiendo ahí, sin guardarlo ni buscar
++            let nada = self.cae && !self.actual.is_some_and(|i| self.todas[i].sirvio);
++            if !nada && self.lejos >= 2 || self.fuera >= 2 {
+                 let m = self.guardar(v, false);
+                 self.dejada = self.actual;
+                 self.partida = None;
+@@ -1113,6 +1166,50 @@ impl Ramas {
+         (n, false)
+     }
+ 
++    /// Mientras aprende: guarda cuando anda mejor que nunca, y nota si de golpe cobra menos. La caída se mide contra las que tuvo estando en lo suyo.
++    fn rendir(&mut self, v: &mut Vivos, suf: &mut Suficiencia) -> Option<usize> {
++        let x = if suf.ingreso.abs() > 0.01 * suf.gasto { suf.ingreso } else { 0.0 };
++        let r = &mut self.rinde;
++        r.pasos += 1;
++        r.media += self.a_l.max(1.0 / r.pasos as f64) * (x - r.media);
++        r.s = (r.s + r.media - x).max(0.0);
++        r.tramo = r.tramo.max(r.s);
++        if r.pasos % self.cada == 0 {
++            r.espera.push_back(r.tramo);
++            r.tramo = r.s;
++            if r.espera.len() > self.espera {
++                r.marca = r.marca.max(r.espera.pop_front().unwrap());
++                r.n += 1;
++            }
++        }
++        let sirvio = self.actual.is_some_and(|i| self.todas[i].sirvio);
++        if sirvio && r.n >= self.espera as u64 && r.s > 2.0 * r.marca {
++            self.cayo = self.actual;
++            self.dejada = None;
++            self.partida = None;
++            let i = self.actual.unwrap();
++            self.todas[i].usada = self.t;
++            self.usar(i);
++            self.anota("cae");
++            let m = self.recordar(v, suf);
++            return Some(m);
++        }
++        if r.pasos % self.cada == 0 && r.n > 0 && r.media > 0.0 && r.media > r.mejor {
++            r.mejor = r.media;
++            let h = self.historia.len();
++            let nueva = self.actual.is_none();
++            let m = self.guardar(v, false);
++            let i = self.actual.unwrap();
++            self.todas[i].sirvio = true;
++            self.todas[i].rinde = self.rinde.clone();
++            if !nueva {
++                self.historia.truncate(h);
++            }
++            return Some(m);
++        }
++        None
++    }
++
+     /// Termina una práctica con la original puesta y la apaga: para examinar lo que sabe.
+     pub fn sin_practica(&mut self, v: &mut Vivos) {
+         if let Some(p) = self.practica.take() {

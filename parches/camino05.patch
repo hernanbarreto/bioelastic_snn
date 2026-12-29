@@ -1,0 +1,15 @@
+diff --git a/experiments/camino.py b/experiments/camino.py
+index 815f3d92..68ac1b01 100644
+--- a/experiments/camino.py
++++ b/experiments/camino.py
+@@ -47,7 +47,9 @@ BRAZOS = {"default": {}, "g98": g(gamma=0.98), "g99": g(gamma=0.99), "g995": g(g
+           "hcrbm": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "rastro_malo": True, "media": True},
+           **{f"hcrbp{int(100 * x)}": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "rastro_malo": True, "pulso": x} for x in (0.1, 0.2, 0.4)},
+           **{f"hcrbp20{q[0]}": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "rastro_malo": True, "pulso": 0.2, "pulso_por": q} for q in ("fallo", "ambos", "margen")},
+-          "p20": {"pulso": 0.2},
++          "hcrp20f": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "pulso": 0.2, "pulso_por": "fallo"},
++          "p20": {"pulso": 0.2}, "p20f": {"pulso": 0.2, "pulso_por": "fallo"},
++          "hcrp20": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "pulso": 0.2},
+           "hcrb30": {"horizonte": 1.0, "consecuencia": True, "rastro": 30.0, "rastro_malo": True},
+           "g995rb": {**g(gamma=0.995), "rastro": 10.0, "rastro_malo": True},
+           "hcs": {"horizonte": 1.0, "consecuencia": True, "suerte": True},
