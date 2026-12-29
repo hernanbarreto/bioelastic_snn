@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 
 use crate::desafios::{correr_cadena, correr_desafios, ConfCadena, ConfVidaDesafios};
 use crate::mate::{Desempate, Funciones, Lazo};
-use crate::vida::{correr, correr_w4, ConfVida, ConfVidaW4};
+use crate::vida::{correr, correr_pareja, correr_w4, ConfPareja, ConfVida, ConfVidaW4};
 
 /// El asignador del sistema, que además cuenta: una vida no reserva memoria por paso, y un test lo mide.
 struct Contador;
@@ -89,6 +89,7 @@ pub unsafe extern "C" fn tasas_vidas(tipo: i32, json: *const u8, n: usize, hilos
         1 => varias(datos, hilos, |c: ConfVidaDesafios| correr_desafios(c, fx)),
         2 => varias(datos, hilos, |c: ConfVidaW4| correr_w4(c, fx)),
         3 => varias(datos, hilos, |c: ConfCadena| correr_cadena(c, fx)),
+        4 => varias(datos, hilos, |c: ConfPareja| correr_pareja(c, fx)),
         _ => Err(format!("tipo de vida {tipo} desconocido")),
     }))
 }

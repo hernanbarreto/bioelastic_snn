@@ -48,6 +48,8 @@ pub struct Acrobot {
     pub episodios: Vec<Episodio>,
     /// Lo gastado hasta el final de cada intento.
     pub gastado: Vec<f64>,
+    /// En una carrera de dos redes: si la otra todavía no llegó en este intento.
+    pub primero: Option<bool>,
     pub(crate) centros: [f64; CAMPOS],
 }
 
@@ -107,6 +109,7 @@ impl Acrobot {
             ep: (0, 0.0, 0),
             episodios: Vec::with_capacity(4096),
             gastado: Vec::new(),
+            primero: None,
             centros: centros(),
             c,
         };
@@ -123,6 +126,13 @@ impl Acrobot {
     }
     pub(crate) fn ancho_de_sitio(&self) -> f64 {
         0.0
+    }
+
+    fn parte(&self) -> f64 {
+        match self.primero {
+            Some(si) => if si { 1.0 } else { self.c.resto },
+            None => reparto(&self.c.rivales, self.c.resto, self.ep.0, self.t_ep),
+        }
     }
 
     fn reiniciar(&mut self) {
@@ -183,7 +193,7 @@ impl Mundo for Acrobot {
         self.corte = !self.fin && self.t_ep >= self.c.limite;
         let g = self.eco.gasto(spikes, sinapsis);
         self.gasto += g;
-        self.e = (self.e - g + if self.fin { self.c.pago_cima * reparto(&self.c.rivales, self.c.resto, self.ep.0, self.t_ep) } else { 0.0 }).min(self.eco.e_max);
+        self.e = (self.e - g + if self.fin { self.c.pago_cima * self.parte() } else { 0.0 }).min(self.eco.e_max);
         self.ep.1 -= 1.0;
         self.ep.2 += 1;
         self.nuevo = self.fin || self.corte;

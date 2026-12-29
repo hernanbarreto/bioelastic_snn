@@ -262,6 +262,90 @@ pub fn correr(c: ConfVida, fx: Funciones) -> Result<Value, String> {
     }
 }
 
+/// Un juego donde llegar antes importa.
+trait Carrera: Ventana {
+    fn primero(&mut self, si: bool);
+    /// (terminó un intento, y llegó)
+    fn termino(&self) -> (bool, bool);
+}
+
+impl Carrera for montana::Montana {
+    fn primero(&mut self, si: bool) {
+        self.primero = Some(si);
+    }
+    fn termino(&self) -> (bool, bool) {
+        (self.nuevo, self.fin)
+    }
+}
+
+impl Carrera for acrobot::Acrobot {
+    fn primero(&mut self, si: bool) {
+        self.primero = Some(si);
+    }
+    fn termino(&self) -> (bool, bool) {
+        (self.nuevo, self.fin)
+    }
+}
+
+/// Dos redes en el mismo mundo. Cada una vive sola sus primeros `solas` pasos; después largan juntas cada intento, y el premio es de la que llega primero.
+/// Empatar paga a las dos. La que termina espera a la otra para volver a largar, sin gastar.
+#[derive(Clone, Debug, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ConfPareja {
+    pub vidas: [ConfVida; 2],
+    #[serde(default)]
+    pub semilla: u64,
+    pub solas: u64,
+}
+
+fn competir<M: Carrera>(mut m: [M; 2], c: ConfPareja, fx: Funciones) -> Result<Value, String> {
+    let (pasos, solas) = (c.vidas[0].pasos, c.solas);
+    let mut ag = Vec::new();
+    for (m, c) in m.iter().zip(c.vidas) {
+        ag.push(Agente::nuevo(m, c.semilla, c.genes, c.cerebro, c.tendencia, fx)?.con_logro(&c.logro));
+    }
+    let mut desde = [0; 2];
+    for i in 0..2 {
+        while m[i].t() < solas || !m[i].termino().0 {
+            let (a, s, y) = ag[i].paso(&mut m[i]);
+            m[i].paso(a, s, y);
+        }
+        desde[i] = m[i].episodios().len();
+    }
+    while m[0].t() < pasos && m[1].t() < pasos {
+        let (mut corre, mut llego) = ([true; 2], [false; 2]);
+        while corre[0] || corre[1] {
+            let antes = llego;
+            for i in 0..2 {
+                if corre[i] {
+                    m[i].primero(!antes[1 - i]);
+                    let (a, s, y) = ag[i].paso(&mut m[i]);
+                    m[i].paso(a, s, y);
+                    let (fin, si) = m[i].termino();
+                    (corre[i], llego[i]) = (!fin, si);
+                }
+            }
+        }
+    }
+    let r: Vec<Value> = (0..2)
+        .map(|i| {
+            let mut r = resumir(&m[i], &ag[i], 0.0, 0.0, Vec::new(), None, false);
+            r["desde"] = json!(desde[i]);
+            r
+        })
+        .collect();
+    Ok(json!(r))
+}
+
+pub fn correr_pareja(c: ConfPareja, fx: Funciones) -> Result<Value, String> {
+    let s = [c.vidas[0].semilla, c.vidas[1].semilla];
+    match (c.vidas[0].mundo.clone(), c.vidas[1].mundo.clone()) {
+        (ConfMundo::Montana(a), ConfMundo::Montana(b)) => competir([montana::Montana::nueva(a, s[0], fx), montana::Montana::nueva(b, s[1], fx)], c, fx),
+        (ConfMundo::Acrobot(a), ConfMundo::Acrobot(b)) => competir([acrobot::Acrobot::nuevo(a, s[0], fx), acrobot::Acrobot::nuevo(b, s[1], fx)], c, fx),
+        _ => Err("compiten en MountainCar o en Acrobot, las dos en el mismo".into()),
+    }
+}
+
 /// Una vida de W4 (`experiments/exp_necesidad.py`, vida): la crianza sostiene al agente y después vive de lo que apuesta.
 #[derive(Clone, Debug, serde::Deserialize)]
 #[serde(deny_unknown_fields)]

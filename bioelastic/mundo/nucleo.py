@@ -379,6 +379,13 @@ def cadenas(pedidos: list[dict], hilos: int = 1, exacto: bool = True) -> list[li
     return _correr(3, pedidos, hilos, exacto)
 
 
+def pareja(a: dict, b: dict, solas: int, exacto: bool = True) -> list[dict]:
+    """Dos redes en el mismo mundo (`pedido` de cada una): viven solas `solas` pasos y después largan juntas cada intento; el premio es de la que llega
+    primero. "desde": en qué intento de cada una empieza la primera carrera; de ahí en más van a la par. Sin par en la referencia."""
+    r = _correr(4, [{"vidas": [a, b], "solas": int(solas), "semilla": a["semilla"]}], 1, exacto)[0]
+    return r
+
+
 def vidas_desafios(pedidos: list[dict], hilos: int = 1, exacto: bool = True) -> list[dict]:
     return _correr(1, pedidos, hilos, exacto)
 

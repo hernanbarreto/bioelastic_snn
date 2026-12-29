@@ -35,3 +35,22 @@ def test_igual_en_el_nucleo(juego):
     assert E == [[x[0], x[3]] for x in r["registro"]] and len(r["gastado"]) == len(r["episodios"])
     pierde = [e for e in r["episodios"] if e[4] and e[0] >= 1500 and e[3] > 150]
     assert (r["registro"] != sin["registro"]) == bool(pierde)
+
+
+@pytest.mark.parametrize("juego", ["montana", "acrobot"])
+def test_dos_redes(juego):
+    """Dos gemelas empatan siempre: es la vida sola. Con otra enfrente, las carreras van a la par y perder cambia la vida."""
+    if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
+        pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
+    from bioelastic.mundo import nucleo
+    if nucleo.shutil.which("cargo") is None and not nucleo._SO.exists():
+        pytest.skip("sin núcleo")
+    p = [nucleo.pedido(juego, s, 6000) for s in (3, 4)]
+    sola = [nucleo.vida(juego, s, 6000) for s in (3, 4)]
+    corta = lambda r: [e for e in r["episodios"] if e[1] <= 6000]  # noqa: E731
+    a, b = nucleo.pareja(p[0], p[0], 2000)
+    assert corta(a) == corta(b) == sola[0]["episodios"]
+    a, b = nucleo.pareja(p[0], p[1], 2000)
+    for r, s in ((a, sola[0]), (b, sola[1])):
+        assert r["episodios"][:r["desde"]] == s["episodios"][:r["desde"]] and r["episodios"][r["desde"]][0] >= 2000
+    assert len(a["episodios"]) - a["desde"] == len(b["episodios"]) - b["desde"] > 5
