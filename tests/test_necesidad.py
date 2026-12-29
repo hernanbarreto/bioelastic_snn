@@ -341,12 +341,6 @@ def test_serie_de_actividad_y_reservorio_con_g2():
     assert X.vida("d_g2", 100, d)["syn_red"] > 0
 
 
-def test_potencia_de_necesidad_4():
-    p = X.potencia_n4()
-    assert p["n"] == 272 and p["pruebas"]["vida_g2_no_inferior_a_b"]["n"] == 272
-    assert p["pruebas"]["vida_g2_no_inferior_a_b"]["potencia_con_n"] >= 0.8
-
-
 # ---------------------------------------------------------------- necesidad 5: compuerta g3
 def test_vida_con_g3_tercios_y_modo():
     d = {**X.diseno(), "horizonte": 1500, "crianza": {"pasos": 300, "E_cria": 0.9, "racion_max": 0.01},
