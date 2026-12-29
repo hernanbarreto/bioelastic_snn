@@ -1577,8 +1577,25 @@ Atrapar, atrapar con los actos cambiados y otra vez atrapar. Aciertos en los pri
   4 vidas, y de −34 a −54 sin invertir. Lo que falta es probar los actos a propósito cuando nada explica lo que se ve (`experiments/diag_actos.py`).
 - **Dos ejes, uno solo invertido** (`buscar.py`, 4 vidas, código posterior a la tabla): acierta de 0.98 a 1.00 en los primeros 40 intentos, contra 0.08 a 0.15 sin la pieza, y de 0.83 a 1.00 al volver. Antes lo aprovechaba en 1 de 6: la vara recordaba para siempre un pico de cuando aprendía. Ahora se olvida despacio (5 000 efectos) y pide cinco
   veces lo más alto, en lugar de tres. Con esa vara, sobre la 0.5.0 con separa, horizonte y repaso, la tabla se repite (8 pares por cambio) y la familia muda no muestra pérdida: −443 pasos ± 2 210, 24 pares.
-- **Probar los actos a propósito** (`diag_actos.py probar`; sin construir todavía como pieza). En Pong, sosteniendo cada acto veinte pasos, la red reconoce si los mandos están invertidos o iguales en 20 de 20 casos de 10 redes entrenadas, en unos 300 pasos. Adaptarse sin eso lleva unos 15 000. **Falta el disparo:** que lo que hace deje de mover algo
-  lo muestra (de 20 a 27 actos de cada 100 bajan a 3 a 10), pero en vidas enteras la señal también salta sin motivo, unas tres veces por vida en Pong cuando nota la mitad de los cambios.
+- **De qué números depende.** En registros de 24 vidas por mundo y 6 de dos ejes: olvidar la vara en la mitad o el doble de pasos cambia poco (nota 72 y 70 de 72 cambios, contra 72). El margen sí pesa: con la mitad nota todo y salta de más (en Pong, 11 de 24 vidas contra 0); con el doble pierde 10 de 72, y la mitad de los de dos ejes.
+- **Un acto muerto, sobre la 0.5.0 con separa, horizonte y repaso:** al volver tarda 549 pasos más (± 493, 60 pares). Es un costo demostrado en diseño.
+
+**Tantear: probar los actos a propósito** (`tantea`, apagado; diseño, semillas 25000 a 25059, no usadas para ajustarlo; misma base; IC del 97.5 %). En Pong, jugando, no hay cómo saber que los mandos se invirtieron; sosteniendo cada acto veinte pasos sí. La red lo hace si lo que hace dejó de mover algo **y** lo que sabía dejó de alcanzar.
+Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y no moverse puede ser esperar. Primero prueba lo que ya sabe; no tantea en líneas que no conocía, ni donde los efectos no dicen qué acto los hizo, como en CartPole; y mientras tantea sus fallos no juzgan a la rama ni enseñan.
+
+| Mundo | Base | Con `actos` y `tantea` | Diferencia |
+|---|---|---|---|
+| Pong invertido, primeros 40 intentos | 0.32 | 0.71 | +0.39 ± 0.07 |
+| Pong invertido, pasos hasta dominar | 16 412 | 8 950 | −7 462 ± 1 430 |
+| Pong al volver, primeros 40 | 0.54 | 0.80 | +0.26 ± 0.08 |
+| Secuencia, visitas | 0.942 | 0.919 | **−0.023 ± 0.011** |
+| Secuencia, lo que sabe al final | 0.947 | 0.929 | **−0.019 ± 0.016** |
+| Pong que evoluciona, nivel | 16.18 | 16.13 | −0.05 ± 0.45 |
+| Familia muda, pasos (contra `actos` solo) | 28 118 | 28 225 | +107 ± 183 |
+
+- **Cambia de actos en 59 de 60 vidas** de Pong invertido. Tantea por nada 0.8 veces por vida en Pong que evoluciona, 2.3 en la secuencia y 0.07 en la familia muda. En W4, 40 vidas idénticas: la pieza no existe ahí.
+- **Lo que costaba y se corrigió.** La primera forma perdía 0.09 de visitas en la secuencia y 14 560 pasos en la familia muda: los fallos de tantear juzgaban a la rama, y descartaba lo que sabía.
+
 - **Formas que no quedaron.** Que los fallos juzguen si es la misma situación: conservaba mejor el espejo y perdía en la secuencia y en Pong. Dar vuelta las coordenadas y guardar una copia: servía solo para la inversión. Una versión anterior perdía en la familia muda (+1 831 pasos ± 1 690) porque guardaba como sabido un cambio todavía a prueba.
 
 **Limitaciones.** Falta Breakout. Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.
