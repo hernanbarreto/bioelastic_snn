@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITULO}}</title>
+<style>
+:root {
+  color-scheme: light;
+  --plano: #eef1f4; --sup: #ffffff; --tinta: #16202b; --tinta2: #52606d; --linea: #d5dce3; --base: #aab4be;
+  --celda0: #e6edf5; --a1: #b6d5f8; --a2: #519ced; --a3: #1757ac; --a4: #0b2f63;
+  --cambia: #e8590c; --s1: #00a386; --s2: #6a4ce2; --mal: #c93435; --bien: #0a7d1c; --peso: 40, 62, 88;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="claro"]) {
+    color-scheme: dark;
+    --plano: #101418; --sup: #191919; --tinta: #edf1f5; --tinta2: #a3aeb9; --linea: #30363c; --base: #55606b;
+    --celda0: #262c33; --a1: #17427c; --a2: #1b64be; --a3: #519ced; --a4: #cce3fd;
+    --cambia: #e76624; --s1: #00a888; --s2: #9887ef; --mal: #eb6263; --bien: #53c556; --peso: 176, 196, 216;
+  }
+}
+:root[data-tema="oscuro"] {
+  color-scheme: dark;
+  --plano: #101418; --sup: #191919; --tinta: #edf1f5; --tinta2: #a3aeb9; --linea: #30363c; --base: #55606b;
+  --celda0: #262c33; --a1: #17427c; --a2: #1b64be; --a3: #519ced; --a4: #cce3fd;
+  --cambia: #e76624; --s1: #00a888; --s2: #9887ef; --mal: #eb6263; --bien: #53c556; --peso: 176, 196, 216;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--plano); color: var(--tinta); font: 400 16px/1.45 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; padding-bottom: 170px; }
+h1 { font-size: 1.5rem; line-height: 1.15; font-weight: 600; margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font-size: 1rem; font-weight: 600; margin: 0 0 6px; }
+p { margin: 0; max-width: 72ch; }
+.sec { color: var(--tinta2); font-size: 0.875rem; }
+.hoja { max-width: 1320px; margin: 0 auto; padding: 16px; padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+.cabeza { display: flex; gap: 16px; align-items: start; justify-content: space-between; margin-bottom: 16px; }
+.cabeza p { margin-top: 6px; }
+.bloque { background: var(--sup); border: 1px solid var(--linea); padding: 14px; margin-bottom: 12px; min-width: 0; }
+canvas { display: block; width: 100%; touch-action: manipulation; }
+button, select { font: inherit; color: inherit; background: var(--sup); border: 1px solid var(--base); border-radius: 6px; min-height: 44px; padding: 0 12px; cursor: pointer; }
+button:focus-visible, select:focus-visible, canvas:focus-visible, summary:focus-visible { outline: 3px solid var(--a2); outline-offset: 2px; }
+button[aria-pressed="true"] { background: var(--tinta); color: var(--sup); border-color: var(--tinta); }
+.tramos, .capas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.tramos button { text-align: left; line-height: 1.2; padding: 6px 12px; font-size: 0.9375rem; }
+.tramos small { display: block; font-size: 0.8125rem; opacity: 0.8; }
+.capas button { min-height: 40px; font-size: 0.875rem; display: inline-flex; align-items: center; gap: 8px; }
+.capas i { width: 18px; height: 0; border-top: 3px solid; display: inline-block; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 0.8125rem; color: var(--tinta2); margin: 6px 0 0; }
+.leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+.leyenda i { width: 16px; border-top: 3px solid; }
+.mesa { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.mesa > .bloque { margin: 0; }
+.juego { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 14px; }
+.capas button[aria-pressed="true"] i.p { border-color: currentColor !important; }
+.donde b { white-space: nowrap; }
+#anticipa .barra { grid-template-columns: 7.6em minmax(0, 1fr) 3.1em; line-height: 1.2; }
+.barra { display: grid; grid-template-columns: 5.6em minmax(0, 1fr) 3.1em; gap: 8px; align-items: center; font-size: 0.875rem; padding: 3px 0; }
+.barra b { font-weight: 600; }
+.barra > div { height: 10px; background: var(--celda0); }
+.barra > div > div { height: 100%; background: var(--a2); }
+.barra output { text-align: right; font-variant-numeric: tabular-nums; }
+.barra.es { font-weight: 600; }
+.barra.es > div > div { background: var(--tinta); }
+.dice { font-size: 0.9375rem; margin-top: 6px; }
+.panel { display: grid; gap: 12px; align-content: start; }
+#cajahechos { order: 9; }
+.panel .bloque { margin: 0; }
+.medidor { height: 14px; background: var(--celda0); margin: 8px 0 4px; }
+.medidor div { height: 100%; background: var(--cambia); }
+[hidden] { display: none !important; }
+.escalas { display: flex; justify-content: space-between; font-size: 0.8125rem; color: var(--tinta2); gap: 12px; }
+.ramas { display: grid; gap: 0; margin-top: 8px; }
+.rama { display: grid; grid-template-columns: 2.2em minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--linea); font-size: 0.875rem; }
+.rama strong { font-size: 1.125rem; }
+.rama.uso { box-shadow: inset 4px 0 0 var(--tinta); padding-left: 10px; }
+.rama.prueba { box-shadow: inset 4px 0 0 var(--cambia); padding-left: 10px; }
+.cuenta { grid-column: 2 / -1; color: var(--tinta2); font-size: 0.8125rem; }
+.sabe { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sabe span { display: block; } .sabe i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; }
+.numeros { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin: 0; }
+.numeros dt { font-size: 0.8125rem; color: var(--tinta2); } .numeros dd { margin: 0; font-variant-numeric: tabular-nums; }
+.lectura { list-style: none; margin: 8px 0 0; padding: 0; }
+.lectura li { border-top: 1px solid var(--linea); padding: 10px 0; display: grid; gap: 8px; }
+.lectura button { justify-self: start; min-height: 40px; font-size: 0.875rem; }
+.hechos { max-height: 300px; overflow: auto; -webkit-overflow-scrolling: touch; margin: 0; padding: 0; list-style: none; }
+.hechos button { width: 100%; border: 0; border-top: 1px solid var(--linea); border-radius: 0; background: none; text-align: left; display: grid; grid-template-columns: 4.4em 1fr; gap: 8px; padding: 8px 4px; min-height: 40px; font-size: 0.875rem; line-height: 1.3; }
+.hechos button.ya { background: var(--celda0); }
+.hechos time { font-variant-numeric: tabular-nums; color: var(--tinta2); }
+.mando { position: fixed; inset: auto 0 0 0; background: var(--sup); border-top: 1px solid var(--base); padding: 8px max(12px, env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom)); z-index: 5; }
+.mando > div { max-width: 1320px; margin: 0 auto; }
+.donde { display: flex; justify-content: space-between; gap: 12px; font-size: 0.8125rem; margin-bottom: 4px; }
+.donde b { font-variant-numeric: tabular-nums; } .donde span { text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.botones { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 6px; }
+.ajustes { display: grid; gap: 8px; margin-bottom: 10px; font-size: 0.875rem; } .ajustes select { width: 100%; margin-top: 4px; }
+.botones button { padding: 0 4px; min-width: 0; }
+.botones svg { width: 22px; height: 22px; fill: currentColor; display: block; margin: auto; }
+#globo { position: fixed; z-index: 9; background: var(--tinta); color: var(--sup); padding: 8px 10px; font-size: 0.8125rem; line-height: 1.35; max-width: 250px; pointer-events: none; display: none; border-radius: 4px; }
+table { border-collapse: collapse; width: 100%; font-size: 0.8125rem; } td, th { text-align: left; border-top: 1px solid var(--linea); padding: 4px 8px 4px 0; font-variant-numeric: tabular-nums; vertical-align: top; }
+summary { cursor: pointer; min-height: 32px; font-weight: 600; } details p { margin-top: 8px; font-size: 0.9375rem; }
+@media (min-width: 720px) { .juego { grid-template-columns: 170px minmax(0, 1fr); } h1 { font-size: 1.875rem; } .botones { grid-template-columns: repeat(5, 72px); justify-content: center; } .lectura li { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
+@media (min-width: 1080px) {
+  .mesa { grid-template-columns: 280px minmax(0, 1fr) 320px; grid-template-rows: auto 1fr; align-items: start; }
+  .juego { grid-template-columns: minmax(0, 1fr); } .juego canvas { max-width: 190px; margin: 0 auto; }
+  .red { grid-column: 2; grid-row: 1; } .panel { grid-column: 3; grid-row: 1 / span 3; } .panel.dos { grid-column: 2; grid-row: 2; grid-template-columns: 1fr 1fr; } #cajahechos { grid-column: 1; grid-row: 2; } .hechos { max-height: 460px; }
+}
+</style>
+</head>
+<body>
+<div class="hoja">
+  <header class="cabeza">
+    <div><h1 id="titulo"></h1><p class="sec" id="sub"></p></div>
+    <button id="tema" aria-label="Cambiar entre claro y oscuro">Tema</button>
+  </header>
+
+  <section class="bloque" aria-labelledby="hv">
+    <h2 id="hv">La vida entera</h2>
+    <canvas id="vida" height="230" role="img" aria-label="Acierto y evidencia a lo largo de la vida"></canvas>
+    <div class="leyenda" id="leyvida"></div>
+    <div id="cajaex"><h2 style="margin-top:14px">Qué sabe la rama en uso, jugando sola y sin aprender</h2>
+    <canvas id="exam" height="130" role="img" aria-label="Acierto de la rama en uso en cada juego"></canvas></div>
+    <div class="tramos" id="tramos"></div>
+  </section>
+
+  <section class="bloque" id="cajalec" aria-labelledby="hl"><h2 id="hl">Qué mirar en esta vida</h2><ol class="lectura" id="lectura"></ol></section>
+
+  <div class="mesa">
+    <section class="bloque juego" aria-label="El juego y el acto">
+      <canvas id="juego" height="200" role="img" aria-label="El juego en este paso"></canvas>
+      <div><h2 id="fase"></h2><div id="actos"></div><p class="dice" id="eligio" aria-live="off"></p></div>
+    </section>
+    <section class="bloque red" aria-labelledby="hr">
+      <h2 id="hr">La red en este paso</h2>
+      <canvas id="red" height="520" tabindex="0" role="img" aria-label="Actividad de cada neurona y conexiones"></canvas>
+      <div class="capas">
+        <button id="vpesan" aria-pressed="true"><i class="p" style="border-color:rgb(var(--peso))"></i>Lo que más pesa</button>
+        <button id="vcambian" aria-pressed="true"><i style="border-color:var(--cambia)"></i>Lo que cambia</button>
+      </div>
+      <p class="sec" style="margin-top:8px">Cuanto más intensa la celda, más activa la neurona. Línea cortada: resta en lugar de sumar. Tocá una neurona para ver solo sus conexiones.</p>
+    </section>
+    <div class="panel">
+      <section class="bloque"><h2 id="abierto"></h2><p class="sec" id="porque"></p>
+        <div class="medidor" role="img" id="medidor"><div id="evid"></div></div>
+        <div class="escalas" id="escala"><span>Evidencia de que lo que sabe alcanza</span><b id="evidn"></b></div>
+        <p class="sec" id="corteza" style="margin-top:8px"></p></section>
+      <section class="bloque"><h2>Ramas de memoria</h2><p class="sec" id="rtexto"></p><div class="ramas" id="ramas"></div></section>
+    </div>
+    <div class="panel dos">
+      <section class="bloque"><h2>Lo que anticipó y lo que pasó</h2><div id="anticipa"></div><p class="dice" id="acerto"></p></section>
+      <section class="bloque"><h2>Números del paso</h2><dl class="numeros" id="numeros"></dl></section>
+    </div>
+    <section class="bloque" id="cajahechos"><h2>Hechos de este tramo</h2>
+      <div class="ajustes"><label>Los botones de los extremos saltan entre <select id="cual"><option value="rama">los hechos de la red y del mundo</option><option value="falla">los fallos</option><option value="todo">todo</option></select></label>
+      <label>Velocidad <select id="vel"><option value="2">2 pasos por segundo</option><option value="6" selected>6 pasos por segundo</option><option value="20">20 pasos por segundo</option><option value="60">60 pasos por segundo</option></select></label></div><ul class="hechos" id="hechos"></ul></section>
+  </div>
+
+  <details class="bloque" style="margin-top:12px"><summary>Las conexiones de este paso, en tabla</summary><div id="tabla"></div></details>
+  <details class="bloque"><summary>De dónde sale cada dato</summary>
+    <p id="fuente"></p>
+    <p>En cada paso la red hace lo mismo y en este orden: recibe lo que pasó, la corteza aprende de lo que había anticipado, percibe, el actor y el crítico aprenden del premio, y elige. Las celdas y las líneas muestran la red al elegir; «lo que cambia» es lo que aprendió en ese mismo paso.</p>
+    <p>Lo que más pesa es el peso de la conexión por la actividad de donde sale. Se guardan las conexiones más fuertes de cada capa y no todas. Abrir otra rama también cambia los pesos, pero no es aprender: no aparece como cambio.</p>
+    <p>El examen de las ramas es una medida aparte: una copia congelada, con una sola rama y sin poder buscar otra, juega sola. No toca la vida grabada.</p>
+  </details>
+</div>
+
+<div class="mando"><div>
+  <div class="donde"><b id="paso"></b><span id="ahora"></span></div>
+  <canvas id="tira" height="62" tabindex="0" role="slider" aria-label="Paso del tramo"></canvas>
+  <div class="botones">
+    <button id="hatras" aria-label="Hecho anterior"><svg viewBox="0 0 24 24"><path d="M4 5h3v14H4zM20 5v14L9 12z"/></svg></button>
+    <button id="atras" aria-label="Un paso atrás"><svg viewBox="0 0 24 24"><path d="M17 5v14L6 12z"/></svg></button>
+    <button id="va" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path id="iva" d="M7 4v16l13-8z"/></svg></button>
+    <button id="adel" aria-label="Un paso adelante"><svg viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg></button>
+    <button id="hadel" aria-label="Hecho siguiente"><svg viewBox="0 0 24 24"><path d="M17 5h3v14h-3zM4 5v14l11-7z"/></svg></button>
+  </div>
+</div></div>
+<div id="globo" role="status"></div>
+
+<script>
+"use strict";
+const D = /*DATOS*/null;
+const $ = id => document.getElementById(id), N = n => Math.round(n).toLocaleString("es-MX").replace(/,/g, "\u202f"), pc = v => Math.round(100 * v) + "\u00a0%";
+const bytes = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
+const leer = (s, T) => new T(bytes(s).buffer);
+const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
+const A = D.actos.length, [H1, H2] = D.ocultas, PANEL = ["E", "valor", "delta", "compuerta", "error", "evidencia", "alarma", "temperatura", "spikes", "sinapsis", "cambia_corteza", "cambia_accion", "pide"];
+const RESTA = Math.log(10) / Math.log(19);          // lo que un fallo le saca a la evidencia (suficiencia.py)
+const it = leer(D.intentos.t, Uint32Array), ir = bytes(D.intentos.r);
+const vida = { evidencia: bytes(D.vida.evidencia), E: bytes(D.vida.E), estado: bytes(D.vida.estado) };
+const TR = D.tramos.map(t => {
+  const o = { ...t, con: {} };
+  for (const k of ["x", "h1", "h2", "pred", "pi"]) o[k] = bytes(t[k]);
+  for (const k of ["a", "s", "estado", "evento", "intento"]) o[k] = leer(t[k], Int8Array);
+  for (const k of [...PANEL, "lugar"]) o[k] = leer(t[k], Float32Array);
+  for (const k in t.con) o.con[k] = { i: leer(t.con[k].i, Uint16Array), v: leer(t.con[k].v, Int8Array), escala: t.con[k].escala };
+  o.nx = o.x.length / o.T; o.hechos = hechosDe(o);
+  return o;
+});
+let q = 0, i = 0, anda = null, sel = null, color = {}, ver = { pesan: true, cambian: true }, hits = [];
+
+// ------------------------------------------------------------------ hechos
+function faseEn(t) { return D.fases.find(f => t < f.t1) || D.fases[D.fases.length - 1]; }
+function ramasEn(t) { let r = D.ramas[0][1]; for (const x of D.ramas) { if (x[0] > t) break; r = x[1]; } return r; }
+function dicho([t, que, r, n]) {
+  const R = r ? "la rama " + r : "", s = ramasEn(t);
+  switch (que) {
+    case "guarda": return `Da por sabido lo que sabe y guarda ${R}`;
+    case "guarda a medias": return `Guarda a medias ${R}: deja lo que estaba aprendiendo sin darlo por sabido`;
+    case "recuerda": { const b = D.busca.find(z => z[0] === t), c = b ? b[1].filter(z => z[5]).map(z => z[0]) : []; return c.length ? `Busca entre lo guardado: ${c.length === 1 ? "entra" : "entran"} ${c.join(", ")}` : "Busca entre lo guardado: no entra ninguna"; }
+    case "prueba": return `Prueba ${R}, sin cambiarla`;
+    case "aprende": return s.abierta ? `Sigue aprendiendo sobre ${R}` : `Abre una copia de ${R} y aprende ahí`;
+    case "alcanza": return `Se queda con ${R}: alcanza`;
+    case "practica": return `Practica en una copia de ${R}`;
+    case "adopta": return `La práctica mejoró: queda en ${R}`;
+    case "no mejora": case "descarta la copia": return "La práctica no mejoró: descarta la copia";
+    case "ve otra": return "Lo que ve es de otra rama";
+    case "borra": return "Memoria llena: borra una rama";
+    case "estado": return ["Nace: período crítico, aprende siempre", "Abre el aprendizaje", "Cierra el aprendizaje: lo que sabe alcanza", "Cierra el aprendizaje mientras prueba una rama", "Abre el aprendizaje solo en una copia"][n];
+  }
+  return que[0].toUpperCase() + que.slice(1);
+}
+function hechosDe(o) {
+  const a = o.t0, b = o.t0 + o.T, H = [];
+  D.hechos.forEach(h => { if (h[0] >= a && h[0] < b) H.push({ t: h[0] - a, tipo: "rama", dice: dicho(h) }); });
+  D.fases.forEach((f, k) => {
+    if (k && f.t0 >= a && f.t0 < b) H.push({ t: f.t0 - a, tipo: "mundo", dice: `Cambia el mundo sin avisar: ${f.nombre}` });
+    if (f.domina != null && f.domina >= a && f.domina < b) H.push({ t: f.domina - a, tipo: "mundo", dice: `Domina ${f.nombre}` });
+  });
+  for (let k = 0; k < o.T; k++) if (o.intento[k] === 0) H.push({ t: k, tipo: "falla", dice: "Falla" });
+  const orden = { mundo: 0, falla: 1, rama: 2 };
+  return H.map((h, k) => [h, k]).sort((x, y) => x[0].t - y[0].t || orden[x[0].tipo] - orden[y[0].tipo] || x[1] - y[1]).map(x => x[0]);
+}
+
+// ------------------------------------------------------------------ dibujo
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function colores() {
+  for (const k of ["sup", "tinta", "tinta2", "linea", "base", "celda0", "a1", "a2", "a3", "a4", "cambia", "s1", "s2", "mal", "bien", "peso", "plano"]) color[k] = css("--" + k);
+  const P = [color.celda0, color.a1, color.a2, color.a3, color.a4].map(h => [1, 3, 5].map(j => parseInt(h.slice(j, j + 2), 16)));
+  color.rampa = Array.from({ length: 256 }, (_, v) => { const u = v / 255 * 4, j = Math.min(3, Math.floor(u)), f = u - j; return P[j].map((c, m) => Math.round(c + f * (P[j + 1][m] - c))); });
+}
+const act = v => { const c = color.rampa[Math.max(0, Math.min(255, Math.round(v)))]; return `rgb(${c})`; };
+function lienzo(id, alto) {
+  const c = $(id), w = c.clientWidth, d = Math.min(3, window.devicePixelRatio || 1);
+  if (c.width !== Math.round(w * d) || c.height !== Math.round(alto * d)) { c.width = Math.round(w * d); c.height = Math.round(alto * d); c.style.height = alto + "px"; }
+  const g = c.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, w, alto);
+  return [g, w, alto];
+}
+const letra = (g, n, p = 400) => { g.font = `${p} ${n}px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif`; };
+
+function dibujarVida() {
+  const [g, w, h] = lienzo("vida", 230), L = 36, X = t => L + (w - L - 4) * t / D.pasos, y0 = 30, y1 = h - 34, Y = v => y1 - (y1 - y0) * v;
+  letra(g, 12); g.textBaseline = "middle";
+  D.fases.forEach((f, k) => {
+    if (k % 2) { g.fillStyle = color.plano; g.fillRect(X(f.t0), y0 - 24, X(f.t1) - X(f.t0), y1 - y0 + 24); }
+    g.fillStyle = color.tinta; letra(g, 13, 600); g.textAlign = "left"; g.fillText(k > 1 && D.fases[0].nombre === f.nombre ? "Regreso" : f.nombre, X(f.t0) + 6, y0 - 13);
+  });
+  letra(g, 12); g.strokeStyle = color.linea; g.lineWidth = 1; g.fillStyle = color.tinta2; g.textAlign = "right";
+  for (const v of [0, 0.5, 1]) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(w - 4, Y(v)); g.stroke(); g.fillText(100 * v + (v === 1 ? "%" : ""), L - 5, Y(v)); }
+  g.beginPath(); g.moveTo(L, Y(0));
+  vida.evidencia.forEach((v, k) => { g.lineTo(X(k * D.cada), Y(v / 255)); });
+  g.lineTo(X((vida.evidencia.length - 1) * D.cada), Y(0)); g.globalAlpha = 0.22; g.fillStyle = color.cambia; g.fill(); g.globalAlpha = 1;
+  g.beginPath(); vida.evidencia.forEach((v, k) => { g[k ? "lineTo" : "moveTo"](X(k * D.cada), Y(v / 255)); }); g.strokeStyle = color.cambia; g.lineWidth = 1.5; g.stroke();
+  const n = 40; let s = 0; g.beginPath();
+  for (let k = 0; k < ir.length; k++) { s += ir[k]; if (k >= n) s -= ir[k - n]; if (k >= n - 1) g[k === n - 1 ? "moveTo" : "lineTo"](X(it[k]), Y(s / n)); }
+  g.strokeStyle = color.tinta; g.lineWidth = 2; g.lineJoin = "round"; g.stroke();
+  TR.forEach((t, k) => { g.fillStyle = k === q ? color.tinta : color.base; g.fillRect(X(t.t0), y1 + 6, Math.max(6, X(t.t0 + t.T) - X(t.t0)), 7); });
+  g.fillStyle = color.tinta2; g.textAlign = "left"; g.fillText("0", L, h - 8); g.textAlign = "right"; g.fillText(N(D.pasos) + " pasos", w - 4, h - 8);
+  g.strokeStyle = color.a2; g.lineWidth = 2; g.beginPath(); g.moveTo(X(TR[q].t0 + i), y0 - 2); g.lineTo(X(TR[q].t0 + i), y1 + 14); g.stroke();
+}
+function dibujarExamen() {
+  const E = D.examenes; if (!E.abierta.length) { $("cajaex").hidden = true; return; }
+  const [g, w, h] = lienzo("exam", 130), L = 36, dr = 4, X = t => L + (w - L - dr) * t / D.pasos, Y = v => h - 8 - (h - 34) * v;
+  letra(g, 12); g.textBaseline = "middle"; g.strokeStyle = color.linea; g.lineWidth = 1; g.fillStyle = color.tinta2; g.textAlign = "right";
+  for (const v of [0, 0.5, 1]) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(w - dr, Y(v)); g.stroke(); g.fillText(100 * v + (v === 1 ? "%" : ""), L - 5, Y(v)); }
+  let x = L; letra(g, 13, 600); g.textAlign = "left";
+  E.nombres.forEach((n, k) => {
+    const c = k ? color.s2 : color.s1; g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); E.abierta.forEach((e, j) => g[j ? "lineTo" : "moveTo"](X(e[0]), Y(e[k + 1]))); g.stroke();
+    g.fillStyle = c; g.fillRect(x, 7, 14, 4); g.fillStyle = color.tinta; g.fillText(n, x + 20, 9); x += g.measureText(n).width + 40;
+  });
+  g.strokeStyle = color.a2; g.beginPath(); g.moveTo(X(TR[q].t0 + i), 20); g.lineTo(X(TR[q].t0 + i), h - 4); g.stroke();
+}
+
+function dibujarJuego() {
+  const t = TR[q], c = t.cuadro[i], j = t.juego, r = t.intento[i], [g, w, h] = lienzo("juego", $("juego").clientWidth * (j === "atrapar" ? 1.5 : 1));
+  g.fillStyle = color.celda0; g.fillRect(0, 0, w, h);
+  if (j === "atrapar") {
+    const u = Math.min(w / 5, h / 10), x0 = (w - 5 * u) / 2, y0 = (h - 10 * u) / 2;
+    g.strokeStyle = color.sup; g.lineWidth = 1; for (let k = 1; k < 5; k++) { g.beginPath(); g.moveTo(x0 + k * u, y0); g.lineTo(x0 + k * u, y0 + 10 * u); g.stroke(); }
+    if (c.length > 3) { g.globalAlpha = 0.55; g.fillStyle = r ? color.bien : color.mal; g.beginPath(); g.arc(x0 + (c[3] + 0.5) * u, y0 + 9.4 * u, u * 0.34, 0, 7); g.fill(); g.fillRect(x0 + c[4] * u + 2, y0 + 9.72 * u, u - 4, u * 0.24); g.globalAlpha = 1; }
+    g.fillStyle = color.tinta; g.beginPath(); g.arc(x0 + (c[1] + 0.5) * u, y0 + (c[0] + 0.5) * u, u * 0.36, 0, 7); g.fill();
+    g.fillStyle = color.a2; g.fillRect(x0 + c[2] * u + 2, y0 + 9.72 * u, u - 4, u * 0.24);
+  } else if (j === "carro") {
+    const x = w / 2 + c[0] / 2.4 * w * 0.42, y = h * 0.72, l = h * 0.46;
+    g.strokeStyle = color.base; g.lineWidth = 1; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
+    g.fillStyle = color.a2; g.fillRect(x - w * 0.1, y - h * 0.05, w * 0.2, h * 0.1);
+    g.strokeStyle = c[2] ? color.mal : color.tinta; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.moveTo(x, y - h * 0.05); g.lineTo(x + l * Math.sin(c[1]), y - h * 0.05 - l * Math.cos(c[1])); g.stroke(); g.lineCap = "butt";
+  } else if (j === "breakout") {
+    const u = w / 10; g.fillStyle = color.a3; for (let f = 0; f < 3; f++) for (let k = 0; k < 10; k++) if (c[5] >> (10 * f + k) & 1) g.fillRect(k * u + 1, (f + 1) * u + 1, u - 2, u - 2);
+    g.fillStyle = color.tinta2; g.globalAlpha = 0.35; g.fillRect(c[2] * u + 1, c[3] * u + 1, u - 2, u - 2); g.globalAlpha = 1;
+    g.fillStyle = color.tinta; g.beginPath(); g.arc((c[0] + 0.5) * u, (c[1] + 0.5) * u, u * 0.4, 0, 7); g.fill(); g.fillStyle = color.a2; g.fillRect(c[4] * u + 1, 9 * u + u * 0.3, u - 2, u * 0.5);
+  } else { g.fillStyle = color.tinta2; letra(g, 13); g.textAlign = "center"; g.fillText("Sin dibujo de este mundo", w / 2, h / 2); }
+  if (r >= 0) { g.strokeStyle = r ? color.bien : color.mal; g.lineWidth = 5; g.strokeRect(2.5, 2.5, w - 5, h - 5); }
+}
+
+let sitio = null;
+function acomodar(w) {
+  // dónde va cada neurona: la entrada por grupos, las dos ocultas, y abajo lo que anticipa, los actos y el valor
+  const t = TR[q], P = { x: [], h1: [], h2: [], s: [], a: [], m: [] }, rot = [], c = w >= 520 ? 19 : t.grupos.reduce((a, g) => a + (g.sobra ? 0 : g.n), 0) > 40 ? 12 : 14, sep = 2;
+  let x = 0, y = 18, k = 0;
+  const med = document.createElement("canvas").getContext("2d"); letra(med, w < 520 ? 12 : 13, 500);
+  const grupo = (g, dest) => {
+    const rn = g.sobra ? `Sin uso (${g.n})` : g.nombre, n = g.sobra ? 1 : g.n, cw = g.sobra ? 74 : c, ancho = Math.max(n * (cw + sep), med.measureText(rn).width);
+    if (x && x + ancho > w) { x = 0; y += c + 27; }
+    rot.push([rn, x, y - 8]);
+    for (let j = 0; j < g.n; j++) dest.push({ x: x + (g.sobra ? 0 : j * (c + sep)), y, w: cw, h: c, n: g.sobra ? `${g.nombre}` : `${g.nombre}: ${g.celdas[j]}`, sobra: g.sobra });
+    x += ancho + 14;
+  };
+  t.grupos.forEach(g => grupo(g, P.x));
+  if (D.ejes) grupo({ nombre: "Marco propio", n: D.ejes, celdas: D.ejes === 3 ? ["de un lado", "cerca", "del otro lado"] : Array.from({ length: D.ejes }, (_, j) => `eje ${1 + Math.floor(j / 3)}, ${["de un lado", "cerca", "del otro lado"][j % 3]}`) }, P.m);
+  const u = Math.min(30, (w + 2) / 32), aire = w < 520 ? 70 : 104;
+  const fila = (n, dest, nombre) => { y += aire; const m = Math.floor((w + 2) / u); rot.push([nombre, 0, y - 9]); for (let j = 0; j < n; j++) dest.push({ x: (j % m) * u, y: y + Math.floor(j / m) * u, w: u - 2, h: Math.max(16, u - 2), n: `${nombre}, neurona ${j + 1}` }); y += (Math.ceil(n / m) - 1) * u; };
+  fila(H1, P.h1, "Oculta 1"); fila(H2, P.h2, "Oculta 2"); y += aire + 6;
+  const S = D.simbolos[t.juego], ns = 4, ga = 18, pie = (w - ga) / (ns + A + 1) , b = Math.min(pie - 4, 74);
+  rot.push(["Anticipa", 0, y - 9]); for (let j = 0; j < ns; j++) P.s.push({ x: j * pie, y, w: b, h: 24, n: "Anticipa: " + (S ? S[j] : "símbolo " + (j + 1)), pie: corto(S ? S[j] : "" + (j + 1)) });
+  const xa = ns * pie + ga; rot.push(["Elige", xa, y - 9]); for (let j = 0; j <= A; j++) P.a.push({ x: xa + j * pie, y, w: b, h: 24, n: j < A ? "Acto: " + D.actos[j] : "Valor: cuánto espera cobrar", pie: j < A ? D.actos[j] : "valor" });
+  return { P, rot, alto: y + 24 + (P.s.some(p => p.pie.includes("/")) ? 40 : 26) };
+}
+const breve = s => innerWidth < 520 ? ({ izquierda: "izq.", derecha: "der." }[s] || s) : s;
+const corto = s => ({ "pelota a la izquierda": "izquierda", "pelota encima": "encima", "pelota a la derecha": "derecha", "—": "sin uso",
+  "inclinado a la izquierda, cae a la izquierda": "a la izq./cae a la izq.", "inclinado a la derecha, cae a la izquierda": "a la der./cae a la izq.", "inclinado a la izquierda, cae a la derecha": "a la izq./cae a la der.", "inclinado a la derecha, cae a la derecha": "a la der./cae a la der.",
+  "sube a la izquierda": "sube/izquierda", "sube a la derecha": "sube/derecha", "baja a la derecha": "baja/derecha", "baja a la izquierda": "baja/izquierda" }[s] || s);
+function fuente(n, j) {           // de dónde sale una conexión de lo que lee la acción
+  const nx = TR[q].nx; return j < nx ? sitio.P.x[j] : j < nx + H1 ? sitio.P.h1[j - nx] : j < nx + H1 + H2 ? sitio.P.h2[j - nx - H1] : sitio.P.m[j - nx - H1 - H2];
+}
+function conexiones(que) {
+  const t = TR[q], out = [], nx = t.nx, nr = nx - 2, P = sitio.P, F = { e1: [P.x, P.h1, nr], "12": [P.h1, P.h2, H1], "2s": [P.h2, P.s, H2], ac: [null, P.a, nx + H1 + H2 + D.ejes] };
+  for (const n in F) {
+    const c = t.con[que + "_" + n], k = D.K[n], [de, a, m] = F[n];
+    for (let j = i * k; j < (i + 1) * k; j++) { const v = c.v[j] / 127; if (Math.abs(v) < 0.05) continue; const s = c.i[j] % m; out.push({ de: de ? de[s] : fuente(n, s), a: a[Math.floor(c.i[j] / m)], v, real: v * c.escala }); }
+  }
+  return out;
+}
+function dibujarRed() {
+  const w = $("red").clientWidth; sitio = acomodar(w);
+  const [g] = lienzo("red", sitio.alto), t = TR[q], P = sitio.P; hits = [];
+  const mismo = (a, b) => a && b && a.x === b.x && a.y === b.y;
+  const lineas = (que, col, corta) => {
+    for (const c of conexiones(que)) {
+      if (!c.de || (sel && !mismo(c.de, sel) && !mismo(c.a, sel))) continue;
+      const m = Math.abs(c.v), x0 = c.de.x + c.de.w / 2, y0 = c.de.y + c.de.h, x1 = c.a.x + c.a.w / 2, y1 = c.a.y, d = (y1 - y0) * 0.5;
+      g.strokeStyle = col(0.14 + 0.72 * m); g.lineWidth = 0.6 + 2.6 * m; g.setLineDash(corta && c.v < 0 ? [4, 4] : []);
+      g.beginPath(); g.moveTo(x0, y0); g.bezierCurveTo(x0, y0 + d, x1, y1 - d, x1, y1); g.stroke();
+    }
+    g.setLineDash([]);
+  };
+  if (ver.pesan) lineas("pesan", a => `rgba(${color.peso}, ${a})`, true);
+  if (ver.cambian) { const c = [1, 3, 5].map(j => parseInt(color.cambia.slice(j, j + 2), 16)); lineas("cambian", a => `rgba(${c}, ${a})`, false); }
+  const celda = (p, v, txt) => {
+    g.fillStyle = color.sup; g.fillRect(p.x - 1, p.y - 1, p.w + 2, p.h + 2); g.fillStyle = act(v); g.fillRect(p.x, p.y, p.w, p.h);
+    if (sel && mismo(p, sel)) { g.strokeStyle = color.tinta; g.lineWidth = 2; g.strokeRect(p.x - 1, p.y - 1, p.w + 2, p.h + 2); }
+    hits.push({ ...p, v: txt });
+  };
+  const nx = t.nx; let sobra = null, mas = 0;
+  P.x.forEach((p, j) => { const v = t.x[i * nx + j]; if (p.sobra) { sobra = p; mas = Math.max(mas, v); } else celda(p, v, pc(v / 255)); });
+  if (sobra) celda(sobra, mas, mas ? "alguna encendida" : "todas apagadas");
+  P.m.forEach((p, j) => { const v = t.lugar[i * D.ejes + j]; celda(p, 255 * (v + 2) / 6, v.toFixed(2)); });
+  P.h1.forEach((p, j) => { const v = t.h1[i * H1 + j]; celda(p, v, pc(v / 255)); });
+  P.h2.forEach((p, j) => { const v = t.h2[i * H2 + j]; celda(p, v, pc(v / 255)); });
+  g.textAlign = "center"; g.textBaseline = "top"; letra(g, w < 520 ? 11 : 13);
+  P.s.forEach((p, j) => { const v = t.pred[i * 4 + j]; celda(p, v, pc(v / 255)); g.fillStyle = color.tinta; p.pie.split("/").forEach((l, m) => g.fillText(breve(l), p.x + p.w / 2, p.y + 28 + 14 * m, p.w + 2)); });
+  P.a.forEach((p, j) => {
+    const v = j < A ? t.pi[i * A + j] : 255 * Math.max(0, Math.min(1, 0.5 + t.valor[i] / 2)); celda(p, v, j < A ? pc(v / 255) : t.valor[i].toFixed(3));
+    if (j === t.a[i]) { g.strokeStyle = color.tinta; g.lineWidth = 3; g.strokeRect(p.x - 2, p.y - 2, p.w + 4, p.h + 4); }
+    g.fillStyle = color.tinta; letra(g, w < 520 ? 11 : 13, j === t.a[i] ? 700 : 400); g.fillText(breve(p.pie), p.x + p.w / 2, p.y + 28, p.w + 2);
+  });
+  g.textAlign = "left"; g.textBaseline = "alphabetic"; letra(g, w < 520 ? 12 : 13, 500);
+  for (const [s, x, y] of sitio.rot) { const m = g.measureText(s).width; g.fillStyle = color.sup; g.globalAlpha = 0.85; g.fillRect(x, y - 11, m + 4, 15); g.globalAlpha = 1; g.fillStyle = color.tinta2; g.fillText(s, x, y); }
+}
+
+let fondo = null;
+function prepararTira() {
+  const t = TR[q], c = document.createElement("canvas"); c.width = t.T; c.height = H1 + H2 + 2;
+  const g = c.getContext("2d"), m = g.createImageData(t.T, c.height);
+  for (let k = 0; k < t.T; k++) for (let j = 0; j < H1 + H2; j++) {
+    const v = j < H1 ? t.h1[k * H1 + j] : t.h2[k * H2 + j - H1], o = 4 * ((j + (j >= H1 ? 2 : 0)) * t.T + k), r = color.rampa[v];
+    m.data[o] = r[0]; m.data[o + 1] = r[1]; m.data[o + 2] = r[2]; m.data[o + 3] = 255;
+  }
+  g.putImageData(m, 0, 0); fondo = c;
+}
+function dibujarTira() {
+  const t = TR[q], [g, w, h] = lienzo("tira", 62), X = k => w * (k + 0.5) / t.T, y = 16;
+  g.imageSmoothingEnabled = t.T > w; g.drawImage(fondo, 0, y, w, h - y);
+  for (const e of t.hechos) {
+    g.fillStyle = e.tipo === "falla" ? color.mal : e.tipo === "mundo" ? color.tinta : color.cambia; const x = X(e.t);
+    if (e.tipo === "falla") g.fillRect(x - 0.75, 9, 1.5, 6);
+    else { g.beginPath(); if (e.tipo === "mundo") g.rect(x - 4, 1, 8, 8); else { g.moveTo(x, 9); g.lineTo(x - 5, 0); g.lineTo(x + 5, 0); } g.fill(); }
+  }
+  g.strokeStyle = color.sup; g.lineWidth = 5; g.beginPath(); g.moveTo(X(i), 0); g.lineTo(X(i), h); g.stroke(); g.strokeStyle = color.tinta; g.lineWidth = 2; g.stroke();
+}
+
+// ------------------------------------------------------------------ panel
+function barras(id, F) {
+  const c = $(id); while (c.children.length < F.length) { const b = el("div", null, "barra"); b.append(el("span"), el("div"), el("output")); b.children[1].append(el("div")); c.append(b); }
+  while (c.children.length > F.length) c.lastChild.remove();
+  F.forEach(([n, v, es], k) => { const b = c.children[k]; b.className = "barra" + (es ? " es" : ""); b.children[0].textContent = n; b.children[1].firstChild.style.width = 100 * v + "%"; b.children[2].textContent = pc(v); });
+}
+function panel() {
+  const t = TR[q], T = t.t0 + i, f = faseEn(T), S = D.simbolos[t.juego], s = ramasEn(T), e = t.estado[i], ev = t.evidencia[i];
+  $("fase").textContent = f.nombre + (D.fases.indexOf(f) > 1 && D.fases[0].nombre === f.nombre ? ", regreso" : "");
+  const pi = Array.from({ length: A }, (_, k) => t.pi[i * A + k] / 255), a = t.a[i], m = pi.indexOf(Math.max(...pi));
+  barras("actos", D.actos.map((n, k) => [n, pi[k], k === a]));
+  $("eligio").textContent = a === m ? `Eligió ${D.actos[a]}, su preferido.` : `Eligió ${D.actos[a]} por azar: prefería ${D.actos[m]}.`;
+  $("abierto").textContent = ["Aprendizaje abierto", "Aprendizaje abierto", "Aprendizaje cerrado", "Aprendizaje cerrado", "Aprendizaje abierto en una copia"][e];
+  $("porque").textContent = [`Período crítico: hasta el paso ${N(D.critico)} aprende siempre.`,
+    `Todavía no da por sabido lo que sabe. Para guardarlo entero y descansar pide unos ${N(t.pide[i])} pasos seguidos sin fallar. Cada fallo le resta ${pc(RESTA)} de la evidencia.`,
+    "Lo que sabe alcanza: actúa sin cambiar nada. Dos fallos cercanos vuelven a abrirlo.", `Está probando la rama ${s.abierta} sin cambiarla. Dos fallos cercanos la descartan.`,
+    "Practica en una copia; lo guardado no se toca."][e];
+  $("medidor").hidden = $("escala").hidden = e === 3;
+  $("evid").style.width = 100 * ev + "%"; $("evidn").textContent = Math.floor(100 * ev + 1e-6) + "\u00a0%";
+  $("corteza").textContent = e === 2 || e === 3 ? "La corteza, el actor y el crítico están quietos." : t.evento[i] ? "La corteza aprendió en este paso." : t.s[i] < 0 ? "La corteza no aprendió en este paso: no llegó nada que hubiera anticipado." : `La corteza no aprendió en este paso: su compuerta abre con probabilidad ${t.compuerta[i].toFixed(2)} y salió cerrada.`;
+  // ramas
+  const R = $("ramas"), G = D.examenes.guardadas; R.textContent = "";
+  $("rtexto").textContent = s.abierta ? (s.prueba ? `A prueba: ${s.abierta}.` : `En uso: ${s.abierta}.`) + (s.R.length ? "" : "") : s.copia ? `En uso: una copia de ${s.copia}, todavía sin guardar.` : "En uso: la primera rama, todavía sin guardar.";
+  if (!s.R.length) R.append(el("p", "Ninguna guardada.", "sec"));
+  for (const [n, ok] of s.R) {
+    const usa = s.abierta === n, d = el("div", null, "rama" + (usa ? (s.prueba ? " prueba" : " uso") : "")); d.append(el("strong", n), el("span", (ok ? "completa" : "a medias") + (usa ? (s.prueba ? ", a prueba" : ", en uso") : s.copia === n ? ", de ella salió la copia" : "")));
+    const bu = D.busca.filter(z => z[0] === T).map(z => z[1].find(y => y[0] === n)).filter(Boolean)[0];
+
+    const x = el("div", null, "sabe"); D.examenes.claves.forEach((c, k) => { const u = (G[n] || []).filter(z => z[1] === c && z[0] <= T).pop(); if (u) { const l = el("span"), p = el("i"); p.style.background = `var(--s${k + 1})`; l.append(p, `${D.examenes.nombres[k]} ${pc(u[2])}`); x.append(l); } }); d.append(x);
+    if (bu) d.append(el("p", (bu[2] == null ? `Parecido ${bu[1].toFixed(3)}, sin corte propio` : `Parecido ${bu[1].toFixed(3)}, pide ${bu[2].toFixed(3)}`) + (bu[4] ? ": recién dejada." : bu[5] ? (bu[3] ? ": entra." : ": entra porque se guardó viendo otra cosa.") : bu[2] != null && !bu[3] ? `: no entra, faltó ${(bu[2] - bu[1]).toFixed(3)}.` : ": no entra."), "cuenta"));
+    R.append(d);
+  }
+  if (s.R.length && D.examenes.claves.length) R.append(el("p", "A la derecha, cuánto acierta cada rama jugando sola.", "sec"));
+  // anticipación: lo que dijo en el paso anterior contra lo que llegó en este
+  const z = t.s[i];
+  if (i > 0) { barras("anticipa", Array.from({ length: 4 }, (_, k) => [S ? corto(S[k]).replace("/", ", ") : "" + (k + 1), t.pred[(i - 1) * 4 + k] / 255, k === z])); }
+  else $("anticipa").textContent = "";
+  $("acerto").textContent = z < 0 ? "En este paso no llegó nada que anticipar." : i ? `Pasó: ${S ? S[z] : "símbolo " + (z + 1)}. Le había dado ${pc(t.pred[(i - 1) * 4 + z] / 255)}.` : "";
+  const nums = [["Energía", t.E[i].toFixed(3)], ["Espera cobrar", t.valor[i].toFixed(3)], ["Sorpresa del premio", t.delta[i].toFixed(3)], ["Error al anticipar", t.error[i].toFixed(2)], ["Azar al elegir (temperatura)", t.temperatura[i].toFixed(2)],
+    ["Spikes", N(t.spikes[i])], ["Conexiones que cambian, corteza", N(t.cambia_corteza[i])], ["Conexiones que cambian, acción", N(t.cambia_accion[i])]];
+  const dl = $("numeros"); dl.textContent = ""; nums.forEach(([n, v]) => { const b = el("div"); b.append(el("dt", n), el("dd", v)); dl.append(b); });
+  // mando
+  $("paso").textContent = "Paso " + N(T); const u = t.hechos.filter(h => h.t <= i).pop();
+  $("ahora").textContent = t.intento[i] === 1 ? "Acierta" : u ? (u.t === i ? "" : "Último: ") + u.dice : t.nombre;
+  const L = $("hechos").children; let act_ = -1; t.lista.forEach((h, k) => { if (h.t <= i) act_ = k; }); for (let k = 0; k < L.length; k++) L[k].firstChild.className = k === act_ ? "ya" : ""; if (act_ >= 0) { const c = $("hechos"), b = L[act_]; if (b.offsetTop - c.offsetTop < c.scrollTop || b.offsetTop - c.offsetTop + b.offsetHeight > c.scrollTop + c.clientHeight) c.scrollTop = b.offsetTop - c.offsetTop - 40; }
+  const tira = $("tira"); tira.setAttribute("aria-valuemin", t.t0); tira.setAttribute("aria-valuemax", t.t0 + t.T - 1); tira.setAttribute("aria-valuenow", T);
+}
+function tabla() {
+  const c = $("tabla"); if (!c.parentElement.open) return; c.textContent = ""; const tb = el("table"), r = el("tr"); ["Qué", "De", "A", "Cuánto"].forEach(x => r.append(el("th", x))); tb.append(r);
+  for (const que of ["pesan", "cambian"]) conexiones(que).filter(x => x.de).sort((a, b) => Math.abs(b.v) - Math.abs(a.v)).slice(0, 25).forEach(x => { const f = el("tr"); [que === "pesan" ? "pesa" : "cambia", x.de.n, x.a.n, x.real.toPrecision(2)].forEach(y => f.append(el("td", y))); tb.append(f); });
+  c.append(tb);
+}
+
+function todo() { dibujarJuego(); dibujarRed(); dibujarTira(); panel(); dibujarVida(); dibujarExamen(); tabla(); }
+function ir_(k) { i = Math.max(0, Math.min(TR[q].T - 1, k)); todo(); }
+function tramo(k, j = 0) {
+  q = k; sel = null; prepararTira(); [...$("tramos").children].forEach((b, m) => b.setAttribute("aria-pressed", m === k));
+  const L = $("hechos"); L.textContent = ""; 
+  TR[k].lista = []; for (const h of TR[k].hechos) { const u = TR[k].lista[TR[k].lista.length - 1]; if (h.tipo === "falla" && u && u.tipo === "falla") { u.n++; u.fin = h.t; } else TR[k].lista.push({ ...h, n: 1, fin: h.t }); }
+  TR[k].lista.forEach(h => { const l = el("li"), b = el("button"); b.append(el("time", N(TR[k].t0 + h.t)), el("span", h.n > 1 ? `Falla ${h.n} veces, hasta el paso ${N(TR[k].t0 + h.fin)}` : h.dice)); b.onclick = () => { parar(); ir_(h.t); }; l.append(b); L.append(l); }); ir_(j);
+}
+function alPaso(t) { const k = TR.findIndex(o => t >= o.t0 && t < o.t0 + o.T); if (k >= 0) { parar(); tramo(k, t - TR[k].t0); } }
+function parar() { if (anda) cancelAnimationFrame(anda); anda = null; $("iva").setAttribute("d", "M7 4v16l13-8z"); $("va").setAttribute("aria-label", "Reproducir"); }
+function andar() {
+  if (i >= TR[q].T - 1) i = 0;
+  $("iva").setAttribute("d", "M6 4h4v16H6zM14 4h4v16h-4z"); $("va").setAttribute("aria-label", "Pausa"); let u = null, r = 0;
+  const f = t => { if (u != null) { r += (t - u) / 1000 * +$("vel").value; if (r >= 1) { const n = Math.floor(r); r -= n; ir_(i + n); if (i >= TR[q].T - 1) return parar(); } } u = t; anda = requestAnimationFrame(f); }; anda = requestAnimationFrame(f);
+}
+function salta(d) {
+  parar(); const c = $("cual").value, H = TR[q].hechos.filter(h => c === "todo" ? true : c === "rama" ? h.tipo !== "falla" : h.tipo === "falla"), h = d > 0 ? H.find(x => x.t > i) : H.filter(x => x.t < i).pop(); if (h) ir_(h.t);
+}
+function globo(p, x, y) { const g = $("globo"); if (!p) { g.style.display = "none"; return; } g.textContent = ""; g.append(el("strong", p.v), el("br"), p.n); g.style.display = "block"; const w = g.offsetWidth, h = g.offsetHeight; g.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + "px"; g.style.top = Math.max(8, y - h - 18) + "px"; }
+function toca(e) { const b = $("red").getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top, m = 6; let mejor = null, d = 1e9; for (const p of hits) { const dx = Math.max(p.x - x, 0, x - p.x - p.w), dy = Math.max(p.y - y, 0, y - p.y - p.h), z = dx * dx + dy * dy; if (z < d && z <= m * m) { d = z; mejor = p; } } return mejor; }
+
+// ------------------------------------------------------------------ arranque
+$("titulo").textContent = D.titulo;
+$("sub").textContent = `La red por dentro, paso a paso. Versión ${D.version}, semilla ${D.semilla}. La vida grabada es idéntica a la medida.`;
+$("fuente").textContent = `Es una vida real de la red, sin nada simulado para la página. Se comprobó contra la que midió el núcleo: ${D.comprobado}.`;
+[["Acierto en los últimos 40 intentos", "--tinta"], ["Evidencia de que lo que sabe alcanza; al llegar a 100 % guarda y descansa", "--cambia"]].forEach(([n, c]) => { const s = el("span"), k = el("i"); k.style.borderColor = `var(${c})`; s.append(k, n); $("leyvida").append(s); });
+TR.forEach((t, k) => { const b = el("button", t.nombre); b.append(el("small", `pasos ${N(t.t0)} a ${N(t.t0 + t.T)}`)); b.onclick = () => { parar(); tramo(k); }; $("tramos").append(b); });
+if (!D.lectura.length) $("cajalec").hidden = true;
+D.lectura.forEach(([x, t]) => { const l = el("li"); l.append(el("p", x.replace(/(\d) (?=\d{3})/g, "$1\u202f").replace(/ %/g, "\u00a0%"))); if (t != null) { const b = el("button", "Ir al paso " + N(t)); b.onclick = () => { alPaso(t); document.querySelector(".mesa").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }; l.append(b); } $("lectura").append(l); });
+$("va").onclick = () => anda ? parar() : andar(); $("atras").onclick = () => { parar(); ir_(i - 1); }; $("adel").onclick = () => { parar(); ir_(i + 1); }; $("hatras").onclick = () => salta(-1); $("hadel").onclick = () => salta(1);
+for (const k of ["pesan", "cambian"]) $("v" + k).onclick = e => { ver[k] = !ver[k]; e.currentTarget.setAttribute("aria-pressed", ver[k]); dibujarRed(); };
+const tira = $("tira"); tira.style.touchAction = "none"; const arr = e => { const b = tira.getBoundingClientRect(); ir_(Math.floor((e.clientX - b.left) / b.width * TR[q].T)); };
+tira.onpointerdown = e => { parar(); tira.setPointerCapture(e.pointerId); arr(e); }; tira.onpointermove = e => { if (tira.hasPointerCapture(e.pointerId)) arr(e); };
+$("vida").onclick = e => { const b = $("vida").getBoundingClientRect(), t = (e.clientX - b.left - 36) / (b.width - 40) * D.pasos; let k = 0, d = 1e9; TR.forEach((o, m) => { const z = Math.max(o.t0 - t, 0, t - o.t0 - o.T); if (z < d) { d = z; k = m; } }); parar(); tramo(k, Math.round(t - TR[k].t0)); };
+$("red").onclick = e => { const p = toca(e); sel = p && sel && p.x === sel.x && p.y === sel.y ? null : p; globo(sel, e.clientX, e.clientY); dibujarRed(); };
+$("red").onpointermove = e => { if (e.pointerType === "mouse") globo(toca(e), e.clientX, e.clientY); }; $("red").onpointerleave = () => globo(null);
+addEventListener("scroll", () => globo(null), { passive: true });
+document.addEventListener("keydown", e => { if (/SELECT|BUTTON|SUMMARY/.test(e.target.tagName) && e.key === " ") return; if (e.target.tagName === "SELECT") return; const k = { ArrowRight: () => ir_(i + 1), ArrowLeft: () => ir_(i - 1), " ": () => $("va").onclick() }[e.key]; if (k) { e.preventDefault(); if (e.key !== " ") parar(); k(); } });
+$("tabla").parentElement.ontoggle = tabla;
+const oscuro = () => document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "oscuro" : matchMedia("(prefers-color-scheme: dark)").matches;
+const repinta = () => { colores(); $("tema").textContent = oscuro() ? "Claro" : "Oscuro"; prepararTira(); todo(); };
+$("tema").onclick = () => { document.documentElement.dataset.tema = oscuro() ? "claro" : "oscuro"; repinta(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repinta);
+let ancho = innerWidth; addEventListener("resize", () => { if (innerWidth !== ancho) { ancho = innerWidth; todo(); } });
+colores(); const llega = new URLSearchParams(location.hash.slice(1)).get("paso"); tramo(0); repinta(); if (llega) alPaso(+llega);
+</script>
+</body>
+</html>

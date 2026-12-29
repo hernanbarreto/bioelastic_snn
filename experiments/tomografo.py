@@ -1,0 +1,543 @@
+"""El tomógrafo: ver la red trabajando por dentro mientras juega. Graba tramos de una vida real y los deja en una página que se abre sin conexión.
+
+    nice -n 15 python experiments/tomografo.py espejo [carro breakout ...]        # graba, comprueba y arma results/tomografo/<caso>.html
+    python experiments/tomografo.py --pagina espejo                               # solo rearma la página con lo ya grabado
+
+De dónde sale cada dato. El núcleo en Rust anota por paso el acto, los spikes, las sinapsis, la energía y el valor (`registrar`), y los pesos solo al
+final (`estado`): no deja ver neuronas, pesos ni ramas paso a paso. Por eso se graba la referencia en Python, que es la misma red bit a bit, con
+ganchos que solo leen. Después de grabar, la vida se compara con la que midió el núcleo; si algo no coincide no se arma ninguna página.
+
+Qué se guarda en cada paso de un tramo, en enteros de 8 bits salvo los números del panel:
+  actividad      la entrada, las ocultas, lo que anticipa y la probabilidad de cada acto
+  pesan          las conexiones con mayor |peso x actividad de origen| en ese momento
+  cambian        las que más cambiaron por aprender en ese paso. Abrir otra rama también cambia los pesos, pero no es aprender: no se cuenta
+De la vida entera: los intentos, la energía, la evidencia de que lo que sabe alcanza, la rama abierta y los hechos.
+
+El examen de una rama es una medida aparte: una copia congelada juega sola. No toca la vida grabada.
+"""
+from __future__ import annotations
+
+import base64
+import copy
+import json
+import os
+import sys
+import time
+from pathlib import Path
+
+for k_, v_ in {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}.items():
+    os.environ.setdefault(k_, v_)
+
+import exp_desafios as X  # noqa: E402
+import exp_entera as XE  # noqa: E402
+import numpy as np  # noqa: E402
+from bioelastic.mundo import desafios as D  # noqa: E402
+from bioelastic.mundo import nucleo  # noqa: E402
+from bioelastic.mundo.juegos import AgenteCerebro  # noqa: E402
+from bioelastic.mundo.ramas import parecido  # noqa: E402
+
+RAIZ = X.RAIZ
+SALIDA = RAIZ / "results" / "tomografo"
+PLANTILLA = Path(__file__).with_name("tomografo.html")
+K = {"e1": 24, "12": 24, "2s": 12, "ac": 28}           # cuántas conexiones se guardan por paso en cada tramo de la red
+PANEL = ("E", "valor", "delta", "compuerta", "error", "evidencia", "alarma", "temperatura", "spikes", "sinapsis", "cambia_corteza", "cambia_accion", "pide")
+CADA = 25                                               # la vida entera, un punto cada tantos pasos
+
+
+def b64(a: np.ndarray) -> str:
+    return base64.b64encode(np.ascontiguousarray(a).tobytes()).decode()
+
+
+class Tomografo:
+    """Ganchos sobre un agente ya hecho. Solo leen: la vida es la misma con o sin ellos."""
+
+    def __init__(self, ag):
+        self.ag, self.red = ag, ag.red
+        r = self.red
+        self.L = r.red.L
+        if self.L != 3 or r.capa_rala is not None:
+            raise NotImplementedError("el tomógrafo dibuja dos capas ocultas y sin capa rala")
+        self.graba = False
+        self.puestos: list[tuple] = []
+        self.ids: dict[int, str] = {}
+        self.dichas: set[int] = set()       # las ramas cuyo primer guardado ya se contó
+        self.vistas: list = []              # para que Python no reuse el id de una rama borrada
+        self.H = 0                          # cuántos hechos de las ramas ya se leyeron
+        self.origen = None                  # de qué rama es copia la que está abierta y todavía no se guardó
+        self.antes = None                   # la rama que estaba abierta al empezar el paso
+        self.busca: list = []               # las cuentas de cada búsqueda entre lo guardado, en este paso
+        self.dW = self.dA = None
+        self.delta = self.compuerta = self.temperatura = 0.0
+        self.simbolo, self.evento = -1, False
+        self._ganchos()
+
+    # ------------------------------------------------------------------ ganchos
+    def _poner(self, obj, nombre: str, nuevo) -> None:
+        self.puestos.append((obj, nombre))
+        setattr(obj, nombre, nuevo)
+
+    def soltar(self) -> None:
+        for obj, nombre in self.puestos:
+            delattr(obj, nombre)
+        self.puestos.clear()
+
+    def _pesos(self) -> list[np.ndarray]:
+        return [w.copy() for w in self.red.red.W[1:]]
+
+    def _ganchos(self) -> None:
+        r = self.red
+        resultado, aprender, prob, actuar = r.resultado, r.aprender, r.probabilidad_evento, r.actuar
+
+        def con_base(f):
+            def g(*a, **k):
+                out = f(*a, **k)
+                if self.graba:
+                    self.base = self._pesos()           # si se abrió otra rama, desde acá se mide lo que cambia por aprender
+                return out
+            return g
+
+        def resultado_(simbolo, valido, necesidad, E=None):
+            self.compuerta, ev = 0.0, r.cuenta["eventos"]
+            self.simbolo = int(simbolo) if valido else -1
+            if self.graba:
+                self.base = self._pesos()
+            resultado(simbolo, valido, necesidad, E)
+            self.evento = r.cuenta["eventos"] > ev
+            if self.graba:
+                self.dW = [w - b for w, b in zip(r.red.W[1:], self.base)]
+
+        def prob_(*a, **k):
+            self.compuerta = prob(*a, **k)
+            return self.compuerta
+
+        def aprender_(delta, ganancia):
+            self.delta = float(delta)
+            if self.graba:
+                a, c = r.W_a.w.copy(), r.w_c.w.copy()
+            aprender(delta, ganancia)
+            if self.graba:
+                self.dA = np.vstack([r.W_a.w - a, r.w_c.w - c])
+
+        def actuar_(sesgo, temperatura):
+            self.temperatura = float(temperatura)
+            return actuar(sesgo, temperatura)
+
+        for n, f in (("resultado", resultado_), ("probabilidad_evento", prob_), ("aprender", aprender_), ("actuar", actuar_)):
+            self._poner(r, n, f)
+        self._poner(r, "_a_oscuras", con_base(r._a_oscuras))
+        if r.ram is not None:
+            siguiente = r.ram._siguiente
+
+            def siguiente_(suf):
+                self._busca(r.ram)
+                return siguiente(suf)
+            self._poner(r.ram, "paso", con_base(r.ram.paso))
+            self._poner(r.ram, "_siguiente", siguiente_)
+
+    def _busca(self, ram) -> None:
+        """La cuenta de una búsqueda (ramas.py, _siguiente). Entra la rama para la que lo que se ve es lo normal: el parecido con lo que ella vio
+        llega a su corte. Si no hay ninguna, y lo que se ve salió de lo de siempre, entran las que se guardaron viendo otra cosa."""
+        ya = [ram.vino, *(q for _, q in ram.aguante)]
+        fila = [q for q in ram.R if not any(q is z for z in ya) and ram._normal(ram.cerca, q)] or [q for q in ram.cola if not any(q is z for z in ya)]
+        self.busca.append([[self.letra(q), round(parecido(ram.cerca, q.visto), 4), None if q.rango is None else round(float(q.rango), 4), int(ram._normal(ram.cerca, q)),
+                            int(any(q is z for z in ya)), int(any(q is z for z in fila))] for q in ram.R])
+
+    def copia(self):
+        """Una copia del agente sin ganchos, para examinarla aparte."""
+        self.soltar()
+        q = copy.deepcopy(self.ag)
+        self._ganchos()
+        return q
+
+    # ------------------------------------------------------------------ ramas
+    def letra(self, r) -> str | None:
+        if r is None:
+            return None
+        if id(r) not in self.ids:
+            self.ids[id(r)] = chr(65 + len(self.ids)) if len(self.ids) < 26 else f"R{len(self.ids)}"
+            self.vistas.append(r)
+        return self.ids[id(r)]
+
+    def hechos(self) -> list[tuple[str, str | None, int]]:
+        """Lo que pasó con las ramas desde la última vez: (qué, qué rama, el número que lo acompaña)."""
+        ram, out = self.red.ram, []
+        if ram is None:
+            return out
+        for _, que, n in ram.historia[self.H:]:
+            r = None
+            if que in ("prueba", "aprende", "alcanza") and 0 <= n < len(ram.R):
+                r = ram.R[n]
+            elif que.startswith("guarda"):              # una nueva; si no, la que estaba abierta, puesta al día
+                r = next((z for z in ram.R if id(z) not in self.dichas), self.antes)
+                self.dichas.add(id(r))
+            elif que in ("practica", "adopta", "no mejora", "descarta la copia"):
+                r = ram.actual
+            if que == "aprende":
+                self.origen = self.letra(r) if ram.actual is None else None
+            out.append((que, self.letra(r), int(n)))
+        self.H = len(ram.historia)
+        for r in ram.R:
+            self.letra(r)
+        return out
+
+    def ramas(self) -> dict:
+        ram = self.red.ram
+        if ram is None:
+            return {"abierta": None, "copia": None, "prueba": False, "practica": None, "R": []}
+        return {"abierta": self.letra(ram.actual), "copia": self.origen if ram.actual is None else None, "prueba": bool(ram.prueba),
+                "practica": ram.practica.fase if ram.practica is not None else None, "R": [[self.letra(q), int(q.alcanza)] for q in ram.R]}
+
+    def estado(self) -> int:
+        """0 período crítico, 1 aprende, 2 lo que sabe alcanza, 3 prueba una rama, 4 practica en una copia."""
+        r = self.red
+        if r.cuenta["pasos"] <= r.periodo_critico:
+            return 0
+        if r.ram is not None and r.ram.practicando:
+            return 4
+        if r.sabe:
+            return 3 if r.ram is not None and r.ram.prueba else 2
+        return 1
+
+    def evidencia(self) -> tuple[float, float]:
+        """De 0 a 1: cuánto lleva de lo que pide para darse por satisfecha, y cuánto de lo que pide para dejar de estarlo."""
+        s = self.red.suf
+        if s is None:
+            return 0.0, 0.0
+        if s.cerrada:           # a prueba no hay evidencia a favor: solo aguanta o no
+            return 0.0 if self.red.ram is not None and self.red.ram.prueba else 1.0, float(s.A / s.h)
+        return float(-s.M / s.h), 0.0
+
+    def pide(self) -> float:
+        """Cuántos pasos seguidos sin fallar hacen falta, con lo que gasta y lo que cuesta un fallo ahora, para darse por satisfecha."""
+        s = self.red.suf
+        return 0.0 if s is None else float(s.h / s.pend * s.oportunidad)
+
+
+def mayores(M: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
+    a = np.abs(M).ravel()
+    i = np.argpartition(a, -k)[-k:]
+    i = i[np.argsort(-a[i])]
+    return i.astype(np.uint16), M.ravel()[i].astype(np.float32)
+
+
+class Tramo:
+    def __init__(self, nombre: str, t0: int):
+        self.nombre, self.t0 = nombre, t0
+        self.f: dict[str, list] = {k: [] for k in ("x", "h1", "h2", "pred", "pi", "a", "s", "estado", "evento", "intento", "cuadro", "lugar", *PANEL)}
+        self.con = {f"{q}_{n}": ([], []) for q in ("pesan", "cambian") for n in K}
+
+    def anotar(self, tm: Tomografo, a: int, E: float, intento: int, cuadro: list) -> None:
+        r, f = tm.red, self.f
+        e = r._e
+        for k, v in (("x", np.concatenate([e[0], extra(tm)])), ("h1", e[1]), ("h2", e[2]), ("pred", r.pred), ("pi", r.pi)):
+            f[k].append(np.rint(np.clip(np.asarray(v, float), 0, 1) * 255).astype(np.uint8))
+        ev, al = tm.evidencia()
+        for k, v in (("a", a), ("s", tm.simbolo), ("estado", tm.estado()), ("evento", int(tm.evento)), ("intento", intento), ("cuadro", cuadro),
+                     ("lugar", r.phi[r.n_entrada + len(r.h):].astype(np.float32)), ("E", E), ("valor", r.valor), ("delta", tm.delta), ("compuerta", tm.compuerta),
+                     ("error", r.error), ("evidencia", ev), ("alarma", al), ("temperatura", tm.temperatura), ("spikes", tm.ag.spikes), ("sinapsis", tm.ag.sinapsis),
+                     ("pide", tm.pide()), ("cambia_corteza", sum(int((np.abs(d) >= r.resolucion).sum()) for d in tm.dW)),
+                     ("cambia_accion", int((np.abs(tm.dA) >= r.resolucion).sum()) if tm.dA is not None else 0)):
+            f[k].append(v)
+        W = r.red.W
+        lee = np.vstack([r.W_a.w, r.w_c.w])
+        dA = tm.dA if tm.dA is not None else np.zeros_like(lee)
+        for n, M, d in (("e1", W[1] * e[0], tm.dW[0]), ("12", W[2] * e[1], tm.dW[1]), ("2s", W[3] * e[2], tm.dW[2]), ("ac", lee * r.phi, dA)):
+            for q, m in (("pesan", M), ("cambian", d)):
+                i, v = mayores(m, K[n])
+                self.con[f"{q}_{n}"][0].append(i)
+                self.con[f"{q}_{n}"][1].append(v)
+        tm.dA = None
+
+    def cerrar(self) -> dict:
+        f = self.f
+        out = {"nombre": self.nombre, "t0": self.t0, "T": len(f["a"]), "cuadro": f["cuadro"]}
+        for k in ("x", "h1", "h2", "pred", "pi"):
+            out[k] = b64(np.array(f[k], np.uint8))
+        for k in ("a", "s", "estado", "evento", "intento"):
+            out[k] = b64(np.array(f[k], np.int8))
+        for k in (*PANEL, "lugar"):
+            out[k] = b64(np.array(f[k], np.float32))
+        out["con"] = {}
+        for k, (i, v) in self.con.items():
+            v = np.array(v)
+            esc = float(np.quantile(np.abs(v[:, 0]), 0.98)) or 1.0           # lo más fuerte del tramo, sin dejarse llevar por un paso suelto
+            out["con"][k] = {"i": b64(np.array(i, np.uint16)), "v": b64(np.rint(np.clip(v / esc, -1, 1) * 127).astype(np.int8)), "escala": esc}
+        return out
+
+
+def extra(tm: Tomografo) -> np.ndarray:
+    """Lo que no es de los sentidos y solo leen el actor y el crítico: el hambre y la constante."""
+    return np.asarray(getattr(tm.ag, "_extra", np.zeros(0)), np.float32)
+
+
+# ---------------------------------------------------------------------- mundos
+def _g(nombre: str, n: int, celdas: list[str] | None = None) -> dict:
+    return {"nombre": nombre, "n": n, "celdas": celdas or [str(i + 1) for i in range(n)]}
+
+
+LADO3 = ["izquierda", "quieta", "derecha"]
+NOMBRES = {"atrapar": "Atrapar", "espejo": "El contrario"}
+SIMBOLOS = {"atrapar": ["—", "pelota a la izquierda", "pelota encima", "pelota a la derecha"],
+            "carro": ["inclinado a la izquierda, cae a la izquierda", "inclinado a la derecha, cae a la izquierda", "inclinado a la izquierda, cae a la derecha",
+                      "inclinado a la derecha, cae a la derecha"],
+            "breakout": ["sube a la izquierda", "sube a la derecha", "baja a la derecha", "baja a la izquierda"],
+            "pong": ["pelota muy abajo", "pelota abajo", "pelota arriba", "pelota muy arriba"]}
+
+
+def grupos_ojo(juego: str) -> list[dict]:
+    """Qué quiere decir cada línea de la entrada."""
+    pob = lambda q: _g(q, 11)  # noqa: E731
+    if juego == "atrapar":
+        rel = [f"{-d} a la izquierda" if d < 0 else "encima" if d == 0 else f"{d} a la derecha" for d in range(-4, 5)]
+        return [_g("Pelota respecto de la paleta", 9, rel), _g("Columna de la paleta", 5)]
+    if juego == "carro":
+        return [pob("Posición del carro"), pob("Velocidad del carro"), pob("Ángulo del palo"), pob("Velocidad del palo")]
+    if juego == "breakout":
+        return [_g("Pelota respecto de la paleta", 19, [str(i - 9) for i in range(19)]), _g("Fila de la pelota", 10), _g("Columna de la pelota", 10),
+                _g("Columna de la paleta", 10), _g("Dirección de la pelota", 6, ["izquierda", "recta", "derecha", "sube", "recta", "baja"]), _g("Ladrillos por columna", 10)]
+    if juego == "pong":
+        return [_g("Pelota respecto de la paleta", 8), _g("La misma, un paso antes", 8)]
+    return []
+
+
+def completar(G: list[dict], n: int, actos: list[str], extra_: int) -> list[dict]:
+    """Los grupos hasta cubrir todas las líneas: las que este juego no usa, la copia del acto y lo que no es de los sentidos."""
+    resto = n - len(actos) - sum(g["n"] for g in G)
+    if resto > 0:
+        G = [*G, {**_g("Líneas de otros juegos" if G else "Lo que se ve", resto), "sobra": bool(G)}]
+    return [*G, _g("Último acto", len(actos), actos), *([_g("Hambre y constante", extra_, ["hambre", "constante"][:extra_])] if extra_ else [])]
+
+
+def cuadro_de(juego: str, m) -> list:
+    c = m.cuadro()
+    if juego == "breakout":
+        o = m._obs
+        if o.perdida:
+            c[1:6] = [o.antes.bx, o.antes.by, o.antes.tx, o.antes.ty, o.antes.pos]
+        return [int(v) for v in c[1:8]]
+    if juego == "carro":
+        return [c[1], c[3], c[6], c[7], c[10]]
+    return c
+
+
+class VidaDesafios:
+    """Una vida de desafíos en secuencia (exp_desafios.vivir), contra la que midió el núcleo."""
+    actos = LADO3
+
+    def __init__(self, guion: str, semilla: int, medida: Path):
+        self.C = XE.criterios(guion)[1]
+        self.semilla = semilla
+        self.G = X.guion(guion, semilla, self.C)
+        self.medida = json.loads(medida.read_text())
+        self.m = D.MundoDesafios(self.G, semilla, self.C["guiones"][guion].get("ojo", "comun"))
+        self.pasos = self.medida["pasos"]
+
+    def agente(self):
+        return D.agente(self.semilla, "default", self.m.ojo)
+
+    def fin(self) -> bool:
+        return self.m.fin
+
+    @staticmethod
+    def intento(o) -> int:
+        return o.intento
+
+    def juego(self) -> str:
+        return self.m.d["juego"]
+
+    def cuadro(self) -> list:
+        if self.juego() == "atrapar":
+            o = self.m.j.o
+            q = o.antes
+            return [o.fila, o.col, o.paleta, *([q.col, q.paleta] if q is not None else [])]
+        return cuadro_de(self.juego(), self.m.j.m)
+
+    def grupos(self) -> list[dict]:
+        return completar(grupos_ojo(self.juego()), self.m._obs.lineas.size + 3, self.actos, 2)
+
+    def fases(self) -> list[dict]:
+        return [{"t0": f["t0"], "t1": f["t1"], "domina": f.get("t_domina"), "juego": f["desafio"]["juego"], "nombre": NOMBRES[f["desafio"]["nombre"]]} for f in self.m.fases]
+
+    def examenes(self) -> dict[str, dict]:
+        return {n: self.C["desafios"][n] for n in dict.fromkeys(d["nombre"] for d in self.G)}
+
+    def examinar(self, ag, d: dict, pasos: int) -> float:
+        """La copia, con la rama que tenga abierta y sin poder buscar otra, juega sola y congelada."""
+        ag.red.ram = None
+        return X.examinar(ag, d, self.semilla, pasos, self.m.ojo)["acierto"]
+
+    def comprobar(self, ag, _) -> list[str]:
+        """Todo lo que la vida medida dejó anotado tiene que dar idéntico."""
+        q, mal = self.medida, []
+        for f, g in zip(self.m.fases, q["fases"], strict=True):
+            I = "".join(str(x) for _, x in f["intentos"])
+            mal += [f"{g['nombre']}: {k}" for k, a, b in (("t0", f["t0"], g["t0"]), ("t1", f["t1"], g["t1"]), ("domina", f["domina"], g["domina"]), ("intentos", I, g["intentos"])) if a != b]
+        mal += ["energía final"] * (float(self.m.j.o.E) != q["fases"][-1]["E"])
+        mal += ["cambios de la suficiencia"] * ([[a, bool(b)] for a, b in ag.red.suf.cambios] != q["cambios"])
+        mal += ["historia de las ramas"] * ([list(h) for h in ag.red.ram.historia] != q["ramas"])
+        mal += [f"cuenta: {k}" for k in ("repasos", "alarmas", "sondas", "eventos") if float(ag.red.cuenta[k]) != q["sueno"][k]]
+        return mal
+
+    def lo_comprobado(self) -> str:
+        q = self.medida
+        return (f"los {sum(f['n'] for f in q['fases'])} intentos uno por uno, la energía final, los {len(q['cambios'])} cambios de estado, los {len(q['ramas'])} hechos de las ramas "
+                f"y los {int(q['sueno']['eventos'])} eventos de aprendizaje")
+
+
+class VidaSuelta:
+    """Un solo juego toda la vida, contra el registro paso a paso del núcleo."""
+
+    def __init__(self, juego: str, semilla: int, pasos: int):
+        self.j, self.semilla, self.pasos = juego, semilla, pasos
+        mod = __import__(f"bioelastic.mundo.{juego}", fromlist=["x"])
+        Conf, Mundo = {"carro": ("ConfigCarro", "MundoCarro"), "breakout": ("ConfigBreakout", "MundoBreakout")}[juego]
+        self.it, self.m = mod.Interfaz(), getattr(mod, Mundo)(getattr(mod, Conf)(), semilla)
+        self.actos = {2: ["izquierda", "derecha"], 3: LADO3}[self.it.N_ACTOS]
+        self.r = nucleo.vida(juego, semilla, pasos, registrar=True)
+
+    def agente(self):
+        return AgenteCerebro(self.it, self.semilla)
+
+    def fin(self) -> bool:
+        return self.m.t >= self.pasos
+
+    def intento(self, o) -> int:
+        if self.j == "breakout":
+            return 0 if o.perdida else 1 if o.ladrillos > 0 else -1
+        return -1 if not (o.fin or o.corte) else int(o.corte)
+
+    def juego(self) -> str:
+        return self.j
+
+    def cuadro(self) -> list:
+        return cuadro_de(self.j, self.m)
+
+    def grupos(self) -> list[dict]:
+        return completar(grupos_ojo(self.j), self.it.N_SENTIDOS, self.actos, 2)
+
+    def fases(self) -> list[dict]:
+        return [{"t0": 0, "t1": self.m.t, "domina": None, "juego": self.j, "nombre": {"carro": "CartPole", "breakout": "Breakout"}[self.j]}]
+
+    def examenes(self) -> dict:
+        return {}
+
+    def comprobar(self, ag, registro: list) -> list[str]:
+        R = self.r["registro"]
+        mal = [i for i, (a, b) in enumerate(zip(registro, R)) if list(a) != list(b)]
+        return ([f"paso {mal[0] + 1}: {registro[mal[0]]} contra {R[mal[0]]}, y {len(mal)} pasos en total"] if mal else []) + ["largo"] * (len(R) != len(registro))
+
+    def lo_comprobado(self) -> str:
+        return f"los {self.pasos} pasos uno por uno: acto, spikes, sinapsis, energía y valor"
+
+
+# ---------------------------------------------------------------------- grabar
+def grabar(caso: str) -> dict:
+    c = CASOS[caso]
+    v = c["vida"]()
+    ag = v.agente()
+    tm = Tomografo(ag)
+    tramos, abiertos = [], sorted(c["tramos"], key=lambda q: q[1])
+    vida = {k: [] for k in ("E", "evidencia", "estado")}
+    intentos, hechos, ramas, ex, registro, busca, maxima = [], [], [], [], [], [], {}
+    sabe, firma, antes_r, antes_e, tramo = {}, {}, None, None, None
+    D_ex, n_ex, cada_ex = v.examenes(), c.get("examen", 0), c.get("cada_examen", 500)
+    o, t0 = v.m.observar(), time.time()
+    while not v.fin():
+        t = v.m.t
+        if tramo is None and abiertos and t >= abiertos[0][1]:
+            tramo, hasta = Tramo(abiertos[0][0], t), abiertos.pop(0)[2]
+            tramo.juego, tramo.grupos = v.juego(), v.grupos()
+        tm.graba = tramo is not None
+        tm.antes = ag.red.ram.actual if ag.red.ram is not None else None
+        r, cuadro = v.intento(o), v.cuadro() if tramo is not None else None
+        a = ag.paso(o)
+        hechos += [[t, *h] for h in tm.hechos()]
+        busca += [[t, b] for b in tm.busca]
+        tm.busca = []
+        if tm.estado() == 1:
+            k = len(v.fases()) - 1
+            maxima[k] = max(maxima.get(k, 0.0), tm.evidencia()[0])
+        q, est = tm.ramas(), tm.estado()
+        if q != antes_r:
+            ramas.append([t, q])
+            antes_r = q
+        if est != antes_e:
+            hechos.append([t, "estado", None, est])
+            antes_e = est
+        if r >= 0:
+            intentos.append([t, r])
+        if t % CADA == 0:
+            for k, x in (("E", float(o.E)), ("evidencia", tm.evidencia()[0]), ("estado", est)):
+                vida[k].append(x)
+        if tramo is not None:
+            tramo.anotar(tm, a, float(o.E), r, cuadro)
+        if D_ex:
+            for i, z in enumerate(ag.red.ram.R):        # cada vez que una rama guardada cambia, qué sabe ella sola
+                h = hash(z.pesos[0].tobytes())
+                if firma.get(id(z)) != h:
+                    firma[id(z)] = h
+                    for n, d in D_ex.items():
+                        w = tm.copia()
+                        w.red.ram._abrir(w.red.ram.R[i])
+                        sabe.setdefault(tm.letra(z), []).append([t, n, round(v.examinar(w, d, n_ex), 4)])
+            if t % cada_ex == 0:
+                ex.append([t, *[round(v.examinar(tm.copia(), d, n_ex), 4) for d in D_ex.values()]])
+        o = v.m.paso(a, ag.spikes, ag.sinapsis)
+        registro.append((a, float(ag.spikes), float(ag.sinapsis), float(o.E), float(ag.red.valor)))
+        if tramo is not None and (v.m.t >= hasta or v.fin()):
+            tramos.append({**tramo.cerrar(), "juego": tramo.juego, "grupos": tramo.grupos})
+            tramo = None
+        if v.m.t % 5000 == 0:
+            print("  ", caso, v.m.t, round(time.time() - t0), "s", flush=True)
+    tm.soltar()
+    mal = v.comprobar(ag, registro)
+    if mal:
+        raise SystemExit(f"{caso}: la vida grabada no es la medida: {mal[:6]}")
+    print("   idéntica a la medida:", v.lo_comprobado(), flush=True)
+    r = ag.red
+    return {"caso": caso, "titulo": c["titulo"], "version": "0.6.0", "semilla": v.semilla, "pasos": v.m.t, "comprobado": v.lo_comprobado(), "cada": CADA, "critico": r.periodo_critico,
+            "actos": v.actos, "simbolos": {j: SIMBOLOS.get(j) for j in {f["juego"] for f in v.fases()}}, "ocultas": [int(n) for n in r.red.sizes[1:3]], "ejes": len(r.phi) - r.n_entrada - len(r.h),
+            "fases": v.fases(), "intentos": {"t": b64(np.array([x[0] for x in intentos], np.uint32)), "r": b64(np.array([x[1] for x in intentos], np.uint8))},
+            "vida": {k: b64(np.rint(np.clip(np.array(x) * (1 if k == "estado" else 255), 0, 255)).astype(np.uint8)) for k, x in vida.items()}, "hechos": hechos, "ramas": ramas, "busca": busca, "maxima": maxima,
+            "examenes": {"nombres": [NOMBRES[n] for n in D_ex], "claves": list(D_ex), "abierta": ex, "guardadas": sabe, "pasos": n_ex}, "K": K, "tramos": tramos}
+
+
+def pagina(caso: str) -> Path:
+    d = json.loads((SALIDA / f"{caso}.json").read_text())
+    f = SALIDA / f"{caso}.html"
+    datos = json.dumps({**d, "lectura": CASOS[caso].get("lectura", [])}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    f.write_text(PLANTILLA.read_text().replace("{{TITULO}}", f"{d['titulo']}: la red por dentro").replace("/*DATOS*/null", datos))
+    print(f, f"{f.stat().st_size / 1e6:.2f} MB", flush=True)
+    return f
+
+
+CASOS = {
+    "espejo": {"titulo": "Atrapar, su contrario y el regreso", "examen": 1800, "cada_examen": 500,
+               "vida": lambda: VidaDesafios("espejo", 128499, RAIZ / "results" / "version06" / "espejo" / "v06" / "s128499.json"),
+               "tramos": [("Recién nacida", 0, 180), ("Atrapar dominado y cambio de controles", 11_700, 12_140), ("El contrario dominado y regreso", 24_580, 25_320),
+                          ("Regreso dominado", 37_100, 37_227)],
+               "lectura": [
+                   ("Atrapar está dominado desde el paso 1 854, pero la red no lo da por sabido: la evidencia nunca pasa de 16 %. Pide unos 6 000 pasos seguidos sin fallar, y falla "
+                    "en promedio una vez cada 82.", 11_700),
+                   ("Cambian los controles y falla. En el paso 11 962 guarda lo de Atrapar en la rama A, pero a medias. Jugando sola, A acierta 99 %.", 11_962),
+                   ("Aprende el contrario en copias. La rama en uso pierde Atrapar; A queda intacta.", 11_980),
+                   ("Vuelven los controles de antes. Busca entre lo guardado y A no entra: lo que ve se le parece 0.814 y A pide 0.929. Abre otra copia y aprende de nuevo.", 24_797),
+                   ("Busca otra vez y prueba D y F, que aciertan 53 % y 18 % en Atrapar. A tampoco entra.", 25_103),
+                   ("Comprobado cambiando una sola cosa: si en el paso 24 797 abre A, acierta 88 % de los 40 intentos siguientes en lugar de 25 %, y domina a los 774 pasos del regreso "
+                    "en lugar de a los 2 511. Es una sola vida.", None)]},
+    "carro": {"titulo": "CartPole", "vida": lambda: VidaSuelta("carro", 126285, 50_000),
+              "tramos": [("Recién nacida", 0, 250), ("Empieza a sostenerlo", 3_300, 3_550), ("Da por sabido lo que sabe", 33_520, 33_800), ("Deja de alcanzar", 35_600, 35_880),
+                         ("Vuelve a dejar de alcanzar", 39_000, 39_250), ("Final de la vida", 49_750, 50_000)]},
+    "breakout": {"titulo": "Breakout", "vida": lambda: VidaSuelta("breakout", 140307, 200_000),
+                 "tramos": [("Recién nacida", 0, 220), ("Llega al criterio", 78_800, 79_000), ("Da por sabido lo que sabe", 124_780, 124_980), ("Vuelve a aprender", 125_140, 125_340),
+                            ("Final de la vida", 199_750, 200_000)]},
+}
+
+
+if __name__ == "__main__":
+    solo = "--pagina" in sys.argv
+    for caso in [x for x in sys.argv[1:] if not x.startswith("--")]:
+        SALIDA.mkdir(parents=True, exist_ok=True)
+        if not solo:
+            (SALIDA / f"{caso}.json").write_text(json.dumps(grabar(caso), ensure_ascii=False, separators=(",", ":")))
+        pagina(caso)
