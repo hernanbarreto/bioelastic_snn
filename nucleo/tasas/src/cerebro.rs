@@ -116,6 +116,8 @@ pub struct ConfCerebro {
     /// Pares de actos opuestos: la forma con cualquier cantidad de ejes (marco.rs). Vacío: la de una recta con tres actos.
     #[serde(default)]
     pub marco_ejes: Vec<[usize; 2]>,
+    /// Que las parejas salgan de lo que hacen los actos, y no de `marco_ejes` (marco.rs).
+    pub marco_aprende: bool,
     /// Con ramas: cada una guarda sus coordenadas, en lugar de una sola para todas.
     pub marco_rama: bool,
     /// Hasta dónde mira, en intervalos entre cobros (0: el descuento del genoma).
@@ -641,6 +643,11 @@ impl Cerebro {
         if c.lee_anticipo.k > 0.0 && c.ramas.is_some() {
             return Err("lee_anticipo no se combina todavía con ramas".into());
         }
+        let mut c = c;
+        if c.marco_aprende {
+            c.marco_ejes = vec![[0, 0]; n_acc / 2]; // el lugar de los ejes que entran
+        }
+        let c = c;
         if c.marco < 0.0 || (c.marco > 0.0 && n_acc != 3 && c.marco_ejes.is_empty()) {
             return Err("marco pide tres actos".into());
         }
@@ -655,6 +662,9 @@ impl Cerebro {
             let mut r = Azar::nuevo(&[c.semilla, 6390]);
             let sorteadas = c.marco_azar.then(|| (0..c.marco_ejes.len() * (ns - n_acc)).map(|_| r.normal()).collect());
             let mut m = Ejes::nuevo(ns - n_acc, n_acc, &c.marco_ejes, c.eta_marco, 1.0 / c.tau_lento, c.resolucion, sorteadas)?;
+            if c.marco_aprende {
+                m.aprender_parejas();
+            }
             (m.onda, m.averigua) = (c.marco_onda, c.averigua);
             Some(m)
         } else {

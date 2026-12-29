@@ -382,7 +382,7 @@ def resolver(c: dict) -> dict:
     c = dict(c)
     sin, su = c.get("sin", ()), c.get("sueno", "defecto")
     sin = (sin,) if isinstance(sin, str) else tuple(sin)
-    marco, ejes = c.get("marco", "defecto"), c.get("marco_ejes")
+    marco, ejes = c.get("marco", "defecto"), c.get("marco_ejes") or c.get("marco_aprende")
     entera = (c.get("ramas", "defecto") == "defecto" and c.get("suficiencia", "defecto") == "defecto" and c.get("plasticidad", "completa") == "completa"
               and "reactivacion" not in sin and not any(c.get(k) for k in SIN_RECUERDOS)
               and (su == "defecto" or not su or ((su.get("goteo") or su.get("hasta_ramas")) and not su.get("reposo")))
@@ -434,7 +434,7 @@ class CerebroTasas(AprendizTresFactores):
                  ramas: int | dict | str = "defecto", profundidad: dict | None = None,
                  retro: float | None = 0.0, sin=(), lee_anticipo: float | dict = 0.0, soltar: float | str = "defecto", tau_soltar: float = 500.0,
                  marco: float | str = "defecto", eta_marco: float = 0.3, marco_azar: bool = False,
-                 soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto", marco_onda: int = 0, averigua: float = 0.0,
+                 soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_aprende: bool = False, marco_rama: bool | str = "defecto", marco_onda: int = 0, averigua: float = 0.0,
                  horizonte: float | str = "defecto", recorte: float = 5.0,
                  consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
                  rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia",
@@ -641,11 +641,13 @@ class CerebroTasas(AprendizTresFactores):
         self.k_ant, self.ant_azar, self.ant_verdad = float(la.get("k", 0.0)), bool(la.get("azar", False)), bool(la.get("verdad", False))
         self.k_marco, self.eta_marco = float(marco), float(eta_marco)
         self.ejes = None
+        if marco_aprende:                       # las parejas salen de lo que hacen los actos (parejas.py); acá, el lugar de los ejes que entran
+            marco_ejes = ((0, 0),) * (n_acciones // 2)
         if marco_ejes and self.k_marco > 0:
             from .marco import MarcoPropio
             nm = len(self.sentidos) - n_acciones
             self.ejes = MarcoPropio(nm, n_acciones, marco_ejes, eta_marco, self.a_lento, resolucion,
-                                    np.random.default_rng([semilla, 6390]).standard_normal(len(marco_ejes) * nm) if marco_azar else None, marco_onda, averigua)
+                                    np.random.default_rng([semilla, 6390]).standard_normal(len(marco_ejes) * nm) if marco_azar else None, marco_onda, averigua, bool(marco_aprende))
         elif marco_onda or averigua:
             raise ValueError("marco_onda y averigua piden marco_ejes")
         if self.k_marco < 0 or (self.k_marco > 0 and ((n_acciones != 3 and self.ejes is None) or repaso)):

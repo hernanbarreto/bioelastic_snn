@@ -32,22 +32,26 @@ from __future__ import annotations
 
 import numpy as np
 
+from .parejas import Parejas
 
 PASO = 0.25         # lo menos que se tiene que anunciar un paso, ida y vuelta, para que la onda pase
 
 
 class MarcoPropio:
-    def __init__(self, n: int, n_actos: int, ejes, eta: float = 0.3, lento: float = 0.001, resolucion: float = 1e-6, sorteadas=None, onda: int = 0, averigua: float = 0.0):
+    def __init__(self, n: int, n_actos: int, ejes, eta: float = 0.3, lento: float = 0.001, resolucion: float = 1e-6, sorteadas=None, onda: int = 0, averigua: float = 0.0, aprende: bool = False):
         self.n, self.eta, self.lento, self.res = int(n), float(eta), float(lento), float(resolucion)
         self.ejes = [(int(a), int(b)) for a, b in ejes]
+        self.parejas = Parejas(n_actos, self.n) if aprende else None       # las busca, si el cuerpo no las dice (parejas.py)
+        if aprende:
+            self.ejes = [(0, 0)] * (n_actos // 2)       # el lugar de los ejes que entran
         if any(not (0 <= x < n_actos) for e in self.ejes for x in e):
             raise ValueError("ejes: pares de actos que existan")
         D = len(self.ejes)
         self.m = np.zeros((n_actos, D))
-        for d, (a, b) in enumerate(self.ejes):
+        for d, (a, b) in enumerate(self.ejes if not aprende else ()):
             self.m[a, d], self.m[b, d] = -1.0, 1.0
         self.contrario = list(range(n_actos))
-        for a, b in self.ejes:
+        for a, b in self.ejes if not aprende else ():
             self.contrario[a], self.contrario[b] = b, a
         self.onda = int(onda)
         if self.onda < 0:
@@ -65,6 +69,23 @@ class MarcoPropio:
         self.lugar = np.zeros(3 * D)
         # ¿mis actos hacen lo que espero? (actos.py). Las coordenadas de siempre siguen a W despacio, para que un cambio no se borre solo
         self.compara, self.lenta, self.efectos = False, np.zeros((D, n)), []
+
+    def _contar(self, z: np.ndarray, acto: int) -> bool:
+        """Cuenta lo que hizo el acto. Devuelve si ya hay algún eje: antes de eso no hay marco."""
+        p = self.parejas
+        if p is None:
+            return True
+        for a, b in p.contar(self.antes, z, acto, self.juntas):
+            if p.halladas == 0:                 # el marco arranca con lo que ya vio: desde cada línea, a dónde llevó cada acto
+                t = np.cumsum(p.pasajes, axis=2)[:, :, -1:]
+                self.S[...] = np.where(t > 0.0, p.pasajes / np.where(t > 0.0, t, 1.0), self.S)
+            self.m[a, p.halladas], self.m[b, p.halladas] = -1.0, 1.0
+            self.contrario[a], self.contrario[b] = b, a
+            self.ejes[p.halladas] = (a, b)
+            p.halladas += 1
+        if sum(p.libres) < 2:
+            self.parejas = None                 # no queda con quién
+        return p.halladas > 0
 
     def _comparar(self, z: np.ndarray, on: np.ndarray) -> None:
         """Qué hizo lo último en cada eje con la línea que más obedece ahí: (dónde estaba, 0 si no la movió, 1 + 2 e atrás en el eje e, 2 + 2 e
@@ -144,6 +165,11 @@ class MarcoPropio:
         todas las ramas, S y `juntas`; lo de la rama abierta no cambia."""
         z, k = xr[:self.n] > 0, 0
         on = np.flatnonzero(z)
+        if aprende and not self._contar(z, acto) or not aprende and self.parejas is not None and self.parejas.halladas == 0:
+            if aprende:
+                self.juntas[np.ix_(on, on)] = True
+            self.antes = z if len(on) else None
+            return 0
         if self.compara:
             self._comparar(z, on)
         if not len(on):

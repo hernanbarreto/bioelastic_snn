@@ -3,6 +3,96 @@
 /// Lo menos que se tiene que anunciar un paso, ida y vuelta, para que la onda pase.
 const PASO: f64 = 0.25;
 
+/// Cuántos pasajes hacen falta de cada acto para juzgarlo, o cuántas veces hacerlo si casi no mueve nada; y cuánto más que con cualquier otro.
+const VEINTE: usize = 20;
+const VECES: f64 = 10.0 * VEINTE as f64;
+const DOBLE: f64 = 2.0;
+
+/// Qué actos se oponen, según lo que hacen: uno deshace lo que hace el otro, y ningún otro lo deshace así. No lo dice el cuerpo.
+#[derive(Clone)]
+struct Parejas {
+    /// Con cada acto, cuántas veces algo pasó de una línea a otra, y cuántas veces se lo hizo con cada línea encendida.
+    pasajes: Vec<f64>,
+    frente: Vec<f64>,
+    veces: Vec<f64>,
+    t: usize,
+    /// Las que por ahora se oponen, con los pasajes que había al notarlo: tiene que seguir valiendo con el doble.
+    dudas: Vec<(usize, usize, f64)>,
+    libres: Vec<bool>,
+    halladas: usize,
+}
+
+impl Parejas {
+    /// Las parejas nuevas. Se mira cada veinte pasos.
+    fn mirar(&mut self, juntas: &[bool]) -> Vec<(usize, usize)> {
+        let (k, mut nuevas) = (self.veces.len(), Vec::new());
+        self.t += 1;
+        if self.t % VEINTE != 0 {
+            return nuevas;
+        }
+        let n = self.frente.len() / k;
+        let mut p = self.pasajes.clone();
+        for a in 0..k {
+            for v in 0..n {
+                for q in 0..n {
+                    let i = (a * n + v) * n + q;
+                    p[i] = if juntas[v * n + q] { 0.0 } else { p[i] };
+                }
+            }
+        }
+        let cuantos: Vec<f64> = (0..k).map(|a| p[a * n * n..(a + 1) * n * n].iter().fold(0.0, |s, x| s + x)).collect();
+        if (0..k).any(|a| cuantos[a] < VEINTE as f64 && self.veces[a] < VECES) {
+            return nuevas; // no se descarta a uno que casi no probó
+        }
+        for a in 0..k {
+            for v in 0..n {
+                let f = self.frente[a * n + v].max(1.0);
+                p[(a * n + v) * n..(a * n + v + 1) * n].iter_mut().for_each(|x| *x /= f);
+            }
+        }
+        // cuánto de lo que hace a lo deshace b
+        let vuelve = |a: usize, b: usize| {
+            let mut s = 0.0;
+            for v in 0..n {
+                for q in 0..n {
+                    s += p[(a * n + v) * n + q].min(p[(b * n + q) * n + v]);
+                }
+            }
+            s
+        };
+        let solo: Vec<f64> = (0..k).map(|a| vuelve(a, a)).collect();
+        let mut d = vec![0.0; k * k];
+        for a in 0..k {
+            for b in a + 1..k {
+                d[a * k + b] = vuelve(a, b) + vuelve(b, a) - (solo[a] + solo[b]);
+                d[b * k + a] = d[a * k + b];
+            }
+        }
+        for a in 0..k {
+            for b in a + 1..k {
+                if !self.libres[a] || !self.libres[b] {
+                    continue;
+                }
+                let otro = (0..k).filter(|c| *c != a && *c != b).fold(0.0, |m: f64, c| m.max(d[a * k + c]).max(d[b * k + c]));
+                let hay = cuantos[a].min(cuantos[b]);
+                let duda = self.dudas.iter().position(|x| (x.0, x.1) == (a, b));
+                match (hay >= VEINTE as f64 && d[a * k + b] > DOBLE * otro, duda) {
+                    (false, Some(i)) => {
+                        self.dudas.remove(i);
+                    }
+                    (true, None) => self.dudas.push((a, b, hay)),
+                    (true, Some(i)) if hay >= 2.0 * self.dudas[i].2 => {
+                        (self.libres[a], self.libres[b]) = (false, false);
+                        nuevas.push((a, b));
+                    }
+                    _ => {}
+                }
+            }
+        }
+        nuevas
+    }
+}
+
 #[derive(Clone)]
 pub struct Ejes {
     n: usize,
@@ -14,6 +104,8 @@ pub struct Ejes {
     d: usize,
     /// El acto que deshace cada uno.
     contrario: Vec<usize>,
+    /// Las busca, si el cuerpo no las dice.
+    parejas: Option<Parejas>,
     /// Hasta cuántas líneas sigue la onda; 0, no hay.
     pub onda: usize,
     /// Cuánto empuja a averiguar, y cuántas veces hizo cada acto frente a cada línea (acto x línea).
@@ -70,6 +162,7 @@ impl Ejes {
             m,
             d,
             contrario,
+            parejas: None,
             onda: 0,
             averigua: 0.0,
             hizo: vec![0.0; n_actos * n],
@@ -92,6 +185,64 @@ impl Ejes {
             ob: vec![0.0; d],
             manda: vec![(None, -1.0); d],
         })
+    }
+
+    /// Que las parejas salgan de lo que hacen los actos: tantos ejes como entren, todavía sin nada.
+    pub fn aprender_parejas(&mut self) {
+        let k = self.contrario.len();
+        self.m.fill(0.0);
+        self.contrario = (0..k).collect();
+        self.parejas = Some(Parejas {
+            pasajes: vec![0.0; k * self.n * self.n],
+            frente: vec![0.0; k * self.n],
+            veces: vec![0.0; k],
+            t: 0,
+            dudas: Vec::new(),
+            libres: vec![true; k],
+            halladas: 0,
+        });
+    }
+
+    /// Las parejas que tiene, atrás y adelante de cada eje.
+    pub fn que_parejas(&self) -> Vec<[usize; 2]> {
+        let k = self.contrario.len();
+        (0..self.d).filter_map(|e| Some([(0..k).find(|a| self.m[a * self.d + e] < 0.0)?, (0..k).find(|a| self.m[a * self.d + e] > 0.0)?])).collect()
+    }
+
+    /// Cuenta lo que hizo el acto. Devuelve si ya hay algún eje: antes de eso no hay marco.
+    fn contar(&mut self, x: &[f32], on: &[usize], acto: usize) -> bool {
+        let n = self.n;
+        let Some(p) = self.parejas.as_mut() else { return true };
+        if self.hay && !on.is_empty() {
+            p.veces[acto] += 1.0;
+            for v in (0..n).filter(|&v| self.antes[v]) {
+                p.frente[acto * n + v] += 1.0;
+                if x[v] <= 0.0 {
+                    for &q in on.iter().filter(|&&q| !self.antes[q] && !self.juntas[q * n + v]) {
+                        p.pasajes[(acto * n + v) * n + q] += 1.0;
+                    }
+                }
+            }
+        }
+        for (a, b) in p.mirar(&self.juntas) {
+            if p.halladas == 0 {
+                // el marco arranca con lo que ya vio: desde cada línea, a dónde llevó cada acto
+                for (s, m) in self.s.chunks_exact_mut(n).zip(p.pasajes.chunks_exact(n)) {
+                    let t = m.iter().fold(0.0, |t, x| t + x);
+                    if t > 0.0 {
+                        s.iter_mut().zip(m).for_each(|(s, x)| *s = x / t);
+                    }
+                }
+            }
+            (self.m[a * self.d + p.halladas], self.m[b * self.d + p.halladas]) = (-1.0, 1.0);
+            (self.contrario[a], self.contrario[b]) = (b, a);
+            p.halladas += 1;
+        }
+        let hay = p.halladas > 0;
+        if p.libres.iter().filter(|l| **l).count() < 2 {
+            self.parejas = None; // no queda con quién
+        }
+        hay
     }
 
     /// Lo que cada rama guarda si las coordenadas no son comunes (marco_rama). `s` y `juntas` son de todas.
@@ -196,6 +347,21 @@ impl Ejes {
             (std::mem::take(&mut self.on), std::mem::take(&mut self.vino), std::mem::take(&mut self.ob), std::mem::take(&mut self.manda));
         on.clear();
         on.extend((0..n).filter(|&i| x[i] > 0.0));
+        if aprende && !self.contar(x, &on, acto) || !aprende && self.parejas.as_ref().is_some_and(|p| p.halladas == 0) {
+            if aprende {
+                for &a in &on {
+                    for &b in &on {
+                        self.juntas[a * n + b] = true;
+                    }
+                }
+            }
+            for (a, x) in self.antes.iter_mut().zip(x) {
+                *a = *x > 0.0;
+            }
+            self.hay = !on.is_empty();
+            (self.on, self.vino, self.ob, self.manda) = (on, vino, ob, manda);
+            return 0.0;
+        }
         if self.compara {
             self.comparar(x, &on);
         }
