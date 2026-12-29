@@ -63,6 +63,8 @@ class ConfigMontana:
     pago_cima: float = 0.3
     lentitud: int = 1            # el mismo valle con el tiempo partido en k: el camino a la cima lleva k veces más pasos (README 6.40)
     moldeado: float = 0.0        # k del moldeado por energía mecánica (0: la variante del premio escaso)
+    rivales: tuple = ()          # (desde qué paso de la vida, en cuántos llega; 0, nadie): el premio es del que llega primero (reparto)
+    resto: float = 0.0           # la parte que le queda al que llega segundo
 
 
 GRAVEDAD = 0.0025               # la de MountainCarEnv
@@ -72,6 +74,12 @@ _U_MIN, _U_META = -GRAVEDAD / 3, GRAVEDAD * np.sin(3 * 0.5) / 3
 def potencial(x: float, v: float) -> float:
     """Energía mecánica normalizada: 0 en el fondo del valle en reposo, 1 en la meta en reposo."""
     return float((GRAVEDAD * np.sin(3 * x) / 3 + 0.5 * v * v - _U_MIN) / (_U_META - _U_MIN))
+
+
+def reparto(cfg, t0: int, largo: int) -> float:
+    """La parte del premio que le toca al que llegó en `largo` pasos en un intento que empezó en t0. La red solo ve que llegó y no cobró."""
+    r = next((p for d, p in reversed(cfg.rivales) if d <= t0), 0)
+    return cfg.resto if 0 < r < largo else 1.0
 
 
 class ObsMontana(NamedTuple):
@@ -116,7 +124,7 @@ class MundoMontana:
         self.gasto += g
         self.E -= g
         if term:
-            self.E += c.pago_cima * c.lentitud          # el camino costó k veces más
+            self.E += c.pago_cima * c.lentitud * reparto(c, self._ep[0], self.t_ep)          # el camino costó k veces más
         self.E = float(min(self.E, c.E_max))
         self._ep[2] += r
         self._ep[3] += 1
