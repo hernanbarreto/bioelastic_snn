@@ -23,3 +23,4 @@ lanzar() { # carpeta, cola, registro
 # la candidata a 0.6.0 en W4, 600 pares (la cola lleva argumento: no pasa por lanzar)
 # lista (28-12), no pasó: pgrep -f "cola_riesgo.sh" >/dev/null || ( cd /home/claude/wt/w4 && setsid nohup bash experiments/cola_riesgo.sh w4 >> results/conjunta/cola_riesgo.log 2>&1 < /dev/null & )
 # lista (29-12), entra: lanzar w4 cola_escalon1b.sh results/conjunta/cola_escalon1b.log       # escalón 1 de la 0.6.0: W4 pasó; los otros 13 mundos
+lanzar esc2 cola_escalon2.sh results/conjunta/cola_escalon2.log       # escalón 2: el azar que no baja con necesidad, W4, 6 000 pares
