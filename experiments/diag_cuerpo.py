@@ -14,7 +14,7 @@ import numpy as np  # noqa: E402
 
 T = V.X.CONDICIONES["hr_todo"]
 con = lambda **k: dict(T, ramas=dict(T["ramas"], **k))  # noqa: E731
-V.X.CONDICIONES.update(cu_base=T, cu_C=con(cuerpo=True), cu_R=con(repetido=True), cu_CR=con(cuerpo=True, repetido=True), cu_O=con(origen=True), cu_OR=con(origen=True, repetido=True))
+V.X.CONDICIONES.update(cu_base=T, cu_C=con(cuerpo=True), cu_R=con(repetido=True), cu_CR=con(cuerpo=True, repetido=True), cu_O=con(origen=True), cu_M=con(mapas=True), cu_S=con(termina=True), cu_MS=con(mapas=True, termina=True), cu_OS=con(origen=True, termina=True), cu_CS=con(cuerpo=True, termina=True), cu_MR=con(mapas=True, repetido=True), cu_OR=con(origen=True, repetido=True))
 VIVA = "familia_espejo_viva"                             # la familia del espejo, y al final vuelven Atrapar y Pong con la red viva
 SAL = Path(V.X.RAIZ) / "results" / "cuerpo"
 ALTERNA = "alterna"                                    # dos cuerpos que se turnan: Atrapar derecho e invertido, tres veces cada uno
@@ -100,11 +100,14 @@ def verificar() -> None:
         if m == "cambio_espejo":
             continue
         K["guiones"][m]["examen"] = 500
-        for b in ("cu_R", "cu_O", "cu_OR"):
+        for b in ("cu_M", "cu_MS", "cu_OS"):
             r = []
             for motor in "01":
                 os.environ["BIOELASTIC_NUCLEO"] = motor
-                r.append(json.loads(json.dumps(V.X.vivir_motor(m, b, 90101, K), default=float)))
+                v = json.loads(json.dumps(V.X.vivir_motor(m, b, 90101, K), default=float))
+                for q in (v, *v["fases"]):
+                    q.pop("con_mapa", None)
+                r.append(v)
             d = [x for x in diferencias(*r) if "pasos_por_segundo" not in x]
             print(m, b, "igual" if not d else d[:4], [e[1] for e in r[0]["ramas"]][:16], flush=True)
 

@@ -38,6 +38,10 @@ pub struct ConfRamas {
     pub repetido: bool,
     /// La rama guarda el mapa con que aprendió, no el de después de notar un cambio.
     pub origen: bool,
+    /// Cada rama recuerda con qué mapas anduvo, y al abrirla deciden los efectos.
+    pub mapas: bool,
+    /// En el paso en que cobra o pierde, lo que cambia de lugar no es efecto de su acto.
+    pub termina: bool,
     /// Qué hace cada acto es del cuerpo de ahora, y no de cada rama.
     pub cuerpo: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
@@ -76,6 +80,8 @@ impl Default for ConfRamas {
             tantea: false,
             repetido: false,
             origen: false,
+            mapas: false,
+            termina: false,
             cuerpo: false,
             turnos: false,
             turnos_en_lo_nuevo: false,
@@ -216,6 +222,8 @@ pub struct Rama {
     mejoraba: bool,
     /// Qué acto hacía para cada intención.
     mapa: Vec<usize>,
+    /// Los mapas con que anduvo, el último al final.
+    mapas: Vec<Vec<usize>>,
     /// Las coordenadas de siempre (marco.rs).
     lenta: Vec<f64>,
     /// Los fallos por oportunidad que tenía cuando se guardó, y si pasó el examen.
@@ -337,6 +345,10 @@ pub struct Ramas {
     pub cuerpo: bool,
     pub origen: bool,
     base: Option<Vec<usize>>,
+    pub mapas: bool,
+    pub termina: bool,
+    mios: Vec<Vec<usize>>,
+    puesta: Option<usize>,
     /// La pone la red, si tiene marco.
     pub turnos: Option<Turnos>,
     en_lo_nuevo: bool,
@@ -474,6 +486,10 @@ impl Ramas {
             cuerpo: c.cuerpo,
             origen: c.origen,
             base: None,
+            mapas: c.mapas,
+            termina: c.termina,
+            mios: Vec::new(),
+            puesta: None,
             turnos: None,
             en_lo_nuevo: c.turnos_en_lo_nuevo,
             lados: Vec::new(),
@@ -839,6 +855,7 @@ impl Ramas {
                     tasa: None,
                     mejoraba: true,
                     mapa: Vec::new(),
+                    mapas: Vec::new(),
                     lenta: Vec::new(),
                     nivel: 0.0,
                     serena: false,
@@ -868,6 +885,10 @@ impl Ramas {
             self.todas[i].mapa.copy_from_slice(mapa);
             self.todas[i].pesos.marco[0].copy_from_slice(w);
         }
+        if self.mapas {
+            self.todas[i].mapas = self.suyos();
+            self.puesta = Some(i);
+        }
         if self.origen {
             self.todas[i].mapa = self.base.clone().unwrap_or_else(|| (0..self.actos.mapa.len()).collect());
         }
@@ -891,6 +912,12 @@ impl Ramas {
         self.actos.abrir(mapa);
     }
 
+    /// Los mapas con que anduvo la abierta, con el de ahora al final. Uno a prueba todavía no cuenta.
+    fn suyos(&self) -> Vec<Vec<usize>> {
+        let firme = self.actos.firme().map_or_else(|| self.actos.mapa.clone(), |f| f.0.to_vec());
+        self.mios.iter().filter(|m| **m != firme).cloned().chain([firme.clone()]).collect()
+    }
+
     /// Pone la rama i como la abierta.
     pub fn abrir(&mut self, v: &mut Vivos, i: usize) -> usize {
         if self.contrasta {
@@ -904,7 +931,14 @@ impl Ramas {
         let visto = self.todas[i].visto.clone();
         self.abierta = self.t;
         self.cuenta = self.todas[i].cuenta;
-        if self.cuerpo {
+        if self.mapas {
+            if let Some(p) = self.puesta {
+                self.todas[p].mapas = self.suyos();
+            }
+            self.puesta = Some(i);
+            self.mios = self.todas[i].mapas.clone();
+            self.actos.elige(&self.mios);
+        } else if self.cuerpo {
             self.actos.sigue();
         } else if self.origen {
             self.base = Some(self.todas[i].mapa.clone());
@@ -1105,6 +1139,10 @@ impl Ramas {
             && self.dejada != Some(mejor)
             && (mejor == self.aguante[0].1 || (self.reconoce != Reconoce::No && self.normal(&self.cerca, mejor)));
         self.actual = sigue.then_some(mejor);
+        if self.mapas && !sigue {
+            self.puesta = None;
+            self.mios = vec![self.actos.mapa.clone()];
+        }
         if !sigue {
             self.cuentas.push([0.0; 4]);
             self.cuenta = self.cuentas.len() - 1;
@@ -1148,6 +1186,10 @@ impl Ramas {
         let es_suya = es_suya && self.dejada == Some(mejor);
         let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor));
         self.actual = sigue.then_some(mejor);
+        if self.mapas && !sigue {
+            self.puesta = None;
+            self.mios = vec![self.actos.mapa.clone()];
+        }
         if !sigue {
             self.cuentas.push([0.0; 4]);
             self.cuenta = self.cuentas.len() - 1;

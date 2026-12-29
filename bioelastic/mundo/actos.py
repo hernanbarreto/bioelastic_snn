@@ -26,6 +26,9 @@ El origen (ramas.origen=True; registro 6.46). Un mapa común muda el problema: P
 que una rama sabe vale con el mapa con que lo aprendió, y ese es el que guarda: si nota un cambio con la rama abierta, no lo reescribe. Al abrirla empieza
 con ese, y el que el cuerpo traía queda de sospecha: deciden los efectos, en pocos pasos.
 
+Con qué mapas anduvo (ramas.mapas=True). Con el origen solo, el cuerpo que de verdad estaba invertido se notaba tarde: al volver el espejo acertaba 0.61 contra 0.97. La misma
+rama anduvo con los dos. Así que cada rama recuerda con cuáles, y al abrirla el del cuerpo sigue si es uno de ellos.
+
 Tantear (tantea=True). A veces cambiaron y jugando no hay cómo saberlo: en Pong ve la pelota respecto de la paleta, y con los mandos invertidos la
 paleta queda contra un extremo y casi nada se mueve. Entonces prueba sus actos a propósito. Hacen falta las dos cosas: que lo que hace haya dejado de
 mover algo, y que lo que sabía haya dejado de alcanzar (suficiencia.py). Perder solo no es motivo, porque un juego más difícil también se pierde, y no
@@ -71,6 +74,7 @@ class Actos:
         self.marca, self.tramo, self.tramos, self.k, self.contados = [0.0] * q, [0.0] * q, deque(), 0, 0
         self.prueba: list | None = None                     # cómo estaba, cuánto mejor se explica lo de después si nada cambió, cuál, y con cuánto
         self.W_antes: np.ndarray | None = None
+        self.otros: list = []                               # las sospechas al abrir una rama: [mapa, cuánto mejor explica lo visto desde que abrió]
         self.otro: list | None = None                       # la sospecha: el mapa con que venía cuando abrió una rama que aprendió con uno distinto
         self.repetido = bool(repetido)
         self.tantea = bool(tantea)
@@ -125,6 +129,8 @@ class Actos:
         self._valen()
         if self.prueba is not None:
             return self._confirma(i)
+        if self.otros and self._sospecha(acto, i, peso, cada):
+            return True
         S = [self._explica(q) for q in range(len(self.otras))]
         if self.tantea:
             S.append((self.quieto, 0.0, 0))
@@ -271,6 +277,7 @@ class Actos:
         while len(self.ultimos) > n:                        # lo de antes del cambio ya no hace falta para comparar
             self._aprende()
         self.prueba, self.mapa, self.cambio, self.otro = [self.mapa, 0.0, q, x], mapa, True, None
+        self.otros = []
         self._de_nuevo()
         return True
 
@@ -290,6 +297,29 @@ class Actos:
         if x < -alarma:
             self.prueba = None
         return False
+
+    def elige(self, suyos: list) -> None:
+        """Se abre una rama que anduvo con estos mapas. Si el que trae el cuerpo es uno, sigue; si no, el último suyo. Los otros quedan de sospecha."""
+        trae = list(self.mapa if self.prueba is None or self.prueba[1] < 0.0 else self.prueba[0])
+        self.mapa = trae if trae in suyos else list(suyos[-1])
+        self.otros = [[list(m), 0.0] for m in [*suyos, trae] if m != self.mapa]
+        self.prueba = self.tanteo = None
+        self.ultimos.clear()
+        self._de_nuevo()
+
+    def _sospecha(self, acto: int, i: int, peso: float, cada) -> bool:
+        """Recién abierta la rama hay pocas explicaciones, los mapas con que anduvo y el que el cuerpo traía, y lo que ya sabe dice qué tendría que pasar con cada
+        una. Se cambia a la primera que es veinte veces más probable, y se descarta la que es veinte veces menos."""
+        for o in self.otros:
+            o[1] += peso * (cada[o[0].index(acto)][0] - cada[i][0])
+        self.otros = [o for o in self.otros if o[1] >= -log(VEINTE)]
+        o = max(self.otros, key=lambda o: o[1], default=None)
+        if o is None or o[1] <= log(VEINTE):
+            return False
+        q = next(k for k, p in enumerate(self.otras) if all(o[0][j] == self.mapa[b] for b, j in enumerate(p)))
+        self.prueba, self.mapa, self.cambio, self.otros = [self.mapa, 0.0, q, o[1]], o[0], True, []
+        self._de_nuevo()
+        return True
 
     def duda(self, mapa) -> None:
         """Se abre una rama que aprendió con este mapa. Si el cuerpo venía con otro, cuál vale lo dice lo que ve que hacen sus actos: el que traía es la

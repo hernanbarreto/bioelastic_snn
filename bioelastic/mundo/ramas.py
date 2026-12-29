@@ -128,7 +128,7 @@ from .practica import Practica
 
 
 class Rama:
-    __slots__ = ("alcanza", "casos", "cuenta", "iguales", "k", "lenta", "mapa", "marcas", "mejoraba", "n", "nivel", "pesos", "rango", "saltos", "serena", "tasa", "usada", "usos", "visto", "vueltas")
+    __slots__ = ("alcanza", "casos", "cuenta", "iguales", "k", "lenta", "mapa", "mapas", "marcas", "mejoraba", "n", "nivel", "pesos", "rango", "saltos", "serena", "tasa", "usada", "usos", "visto", "vueltas")
 
     def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
         self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
@@ -143,6 +143,7 @@ class Rama:
         self.saltos = 0                         # búsquedas seguidas en que se la probó y no se la eligió
         self.iguales: list[Rama] = []           # las que se ven igual aunque el rango no lo diga: lo mostraron los fallos (reconoce="ver")
         self.marcas: dict[Rama, tuple[float, int]] = {}     # contrasta: por cada otra (no por su id, que se reusa si se borró), lo más que se le pareció esto, y en cuántos tramos
+        self.mapas: list = []                   # los mapas con que anduvo, el último al final (mapas)
         self.mapa, self.lenta = None, None      # qué acto hacía para cada intención, y las coordenadas de siempre (actos.py)
         self.rango: float | None = None         # el menor parecido con su media que tuvo en su situación; None si no se sabe
 
@@ -169,7 +170,7 @@ class Ramas:
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
                  mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
-                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False):
+                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False):
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -181,8 +182,13 @@ class Ramas:
             raise ValueError("turnos: True, o nuevo")
         self.en_lo_nuevo = turnos == "nuevo"
         self.turnos, self.con_turnos = None, bool(turnos)         # la pone la red, que sabe dónde está el marco en el actor (turnos.py)
-        if (tantea or repetido or cuerpo or origen) and not actos:
+        if (tantea or repetido or cuerpo or origen or mapas or termina) and not actos:
             raise ValueError("tantea, repetido y cuerpo: solo con actos")
+        # mapas: cada rama recuerda con qué mapas anduvo. Al abrirla sigue el que el cuerpo trae si es uno de esos, y si no el último suyo; los demás quedan
+        # de sospecha, y deciden los efectos (actos.py)
+        # termina: en el paso en que cobra o pierde termina un intento, y lo que se ve cambia de lugar solo. Eso no es efecto de su acto
+        self.termina = bool(termina)
+        self.mapas, self.mios, self.puesta = bool(mapas), None, None
         self.origen, self.base = bool(origen), None     # la rama guarda el mapa con que aprendió, no el de después de notar un cambio (actos.py)
         self.cuerpo = bool(cuerpo)              # qué hace cada acto es del cuerpo de ahora, y no de cada rama (actos.py)
         self.repetido = bool(repetido)          # lo mismo visto otra vez dice menos (actos.py)
@@ -483,6 +489,8 @@ class Ramas:
         r.cuenta, r.nivel, r.serena = self.cuenta, self.nivel, self.serena
         if self.actos is not None:
             r.mapa, r.lenta = list(self.actos.mapa), self.marco.lenta.copy()
+            if self.mapas:
+                r.mapas, self.puesta = self._suyos(), r
             if self.origen:
                 r.mapa = list(self.base or range(len(self.actos.mapa)))
             if self.actos.firme() is not None:              # lo que está a prueba no se guarda
@@ -506,7 +514,12 @@ class Ramas:
         if self.turnos is not None:
             self.turnos.abrir()
         if self.actos is not None:
-            if self.cuerpo:
+            if self.mapas:
+                if self.puesta is not None:                 # la que se deja se lleva con cuáles anduvo
+                    self.puesta.mapas = self._suyos()
+                self.puesta, self.mios = r, [list(m) for m in r.mapas]
+                self.actos.elige(self.mios)
+            elif self.cuerpo:
                 self.actos.sigue()
             elif self.origen:
                 self.base = list(r.mapa)
@@ -516,6 +529,16 @@ class Ramas:
             self.marco.lenta[...] = r.lenta
         self._desde(r.visto)
         return self.n
+
+    def _suyos(self) -> list:
+        """Los mapas con que anduvo la abierta, con el de ahora al final. Uno a prueba todavía no cuenta."""
+        firme = list(self.actos.mapa if self.actos.firme() is None else self.actos.firme()[0])
+        return [m for m in self.mios or [] if m != firme] + [firme]
+
+    def _es_nueva(self) -> None:
+        """Lo que sigue se aprende en una copia: anduvo solo con el mapa con que empieza."""
+        if self.mapas and self.actual is None:
+            self.puesta, self.mios = None, [list(self.actos.mapa)]
 
     def _usar(self, r: Rama) -> None:
         """Sirvió: una vez por cada tramo que estuvo abierta, con el último paso del tramo."""
@@ -614,6 +637,7 @@ class Ramas:
         sigue = not mejor.alcanza and mejor is not self.dejada and (
             mejor is self.aguante[0][1] or (self.reconoce and self._normal(self.cerca, mejor)))
         self.actual, self.dejada = mejor if sigue else None, None
+        self._es_nueva()
         if not sigue:
             self.cuenta = [0.0, 0.0, 0.0, 0.0]
         self.prueba = False
@@ -641,6 +665,7 @@ class Ramas:
         n = self._abrir(mejor)
         sigue = not mejor.alcanza and ((es_suya and mejor is d) or self._normal(self.cerca, mejor))
         self.actual, self.dejada = mejor if sigue else None, None
+        self._es_nueva()
         if not sigue:
             self.cuenta = [0.0, 0.0, 0.0, 0.0]
         if not sigue:

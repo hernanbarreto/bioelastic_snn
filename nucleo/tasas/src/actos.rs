@@ -67,6 +67,8 @@ pub struct Actos {
     pub w_antes: Vec<f64>,
     /// La sospecha: el mapa con que venía cuando abrió una rama que aprendió con uno distinto.
     otro: Option<Vec<usize>>,
+    /// Las sospechas al abrir una rama: el mapa y cuánto mejor explica lo visto desde que abrió.
+    otros: Vec<(Vec<usize>, f64)>,
     /// Lo mismo visto otra vez dice menos; y cuánto vale cada uno de los últimos, del más nuevo al más viejo.
     repetido: bool,
     vale: Vec<f64>,
@@ -116,6 +118,7 @@ impl Actos {
             prueba: None,
             w_antes: Vec::new(),
             otro: None,
+            otros: Vec::new(),
             repetido,
             vale: Vec::new(),
         }
@@ -170,6 +173,9 @@ impl Actos {
         self.valen();
         if self.prueba.is_some() {
             return self.confirma(i);
+        }
+        if !self.otros.is_empty() && self.sospecha(acto, i) {
+            return true;
         }
         let mut s: Vec<([f64; 2], usize)> = (0..self.otras.len()).map(|q| self.explica(q)).collect();
         if self.tantea {
@@ -365,6 +371,7 @@ impl Actos {
         self.prueba = Some((std::mem::replace(&mut self.mapa, mapa), 0.0, q, x));
         self.cambio = true;
         self.otro = None;
+        self.otros.clear();
         self.de_nuevo();
         true
     }
@@ -390,6 +397,43 @@ impl Actos {
             self.prueba = None;
         }
         false
+    }
+
+    /// Se abre una rama que anduvo con estos mapas. Si el que trae el cuerpo es uno, sigue; si no, el último suyo. Los otros quedan de sospecha.
+    pub fn elige(&mut self, suyos: &[Vec<usize>]) {
+        let trae = match self.prueba.take() {
+            Some((antes, x, ..)) if x >= 0.0 => antes,
+            _ => self.mapa.clone(),
+        };
+        self.mapa = if suyos.contains(&trae) { trae.clone() } else { suyos.last().unwrap().clone() };
+        self.otros = suyos.iter().chain([&trae]).filter(|m| **m != self.mapa).map(|m| (m.clone(), 0.0)).collect();
+        self.tanteo = None;
+        self.ultimos.clear();
+        self.de_nuevo();
+    }
+
+    /// Se cambia al primero que es veinte veces más probable, y se descarta el que es veinte veces menos.
+    fn sospecha(&mut self, acto: usize, i: usize) -> bool {
+        let duda = (VEINTE as f64).ln();
+        let (_, _, _, peso, cada) = self.ultimos.back().unwrap();
+        for o in self.otros.iter_mut() {
+            o.1 += peso * (cada[Self::intencion(&o.0, acto)][0] - cada[i][0]);
+        }
+        self.otros.retain(|o| o.1 >= -duda);
+        let mut m: Option<usize> = None;
+        for (k, o) in self.otros.iter().enumerate() {
+            if m.is_none_or(|b| o.1 > self.otros[b].1) {
+                m = Some(k);
+            }
+        }
+        let Some(k) = m.filter(|&k| self.otros[k].1 > duda) else { return false };
+        let (otro, x) = self.otros.swap_remove(k);
+        let q = self.otras.iter().position(|p| p.iter().enumerate().all(|(b, &j)| otro[j] == self.mapa[b])).unwrap();
+        self.prueba = Some((std::mem::replace(&mut self.mapa, otro), 0.0, q, x));
+        self.cambio = true;
+        self.otros.clear();
+        self.de_nuevo();
+        true
     }
 
     /// Se abre una rama que aprendió con este mapa; el que el cuerpo traía queda de sospecha.

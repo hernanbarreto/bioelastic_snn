@@ -1444,7 +1444,7 @@ class CerebroTasas(AprendizTresFactores):
                 m = self.ram.actos
                 m.ahora(self.suf.cerrada, self.ram.prueba or not self.ram.suelta)
                 tanteaba = m.tanteo is not None
-                for v, c, peso in self.ejes.efectos:
+                for v, c, peso in self.ejes.efectos if not (self.ram.termina and self.suf.sin_cobrar == 0.0) else ():
                     self._mis_actos(m, v, c, peso)
                 if m.tanteo is not None and not tanteaba:
                     self.ram.anota("tantea")
@@ -1888,7 +1888,7 @@ class CerebroTasas(AprendizTresFactores):
     def _mis_actos(self, m: Actos, v: int, c: int, peso: float) -> None:
         """Si sus actos cambiaron, usa para cada cosa el que ahora la hace, y el marco vuelve a ser el de siempre. Si se desmiente, todo queda como estaba."""
         if m.vive(v, m.hizo, c, peso):
-            if m.cambio and (self.ram.cuerpo or self.ram.origen):
+            if m.cambio and (self.ram.cuerpo or self.ram.origen or self.ram.mapas):
                 self.suf.A = 0.0            # los fallos de antes eran de los actos
             if m.cambio:
                 m.W_antes = self.ejes.W.copy()
