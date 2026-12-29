@@ -1801,4 +1801,15 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 
   Dentro del mapa, sumar los turnos y lo nunca visto a la onda baja las visitas 0.003 [0.0003, 0.006].
 
+- **Pong que evoluciona: lo domina antes y no pierde.** 200 pares, semillas 165000 a 165199. Los actos solos dan 198 de 200 vidas idénticas a la 0.6.0.
+
+| Medida | 0.6.0 | Mapa | Juntas | Diferencia |
+|---|---|---|---|---|
+| Pasos hasta dominarlo | 13 410 | 12 010 | **12 050** | −1 358 [−2 178, −537] |
+| Nivel al que llega | 16.11 | 16.09 | 16.05 | −0.06 [−0.35, 0.24] |
+| Vidas que terminan sin fallar | 0.885 | 0.890 | 0.885 | 0.000 [−0.070, 0.070] |
+| Gasto por paso | 0.000720 | 0.000701 | **0.000701** | −2.5 %, demostrado |
+
+  Dentro del mapa, sumar los turnos y lo nunca visto a la onda baja el nivel 0.12 [0.03, 0.21].
+
 **Limitaciones.** Falta Breakout con la 0.6.0. Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.
