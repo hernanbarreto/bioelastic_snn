@@ -369,6 +369,12 @@ pub struct Ramas {
     pub t: u64,
     deuda: f64,
     pub historia: Vec<(u64, &'static str, i64)>,
+    /// Diagnóstico (BIOELASTIC_SOLAS): cada búsqueda, y por rama guardada: cuál, parecido, corte, normal, ya probada, en la cola.
+    pub buscas: Vec<(u64, Vec<(usize, f64, Option<f64>, bool, bool, bool)>)>,
+    mira: bool,
+    /// Prototipo (BIOELASTIC_AFUERA): después de las que entran, prueba las que el corte dejó afuera, por parecido. 1: las que tienen corte; 2: todas.
+    /// 3: solo la más parecida de las que tienen corte.
+    afuera: u8,
     xn: Vec<f32>,
     xd: Vec<f64>,
     pub mantiene: bool,
@@ -491,6 +497,9 @@ impl Ramas {
             t: 0,
             deuda: 0.0,
             historia: Vec::new(),
+            buscas: Vec::new(),
+            mira: std::env::var_os("BIOELASTIC_SOLAS").is_some(),
+            afuera: std::env::var("BIOELASTIC_AFUERA").ok().and_then(|v| v.parse().ok()).unwrap_or(0),
             xn: vec![0.0; lineas],
             xd: Vec::with_capacity(lineas),
             mantiene: c.mantiene,
@@ -980,6 +989,27 @@ impl Ramas {
         salio
     }
 
+    /// Diagnóstico: con qué acto hace cada cosa cada rama guardada, y la abierta.
+    pub fn mapas(&self) -> (Vec<(usize, Vec<usize>)>, Vec<usize>) {
+        (self.r.iter().map(|&i| (i, self.todas[i].mapa.clone())).collect(), self.actos.mapa.clone())
+    }
+
+    /// Diagnóstico: cada acto vuelve a hacer lo suyo, en la abierta (si `abierta`) y en las guardadas.
+    pub fn enderezar(&mut self, abierta: bool) {
+        for i in self.r.clone() {
+            self.todas[i].mapa = (0..self.todas[i].mapa.len()).collect();
+        }
+        if abierta {
+            let recto: Vec<usize> = (0..self.actos.mapa.len()).collect();
+            self.actos.abrir(&recto);
+        }
+    }
+
+    /// Para saber si una rama guardada cambió: la suma de sus pesos de decidir.
+    pub fn firma(&self, i: usize) -> f64 {
+        self.todas[i].pesos.wa.iter().sum()
+    }
+
     // ------------------------------------------------------------------ recordar
     /// Las de `c`, primero la que se guardó viendo lo más parecido a lo de ahora.
     fn ordenar(&self, mut c: Vec<usize>) -> Vec<usize> {
@@ -1019,6 +1049,21 @@ impl Ramas {
             let probada = |i: usize| self.vino == Some(i) || self.aguante.iter().any(|q| q.1 == i);
             let c: Vec<usize> = self.r.iter().copied().filter(|&i| !probada(i) && self.normal(&self.cerca, i)).collect();
             self.cola = if c.is_empty() { self.cola.iter().copied().filter(|&i| !probada(i) && self.conoce(i)).collect() } else { self.entre_iguales(c) };
+            let probada = |i: usize| self.vino == Some(i) || self.aguante.iter().any(|q| q.1 == i);
+            if self.mira {
+                let f = self.r.iter().map(|&i| {
+                    (i, parecido(&self.cerca, &self.todas[i].visto), self.todas[i].rango, self.normal(&self.cerca, i), probada(i), self.cola.contains(&i))
+                });
+                self.buscas.push((self.t, f.collect()));
+            }
+            if self.afuera > 0 {
+                let mas = |i: usize| !probada(i) && !self.cola.contains(&i) && self.conoce(i) && (self.afuera == 2 || self.todas[i].rango.is_some());
+                let mut c = self.ordenar(self.r.iter().copied().filter(|&i| mas(i)).collect());
+                if self.afuera == 3 {
+                    c.truncate(if self.aguante.iter().any(|q| !self.normal(&self.cerca, q.1)) { 0 } else { 1 });
+                }
+                self.cola.extend(c);
+            }
             if self.cola.is_empty() {
                 return self.a_aprender(v);
             }

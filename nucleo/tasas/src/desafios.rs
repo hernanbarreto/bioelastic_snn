@@ -220,6 +220,7 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
     // diagnóstico, no cambia la vida: qué sabe cada rama sola, al guardarla y al cerrar cada fase
     let solas = std::env::var_os("BIOELASTIC_SOLAS").is_some();
     let (mut visto_hist, mut traza): (usize, Vec<Value>) = (0, Vec::new());
+    let (mut firmas, mut saben): (Vec<(usize, f64)>, Vec<Value>) = (Vec::new(), Vec::new());
     while !m.fin {
         let t = m.t;
         let (a, s, y) = ag.paso(&mut m);
@@ -227,10 +228,19 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
             let r = ag.cerebro.ramas.as_ref().unwrap();
             for h in r.historia[visto_hist..].iter() {
                 let mut e = json!({"t": t, "que": h.1, "n": h.2, "R": r.r, "actual": r.actual, "fase": k});
-                if let Some(i) = r.actual.filter(|_| h.1.starts_with("guarda")) {
-                    e["sabe"] = json!(ex.sola(&ag, i, &g[0].nombre, 4000)?);
-                }
+                e["tr"] = json!(h.0);
                 traza.push(e);
+            }
+            // cada vez que una rama guardada cambia, cuánto sabe ella sola del primer juego
+            if visto_hist != r.historia.len() {
+                for &i in &r.r {
+                    let z = r.firma(i);
+                    if firmas.iter().find(|q| q.0 == i).is_none_or(|q| q.1 != z) {
+                        firmas.retain(|q| q.0 != i);
+                        firmas.push((i, z));
+                        saben.push(json!([t, r.historia.last().unwrap().0, i, ex.sola(&ag, i, &g[0].nombre, 4000)?]));
+                    }
+                }
             }
             visto_hist = r.historia.len();
         }
@@ -403,6 +413,27 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
         out["ramas"] = json!(r.historia);
         if solas {
             out["traza"] = json!(traza);
+            out["saben"] = json!(saben);
+            out["buscas"] = json!(r.buscas);
+            // el examen final del primer juego, el mismo de sabe_final, con lo que buscó y probó; y cada rama sola en ese momento
+            let mut rectos = Vec::new();
+            for abierta in [false, true] {
+                let mut z = ag.clone();
+                z.cerebro.ramas.as_mut().unwrap().enderezar(abierta);
+                rectos.push(ex.examinar(&z, &g[0].nombre, c.examen)?.0);
+            }
+            let mapas = r.mapas();
+            let mut e = ag.para_examen();
+            let mut w = Desafios::nuevo(vec![Desafio { racha: None, tope: None, pasos: Some(c.examen), ..ex.desafio(&g[0].nombre)?.clone() }], c.bases.clone(), c.semilla + 500_000, c.ojo_propio, 0.5, fx)?;
+            while !w.fin {
+                let (a, s, y) = e.paso(&mut w);
+                w.paso(a, s * c.cobro, y * c.cobro);
+            }
+            let z = e.cerebro.ramas.as_ref().unwrap();
+            let i = &w.fases[0].intentos;
+            let solas: Vec<Value> = r.r.iter().map(|&i| Ok(json!([i, ex.sola(&ag, i, &g[0].nombre, 4000)?]))).collect::<Result<_, String>>()?;
+            out["examen_final"] = json!({"acierto": media(aciertos(i), i.len()), "buscas": z.buscas[r.buscas.len()..], "historia": z.historia[r.historia.len()..],
+                "R": z.r, "actual": z.actual, "solas": solas, "rectos": rectos, "mapas": mapas.0, "mapa": mapas.1});
         }
         if r.mantiene {
             out["mantenimiento"] = json!({"borradas": borradas, "medidas": r.medidas});
