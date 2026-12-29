@@ -276,6 +276,16 @@
     173000,
     176000
    ]
+  },
+  "familia_espejo_vuelve": {
+   "primera": [
+    180000,
+    180200
+   ],
+   "ampliacion": [
+    180200,
+    180400
+   ]
   }
  },
  "solo": {
@@ -392,7 +402,8 @@
   "cambio_muerto/volver": "con 450 pares ± 235 de un desvío de 1 831 a 2 214",
   "pong/nivel": "con 200 pares ± 0.13 si casi ninguna vida cambia (desvío 0.82, hr_actos), y ± 0.24 si cambian casi todas (desvío 1.52)",
   "atrapar/sostiene": "desvío 0.27; con 300 pares ± 0.035",
-  "familia_espejo/sabe_al_final_atrapar": "desvío de cada brazo de 0.13 a 0.37; con 200 pares, a lo sumo ± 0.08 para una diferencia vista de 0.42"
+  "familia_espejo/sabe_al_final_atrapar": "desvío de cada brazo de 0.13 a 0.37; con 200 pares, a lo sumo ± 0.08 para una diferencia vista de 0.42",
+  "familia_espejo_vuelve/volver_40": "desvíos de 0.21 y 0.34; con 200 pares ± 0.06 a lo sumo, para una diferencia vista de 0.31"
  },
  "se_espera": {
   "gana": "los permutados, elegir en los tres juegos, dominar y volver en el espejo, y los permutados más con las dos piezas que con una",
@@ -411,5 +422,15 @@
   "que_queda_vivo": "en W4 no hay marco: la onda, averiguar, los turnos y los actos no existen, y un test lo comprueba. nunca_visto sí existe, y es improbable y no imposible que actúe: recién abierta una copia, puede pasar el doble de lo que suele pasar entre dos consecuencias sin ver ninguna línea de las que ya vio en ella",
   "se_lee": "cuántas vidas difieren. Si ninguna, la parte de vidas que las piezas pueden cambiar es menor que 0.12 % (IC del 95 %), y la mortalidad no puede cambiar más que eso. Si alguna difiere, las reglas de muerte del escalón 1 sobre los 3 000: no muere más de forma demostrada, no hay más muertes antes de los 10 000 pasos, y el lado malo del intervalo de las muertes no pasa de 1 punto. Si solo falla esto último, es duda y se suman los otros 3 000, una sola vez",
   "orden": "al final de la cola, con experiments/cola_w4largo.sh, que espera el mismo candado"
+ },
+ "vuelta": {
+  "cuando": "2026-12-28, con w4 leído, elegir corriendo sin leer, y antes de correr ninguna de estas semillas. Nada de lo escrito antes cambia: familia_espejo se corre y se lee igual, con su examen final",
+  "que": "familia_espejo con una cuarta fase: vuelve Atrapar, con la red viva. Las tres primeras fases y el examen al cerrar la tercera son los mismos que en familia_espejo",
+  "por_que": "el examen es una copia que no aprende y arranca con los actos del espejo. Puede volver a darlos vuelta: paso a paso, en dos vidas lo hace a los 13 y a los 39 pasos, y en una de ellas después lo deshace. Pero no predice lo que pasa al volver: en 100 vidas de diseño de hr_todo la correlación entre el examen y los primeros 40 al volver es 0.09. Lo que se quiere saber es cómo juega al volver, y eso lo dice la red viva",
+  "principal": "volver_40: el acierto en los primeros 40 intentos al volver a Atrapar, hr_todo contra hr, IC del 97.5 % entero por encima de 0. Y contra su propia primera vez, primera_40, para decir si volver es distinto de empezar",
+  "se_informa_al_lado": "examen_atrapar y examen_espejo, los de la copia congelada al cerrar la tercera fase; volver_10, los primeros 10, que son los que menos tiempo dan a reaprender; y cuántas vidas pasan de 0.8, porque es casi todo o nada",
+  "limite": "la red viva reaprende mientras se la mide: volver_40 mezcla conservar con reaprender rápido. Por eso se informa volver_10",
+  "se_sabe": "diseño con las 100 semillas ya publicadas, 128300 a 128399, ± error estándar. volver_40: hr 0.242 ± 0.021 y hr_todo 0.554 ± 0.034; la primera vez, 0.221 y 0.241. volver_10: 0.079 ± 0.014 y 0.527 ± 0.028. Examen: 0.091 ± 0.018 y 0.523 ± 0.036. Con hr_todo, 41 vidas de 100 vuelven con 0.8 o más; 26 de las 62 en que el examen da menos de 0.8",
+  "orden": "al final, con experiments/cola_vuelta.sh, que espera el mismo candado"
  }
 }
