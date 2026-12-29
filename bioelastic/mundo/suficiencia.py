@@ -36,6 +36,10 @@ Sin evidencia no se declara conforme (evidencia=True). Que lo que sabe alcanza l
 como un banco de imágenes, no puede saberlo, y una red en reposo no aprendía nada de lo nuevo. Si pasa sin energía el doble de lo que
 suele pasar entre dos consecuencias, deja de creer que alcanza y vuelve a aprender, en una rama aparte (ramas.py, sin_energia). Donde hay energía
 no cambia nada: la vida es bit a bit la misma. El doble es el mismo de la sequía.
+
+La deuda (reserva=True; candidata). La sequía volvía a cero con cualquier cobro, por chico que fuera: una red que llega siempre por un camino que paga menos de lo
+que cuesta no contaba ningún fallo y se vaciaba dándose por satisfecha. Con esto lleva la cuenta entera, lo gastado menos lo cobrado, que nunca baja de cero; el fallo
+sigue siendo deber el doble de lo que está en juego. Con la reserva llena lo cobrado se recorta justo a lo gastado y no debe nada.
 """
 from __future__ import annotations
 
@@ -44,7 +48,8 @@ import math
 
 class Suficiencia:
     def __init__(self, tasa: float = 0.05, razon: float = 10.0, alfa: float = 0.05, sequia: float = 2.0,
-                 tau_gasto: float = 1000.0, alerta: bool = False, evidencia: bool = False):
+                 tau_gasto: float = 1000.0, alerta: bool = False, evidencia: bool = False, reserva: bool = False):
+        self.reserva = bool(reserva)
         self.evidencia = bool(evidencia)
         self.hace = 0               # pasos desde la última consecuencia: un cobro o un golpe
         self.intervalo = 0.0        # lo que suele pasar entre dos: la media de las últimas
@@ -92,11 +97,11 @@ class Suficiencia:
         pierde = 0.0
         if ingreso > tol:
             self.premio = max(ingreso, self.premio * self.memoria)
-            self.sin_cobrar = 0.0
+            self.sin_cobrar = max(0.0, self.sin_cobrar - ingreso) if self.reserva else 0.0
         elif ingreso < -tol:
             pierde = -ingreso
             self.sin_cobrar = 0.0
-        elif self.premio > 0 and self.sin_cobrar > self.sequia * max(self.premio, self.costo):
+        if pierde == 0.0 and (self.reserva or ingreso <= tol) and self.premio > 0 and self.sin_cobrar > self.sequia * max(self.premio, self.costo):
             pierde = max(self.premio, self.costo)
             self.sin_cobrar = 0.0
         self.hace += 1

@@ -123,6 +123,9 @@ CONDICIONES["hr_actos"] = dict(CONDICIONES["hr"], ramas=dict(CONDICIONES["hr"]["
 CONDICIONES["hr_todo"] = dict(CONDICIONES["hr_nunca"], ramas=dict(CONDICIONES["hr_nunca"]["ramas"], actos=True))
 for _c in ("hr_actos", "hr_todo"):                    # y con el tanteo, que está apagado en todas las demás
     CONDICIONES[_c.replace("hr_actos", "hr") + "_tantea"] = dict(CONDICIONES[_c], ramas=dict(CONDICIONES[_c]["ramas"], tantea=True))
+# la deuda: cuenta un fallo si se vacía aunque siga llegando (suficiencia.py, reserva)
+for _c in ("hr", "hr_todo"):
+    CONDICIONES[_c + "_deuda"] = dict(CONDICIONES[_c], suficiencia={"evidencia": True, "reserva": True})
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
 _OPUESTOS = {"carro": ((0, 1),), "w4": ()}
 

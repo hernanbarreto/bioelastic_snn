@@ -32,7 +32,7 @@ def test_la_pared_no_deja_pasar_y_se_puede_volver():
     assert m.por == ["x"] and o.r == -1.0 and o.lugar == 0
 
 
-@pytest.mark.parametrize("cond", ["hr", "hr_todo"])
+@pytest.mark.parametrize("cond", ["hr", "hr_todo", "hr_deuda", "hr_todo_deuda"])
 def test_igual_en_el_nucleo(cond):
     if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
         pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
@@ -47,3 +47,16 @@ def test_igual_en_el_nucleo(cond):
     q = lambda r: json.loads(json.dumps({k: v for k, v in r.items() if k not in ("segundos", "motor", "codigo", "cond", "pasos_por_segundo")}, default=float))  # noqa: E731
     a, b = q(X.vivir("corto", cond, 5, C)), q(X.vivir_nucleo("corto", cond, 5, C))
     assert a == b and all(len(f["por"]) == f["n"] == len(f["gastado"]) for f in a["fases"])
+
+
+@pytest.mark.parametrize("reserva", [False, True])
+def test_la_deuda_se_nota_aunque_siga_llegando(reserva):
+    """Llegar siempre por un camino que paga menos de lo que cuesta: sin la cuenta entera, ningún fallo. Con la reserva llena, tampoco con ella."""
+    from bioelastic.mundo.suficiencia import Suficiencia
+    for pago, tope, nota in ((0.010, 10.0, True), (0.05, 0.7, False)):
+        s, E = Suficiencia(reserva=reserva), 0.7
+        for t in range(1, 60001):
+            x = min(E - 0.001 + (pago if t % 12 == 0 else 0.0), tope)
+            s.paso(x - E, 0.001)
+            E = x
+        assert (s.fallos > 0) == (reserva and nota), (pago, s.fallos)
