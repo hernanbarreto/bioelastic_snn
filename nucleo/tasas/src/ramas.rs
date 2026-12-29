@@ -1066,7 +1066,7 @@ impl Ramas {
 
     /// El paso, con la cuenta del nivel propio de cada rama.
     pub fn paso(&mut self, v: &mut Vivos, suf: &mut Suficiencia, antes: bool, sabe: bool) -> (f64, bool) {
-        self.nivel = if sabe || antes { suf.nivel } else { suf.mejor.unwrap_or(0.0) };
+        self.nivel = if sabe || antes { suf.nivel } else { 0.0 };
         self.serena = (sabe || antes) && suf.serena;
         let aprende = !antes && !sabe;
         let mut n = 0.0;

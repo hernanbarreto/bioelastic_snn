@@ -1646,13 +1646,36 @@ con tres actos rotados, 0.06 → 0.85 (±0.11); con dos permutados, 0.15 → 0.8
 - **Los fallos son sobre todo del azar al elegir** (`experiments/diag_fallos.py`). Después de dominar, una copia que elige siempre lo que prefiere habría logrado el 67 % de los intentos fallados en Atrapar y el 100 % en CartPole. Al final de la vida, 91 de 100 copias no fallan nunca en Atrapar.
 - **Con las piezas de la 0.7.0 en medición la causa es otra.** En las mismas 100 vidas siempre queda una rama que sabe Atrapar, y en 62 el examen final da menos de 0.8.
 
-**Formas probadas, en diseño y con semillas ya leídas** (`experiments/diag_memoria.py`, `results/memoria_1/`). No confirman nada.
+**Formas probadas, en diseño y con semillas ya leídas** (`experiments/diag_memoria.py`, `results/memoria/`). No confirman nada. Familia del espejo, 40 vidas; W4, 600.
 
-| Forma | Qué hace | Resultado |
-|---|---|---|
-| Perdonar | un fallo con algún acto no preferido no cuenta | en el espejo dominan los tres juegos 40 % de 40 vidas, contra 100 % |
-| Darse por sabida al dejar de mejorar | cierra según su propio nivel | en W4 mueren 51 % de 300 vidas, contra 2.7 % |
-| Copia del mejor momento | la guarda si pasa a fallar diez veces más | Atrapar al final 0.51 contra 0.07; 4.4 avisos por vida, y Pong baja de 0.98 a 0.82 |
-| Examinarse | juega sin azar; si falla mucho menos, se da por sabida y sigue sin azar | Atrapar: terminan sin fallar 72 puntos más [56, 89]. CartPole: 17.5 % contra 5 %, sin demostrar. En W4 mueren 28 de 600 contra 14; en el espejo dominan los tres 75 % contra 100 % |
+| | 0.6.0 | Copia del mejor momento | Examinarse | Examinarse con la reserva llena |
+|---|---|---|---|---|
+| Espejo: dominan los tres juegos | 100 % | 100 % | 100 % | 100 % |
+| Espejo: pasos en dominarlos | 17 750 | 25 200, pierde | 17 840 | 17 850 |
+| Espejo: acierto final en Atrapar | 0.07 | **0.48** | **0.48** | **0.29** |
+| Espejo: acierto final en Pong | 0.98 | 0.94 | 0.98 | 1.00 |
+| Espejo: ramas borradas por vida | 1.3 | 6.2 | 1.0 | 1.0 |
+| W4: mueren, de 600 | 14 | 22 | 17 | 10 |
+| W4: mueren antes de los 10 000 pasos | 0 | 9, demostrado | 1 | 0 |
 
-En W4 el daño de examinarse no viene de seguir sin azar después: si aprueba y conserva el azar, mueren 34 de 600.
+- **Copia del mejor momento.** Mientras aprende guarda cómo era en su mejor bloque; si pasa a fallar diez veces más, eso queda guardado como completo y sigue en otra rama. Queda atrás: tarda más, llena las ramas y mata temprano en W4.
+- **Examinarse.** Cuando deja de mejorar juega sin azar. Si así falla mucho menos que en su último bloque, se da por sabida y en reposo sigue eligiendo lo que prefiere. Si no, sigue aprendiendo y espera el doble para volver a probar.
+
+**Números anulados. No citar.** Las primeras mediciones de estas formas (`results/memoria_1/` y `results/memoria_2/`, commits hasta 2026-12-28) tenían un error: una rama guardada a medias heredaba el nivel flojo de cuando recién aprendía, y al probarla en otro juego pasaba sin saberlo. En el espejo la red se quedaba en reposo toda la fase de Pong acertando 0.43. Quedan sin valor, de esas tandas:
+
+| Forma | Número anulado |
+|---|---|
+| Copia del mejor momento | Atrapar 0.51, Pong 0.82, 4.4 avisos por vida; W4, 10 muertes de 300 |
+| Examinarse | Atrapar 72 % y 30 % sin fallos; CartPole 17.5 %; Esquivar 15 %; Buscar 33 200 y 29 300 pasos; secuencia 0.944; espejo 75 % y 52 %; W4, 28, 29, 34 y 22 muertes de 600 |
+| Dejar de aprender al dejar de mejorar | los del espejo y Atrapar; W4, 51 % de 300 muertas. No se repitió: esa forma no sigue |
+| Perdonar el fallo con actos al azar | no usa niveles: el error no la toca. En el espejo dominan los tres 40 % |
+
+### 6.45 De qué se cae en CartPole
+
+**No se cae por un acto: se cae por muchos desvíos chicos que se acumulan, y el valor del estado lo avisa.** Diagnóstico sobre la 0.6.0, 26 vidas ya vistas (126200 a 126225), último quinto de cada una. En cada paso, una copia congelada prueba qué pasa si hace siempre lo que prefiere, y qué pasa si antes se desvía una vez. Metadato: 2026-12-28.
+
+- **Un desvío solo casi nunca tira el palo:** 145 de 208 942 pasos en que lo preferido lo salvaba, 0.07 %.
+- **La caída se decide antes.** En 71 caídas de 20 vidas, el último momento en que todavía se salvaba fue 63 pasos antes (mediana). En ese paso había hecho lo que prefería en 65 de cada 100.
+- **La preferencia no avisa.** La ventaja del acto preferido separa los pasos a 60-120 de una caída como el azar: área bajo la curva de 0.44 a 0.56 según la vida.
+- **El valor del estado sí avisa.** En los mismos pasos, de 0.86 a 1.00 en las 19 vidas medibles de la segunda tanda y en 4 de 5 de la primera, 0.56 en la otra.
+- **Lo que no tiene** es el valor de cada acto. Pesar el azar por lo que cuesta cada desvío pediría aprenderlo.

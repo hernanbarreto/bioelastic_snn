@@ -49,6 +49,7 @@ bloques de 10 fallos (la razón), y el nivel de un bloque son sus fallos por opo
            eligiendo lo que prefiere. Si no lo demuestra en las oportunidades de ese bloque, o apenas ya no puede, no pasó: sigue aprendiendo y espera el doble de bloques para volver
            a probar. Donde elegir lo preferido sale peor que con azar, no pasa;
   cobra    para pasar, además, no puede ganar menos energía por oportunidad que en ese bloque: no fallar por no intentar no es saber;
+  llena    se examina solo con la reserva llena: probarse es un riesgo, y se toma cuando no falta nada;
   azarosa  pasa el examen y guarda, pero en reposo sigue actuando con el azar de siempre;
   perdona  un fallo en un intento con algún acto distinto del que prefería no cuenta: no dice que no sepa.
 """
@@ -62,7 +63,8 @@ from .practica import evidencia
 class Suficiencia:
     def __init__(self, tasa: float = 0.05, razon: float = 10.0, alfa: float = 0.05, sequia: float = 2.0,
                  tau_gasto: float = 1000.0, alerta: bool = False, evidencia: bool = False,
-                 propio: bool = False, cae: bool = False, perdona: bool = False, examina: bool = False, cobra: bool = False, azarosa: bool = False):
+                 propio: bool = False, cae: bool = False, perdona: bool = False, examina: bool = False, cobra: bool = False, azarosa: bool = False, llena: bool = False):
+        self.llena = bool(llena)
         self.cobra, self.azarosa = bool(cobra), bool(azarosa)   # variantes del examen: ver arriba
         self.examina, self.serena = bool(examina), False     # serena: pasó el examen, y en reposo hace lo que prefiere
         self.propio, self.cae, self.perdona, self.razon = bool(propio), bool(cae), bool(perdona), float(razon)
@@ -142,7 +144,7 @@ class Suficiencia:
         if vive and mejora:
             self.mejor, self.es_mejor, self.cayo, self.C, self.lleva = nivel, True, False, 0.0, 0
         self.quieto = self.quieto or (vive and not mejora)
-        if self.examina and self.quieto and vive:
+        if self.examina and self.quieto and (antes >= 0.99 * self.tope if self.llena else vive):
             self.falta -= 1
             if self.falta < 0:
                 self.examen, self.x_k, self.x_n, self.ref_n, self.ref_g, self.x_E = True, 0, 0.0, n, gana, antes
