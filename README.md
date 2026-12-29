@@ -153,6 +153,12 @@ Las vidas de la tabla 4.1.
 
 En CartPole una copia congelada, sin azar al elegir, no falla: la red sabe la tarea y cae por su propia exploración.
 
+| [![MountainCar: la 0.6.0 y la 0.5.0 en la misma vida](results/galeria/v060_montana.gif)](results/version06/videos/montana_v060_v050_s126350.mp4) |
+|---|
+| **MountainCar,** del paso 20 000 al 22 000 de la misma vida: la 0.6.0, arriba, llega 14 de 14; la 0.5.0, 3 de 10. Semilla 126350, de 100. |
+
+**Figura 1.** La vida de la 0.6.0 más cercana a la mediana del acierto final, con la regla escrita antes de mirar. En esta vida la 0.5.0 también termina aprendiéndolo, a los 69 962 pasos; la 0.6.0, a los 9 350. El tramo se agregó después de ver que al final las dos llegaban siempre. La imagen enlaza al video completo.
+
 ## 5. Comparación con otros métodos
 
 | Prueba | BioElastic | Otros métodos |
