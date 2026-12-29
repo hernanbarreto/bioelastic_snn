@@ -9,7 +9,8 @@ anticipa   ¿Qué tendrían que aprender a anticipar las ocultas para que se pue
              lejos         todo lo que va a ver, descontado (0.9 por paso), con su propia predicción como blanco
              consecuencia  lo que ve en el momento en que le pasa algo (rompe un ladrillo o pierde la pelota), enseñado al llegar a todos los pasos que llevaron ahí
 premio     ¿Con buenas ocultas, el premio alcanza? La red entera de la 0.6.0, que elige y aprende como siempre, con las ocultas fijas: las que dejó la enseñanza del programa
-           (enseñadas), o las de una vida (vida, el control de fijarlas). 200 000 pasos.
+           (enseñadas), o las de una vida (vida, el control de fijarlas). 200 000 pasos. ideal: la red de siempre, que además ve dónde va a caer la pelota; si
+           ni así, lo que falta es el crédito. Es solo diagnóstico: eso no se le puede dictar.
 
     python experiments/diag_breakout_arreglo.py anticipa blanco,... desde hasta [ancho]    (o anticipa:buscar) | premio enseñadas,vida desde hasta | leer
 """
@@ -147,8 +148,29 @@ def ocultas(que: str, s: int):
     return net.W[1:3], net.b[1:3]
 
 
+class Ideal(BK.Interfaz):
+    """Solo diagnóstico: además de lo suyo, ve a cuántas columnas de la paleta va a caer la pelota, como lo calcula el programa."""
+    N_SENTIDOS = BK.N_SENTIDOS + 19
+
+    @staticmethod
+    def codificar(o, previa):
+        muro, z = np.zeros((10, 10)), np.zeros(19)
+        for k, n in enumerate(o.columnas):
+            muro[1:1 + int(n), k] = 1
+        z[BK.columna_llegada(o.bx, o.by, BK.direccion_sin_memoria(o), muro) - o.pos + 9] = 1.0
+        return np.concatenate([BK.codificar(o, previa), z])
+
+
 def premio(que: str, s: int) -> dict:
     from bioelastic.mundo.juegos import AgenteCerebro
+    if que == "ideal":
+        ag, m, T, t0 = AgenteCerebro(Ideal, s), P.mundo(s + 700), 200_000, time.time()
+        o = m.observar()
+        for t in range(1, T + 1):
+            o = m.paso(ag.paso(o), ag.spikes, ag.sinapsis)
+            if t % 50_000 == 0:
+                print("  ", "premio", que, s, t, round(float(np.mean([e[2] for e in m.episodios if e[1] > t - 50_000])), 2), f"{time.time() - t0:.0f} s", flush=True)
+        return {"ocultas": que, "semilla": s, "curva": [float(np.mean([e[2] for e in m.episodios if t - 50_000 < e[1] <= t])) for t in range(50_000, T + 1, 50_000)]}
     W, b = ocultas(que, s)
     ag, m = AgenteCerebro(BK.Interfaz, s), P.mundo(s + 700)
     red = ag.red.red
