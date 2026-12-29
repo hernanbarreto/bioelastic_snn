@@ -56,6 +56,7 @@ class ConfigBreakout:
     por_sinapsis: float = 4.0e-8
     pago_ladrillo: float = 0.05
     costo_perdida: float = 0.1
+    ve_caida: bool = False       # solo diagnóstico y solo en el núcleo: ver también dónde va a caer (diag_breakout_arreglo.py)
 
 
 class ObsBreakout(NamedTuple):
