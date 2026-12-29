@@ -1695,7 +1695,7 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 
 **Confirmación del mapa y los actos juntos** (vidas en `results/version07/`, en curso; semillas nuevas, IC del 97.5 %).
 
-- **W4:** 100 vidas idénticas en los cinco brazos. Acota a menos de 3.6 % las vidas que podrían cambiar; faltan los 3 000 pares.
+- **W4: pasa.** 100 vidas idénticas en los cinco brazos, y después 3 000 pares de las piezas juntas contra la 0.6.0 (semillas 170000 a 172999): **3 000 de 3 000 vidas idénticas**. Las piezas cambian menos de 0.12 % de las vidas (IC del 95 %), y la mortalidad no puede cambiar más que eso. En esas vidas sobrevive el 97.5 % [96.8, 98.0] y anticipa 0.962.
 - **Elegir: elige en los tres juegos.** 200 pares, semillas 140000 a 140199. Acierto en los primeros 100 intentos de un juego nuevo, en líneas nuevas, cuando lo último que vivió es lo que estorba, y su diferencia con una recién nacida de la misma red:
 
 | Juego | 0.6.0 | Diferencia | Juntas | Diferencia |
