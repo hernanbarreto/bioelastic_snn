@@ -192,7 +192,14 @@ Mundo W4, 6 000 vidas de hasta 30 000 pasos.
 
 ## 5. Bancos públicos de aprendizaje continuo
 
-En medición con la versión vigente: MNIST dividido por clases y MNIST permutado, de una sola pasada. Se informan acá al cerrar.
+Clasificación de imágenes en una sola pasada. En estos bancos no hay actos: de la red queda el aprendizaje, con el repaso repartido en la vigilia. No se mide la red completa. La tasa es la de siempre, sin calibrar para el banco.
+
+| Banco | n | Medida | Valor |
+|---|---|---|---|
+| MNIST dividido por clases, 5 tareas de 1 000 imágenes, ocultas de 400 | 20 | acierto final medio en las 5 tareas | 0.870 [0.863, 0.875] |
+| MNIST dividido por clases | 20 | acierto en línea | 0.876 ± 0.002 |
+
+MNIST permutado, con dos protocolos, está en medición.
 
 ## 6. Limitaciones
 
