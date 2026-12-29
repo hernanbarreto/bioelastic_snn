@@ -83,7 +83,7 @@ button[aria-pressed="true"] { background: var(--tinta); color: var(--sup); borde
 .emp > div > div { position: absolute; top: 1px; bottom: 1px; background: var(--a2); } .emp > div > div.neg { background: var(--tinta2); }
 .condicion { border-top: 1px solid var(--linea); padding: 6px 0; font-size: 0.875rem; }
 @media (max-width: 519px) { .emp { grid-template-columns: minmax(0, 8.6em) minmax(0, 1fr) 3.4em; } }
-.dos-vidas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 560px; margin-top: 10px; } .dos-vidas canvas { max-width: 190px; } .dos-vidas h2 { font-size: 0.9375rem; min-height: 2.6em; } .dos-vidas .barra { grid-template-columns: 5em minmax(0, 1fr) 2.9em; }
+.dos-vidas { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 560px; margin-top: 10px; } .dos-vidas canvas { max-width: 190px; } .dos-vidas h2 { font-size: 0.9375rem; min-height: 4em; } .dos-vidas .barra { grid-template-columns: 5em minmax(0, 1fr) 2.9em; }
 .ypaso { display: grid; gap: 4px; margin: 10px 0; font-size: 0.875rem; font-variant-numeric: tabular-nums; } .ypaso input { width: 100%; min-height: 36px; accent-color: var(--a3); }
 .sabe { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .sabe span { display: block; } .sabe i { display: inline-block; width: 9px; height: 9px; margin-right: 5px; }
@@ -156,6 +156,7 @@ summary { cursor: pointer; min-height: 32px; font-weight: 600; } details p { mar
         <p class="sec" id="corteza" style="margin-top:8px"></p></section>
       <section class="bloque" id="cajacond"><h2>Por qué pasó, en este paso</h2><div id="condiciones"></div></section>
       <section class="bloque"><h2>Ramas de memoria</h2><p class="sec" id="rtexto"></p><div class="ramas" id="ramas"></div></section>
+      <section class="bloque" id="cajalug"><h2>De qué lado ubica la pelota</h2><canvas id="lug" height="150" role="img" aria-label="Dónde ubica la red cada posición de la pelota en cada juego"></canvas><p class="sec" id="lugtexto" style="margin-top:6px"></p></section>
     </div>
     <section class="bloque porque" aria-labelledby="hp"><h2 id="hp"></h2><p class="sec">Tocá un acto para comparar. A la derecha, lo que empuja a favor; a la izquierda, lo que empuja en contra.</p>
       <div class="capas" id="contra"></div><div id="grupos"></div><h2 style="margin-top:12px">Lo que más empuja, de a uno</h2><div id="unos"></div>
@@ -173,7 +174,7 @@ summary { cursor: pointer; min-height: 32px; font-weight: 600; } details p { mar
     <p class="sec">La misma vida desde un paso, cambiando una sola cosa. El sorteo es el mismo en las dos: lo que cambia después viene de ese cambio.</p>
     <div class="capas" id="yd"></div><div class="capas" id="yb"></div>
     <p class="dice" id="ytexto"></p>
-    <div class="dos-vidas"><div><h2 id="yt0"></h2><canvas id="yj0" height="120" role="img" aria-label="Como fue"></canvas><div id="ya0"></div></div><div><h2 id="yt1"></h2><canvas id="yj1" height="120" role="img" aria-label="Con el cambio"></canvas><div id="ya1"></div></div></div>
+    <div class="dos-vidas"><div><h2 id="yt0"></h2><canvas id="yj0" height="120" role="img" aria-label="Como fue"></canvas><div id="ya0"></div><p class="sec" id="yh0" style="min-height:2.9em"></p></div><div><h2 id="yt1"></h2><canvas id="yj1" height="120" role="img" aria-label="Con el cambio"></canvas><div id="ya1"></div><p class="sec" id="yh1" style="min-height:2.9em"></p></div></div>
     <label class="ypaso"><span id="yn"></span><input type="range" id="yr" min="0" value="0"></label>
     <canvas id="ytira" height="58" role="img" aria-label="Aciertos y fallos de las dos vidas"></canvas>
     <p class="sec" id="ypie"></p></section>
@@ -218,7 +219,7 @@ const TR = D.tramos.map(t => {
   for (const k of ["x", "h1", "h2", "pred", "pi"]) o[k] = bytes(t[k]);
   for (const k of ["a", "s", "estado", "evento", "intento"]) o[k] = leer(t[k], Int8Array);
   o.hace = t.hace ? leer(t.hace, Int8Array) : o.a; o.otros = t.otros ? leer(t.otros, Float32Array) : null;
-  for (const k of [...PANEL, "lugar", "sesgo", "temp"]) o[k] = leer(t[k], Float32Array);
+  for (const k of [...PANEL, "lugar", "sesgo", "temp"]) o[k] = leer(t[k], Float32Array); o.coord = t.coord ? leer(t.coord, Float32Array) : null;
   o.aporte = leer(t.aporte, Int16Array); o.nf = o.aporte.length / o.T / A;
   for (const k in t.con) o.con[k] = { i: leer(t.con[k].i, Uint16Array), v: leer(t.con[k].v, Int8Array), escala: t.con[k].escala };
   o.nx = o.x.length / o.T; o.hechos = hechosDe(o);
@@ -314,7 +315,7 @@ function dibujarExamen() {
   for (const v of [0, 0.5, 1]) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(w - dr, Y(v)); g.stroke(); g.fillText(100 * v + (v === 1 ? "%" : ""), L - 5, Y(v)); }
   let x = L; letra(g, 13, 600); g.textAlign = "left";
   E.nombres.forEach((n, k) => {
-    const c = k ? color.s2 : color.s1; g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); E.abierta.forEach((e, j) => g[j ? "lineTo" : "moveTo"](X(e[0]), Y(e[k + 1]))); g.stroke();
+    const c = [color.s1, color.s2, color.tinta][k]; g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); E.abierta.forEach((e, j) => g[j ? "lineTo" : "moveTo"](X(e[0]), Y(e[k + 1]))); g.stroke();
     g.fillStyle = c; g.fillRect(x, 7, 14, 4); g.fillStyle = color.tinta; g.fillText(n, x + 20, 9); x += g.measureText(n).width + 40;
   });
   g.strokeStyle = color.a2; g.beginPath(); g.moveTo(X(TR[q].t0 + i), 20); g.lineTo(X(TR[q].t0 + i), h - 4); g.stroke();
@@ -473,7 +474,7 @@ function panel() {
     const usa = s.abierta === n, d = el("div", null, "rama" + (usa ? (s.prueba ? " prueba" : " uso") : "")); d.append(el("strong", n), el("span", (ok ? "completa" : "a medias") + (usa ? (s.prueba ? ", a prueba" : ", en uso") : s.copia === n ? ", de ella salió la copia" : "")));
     const bu = D.busca.filter(z => z[0] === T).map(z => z[1].find(y => y[0] === n)).filter(Boolean)[0];
 
-    const x = el("div", null, "sabe"); D.examenes.claves.forEach((c, k) => { const u = (G[n] || []).filter(z => z[1] === c && z[0] <= T).pop(); if (u) { const l = el("span"), p = el("i"); p.style.background = `var(--s${k + 1})`; l.append(p, `${D.examenes.nombres[k]} ${pc(u[2])}`); x.append(l); } }); d.append(x);
+    const x = el("div", null, "sabe"); D.examenes.claves.forEach((c, k) => { const u = (G[n] || []).filter(z => z[1] === c && z[0] <= T).pop(); if (u) { const l = el("span"), p = el("i"); p.style.background = `var(${["--s1", "--s2", "--tinta"][k]})`; l.append(p, `${D.examenes.nombres[k]} ${pc(u[2])}`); x.append(l); } }); d.append(x);
     const rm = s.R.find(y => y[0] === n)[2]; if (rm) { const p = el("p", null, "cuenta mapa"); p.append(el("strong", "Guardada con los actos cambiados: "), daVuelta(rm) + "."); d.append(p); }
     if (bu) d.append(el("p", (bu[2] == null ? `Parecido ${bu[1].toFixed(3)}, sin corte propio` : `Parecido ${bu[1].toFixed(3)}, pide ${bu[2].toFixed(3)}`) + (bu[4] ? ": recién dejada." : bu[5] ? (bu[3] ? ": entra." : ": entra porque se guardó viendo otra cosa.") : bu[2] != null && !bu[3] ? `: no entra, faltó ${(bu[2] - bu[1]).toFixed(3)}.` : ": no entra."), "cuenta"));
     R.append(d);
@@ -493,6 +494,21 @@ function panel() {
   $("ahora").textContent = t.intento[i] === 1 ? "Acierta" : u ? (u.t === i ? "" : "Último: ") + u.dice : t.nombre;
   const L = $("hechos").children; let act_ = -1; t.lista.forEach((h, k) => { if (h.t <= i) act_ = k; }); for (let k = 0; k < L.length; k++) L[k].firstChild.className = k === act_ ? "ya" : ""; if (act_ >= 0) { const c = $("hechos"), b = L[act_]; if (b.offsetTop - c.offsetTop < c.scrollTop || b.offsetTop - c.offsetTop + b.offsetHeight > c.scrollTop + c.clientHeight) c.scrollTop = b.offsetTop - c.offsetTop - 40; }
   const tira = $("tira"); tira.setAttribute("aria-valuemin", t.t0); tira.setAttribute("aria-valuemax", t.t0 + t.T - 1); tira.setAttribute("aria-valuenow", T);
+}
+function dibujarLugares() {
+  const Q = D.lugares || [], t = TR[q]; $("cajalug").hidden = !Q.length || !t.coord; if ($("cajalug").hidden) return;
+  const [g, w, h] = lienzo("lug", 158), M = Q.reduce((s, l) => s + l.n, 0), y0 = 78, esc = 11, an = (w - 20 * (Q.length - 1)) / Q.length, dice = []; let j = 0, giro0 = 0;
+  g.textBaseline = "middle";
+  Q.forEach((l, m) => {
+    const v = Array.from(t.coord.slice(i * M + j, i * M + j + l.n)), x0 = m * (an + 20), p = an / l.n; j += l.n;
+    const hay = v.some(x => Math.abs(x) > 0.25), giro = Math.sign(v.reduce((s, x, k) => s + x * (k - (l.n - 1) / 2), 0)); if (!m) giro0 = giro;
+    const mal = hay && m && giro !== giro0; letra(g, 13, 600); g.textAlign = "left"; g.fillStyle = color.tinta; g.fillText(l.nombre, x0, 9);
+    v.forEach((x, k) => { g.fillStyle = mal ? color.mal : color.a2; const a = Math.max(1.5, Math.abs(x) * esc); g.fillRect(x0 + k * p + 1, x >= 0 ? y0 - a : y0, p - 2, a); });
+    g.strokeStyle = color.base; g.lineWidth = 1; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + an, y0); g.stroke();
+    letra(g, 11.5); g.fillStyle = color.tinta2; g.fillText(l.de, x0, h - 12); g.textAlign = "right"; g.fillText(l.a, x0 + an, h - 12);
+    if (m) dice.push(!hay ? `${l.nombre}: la rama en uso todavía no lo ubica.` : mal ? `${l.nombre}: al revés que ${Q[0].nombre}. Así acierta solo mientras el mapa de actos también esté dado vuelta.` : `${l.nombre}: del mismo lado que ${Q[0].nombre}.`);
+  });
+  $("lugtexto").textContent = `Cada barra es un lugar de la pelota: hacia arriba, la red cree que queda del lado de «${D.actos[0]}»; hacia abajo, del de «${D.actos[A - 1]}». En Pong, izquierda es bajar y derecha es subir. ` + dice.join(" ");
 }
 // ------------------------------------------------------------------ por qué
 function origen(j) { return (fuente("ac", j) || { n: "" }).n; }
@@ -538,19 +554,19 @@ function condiciones() {
   if (!c.children.length) $("cajacond").hidden = true;
 }
 // ------------------------------------------------------------------ ¿y si…?
-const YS = (D.ysi || []).map(y => ({ ...y, brazos: y.brazos.map(b => ({ ...b, juego: y.juego, a: leer(b.a, Int8Array), intento: leer(b.intento, Int8Array), pi: bytes(b.pi) })) }));
+const YS = (D.ysi || []).map(y => ({ ...y, brazos: y.brazos.map(b => ({ ...b, juego: y.juego, a: leer(b.a, Int8Array), quiso: leer(b.quiso || b.a, Int8Array), intento: leer(b.intento, Int8Array), pi: bytes(b.pi) })) }));
 let yq = 0, yb = 1, yi = 0;
 function dibujarYsi() {
   if (!YS.length) { $("cajaysi").hidden = true; return; }
   const y = YS[yq], a = y.brazos[0], b = y.brazos[yb], M = Math.min(a.T, b.T);
   const chips = (id, F, cual, al) => { const c = $(id); c.textContent = ""; F.forEach(([n, k]) => { const x = el("button", n); x.setAttribute("aria-pressed", k === cual); x.onclick = () => al(k); c.append(x); }); };
-  chips("yd", YS.map((x, k) => ["Desde el paso " + N(x.paso), k]), yq, k => { yq = k; yb = 1; yi = 0; dibujarYsi(); });
+  chips("yd", YS.map((x, k) => [x.titulo || "Desde el paso " + N(x.paso), k]), yq, k => { yq = k; yb = 1; yi = 0; dibujarYsi(); });
   chips("yb", y.brazos.slice(1).map((x, k) => [x.nombre[0].toUpperCase() + x.nombre.slice(1), k + 1]), yb, k => { yb = k; dibujarYsi(); });
-  yi = Math.min(yi, M - 1); $("yr").max = M - 1; $("yr").value = yi; $("yn").textContent = "Paso " + N(y.paso + yi);
+  yi = Math.min(yi, M - 1); $("yr").max = M - 1; $("yr").value = yi; $("yn").textContent = y.titulo ? `Paso ${N(yi)} del examen` : "Paso " + N(y.paso + yi);
   $("yt0").textContent = "Como fue"; $("yt1").textContent = "Si " + b.nombre;
-  [a, b].forEach((v, k) => { dibujarJuego("yj" + k, v, yi); barras("ya" + k, D.actos.map((n, m) => [n, v.pi[yi * A + m] / 255, m === v.a[yi]])); });
+  [a, b].forEach((v, k) => { dibujarJuego("yj" + k, v, yi); barras("ya" + k, D.actos.map((n, m) => [n, v.pi[yi * A + m] / 255, m === v.quiso[yi]])); $("yh" + k).textContent = v.quiso[yi] === v.a[yi] ? `Hace «${D.actos[v.a[yi]]}».` : `Quiere «${D.actos[v.quiso[yi]]}» y hace «${D.actos[v.a[yi]]}».`; });
   const s = b.separa, ds = s == null ? -1 : s - y.paso;
-  $("ytexto").textContent = s == null ? `En los ${N(y.pasos)} pasos medidos eligió siempre lo mismo.` : `Eligen distinto por primera vez en el paso ${N(s)}` + (ds < M ? `: ${D.actos[a.a[ds]]} como fue, ${D.actos[b.a[ds]]} con el cambio.` : ".");
+  $("ytexto").textContent = s == null ? `En los ${N(y.pasos)} pasos medidos eligió siempre lo mismo.` : `Hacen algo distinto por primera vez en el paso ${y.titulo ? N(ds) + " del examen" : N(s)}` + (ds < M ? `: ${D.actos[a.a[ds]]} como fue, ${D.actos[b.a[ds]]} con el cambio.` : ".");
   const [g, w, h] = lienzo("ytira", 58), X = t => w * (t - y.paso) / y.pasos;
   letra(g, 11, 500); g.textBaseline = "alphabetic"; [a, b].forEach((v, k) => { const y0 = 12 + 28 * k; g.fillStyle = color.tinta2; g.textAlign = "left"; g.fillText(k ? "Con el cambio" : "Como fue", 0, y0 - 2); v.intentos.forEach(([t, x]) => { g.fillStyle = x ? color.a2 : color.mal; g.fillRect(X(t) - 1, x ? y0 + 7 : y0 + 1, 2, x ? 7 : 13); }); });
   g.fillStyle = color.tinta; g.fillRect(X(y.paso + yi), 0, 1.5, h);
@@ -564,7 +580,7 @@ function tabla() {
   c.append(tb);
 }
 
-function todo() { dibujarJuego(); dibujarRed(); dibujarTira(); panel(); porque(); condiciones(); dibujarVida(); dibujarExamen(); tabla(); }
+function todo() { dibujarJuego(); dibujarRed(); dibujarTira(); panel(); porque(); condiciones(); dibujarVida(); dibujarExamen(); dibujarLugares(); tabla(); }
 function ir_(k) { i = Math.max(0, Math.min(TR[q].T - 1, k)); todo(); }
 function tramo(k, j = 0) {
   q = k; sel = null; prepararTira(); [...$("tramos").children].forEach((b, m) => b.setAttribute("aria-pressed", m === k));

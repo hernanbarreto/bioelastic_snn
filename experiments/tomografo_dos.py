@@ -166,7 +166,7 @@ def comparar(caso: str) -> dict:
     for x in filas:
         print("  ", x, flush=True)
     vidas = [{k: v for k, v in R[n].items() if k[0] != "_"} for n in "AB"]
-    return {"caso": caso, "titulo": c["titulo"], "nombres": c["nombres"], "semilla": c["semilla"], "actos": vidas[0].pop("actos"), "ocultas": [36, 36], "separan": sep[0], "piezas": filas,
+    return {"caso": caso, "titulo": c["titulo"], "nombres": c["nombres"], "semilla": c["semilla"], "actos": vidas[0].pop("actos"), "separan": sep[0], "piezas": filas,
             "ventanas": [n for n, *_ in c["ventanas"]], "vidas": vidas}
 
 

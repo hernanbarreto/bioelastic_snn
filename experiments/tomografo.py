@@ -2,6 +2,7 @@
 
     nice -n 15 python experiments/tomografo.py espejo [carro breakout ...]        # graba, comprueba y arma results/tomografo/<caso>.html
     python experiments/tomografo.py --pagina espejo                               # solo rearma la página con lo ya grabado
+    python experiments/tomografo.py --examen cuerpo "pong' mudo" mapa=2,1,0       # lo mismo en el examen final de un juego
     python experiments/tomografo.py --ysi espejo 24797 rama=A sin_azar             # la misma vida desde ese paso, cambiando una sola cosa por vez
 
 Para ver otra versión de la red, TOMOGRAFO_RAIZ=<carpeta con su código>. El caso dice cuál le corresponde.
@@ -260,9 +261,11 @@ def mayores(M: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
 
 
 class Tramo:
+    lugares: list = []
+
     def __init__(self, nombre: str, t0: int):
         self.nombre, self.t0 = nombre, t0
-        self.f: dict[str, list] = {k: [] for k in ("x", "h1", "h2", "pred", "pi", "a", "hace", "s", "estado", "evento", "intento", "cuadro", "lugar", "aporte", "sesgo", "otros", "temp", *PANEL)}
+        self.f: dict[str, list] = {k: [] for k in ("x", "h1", "h2", "pred", "pi", "a", "hace", "s", "estado", "evento", "intento", "cuadro", "coord", "lugar", "aporte", "sesgo", "otros", "temp", *PANEL)}
         self.con = {f"{q}_{n}": ([], []) for q in ("pesan", "cambian") for n in K}
 
     def anotar(self, tm: Tomografo, a: int, E: float, intento: int, cuadro: list) -> None:
@@ -273,7 +276,7 @@ class Tramo:
         ev, al = tm.evidencia()
         for k, v in (("a", r._a_prev), ("hace", a), ("s", tm.simbolo), ("estado", tm.estado()), ("evento", int(tm.evento)), ("intento", intento), ("cuadro", cuadro),
                      ("aporte", (r.W_a.w * r.phi).astype(np.float32)), ("sesgo", np.asarray(getattr(r, "sesgo_exp", np.zeros(len(r.pi))), float)), ("temp", r._temp if r.rastro > 0 else tm.temperatura),
-                     ("lugar", r.phi[r.n_entrada + len(r.h):].astype(np.float32)), ("E", E), ("valor", r.valor), ("delta", tm.delta), ("compuerta", tm.compuerta),
+                     ("coord", self.coordenadas(r)), ("lugar", r.phi[r.n_entrada + len(r.h):].astype(np.float32)), ("E", E), ("valor", r.valor), ("delta", tm.delta), ("compuerta", tm.compuerta),
                      ("error", r.error), ("evidencia", ev), ("alarma", al), ("temperatura", tm.temperatura), ("spikes", tm.ag.spikes), ("sinapsis", tm.ag.sinapsis),
                      ("pide", tm.pide()), ("cambia_corteza", sum(int((np.abs(d) >= r.resolucion).sum()) for d in tm.dW)),
                      ("cambia_accion", int((np.abs(tm.dA) >= r.resolucion).sum()) if tm.dA is not None else 0)):
@@ -297,6 +300,10 @@ class Tramo:
                 self.con[f"{q}_{n}"][1].append(v)
         tm.dA = None
 
+    def coordenadas(self, r) -> np.ndarray:
+        """Dónde ubica el marco propio cada lugar de la pelota, en los juegos de esta vida: para que lado queda, y cuánto."""
+        return np.concatenate([r.ejes.W[0, q["desde"]:q["desde"] + q["n"]] for q in self.lugares]).astype(np.float32) if self.lugares else np.zeros(0, np.float32)
+
     def cerrar(self) -> dict:
         f = self.f
         out = {"nombre": self.nombre, "t0": self.t0, "T": len(f["a"]), "cuadro": f["cuadro"]}
@@ -307,7 +314,7 @@ class Tramo:
         ap = np.array(f["aporte"])
         esc = float(np.abs(ap).max()) or 1.0
         out["aporte"], out["aporte_escala"] = b64(np.rint(ap / esc * 32767).astype(np.int16)), esc
-        for k in (*PANEL, "lugar", "sesgo", "otros", "temp"):
+        for k in (*PANEL, "coord", "lugar", "sesgo", "otros", "temp"):
             out[k] = b64(np.array(f[k], np.float32))
         out["con"] = {}
         for k, (i, v) in self.con.items():
@@ -393,6 +400,7 @@ class VidaDesafios:
             self.medida = json.loads(json.dumps(X.vivir_motor(guion, "_tomografo", semilla, self.C)))
         else:
             self.medida = json.loads(medida.read_text())
+        self.m_guion = guion
         self.m = D.MundoDesafios(self.G, semilla, self.C["guiones"][guion].get("ojo", "comun"))
         self.pasos = self.medida["pasos"]
 
@@ -538,7 +546,7 @@ def grabar(caso: str) -> dict:
         t = v.m.t
         if tramo is None and abiertos and t >= abiertos[0][1]:
             tramo, hasta = Tramo(abiertos[0][0], t), abiertos.pop(0)[2]
-            tramo.juego, tramo.grupos = v.juego(), v.grupos()
+            tramo.juego, tramo.grupos, tramo.lugares = v.juego(), v.grupos(), c.get("lugares", [])
         tm.graba = tramo is not None
         tm.antes = ag.red.ram.actual if ag.red.ram is not None else None
         r, cuadro = v.intento(o), v.cuadro() if tramo is not None else None
@@ -606,7 +614,7 @@ def grabar(caso: str) -> dict:
             "actos": v.actos, "simbolos": {j: SIMBOLOS.get(j) for j in {f["juego"] for f in v.fases()}}, "ocultas": [int(n) for n in r.red.sizes[1:3]], "ejes": len(r.phi) - r.n_entrada - len(r.h),
             "fases": v.fases(), "intentos": {"t": b64(np.array([x[0] for x in intentos], np.uint32)), "r": b64(np.array([x[1] for x in intentos], np.uint8))},
             "vida": {k: b64(np.rint(np.clip(np.array(x) * (1 if k == "estado" else 255), 0, 255)).astype(np.uint8)) for k, x in vida.items()}, "hechos": hechos, "ramas": ramas, "busca": busca, "maxima": maxima, "razones": razones, "caidas": caidas, "caidas_antes": c.get("caidas", 0),
-            "examenes": {"nombres": [NOMBRES[n] for n in D_ex], "claves": list(D_ex), "abierta": ex, "guardadas": sabe, "pasos": n_ex}, "K": K, "final": c.get("mapas", False), "tramos": tramos}
+            "examenes": {"nombres": [NOMBRES[n] for n in D_ex], "claves": list(D_ex), "abierta": ex, "guardadas": sabe, "pasos": n_ex}, "K": K, "final": c.get("mapas", False), "lugares": c.get("lugares", []), "tramos": tramos}
 
 
 # ---------------------------------------------------------------------- ¿y si…?
@@ -635,6 +643,15 @@ def cambiar(ag, cambio: str, letras: dict[str, int], grupos: list[dict]) -> str:
         n = len(red.ram.actos.mapa)
         red.ram.actos.abrir(list(range(n)))
         return "cada acto vuelve a hacer lo suyo"
+    if que == "mapa":
+        red.ram.actos.abrir([int(x) for x in v.split(",")])
+        return "usa el mapa de actos con que lo aprendió"
+    if que == "signo":                          # en la red abierta y en todo lo guardado
+        a, b = (int(x) for x in v.split("-"))
+        k = next(i for i, w in enumerate(red.ram.vivos) if w is red.ejes.W)
+        for w in (red.ejes.W, red.ejes.lenta, *(z for r in red.ram.R for z in (r.pesos[k], r.lenta))):       # y las de siempre, que vuelven al notar un cambio
+            w[:, a:b + 1] *= -1.0
+        return "ubica la pelota de ese juego del otro lado"
     if que == "abrir":
         red.suf.poner(False)
         return "vuelve a aprender"
@@ -674,7 +691,7 @@ def seguir(foto, cambio: str | None, letras, grupos, pasos: int, dibuja: int) ->
     """Una continuación de la vida: como fue, o con un cambio. Dibuja los primeros pasos y mide hasta el final de los pasos pedidos."""
     v, m, ag, o = foto
     nombre = "como fue" if cambio is None else cambiar(ag, cambio, letras, grupos)
-    f = {k: [] for k in ("cuadro", "a", "pi", "intento", "h", "estado")}
+    f = {k: [] for k in ("cuadro", "a", "quiso", "pi", "intento", "h", "estado")}
     I, actos, t0, viejo = [], [], m.t, v.m
     v.m = m                                     # el cuadro y el intento se leen del mundo de esta copia
     tm = Tomografo(ag)
@@ -685,7 +702,7 @@ def seguir(foto, cambio: str | None, letras, grupos, pasos: int, dibuja: int) ->
             if x >= 0:
                 I.append([m.t, x])
             if len(f["a"]) < dibuja:
-                for k, z in (("cuadro", c), ("a", int(a)), ("intento", int(x)), ("estado", tm.estado())):
+                for k, z in (("cuadro", c), ("a", int(a)), ("quiso", int(ag.red._a_prev)), ("intento", int(x)), ("estado", tm.estado())):
                     f[k].append(z)
                 f["pi"].append(np.rint(ag.red.pi * 255).astype(np.uint8))
                 f["h"].append(np.rint(np.concatenate(ag.red._e[1:3]) * 255).astype(np.uint8))
@@ -693,7 +710,7 @@ def seguir(foto, cambio: str | None, letras, grupos, pasos: int, dibuja: int) ->
             o = m.paso(a, ag.spikes, ag.sinapsis)
     finally:
         v.m = viejo
-    return {"nombre": nombre, "cuadro": f["cuadro"], **{k: b64(np.array(f[k], np.int8)) for k in ("a", "intento", "estado")}, "pi": b64(np.array(f["pi"])), "h": b64(np.array(f["h"])),
+    return {"nombre": nombre, "cuadro": f["cuadro"], **{k: b64(np.array(f[k], np.int8)) for k in ("a", "quiso", "intento", "estado")}, "pi": b64(np.array(f["pi"])), "h": b64(np.array(f["h"])),
             "T": len(f["a"]), "intentos": I, "actos": actos}
 
 
@@ -725,6 +742,67 @@ def ysi(caso: str, paso: int, cambios: list[str], pasos: int = 3000, dibuja: int
     return {"paso": paso, "pasos": pasos, "juego": juego, "brazos": B}
 
 
+def para_examen(ag):
+    """La copia congelada, como la prepara exp_desafios.examinar: despierta, sin explorar y sin aprender, pero puede buscar entre lo guardado."""
+    q = X.congelar(ag)
+    q.E_prev, q.V_prev, q.accion, q.red._E_prev = None, None, -1, None
+    if q.red.ram.practica is not None:
+        q.red.ram.practica.cancelar(q.red.ram)
+        q.red.ram.practica = None
+    if not q.red.sabe:
+        q.red.ram.guardar(False)
+    q.red.suf.cerrada, q.red.suf.A, q.red.ram.prueba = True, 0.0, False
+    q.red.pendientes, q.red._alarma, q.red.w_exp = 0, False, 0.0
+    return q
+
+
+def examen(caso: str, desafio: str, cambios: list[str], dibuja: int = 450) -> dict:
+    """El examen final de un juego, como fue y con cada cambio. «desde=22691:derecho»: el cambio se hace en ese paso y la vida sigue hasta el final."""
+    c = CASOS[caso]
+    v = c["vida"]()
+    ag, o, antes = v.agente(), v.m.observar(), {}
+    aparte = {int(q[6:].split(":")[0]): q for q in cambios if q.startswith("desde=")}
+    while not v.fin():
+        if v.m.t in aparte:
+            antes[aparte[v.m.t]] = (copy.deepcopy(v.m), copy.deepcopy(ag), o)
+        o = v.m.paso(ag.paso(o), ag.spikes, ag.sinapsis)
+    mal = v.comprobar(ag, [])
+    if mal:
+        raise SystemExit(f"{caso}: no es la vida medida: {mal[:4]}")
+    fin, pasos, grupos = v.m.t, v.C["guiones"][v.m_guion]["examen"], v.grupos()
+    d = {k: x for k, x in v.C["desafios"][desafio].items() if k not in ("racha", "tope", "pasos")}
+    B = []
+    for q in (None, *cambios):
+        z, nombre, cambio = ag, None, q
+        if q in antes:
+            m, z, o = antes[q]
+            paso, _, que = q[6:].partition(":")
+            nombre, cambio = f"en el paso {int(paso):,} ".replace(",", " ") + cambiar(z, que, {}, grupos), None
+            while not m.fin:
+                o = m.paso(z.paso(o), z.spikes, z.sinapsis)
+        z = copy.deepcopy(z)
+        if cambio is not None:
+            nombre, cambio = cambiar(z, cambio, {}, grupos), None
+        m = D.MundoDesafios([dict(d, pasos=pasos)], v.semilla + 500_000, v.m.ojo)
+        b = seguir((v, m, para_examen(z), m.observar()), None, {}, grupos, pasos, dibuja)
+        b["nombre"] = nombre or b["nombre"]
+        B.append(b)
+    real = B[0].pop("actos")
+    B[0]["separa"] = None
+    medido = v.medida["sabe_final"][desafio]
+    if abs(np.mean([x for _, x in B[0]["intentos"]]) - medido["acierto"]) > 1e-12 or len(B[0]["intentos"]) != medido["n"]:
+        raise SystemExit("el examen sin cambios no es el medido")
+    for b in B[1:]:
+        x = b.pop("actos")
+        b["separa"] = next((fin + i for i, (p, q) in enumerate(zip(real, x)) if p != q), None)
+    for b in B:
+        r = [x for _, x in b["intentos"]]
+        b["intentos"] = [[fin + t, x] for t, x in b["intentos"]]
+        b["medidas"] = {"primeros40": float(np.mean(r[:40])), "todos": float(np.mean(r)), "n": len(r)}
+        print("  ", caso, "examen de", desafio, b["nombre"], b["medidas"], flush=True)
+    return {"paso": fin, "pasos": pasos, "juego": d["juego"], "titulo": f"Examen final de {NOMBRES[desafio]}", "brazos": B}
+
+
 copy._deepcopy_dispatch[type(sys)] = lambda x, _: x           # los mundos guardan el módulo de su juego, que no se copia
 
 
@@ -732,6 +810,7 @@ def pagina(caso: str) -> Path:
     d = json.loads((SALIDA / f"{caso}.json").read_text())
     q = SALIDA / f"{caso}_ysi.json"
     d["ysi"] = json.loads(q.read_text()) if q.exists() else []
+    d["lugares"] = CASOS[caso].get("lugares", [])
     f = SALIDA / f"{caso}.html"
     datos = json.dumps({**d, "lectura": CASOS[caso].get("lectura", []), "acierto": CASOS[caso].get("acierto")}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     f.write_text(PLANTILLA.read_text().replace("{{TITULO}}", f"{d['titulo']}: la red por dentro").replace("/*DATOS*/null", datos))
@@ -739,7 +818,26 @@ def pagina(caso: str) -> Path:
     return f
 
 
+def vida_cuerpo(semilla: int, brazo: str = "cu_CR"):
+    """version07 con el mapa de actos del cuerpo y no de cada rama (diag_cuerpo.py)."""
+    import diag_cuerpo  # noqa: F401  (pone los brazos)
+    medida = Path(os.environ.get("TOMOGRAFO_MEDIDAS", X.RAIZ)) / "results" / "cuerpo" / "familia_espejo_vuelve" / brazo / f"s{semilla}.json"
+    return VidaDesafios("familia_espejo_vuelve", semilla, medida, red=brazo, vuelve="familia_espejo")
+
+
 CASOS = {
+    "cuerpo": {"titulo": "Pong, aprendido al revés", "version": "0.7.0 en prueba, con un solo mapa de actos para todo el cuerpo (cu_CR)", "examen": 1400, "cada_examen": 1000, "mapas": True,
+               "vida": lambda: vida_cuerpo(128370), "lugares": [{"nombre": "Atrapar", "desde": 0, "n": 9, "de": "izquierda", "a": "derecha"}, {"nombre": "Pong", "desde": 44, "n": 8, "de": "abajo", "a": "arriba"}],
+               "tramos": [("Se dan vuelta los controles", 11_920, 12_060), ("Llega Pong", 22_640, 22_940), ("Domina Pong", 27_260, 27_400), ("Vuelve Atrapar", 39_060, 39_260), ("Final de la vida", 49_374, 49_474)],
+               "lectura": [
+                   ("Se dan vuelta los controles. A los 24 pasos lo nota y cambia su mapa de actos: para ir a la izquierda hace «derecha». Está bien.", 11_995),
+                   ("Llega Pong, con los controles derechos. El mapa sigue dado vuelta y no puede notarlo: Pong usa líneas que nunca vio, y no espera ningún efecto de sus actos.", 22_691),
+                   ("En 300 pasos ya ubica la pelota de Pong, pero al revés: aprende de qué lado queda por lo que quiso hacer, y no por lo que hizo.", 22_930),
+                   ("Con las dos cosas al revés, juega perfecto y domina Pong.", 27_300),
+                   ("Vuelve Atrapar. A los 2 pasos nota que sus actos volvieron a ser los de siempre y endereza el mapa. Lo que sabe de Pong sigue al revés.", 39_116),
+                   ("Desde ahí sabe Atrapar y el contrario, y Pong lo juega en contra: 28 % en el examen final. Con el mapa con que lo aprendió acertaría 95 %.", None),
+                   ("Comprobado: si el mapa se endereza cuando empieza Pong, acierta lo mismo en los primeros 3 000 pasos y 100 % en el examen final. "
+                    "Ninguna neurona oculta guarda con qué controles funciona: está en de qué lado ubica la pelota. Es una sola vida, una de las 84 de 100 que pierden Pong.", None)]},
     "mapa": {"titulo": "Lo recuerda, pero al revés", "version": "0.7.0 en prueba (hr_todo)", "examen": 1800, "cada_examen": 1000, "mapas": True,
              "vida": lambda: VidaDesafios("familia_espejo_vuelve", 128351, red="hr_todo", vuelve="familia_espejo", examina=("atrapar mudo", "atrapar espejo mudo")),
              "tramos": [("Recién nacida", 0, 120), ("Se dan vuelta los controles", 13_990, 14_190), ("Llega Pong y guarda", 24_360, 24_560), ("Vuelve Atrapar", 39_590, 40_040),
@@ -779,12 +877,13 @@ CASOS = {
 
 
 if __name__ == "__main__":
-    if sys.argv[1] == "--ysi":
+    if sys.argv[1] in ("--ysi", "--examen"):
         caso, q = sys.argv[2], SALIDA / f"{sys.argv[2]}_ysi.json"
-        nueva = ysi(caso, int(sys.argv[3]), sys.argv[4:])
+        nueva = ysi(caso, int(sys.argv[3]), sys.argv[4:]) if sys.argv[1] == "--ysi" else examen(caso, sys.argv[3], sys.argv[4:])
         ya = [x for x in (json.loads(q.read_text()) if q.exists() else []) if x["paso"] != nueva["paso"]]
         q.write_text(json.dumps(sorted([*ya, nueva], key=lambda x: x["paso"]), ensure_ascii=False, separators=(",", ":")))
-        pagina(caso)
+        if (SALIDA / f"{caso}.json").exists():
+            pagina(caso)
         raise SystemExit
     solo = "--pagina" in sys.argv
     for caso in [x for x in sys.argv[1:] if not x.startswith("--")]:
