@@ -1756,7 +1756,7 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 | **Sabe Pong al terminar la vida** | **0.985** | 0.984 | 0.947 | **0.912** | **−0.073 [−0.108, −0.037]** |
 
   - **Queda sin resolver:** 121 de 200 vidas no llegan a 0.8 en los primeros 40, y 44 aciertan 2 o menos de los primeros 10 (con la 0.6.0, 179). Una de las 200 no vuelve a dominar Atrapar; con la 0.6.0 lo dominan todas.
-  - **Pérdida demostrada de las juntas: Pong después de que vuelve Atrapar.** En el examen del final aciertan menos de 0.5 en 23 de 200 vidas, contra ninguna de la 0.6.0, 4 de ubicarse solo, 1 del mapa y 11 de los actos solos. Los actos solos también pierden (−0.038 [−0.064, −0.011]). En la familia del espejo, que termina en Pong, no aparece. La primera lectura de este mundo no traía lo que sabe al terminar la vida; se agregó después, sin tocar las vidas.
+  - **Pérdida demostrada de las juntas: Pong después de que vuelve Atrapar.** En el examen del final aciertan menos de 0.5 en 23 de 200 vidas, contra ninguna de la 0.6.0, 4 de ubicarse solo, 1 del mapa y 11 de los actos solos. Los actos solos también pierden (−0.038 [−0.064, −0.011]). En la familia del espejo, que termina en Pong, no aparece. Contado aparte, en 20 de las 23 la rama de Pong se guardó después de notar el cambio de actos, con el mapa equivocado. La primera lectura de este mundo no traía lo que sabe al terminar la vida; se agregó después, sin tocar las vidas.
   - **El mapa sin los actos pierde al volver:** `nunca_visto` baja los primeros 40 de 0.309 a 0.228 (−0.081 [−0.122, −0.040]) contra ubicarse solo, y contra la 0.6.0 mejora menos sobre su primera vez (−0.063 [−0.106, −0.020]). Con los actos no aparece: juntas contra actos solos, +0.043 [−0.022, 0.109].
   - **El examen congelado sigue sin predecir la vuelta de las juntas:** correlación 0.08; de las 128 vidas en que da menos de 0.8, 52 vuelven con 0.8 o más.
 
@@ -1771,7 +1771,7 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 | Permutados, pasos hasta dominar | 6 091 | 3 634 | 960 | **676** | −5 415 [−5 790, −5 040] |
 | Permutados, primeros 40 al volver | 0.473 | 0.636 | 0.947 | 0.941 | +0.468 [0.415, 0.522] |
 
-  Con dos permutados queda en duda si juntas dan al volver lo mismo que los actos solos: −0.006 [−0.048, 0.036] y 299 pasos antes [−209, 806]. Lleva la única ampliación escrita, 100 pares.
+  Con dos permutados queda en duda si juntas dan al volver lo mismo que los actos solos: −0.006 [−0.048, 0.036] y 299 pasos antes [−209, 806]. **La ampliación escrita lo resuelve**, 200 pares, semillas 162000 a 162199: al volver aciertan lo mismo (+0.008 [−0.018, 0.034]) y vuelven a dominar 298 pasos antes [22, 573]. Contra la 0.6.0, con los 200: al cambiar 0.194 → 0.957, al volver 0.447 → 0.952, y domina el cambiado en 575 pasos contra 6 096. Sigue sin haber pérdidas demostradas.
 
 - **La familia sin símbolo: empata en el total y pierde en el tercer juego.** Atrapar, CartPole y Pong en líneas nuevas; 200 pares, semillas 164400 a 164599. La diferencia es juntas menos la 0.6.0:
 
