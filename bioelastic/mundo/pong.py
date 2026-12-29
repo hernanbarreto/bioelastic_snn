@@ -276,9 +276,9 @@ def codificar(o: ObsPong, cfg: ConfigPong, previo: np.ndarray, accion_previa: in
 VERSIONES = {
     # el default vigente (README 4.1): salida en log-odds, velocidad por modo 0.3, tasa 0.1, período crítico de
     # 4 000 pasos, compuerta g3, vuelta que aprende, exploración corregida, recuerdos con repaso repartido, soltar y marco propio,
-    # premio por mejorar, horizonte aprendido, repaso hacia atrás y azar que baja en cada rama
+    # horizonte que sale de su experiencia y repaso hacia atrás
     "default": {},
-    # el default 0.5.0: el mismo, sin las cuatro últimas y con el marco que no vuelve a separar
+    # el default 0.5.0: el mismo, sin las dos últimas y con el marco que no vuelve a separar
     "v050": dict(DEFECTO_050),
     # el default 0.4.0: el mismo, sin recuerdos, soltar ni marco, y durmiendo
     "v040": dict(DEFECTO_040),

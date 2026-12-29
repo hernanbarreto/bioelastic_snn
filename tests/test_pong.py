@@ -175,7 +175,7 @@ def test_interfaz_usa_el_cerebro_tal_como_esta(version):
     assert (red.sn is not None) == (version in ("default", "v050", "v040", "v030"))
     assert (red.prof is not None) == (red.w_exp > 0) == (version in ("default", "v050", "v040"))
     assert (red.ram is not None) == (red.ejes is not None) == (red.rho > 0) == red.goteo == (version in ("default", "v050"))
-    assert (ag.logro is not None) == (red.rastro > 0) == (red.horizonte > 0) == (red.pulso < 1.0) == (version == "default")
+    assert (red.rastro > 0) == (red.horizonte > 0) == red.consecuencia == (version == "default") and ag.logro is None and red.pulso == 1.0
     r = jugar(ag, CFG, 11, 600)
     assert r["spikes_por_paso"] > 0 and red.cuenta["eventos"] > 0
     assert len(r["eventos"]) > 0

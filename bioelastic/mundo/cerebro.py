@@ -290,14 +290,12 @@ RECUERDOS = {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, 
 SUFICIENCIA = {"evidencia": True}                # donde no hay energía que contar no se declara conforme (README 6.36)
 SOLTAR, MARCO = 0.01, 6.0
 REPASO_DEFECTO = {**SUENO_DEFECTO, "goteo": True}
-# lo que la 0.6.0 le suma a la red entera (README 6.43): el premio por acertar más de lo que venía acertando (senales.Logro), el horizonte que sale de
-# cada cuánto le pasa algo, el repaso hacia atrás del camino que llevó a lo que no esperaba, el azar que baja con la cuenta de cada rama y el marco
-# que vuelve a separar las cosas al abrir otra rama
-PREMIO = {"contra": 2.0}
-APRENDER_ANTES = {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "pulso": 0.2, "pulso_por": "rama", "logro": PREMIO, "separa": True}
+# lo que la 0.6.0 le suma a la red entera (registro 6.43): el horizonte que sale de cada cuánto le pasa algo, el repaso hacia atrás del camino que llevó a lo
+# que no esperaba, y el marco que vuelve a separar las cosas al abrir otra rama
+HORIZONTE_Y_REPASO = {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "separa": True}
 
-# lo que la versión 0.6.0 cambió (README 6.43): con estos argumentos la red es la del default 0.5.0, bit a bit
-DEFECTO_050 = {"horizonte": 0.0, "consecuencia": False, "rastro": 0.0, "pulso": 1.0, "pulso_por": "energia", "logro": None, "separa": False}
+# con estos argumentos la red es la del default 0.5.0, bit a bit
+DEFECTO_050 = {"horizonte": 0.0, "consecuencia": False, "rastro": 0.0, "separa": False}
 # lo que la versión 0.5.0 cambió (README 6.41): con estos argumentos la red es la del default 0.4.0, bit a bit; sin ramas, el sueño vuelve solo
 DEFECTO_040 = {"suficiencia": None, "ramas": 0, "soltar": 0.0, "marco": 0.0}
 # lo que la versión 0.4.0 cambió (README 6.37): con estos argumentos la red es la del default 0.3.0, bit a bit
@@ -398,11 +396,11 @@ def resolver(c: dict) -> dict:
         c["marco_rama"] = bool(entera and c["marco"] and ejes)
     for k, no in {**DEFECTO_050, "separa": None}.items():
         if c.get(k, "defecto") == "defecto":
-            c[k] = APRENDER_ANTES[k] if entera else no
+            c[k] = HORIZONTE_Y_REPASO[k] if entera else no
     separa = c.pop("separa")                    # es de las ramas; None: lo que ellas digan
     if separa is not None and isinstance(c["ramas"], dict):
         c["ramas"] = {k: v for k, v in c["ramas"].items() if k != "separa"} | ({"separa": True} if separa else {})
-    c["logro"] = dict(c["logro"]) if c["logro"] else None
+    c["logro"] = dict(c["logro"]) if c.get("logro") else None
     return c
 
 
@@ -438,8 +436,8 @@ class CerebroTasas(AprendizTresFactores):
                  soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto",
                  horizonte: float | str = "defecto", recorte: float = 5.0,
                  consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
-                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float | str = "defecto", pulso_por: str = "defecto",
-                 logro: dict | str | None = "defecto", separa: bool | str = "defecto"):
+                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia",
+                 logro: dict | None = None, separa: bool | str = "defecto"):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -448,10 +446,10 @@ class CerebroTasas(AprendizTresFactores):
                           lee_anticipo=lee_anticipo, proyeccion=proyeccion, rala=rala, tercer_factor=tercer_factor, prospectiva=prospectiva,
                           curiosidad=curiosidad, desconocido=desconocido, bajo_consumo=bajo_consumo, compuerta_accion=compuerta_accion, soltar=soltar,
                           soltar_por=soltar_por, marco=marco, marco_ejes=marco_ejes, marco_rama=marco_rama, horizonte=horizonte,
-                          consecuencia=consecuencia, rastro=rastro, pulso=pulso, pulso_por=pulso_por, logro=logro, separa=separa))
+                          consecuencia=consecuencia, rastro=rastro, logro=logro, separa=separa))
         suficiencia, ramas, sueno, soltar, soltar_por, marco, marco_rama = (
             c[k] for k in ("suficiencia", "ramas", "sueno", "soltar", "soltar_por", "marco", "marco_rama"))
-        horizonte, consecuencia, rastro, pulso, pulso_por = (c[k] for k in ("horizonte", "consecuencia", "rastro", "pulso", "pulso_por"))
+        horizonte, consecuencia, rastro = (c[k] for k in ("horizonte", "consecuencia", "rastro"))
         self.logro = c["logro"]                 # el premio por el resultado: lo calcula el agente, que es quien premia (senales.Logro)
         self.sin = frozenset((sin,) if isinstance(sin, str) else sin)
         if self.sin - set(SACABLES):
