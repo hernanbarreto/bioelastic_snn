@@ -912,6 +912,14 @@ impl Ramas {
         self.actos.abrir(mapa);
     }
 
+    /// Notó un cambio: hasta acá anduvo con el de antes. Si no se anota ahora, al guardarla solo se vería el de después.
+    pub fn anduvo(&mut self) {
+        if let Some(m) = self.actos.firme().filter(|_| self.mapas).map(|f| f.0.to_vec()) {
+            self.mios.retain(|q| *q != m);
+            self.mios.push(m);
+        }
+    }
+
     /// Los mapas con que anduvo la abierta, con el de ahora al final. Uno a prueba todavía no cuenta.
     fn suyos(&self) -> Vec<Vec<usize>> {
         let firme = self.actos.firme().map_or_else(|| self.actos.mapa.clone(), |f| f.0.to_vec());

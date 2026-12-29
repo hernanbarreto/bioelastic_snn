@@ -1391,6 +1391,9 @@ impl Cerebro {
                     }
                     // sus actos cambiaron: usa para cada cosa el que ahora la hace, y el marco vuelve a ser el de siempre; si se desmiente, todo
                     // queda como estaba
+                    if r.actos.cambio {
+                        r.anduvo();
+                    }
                     if r.actos.cambio && (r.cuerpo || r.origen || r.mapas) {
                         self.suf.as_mut().unwrap().a = 0.0; // los fallos de antes eran de los actos
                     }

@@ -535,6 +535,11 @@ class Ramas:
         firme = list(self.actos.mapa if self.actos.firme() is None else self.actos.firme()[0])
         return [m for m in self.mios or [] if m != firme] + [firme]
 
+    def anduvo(self, mapa) -> None:
+        """Notó un cambio: hasta acá anduvo con este. Si no se anota ahora, al guardarla solo se vería el de después."""
+        if self.mapas:
+            self.mios = [m for m in self.mios or [] if m != list(mapa)] + [list(mapa)]
+
     def _es_nueva(self) -> None:
         """Lo que sigue se aprende en una copia: anduvo solo con el mapa con que empieza."""
         if self.mapas and self.actual is None:

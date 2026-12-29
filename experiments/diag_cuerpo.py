@@ -15,6 +15,9 @@ import numpy as np  # noqa: E402
 T = V.X.CONDICIONES["hr_todo"]
 con = lambda **k: dict(T, ramas=dict(T["ramas"], **k))  # noqa: E731
 V.X.CONDICIONES.update(cu_base=T, cu_C=con(cuerpo=True), cu_R=con(repetido=True), cu_CR=con(cuerpo=True, repetido=True), cu_O=con(origen=True), cu_M=con(mapas=True), cu_S=con(termina=True), cu_MS=con(mapas=True, termina=True), cu_OS=con(origen=True, termina=True), cu_CS=con(cuerpo=True, termina=True), cu_MR=con(mapas=True, repetido=True), cu_OR=con(origen=True, repetido=True))
+# Las piezas del examen (QELD: examina, llena, descansa y repartir cuando no aprende) solas y con las del mapa
+SABE = dict(suficiencia={"evidencia": 20.0, "examina": True, "llena": True, "descansa": True}, reparte_sabe=True)
+V.X.CONDICIONES.update({f"cu_Q{k}": {**V.X.CONDICIONES[f"cu_{b}"], **SABE} for k, b in (("", "base"), ("M", "M"), ("S", "S"), ("MS", "MS"))})
 VIVA = "familia_espejo_viva"                             # la familia del espejo, y al final vuelven Atrapar y Pong con la red viva
 SAL = Path(V.X.RAIZ) / "results" / "cuerpo"
 ALTERNA = "alterna"                                    # dos cuerpos que se turnan: Atrapar derecho e invertido, tres veces cada uno
