@@ -122,7 +122,7 @@ CONDICIONES["hr_nunca"] = dict(CONDICIONES["hr_ubica"], ramas=dict(_MEJ, separa=
 CONDICIONES["hr_actos"] = dict(CONDICIONES["hr"], ramas=dict(CONDICIONES["hr"]["ramas"], actos=True))
 CONDICIONES["hr_todo"] = dict(CONDICIONES["hr_nunca"], ramas=dict(CONDICIONES["hr_nunca"]["ramas"], actos=True))
 # qué actos se oponen: dado (los de siempre), aprendido de lo que hacen, y mal dado, uno de los dos pares equivocados (experiments/exp_parejas.py)
-for _c in ("hr", "hr_nunca", "hr_actos"):
+for _c in ("hr", "hr_nunca", "hr_actos", "hr_todo"):
     CONDICIONES[_c + "_apr"] = dict(CONDICIONES[_c], marco_ejes=None, marco_aprende=True)
     CONDICIONES.update({f"{_c}_mal{i}": dict(CONDICIONES[_c], marco_ejes=(e,)) for i, e in enumerate(((0, 1), (1, 2)))})
 for _c in ("hr_actos", "hr_todo"):                    # y con el tanteo, que está apagado en todas las demás
