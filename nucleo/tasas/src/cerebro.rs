@@ -1987,6 +1987,13 @@ impl Cerebro {
         self.e_vale = false;
     }
 
+    /// La copia de un examen sigue anotando qué líneas se encienden juntas (marco.rs, `anota`).
+    pub fn anotar_juntas(&mut self) {
+        if let Some(m) = self.ejes.as_mut() {
+            m.anota = true;
+        }
+    }
+
     /// La rama i sola, sin las demás.
     pub fn solo_con(&mut self, i: usize) {
         let (r, _, mut v) = self.con_ramas().unwrap();

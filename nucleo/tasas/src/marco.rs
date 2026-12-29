@@ -30,6 +30,8 @@ pub struct Ejes {
     /// Qué anuncia cada línea con cada acto (acto x línea x línea que se enciende).
     s: Vec<f64>,
     juntas: Vec<bool>,
+    /// La copia de un examen, que no aprende, sigue anotando qué líneas se encienden juntas: es percibir. En la red viva no cambia nada.
+    pub anota: bool,
     antes: Vec<bool>,
     hay: bool,
     pub lugar: Vec<f64>,
@@ -81,6 +83,7 @@ impl Ejes {
             cambia: v,
             s: vec![0.0; n_actos * n * n],
             juntas: vec![false; n * n],
+            anota: false,
             antes: vec![false; n],
             hay: false,
             lugar: vec![0.0; 3 * d],
@@ -271,7 +274,7 @@ impl Ejes {
                 k += self.ondear(q);
             }
         }
-        if aprende {
+        if aprende || self.anota {
             for &a in &on {
                 for &b in &on {
                     k += !self.juntas[a * n + b] as u64;
