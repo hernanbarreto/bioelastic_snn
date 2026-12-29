@@ -311,3 +311,12 @@ def test_copiar_un_hipocampo_conserva_sus_episodios():
     q = copy.deepcopy(h)
     assert q.n_episodios() == h.n_episodios() > 0
     assert [len(q.validos(a)) for a in q.asambleas] == [len(h.validos(a)) for a in h.asambleas]
+
+
+def test_el_peso_del_marco_se_reparte_entre_los_ejes():
+    """Con un eje, o sin decir los ejes, la red es la de siempre; con dos, cada uno pesa la mitad. Lo que se pide a mano no se toca."""
+    from bioelastic.mundo.cerebro import MARCO, resolver
+    assert resolver({"marco_ejes": ((0, 2),)})["marco"] == MARCO and resolver({})["marco"] == 0.0
+    assert resolver({"marco_ejes": ((1, 2), (3, 4))})["marco"] == MARCO / 2 and resolver({"marco": 6.0, "marco_ejes": ((1, 2), (3, 4))})["marco"] == 6.0
+    a, b = (nucleo.vida("buscar", 5, 3000, cerebro=k)["episodios"] for k in ({}, {"marco": MARCO / 2, "marco_ejes": ((1, 2), (3, 4))}))
+    assert a == b

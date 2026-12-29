@@ -28,6 +28,8 @@ CONDICIONES = {
     **{f"tasa del marco {x}": {"eta_marco": x} for x in (0.1, 0.03, 0.01)},          # su coordenada baila cerca de 0: aprende siempre con 0.3
     # el arreglo que se busca: que el marco no deje sin paso a las líneas que dicen el lugar exacto
     "marco repartido": {"marco": 6.0 / 2 ** 0.5, "marco_ejes": DOS}, "marco 2": {"marco": 2.0, "marco_ejes": DOS},
+    # segundo frente: que el error del premio llegue a las ocultas por la vuelta del actor, solo en la rama que aprende
+    **{f"premio {x} {c}": {"premio_ocultas": x, "premio_critico": float(c)} for x in (0.003, 0.03, 0.3) for c in (0, 1)},
     "marco comun": {"marco_rama": False}, "sin ramas": {"ramas": 0, "suficiencia": None, "soltar": 0.01, "soltar_por": "siempre", "marco": 6.0, "marco_ejes": DOS},
 }
 
