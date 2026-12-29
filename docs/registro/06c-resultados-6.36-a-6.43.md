@@ -1402,7 +1402,7 @@ que nunca vieron esas líneas y a prueba no aprenden. En 8 de las 200 vidas conf
 - **`separa` hace falta para la secuencia y no para lo demás.** Sin él, elegir da +0.148, +0.104 y +0.080, y las familias no cambian; la secuencia pierde 9 265 ± 3 070 pasos.
 - **La vuelta del espejo.** Con turnos, los primeros 100 intentos al volver a atrapar dan −0.052 ± 0.029 contra ubicarse solo. No es que dude al volver: en 34 de 40 vidas ya venían distintas de la fase del espejo, y que no busque cuando retoma su propia rama no lo cambia de forma demostrada (+0.023 ± 0.015). Que los turnos no empiecen si alguna guardada vio esas líneas rompe
   elegir: atrapar −0.111 ± 0.025 y esquivar −0.229 ± 0.020, porque la primera copia que se guarda ya las vio. Ninguna de las dos entra.
-- **Preinscripto y sin lanzar,** junto con los actos: `experiments/version07_criterios.json` ([6.43](#643-hacia-la-060-el-paquete-que-ganó-casi-todo-y-perdió-en-supervivencia)).
+- **Preinscripto y sin lanzar,** junto con los actos: `experiments/version07_criterios.json` ([6.43](#643-la-060-horizonte-aprendido-y-repaso-hacia-atrás)).
 
 **Tres señales de «lo que sé no alcanza acá», cada una en su línea de trabajo.** No están unificadas. Lo que ve cada una y las otras no:
 
