@@ -19,6 +19,8 @@ Desde la versión 0.4.0 la vuelta del error aprende, la red explora cuando nada 
 2026-12-27 es la 0.3.0 o una anterior; se reproducen bit a bit con `CerebroTasas(**DEFECTO_030)` y, sin sueño, sumando `sueno=None`.
 Desde la versión 0.3.0 el default duerme. Toda cifra «del default» medida antes del 2026-12-26 en este documento es de la red sin sueño.
 
+La versión 0.6.0 le suma el horizonte que sale de su experiencia, el repaso hacia atrás del camino que funcionó y un marco que vuelve a separar las cosas al abrir otra rama ([6.43](06c-resultados-6.36-a-6.43.md#643-la-060-horizonte-aprendido-y-repaso-hacia-atrás)).
+
 ```mermaid
 flowchart LR
     M["Mundo digital: W2, W4 o un juego<br/>cobra cada spike esperado y cada sinapsis cambiada"]

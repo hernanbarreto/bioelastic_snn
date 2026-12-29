@@ -224,7 +224,7 @@ prueba de versión, y la vida grabada da el mismo número que la medida. En esa 
 | Soltar el hábito cuando pierde más de lo que cobra | Prueba formal sobre la 0.4.0: el espejo en 3 163 pasos contra 35 414; atrapar y la sesión de Pong mejoran, el nivel final de Pong baja 1.8 %, W4 igual en 1 000 vidas | Default desde 0.5.0; falta Breakout | 6.39, 6.41 |
 | Marco propio: lo común sale del efecto de los actos | Prueba formal, 120 semillas sin símbolo sobre las dos bases: con ejes transfiere de Pong a atrapar y de atrapar a Pong, y la recién nacida domina antes | Default desde 0.5.0 | 6.39, 6.41 |
 | Leer lo que anticipa | Prueba formal: acelera Pong, atrapar, MountainCar y Acrobot, y daña CartPole. La ventaja es del rótulo que da el mundo | No entra | 6.39 |
-| Horizonte aprendido y repaso del camino que funcionó | Prueba formal sobre la 0.4.0, nueve mundos; sobre la 0.5.0, W4 con 6 000 pares: no muere más | En medición: escalón 1 de la 0.6.0 | 6.37, 6.43 |
+| Horizonte aprendido y repaso del camino que funcionó | Prueba formal sobre la 0.4.0, nueve mundos; sobre la 0.5.0, W4 con 6 000 pares: no muere más | Default desde 0.6.0 | 6.37, 6.43 |
 | Azar que baja cuando domina | Prueba formal: sostiene CartPole y MountainCar; con las demás piezas muere más en W4 | No entra en esta forma | 6.43 |
 | Premio por mejorar | Prueba formal: acelera; es la pieza que más daña en W4 | No entra en esta forma | 6.42, 6.43 |
 | Mapa de lo nuevo, averiguar y turnos | Prueba formal, 200 pares: elige en un juego de tres; acelera las familias y el espejo, y pierde en Acrobot | Candidato apagado | 6.41 |

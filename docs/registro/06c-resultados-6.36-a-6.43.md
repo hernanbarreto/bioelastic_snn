@@ -1486,10 +1486,11 @@ mundo recorta el pago: sabe que cobró, porque gastó y la energía no bajó, y 
 - **En MountainCar el horizonte sí enseña:** sin azar, la 0.4.0 llega la mitad de las veces y con γ 0.99, siempre (+0.507 [0.360, 0.654]). El premio no cambia nada ahí.
 - **El piso enseña peor:** baja lo que sabe de CartPole 0.071 [0.002, 0.140] contra el mismo horizonte solo, y 0.191 [0.086, 0.296] con γ 0.97.
 
-### 6.43 Hacia la 0.6.0: el paquete que ganó casi todo y perdió en supervivencia
+### 6.43 La 0.6.0: horizonte aprendido y repaso hacia atrás
 
-**Cuatro piezas juntas sobre la 0.5.0 dominan antes y sostienen lo que aprenden en casi todos los mundos, y mueren más en W4. No se adoptaron: la versión vigente es la 0.5.0.** Desde entonces entran por escalones (regla 14 de [2.5](02-principios.md#25-plan-de-investigación-por-etapas)). El primero, horizonte y repaso, ya pasó W4. Criterios subidos antes de medir en
-`experiments/conjunta_criterios.json`, banco en `experiments/exp_conjunta.py` y vidas en `results/conjunta/`, los tres en la rama `agent/w4-riesgo`. Metadato: 2026-12-28.
+**La 0.6.0 es la 0.5.0 con un horizonte que sale de su experiencia, el repaso hacia atrás del camino que funcionó y un marco que vuelve a separar las cosas al abrir otra rama (`separa`).** Domina y sostiene MountainCar, que la 0.5.0 no dominaba, sin morir más en W4 de forma demostrada. Pierde en Acrobot. Es lo que quedó de un paquete de cuatro piezas que ganó casi todo y murió más en W4: entra por escalones (regla 14 de [2.5](02-principios.md#25-plan-de-investigación-por-etapas)).
+
+Criterios subidos antes de medir en `experiments/conjunta_criterios.json`, banco en `experiments/exp_conjunta.py`, vidas en `results/conjunta/`. Metadato: 2026-12-28.
 
 **El paquete.** Premio por acertar más de lo que venía acertando ([6.42](#642-el-resultado-del-propio-desafío-como-premio)); horizonte que sale de su experiencia y repaso hacia atrás del camino que funcionó ([6.37](#637-capas-que-pagan-la-vuelta-del-error-que-aprende)); azar que baja cuanto menos falla, con la cuenta de cada rama; y un arreglo del marco, `separa`.
 
@@ -1554,12 +1555,49 @@ mundo recorta el pago: sabe que cobró, porque gastó y la energía no bajó, y 
 
 - **La red medida lleva también `separa`,** la corrección del marco. En W4 no hay marco y no actúa: con y sin ella, 100 vidas idénticas.
 - **Cumple las tres condiciones escritas:** no muere más de forma demostrada, el lado malo del intervalo no pasa de 1 punto, y no pierde vida ni muere antes de forma demostrada. Las muertes tempranas apuntan para el lado malo, sin demostrarse.
-- **En medición:** los otros trece mundos, con cada pieza sola y las dos juntas. Hasta que cierren no hay veredicto.
 - **Costo conocido:** en Acrobot, 11 de 100 vidas de diseño quedan trabadas en un camino mediocre, contra 2 de la 0.5.0. Las trabadas no encuentran nunca el camino corto. En otra tanda de 200 vidas de diseño, practicar con el triple de azar las baja de 20 a 10; premiar llegar antes, solo, no cambia nada (20). No está confirmado.
+
+**Escalón 1 en los otros trece mundos: entra.** Semillas nuevas, 126000 a 127479. La tabla principal está en el [README](../../README.md#41-qué-cambia-respecto-de-la-050); acá, lo que falta ahí. Diferencia: 0.6.0 menos 0.5.0.
+
+| Mundo | Medida | Pares | 0.6.0 | 0.5.0 | Diferencia |
+|---|---|---|---|---|---|
+| Secuencia | lo que sabe al final | 200 | 0.946 | 0.940 | sin demostrar |
+| Secuencia | décimo peor en dominar las cinco | 200 | 67 276 | 71 854 | |
+| Secuencia | no la dominan | 200 | 1 | 0 | sin demostrar |
+| CartPole | pasos en dominarlo | 100 | 34 200 | 35 400 | −1 200 [−4 820, 2 410] |
+| CartPole | llegan a dominarlo | 100 | 82 % | 70 % | +12 puntos [−1, 25] |
+| CartPole | acierto final | 100 | **0.823** | 0.756 | +0.067 [0.015, 0.118] |
+| MountainCar | llegan a dominarlo | 100 | **99 %** | 45 % | +54 puntos [43, 65] |
+| MountainCar | décimo peor en dominarlo, tope 100 000 | 100 | 23 064 | 100 000 | |
+| MountainCar lento | pasos en dominarlo, tope 400 000 | 40 | **33 700** | 400 000 | −366 000 [−371 000, −362 000] |
+| Pong, dificultad fija | fallos después de dominarlo, diferencia | 200 | **menos** | | −0.0017 [−0.0034, −0.0001] |
+| Familia, sin símbolo | pasos en el tercero | 200 | 8 492 | 8 142 | +350 [−410, 1 110] |
+| Atrapar, su espejo y Pong | pasos en dominar los tres | 100 | 18 420 | 17 280 | +1 140 [−260, 2 530] |
+| Acrobot | décimo peor en dominarlo | 100 | 7 026 | 19 883 | |
+| Acrobot | terminan con un camino de más de 130 pasos | 100 | 12 | 2 | |
+
+- **Regla 11, las dos piezas quedan.** En MountainCar, sin el repaso tarda 31 400 pasos más [24 300, 38 500] y sin el horizonte 39 100 más [33 800, 44 400]. En Acrobot el horizonte solo daña, 7 de 100 vidas no lo dominan, y el repaso lo arregla. En CartPole el repaso no actúa: con él y sin él, 100 vidas idénticas.
+- **Lo que cuestan.** En las familias sin símbolo gasta más en aprender, 3 % y 14 %. En CartPole ya dominado y sin cambios, lo que decide se mueve más, 0.047 contra 0.016 [+0.001, +0.062].
+- **Lo publicado es lo medido.** `experiments/verificar_conjunta.py 3` repite vidas de los catorce mundos con los argumentos por defecto y con `DEFECTO_050`: 110 iguales, ninguna distinta.
+
+**La 0.6.0 contra la 0.4.0.** Criterios en `experiments/version06_criterios.json`, vidas en `results/version06/`, 100 pares nuevos por mundo, semillas 128000 a 128499. Mantiene lo que la 0.5.0 había ganado en memoria y transferencia, y su pérdida en el espejo: en los primeros 40 intentos al volver acierta 0.236 contra 0.392. La tabla está en el [README](../../README.md#42-memoria-y-uso-de-lo-aprendido-respecto-de-la-040).
+
+**Las vidas trabadas de Acrobot.** En 200 vidas de diseño por forma, terminan con un camino de más de 130 pasos:
+
+| Forma | Trabadas de 200 |
+|---|---|
+| 0.5.0 | 3 |
+| 0.6.0 | 20 |
+| Triple de azar siempre al practicar | 10 |
+| Premiar llegar antes | 20 |
+| Las dos | 7 |
+| Triple de azar solo cuando una vuelta no mejoró | 20 |
+
+Las trabadas casi no encuentran el camino corto: antes del paso 30 000 llegan en menos de 120 pasos 0.6 veces en promedio, contra 171 las demás. El triple de azar siempre cuesta en CartPole y en la secuencia, así que no entra. Por qué no sirve cuando se suma solo si una vuelta no mejoró, no está aislado.
 
 **Escalón 2, el azar que baja.** Que vuelva a subir cuando la red anticipa peor que antes no sirvió en ninguna de tres formas: mueren 23, 39 y 56 de 600, contra 14 sin bajarlo.
 
 **Notar que los actos cambiaron de efecto** (rama `agent/actos`; diseño, 20 pares, IC del 97.5 %; sin confirmar). La red aprende qué hace cada acto en cada lugar; si uno empieza a hacer lo que hacía otro, cambia cuál usa. Aciertos en los primeros 40 intentos después del cambio, sobre la 0.5.0: con izquierda y derecha invertidas, 0.17 → 0.94 (±0.04);
 con tres actos rotados, 0.06 → 0.85 (±0.11); con dos permutados, 0.15 → 0.85 (±0.15). Con un acto muerto o de doble efecto no cambia nada. En Pong con los mandos invertidos no lo nota en ninguna de 10 vidas.
 
-**Limitaciones.** Falta Breakout. Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.
+**Limitaciones.** Falta Breakout con la 0.6.0. Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.
