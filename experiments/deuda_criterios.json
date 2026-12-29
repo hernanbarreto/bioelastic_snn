@@ -1,0 +1,18 @@
+{
+ "cuando": "2026-12-29, antes de correr ninguna vida con semillas desde la 360000",
+ "pieza": "la deuda (suficiencia.reserva): la sequía cuenta lo gastado menos lo cobrado, en lugar de volver a cero con cualquier cobro. Un fallo sigue siendo deber el doble de lo que está en juego. No agrega ningún número. El código es el del commit que agrega estos criterios",
+ "por_que": "una red que cobra siempre menos de lo que gasta no contaba ningún fallo y se vaciaba dándose por satisfecha (registro 8.1, el camino)",
+ "base": "hr: la 0.6.0 escrita entera. En W4 la candidata a la 0.7.0 da las mismas vidas (100 de 100), así que vale para las dos",
+ "brazos": ["hr", "hr_deuda"],
+ "se_sabe": "diseño, 600 pares, semillas 43000 a 43599: cambian 15 vidas; mueren 17 contra 24; de las que cambian, 11 se salvan y 4 se pierden, p 0.12. En el camino, con la reserva llena, ninguna de 60 vidas cambia",
+ "w4": {
+  "semillas": {"primera": [360000, 363000], "ampliacion": [363000, 366000]},
+  "medidas": ["mueren: no llegan a los 30 000 pasos", "mueren antes de los 10 000 pasos", "pasos vividos", "mueren después de un cambio a reglas nunca vistas: el último cambio de estación antes de morir fue a una nueva", "energía de aprender y gasto por paso"],
+  "pasa": "las tres: no muere más de forma demostrada y el lado malo del intervalo no pasa de 1 punto; no vive menos de forma demostrada; no hay más muertes antes de los 10 000 pasos de forma demostrada",
+  "gana": "además, muere menos de forma demostrada",
+  "estadistica": "pares de la misma semilla. Muertes: prueba exacta sobre las vidas que cambian e intervalo de la diferencia; confianza del 97.5 %",
+  "miradas": "dos como mucho: la primera con los 3 000, y una sola ampliación si pasa sin ganar o si la única razón de no pasar es que el intervalo llega más allá de 1 punto. No se lee antes de completar cada tanda",
+  "potencia": "con la diferencia vista en diseño, 1.2 puntos y 2.5 % de vidas que cambian, 3 000 pares la demuestran con más del 95 %; con la mitad, con cerca del 60 %"
+ },
+ "despues": "si pasa, los demás mundos contra la base que esté vigente: MountainCar y la montaña lenta primero, porque ahí llegar puede costar más de lo que paga y la red podría no darse nunca por satisfecha; después secuencia, familias, Pong, CartPole, Acrobot y atrapar. Se escribe antes de correrlos"
+}
