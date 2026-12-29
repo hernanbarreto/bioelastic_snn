@@ -235,7 +235,7 @@ class Ramas:
         if self.reconoce and azar is not None:
             raise ValueError("ramas: reconocer y elegir al azar no se combinan")
         self.vivos = vivos                      # las sinapsis de la rama abierta: los arreglos que usa la red
-        self.n = int(sum(w.size for w in vivos))
+        self.n = self.entera = int(sum(w.size for w in vivos))
         self.maximo, self.sosten, self.minimo = int(maximo), float(sosten), int(minimo)
         self.a_c, self.a_l = 1.0 / float(tau_corto), 1.0 / float(tau_largo)
         self.cerca = np.zeros(n_lineas)         # lo que ve ahora, en los últimos pasos

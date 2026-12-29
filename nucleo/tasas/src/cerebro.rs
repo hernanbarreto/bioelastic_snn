@@ -1347,6 +1347,9 @@ impl Cerebro {
         let quieta = self.c.marco_rama && self.sabe();
         if let Some(m) = self.ejes.as_mut() {
             let k = m.ver(&self.e, self.a_prev, !self.congelada, quieta);
+            if let Some(r) = self.ramas.as_mut().filter(|_| self.c.marco_aprende) {
+                r.n = r.entera - m.faltan();
+            }
             self.syn += k;
             self.cuenta.syn_marco += k;
             if let Some(r) = self.ramas.as_mut() {

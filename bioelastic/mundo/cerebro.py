@@ -641,6 +641,7 @@ class CerebroTasas(AprendizTresFactores):
         self.k_ant, self.ant_azar, self.ant_verdad = float(la.get("k", 0.0)), bool(la.get("azar", False)), bool(la.get("verdad", False))
         self.k_marco, self.eta_marco = float(marco), float(eta_marco)
         self.ejes = None
+        self.marco_aprende = bool(marco_aprende)
         if marco_aprende:                       # las parejas salen de lo que hacen los actos (parejas.py); acá, el lugar de los ejes que entran
             marco_ejes = ((0, 0),) * (n_acciones // 2)
         if marco_ejes and self.k_marco > 0:
@@ -1423,6 +1424,8 @@ class CerebroTasas(AprendizTresFactores):
         if self.ejes is not None:
             n = self.ejes.ver(xr, self._a_prev, self.plasticidad != "congelada", self.marco_rama and self.sabe)
             self.lugar = self.ejes.lugar
+            if self.marco_aprende and self.ram is not None:
+                self.ram.n = self.ram.entera - self.ejes.faltan()
             self._syn += n
             self.cuenta["syn_marco"] = self.cuenta.get("syn_marco", 0.0) + n
             if self.ram is not None and self.ram.actos is not None:

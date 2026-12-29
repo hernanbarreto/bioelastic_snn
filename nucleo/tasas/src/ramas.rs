@@ -332,6 +332,8 @@ pub struct Ramas {
     aviso: Option<(usize, f64)>,
     /// Sinapsis de una rama.
     pub n: usize,
+    /// Lo que pesa una rama con todos los ejes que entran.
+    pub entera: usize,
     maximo: usize,
     sosten: f64,
     minimo: u64,
@@ -458,6 +460,7 @@ impl Ramas {
             duena: None,
             aviso: None,
             n,
+            entera: n,
             maximo: c.maximo,
             sosten: c.sosten,
             minimo: c.minimo,

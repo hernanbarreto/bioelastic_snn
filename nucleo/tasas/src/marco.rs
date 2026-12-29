@@ -203,6 +203,12 @@ impl Ejes {
         });
     }
 
+    /// Cuántas sinapsis de una rama son de ejes que todavía no hay: lo que no existe no se guarda ni se paga.
+    pub fn faltan(&self) -> usize {
+        let h = (0..self.d).filter(|e| self.m.iter().skip(*e).step_by(self.d).any(|x| *x != 0.0)).count();
+        (self.d - h) * (3 * (self.contrario.len() + 1) + 2 * self.n) + if h == 0 { 3 * self.n } else { 0 }
+    }
+
     /// Las parejas que tiene, atrás y adelante de cada eje.
     pub fn que_parejas(&self) -> Vec<[usize; 2]> {
         let k = self.contrario.len();

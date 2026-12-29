@@ -87,6 +87,11 @@ class MarcoPropio:
             self.parejas = None                 # no queda con quién
         return p.halladas > 0
 
+    def faltan(self) -> int:
+        """Cuántas sinapsis de una rama son de ejes que todavía no hay: lo que no existe no se guarda ni se paga."""
+        D, h = self.m.shape[1], int((self.m != 0.0).any(0).sum())
+        return (D - h) * (3 * (len(self.m) + 1) + 2 * self.n) + (3 * self.n if h == 0 else 0)
+
     def _comparar(self, z: np.ndarray, on: np.ndarray) -> None:
         """Qué hizo lo último en cada eje con la línea que más obedece ahí: (dónde estaba, 0 si no la movió, 1 + 2 e atrás en el eje e, 2 + 2 e
         adelante, cuánto se conoce). Nada si no se sabe."""
