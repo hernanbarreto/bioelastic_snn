@@ -109,3 +109,43 @@ def test_iguales_en_el_nucleo(cond):
         for k in ("segundos", "motor", "codigo"):
             r.pop(k, None)
     assert json.loads(json.dumps(a)) == json.loads(json.dumps(b))
+
+
+@pytest.mark.parametrize("cond", ["hr", "hr_todo_cormal0"])
+def test_buscar_igual_en_el_nucleo(cond):
+    """Los dos ejes, y a mitad de la vida el mismo juego en otras líneas."""
+    if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
+        pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
+    import exp_desafios as X
+
+    from bioelastic.mundo import nucleo
+    from bioelastic.mundo import pong as PG
+    from bioelastic.mundo.juegos import AgenteCerebro
+    if nucleo.shutil.which("cargo") is None and not nucleo._SO.exists():
+        pytest.skip("sin núcleo")
+    k = {**X.CONDICIONES[cond], "marco_ejes": ((1, 3), (2, 4)) if "mal" in cond else B.Interfaz.OPUESTOS}
+    r = nucleo.vida("buscar", 3, 5000, cerebro=k, registrar=True, cfg=B.ConfigBuscar(semilla=8, luego=(3500, 44, 9)))
+    PG.VERSIONES["_prueba"] = k
+    try:
+        ag = AgenteCerebro(B.Interfaz, 3, "_prueba")
+    finally:
+        del PG.VERSIONES["_prueba"]
+    m, visto = B.MundoBuscar(8, (0, 1), 0), []
+    o = m.observar()
+    for t in range(5000):
+        if t == 3500:
+            m = B.MundoBuscar(9, (0, 1), 44, E0=m.E)
+            o = m.observar()
+        a = ag.paso(o)
+        o = m.paso(a, ag.spikes, ag.sinapsis)
+        visto.append([a, ag.spikes, ag.sinapsis, m.E])
+    assert visto == [x[:4] for x in r["registro"]]
+    if "mal" in cond:
+        assert sorted(map(tuple, r["parejas"])) == sorted(x for x in ag.red.ejes.ejes if x != (0, 0)) and (1, 2) in ag.red.ejes.ejes
+
+
+def test_las_marcas_no_se_guardan_por_direccion():
+    """Python reusa la dirección de una rama borrada: guardadas por id, una rama nueva heredaba las marcas de otra."""
+    import re
+    for m in ("ramas", "turnos"):
+        assert not re.search(r"(?<!\w)id\(", (pathlib.Path(B.__file__).parent / f"{m}.py").read_text()), m

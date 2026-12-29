@@ -24,7 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import acrobot, atrapar, carro, montana, pong
+from . import acrobot, atrapar, buscar, carro, montana, pong
 from . import cerebro as _cerebro
 from .cerebro import CerebroTasas
 from .desafios import Interfaz as _DESAFIOS
@@ -223,8 +223,9 @@ def _numeros(x):
 
 
 MUNDOS = {"pong": (pong.ConfigPong, 1), "carro": (carro.ConfigCarro, None), "montana": (montana.ConfigMontana, montana.NADA),
-          "acrobot": (acrobot.ConfigAcrobot, acrobot.NADA), "atrapar": (atrapar.ConfigAtrapar, atrapar.NADA)}
-OPUESTOS = {"pong": pong.OPUESTOS, **{m.__name__.rpartition(".")[2]: m.Interfaz.OPUESTOS for m in (carro, montana, acrobot, atrapar)}}
+          "acrobot": (acrobot.ConfigAcrobot, acrobot.NADA), "atrapar": (atrapar.ConfigAtrapar, atrapar.NADA),
+          "buscar": (buscar.ConfigBuscar, buscar.Interfaz.ACTO_REPOSO)}
+OPUESTOS = {"pong": pong.OPUESTOS, **{m.__name__.rpartition(".")[2]: m.Interfaz.OPUESTOS for m in (carro, montana, acrobot, atrapar, buscar)}}
 
 
 def _mundo(nombre: str):

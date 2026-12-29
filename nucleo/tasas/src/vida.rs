@@ -8,7 +8,7 @@ use crate::agente::Agente;
 use crate::agente_w4::{AgenteW4, GenesW4, Preparacion};
 use crate::cerebro::{mayor, Cerebro, ConfCerebro, Genes};
 use crate::mate::Funciones;
-use crate::mundos::{acrobot, atrapar, carro, montana, pong, w4, Mundo};
+use crate::mundos::{acrobot, atrapar, buscar, carro, montana, pong, w4, Mundo};
 
 #[derive(Clone, Debug, serde::Deserialize)]
 #[serde(tag = "tipo", content = "cfg", rename_all = "lowercase")]
@@ -18,6 +18,7 @@ pub enum ConfMundo {
     Montana(montana::Conf),
     Acrobot(acrobot::Conf),
     Atrapar(atrapar::Conf),
+    Buscar(buscar::Conf),
 }
 
 #[derive(Clone, Debug, serde::Deserialize)]
@@ -101,6 +102,7 @@ impl Ventana for carro::Carro {}
 impl Ventana for montana::Montana {}
 impl Ventana for acrobot::Acrobot {}
 impl Ventana for atrapar::Atrapar {}
+impl Ventana for buscar::Buscar {}
 
 pub(crate) struct PongAnotado {
     pub m: pong::Pong,
@@ -162,6 +164,7 @@ impl Ventana for PongAnotado {
 
 fn vivir<M: Ventana>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Result<Value, String> {
     let mut m = nace(c.semilla);
+    let aprende_parejas = c.cerebro.marco_aprende;
     let mut ag = Agente::nuevo(&m, c.semilla, c.genes, c.cerebro, c.tendencia, fx)?.con_logro(&c.logro);
     let (mut spk, mut syn, mut vs) = (0.0, 0.0, 0.0);
     let mut serie = Vec::new();
@@ -191,6 +194,9 @@ fn vivir<M: Ventana>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Res
     let mut r = resumir(&m, &ag, spk, syn, serie, sin_energia, c.estado);
     if c.registrar {
         r["registro"] = json!(registro);
+    }
+    if aprende_parejas {
+        r["parejas"] = json!(ag.cerebro.que_parejas());
     }
     for (nombre, sin_azar) in [("azar", false), ("mejor", true)] {
         if c.examen > 0 {
@@ -247,6 +253,7 @@ pub fn correr(c: ConfVida, fx: Funciones) -> Result<Value, String> {
         ConfMundo::Montana(k) => vivir(|s| montana::Montana::nueva(k.clone(), s, fx), c, fx),
         ConfMundo::Acrobot(k) => vivir(|s| acrobot::Acrobot::nuevo(k.clone(), s, fx), c, fx),
         ConfMundo::Atrapar(k) => vivir(|s| atrapar::Atrapar::nuevo(k.clone(), s), c, fx),
+        ConfMundo::Buscar(k) => vivir(|s| buscar::Buscar::nuevo(k.clone(), s), c, fx),
     }
 }
 

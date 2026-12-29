@@ -811,6 +811,11 @@ impl Cerebro {
         self.suf.as_ref().is_some_and(|s| s.cerrada) && self.cuenta.pasos > self.c.periodo_critico
     }
 
+    /// Qué actos se oponen, según el marco.
+    pub fn que_parejas(&self) -> Vec<[usize; 2]> {
+        self.ejes.as_ref().map_or(Vec::new(), |m| m.que_parejas())
+    }
+
     /// Lo que sabe alcanza.
     pub fn sabe(&self) -> bool {
         self.vigila() && !self.ramas.as_ref().is_some_and(|r| r.practicando())
