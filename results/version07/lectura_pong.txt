@@ -1,0 +1,102 @@
+## pong: hr_todo contra hr, vidas idénticas 0 de 200
+## cambia de actos 0.04 veces por vida, en 4 de 200
+## pong: hr_todo contra hr_nunca, vidas idénticas 196 de 200
+## cambia de actos 0.04 veces por vida, en 4 de 200
+## pong: hr_todo contra hr_actos, vidas idénticas 0 de 200
+## cambia de actos 0.04 veces por vida, en 4 de 200
+## pong: hr_ubica contra hr, vidas idénticas 0 de 200
+## pong: hr_nunca contra hr_ubica, vidas idénticas 181 de 200
+## pong: hr_nunca contra hr, vidas idénticas 0 de 200
+## pong: hr_actos contra hr, vidas idénticas 198 de 200
+## cambia de actos 0.02 veces por vida, en 2 de 200
+## pong
+  domina: hr_todo contra hr        n200 1.205e+04 contra 1.341e+04  mejora 1358 [537.2, 2178] gana
+  llega: hr_todo contra hr         n200 1 contra 1  mejora 0 [0, 0] duda
+  falla_despues: hr_todo contra hr n200 0.0028 contra 0.00264  mejora -0.0001603 [-0.00137, 0.001049] duda
+  sostiene: hr_todo contra hr      n200 0.885 contra 0.885  mejora 0 [-0.06979, 0.06979] duda
+  acierto_final: hr_todo contra hr n200 0.9985 contra 0.9982  mejora 0.0002506 [-0.0009406, 0.001442] duda
+  nivel: hr_todo contra hr         n200 16.05 contra 16.11  mejora -0.055 [-0.3477, 0.2377] no daña
+  sabe: hr_todo contra hr          n200 1 contra 1  mejora 0 [0, 0] duda
+  sabe_azar: hr_todo contra hr     n200 0.9997 contra 1  mejora -0.0003104 [-0.0007131, 9.234e-05] duda
+  gasto: hr_todo contra hr         n200 0.0007014 contra 0.0007196  mejora 1.821e-05 [7.141e-06, 2.927e-05] gana
+  E: hr_todo contra hr             n200 -1.131 contra -1.411  mejora 0.28 [-0.9104, 1.47] duda
+  domina: hr_todo contra hr, solo donde cambió n4 1.113e+04 contra 1.306e+04  mejora 1938 [-1.246e+04, 1.633e+04] duda
+  llega: hr_todo contra hr, solo donde cambió n4 1 contra 1  mejora 0 [0, 0] duda
+  falla_despues: hr_todo contra hr, solo donde cambió n4 0.00634 contra 0.001606  mejora -0.004734 [-0.02722, 0.01775] duda
+  sostiene: hr_todo contra hr, solo donde cambió n4 0.75 contra 0.75  mejora 0 [0, 0] no daña
+  acierto_final: hr_todo contra hr, solo donde cambió n4 0.9977 contra 0.9978  mejora -4.058e-05 [-0.0002101, 0.0001289] no daña
+  nivel: hr_todo contra hr, solo donde cambió n4 15 contra 15.5  mejora -0.5 [-3.196, 2.196] duda
+  sabe: hr_todo contra hr, solo donde cambió n4 1 contra 1  mejora 0 [0, 0] duda
+  sabe_azar: hr_todo contra hr, solo donde cambió n4 1 contra 1  mejora 0 [0, 0] duda
+  gasto: hr_todo contra hr, solo donde cambió n4 0.0007391 contra 0.0007377  mejora -1.433e-06 [-0.0001326, 0.0001297] duda
+  E: hr_todo contra hr, solo donde cambió n4 0.1425 contra -0.08776  mejora 0.2303 [-3.109, 3.569] duda
+  domina: hr_todo contra hr_nunca  n200 1.205e+04 contra 1.201e+04  mejora -46.02 [-120, 27.94] no daña
+  llega: hr_todo contra hr_nunca   n200 1 contra 1  mejora 0 [0, 0] duda
+  falla_despues: hr_todo contra hr_nunca n200 0.0028 contra 0.00281  mejora 1.056e-05 [-5.324e-05, 7.435e-05] no daña
+  sostiene: hr_todo contra hr_nunca n200 0.885 contra 0.89  mejora -0.005 [-0.01629, 0.006292] no daña
+  acierto_final: hr_todo contra hr_nunca n200 0.9985 contra 0.9985  mejora -4.545e-05 [-0.0001481, 5.72e-05] no daña
+  nivel: hr_todo contra hr_nunca   n200 16.05 contra 16.09  mejora -0.035 [-0.1017, 0.03174] no daña
+  sabe: hr_todo contra hr_nunca    n200 1 contra 1  mejora 0 [0, 0] duda
+  sabe_azar: hr_todo contra hr_nunca n200 0.9997 contra 0.9997  mejora 0 [0, 0] no daña
+  gasto: hr_todo contra hr_nunca   n200 0.0007014 contra 0.0007006  mejora -8.198e-07 [-2.065e-06, 4.253e-07] no daña
+  E: hr_todo contra hr_nunca       n200 -1.131 contra -1.125  mejora -0.006171 [-0.02395, 0.01161] no daña
+  domina: hr_todo contra hr_nunca, solo donde cambió n4 1.113e+04 contra 8826  mejora -2301 [-7947, 3345] duda
+  llega: hr_todo contra hr_nunca, solo donde cambió n4 1 contra 1  mejora 0 [0, 0] duda
+  falla_despues: hr_todo contra hr_nunca, solo donde cambió n4 0.00634 contra 0.006868  mejora 0.0005279 [-0.006148, 0.007204] duda
+  sostiene: hr_todo contra hr_nunca, solo donde cambió n4 0.75 contra 1  mejora -0.25 [-1.294, 0.7941] duda
+  acierto_final: hr_todo contra hr_nunca, solo donde cambió n4 0.9977 contra 1  mejora -0.002273 [-0.01176, 0.007219] duda
+  nivel: hr_todo contra hr_nunca, solo donde cambió n4 15 contra 16.75  mejora -1.75 [-7.501, 4.001] duda
+  sabe: hr_todo contra hr_nunca, solo donde cambió n4 1 contra 1  mejora 0 [0, 0] duda
+  sabe_azar: hr_todo contra hr_nunca, solo donde cambió n4 1 contra 1  mejora 0 [0, 0] duda
+  gasto: hr_todo contra hr_nunca, solo donde cambió n4 0.0007391 contra 0.0006981  mejora -4.099e-05 [-0.0001305, 4.851e-05] duda
+  E: hr_todo contra hr_nunca, solo donde cambió n4 0.1425 contra 0.4511  mejora -0.3086 [-2.053, 1.436] duda
+  domina: hr_todo contra hr_actos  n200 1.205e+04 contra 1.344e+04  mejora 1388 [581.2, 2195] gana
+  llega: hr_todo contra hr_actos   n200 1 contra 1  mejora 0 [0, 0] duda
+  falla_despues: hr_todo contra hr_actos n200 0.0028 contra 0.002653  mejora -0.0001471 [-0.001357, 0.001063] duda
+  sostiene: hr_todo contra hr_actos n200 0.885 contra 0.885  mejora 0 [-0.06979, 0.06979] duda
+  acierto_final: hr_todo contra hr_actos n200 0.9985 contra 0.9982  mejora 0.0002506 [-0.0009406, 0.001442] duda
+  nivel: hr_todo contra hr_actos   n200 16.05 contra 16.09  mejora -0.035 [-0.3286, 0.2586] no daña
+  sabe: hr_todo contra hr_actos    n200 1 contra 1  mejora 0 [0, 0] duda
+  sabe_azar: hr_todo contra hr_actos n200 0.9997 contra 1  mejora -0.0003104 [-0.0007131, 9.234e-05] duda
+  gasto: hr_todo contra hr_actos   n200 0.0007014 contra 0.0007194  mejora 1.803e-05 [6.941e-06, 2.912e-05] gana
+  E: hr_todo contra hr_actos       n200 -1.131 contra -1.413  mejora 0.2822 [-0.9083, 1.473] duda
+  domina: hr_ubica contra hr       n200 1.201e+04 contra 1.341e+04  mejora 1404 [587.6, 2220] gana
+  llega: hr_ubica contra hr        n200 1 contra 1  mejora 0 [0, 0] duda
+  falla_despues: hr_ubica contra hr n200 0.00281 contra 0.00264  mejora -0.0001709 [-0.001392, 0.001051] duda
+  sostiene: hr_ubica contra hr     n200 0.89 contra 0.885  mejora 0.005 [-0.06569, 0.07569] duda
+  acierto_final: hr_ubica contra hr n200 0.9985 contra 0.9982  mejora 0.0002961 [-0.0008991, 0.001491] duda
+  nivel: hr_ubica contra hr        n200 16.21 contra 16.11  mejora 0.1 [-0.2012, 0.4012] no daña
+  sabe: hr_ubica contra hr         n200 1 contra 1  mejora 0 [0, 0] duda
+  sabe_azar: hr_ubica contra hr    n200 0.9997 contra 1  mejora -0.0003104 [-0.0007131, 9.234e-05] duda
+  gasto: hr_ubica contra hr        n200 0.0007008 contra 0.0007196  mejora 1.882e-05 [7.777e-06, 2.987e-05] gana
+  E: hr_ubica contra hr            n200 -1.14 contra -1.411  mejora 0.2708 [-0.917, 1.459] duda
+  domina: hr_nunca contra hr_ubica n200 1.201e+04 contra 1.201e+04  mejora 0 [0, 0] no daña
+  llega: hr_nunca contra hr_ubica  n200 1 contra 1  mejora 0 [0, 0] duda
+  falla_despues: hr_nunca contra hr_ubica n200 0.00281 contra 0.00281  mejora 0 [0, 0] no daña
+  sostiene: hr_nunca contra hr_ubica n200 0.89 contra 0.89  mejora 0 [0, 0] no daña
+  acierto_final: hr_nunca contra hr_ubica n200 0.9985 contra 0.9985  mejora 0 [0, 0] no daña
+  nivel: hr_nunca contra hr_ubica  n200 16.09 contra 16.21  mejora -0.12 [-0.2141, -0.02588] no daña
+  sabe: hr_nunca contra hr_ubica   n200 1 contra 1  mejora 0 [0, 0] duda
+  sabe_azar: hr_nunca contra hr_ubica n200 0.9997 contra 0.9997  mejora 0 [0, 0] no daña
+  gasto: hr_nunca contra hr_ubica  n200 0.0007006 contra 0.0007008  mejora 2.023e-07 [-4.086e-07, 8.132e-07] no daña
+  E: hr_nunca contra hr_ubica      n200 -1.125 contra -1.14  mejora 0.01538 [-0.05321, 0.08397] no daña
+  domina: hr_nunca contra hr       n200 1.201e+04 contra 1.341e+04  mejora 1404 [587.6, 2220] gana
+  llega: hr_nunca contra hr        n200 1 contra 1  mejora 0 [0, 0] duda
+  falla_despues: hr_nunca contra hr n200 0.00281 contra 0.00264  mejora -0.0001709 [-0.001392, 0.001051] duda
+  sostiene: hr_nunca contra hr     n200 0.89 contra 0.885  mejora 0.005 [-0.06569, 0.07569] duda
+  acierto_final: hr_nunca contra hr n200 0.9985 contra 0.9982  mejora 0.0002961 [-0.0008991, 0.001491] duda
+  nivel: hr_nunca contra hr        n200 16.09 contra 16.11  mejora -0.02 [-0.3204, 0.2804] no daña
+  sabe: hr_nunca contra hr         n200 1 contra 1  mejora 0 [0, 0] duda
+  sabe_azar: hr_nunca contra hr    n200 0.9997 contra 1  mejora -0.0003104 [-0.0007131, 9.234e-05] duda
+  gasto: hr_nunca contra hr        n200 0.0007006 contra 0.0007196  mejora 1.903e-05 [8.016e-06, 3.004e-05] gana
+  E: hr_nunca contra hr            n200 -1.125 contra -1.411  mejora 0.2861 [-0.9043, 1.477] duda
+  domina: hr_actos contra hr       n200 1.344e+04 contra 1.341e+04  mejora -30.47 [-112.5, 51.52] no daña
+  llega: hr_actos contra hr        n200 1 contra 1  mejora 0 [0, 0] duda
+  falla_despues: hr_actos contra hr n200 0.002653 contra 0.00264  mejora -1.326e-05 [-4.322e-05, 1.669e-05] no daña
+  sostiene: hr_actos contra hr     n200 0.885 contra 0.885  mejora 0 [0, 0] no daña
+  acierto_final: hr_actos contra hr n200 0.9982 contra 0.9982  mejora 0 [0, 0] no daña
+  nivel: hr_actos contra hr        n200 16.09 contra 16.11  mejora -0.02 [-0.05186, 0.01186] no daña
+  sabe: hr_actos contra hr         n200 1 contra 1  mejora 0 [0, 0] duda
+  sabe_azar: hr_actos contra hr    n200 1 contra 1  mejora 0 [0, 0] duda
+  gasto: hr_actos contra hr        n200 0.0007194 contra 0.0007196  mejora 1.738e-07 [-2.866e-07, 6.342e-07] no daña
+  E: hr_actos contra hr            n200 -1.413 contra -1.411  mejora -0.00222 [-0.01416, 0.009718] no daña
