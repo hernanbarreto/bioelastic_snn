@@ -455,6 +455,8 @@ pub struct Cerebro {
     desobedecio: bool,
     /// Diagnóstico: la parte del azar que le quedó en el último acto.
     pub falta: f64,
+    /// Diagnóstico: en el próximo acto hace lo que prefiere, con el azar ya sorteado.
+    pub forzar: bool,
     pub(crate) pi: Vec<f64>,
 }
 
@@ -779,6 +781,7 @@ impl Cerebro {
             logit: vec![0.0; n_acc],
             desobedecio: false,
             falta: 1.0,
+            forzar: false,
             pi: vec![0.0; n_acc],
             red,
             g,
@@ -1697,6 +1700,11 @@ impl Cerebro {
         self.sueltos.extend(self.camino.drain(..).map(|q| q.0));
     }
 
+    pub fn preferido(&self) -> usize {
+        let z = &self.logit;
+        (0..z.len()).fold(0, |b, i| if z[i] > z[b] { i } else { b })
+    }
+
     pub fn actuar(&mut self, sesgo: &[f64], temperatura: f64) -> usize {
         if self.pendientes > 0 {
             return self.c.accion_reposo.unwrap_or(self.a_prev);
@@ -1780,6 +1788,9 @@ impl Cerebro {
             }
         }
         assert!(a < self.n_acc, "la probabilidad acumulada no llega a 1");
+        if std::mem::take(&mut self.forzar) {
+            a = self.preferido();
+        }
         self.desobedecio = self.desobedecio || self.logit.iter().any(|l| *l > self.logit[a]);
         let gl = self.gamma * self.g.lam;
         for (e, f) in self.ec.iter_mut().zip(&self.phi) {

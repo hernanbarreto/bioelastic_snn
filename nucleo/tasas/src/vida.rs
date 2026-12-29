@@ -178,6 +178,8 @@ fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones
     let mut fallos: Vec<(Option<Value>, u32, u32)> = Vec::new();
     let mut hechos = usize::MAX;
     let cuantos = |m: &M| m.episodios().len();
+    let desvio = std::env::var_os("BIOELASTIC_DESVIO").is_some();
+    let mut desvios: Vec<Value> = Vec::new();
     for t in 1..=c.pasos {
         if mira && hechos != cuantos(&m) {
             hechos = cuantos(&m);
@@ -191,7 +193,36 @@ fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones
             }
             fallos.push((json!(w.episodios()).get(hechos).cloned(), 0, 0));
         }
+        let foto = (desvio && t as f64 > 0.8 * c.pasos as f64).then(|| (ag.clone(), m.clone()));
         let (a, s, y) = ag.paso(&mut m);
+        if let Some((q0, m0)) = foto {
+            // ¿cae la copia que desde acá hace siempre lo que prefiere? ¿y si antes hace una vez lo que no prefiere?
+            let z = &ag.cerebro.logit;
+            let pref = (0..z.len()).fold(0, |b, i| if z[i] > z[b] { i } else { b });
+            let cae = |forzado: Option<usize>| {
+                let (mut q, mut w) = (q0.para_examen(), m0.clone());
+                q.sin_azar = true;
+                let n0 = cuantos(&w);
+                for k in 0..80 {
+                    let (a, s, y) = q.paso(&mut w);
+                    let a = if let (0, Some(f)) = (k, forzado) {
+                        q.accion = f as i64;
+                        f
+                    } else {
+                        a
+                    };
+                    w.paso(a, s, y);
+                    if cuantos(&w) > n0 {
+                        return true;
+                    }
+                }
+                false
+            };
+            let otro = (0..z.len()).filter(|i| *i != pref).fold(usize::MAX, |b, i| if b == usize::MAX || z[i] > z[b] { i } else { b });
+            let d = ag.cerebro.pi.clone();
+            desvios.push(json!([t, a, pref, d[pref], d[otro], z[pref] - z[otro], ag.cerebro.valor, cae(None) as u8, cae(Some(otro)) as u8, cuantos(&m),
+                if t % 5 == 0 { json!(ag.cerebro.phi) } else { Value::Null }]));
+        }
         if mira {
             let z = &ag.cerebro.logit;
             let f = fallos.last_mut().unwrap();
@@ -220,6 +251,9 @@ fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones
     let mut r = resumir(&m, &ag, spk, syn, serie, sin_energia, c.estado);
     if c.registrar {
         r["registro"] = json!(registro);
+    }
+    if desvio {
+        r["desvios"] = json!(desvios);
     }
     if mira {
         r["fallos"] = json!(fallos);
@@ -317,6 +351,9 @@ pub fn correr_w4(c: ConfVidaW4, fx: Funciones) -> Result<Value, String> {
     let (mut serie_e, mut serie_act, mut cambios) = (Vec::new(), Vec::new(), Vec::new());
     let mut registro: Vec<(usize, usize, f64, f64, f64, f64)> = Vec::new();
     let traza = std::env::var_os("BIOELASTIC_TRAZA_W4").is_some();
+    let desvio = std::env::var_os("BIOELASTIC_DESVIO").is_some();
+    let mut desvios: Vec<Value> = Vec::new();
+    let (mut vm, mut vv) = (0.0f64, 0.0f64);
     let mut paso_a_paso: Vec<(f64, usize, u8, usize, u8, f64, i8, u8, u8, f64)> = Vec::new();
     let (mut spk_v, mut n_v) = (0.0, 0u64);
     let mut h_v = vec![0f64; ag.cerebro.ocultas_vistas().len()];
@@ -332,7 +369,39 @@ pub fn correr_w4(c: ConfVidaW4, fx: Funciones) -> Result<Value, String> {
         }
         let fuente = m.fuente;
         let antes = m.cambios;
+        let foto = (desvio && t > c.crianza).then(|| (ag.clone(), m.clone()));
         let (a, resp, s, y) = ag.paso(&m);
+        if let Some((q0, m0)) = foto {
+            let q = &ag.cerebro;
+            let (v, p) = (q.valor, q.preferido());
+            let bajo = v < vm - (vv - vm * vm).max(0.0).sqrt();
+            let cumple = q.error <= q.error_lento;
+            vm += (v - vm) / 1000.0;
+            vv += (v * v - vv) / 1000.0;
+            let mut f = json!([t, a, p, v, vm, bajo as u8, cumple as u8, m.v.e, q.pi[p]]);
+            if bajo && a != p {
+                // las dos siguen 300 pasos desde acá: una como fue, la otra haciendo esta vez lo que prefería
+                let sigue = |forzar: bool| {
+                    let (mut q, mut w) = (q0.clone(), m0.clone());
+                    q.cerebro.forzar = forzar;
+                    let mut e = Vec::new();
+                    for k in 1..=300 {
+                        let (a, r, s, y) = q.paso(&w);
+                        w.paso(a, r, s, y);
+                        if k == 50 || k == 300 {
+                            e.push(w.v.e);
+                        }
+                        if w.causa.is_some() {
+                            e.resize(2, 0.0);
+                            break;
+                        }
+                    }
+                    e
+                };
+                f.as_array_mut().unwrap().extend([json!(sigue(false)), json!(sigue(true))]);
+            }
+            desvios.push(f);
+        }
         m.paso(a, resp, s, y);
         t += 1;
         if c.registrar {
@@ -401,6 +470,9 @@ pub fn correr_w4(c: ConfVidaW4, fx: Funciones) -> Result<Value, String> {
         "serie_act": serie_act, "cambios": cambios, "flujos": m.flujos, "flujos_destete": destete, "cuenta": cer.cuenta,
         "sueno": resumen_sueno(cer), "pasos_acotados": cer.acotados(),
     });
+    if desvio {
+        r["desvios"] = json!(desvios);
+    }
     if traza {
         r["traza"] = json!(paso_a_paso);
         r["ramas"] = json!(cer.ramas.as_ref().map(|r| r.historia.clone()));
