@@ -239,5 +239,6 @@
   "cambio_ciclo/volver_40": "desvío 0.36; con 150 pares ve 0.1 con 88 %",
   "secuencia": "en diseño casi ninguna vida difiere; con 100 pares se ve un 5 % aun si difieren como en la familia muda"
  },
- "costo_de_correr": "Primera tanda, un proceso en la máquina libre: unas tres horas, más una hora de un_eje, que corre en Python."
+ "costo_de_correr": "Primera tanda, un proceso en la máquina libre: unas tres horas, más una hora de un_eje, que corre en Python.",
+ "estado": "No se corre: la reemplaza la preinscripción única de agent/version07 cuando esté escrita."
 }

@@ -894,7 +894,9 @@ class CerebroTasas(AprendizTresFactores):
 
     def _resultado(self, simbolo: int, valido: bool, necesidad: float, E: float | None = None) -> None:
         # con ramas, lo que pasó mientras dormía no juzga a la rama abierta: no decidió ella, y el gasto fue del sueño
-        dormia, self._durmio = self._durmio and self.ram is not None, False
+        # tampoco lo que pasa mientras prueba sus actos (actos.py): no está haciendo lo que sabe
+        tantea = self._tanteando
+        dormia, self._durmio = self._durmio and self.ram is not None or tantea, False
         if self.suf is not None and E is not None and self._E_prev is not None and not dormia:
             antes = self._vigila
             b, s, y = self.precios      # lo que gastó en el paso anterior, que el mundo ya cobró
@@ -905,7 +907,7 @@ class CerebroTasas(AprendizTresFactores):
         else:
             antes = None
         turno = 0
-        if self.rho > 0 and E is not None and self._E_prev is not None:
+        if self.rho > 0 and not tantea and E is not None and self._E_prev is not None:
             b, s, y = self.precios
             gasto = b + s * self._spk + y * self._syn
             da = E - self._E_prev + gasto           # lo que el mundo le dio o le quitó
@@ -916,7 +918,7 @@ class CerebroTasas(AprendizTresFactores):
                 turno = self.ram.turnos.resultado(da > 0.0, self.pierde > self.gana, self.W_a.w, self.ram.R, self.ram.actual, self.ram.conocida())
         pasa = E is not None and self._E_prev is not None and E > self._E_prev
         self._hubo = 0
-        if (self.consecuencia or self.suerte or self.rastro > 0 or self.pulso_por not in ("energia", "margen")) and E is not None and self._E_prev is not None:
+        if (self.consecuencia or self.suerte or self.rastro > 0 or self.pulso_por not in ("energia", "margen")) and not tantea and E is not None and self._E_prev is not None:
             # una consecuencia: el mundo dio o quitó bastante más que en un paso cualquiera
             b, s, y = self.precios
             gasto = b + s * self._spk + y * self._syn
@@ -1425,7 +1427,7 @@ class CerebroTasas(AprendizTresFactores):
             self.cuenta["syn_marco"] = self.cuenta.get("syn_marco", 0.0) + n
             if self.ram is not None and self.ram.actos is not None:
                 m = self.ram.actos
-                m.ahora(self.suf.cerrada, self.ram.prueba)
+                m.ahora(self.suf.cerrada, self.ram.prueba or not self.ram.suelta)
                 tanteaba = m.tanteo is not None
                 for v, c, peso in self.ejes.efectos:
                     self._mis_actos(m, v, c, peso)
@@ -1731,7 +1733,17 @@ class CerebroTasas(AprendizTresFactores):
         c["pasos_accion"] += 1
         return G
 
+    @property
+    def _tanteando(self) -> bool:
+        """Está probando a propósito qué hacen sus actos (actos.py)."""
+        return self.ram is not None and self.ram.actos is not None and self.ram.actos.tanteo is not None
+
     def aprender(self, delta: float, ganancia: float) -> None:
+        if self._tanteando:
+            self.camino.clear()
+            self.W_a.eleg[...] = 0.0
+            self.w_c.eleg[...] = 0.0
+            return
         if self.sol_por == "critico" and self.rho > 0:
             ant, self._v_ant = self._v_ant, self.valor
             if ant is not None and self.pendientes <= 0:

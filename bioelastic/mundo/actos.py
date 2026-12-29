@@ -19,7 +19,11 @@ Tantear (tantea=True). A veces cambiaron y jugando no hay cómo saberlo: en Pong
 paleta queda contra un extremo y casi nada se mueve. Entonces prueba sus actos a propósito. Hacen falta las dos cosas: que lo que hace haya dejado de
 mover algo, y que lo que sabía haya dejado de alcanzar (suficiencia.py). Perder solo no es motivo, porque un juego más difícil también se pierde, y no
 moverse tampoco, porque se puede estar esperando. Pide cada acto veinte pasos seguidos, con un empujón a las preferencias, hasta que una asignación les
-gana a todas, la de siempre incluida, o hasta `HASTA` pasos. No vuelve a hacerlo hasta que alcance y deje de alcanzar otra vez.
+gana a todas, la de siempre incluida, o hasta `HASTA` pasos. En líneas
+que no conocía no tantea: no hay efecto que esperar. Y no pregunta si
+la respuesta no puede llegar: donde los efectos no dicen qué acto los hizo, como en CartPole. La duda vence:
+pasados otros tantos pasos sin alcanzar, ya está aprendiendo otra cosa. No vuelve a hacerlo hasta que alcance y deje de alcanzar otra vez.
+Mientras tantea no está haciendo lo que sabe: sus fallos no juzgan a la rama ni a la suficiencia, y el actor y el crítico no aprenden (cerebro.py).
 
 Límites. Sin tantear, en Pong ve la pelota respecto de la paleta, y con los mandos invertidos la paleta queda contra un extremo: casi nada se mueve, y jugando no
 hay cómo distinguir la inversión de otra cosa (diag_actos.py, sostener).
@@ -60,6 +64,9 @@ class Actos:
         if tantea:
             self.marca, self.tramo = [0.0] * (q + 1), [0.0] * (q + 1)       # la última es la de que lo que hace no mueve nada
         self.alcanza = self.sabia = self.buscando = False   # lo que sabe alcanza; alcanzaba y no se tanteó desde entonces; prueba una rama
+        self.rato, self.conocia, self.vio = 0, np.zeros(lineas, bool), np.zeros(lineas, bool)
+        self.engano = 0.0                                   # lo más que la llevó a tantear por nada: es lo que tiene que superar la próxima
+        self.hace = 0                                       # hace cuántos pasos que no alcanza
         self.quieto = 0.0                                   # cuánto mejor se explica lo que ve si nada de lo que hace mueve algo, acumulado desde cero
         self.tanteo: list | None = None                     # cuánto explica cada asignación, la de siempre primero; cuántos pasos lleva; con cuánto empezó
 
@@ -121,14 +128,21 @@ class Actos:
             return False
         if self._reasigna(S[:len(self.otras)]):
             return True
-        if self.tantea and self.sabia and not self.alcanza and not self.buscando and self.quieto > max(log(VEINTE * self.total), self.marca[-1]):
+        if self.tantea and self.sabia and not self.alcanza and not self.buscando and self.quieto > max(log(VEINTE * self.total), self.marca[-1], self.engano) \
+                and 2 * sum(bool(self.conocia[u[0]]) for u in self.ultimos) > len(self.ultimos) \
+                and HASTA * self._distingue() > log(VEINTE * self.total):
             self.tanteo, self.sabia = [[0.0] * (1 + len(self.otras)), 0, self.quieto], False
         return False
 
     def ahora(self, alcanza: bool, buscando: bool) -> None:
-        """Si lo que sabe alcanza, y si está probando una rama: ahí los fallos juzgan a la rama y no se tantea."""
+        """Si lo que sabe alcanza, y si todavía está recordando: primero prueba lo que ya sabe, y recién si nada alcanza duda de sus actos."""
+        if alcanza:                                         # las líneas que ya había visto hace rato, no las de la situación que recién aparece
+            self.rato += 1
+            if self.rato >= HASTA:
+                self.rato, self.conocia, self.vio = 0, self.vio, self.vistos[self.n:].reshape(-1, self.n).sum(1) > 0.0
         self.alcanza, self.buscando = bool(alcanza), bool(buscando)
-        self.sabia = self.sabia or self.alcanza
+        self.hace = 0 if self.alcanza else self.hace + 1
+        self.sabia = (self.sabia or self.alcanza) and self.hace <= HASTA        # más tarde ya está aprendiendo otra cosa
 
     def _quieto(self, i: int, c: int, peso: float) -> None:
         """Compara lo que hace con el acto que menos mueve."""
@@ -137,6 +151,22 @@ class Actos:
         q = nada.index(max(nada))
         if i != q and self.vistos[q] > VEINTE and nada[q] > nada[i]:
             self.quieto = max(0.0, self.quieto + peso * log(nada[q] / nada[i] if c == 0 else (1.0 - nada[q]) / (1.0 - nada[i])))
+
+    def _distingue(self) -> float:
+        """Cuánto dice en promedio cada efecto, donde está, sobre qué acto lo hizo."""
+        g = 0.0
+        for v, *_ in self.ultimos:
+            for c in range(self.efectos):
+                p = [self.p(v, j, c) for j in range(self.n)]
+                media = 0.0
+                for x in p:
+                    media += x
+                media /= self.n
+                s = 0.0
+                for x in p:
+                    s += x * log(x / media)
+                g += s / self.n
+        return g / len(self.ultimos)
 
     def pide(self) -> int | None:
         """El acto que quiere ver ahora, si está tanteando."""
@@ -159,13 +189,13 @@ class Actos:
         self.ultimos.clear()
         self._de_nuevo()
         if not gana or q == 0:                              # nada había cambiado, o no hay cómo saberlo
-            self.marca[-1] = max(self.marca[-1], desde)
+            self.engano = max(self.engano, desde)
             return False
         antes = self.mapa
         self.mapa = list(antes)
         for b, j in enumerate(self.otras[q - 1]):
             self.mapa[j] = antes[b]
-        self.cambio = True
+        self.prueba, self.cambio = [antes, 0.0, q - 1, desde], True          # y queda a prueba, como cualquier cambio
         return True
 
     def _explica(self, q: int) -> tuple:

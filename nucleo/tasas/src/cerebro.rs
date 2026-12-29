@@ -877,7 +877,8 @@ impl Cerebro {
     fn llega(&mut self, simbolo: usize, valido: bool, necesidad: f64, energia: Option<f64>) {
         self.ultimo = valido.then_some(simbolo);
         // con ramas, lo que pasó mientras dormía no juzga a la rama abierta
-        let dormia = std::mem::take(&mut self.durmio) && self.ramas.is_some();
+        let tantea = self.tanteando(); // tampoco lo que pasa mientras prueba sus actos: no está haciendo lo que sabe
+        let dormia = std::mem::take(&mut self.durmio) && self.ramas.is_some() || tantea;
         let vigilaba = self.vigila();
         let mut conto = false;
         if let (Some(e), Some(antes), false) = (energia, self.e_previa, dormia) {
@@ -889,7 +890,7 @@ impl Cerebro {
             }
         }
         let mut turno = 0.0;
-        if let (true, Some(e), Some(antes)) = (self.c.soltar > 0.0, energia, self.e_previa) {
+        if let (true, Some(e), Some(antes)) = (self.c.soltar > 0.0 && !tantea, energia, self.e_previa) {
             let [b, p, y] = self.c.precios;
             let gasto = b + p * self.spk + y * self.syn;
             let da = e - antes + gasto;
@@ -903,7 +904,7 @@ impl Cerebro {
         }
         let mut pasa = matches!((energia, self.e_previa), (Some(e), Some(antes)) if e > antes);
         self.hubo = 0;
-        if let (true, Some(e), Some(antes)) = (self.c.consecuencia || self.c.suerte || self.c.rastro > 0.0 || self.por.0, energia, self.e_previa) {
+        if let (true, Some(e), Some(antes)) = ((self.c.consecuencia || self.c.suerte || self.c.rastro > 0.0 || self.por.0) && !tantea, energia, self.e_previa) {
             let [b, p, y] = self.c.precios;
             let gasto = b + p * self.spk + y * self.syn;
             let bien = e - antes + gasto > 0.0;
@@ -1339,7 +1340,8 @@ impl Cerebro {
             self.syn += k;
             self.cuenta.syn_marco += k;
             if let Some(r) = self.ramas.as_mut() {
-                r.actos.ahora(self.suf.as_ref().is_some_and(|s| s.cerrada), r.prueba);
+                let recuerda = r.prueba || !r.suelta();
+                r.actos.ahora(self.suf.as_ref().is_some_and(|s| s.cerrada), recuerda);
                 let tanteaba = r.actos.tanteo.is_some();
                 for (v, c, peso) in m.efectos.drain(..) {
                     if !r.actos.vive(v, r.actos.hizo, c, peso) {
@@ -1581,6 +1583,12 @@ impl Cerebro {
     }
 
     pub fn aprender(&mut self, delta: f64, ganancia: f64) {
+        if self.tanteando() {
+            self.olvidar_camino();
+            self.ea.fill(0.0);
+            self.ec.fill(0.0);
+            return;
+        }
         if self.c.soltar > 0.0 && self.c.soltar_por == "critico" {
             let antes = self.v_ant.replace(self.valor);
             if let (Some(v), true) = (antes, self.pendientes <= 0) {
@@ -1720,6 +1728,11 @@ impl Cerebro {
     /// Prueba por turnos, solo en la rama que todavía aprende (turnos.rs).
     fn con_turnos(&self) -> bool {
         self.ramas.as_ref().is_some_and(|r| r.turnos.is_some() && r.suelta() && !r.prueba) && !self.sabe()
+    }
+
+    /// Está probando a propósito qué hacen sus actos (actos.rs).
+    fn tanteando(&self) -> bool {
+        self.ramas.as_ref().is_some_and(|r| r.actos.tanteo.is_some())
     }
 
     /// El acto que ahora hace lo que quiere (actos.rs).
