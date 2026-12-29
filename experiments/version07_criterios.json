@@ -1,7 +1,7 @@
 {
  "cuando": "2026-12-28, antes de correr ninguna vida con estas semillas",
  "estado": "escrita y sin lanzar. Reemplaza a escalon5_criterios.json y a actos_criterios.json, que nunca se corrieron",
- "base": "hr: la 0.5.0 con separa, horizonte y repaso (escalón 1 de conjunta_criterios.json). Si al lanzar la red vigente es otra, se cambia acá con una enmienda anterior a la primera vida",
+ "base": "hr: la 0.6.0, la red vigente (main 1979527c), escrita entera: la 0.5.0 con separa, horizonte y repaso. En 18 vidas de seis mundos da lo mismo que la red sin argumentos. Ojo: la condición default de exp_desafios.py lleva sueno=None y no es la vigente",
  "brazos": {
   "hr": "la base",
   "hr_ubica": "hr con el mapa: la onda (marco_onda 8) y averiguar (averigua 12)",
@@ -186,16 +186,6 @@
     144600
    ]
   },
-  "cambio_muerto": {
-   "primera": [
-    163000,
-    163450
-   ],
-   "ampliacion": [
-    163450,
-    163900
-   ]
-  },
   "cambio_doble": {
    "primera": [
     164000,
@@ -204,16 +194,6 @@
    "ampliacion": [
     164060,
     164120
-   ]
-  },
-  "un_eje": {
-   "primera": [
-    162400,
-    162420
-   ],
-   "ampliacion": [
-    162420,
-    162440
    ]
   },
   "familia_espejo": {
@@ -236,16 +216,6 @@
     168120
    ]
   },
-  "montana_lenta": {
-   "primera": [
-    142200,
-    142240
-   ],
-   "ampliacion": [
-    144700,
-    144740
-   ]
-  },
   "quietud": {
    "primera": [
     142100,
@@ -264,6 +234,36 @@
    "ampliacion": [
     144640,
     144680
+   ]
+  },
+  "cambio_muerto": {
+   "primera": [
+    163000,
+    163450
+   ],
+   "ampliacion": [
+    163450,
+    163900
+   ]
+  },
+  "montana_lenta": {
+   "primera": [
+    142200,
+    142240
+   ],
+   "ampliacion": [
+    144700,
+    144740
+   ]
+  },
+  "un_eje": {
+   "primera": [
+    162400,
+    162420
+   ],
+   "ampliacion": [
+    162420,
+    162440
    ]
   }
  },
@@ -385,5 +385,6 @@
   "en_duda": "las familias, las visitas de la secuencia, Acrobot y volver del acto muerto"
  },
  "semillas_ya_vistas": "mapa y unión: 40000 a 41799 y 41900. Actos: 15000 a 15029, 15100 a 15111, 18000 a 18039, 19000 a 19039, 21000 a 21039 y 25000 a 25059",
- "ordenes": "correr y leer: experiments/exp_version07.py; todo seguido, W4 primero: experiments/cola_version07.sh, que no está en ninguna cola"
+ "ordenes": "correr y leer: experiments/exp_version07.py; todo seguido, W4 primero: experiments/cola_version07.sh, que no está en ninguna cola",
+ "costo_de_correr": "unas 12 horas de un proceso con la máquina como estuvo en el diseño. W4, elegir, los permutados, las dos familias y la secuencia, que responden las preguntas, van primero y son unas 4"
 }

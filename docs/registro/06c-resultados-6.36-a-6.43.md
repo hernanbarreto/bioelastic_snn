@@ -1655,7 +1655,7 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 
 - **Formas que no quedaron.** Que los fallos juzguen si es la misma situación: conservaba mejor el espejo y perdía en la secuencia y en Pong. Dar vuelta las coordenadas y guardar una copia: servía solo para la inversión. Una versión anterior perdía en la familia muda (+1 831 pasos ± 1 690) porque guardaba como sabido un cambio todavía a prueba.
 
-**El mapa y los actos, juntos** (rama `agent/version07`; diseño, sin confirmar). El mapa es lo de [6.41](#641-la-red-entera-recuerdos-soltar-y-marco-juntos): la onda, averiguar, los turnos en lo que no reconoce y notar lo nunca visto. Base: la 0.5.0 con separa, horizonte y repaso.
+**El mapa y los actos, juntos** (rama `agent/version07`; diseño, sin confirmar). El mapa es lo de [6.41](#641-la-red-entera-recuerdos-soltar-y-marco-juntos): la onda, averiguar, los turnos en lo que no reconoce y notar lo nunca visto. Base: la 0.6.0.
 40 pares por mundo, semillas 41600 a 41639, no usadas para ajustar ninguna de las dos; ± error estándar. Cada pieza sola da las mismas vidas que en su rama.
 
 | Medida | Base | Mapa | Actos | Juntas |
