@@ -5,17 +5,17 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "bioelastic-snn"
 version = "0.6.0"
-description = "SNN bio-elástica y profunda de aprendizaje online, agnóstica a la modalidad"
+description = "Red neuronal bioinspirada de aprendizaje online con reglas locales y plasticidad sujeta a la necesidad"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "scipy"]
 
 [project.optional-dependencies]
-experiments = ["scikit-learn", "matplotlib"]
-dev = ["pytest", "scikit-learn", "matplotlib"]
+experiments = ["scikit-learn", "matplotlib", "MinAtar==1.0.15"]
+dev = ["pytest", "scikit-learn", "matplotlib", "MinAtar==1.0.15"]
 
-[tool.setuptools]
-packages = ["bioelastic"]
+[tool.setuptools.packages.find]
+include = ["bioelastic*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
