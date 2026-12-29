@@ -1730,4 +1730,18 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 
   Juntas ganan a cada una sola en todas las medidas de esta tabla, salvo la primera vez, donde igualan al mapa. Ninguna medida muestra pérdida.
 
+- **La familia del espejo: olvida menos y no está resuelto.** Atrapar, su espejo y Pong en líneas nuevas, sin símbolo; 200 pares, semillas 167000 a 167199. La diferencia es juntas menos la 0.6.0:
+
+| Medida | 0.6.0 | Mapa | Actos | Juntas | Diferencia |
+|---|---|---|---|---|---|
+| Sabe Atrapar al final | 0.111 | 0.291 | 0.404 | **0.507** | +0.396 [0.331, 0.460] |
+| Sabe su espejo al final | 0.795 | 0.957 | 0.879 | **0.976** | +0.182 [0.141, 0.223] |
+| Sabe Pong al final | 0.989 | 0.991 | 0.981 | 0.990 | +0.001 [−0.010, 0.013] |
+| Vidas que saben los dos opuestos, 0.8 o más | 4 | 7 | 47 | **73** | de 200 |
+| Pasos de los tres juegos | 18 210 | 13 250 | 17 520 | **11 290** | −6 920 [−8 292, −5 548] |
+| Pasos del tercer juego | 9 440 | 8 766 | 11 390 | 8 522 | −918 [−2 032, 195] |
+| Energía de aprender | 0.610 | 0.335 | 0.500 | **0.259** | −0.351 [−0.371, −0.332] |
+
+  **Pérdida demostrada de los actos solos:** en el tercer juego tardan 1 946 pasos más [883, 3 009] y aciertan 0.050 menos [0.030, 0.070] en los primeros 100. Con el mapa no aparece. Lo que sabe es un examen congelado; la vuelta con la red viva se mide aparte.
+
 **Limitaciones.** Falta Breakout con la 0.6.0. Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.
