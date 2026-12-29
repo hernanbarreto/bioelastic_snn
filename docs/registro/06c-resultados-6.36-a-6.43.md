@@ -1691,6 +1691,43 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
   Ni la onda sola (−0.003 ± 0.005) ni averiguar solo (−0.002 ± 0.006) muestran una causa. Se vuelve a medir con 300 pares.
 - **Correcciones probadas que no entran.** Comparar los actos solo en líneas donde alguna vez alcanzó: con los actos invertidos, los primeros 40 aciertos caen de 0.92 a 0.31. Pesar la comparación por lo visto en esa línea: las activaciones sin motivo bajaron de 8 a 3 vidas y, en semillas nuevas, de 8 a 6. Callar averiguar donde ya sabe: ninguna diferencia demostrada.
 - **El tanteo y el mapa se estorban en CartPole.** En la secuencia, lo que CartPole sabe al final es 0.988 en la base, 0.966 con tanteo, 0.967 con el mapa y los actos, y 0.886 con todo (−0.08 ± 0.035 contra cada uno). El tanteo cambia de actos en 6 vidas de 40 solo y en 13 con el mapa. En estas semillas ya cuesta solo: visitas −0.033 ± 0.006. Queda apagado.
-- **Preinscripción única, sin lanzar:** `experiments/version07_criterios.json`, cinco brazos en 22 mundos; reemplaza a las dos anteriores. Morir más en W4 es lo único que frena solo; las demás pérdidas demostradas se pesan en el balance (reglas 13 y 14).
+- **Preinscripción única:** `experiments/version07_criterios.json`, cinco brazos en 22 mundos, y después W4 con 3 000 pares y la vuelta a Atrapar con la red viva; reemplaza a las dos anteriores. Morir más en W4 es lo único que frena solo; las demás pérdidas demostradas se pesan en el balance (reglas 13 y 14).
+
+**Confirmación del mapa y los actos juntos** (vidas en `results/version07/`, en curso; semillas nuevas, IC del 97.5 %).
+
+- **W4:** 100 vidas idénticas en los cinco brazos. Acota a menos de 3.6 % las vidas que podrían cambiar; faltan los 3 000 pares.
+- **Elegir: elige en los tres juegos.** 200 pares, semillas 140000 a 140199. Acierto en los primeros 100 intentos de un juego nuevo, en líneas nuevas, cuando lo último que vivió es lo que estorba, y su diferencia con una recién nacida de la misma red:
+
+| Juego | 0.6.0 | Diferencia | Juntas | Diferencia |
+|---|---|---|---|---|
+| Atrapar | 0.099 | −0.201 [−0.217, −0.185] | 0.550 | **+0.136 [0.106, 0.165]** |
+| Esquivar | 0.389 | −0.297 [−0.320, −0.273] | 0.831 | **+0.055 [0.035, 0.074]** |
+| Pong | 0.466 | −0.236 [−0.253, −0.219] | 0.867 | **+0.094 [0.072, 0.116]** |
+
+**Qué se cuenta.** Todos los intentos vividos, también los de prueba y los de los turnos, hasta 100. El juego termina apenas lo domina, así que algunas vidas tienen menos de 100. La medida preinscrita, p100, completa los que faltan como aciertos y da un poco más: +0.142, +0.080 y +0.108. En los primeros 40 intentos, que todas las vidas tienen, la diferencia es +0.185, +0.088 y +0.203.
+
+- **De dónde sale.** Los turnos con lo nunca visto son los que eligen; la onda con averiguar, sola, no elige en ninguno, y los actos solos tampoco. Recién nacida, la red con las piezas aprende antes que la 0.6.0: p100 +0.115 [0.100, 0.131] en Atrapar, +0.092 [0.086, 0.097] en Esquivar y +0.071 [0.055, 0.088] en Pong.
+
+| Pérdidas y límites | Atrapar | Esquivar | Pong |
+|---|---|---|---|
+| Solo vivió la que estorba, contra recién nacida, juntas | +0.004 [−0.012, 0.020] | **−0.171 [−0.182, −0.159]** | **−0.130 [−0.151, −0.109]** |
+| Lo mismo, la 0.6.0 | −0.203 [−0.217, −0.189] | −0.333 [−0.346, −0.319] | −0.235 [−0.251, −0.219] |
+| Sumar los actos al mapa, estorba última (p100) | −0.005 [−0.017, 0.008] | −0.005 [−0.014, 0.003] | **−0.009 [−0.018, −0.0001]** |
+| Sumar los actos al mapa, solo vivió la que ayuda (p100) | −0.003 [−0.010, 0.005] | 0.000 [0.000, 0.001] | **−0.018 [−0.030, −0.006]** |
+
+- **Elige cuando tiene de dónde elegir. Todavía no sabe decir «nada de esto sirve».** Con una sola experiencia, y que estorba, arranca peor que si no hubiera vivido nada; en los primeros 40 intentos también en Atrapar (−0.037 [−0.053, −0.021]). La pérdida es menor que la de la 0.6.0 en los tres juegos.
+- **El espejo: Atrapar, Atrapar con los actos invertidos y otra vez Atrapar.** 200 pares, semillas 161000 a 161199. La diferencia es juntas menos la 0.6.0:
+
+| Medida | 0.6.0 | Mapa | Actos | Juntas | Diferencia |
+|---|---|---|---|---|---|
+| Primeros 40, la primera vez | 0.214 | 0.240 | 0.214 | 0.240 | +0.026 [0.011, 0.041] |
+| Primeros 40 al invertirse | 0.175 | 0.182 | 0.911 | **0.971** | +0.796 [0.783, 0.808] |
+| Primeros 40 al volver | 0.238 | 0.220 | 0.935 | **0.984** | +0.746 [0.725, 0.768] |
+| Pasos hasta dominar el invertido | 3 109 | 2 021 | 1 039 | **523** | −2 585 [−2 768, −2 403] |
+| Pasos hasta dominar al volver | 2 286 | 1 898 | 714 | **445** | −1 842 [−1 968, −1 715] |
+| Sabe Atrapar al final | 0.873 | 0.940 | 0.959 | **0.989** | +0.116 [0.085, 0.147] |
+| Sabe el invertido al final | 0.460 | 0.439 | 0.761 | **0.902** | +0.441 [0.383, 0.499] |
+
+  Juntas ganan a cada una sola en todas las medidas de esta tabla, salvo la primera vez, donde igualan al mapa. Ninguna medida muestra pérdida.
 
 **Limitaciones.** Falta Breakout con la 0.6.0. Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.
