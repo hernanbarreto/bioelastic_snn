@@ -72,7 +72,7 @@
  "enmienda_1": {
   "cuando": "2026-12-29, antes de leer ninguna de las vidas de la confirmación; en W4 corrieron unas 950 parejas, sin mirarlas",
   "que_cambia": [
-   "W4 pasa a 3 000 pares, semillas 153000 a 153999 y 171000 a 172999. Las 1 000 primeras valen y no se leen aparte: una sola lectura, con las 3 000. La cláusula de parar si W4 daña se aplica recién ahí, y los demás mundos no la esperan",
+   "W4 pasa a 3 000 pares, semillas 153000 a 153999 y 340000 a 341999. Las 1 000 primeras valen y no se leen aparte: una sola lectura, con las 3 000. La cláusula de parar si W4 daña se aplica recién ahí, y los demás mundos no la esperan",
    "se suman, sin decidir: en MountainCar, el paso de la primera llegada; en Pong que sube, el acierto en el nivel 16 de las vidas que lo alcanzan"
   ],
   "por_que": "regla del proyecto: en W4 no se decide con menos de 3 000 pares. Con 200 y con 600 ya hubo lecturas equivocadas"
@@ -80,5 +80,9 @@
  "enmienda_2": {
   "cuando": "2026-12-29, antes de leer",
   "que_cambia": "las 2 000 parejas que se suman en W4 son 171000 a 172999 y no 154000 a 155999, que version07_criterios.json tiene reservadas (150000 a 155999) para una W4 que quizá corra. Las 153000 a 153999 ya habían corrido acá: si version07 usa ese rango, que lo sepa"
+ },
+ "enmienda_3": {
+  "cuando": "2026-12-29, antes de correr la primera de la ampliación",
+  "que_cambia": "la ampliación de W4 va en 340000 a 341999: 171000 a 172999 es parte de la W4 de 3 000 pares de version07. No corrió ninguna"
  }
 }
