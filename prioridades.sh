@@ -1,0 +1,15 @@
+#!/bin/bash
+# El kernel reparte por sesión (autogroup) y no mira el nice de cada proceso: con 11 sesiones, la 0.7.0 recibía lo mismo que lo secundario.
+# Pone en la sesión la prioridad que corresponde. Correr en cada control y al lanzar una cola; no para nada.
+pon() { for p in $(pgrep -f "$1"); do [ -w /proc/$p/autogroup ] && echo "$2" > /proc/$p/autogroup 2>/dev/null; done; }
+for p in $(pgrep -f "python3? (experiments|/tmp|-m pytest)"); do n=$(ps -o ni= -p "$p" | tr -d ' '); [ "${n:-0}" -gt 0 ] && echo "$n" > /proc/$p/autogroup 2>/dev/null; done
+pon "experiments/bancos060.py" 15
+pon "experiments/diag_credito.py" 12
+pon "experiments/exp_deuda.py" 10
+pon "experiments/exp_rival.py" 12
+pon "experiments/exp_marca.py" 10
+pon "experiments/diag_cuerpo.py" 5
+pon "experiments/exp_examen_sabe.py" 4
+pon "experiments/exp_version07.py" 0          # la 0.7.0, primero
+pon "experiments/exp_bancos07.py|cola_bancos07.sh" 0
+for p in $(pgrep -f "[p]ython3? (experiments|/tmp|-m pytest)"); do echo "$(cut -d' ' -f3 /proc/$p/autogroup) $(ps -o args= -p $p | cut -c1-90)"; done | sort -n
