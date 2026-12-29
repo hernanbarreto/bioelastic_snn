@@ -1744,4 +1744,17 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 
   **Pérdida demostrada de los actos solos:** en el tercer juego tardan 1 946 pasos más [883, 3 009] y aciertan 0.050 menos [0.030, 0.070] en los primeros 100. Con el mapa no aparece. Lo que sabe es un examen congelado; la vuelta con la red viva se mide aparte.
 
+- **Otros dos cambios de actos: los nota.** Tres actos rotados, 150 pares, semillas 161400 a 161549; dos permutados, 100 pares, 162000 a 162099. Ningún brazo muestra una pérdida demostrada.
+
+| Cambio y medida | 0.6.0 | Mapa | Actos | Juntas | Diferencia |
+|---|---|---|---|---|---|
+| Rotados, primeros 40 al cambiar | 0.049 | 0.126 | 0.948 | **0.959** | +0.910 [0.892, 0.928] |
+| Rotados, pasos hasta dominar | 5 240 | 4 101 | 925 | **511** | −4 728 [−4 950, −4 507] |
+| Rotados, primeros 40 al volver | 0.488 | 0.605 | 0.939 | **0.960** | +0.472 [0.412, 0.531] |
+| Permutados, primeros 40 al cambiar | 0.195 | 0.213 | 0.942 | 0.943 | +0.748 [0.716, 0.780] |
+| Permutados, pasos hasta dominar | 6 091 | 3 634 | 960 | **676** | −5 415 [−5 790, −5 040] |
+| Permutados, primeros 40 al volver | 0.473 | 0.636 | 0.947 | 0.941 | +0.468 [0.415, 0.522] |
+
+  Con dos permutados queda en duda si juntas dan al volver lo mismo que los actos solos: −0.006 [−0.048, 0.036] y 299 pasos antes [−209, 806]. Lleva la única ampliación escrita, 100 pares.
+
 **Limitaciones.** Falta Breakout con la 0.6.0. Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.
