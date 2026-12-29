@@ -31,7 +31,7 @@ pgrep -f "cola_premio2.sh" >/dev/null || ( cd /home/claude/control && setsid noh
 pgrep -f "bancos060.py correr" >/dev/null || ( cd /home/claude/wt/videos060 && setsid nohup bash experiments/cola_bancos060.sh >> results/cola_bancos060.log 2>&1 < /dev/null & )   # MNIST permutado, 17 tareas
 # CERRADA 2026-12-29: lanzar deuda cola_deuda.sh results/deuda/cola.log       # la deuda (notar que se vacía aunque siga cobrando) en W4, 3 000 pares
 pgrep -f "cola_examen_sabe.sh" >/dev/null || ( cd /home/claude/wt/memoria07b && setsid nohup bash experiments/cola_examen_sabe.sh carro,vuelta,acrobot,atrapar,buscar,secuencia,familia,familia_muda,montana,montana_lenta,pong,esquivar,calle,quietud,quietud_carro,elegir >> results/examen_sabe/cola.log 2>&1 < /dev/null & )   # examinarse, repartir y descansar sobre version07: W4 pasó; los otros mundos
-# EN ESPERA de la decisión sobre el examen (29-12): lanzar v070 cola_bancos07.sh results/version07/bancos/cola.log       # Esquivar, Buscar, Pong de 20 minutos y Breakout con la 0.7.0; después de W4 largo
+lanzar v070 cola_bancos07.sh results/version07/bancos/cola.log       # Esquivar, Buscar, Pong de 20 minutos y Breakout con la 0.7.0; después de W4 largo
 pgrep -f "exp_marca.py correr" >/dev/null || ( mkdir -p /tmp/rec; cp -n /home/claude/control/competencia/* /tmp/rec/; cd /home/claude/wt/compite && setsid nohup bash /tmp/rec/mc.sh >> /tmp/rec/mc.log 2>&1 < /dev/null & )   # competir contra su propia marca, vidas sin elegir (a0bd); retoma
 sleep 20; bash /home/claude/control/prioridades.sh >/dev/null 2>&1   # al final, con las colas ya andando
 lanzar version07 cola_version07b.sh results/version07/cola_b.log       # la vuelta y la ampliación de cambio_par; después de W4 largo
