@@ -528,7 +528,8 @@
     "dano": "regla 9: pérdida demostrada de 10 % o más"
    },
    "si_no_pasa": "no entra, y no se corren los otros mundos",
-   "se_informa": "el décimo peor y cuántas vidas no dominan o quedan trabadas, además de la media"
+   "se_informa": "el décimo peor y cuántas vidas no dominan o quedan trabadas, además de la media",
+   "resultado": "no pasa. 6 000 pares nuevos, leídos completos el 2026-12-28: mueren 242 (4.03 %) contra 124 (2.07 %), +1.97 puntos [1.27, 2.66]; vida −253 pasos [−342, −164]; antes de los 10 000 pasos, 27 contra 12, +0.25 puntos [0.02, 0.48]. Anticipa mejor, +0.0023 [0.0019, 0.0027]. No cumple ninguna de las tres condiciones. No entra, y los otros mundos no se corren"
   }
  }
 }
