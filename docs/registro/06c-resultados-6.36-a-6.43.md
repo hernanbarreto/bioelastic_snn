@@ -1678,7 +1678,7 @@ Examinarse con la reserva llena contra la 0.6.0, en los demás mundos. 40 pares,
 
 CartPole baja en las dos familias sin demostrarse: es lo que hay que cuidar en la confirmación.
 
-**Números anulados. No citar.** Las primeras mediciones de estas formas (`results/memoria_1/` y `results/memoria_2/`, commits hasta 2026-12-28) tenían un error: una rama guardada a medias heredaba el nivel flojo de cuando recién aprendía, y al probarla en otro juego pasaba sin saberlo. En el espejo la red se quedaba en reposo toda la fase de Pong acertando 0.43. Quedan sin valor, de esas tandas:
+**Números anulados. No citar.** Las primeras mediciones de estas formas (quedan en el historial de git, rama `agent/memoria`, commits hasta el 2026-12-28) tenían un error: una rama guardada a medias heredaba el nivel flojo de cuando recién aprendía, y al probarla en otro juego pasaba sin saberlo. En el espejo la red se quedaba en reposo toda la fase de Pong acertando 0.43. Quedan sin valor, de esas tandas:
 
 | Forma | Número anulado |
 |---|---|
