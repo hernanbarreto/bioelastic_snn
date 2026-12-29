@@ -53,19 +53,21 @@ def test_en_los_bancos_de_imagenes_es_la_misma_red(banco):
     """Sin actos no hay mapa: el aprendiz y sus parámetros son los de la 0.6.0, y sus valores publicados siguen valiendo (bancos07_criterios.json)."""
     from examen import criterios, externo_aprendiz
     pide = lambda k: externo_aprendiz({"cerebro": k}, banco, criterios())  # noqa: E731
-    assert pide({"examen": True}) == pide({"examen": False}) == pide(dict(DEFECTO_060)) and pide({}) is not None
+    assert pide({"examen": True}) == pide({"examen": "solo"}) == pide({"examen": False}) == pide(dict(DEFECTO_060)) and pide({}) is not None
 
 
 @pytest.mark.parametrize("mundo, opuestos", CUERPOS)
 def test_el_examen_se_enciende_con_un_interruptor(mundo, opuestos, monkeypatch):
-    """examen=True es el brazo QELD de la confirmación (examen_sabe_criterios.json); el default lo dice CON_EXAMEN, y DEFECTO_060 lo apaga siempre."""
+    """examen=True es el brazo QELD de la confirmación (examen_sabe_criterios.json) y "solo", el EL; el default lo dice CON_EXAMEN, y DEFECTO_060 lo apaga siempre."""
     import exp_desafios as X
 
     from bioelastic.mundo import cerebro
     c = lambda k: nucleo.config_cerebro(con_cuerpo(k, opuestos))  # noqa: E731
     qeld = {**X.CONDICIONES["hr_todo"], "suficiencia": {"evidencia": True, "examina": True, "llena": True, "descansa": True}, "reparte_sabe": True}          # diag_memoria.brazo
-    con, sin = nucleo.config_cerebro(X.con_cuerpo(qeld, mundo)), nucleo.config_cerebro(X.con_cuerpo(X.CONDICIONES["hr_todo"], mundo))
-    assert c({"examen": True}) == con != sin == c({"examen": False}) and c({}) == (con if CON_EXAMEN else sin)
-    for va in (True, False):
+    el = {**X.CONDICIONES["hr_todo"], "suficiencia": {"evidencia": True, "examina": True, "llena": True}}
+    da = {va: nucleo.config_cerebro(X.con_cuerpo(k, mundo)) for va, k in ((True, qeld), ("solo", el), (False, X.CONDICIONES["hr_todo"]))}
+    assert da[True] != da["solo"] != da[False] != da[True] and c({}) == da[CON_EXAMEN]
+    for va in da:
+        assert c({"examen": va}) == da[va]
         monkeypatch.setattr(cerebro, "CON_EXAMEN", va)
-        assert c({}) == (con if va else sin) and c(dict(DEFECTO_060)) == nucleo.config_cerebro(X.con_cuerpo(X.CONDICIONES["hr"], mundo))
+        assert c({}) == da[va] and c(dict(DEFECTO_060)) == nucleo.config_cerebro(X.con_cuerpo(X.CONDICIONES["hr"], mundo))

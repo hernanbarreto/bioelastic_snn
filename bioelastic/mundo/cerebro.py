@@ -303,8 +303,8 @@ MAPA_Y_ACTOS = {"marco_onda": 8, "averigua": 12.0, "turnos": "nuevo", "nunca_vis
 DE_RAMAS = ("separa", "turnos", "nunca_visto", "actos")
 
 # examinarse antes de darse por sabida, repartir el azar cuando ya sabe y descansar después de aprobar (registro 6.44 y 6.45). El interruptor del default es CON_EXAMEN; en una red
-# suelta, examen=True o False
-EXAMEN = {"examina": True, "llena": True, "descansa": True}
+# suelta, examen=True (las tres piezas), "solo" (nada más que examinarse con la reserva llena) o False
+EXAMEN = {True: {"examina": True, "llena": True, "descansa": True}, "solo": {"examina": True, "llena": True}, False: {}}
 CON_EXAMEN = False
 
 # con estos argumentos la red es la del default 0.6.0, bit a bit, con un eje o ninguno. Con dos o más, además marco = 6 y marco_ejes: la 0.6.0 no repartía el peso entre los ejes
@@ -402,10 +402,10 @@ def resolver(c: dict) -> dict:
               and (su == "defecto" or not su or ((su.get("goteo") or su.get("hasta_ramas")) and not su.get("reposo")))
               and (marco == "defecto" or not marco or bool(ejes)))
     examen = c.pop("examen", "defecto")
-    examen = entera and (CON_EXAMEN if examen == "defecto" else bool(examen))
+    examen = (CON_EXAMEN if examen == "defecto" else examen) if entera else False
     if c.get("reparte_sabe", "defecto") == "defecto":
-        c["reparte_sabe"] = examen
-    por = {"suficiencia": ({**SUFICIENCIA, **(EXAMEN if examen else {})}, None), "ramas": (dict(RECUERDOS), 0), "sueno": (dict(REPASO_DEFECTO), SUENO_DEFECTO),
+        c["reparte_sabe"] = examen is True
+    por = {"suficiencia": ({**SUFICIENCIA, **EXAMEN[examen]}, None), "ramas": (dict(RECUERDOS), 0), "sueno": (dict(REPASO_DEFECTO), SUENO_DEFECTO),
            "soltar_por": ("siempre" if c.get("soltar", "defecto") == "defecto" else "anticipo", "anticipo"), "soltar": (SOLTAR, 0.0),
            "marco": (MARCO / len(ejes) if ejes else 0.0, 0.0)}           # con más ejes no pesa más: se reparte (marco_reparte_criterios.json)
     for k, (si, no) in por.items():
