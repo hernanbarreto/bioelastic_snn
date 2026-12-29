@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{{TITULO}}</title>
 <style>
+/*<estilo>*/
 :root {
   color-scheme: light;
   --plano: #eef1f4; --sup: #ffffff; --tinta: #16202b; --tinta2: #52606d; --linea: #d5dce3; --base: #aab4be;
@@ -112,6 +113,7 @@ summary { cursor: pointer; min-height: 32px; font-weight: 600; } details p { mar
   .juego { grid-template-columns: minmax(0, 1fr); } .juego canvas { max-width: 190px; margin: 0 auto; }
   .red { grid-column: 2; grid-row: 1; } .panel { grid-column: 3; grid-row: 1 / span 3; } .porque { grid-column: 2; grid-row: 2; } .panel.dos { grid-column: 2; grid-row: 3; grid-template-columns: 1fr 1fr; } #cajahechos { grid-column: 1; grid-row: 2 / span 2; } .hechos { max-height: 460px; }
 }
+/*</estilo>*/
 </style>
 </head>
 <body>
@@ -201,10 +203,12 @@ summary { cursor: pointer; min-height: 32px; font-weight: 600; } details p { mar
 <script>
 "use strict";
 const D = /*DATOS*/null;
+/*<comun>*/
 const $ = id => document.getElementById(id), N = n => Math.round(n).toLocaleString("es-MX").replace(/,/g, "\u202f"), pc = v => Math.round(100 * v) + "\u00a0%";
 const bytes = s => { const b = atob(s), a = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) a[i] = b.charCodeAt(i); return a; };
 const leer = (s, T) => new T(bytes(s).buffer);
 const el = (t, x, c) => { const e = document.createElement(t); if (x != null) e.textContent = x; if (c) e.className = c; return e; };
+/*</comun>*/
 const A = D.actos.length, [H1, H2] = D.ocultas, PANEL = ["E", "valor", "delta", "compuerta", "error", "evidencia", "alarma", "temperatura", "spikes", "sinapsis", "cambia_corteza", "cambia_accion", "pide"];
 const RESTA = Math.log(10) / Math.log(19);          // lo que un fallo le saca a la evidencia (suficiencia.py)
 const it = leer(D.intentos.t, Uint32Array), ir = bytes(D.intentos.r);
@@ -223,6 +227,7 @@ const TR = D.tramos.map(t => {
 let q = 0, i = 0, anda = null, sel = null, explica = null, color = {}, ver = { pesan: true, cambian: true }, hits = [];
 
 // ------------------------------------------------------------------ hechos
+/*<comun>*/
 function faseEn(t) { return D.fases.find(f => t < f.t1) || D.fases[D.fases.length - 1]; }
 function ramasEn(t) { let r = D.ramas[0][1]; for (const x of D.ramas) { if (x[0] > t) break; r = x[1]; } return r; }
 function daVuelta(m) { return m.map((a, k) => a === k ? "" : `${k === 1 && A === 3 ? "para quedarse quieta" : "para ir a la " + D.actos[k]} hace «${D.actos[a]}»`).filter(Boolean).join("; "); }
@@ -246,6 +251,7 @@ function dicho([t, que, r, n]) {
   }
   return que[0].toUpperCase() + que.slice(1);
 }
+/*</comun>*/
 function hechosDe(o) {
   const a = o.t0, b = o.t0 + o.T, H = [];
   D.hechos.forEach(h => { if (h[0] >= a && h[0] < b) H.push({ t: h[0] - a, tipo: "rama", dice: dicho(h) }); });
@@ -259,6 +265,7 @@ function hechosDe(o) {
 }
 
 // ------------------------------------------------------------------ dibujo
+/*<comun>*/
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function colores() {
   for (const k of ["sup", "tinta", "tinta2", "linea", "base", "celda0", "a1", "a2", "a3", "a4", "cambia", "s1", "s2", "mal", "bien", "peso", "plano"]) color[k] = css("--" + k);
@@ -273,6 +280,7 @@ function lienzo(id, alto) {
   return [g, w, alto];
 }
 const letra = (g, n, p = 400) => { g.font = `${p} ${n}px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif`; };
+/*</comun>*/
 
 function dibujarVida() {
   const [g, w, h] = lienzo("vida", 230), L = 36, X = t => L + (w - L - 4) * t / D.pasos, y0 = 30, y1 = h - 34, Y = v => y1 - (y1 - y0) * v;
@@ -312,6 +320,7 @@ function dibujarExamen() {
   g.strokeStyle = color.a2; g.beginPath(); g.moveTo(X(TR[q].t0 + i), 20); g.lineTo(X(TR[q].t0 + i), h - 4); g.stroke();
 }
 
+/*<comun>*/
 function dibujarJuego(id = "juego", t = TR[q], k = i) {
   const c = t.cuadro[k], j = t.juego, r = t.intento[k], [g, w, h] = lienzo(id, $(id).clientWidth * (j === "atrapar" ? 1.5 : 1));
   g.fillStyle = color.celda0; g.fillRect(0, 0, w, h);
@@ -335,6 +344,7 @@ function dibujarJuego(id = "juego", t = TR[q], k = i) {
   } else { g.fillStyle = color.tinta2; letra(g, 13); g.textAlign = "center"; g.fillText("Sin dibujo de este mundo", w / 2, h / 2); }
   if (r >= 0) { g.strokeStyle = r ? color.bien : color.mal; g.lineWidth = 5; g.strokeRect(2.5, 2.5, w - 5, h - 5); }
 }
+/*</comun>*/
 
 let sitio = null;
 function acomodar(w) {
@@ -433,11 +443,13 @@ function dibujarTira() {
 }
 
 // ------------------------------------------------------------------ panel
+/*<comun>*/
 function barras(id, F) {
   const c = $(id); while (c.children.length < F.length) { const b = el("div", null, "barra"); b.append(el("span"), el("div"), el("output")); b.children[1].append(el("div")); c.append(b); }
   while (c.children.length > F.length) c.lastChild.remove();
   F.forEach(([n, v, es], k) => { const b = c.children[k]; b.className = "barra" + (es ? " es" : ""); b.children[0].textContent = n; b.children[1].firstChild.style.width = 100 * v + "%"; b.children[2].textContent = pc(v); });
 }
+/*</comun>*/
 function panel() {
   const t = TR[q], T = t.t0 + i, f = faseEn(T), S = D.simbolos[t.juego], s = ramasEn(T), e = t.estado[i], ev = t.evidencia[i];
   $("fase").textContent = f.nombre + (D.fases.indexOf(f) > 1 && D.fases[0].nombre === f.nombre ? ", regreso" : "");
@@ -489,10 +501,12 @@ function partes() {             // los rasgos que lee la acción, por de dónde 
   t.grupos.forEach(g => { G.push([g.sobra ? "Líneas sin uso" : g.nombre, j, j + g.n]); j += g.n; });
   G.push(["Oculta 1", j, j += H1], ["Oculta 2", j, j += H2]); if (j < t.nf) G.push(["Marco propio", j, t.nf]); return G;
 }
+/*<comun>*/
 function empujes(id, F) {
   const c = $(id), m = Math.max(...F.map(f => Math.abs(f[1])), 1e-9); c.textContent = "";
   for (const [n, v] of F) { const d = el("div", null, "emp"), b = el("div"), p = el("div", null, v < 0 ? "neg" : ""), w = 50 * Math.abs(v) / m; p.style.width = w + "%"; p.style.left = (v < 0 ? 50 - w : 50) + "%"; b.append(p); d.append(el("span", n), b, el("output", (v < 0 ? "−" : "+") + Math.abs(v).toFixed(2))); c.append(d); }
 }
+/*</comun>*/
 function porque() {
   const t = TR[q], pi = k => t.pi[i * A + k] / 255, a = explica != null ? explica : t.a[i]; let b = -1; for (let k = 0; k < A; k++) if (k !== a && (b < 0 || pi(k) > pi(b))) b = k;
   const te = t.temp[i], e = t.aporte_escala / 32767, ap = (k, j) => t.aporte[(i * A + k) * t.nf + j] * e, dif = j => (ap(a, j) - ap(b, j)) / te;

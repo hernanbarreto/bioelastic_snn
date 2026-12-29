@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{{TITULO}}</title>
+<style>
+/*ESTILO*/
+:root { --va: var(--s2); --vb: var(--s1); }
+.par { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.par > section { background: var(--sup); border: 1px solid var(--linea); border-top: 4px solid var(--va); padding: 12px; min-width: 0; }
+.par > section + section { border-top-color: var(--vb); }
+.par canvas { max-width: 170px; margin: 0 auto 8px; }
+.par .barra { grid-template-columns: minmax(0, 5.2em) minmax(0, 1fr) 2.9em; gap: 6px; }
+.par .dice { font-size: 0.875rem; min-height: 4.2em; }
+.par .hecho { border-top: 1px solid var(--linea); margin-top: 8px; padding-top: 8px; font-size: 0.8125rem; color: var(--tinta2); min-height: 6em; }
+.juegos { display: grid; gap: 14px; }
+.juegos h3 { font-size: 0.9375rem; font-weight: 600; margin: 0 0 2px; }
+.piezas { overflow-x: auto; margin-top: 8px; }
+.piezas table { font-size: 0.875rem; } .piezas td:not(:first-child), .piezas th:not(:first-child) { text-align: right; white-space: nowrap; }
+.piezas th { font-weight: 400; color: var(--tinta2); vertical-align: bottom; } .piezas tr.base td { font-weight: 600; } .piezas tr.corte td { border-top: 2px solid var(--base); }
+.piezas td.gana { background: color-mix(in srgb, var(--vb) 20%, transparent); }
+.piezas i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; }
+.dosemp { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 3.6em; gap: 2px 8px; align-items: center; font-size: 0.875rem; padding: 5px 0; line-height: 1.2; border-top: 1px solid var(--linea); }
+.dosemp > span { grid-row: 1 / span 2; }
+.dosemp > div { height: 10px; position: relative; background: linear-gradient(var(--base), var(--base)) 50% 0 / 1px 100% no-repeat; grid-column: 2; }
+.dosemp > div > div { position: absolute; top: 0; bottom: 0; background: var(--va); } .dosemp > div.b > div { background: var(--vb); }
+.dosemp output { grid-column: 3; text-align: right; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+.mando input { width: 100%; min-height: 32px; accent-color: var(--a3); display: block; }
+@media (max-width: 519px) { .dosemp { grid-template-columns: minmax(0, 8.4em) minmax(0, 1fr) 3.4em; } .par { gap: 8px; } .par > section { padding: 10px; } }
+@media (min-width: 900px) { .juegos { grid-template-columns: repeat(3, minmax(0, 1fr)); } .abajo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; } .par canvas { max-width: 200px; } .par .dice, .par .hecho { min-height: 3.4em; } }
+</style>
+</head>
+<body>
+<div class="hoja">
+  <header class="cabeza">
+    <div><h1 id="titulo"></h1><p class="sec" id="sub"></p></div>
+    <button id="tema" aria-label="Cambiar entre claro y oscuro">Tema</button>
+  </header>
+
+  <section class="bloque" aria-labelledby="hv">
+    <h2 id="hv">Acierto en cada juego, desde que empieza</h2>
+    <div class="leyenda" id="ley"></div>
+    <div class="juegos" id="juegos" style="margin-top:12px"></div>
+    <p class="sec" style="margin-top:8px">Acierto en los últimos 40 intentos. El punto marca cuándo lo domina: 40 aciertos seguidos.</p>
+  </section>
+
+  <section class="bloque" id="cajalec" aria-labelledby="hl"><h2 id="hl">Qué mirar</h2><ol class="lectura" id="lectura"></ol></section>
+
+  <section class="bloque" aria-labelledby="hp"><h2 id="hp">Qué pieza lo hizo</h2>
+    <p class="sec" id="ptexto"></p>
+    <div class="piezas" id="piezas" tabindex="0" role="group" aria-label="Pasos hasta dominar cada juego, por pieza"></div>
+    <p class="sec" id="ppie" style="margin-top:8px"></p>
+  </section>
+
+  <section class="bloque" aria-labelledby="hs" style="margin-bottom:12px"><h2 id="hs">Las dos, paso a paso</h2>
+    <p class="sec" id="misma" style="min-height:2.9em"></p>
+    <div class="tramos" id="ventanas"></div>
+  </section>
+  <div class="par">
+    <section><h2 id="n0"></h2><canvas id="j0" height="120" role="img" aria-label="El juego de la primera"></canvas><div id="b0"></div><p class="dice" id="d0"></p><p class="hecho" id="e0"></p></section>
+    <section><h2 id="n1"></h2><canvas id="j1" height="120" role="img" aria-label="El juego de la segunda"></canvas><div id="b1"></div><p class="dice" id="d1"></p><p class="hecho" id="e1"></p></section>
+  </div>
+  <div class="abajo" style="margin-top:12px">
+    <section class="bloque"><h2 id="hq"></h2><p class="sec" id="qtexto"></p><div id="dif" style="margin-top:8px"></div></section>
+    <section class="bloque"><h2>Hechos de este tramo</h2><ul class="hechos" id="hechos"></ul></section>
+  </div>
+  <details class="bloque"><summary>De dónde sale cada dato</summary>
+    <p id="fuente"></p>
+    <p>Las dos nacen con la misma semilla y juegan los mismos juegos en el mismo orden. Cada juego termina un tiempo después de dominarlo; por eso el tramo se cuenta desde que empieza cada juego y no desde el comienzo de la vida.</p>
+    <p>El efecto de cada pieza se midió agregándola sola a una versión y sacándola sola de la otra. Es una sola vida: muestra qué pasó en esta y no cuánto pasa.</p>
+  </details>
+</div>
+<div class="mando"><div>
+  <div class="donde"><b id="paso"></b><span id="ahora"></span></div>
+  <input type="range" id="r" min="0" value="0" aria-label="Paso del tramo">
+  <div class="botones">
+    <button id="hatras" aria-label="Hecho anterior"><svg viewBox="0 0 24 24"><path d="M4 5h3v14H4zM20 5v14L9 12z"/></svg></button>
+    <button id="atras" aria-label="Un paso atrás"><svg viewBox="0 0 24 24"><path d="M17 5v14L6 12z"/></svg></button>
+    <button id="va" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path id="iva" d="M7 4v16l13-8z"/></svg></button>
+    <button id="adel" aria-label="Un paso adelante"><svg viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg></button>
+    <button id="hadel" aria-label="Hecho siguiente"><svg viewBox="0 0 24 24"><path d="M17 5h3v14h-3zM4 5v14l11-7z"/></svg></button>
+  </div>
+</div></div>
+
+<script>
+"use strict";
+const X = /*DATOS*/null;
+const A = X.actos.length, V = X.vidas;
+let D = V[0], color = {}, TR = [], q = 0, i = 0, anda = null;
+/*COMUN*/
+V.forEach(v => { v.actos = X.actos; v.it = leer(v.intentos.t, Uint32Array); v.ir = bytes(v.intentos.r); });
+const con = (v, f) => { const x = D; D = v; try { return f(); } finally { D = x; } };          // los textos se escriben mirando una vida
+const COLOR = () => [color.s2, color.s1], NOMBRE = k => k > 1 && V[0].fases[0].nombre === V[0].fases[k].nombre ? "El regreso" : V[0].fases[k].nombre;
+const W = X.ventanas.map(n => V.map(v => {
+  const w = v.ventanas[n], o = { ...w, G: w.partes.length };
+  for (const k of ["a", "hace", "intento", "estado"]) o[k] = leer(w[k], Int8Array);
+  for (const k of ["aporta", "E", "evidencia"]) o[k] = leer(w[k], Float32Array);
+  o.pi = bytes(w.pi); o.fase = v.fases.reduce((m, f, k) => f.t0 <= w.t0 + w.T - 1 ? k : m, 0); o.desde = w.t0 - v.fases[o.fase].t0;
+  o.hechos = con(v, () => { const H = v.hechos.filter(h => h[0] >= w.t0 && h[0] < w.t0 + w.T).map(h => ({ t: h[0] - w.t0, dice: dicho(h) })); v.fases.forEach((f, k) => { if (k && f.t0 >= w.t0 && f.t0 < w.t0 + w.T) H.unshift({ t: f.t0 - w.t0, dice: `Cambia el mundo sin avisar: ${f.nombre}`, mundo: true }); }); return H; });
+  return o;
+}));
+const largo = () => Math.min(W[q][0].T, W[q][1].T);
+
+function dibujarJuegos() {
+  const c = $("juegos"), M = Math.max(...V.flatMap(v => v.fases.map(f => f.dominio || 0))) * 1.25;
+  if (!c.children.length) V[0].fases.forEach((_, k) => { const d = el("div"), l = el("canvas"); l.id = "g" + k; l.setAttribute("role", "img"); l.setAttribute("aria-label", `Acierto en ${NOMBRE(k)}: domina a los ${V.map(v => N(v.fases[k].dominio)).join(" y a los ")} pasos`); d.append(el("h3", NOMBRE(k)), l); c.append(d); });
+  V[0].fases.forEach((_, k) => {
+    const [g, w, h] = lienzo("g" + k, 170), L = 34, x = t => L + (w - L - 10) * t / M, y = v => h - 24 - (h - 40) * v; letra(g, 12); g.textBaseline = "middle"; g.fillStyle = color.tinta2; g.strokeStyle = color.linea; g.lineWidth = 1; g.textAlign = "right";
+    for (const v of [0, 0.5, 1]) { g.beginPath(); g.moveTo(L, y(v)); g.lineTo(w - 6, y(v)); g.stroke(); g.fillText(100 * v + (v === 1 ? "%" : ""), L - 5, y(v)); }
+    const paso = M > 2500 ? 1000 : 500; g.textAlign = "center"; for (let t = 0; t <= M; t += paso) g.fillText(N(t) + (t + paso > M ? " pasos" : ""), Math.min(x(t), w - 34), h - 8);
+    V.forEach((v, m) => {
+      const f = v.fases[k], n = 40; let s = 0, j = 0, on = false; g.strokeStyle = g.fillStyle = COLOR()[m]; g.lineWidth = 2; g.lineJoin = "round"; g.beginPath(); const ult = [];
+      for (let z = 0; z < v.it.length; z++) { const t = v.it[z] - f.t0; if (t <= 0 || t > M || v.it[z] > f.t1) continue; ult.push(v.ir[z]); s += v.ir[z]; if (ult.length > n) s -= ult[ult.length - n - 1]; if (ult.length >= 10) { g[on ? "lineTo" : "moveTo"](x(t), y(s / Math.min(n, ult.length))); on = true; } }
+      g.stroke(); if (f.dominio) { g.beginPath(); g.arc(x(f.dominio), y(1), 5, 0, 7); g.fill(); g.strokeStyle = color.sup; g.stroke(); }
+    });
+  });
+}
+function piezas() {
+  const c = $("piezas"); c.textContent = ""; const t = el("table"), cab = el("tr"); ["", ...V[0].fases.map((_, k) => NOMBRE(k))].forEach(x => cab.append(el("th", x))); t.append(cab);
+  const fila = (n, d, clase, col, contra) => { const r = el("tr", null, clase), a = el("td"); if (col) { const k = el("i"); k.style.background = `var(${col})`; a.append(k); } a.append(n); r.append(a); d.forEach((v, k) => r.append(el("td", v == null ? "no lo domina" : N(v), contra && v != null && v < contra[k] / 2 ? "gana" : ""))); t.append(r); };
+  const da = V[0].fases.map(f => f.dominio), db = V[1].fases.map(f => f.dominio);
+  fila(X.nombres[0], da, "base", "--va"); X.piezas.forEach(p => fila("+ " + p.nombre, p.sola.dominio, "", null, da));
+  fila(X.nombres[1], db, "base corte", "--vb", da); X.piezas.forEach(p => fila("− " + p.nombre, p.falta.dominio, "", null, da));
+  c.append(t);
+  $("ptexto").textContent = `Pasos hasta dominar cada juego. Con +, ${X.nombres[0]} y esa sola pieza agregada. Con −, ${X.nombres[1]} sin esa sola pieza. Resaltado, menos de la mitad de los pasos que ${X.nombres[0]}.`;
+  const s = X.separan, quien = X.piezas.filter(p => p.sola.decide === s.decide).map(p => p.nombre.toLowerCase());
+  $("ppie").textContent = `Las dos versiones deciden distinto desde ${s.decide ? "el paso " + N(s.decide) : "el primer paso"} de la vida y hacen algo distinto por primera vez en el paso ${N(s.elige)}.` + (quien.length ? ` Lo hizo esta pieza, que sola las separa en el mismo paso: ${quien.join("; ")}.` : "")
+    + X.piezas.filter(p => p.sola.decide !== s.decide).map(p => ` «${p.nombre}», sola, ${p.sola.elige == null ? "no cambia nada en esta vida" : `empieza a cambiar algo en el paso ${N(p.sola.elige)}`}.`).join("");
+}
+function dibujar() {
+  const P = W[q], T = i; TR = P;
+  P.forEach((w, m) => {
+    const v = V[m], t = w.t0 + T; dibujarJuego("j" + m, w, T); barras("b" + m, X.actos.map((n, k) => [n, w.pi[T * A + k] / 255, k === w.a[T]]));
+    const pi = X.actos.map((_, k) => w.pi[T * A + k]), pref = X.actos[pi.indexOf(Math.max(...pi))], r = w.intento[T], quiso = X.actos[w.a[T]], hizo = X.actos[w.hace[T]]; $("d" + m).textContent = (r === 1 ? "Acierta. " : r === 0 ? "Falla. " : "") + (quiso === hizo ? `Hace «${hizo}».` : `Quiere «${quiso}» y, según el mapa de sus actos, hace «${hizo}».`) + (pref === quiso ? "" : ` Le salió por azar: prefería «${pref}».`);
+    const u = w.hechos.filter(h => h.t <= T).pop(); $("e" + m).textContent = u ? `${u.t === T ? "Ahora" : `Hace ${N(T - u.t)} ${T - u.t === 1 ? "paso" : "pasos"}`}: ${u.dice[0].toLowerCase() + u.dice.slice(1)}.` : "Todavía ningún hecho en este tramo.";
+  });
+  const [a, b] = P, igual = JSON.stringify(a.cuadro[T]) === JSON.stringify(b.cuadro[T]);
+  let n = [0, 0], m = [0, 0]; P.forEach((w, k) => { for (let j = Math.max(0, -w.desde); j <= T; j++) if (w.intento[j] >= 0) { n[k]++; m[k] += w.intento[j]; } });
+  $("misma").textContent = (igual ? "En este paso las dos ven lo mismo." : "En este paso ya no ven lo mismo: cada una juega su partida.") + (n[0] && n[1] ? ` Desde que empieza ${NOMBRE(a.fase).toLowerCase()}, ${X.nombres[0]} acierta ${m[0]} de ${n[0]} y ${X.nombres[1]}, ${m[1]} de ${n[1]}.` : "");
+  const d = T + a.desde; $("paso").textContent = d < 0 ? `${N(-d)} ${d === -1 ? "paso" : "pasos"} antes` : `Paso ${N(d)}, ${NOMBRE(a.fase)}`;
+  const ya = P.flatMap((w, k) => w.hechos.filter(h => h.t === T).map(h => h.mundo ? h.dice : `${X.nombres[k]}: ${h.dice[0].toLowerCase() + h.dice.slice(1)}`)); $("ahora").textContent = ya[ya.length - 1] || "";
+  $("r").value = T; porque();
+  let ac = null; [...$("hechos").children].forEach(l => { const s = +l.dataset.t <= T; l.firstChild.classList.toggle("ya", false); if (s) ac = l; }); if (ac) { ac.firstChild.classList.add("ya"); const L = $("hechos"); L.scrollTop = ac.offsetTop - L.offsetTop - 60; }
+}
+function porque() {
+  // las dos con la misma pregunta: el acto que prefiere una contra el que prefiere la otra; si es el mismo, contra el que le sigue
+  const [a, b] = W[q], pa = k => a.pi[i * A + k], mayor = w => [...Array(A).keys()].reduce((m, k) => w.pi[i * A + k] > w.pi[i * A + m] ? k : m, 0); let x = mayor(a), y = mayor(b); const mismo = x === y; if (mismo) y = [...Array(A).keys()].filter(k => k !== x).sort((m, n) => pa(n) - pa(m))[0];
+  $("hq").textContent = `Qué empuja hacia ${X.actos[x]} o hacia ${X.actos[y]}`;
+  $("qtexto").textContent = (mismo ? `Las dos prefieren ${X.actos[x]}.` : `${X.nombres[0]} prefiere ${X.actos[x]}; ${X.nombres[1]}, ${X.actos[y]}.`) + ` A la derecha, lo que empuja hacia ${X.actos[x]}; a la izquierda, hacia ${X.actos[y]}.`;
+  const v = (w, g) => w.aporta[(i * w.G + g) * A + x] - w.aporta[(i * w.G + g) * A + y], F = a.partes.map((n, g) => [n, v(a, g), b.partes[g] === n ? v(b, g) : 0]).filter(f => Math.max(Math.abs(f[1]), Math.abs(f[2])) >= 5e-3).sort((m, n) => Math.max(Math.abs(n[1]), Math.abs(n[2])) - Math.max(Math.abs(m[1]), Math.abs(m[2])));
+  const M = Math.max(1e-9, ...F.map(f => Math.max(Math.abs(f[1]), Math.abs(f[2])))), c = $("dif"); c.textContent = "";
+  F.push(["Suma", a.partes.reduce((s, _, g) => s + v(a, g), 0), b.partes.reduce((s, _, g) => s + v(b, g), 0)]);
+  for (const [n, ...z] of F) { const d = el("div", null, "dosemp"); d.append(el(n === "Suma" ? "strong" : "span", n)); if (n === "Suma") d.firstChild.style.gridRow = "1 / span 2"; z.forEach((u, k) => { const e = el("div", null, k ? "b" : ""), p = el("div"), w = 50 * Math.min(1, Math.abs(u) / M); p.style.width = w + "%"; p.style.left = (u < 0 ? 50 - w : 50) + "%"; e.append(p); d.append(e, el("output", (u < 0 ? "−" : "+") + Math.abs(u).toFixed(2))); }); c.append(d); }
+}
+function ir_(k) { i = Math.max(0, Math.min(largo() - 1, k)); dibujar(); }
+function ventana(k, j = 0) {
+  q = k; $("r").max = largo() - 1; [...$("ventanas").children].forEach((b, m) => b.setAttribute("aria-pressed", m === k)); const L = $("hechos"); L.textContent = "";
+  const H = W[k].flatMap((w, m) => w.hechos.filter(h => !(h.mundo && m)).map(h => ({ ...h, m }))).sort((x, y) => x.t - y.t || x.m - y.m);
+  H.forEach(h => { const l = el("li"), b = el("button"); l.dataset.t = h.t; b.append(el("time", N(h.t + W[k][0].desde)), el("span", h.mundo ? h.dice : `${X.nombres[h.m]}: ${h.dice[0].toLowerCase() + h.dice.slice(1)}`)); b.onclick = () => { parar(); ir_(h.t); }; l.append(b); L.append(l); });
+  if (!H.length) L.append(el("li", "Ninguno: las dos aprenden todo el tiempo.")); ir_(j);
+}
+function parar() { if (anda) cancelAnimationFrame(anda); anda = null; $("iva").setAttribute("d", "M7 4v16l13-8z"); $("va").setAttribute("aria-label", "Reproducir"); }
+function andar() {
+  if (i >= largo() - 1) i = 0; $("iva").setAttribute("d", "M6 4h4v16H6zM14 4h4v16h-4z"); $("va").setAttribute("aria-label", "Pausa"); let u = null, r = 0;
+  const f = t => { if (u != null) { r += (t - u) / 1000 * 6; if (r >= 1) { const n = Math.floor(r); r -= n; ir_(i + n); if (i >= largo() - 1) return parar(); } } u = t; anda = requestAnimationFrame(f); }; anda = requestAnimationFrame(f);
+}
+function salta(d) { parar(); const H = W[q].flatMap(w => w.hechos.map(h => h.t)).sort((x, y) => x - y), h = d > 0 ? H.find(t => t > i) : H.filter(t => t < i).pop(); if (h != null) ir_(h); }
+
+$("titulo").textContent = X.titulo;
+$("sub").textContent = `Versión ${X.nombres[0]} y ${X.nombres[1]}, con la misma semilla (${X.semilla}) y los mismos juegos. Las dos vidas grabadas son idénticas a las medidas.`;
+$("fuente").textContent = `Son dos vidas reales, sin nada simulado para la página. Se comprobaron contra las que midió el núcleo. ${X.nombres[0]}: ${V[0].comprobado}. ${X.nombres[1]}: ${V[1].comprobado}.`;
+X.nombres.forEach((n, k) => { const s = el("span"), l = el("i"); l.style.borderColor = `var(${k ? "--vb" : "--va"})`; s.append(l, n); $("ley").append(s); $("n" + k).textContent = n; });
+X.ventanas.forEach((n, k) => { const b = el("button", n), w = W[k][0]; b.append(el("small", `pasos ${w.desde < 0 ? "−" + -w.desde : w.desde} a ${N(w.desde + Math.min(w.T, W[k][1].T))} del juego`)); b.onclick = () => { parar(); ventana(k); }; $("ventanas").append(b); });
+if (!X.lectura.length) $("cajalec").hidden = true;
+X.lectura.forEach(([x, k, t]) => { const l = el("li"); l.append(el("p", x.replace(/(\d) (?=\d{3})/g, "$1\u202f").replace(/ %/g, "\u00a0%"))); if (k != null) { const b = el("button", "Verlo"); b.setAttribute("aria-label", "Ver ese paso en las dos vidas"); b.onclick = () => { parar(); ventana(k, t - W[k][0].desde); $("hs").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }; l.append(b); } $("lectura").append(l); });
+$("va").onclick = () => anda ? parar() : andar(); $("atras").onclick = () => { parar(); ir_(i - 1); }; $("adel").onclick = () => { parar(); ir_(i + 1); }; $("hatras").onclick = () => salta(-1); $("hadel").onclick = () => salta(1);
+$("r").oninput = e => { parar(); ir_(+e.target.value); };
+const oscuro = () => document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "oscuro" : matchMedia("(prefers-color-scheme: dark)").matches;
+const repinta = () => { colores(); $("tema").textContent = oscuro() ? "Claro" : "Oscuro"; dibujarJuegos(); dibujar(); };
+$("tema").onclick = () => { document.documentElement.dataset.tema = oscuro() ? "claro" : "oscuro"; repinta(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repinta);
+let ancho = innerWidth; addEventListener("resize", () => { if (innerWidth !== ancho) { ancho = innerWidth; dibujarJuegos(); dibujar(); } });
+colores(); piezas(); ventana(0); repinta(); { const h = new URLSearchParams(location.hash.slice(1)); if (h.get("v")) ventana(+h.get("v"), +h.get("paso") || 0); }
+</script>
+</body>
+</html>
