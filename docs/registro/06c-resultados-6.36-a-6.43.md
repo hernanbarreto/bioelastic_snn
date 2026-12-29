@@ -1566,7 +1566,7 @@ Criterios subidos antes de medir en `experiments/conjunta_criterios.json`, banco
 - **Cumple las tres condiciones escritas:** no muere más de forma demostrada, el lado malo del intervalo no pasa de 1 punto, y no pierde vida ni muere antes de forma demostrada. Las muertes tempranas apuntan para el lado malo, sin demostrarse.
 - **Costo conocido:** en Acrobot, 11 de 100 vidas de diseño quedan trabadas en un camino mediocre, contra 2 de la 0.5.0. Las trabadas no encuentran nunca el camino corto. En otra tanda de 200 vidas de diseño, practicar con el triple de azar las baja de 20 a 10; premiar llegar antes, solo, no cambia nada (20). No está confirmado.
 
-**Escalón 1 en los otros trece mundos: entra.** Semillas nuevas, 126000 a 127479. La tabla principal está en el [README](../../README.md#41-qué-cambia-respecto-de-la-050); acá, lo que falta ahí. Diferencia: 0.6.0 menos 0.5.0.
+**Escalón 1 en los otros trece mundos: entra.** Semillas nuevas, 126000 a 127479. La tabla principal está en el [README](12-comparaciones-de-la-0.6.0.md#41-qué-cambia-respecto-de-la-050); acá, lo que falta ahí. Diferencia: 0.6.0 menos 0.5.0.
 
 | Mundo | Medida | Pares | 0.6.0 | 0.5.0 | Diferencia |
 |---|---|---|---|---|---|
@@ -1589,7 +1589,7 @@ Criterios subidos antes de medir en `experiments/conjunta_criterios.json`, banco
 - **Lo que cuestan.** En las familias sin símbolo gasta más en aprender, 3 % y 14 %. En CartPole ya dominado y sin cambios, lo que decide se mueve más, 0.047 contra 0.016 [+0.001, +0.062].
 - **Lo publicado es lo medido.** `experiments/verificar_conjunta.py 3` repite vidas de los catorce mundos con los argumentos por defecto y con `DEFECTO_050`: 110 iguales, ninguna distinta.
 
-**La 0.6.0 contra la 0.4.0.** Criterios en `experiments/version06_criterios.json`, vidas en `results/version06/`, 100 pares nuevos por mundo, semillas 128000 a 128499. Mantiene lo que la 0.5.0 había ganado en memoria y transferencia, y su pérdida en el espejo: en los primeros 40 intentos al volver acierta 0.236 contra 0.392. La tabla está en el [README](../../README.md#42-memoria-y-uso-de-lo-aprendido-respecto-de-la-040).
+**La 0.6.0 contra la 0.4.0.** Criterios en `experiments/version06_criterios.json`, vidas en `results/version06/`, 100 pares nuevos por mundo, semillas 128000 a 128499. Mantiene lo que la 0.5.0 había ganado en memoria y transferencia, y su pérdida en el espejo: en los primeros 40 intentos al volver acierta 0.236 contra 0.392. La tabla está en el [README](12-comparaciones-de-la-0.6.0.md#42-memoria-y-uso-de-lo-aprendido-respecto-de-la-040).
 
 **Las vidas trabadas de Acrobot.** En 200 vidas de diseño por forma, terminan con un camino de más de 130 pasos:
 

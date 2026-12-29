@@ -103,7 +103,7 @@ minuto por semilla, la misma regla se repite con 20 semillas, de la 0 a la 19.
 ### 5.6 Reglas de trabajo
 
 - La red es una sola y todo va encendido.
-- El README es un documento científico corto sobre la versión vigente: modelo, métodos, resultados, comparación y límites. La historia, las versiones anteriores y las pruebas van a este registro. Los dos se actualizan en el mismo cambio que publica una versión o cierra una medición que los afecta.
+- El README es un documento científico corto sobre la versión vigente: modelo, métodos, resultados y límites. Informa solo los valores de esa versión, sin compararla con las anteriores ni con otras redes. La historia, las comparaciones y las pruebas van a este registro. Los dos se actualizan en el mismo cambio que publica una versión o cierra una medición que los afecta.
 - Cada bloque termina en un cambio por defecto o en borrar el mecanismo.
 - Antes de cada cambio, leer los originales.
 - Fijar el criterio antes de medir.
