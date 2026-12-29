@@ -36,6 +36,9 @@ pub struct Suficiencia {
     pub fallo: bool,
     /// Lo que el mundo dio o quitó en este paso, sin lo que la red gastó.
     pub ingreso: f64,
+    /// Lo que gastó en este paso, y si cobró.
+    pub gasto_paso: f64,
+    pub cobro: bool,
     pub t: u64,
     pub fallos: u64,
     /// (paso, queda cerrada).
@@ -63,6 +66,8 @@ impl Suficiencia {
             cerrada: false,
             fallo: false,
             ingreso: 0.0,
+            gasto_paso: 0.0,
+            cobro: false,
             t: 0,
             fallos: 0,
             cambios: Vec::with_capacity(256),
@@ -91,6 +96,7 @@ impl Suficiencia {
         let ingreso = de + gasto;
         self.ingreso = ingreso;
         let tol = 0.01 * gasto;
+        (self.gasto_paso, self.cobro) = (gasto, ingreso > tol);
         self.sin_cobrar += gasto;
         let mut pierde = 0.0;
         if ingreso > tol {

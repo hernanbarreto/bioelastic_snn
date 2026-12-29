@@ -1,6 +1,7 @@
 """Competencia: un rival se queda con el premio si llega antes (montana.reparto; registro 2.5, resolver y después resolver mejor). Diseño.
 
     BIOELASTIC_NUCLEO=1 python experiments/exp_rival.py correr|leer juego a b brazo,... carpeta [condición,...]
+    BIOELASTIC_NUCLEO=1 python experiments/exp_rival.py parejas|leer_parejas juego a b brazo carpeta         # semillas de a dos: 2k contra 2k + 1
 
 Cada vida son dos mitades. En la primera no hay nadie. En la segunda, según la condición: nadie; uno más lento que la red (1.25 veces lo que ella tarda); uno un poco más
 rápido (0.9); uno tan rápido como lo mejor posible; uno imposible. Lo que tarda la red es la mediana de sus últimas 50 llegadas de la primera mitad, así que la primera mitad es la misma
@@ -91,7 +92,53 @@ def leer(juego: str, S, B, sal: Path) -> None:
                     print(f"     {k} contra nadie {d.mean():+.4g} [{i[0]:+.4g}, {i[1]:+.4g}]")
 
 
+def parejas(juego: str, S, b: str, sal: Path) -> None:
+    """Dos redes iguales, de semillas distintas, que aprendieron solas la primera mitad. Al lado, cada una sola toda la vida."""
+    m, k = MITAD[juego], X.con_cuerpo(dict(X.CONDICIONES[b]), juego)
+    for s in S:
+        for x in (2 * s, 2 * s + 1):
+            f = sal / juego / b / "nadie" / f"s{x}.json"
+            if not f.exists():
+                EN._guardar(f, vida(juego, b, x, [(0, 0)]))
+        f = sal / juego / b / "pareja" / f"s{s}.json"
+        if not f.exists():
+            R = N.pareja(*(N.pedido(juego, x, 2 * m, cerebro=k, cfg=CFG[juego](rivales=((0, 0),))) for x in (2 * s, 2 * s + 1)), m)
+            EN._guardar(f, [{"semilla": x, "rivales": [(0, 0)], "desde": r["desde"], "ep": [[e[0], e[3], int(e[4])] for e in r["episodios"]], "gastado": [round(g, 6) for g in r["gastado"]],
+                             "suf": r.get("suficiencia", {}).get("cambios"), "ramas": r.get("ramas")} for x, r in zip((2 * s, 2 * s + 1), R)])
+        print(juego, s, flush=True)
+
+
+def leer_parejas(juego: str, S, b: str, sal: Path) -> None:
+    m, L = MITAD[juego], []
+    for s in S:
+        A = json.loads((sal / juego / b / "pareja" / f"s{s}.json").read_text())
+        ep = [np.array(r["ep"])[r["desde"]:] for r in A]
+        n = min(map(len, ep))
+        q = [np.where(e[:n, 2] == 1, e[:n, 1], 10**6) for e in ep]                  # carrera por carrera; el que no llega no gana
+        fin = slice(-n // 4, None)
+        fila = {"tarda_solas": [], "tarda": [], "llega": [], "llega_solas": [], "premios": [], "reposo": []}
+        for i, r in enumerate(A):
+            sola = medir(juego, json.loads((sal / juego / b / "nadie" / f"s{r['semilla']}.json").read_text()))
+            llego = q[i][fin] < 10**6
+            fila["tarda"].append(float(np.median(q[i][fin][llego])) if llego.any() else np.inf)
+            fila["llega"].append(float(llego.mean()))
+            fila["premios"].append(float((llego & (q[i][fin] <= q[1 - i][fin])).mean()))
+            fila["tarda_solas"].append(sola["tarda"])
+            fila["llega_solas"].append(sola["llega"])
+            fila["reposo"].append(reposo(r, m, 2 * m))
+        L.append(fila)
+        print(s, {k: [round(x, 3) for x in v] for k, v in fila.items()})
+    a = {k: np.array([f[k] for f in L]) for k in L[0]}
+    for k, x, y in (("tarda", "tarda", "tarda_solas"), ("llega", "llega", "llega_solas")):
+        for n, g in (("las dos", lambda v: v.mean(1)), ("la que largaba más lenta", lambda v: v[np.arange(len(v)), a["tarda_solas"].argmax(1)]), ("la más rápida", lambda v: v[np.arange(len(v)), a["tarda_solas"].argmin(1)])):
+            d = g(a[x]) - g(a[y])
+            i = X.ic(d[np.isfinite(d)])
+            print(f"{juego} {b} {k}, {n}: {np.median(g(a[x])):.4g} contra {np.median(g(a[y])):.4g} solas; diferencia media {d[np.isfinite(d)].mean():+.4g} [{i[0]:+.4g}, {i[1]:+.4g}], n {np.isfinite(d).sum()} de {len(d)}")
+
+
 if __name__ == "__main__":
+    if sys.argv[1] in ("parejas", "leer_parejas"):
+        {"parejas": parejas, "leer_parejas": leer_parejas}[sys.argv[1]](sys.argv[2], range(int(sys.argv[3]), int(sys.argv[4])), sys.argv[5], Path(sys.argv[6]))
     if sys.argv[1] == "leer":
         leer(sys.argv[2], range(int(sys.argv[3]), int(sys.argv[4])), sys.argv[5].split(","), Path(sys.argv[6]))
     if sys.argv[1] == "correr":

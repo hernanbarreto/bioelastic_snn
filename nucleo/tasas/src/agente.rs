@@ -76,9 +76,12 @@ impl Agente {
             self.cerebro.bien = l.bien;
         }
         let hambre = (2.0 * (g.E_eq - e) / g.E_eq).clamp(0.0, 1.0);
-        self.emo.paso(g, &self.fx, r, r.abs());
         let s = m.simbolo();
         self.cerebro.resultado(s.unwrap_or(0), s.is_some(), hambre, Some(e));
+        if let Some(cobro) = self.cerebro.tarde {
+            r = g.g_recompensa * (dp - impulso(g, &self.fx, e - cobro, 0.0, 0.0)).min(dp); // practica, y llegó después que su propia marca
+        }
+        self.emo.paso(g, &self.fx, r, r.abs());
         let n = self.x.len();
         self.x.fill(0.0);
         m.codificar(self.accion, &mut self.x[..n - 2]);
