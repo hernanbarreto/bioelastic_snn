@@ -121,6 +121,8 @@ CONDICIONES["hr_nunca"] = dict(CONDICIONES["hr_ubica"], ramas=dict(_MEJ, separa=
 # la candidata a la 0.7.0 y sus partes: notar que los actos hacen otra cosa (actos.py) sola, y junto con ubicarse y elegir
 CONDICIONES["hr_actos"] = dict(CONDICIONES["hr"], ramas=dict(CONDICIONES["hr"]["ramas"], actos=True))
 CONDICIONES["hr_todo"] = dict(CONDICIONES["hr_nunca"], ramas=dict(CONDICIONES["hr_nunca"]["ramas"], actos=True))
+for _c in ("hr_actos", "hr_todo"):                    # lo repetido vale menos (actos.py)
+    CONDICIONES[_c + "_rep"] = dict(CONDICIONES[_c], ramas=dict(CONDICIONES[_c]["ramas"], repetido=True))
 for _c in ("hr_actos", "hr_todo"):                    # y con el tanteo, que está apagado en todas las demás
     CONDICIONES[_c.replace("hr_actos", "hr") + "_tantea"] = dict(CONDICIONES[_c], ramas=dict(CONDICIONES[_c]["ramas"], tantea=True))
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay

@@ -169,7 +169,7 @@ class Ramas:
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
                  mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
-                 actos: bool = False, tantea: bool = False):
+                 actos: bool = False, tantea: bool = False, repetido: bool = False):
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -181,8 +181,9 @@ class Ramas:
             raise ValueError("turnos: True, o nuevo")
         self.en_lo_nuevo = turnos == "nuevo"
         self.turnos, self.con_turnos = None, bool(turnos)         # la pone la red, que sabe dónde está el marco en el actor (turnos.py)
-        if tantea and not actos:
-            raise ValueError("tantea: solo con actos")
+        if (tantea or repetido) and not actos:
+            raise ValueError("tantea y repetido: solo con actos")
+        self.repetido = bool(repetido)          # lo mismo visto otra vez dice menos (actos.py)
         self.tantea = bool(tantea)              # y si cambiaron y no hay cómo saberlo, los prueba (actos.py)
         self.con_actos, self.actos, self.marco = bool(actos), None, None       # ¿mis actos hacen lo que espero? (actos.py); los pone la red
         self.separa = bool(separa)              # al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa

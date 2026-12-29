@@ -709,13 +709,13 @@ impl Cerebro {
                 if r.turnos && ejes.is_some() {
                     q.turnos = Some(Turnos::nuevos(nf, nf - 3 * c.marco_ejes.len(), c.marco, r.turnos_en_lo_nuevo));
                 }
-                if r.tantea && !r.actos {
-                    return Err("tantea: solo con actos".into());
+                if (r.tantea || r.repetido) && !r.actos {
+                    return Err("tantea y repetido: solo con actos".into());
                 }
                 if r.actos {
                     let Some(m) = ejes.as_mut().filter(|_| c.marco_rama) else { return Err("actos: solo con marco_rama".into()) };
                     m.compara = true;
-                    q.actos = crate::actos::Actos::nuevo(n_acc, c.marco_ejes.len(), ns - n_acc, m.lento, r.tantea);
+                    q.actos = crate::actos::Actos::nuevo(n_acc, c.marco_ejes.len(), ns - n_acc, m.lento, r.tantea, r.repetido);
                 }
                 Some(q)
             }
