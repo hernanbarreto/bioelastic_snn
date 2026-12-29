@@ -4,7 +4,10 @@
     python experiments/tomografo.py --pagina espejo                               # solo rearma la página con lo ya grabado
     python experiments/tomografo.py --ysi espejo 24797 rama=A sin_azar             # la misma vida desde ese paso, cambiando una sola cosa por vez
 
+Para ver otra versión de la red, TOMOGRAFO_RAIZ=<carpeta con su código>. El caso dice cuál le corresponde.
+
 Los cambios de --ysi: rama=X (abre la rama guardada X), sin_azar (elige siempre su preferido), congelar (no aprende más), abrir (vuelve a aprender),
+derecho (el mapa de actos vuelve a ser el de siempre),
 o1=3,7 y o2=5 (apaga esas neuronas de la oculta 1 o 2, contadas desde 1), entrada=2 (apaga ese grupo de la entrada, contado desde 1).
 
 De dónde sale cada dato. El núcleo en Rust anota por paso el acto, los spikes, las sinapsis, la energía y el valor (`registrar`), y los pesos solo al
@@ -33,6 +36,9 @@ from pathlib import Path
 for k_, v_ in {"OPENBLAS_CORETYPE": "Haswell", "OPENBLAS_NUM_THREADS": "1", "OMP_NUM_THREADS": "1"}.items():
     os.environ.setdefault(k_, v_)
 
+if os.environ.get("TOMOGRAFO_RAIZ"):                     # otra versión de la red: la carpeta con su código
+    sys.path[:0] = [os.environ["TOMOGRAFO_RAIZ"] + "/experiments", os.environ["TOMOGRAFO_RAIZ"]]
+
 import exp_desafios as X
 import exp_entera as XE
 import numpy as np
@@ -42,7 +48,7 @@ from bioelastic.mundo import nucleo
 from bioelastic.mundo.juegos import AgenteCerebro
 from bioelastic.mundo.ramas import parecido
 
-RAIZ = X.RAIZ
+RAIZ = Path(__file__).resolve().parents[1]
 SALIDA = RAIZ / "results" / "tomografo"
 PLANTILLA = Path(__file__).with_name("tomografo.html")
 K = {"e1": 24, "12": 24, "2s": 12, "ac": 28}           # cuántas conexiones se guardan por paso en cada tramo de la red
@@ -196,7 +202,7 @@ class Tomografo:
             elif que.startswith("guarda"):              # una nueva; si no, la que estaba abierta, puesta al día
                 r = next((z for z in ram.R if id(z) not in self.dichas), self.antes)
                 self.dichas.add(id(r))
-            elif que in ("practica", "adopta", "no mejora", "descarta la copia"):
+            elif que in ("practica", "adopta", "no mejora", "descarta la copia", "actos"):
                 r = ram.actual
             if que == "aprende":
                 self.origen = self.letra(r) if ram.actual is None else None
@@ -211,7 +217,8 @@ class Tomografo:
         if ram is None:
             return {"abierta": None, "copia": None, "prueba": False, "practica": None, "R": []}
         return {"abierta": self.letra(ram.actual), "copia": self.origen if ram.actual is None else None, "prueba": bool(ram.prueba),
-                "practica": ram.practica.fase if ram.practica is not None else None, "R": [[self.letra(q), int(q.alcanza)] for q in ram.R]}
+                "practica": ram.practica.fase if ram.practica is not None else None, "R": [[self.letra(q), int(q.alcanza), mapa(q)] for q in ram.R],
+                "mapa": mapa(ram.actos) if getattr(ram, "actos", None) is not None else None}
 
     def estado(self) -> int:
         """0 período crítico, 1 aprende, 2 lo que sabe alcanza, 3 prueba una rama, 4 practica en una copia."""
@@ -239,6 +246,12 @@ class Tomografo:
         return 0.0 if s is None else float(s.h / s.pend * s.oportunidad)
 
 
+def mapa(q) -> list[int] | None:
+    """Con qué acto hace cada cosa que quiere, si no es con el de siempre."""
+    m = getattr(q, "mapa", None)
+    return None if m is None or list(m) == sorted(m) else [int(a) for a in m]
+
+
 def mayores(M: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
     a = np.abs(M).ravel()
     i = np.argpartition(a, -k)[-k:]
@@ -249,7 +262,7 @@ def mayores(M: np.ndarray, k: int) -> tuple[np.ndarray, np.ndarray]:
 class Tramo:
     def __init__(self, nombre: str, t0: int):
         self.nombre, self.t0 = nombre, t0
-        self.f: dict[str, list] = {k: [] for k in ("x", "h1", "h2", "pred", "pi", "a", "s", "estado", "evento", "intento", "cuadro", "lugar", "aporte", "sesgo", "temp", *PANEL)}
+        self.f: dict[str, list] = {k: [] for k in ("x", "h1", "h2", "pred", "pi", "a", "hace", "s", "estado", "evento", "intento", "cuadro", "lugar", "aporte", "sesgo", "otros", "temp", *PANEL)}
         self.con = {f"{q}_{n}": ([], []) for q in ("pesan", "cambian") for n in K}
 
     def anotar(self, tm: Tomografo, a: int, E: float, intento: int, cuadro: list) -> None:
@@ -258,17 +271,22 @@ class Tramo:
         for k, v in (("x", np.concatenate([e[0], extra(tm)])), ("h1", e[1]), ("h2", e[2]), ("pred", r.pred), ("pi", r.pi)):
             f[k].append(np.rint(np.clip(np.asarray(v, float), 0, 1) * 255).astype(np.uint8))
         ev, al = tm.evidencia()
-        for k, v in (("a", a), ("s", tm.simbolo), ("estado", tm.estado()), ("evento", int(tm.evento)), ("intento", intento), ("cuadro", cuadro),
+        for k, v in (("a", r._a_prev), ("hace", a), ("s", tm.simbolo), ("estado", tm.estado()), ("evento", int(tm.evento)), ("intento", intento), ("cuadro", cuadro),
                      ("aporte", (r.W_a.w * r.phi).astype(np.float32)), ("sesgo", np.asarray(getattr(r, "sesgo_exp", np.zeros(len(r.pi))), float)), ("temp", r._temp if r.rastro > 0 else tm.temperatura),
                      ("lugar", r.phi[r.n_entrada + len(r.h):].astype(np.float32)), ("E", E), ("valor", r.valor), ("delta", tm.delta), ("compuerta", tm.compuerta),
                      ("error", r.error), ("evidencia", ev), ("alarma", al), ("temperatura", tm.temperatura), ("spikes", tm.ag.spikes), ("sinapsis", tm.ag.sinapsis),
                      ("pide", tm.pide()), ("cambia_corteza", sum(int((np.abs(d) >= r.resolucion).sum()) for d in tm.dW)),
                      ("cambia_accion", int((np.abs(tm.dA) >= r.resolucion).sum()) if tm.dA is not None else 0)):
             f[k].append(v)
-        z = ((r.W_a.w * r.phi).sum(1) + f["sesgo"][-1]) / f["temp"][-1]              # la explicación tiene que dar la misma probabilidad con que se eligió
-        z = np.exp(z - z.max())
-        if np.abs(z / z.sum() - r.pi).max() > 1e-9:
+        # la explicación tiene que dar la misma probabilidad con que se eligió. Otras versiones suman empujones propios (turnos, averiguar, tantear):
+        # son lo que falta de la cuenta, y se muestran aparte
+        z = (r.W_a.w * r.phi).sum(1) + f["sesgo"][-1]
+        d = f["temp"][-1] * np.log(np.maximum(r.pi, 1e-300)) - z
+        d -= d.mean()
+        solo_lectura = getattr(r.ejes, "averigua", 0) in (0, None) and (r.ram is None or r.ram.turnos is None) and getattr(r.ram, "actos", None) is None
+        if solo_lectura and np.abs(d).max() > 1e-6 and r.pi.min() > 1e-200:
             raise RuntimeError("la suma de los aportes no da la probabilidad con que eligió")
+        f["otros"].append(np.where(np.abs(d) < 1e-6, 0.0, d))
         W = r.red.W
         lee = np.vstack([r.W_a.w, r.w_c.w])
         dA = tm.dA if tm.dA is not None else np.zeros_like(lee)
@@ -284,12 +302,12 @@ class Tramo:
         out = {"nombre": self.nombre, "t0": self.t0, "T": len(f["a"]), "cuadro": f["cuadro"]}
         for k in ("x", "h1", "h2", "pred", "pi"):
             out[k] = b64(np.array(f[k], np.uint8))
-        for k in ("a", "s", "estado", "evento", "intento"):
+        for k in ("a", "hace", "s", "estado", "evento", "intento"):
             out[k] = b64(np.array(f[k], np.int8))
         ap = np.array(f["aporte"])
         esc = float(np.abs(ap).max()) or 1.0
         out["aporte"], out["aporte_escala"] = b64(np.rint(ap / esc * 32767).astype(np.int16)), esc
-        for k in (*PANEL, "lugar", "sesgo", "temp"):
+        for k in (*PANEL, "lugar", "sesgo", "otros", "temp"):
             out[k] = b64(np.array(f[k], np.float32))
         out["con"] = {}
         for k, (i, v) in self.con.items():
@@ -310,7 +328,7 @@ def _g(nombre: str, n: int, celdas: list[str] | None = None) -> dict:
 
 
 LADO3 = ["izquierda", "quieta", "derecha"]
-NOMBRES = {"atrapar": "Atrapar", "espejo": "El contrario"}
+NOMBRES = {"atrapar": "Atrapar", "espejo": "El contrario", "atrapar mudo": "Atrapar", "atrapar espejo mudo": "El contrario", "pong' mudo": "Pong"}
 SIMBOLOS = {"atrapar": ["—", "pelota a la izquierda", "pelota encima", "pelota a la derecha"],
             "carro": ["inclinado a la izquierda, cae a la izquierda", "inclinado a la derecha, cae a la izquierda", "inclinado a la izquierda, cae a la derecha",
                       "inclinado a la derecha, cae a la derecha"],
@@ -343,6 +361,9 @@ def completar(G: list[dict], n: int, actos: list[str], extra_: int) -> list[dict
 
 
 def cuadro_de(juego: str, m) -> list:
+    if juego == "pong":
+        o, c = m.observar(), m.cfg
+        return [int(o.bola), *[round(float(v), 3) for v in (o.bx / c.ancho, o.by / c.alto, o.py / c.alto, c.paleta / c.alto)]]
     c = m.cuadro()
     if juego == "breakout":
         o = m._obs
@@ -358,16 +379,25 @@ class VidaDesafios:
     """Una vida de desafíos en secuencia (exp_desafios.vivir), contra la que midió el núcleo."""
     actos = LADO3
 
-    def __init__(self, guion: str, semilla: int, medida: Path):
-        self.C = XE.criterios(guion)[1]
-        self.semilla = semilla
+    def __init__(self, guion: str, semilla: int, medida: Path | None = None, red: str = "default", vuelve: str = "", examina: tuple = ()):
+        """medida: la vida que midió el núcleo; sin ella, se corre acá. vuelve: el primer desafío, otra vez, al final de ese guion."""
+        self.C = XE.criterios(vuelve or guion)[1]
+        if vuelve:
+            g = self.C["guiones"][vuelve]
+            self.C["guiones"][guion] = {**g, "fases": [*g["fases"], g["fases"][0]]}
+        self.semilla, self.examina = semilla, examina
         self.G = X.guion(guion, semilla, self.C)
-        self.medida = json.loads(medida.read_text())
+        X.PG.VERSIONES["tomografo"] = X.CONDICIONES["_tomografo"] = {} if red == "default" else X.con_cuerpo(dict(X.CONDICIONES[red]), vuelve or guion)
+        if medida is None:
+            os.environ["BIOELASTIC_NUCLEO"] = "1"
+            self.medida = json.loads(json.dumps(X.vivir_motor(guion, "_tomografo", semilla, self.C)))
+        else:
+            self.medida = json.loads(medida.read_text())
         self.m = D.MundoDesafios(self.G, semilla, self.C["guiones"][guion].get("ojo", "comun"))
         self.pasos = self.medida["pasos"]
 
     def agente(self):
-        return D.agente(self.semilla, "default", self.m.ojo)
+        return D.agente(self.semilla, "tomografo", self.m.ojo)
 
     def fin(self) -> bool:
         return self.m.fin
@@ -387,17 +417,22 @@ class VidaDesafios:
         return cuadro_de(self.juego(), self.m.j.m)
 
     def grupos(self) -> list[dict]:
-        return completar(grupos_ojo(self.juego()), self.m._obs.lineas.size + 3, self.actos, 2)
+        desde = int(self.m.d.get("desde") or 0)
+        antes = [{**_g("Líneas de otros juegos", desde), "sobra": True}] if desde else []
+        return completar([*antes, *grupos_ojo(self.juego())], self.m._obs.lineas.size + 3, self.actos, 2)
 
     def fases(self) -> list[dict]:
         return [{"t0": f["t0"], "t1": f["t1"], "domina": f.get("t_domina"), "juego": f["desafio"]["juego"], "nombre": NOMBRES[f["desafio"]["nombre"]]} for f in self.m.fases]
 
     def examenes(self) -> dict[str, dict]:
-        return {n: self.C["desafios"][n] for n in dict.fromkeys(d["nombre"] for d in self.G)}
+        return {n: self.C["desafios"][n] for n in dict.fromkeys(d["nombre"] for d in self.G) if not self.examina or n in self.examina}
 
     def examinar(self, ag, d: dict, pasos: int) -> float:
-        """La copia, con la rama que tenga abierta y sin poder buscar otra, juega sola y congelada."""
+        """La copia, con la rama que tenga abierta y sin poder buscar otra, juega sola y congelada. Hace cada cosa con el acto que esa rama tiene anotado."""
+        m = mapa(ag.red.ram.actos) if getattr(ag.red.ram, "actos", None) is not None else None
         ag.red.ram = None
+        if m is not None:
+            ag.red.que_hace = lambda a: m[a]
         return X.examinar(ag, d, self.semilla, pasos, self.m.ojo)["acierto"]
 
     def comprobar(self, ag, _) -> list[str]:
@@ -420,7 +455,7 @@ class VidaDesafios:
     def lo_comprobado(self) -> str:
         q = self.medida
         return (f"los {sum(f['n'] for f in q['fases'])} intentos uno por uno, la energía final, los {len(q['cambios'])} cambios de estado, los {len(q['ramas'])} hechos de las ramas "
-                f"y los {int(q['sueno']['eventos'])} eventos de aprendizaje")
+                + (f"y los {int(q['sueno']['eventos'])} eventos de aprendizaje de la corteza" if q['sueno']['eventos'] else ""))
 
 
 class VidaSuelta:
@@ -567,11 +602,11 @@ def grabar(caso: str) -> dict:
         raise SystemExit(f"{caso}: la vida grabada no es la medida: {mal[:6]}")
     print("   idéntica a la medida:", v.lo_comprobado(), flush=True)
     r = ag.red
-    return {"caso": caso, "titulo": c["titulo"], "version": "0.6.0", "semilla": v.semilla, "pasos": v.m.t, "comprobado": v.lo_comprobado(), "cada": CADA, "critico": r.periodo_critico,
+    return {"caso": caso, "titulo": c["titulo"], "version": c.get("version", "0.6.0"), "semilla": v.semilla, "pasos": v.m.t, "comprobado": v.lo_comprobado(), "cada": CADA, "critico": r.periodo_critico,
             "actos": v.actos, "simbolos": {j: SIMBOLOS.get(j) for j in {f["juego"] for f in v.fases()}}, "ocultas": [int(n) for n in r.red.sizes[1:3]], "ejes": len(r.phi) - r.n_entrada - len(r.h),
             "fases": v.fases(), "intentos": {"t": b64(np.array([x[0] for x in intentos], np.uint32)), "r": b64(np.array([x[1] for x in intentos], np.uint8))},
             "vida": {k: b64(np.rint(np.clip(np.array(x) * (1 if k == "estado" else 255), 0, 255)).astype(np.uint8)) for k, x in vida.items()}, "hechos": hechos, "ramas": ramas, "busca": busca, "maxima": maxima, "razones": razones, "caidas": caidas, "caidas_antes": c.get("caidas", 0),
-            "examenes": {"nombres": [NOMBRES[n] for n in D_ex], "claves": list(D_ex), "abierta": ex, "guardadas": sabe, "pasos": n_ex}, "K": K, "tramos": tramos}
+            "examenes": {"nombres": [NOMBRES[n] for n in D_ex], "claves": list(D_ex), "abierta": ex, "guardadas": sabe, "pasos": n_ex}, "K": K, "final": c.get("mapas", False), "tramos": tramos}
 
 
 # ---------------------------------------------------------------------- ¿y si…?
@@ -596,6 +631,10 @@ def cambiar(ag, cambio: str, letras: dict[str, int], grupos: list[dict]) -> str:
     if que == "congelar":
         red.plasticidad, red.capas = "congelada", []
         return "deja de aprender"
+    if que == "derecho":
+        n = len(red.ram.actos.mapa)
+        red.ram.actos.abrir(list(range(n)))
+        return "cada acto vuelve a hacer lo suyo"
     if que == "abrir":
         red.suf.poner(False)
         return "vuelve a aprender"
@@ -701,6 +740,18 @@ def pagina(caso: str) -> Path:
 
 
 CASOS = {
+    "mapa": {"titulo": "Lo recuerda, pero al revés", "version": "0.7.0 en prueba (hr_todo)", "examen": 1800, "cada_examen": 1000, "mapas": True,
+             "vida": lambda: VidaDesafios("familia_espejo_vuelve", 128351, red="hr_todo", vuelve="familia_espejo", examina=("atrapar mudo", "atrapar espejo mudo")),
+             "tramos": [("Recién nacida", 0, 120), ("Se dan vuelta los controles", 13_990, 14_190), ("Llega Pong y guarda", 24_360, 24_560), ("Vuelve Atrapar", 39_590, 40_040),
+                        ("Final de la vida", 52_490, 52_610)],
+             "lectura": [
+                 ("Se dan vuelta los controles sin aviso. A los 5 pasos nota que sus actos hacen lo contrario, cambia su mapa de actos y sigue acertando.", 14_055),
+                 ("Llega Pong. Guarda lo anterior en la rama A, y con ella el mapa dado vuelta. Como quedó guardada, A acierta 100 % en el contrario y 19 % en Atrapar.", 24_429),
+                 ("Vuelve Atrapar. A los 10 pasos nota que sus actos volvieron a ser los de siempre, y acierta 13 intentos seguidos.", 39_650),
+                 ("Lo que ve se parece a la rama A y la abre. Con A vuelve el mapa dado vuelta, y la red juega al revés.", 39_772),
+                 ("Falla dos veces y descarta A. Vuelve a lo que venía usando, pero el mapa cambia tres veces más y recién domina en el paso 42 610.", 39_802),
+                 ("Comprobado cambiando una sola cosa: con A abierta en ese mismo paso, pero con los actos derechos, acierta los 40 intentos siguientes; como fue, 14 de 40. "
+                  "Es la vida del acierto mediano al volver, entre 100.", None)]},
     "espejo": {"titulo": "Atrapar, su contrario y el regreso", "examen": 1800, "cada_examen": 500,
                "vida": lambda: VidaDesafios("espejo", 128499, RAIZ / "results" / "version06" / "espejo" / "v06" / "s128499.json"),
                "tramos": [("Recién nacida", 0, 180), ("Atrapar dominado y cambio de controles", 11_700, 12_140), ("El contrario dominado y regreso", 24_580, 25_320),
@@ -722,7 +773,7 @@ CASOS = {
                   ("La copia falla dos veces cerca y se descarta. La guardada no se toca. Esa caída es la única por azar.", 35_722),
                   ("Las 7 caídas desde entonces son iguales: el carro se sale por el borde derecho con el palo en pie. Lo que le falla es la posición, no el palo.", 39_108)]},
     "breakout": {"titulo": "Breakout", "acierto": "De los últimos 40 ladrillos rotos y pelotas perdidas, qué parte son ladrillos", "vida": lambda: VidaSuelta("breakout", 140307, 200_000),
-                 "tramos": [("Recién nacida", 0, 220), ("Llega al criterio", 78_800, 79_000), ("Da por sabido lo que sabe", 124_780, 124_980), ("Vuelve a aprender", 125_140, 125_340),
+                 "tramos": [("Recién nacida", 0, 220), ("Llega al criterio", 78_800, 79_000), ("Guarda a medias y prueba", 124_780, 124_980), ("Vuelve a aprender", 125_140, 125_340),
                             ("Final de la vida", 199_750, 200_000)]},
 }
 

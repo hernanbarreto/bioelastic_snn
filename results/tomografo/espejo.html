@@ -74,6 +74,7 @@ button[aria-pressed="true"] { background: var(--tinta); color: var(--sup); borde
 .rama strong { font-size: 1.125rem; }
 .rama.uso { box-shadow: inset 4px 0 0 var(--tinta); padding-left: 10px; }
 .rama.prueba { box-shadow: inset 4px 0 0 var(--cambia); padding-left: 10px; }
+.cuenta.mapa { color: var(--tinta); background: color-mix(in srgb, var(--cambia) 16%, transparent); padding: 4px 8px; }
 .cuenta { grid-column: 2 / -1; color: var(--tinta2); font-size: 0.8125rem; }
 .emp { display: grid; grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 3.6em; gap: 8px; align-items: center; font-size: 0.875rem; padding: 3px 0; line-height: 1.2; }
 .emp output { text-align: right; font-variant-numeric: tabular-nums; }
@@ -212,6 +213,7 @@ const TR = D.tramos.map(t => {
   const o = { ...t, con: {} };
   for (const k of ["x", "h1", "h2", "pred", "pi"]) o[k] = bytes(t[k]);
   for (const k of ["a", "s", "estado", "evento", "intento"]) o[k] = leer(t[k], Int8Array);
+  o.hace = t.hace ? leer(t.hace, Int8Array) : o.a; o.otros = t.otros ? leer(t.otros, Float32Array) : null;
   for (const k of [...PANEL, "lugar", "sesgo", "temp"]) o[k] = leer(t[k], Float32Array);
   o.aporte = leer(t.aporte, Int16Array); o.nf = o.aporte.length / o.T / A;
   for (const k in t.con) o.con[k] = { i: leer(t.con[k].i, Uint16Array), v: leer(t.con[k].v, Int8Array), escala: t.con[k].escala };
@@ -223,9 +225,12 @@ let q = 0, i = 0, anda = null, sel = null, explica = null, color = {}, ver = { p
 // ------------------------------------------------------------------ hechos
 function faseEn(t) { return D.fases.find(f => t < f.t1) || D.fases[D.fases.length - 1]; }
 function ramasEn(t) { let r = D.ramas[0][1]; for (const x of D.ramas) { if (x[0] > t) break; r = x[1]; } return r; }
+function daVuelta(m) { return m.map((a, k) => a === k ? "" : `${k === 1 && A === 3 ? "para quedarse quieta" : "para ir a la " + D.actos[k]} hace «${D.actos[a]}»`).filter(Boolean).join("; "); }
 function dicho([t, que, r, n]) {
   const R = r ? "la rama " + r : "", s = ramasEn(t);
   switch (que) {
+    case "actos": return s.mapa ? `Nota que sus actos hacen otra cosa: ${daVuelta(s.mapa)}` : "Nota que sus actos vuelven a hacer lo de siempre";
+    case "nada conocido": return "No reconoce nada de lo que ve";
     case "guarda": return `Da por sabido lo que sabe y guarda ${R}`;
     case "guarda a medias": return `Guarda a medias ${R}: deja lo que estaba aprendiendo sin darlo por sabido`;
     case "recuerda": { const b = D.busca.find(z => z[0] === t), c = b ? b[1].filter(z => z[5]).map(z => z[0]) : []; return c.length ? `Busca entre lo guardado: ${c.length === 1 ? "entra" : "entran"} ${c.join(", ")}` : "Busca entre lo guardado: no entra ninguna"; }
@@ -274,7 +279,11 @@ function dibujarVida() {
   letra(g, 12); g.textBaseline = "middle";
   D.fases.forEach((f, k) => {
     if (k % 2) { g.fillStyle = color.plano; g.fillRect(X(f.t0), y0 - 24, X(f.t1) - X(f.t0), y1 - y0 + 24); }
-    g.fillStyle = color.tinta; letra(g, 13, 600); g.textAlign = "left"; g.fillText(k > 1 && D.fases[0].nombre === f.nombre ? "Regreso" : f.nombre, X(f.t0) + 6, y0 - 13);
+    g.fillStyle = color.tinta; letra(g, 13, 600); g.textAlign = "left"; 
+    const cabe = X(f.t1) - X(f.t0) - 8; let n = k > 1 && D.fases[0].nombre === f.nombre ? "Regreso" : f.nombre;
+    if (g.measureText(n).width > cabe) n = n.replace(/^El /, "").replace(/^./, c => c.toUpperCase());
+    for (let px = 12; px > 9 && g.measureText(n).width > cabe; px--) letra(g, px, 600);
+    g.fillText(n, X(f.t0) + (g.measureText(n).width + 6 > cabe ? 3 : 6), y0 - 13);
   });
   letra(g, 12); g.strokeStyle = color.linea; g.lineWidth = 1; g.fillStyle = color.tinta2; g.textAlign = "right";
   for (const v of [0, 0.5, 1]) { g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(w - 4, Y(v)); g.stroke(); g.fillText(100 * v + (v === 1 ? "%" : ""), L - 5, Y(v)); }
@@ -321,6 +330,8 @@ function dibujarJuego(id = "juego", t = TR[q], k = i) {
     const u = w / 10; g.fillStyle = color.a3; for (let f = 0; f < 3; f++) for (let k = 0; k < 10; k++) if (c[5] >> (10 * f + k) & 1) g.fillRect(k * u + 1, (f + 1) * u + 1, u - 2, u - 2);
     g.fillStyle = color.tinta2; g.globalAlpha = 0.35; g.fillRect(c[2] * u + 1, c[3] * u + 1, u - 2, u - 2); g.globalAlpha = 1;
     g.fillStyle = color.tinta; g.beginPath(); g.arc((c[0] + 0.5) * u, (c[1] + 0.5) * u, u * 0.4, 0, 7); g.fill(); g.fillStyle = color.a2; g.fillRect(c[4] * u + 1, 9 * u + u * 0.3, u - 2, u * 0.5);
+  } else if (j === "pong") {
+    g.fillStyle = color.a2; g.fillRect(w * 0.93, h * (1 - c[3] - c[4] / 2), w * 0.035, h * c[4]); if (c[0]) { g.fillStyle = color.tinta; g.beginPath(); g.arc(w * 0.93 * c[1], h * (1 - c[2]), w * 0.035, 0, 7); g.fill(); }
   } else { g.fillStyle = color.tinta2; letra(g, 13); g.textAlign = "center"; g.fillText("Sin dibujo de este mundo", w / 2, h / 2); }
   if (r >= 0) { g.strokeStyle = r ? color.bien : color.mal; g.lineWidth = 5; g.strokeRect(2.5, 2.5, w - 5, h - 5); }
 }
@@ -383,9 +394,9 @@ function dibujarRed() {
     if (sel && mismo(p, sel)) { g.strokeStyle = color.tinta; g.lineWidth = 2; g.strokeRect(p.x - 1, p.y - 1, p.w + 2, p.h + 2); }
     hits.push({ ...p, v: txt });
   };
-  const nx = t.nx; let sobra = null, mas = 0;
-  P.x.forEach((p, j) => { const v = t.x[i * nx + j]; if (p.sobra) { sobra = p; mas = Math.max(mas, v); } else celda(p, v, pc(v / 255)); });
-  if (sobra) celda(sobra, mas, mas ? "alguna encendida" : "todas apagadas");
+  const nx = t.nx; const sob = new Map();
+  P.x.forEach((p, j) => { const v = t.x[i * nx + j]; if (p.sobra) sob.set(p.x + "," + p.y, [p, Math.max((sob.get(p.x + "," + p.y) || [p, 0])[1], v)]); else celda(p, v, pc(v / 255)); });
+  sob.forEach(([p, m]) => celda(p, m, m ? "alguna encendida" : "todas apagadas"));
   P.m.forEach((p, j) => { const v = t.lugar[i * D.ejes + j]; celda(p, 255 * (v + 2) / 6, v.toFixed(2)); });
   P.h1.forEach((p, j) => { const v = t.h1[i * H1 + j]; celda(p, v, pc(v / 255)); });
   P.h2.forEach((p, j) => { const v = t.h2[i * H2 + j]; celda(p, v, pc(v / 255)); });
@@ -432,7 +443,8 @@ function panel() {
   $("fase").textContent = f.nombre + (D.fases.indexOf(f) > 1 && D.fases[0].nombre === f.nombre ? ", regreso" : "");
   const pi = Array.from({ length: A }, (_, k) => t.pi[i * A + k] / 255), a = t.a[i], m = pi.indexOf(Math.max(...pi));
   barras("actos", D.actos.map((n, k) => [n, pi[k], k === a]));
-  $("eligio").textContent = a === m ? `Eligió ${D.actos[a]}, su preferido.` : `Eligió ${D.actos[a]} por azar: prefería ${D.actos[m]}.`;
+  const hz = t.hace[i];
+  $("eligio").textContent = (hz !== a ? `Quiso ${D.actos[a]} y, según el mapa de sus actos, hizo ${D.actos[hz]}. ` : "") + (a === m ? `Eligió ${D.actos[a]}, su preferido.` : `Eligió ${D.actos[a]} por azar: prefería ${D.actos[m]}.`);
   $("abierto").textContent = ["Aprendizaje abierto", "Aprendizaje abierto", "Aprendizaje cerrado", "Aprendizaje cerrado", "Aprendizaje abierto en una copia"][e];
   $("porque").textContent = [`Período crítico: hasta el paso ${N(D.critico)} aprende siempre.`,
     `Todavía no da por sabido lo que sabe. Para guardarlo entero y descansar pide unos ${N(t.pide[i])} pasos seguidos sin fallar. Le faltan ${N(t.pide[i] * (1 - ev))}. Cada fallo le resta ${pc(RESTA)} de la evidencia.`,
@@ -450,10 +462,12 @@ function panel() {
     const bu = D.busca.filter(z => z[0] === T).map(z => z[1].find(y => y[0] === n)).filter(Boolean)[0];
 
     const x = el("div", null, "sabe"); D.examenes.claves.forEach((c, k) => { const u = (G[n] || []).filter(z => z[1] === c && z[0] <= T).pop(); if (u) { const l = el("span"), p = el("i"); p.style.background = `var(--s${k + 1})`; l.append(p, `${D.examenes.nombres[k]} ${pc(u[2])}`); x.append(l); } }); d.append(x);
+    const rm = s.R.find(y => y[0] === n)[2]; if (rm) { const p = el("p", null, "cuenta mapa"); p.append(el("strong", "Guardada con los actos cambiados: "), daVuelta(rm) + "."); d.append(p); }
     if (bu) d.append(el("p", (bu[2] == null ? `Parecido ${bu[1].toFixed(3)}, sin corte propio` : `Parecido ${bu[1].toFixed(3)}, pide ${bu[2].toFixed(3)}`) + (bu[4] ? ": recién dejada." : bu[5] ? (bu[3] ? ": entra." : ": entra porque se guardó viendo otra cosa.") : bu[2] != null && !bu[3] ? `: no entra, faltó ${(bu[2] - bu[1]).toFixed(3)}.` : ": no entra."), "cuenta"));
     R.append(d);
   }
-  if (s.R.length && D.examenes.claves.length) R.append(el("p", "A la derecha, cuánto acierta cada rama jugando sola.", "sec"));
+  if (s.mapa) $("rtexto").textContent += ` En uso, ${daVuelta(s.mapa)}.`;
+  if (s.R.length && D.examenes.claves.length) R.append(el("p", D.final ? "A la derecha, cuánto acierta cada rama jugando sola, con los actos como los tiene guardados." : "A la derecha, cuánto acierta cada rama jugando sola.", "sec"));
   // anticipación: lo que dijo en el paso anterior contra lo que llegó en este
   const z = t.s[i];
   if (i > 0) { barras("anticipa", Array.from({ length: 4 }, (_, k) => [S ? corto(S[k]).replace("/", ", ") : "" + (k + 1), t.pred[(i - 1) * 4 + k] / 255, k === z])); }
@@ -486,9 +500,10 @@ function porque() {
   const c = $("contra"); if (c.children.length !== A) { c.textContent = ""; D.actos.forEach((n, k) => { const x = el("button", n); x.onclick = () => { explica = explica === k ? null : k; porque(); }; c.append(x); }); }
   [...c.children].forEach((x, k) => x.setAttribute("aria-pressed", k === a));
   const F = partes().map(([n, x, y]) => { let s = 0; for (let j = x; j < y; j++) s += dif(j); return [n, s]; }), ex = (t.sesgo[i * A + a] - t.sesgo[i * A + b]) / te; if (Math.abs(ex) > 5e-4) F.push(["Ganas de explorar", ex]);
+  const ot = t.otros ? (t.otros[i * A + a] - t.otros[i * A + b]) / te : 0; if (Math.abs(ot) > 5e-4) F.push(["Turnos, averiguar y tantear", ot]);
   const total = F.reduce((s, f) => s + f[1], 0); empujes("grupos", F.filter(f => Math.abs(f[1]) >= 5e-3).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])));
   const U = Array.from({ length: t.nf }, (_, j) => [j, dif(j)]).sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 6); empujes("unos", U.map(([j, v]) => [origen(j), v]));
-  $("suma").textContent = `Suma ${total < 0 ? "−" : "+"}${Math.abs(total).toFixed(2)}: ${D.actos[a]} es ${Math.exp(Math.abs(total)) > 1000 ? "más de mil" : Math.exp(Math.abs(total)).toFixed(1)} veces ${total < 0 ? "menos" : "más"} probable que ${D.actos[b]}. Es la cuenta entera y exacta, no una estimación: al grabar se comprobó en cada paso que da la probabilidad con que eligió.`;
+  $("suma").textContent = `Suma ${total < 0 ? "−" : "+"}${Math.abs(total).toFixed(2)}: ${D.actos[a]} es ${Math.exp(Math.abs(total)) > 1000 ? "más de mil" : Math.exp(Math.abs(total)).toFixed(1)} veces ${total < 0 ? "menos" : "más"} probable que ${D.actos[b]}. ${Math.abs(ot) > 5e-4 ? "Lo que lee la red es exacto; los turnos, averiguar y tantear son lo que falta para llegar a la probabilidad con que eligió." : "Es la cuenta entera y exacta, no una estimación: al grabar se comprobó en cada paso que da la probabilidad con que eligió."}`;
 }
 function condiciones() {
   const t = TR[q], T = t.t0 + i, z = (D.razones || {})[T], H = D.hechos.filter(h => h[0] === T), c = $("condiciones"); c.textContent = ""; $("cajacond").hidden = !z || !H.length; if ($("cajacond").hidden) return;
