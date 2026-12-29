@@ -1907,7 +1907,7 @@ class CerebroTasas(AprendizTresFactores):
         if self._con_turnos():
             self.ram.turnos.actua(self.W_a.w, self.phi, logit)
         logit = logit + sesgo
-        if self.ejes is not None and self.ejes.averigua:
+        if self.ejes is not None and self.ejes.averigua and not self.sabe:         # donde lo que sabe alcanza no hay nada que averiguar
             self.ejes.averiguar(logit)
         if self.w_exp > 0:
             logit = logit + self._sesgo_explorar()

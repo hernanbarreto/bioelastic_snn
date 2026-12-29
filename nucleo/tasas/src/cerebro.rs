@@ -1767,7 +1767,8 @@ impl Cerebro {
         for (l, s) in self.logit.iter_mut().zip(sesgo) {
             *l += s;
         }
-        if let Some(m) = self.ejes.as_ref().filter(|m| m.averigua > 0.0) {
+        // donde lo que sabe alcanza no hay nada que averiguar
+        if let Some(m) = self.ejes.as_ref().filter(|m| m.averigua > 0.0 && !self.sabe()) {
             m.averiguar(&mut self.logit);
         }
         if self.expl.is_some() {
