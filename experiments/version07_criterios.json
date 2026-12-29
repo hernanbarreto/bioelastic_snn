@@ -447,5 +447,10 @@
   "sigue_igual": "semillas, brazos, medidas y regla",
   "espera": false,
   "como": "los brazos están escritos enteros, con marco = 6; en un_eje se les pone marco = 6 / 2 = 3 a los tres (exp_version07.py, un_eje). Es lo que hace el default nuevo (agent/marco-ejes, 1244c4f7), que solo cambia ese valor: con un eje es 6 / 1 y los demás mundos no cambian"
+ },
+ "orden_nuevo": {
+  "cuando": "2026-12-29, con w4, elegir, los permutados, las tres familias, la secuencia y pong ya leídos, acrobot corriendo sin leer, y ninguna vida de w4_largo ni de la vuelta corrida",
+  "que": "w4_largo corre ya, en paralelo. Después de acrobot van la vuelta a Atrapar y la ampliación de cambio_par, y recién ahí los demás mundos en el orden de antes",
+  "por_que": "W4 es lo único que frena solo, y conviene saberlo primero. Cambia el orden y no lo que se mide: semillas, brazos, medidas y reglas son las mismas"
  }
 }
