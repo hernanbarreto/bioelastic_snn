@@ -262,6 +262,13 @@ fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones
     if mira {
         r["fallos"] = json!(fallos);
     }
+    if std::env::var_os("BIOELASTIC_SORTEOS").is_some() {
+        for k in [0, 2, 4, 8, -1, -2] {
+            let mut q = ag.clone();
+            q.cerebro.sorteo = k;
+            r["sorteos"][k.to_string()] = examinar(&q, nace(c.semilla + 500_000), false, 4 * c.examen);
+        }
+    }
     for (nombre, sin_azar) in [("azar", false), ("mejor", true)] {
         if c.examen > 0 {
             r["examen"][nombre] = examinar(&ag, nace(c.semilla + 500_000), sin_azar, c.examen);

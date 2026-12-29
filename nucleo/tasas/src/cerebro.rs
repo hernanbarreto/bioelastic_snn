@@ -147,6 +147,9 @@ pub struct ConfCerebro {
     /// Prueba menos en el peligro conocido (candidata).
     #[serde(default)]
     pub cuida: bool,
+    /// El mismo azar, sin rachas: hace el acto que más debe (candidata).
+    #[serde(default)]
+    pub reparte: bool,
     /// De dónde sale lo que falta: energia, fallo, ambos o margen.
     #[serde(default = "por_energia")]
     pub pulso_por: String,
@@ -462,6 +465,11 @@ pub struct Cerebro {
     pub falta: f64,
     /// Diagnóstico: en el próximo acto hace lo que prefiere, con el azar ya sorteado.
     pub forzar: bool,
+    /// Diagnóstico: cómo sortea. 0, en cada paso; k > 0, el mismo sorteo k pasos; -1, el opuesto cada dos; -2, reparte: hace el acto que más debe.
+    pub sorteo: i64,
+    previo_u: f64,
+    va: i64,
+    debe: Vec<f64>,
     pub(crate) pi: Vec<f64>,
 }
 
@@ -789,6 +797,10 @@ impl Cerebro {
             v_cuad: 0.0,
             falta: 1.0,
             forzar: false,
+            sorteo: 0,
+            previo_u: 0.5,
+            va: 0,
+            debe: vec![0.0; n_acc],
             pi: vec![0.0; n_acc],
             red,
             g,
@@ -1792,7 +1804,13 @@ impl Cerebro {
             let (u, max) = (1.0 / self.n_acc as f64, self.pi.iter().copied().fold(f64::NEG_INFINITY, f64::max));
             self.confianza += ((max - u) / (1.0 - u) - self.confianza) / self.c.tau;
         }
-        let u = self.rng.uniforme01() * (1.0 - 1e-12);
+        let mut u = self.rng.uniforme01() * (1.0 - 1e-12);
+        if self.sorteo > 0 && self.va % self.sorteo != 0 {
+            u = self.previo_u;
+        } else if self.sorteo == -1 && self.va % 2 == 1 {
+            u = (1.0 - self.previo_u) * (1.0 - 1e-12);
+        }
+        (self.previo_u, self.va) = (u, self.va + 1);
         let mut acum = 0.0;
         let mut a = self.n_acc;
         for (i, p) in self.pi.iter().enumerate() {
@@ -1803,6 +1821,13 @@ impl Cerebro {
             }
         }
         assert!(a < self.n_acc, "la probabilidad acumulada no llega a 1");
+        if self.sorteo == -2 || self.c.reparte && temperatura > 1e-3 {
+            for (d, p) in self.debe.iter_mut().zip(&self.pi) {
+                *d += p;
+            }
+            a = (0..self.n_acc).fold(0, |b, i| if self.debe[i] > self.debe[b] { i } else { b });
+            self.debe[a] -= 1.0;
+        }
         if std::mem::take(&mut self.forzar) {
             a = self.preferido();
         }

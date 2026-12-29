@@ -24,6 +24,8 @@ PIEZAS = {"A": "perdona", "B": "propio", "C": "cae", "E": "examina", "G": "cobra
 def brazo(b: str) -> dict:
     if b == "hr":                           # la vigente escrita entera: tiene que dar lo mismo que sin argumentos
         return dict(HR)
+    if b.startswith("R"):                   # R: el azar repartido; R y más letras: con esas piezas
+        return {**(HR if b == "R" else brazo(b[1:])), "reparte": True}
     if b.startswith("V"):                   # V: prueba menos en el peligro conocido; V y una letra más: con esa pieza
         return {**(HR if b == "V" else brazo(b[1:])), "cuida": True}
     return {} if b == "base" else {**HR, "suficiencia": {"evidencia": True, **{PIEZAS[p]: True for p in b}}}
@@ -74,7 +76,7 @@ def vida(m: str, b: str, s: int) -> dict:
 
 def verificar(m: str) -> None:
     from verificar_nucleo_necesaria import diferencias
-    for b in ("V", "VEL"):
+    for b in ("R", "REL"):
         r = []
         for motor in "01":
             os.environ["BIOELASTIC_NUCLEO"] = motor

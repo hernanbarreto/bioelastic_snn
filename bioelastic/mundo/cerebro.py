@@ -437,7 +437,7 @@ class CerebroTasas(AprendizTresFactores):
                  soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto",
                  horizonte: float | str = "defecto", recorte: float = 5.0,
                  consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
-                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", cuida: bool = False,
+                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", cuida: bool = False, reparte: bool = False,
                  logro: dict | None = None, separa: bool | str = "defecto"):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
@@ -537,6 +537,9 @@ class CerebroTasas(AprendizTresFactores):
         self._desobedecio = False
         # cuida (candidata; registro 6.45): el peligro conocido. Cuando el estado vale menos de lo habitual y lo que anticipa se cumple, prueba menos: tanto
         # menos cuanto más bajo, y nada a un desvío estándar. Si lo que anticipa falla, el mundo cambió y prueba como siempre
+        # reparte (candidata; registro 6.45): el mismo azar, sin rachas. Cada acto acumula la probabilidad que le tocaba y no usó; sale el que más debe, como
+        # neuronas que integran hasta el umbral y compiten. Cada acto sale tantas veces como antes, pero los desvíos no se amontonan
+        self.reparte, self.debe = bool(reparte), np.zeros(n_acciones)
         self.cuida, self.v_media, self.v_cuad = bool(cuida), 0.0, 0.0
         self.w_exp = float(explorar)
         self.tau_exp = float(tau_explorar)
@@ -1891,6 +1894,10 @@ class CerebroTasas(AprendizTresFactores):
         pi = np.exp(z)
         pi /= pi.sum()
         a = int(np.searchsorted(np.cumsum(pi), self.rng.random() * (1 - 1e-12)))
+        if self.reparte and temperatura > 1e-3:
+            self.debe += pi
+            a = int(np.argmax(self.debe))
+            self.debe[a] -= 1.0
         self._desobedecio = self._desobedecio or bool(logit[a] < logit.max())          # hizo algo distinto de lo que prefería
         self.pi = pi
         if self.pulso_por == "margen":
