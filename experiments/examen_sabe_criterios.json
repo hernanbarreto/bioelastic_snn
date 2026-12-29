@@ -136,5 +136,12 @@
   "cuando": "2026-12-29, antes de correr ninguna vida de Buscar; W4 y CartPole leídos, vuelta corriendo y sin leer",
   "que": "en Buscar el peso del marco es 3 en cada uno de los dos ejes, en los tres brazos, en lugar de 6",
   "por_que": "la 0.7.0 reparte ese peso entre los ejes (agent/marco-ejes, 1244c4f7, confirmado aparte con 200 pares). Con 6 ninguno de los brazos sería la red que se publica. Los demás mundos tienen un eje o ninguno y no cambian"
+ },
+ "resultado_vuelta": {
+  "leido": "2026-12-29, 200 vidas por brazo, una vez",
+  "dano": "examen_espejo: EL −0.088 [−0.130, −0.046] y QELD −0.094 [−0.139, −0.050] contra base; la parte que falla pasa de 0.028 a 0.116 y 0.122. Es daño por la regla 9, en los dos brazos",
+  "gana": "al 99.17 %, volver_40: EL +0.086 [0.010, 0.162], QELD +0.102 [0.022, 0.182]; examen_atrapar: +0.114 [0.023, 0.204] y +0.099 [0.002, 0.196]; volver_10 y vuelve_sabiendo, solo QELD",
+  "se_escribe": "cambia parte del espejo por parte de Atrapar; no que olvida menos",
+  "despues_de_leer": "diagnóstico en 40 de estas vidas (agent/cuerpo3): con el mapa de actos correcto el espejo da 0.988 en QELD y 0.985 en base. Lo sabe y lo juega con el mapa equivocado"
  }
 }
