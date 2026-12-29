@@ -1742,7 +1742,19 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 | Pasos del tercer juego | 9 440 | 8 766 | 11 390 | 8 522 | −918 [−2 032, 195] |
 | Energía de aprender | 0.610 | 0.335 | 0.500 | **0.259** | −0.351 [−0.371, −0.332] |
 
-  **Pérdida demostrada de los actos solos:** en el tercer juego tardan 1 946 pasos más [883, 3 009] y aciertan 0.050 menos [0.030, 0.070] en los primeros 100. Con el mapa no aparece. Lo que sabe es un examen congelado; la vuelta con la red viva se mide aparte.
+  **Pérdida demostrada de los actos solos:** en el tercer juego tardan 1 946 pasos más [883, 3 009] y aciertan 0.050 menos [0.030, 0.070] en los primeros 100. Con el mapa no aparece. Lo que sabe es un examen congelado; la vuelta con la red viva va enseguida.
+- **Atrapar vuelve, con la red viva: confirmado, y sigue siendo casi todo o nada.** Las mismas tres fases y una cuarta en que vuelve Atrapar; 200 pares, semillas 180000 a 180199, IC del 97.5 %.
+
+| Medida al volver | 0.6.0 | Mapa | Actos | Juntas | Juntas menos la 0.6.0 |
+|---|---|---|---|---|---|
+| Primeros 40 intentos (principal) | 0.265 | 0.228 | 0.551 | **0.594** | +0.330 [0.273, 0.387] |
+| Primeros 10 intentos | 0.092 | 0.158 | 0.410 | **0.561** | +0.469 [0.417, 0.521] |
+| Contra su propia primera vez, primeros 40 | +0.050 | −0.014 | +0.336 | **+0.353** | +0.303 [0.246, 0.361] |
+| Vidas con 0.8 o más en los primeros 40 | 7 | 1 | 69 | **79** | de 200 |
+
+  - **Queda sin resolver:** 121 de 200 vidas no llegan a 0.8 en los primeros 40, y 44 aciertan 2 o menos de los primeros 10 (con la 0.6.0, 179). Una de las 200 no vuelve a dominar Atrapar; con la 0.6.0 lo dominan todas.
+  - **Las juntas no tienen pérdidas demostradas. El mapa sin los actos sí:** `nunca_visto` baja los primeros 40 de 0.309 a 0.228 (−0.081 [−0.122, −0.040]) contra ubicarse solo, y contra la 0.6.0 mejora menos sobre su primera vez (−0.063 [−0.106, −0.020]). Con los actos no aparece: juntas contra actos solos, +0.043 [−0.022, 0.109].
+  - **El examen congelado sigue sin predecir la vuelta de las juntas:** correlación 0.08; de las 128 vidas en que da menos de 0.8, 52 vuelven con 0.8 o más.
 
 - **Otros dos cambios de actos: los nota.** Tres actos rotados, 150 pares, semillas 161400 a 161549; dos permutados, 100 pares, 162000 a 162099. Ningún brazo muestra una pérdida demostrada.
 
