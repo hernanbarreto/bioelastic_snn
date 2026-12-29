@@ -50,6 +50,8 @@ def test_iguales_en_el_nucleo(cond):
 
 def test_juntas_actuan_las_dos():
     """En una vida corta con el espejo y con líneas nuevas, la forma entera no es la de ninguna de sus partes."""
+    if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
+        pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
     from bioelastic.mundo import nucleo
     if nucleo.shutil.which("cargo") is None and not nucleo._SO.exists():
         pytest.skip("sin núcleo")
