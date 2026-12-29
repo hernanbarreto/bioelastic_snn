@@ -46,6 +46,9 @@ pub struct ConfVida {
     /// Devuelve los pesos y las medias al final.
     #[serde(default)]
     pub estado: bool,
+    /// Solo diagnóstico: con qué pesos y sesgos nacen las ocultas, por capa. Con `eta` 0, quedan fijas.
+    #[serde(default)]
+    pub ocultas_dadas: Vec<(Vec<f32>, Vec<f32>)>,
 }
 
 /// Lo que queda de la red: para comparar con la referencia y para seguir una vida en otro lado.
@@ -167,7 +170,15 @@ impl Ventana for PongAnotado {
 fn vivir<M: Ventana>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Result<Value, String> {
     let mut m = nace(c.semilla);
     let mut ag = Agente::nuevo(&m, c.semilla, c.genes, c.cerebro, c.tendencia, fx)?.con_logro(&c.logro);
+    for (l, (w, b)) in c.ocultas_dadas.iter().enumerate() {
+        let r = &mut ag.cerebro.red;
+        let (iw, ib) = (r.forma.rw(l + 1), r.forma.rb(l + 1));
+        r.w[iw].copy_from_slice(w);
+        r.b[ib].copy_from_slice(b);
+    }
     let (mut spk, mut syn, mut vs) = (0.0, 0.0, 0.0);
+    // actos que no son el que más vale, en el último quinto de la vida
+    let (mut otros, mut cuantos) = (0u64, 0u64);
     let mut serie = Vec::new();
     let mut registro: Vec<(usize, f64, f64, f64, f64)> = Vec::with_capacity(if c.registrar { c.pasos as usize } else { 0 });
     let mut sin_energia = None;
@@ -176,6 +187,10 @@ fn vivir<M: Ventana>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Res
         spk += s;
         syn += y;
         vs += s;
+        if 5 * t > 4 * c.pasos {
+            cuantos += 1;
+            otros += (a != mayor(&ag.cerebro.pi)) as u64;
+        }
         m.paso(a, s, y);
         m.anotar();
         if c.registrar {
@@ -193,6 +208,7 @@ fn vivir<M: Ventana>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Res
         }
     }
     let mut r = resumir(&m, &ag, spk, syn, serie, sin_energia, c.estado);
+    r["desvio"] = json!(otros as f64 / cuantos.max(1) as f64);
     if c.registrar {
         r["registro"] = json!(registro);
     }

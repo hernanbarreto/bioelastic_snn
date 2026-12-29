@@ -1,0 +1,16 @@
+{
+ "pregunta": "¿El marco propio estorba en buscar, y por qué?",
+ "fecha": "2026-12-29, antes de correr ninguna semilla desde la 151500",
+ "de_donde_sale": "diag_credito.py, semillas 151400 a 151429: de once cambios, sacar el marco es el único cuyo intervalo no toca el cero a favor (+0.187 eligiendo lo mejor)",
+ "mundo": "buscar.py en el núcleo, 50 000 pasos; la copia congelada juega 9 000 pasos en un mundo nuevo, con su azar y eligiendo lo mejor",
+ "semillas": [151500, 151600],
+ "confirmacion": {"brazos": ["base", "sin marco"], "regla": "el marco estorba si sin marco es mejor viviendo y eligiendo lo mejor, con el intervalo pareado del 95 % entero del lado bueno en las dos", "lectura": "una vez, con las 100"},
+ "causas": {
+  "solo eje 1, solo eje 2": "si un eje solo también estorba, no es que junte los dos",
+  "marco 3, marco 1": "si estorba menos con menos peso, tapa a los demás rasgos: los rasgos del marco pesan 6 y la norma del paso los paga todos",
+  "marco sorteado": "si coordenadas al azar estorban igual, lo que daña es el peso y no lo que aprende",
+  "marco comun": "con las coordenadas comunes a todas las ramas",
+  "sin ramas": "el mismo marco, sin ramas ni suficiencia"
+ },
+ "nota": "las causas son diseño: orientan el arreglo, no lo deciden"
+}
