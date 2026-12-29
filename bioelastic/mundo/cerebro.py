@@ -256,6 +256,7 @@ trazas): k_temp_valencia y k_temp_activacion, k_plast_activacion, lam, eta_criti
 """
 from __future__ import annotations
 
+import math
 from collections import deque
 
 import numpy as np
@@ -293,6 +294,7 @@ SOLTAR, MARCO = 0.01, 6.0
 REPASO_DEFECTO = {**SUENO_DEFECTO, "goteo": True}
 # lo que la 0.6.0 le suma a la red entera (registro 6.43): el horizonte que sale de cada cuánto le pasa algo, el repaso hacia atrás del camino que llevó a lo
 # que no esperaba, y el marco que vuelve a separar las cosas al abrir otra rama
+AUREA = 0.6180339887498949       # la parte áurea: ver parejo
 HORIZONTE_Y_REPASO = {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "separa": True}
 
 # lo que la 0.7.0 le suma (registro 6.43): el mapa, que es la onda que acomoda el marco, averiguar a dónde lleva cada acto, probar por turnos en lo que no reconoce y notar lo que
@@ -300,8 +302,13 @@ HORIZONTE_Y_REPASO = {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "s
 MAPA_Y_ACTOS = {"marco_onda": 8, "averigua": 12.0, "turnos": "nuevo", "nunca_visto": True, "actos": True}
 DE_RAMAS = ("separa", "turnos", "nunca_visto", "actos")
 
+# examinarse antes de darse por sabida, repartir el azar cuando ya sabe y descansar después de aprobar (registro 6.44 y 6.45). El interruptor del default es CON_EXAMEN; en una red
+# suelta, examen=True o False
+EXAMEN = {"examina": True, "llena": True, "descansa": True}
+CON_EXAMEN = False
+
 # con estos argumentos la red es la del default 0.6.0, bit a bit, con un eje o ninguno. Con dos o más, además marco = 6 y marco_ejes: la 0.6.0 no repartía el peso entre los ejes
-DEFECTO_060 = {"marco_onda": 0, "averigua": 0.0, "turnos": False, "nunca_visto": False, "actos": False}
+DEFECTO_060 = {"marco_onda": 0, "averigua": 0.0, "turnos": False, "nunca_visto": False, "actos": False, "examen": False}
 # con estos argumentos la red es la del default 0.5.0, bit a bit
 DEFECTO_050 = {**DEFECTO_060, "horizonte": 0.0, "consecuencia": False, "rastro": 0.0, "separa": False}
 # lo que la versión 0.5.0 cambió (README 6.41): con estos argumentos la red es la del default 0.4.0, bit a bit; sin ramas, el sueño vuelve solo
@@ -394,7 +401,11 @@ def resolver(c: dict) -> dict:
               and "reactivacion" not in sin and not any(c.get(k) for k in SIN_RECUERDOS)
               and (su == "defecto" or not su or ((su.get("goteo") or su.get("hasta_ramas")) and not su.get("reposo")))
               and (marco == "defecto" or not marco or bool(ejes)))
-    por = {"suficiencia": (dict(SUFICIENCIA), None), "ramas": (dict(RECUERDOS), 0), "sueno": (dict(REPASO_DEFECTO), SUENO_DEFECTO),
+    examen = c.pop("examen", "defecto")
+    examen = entera and (CON_EXAMEN if examen == "defecto" else bool(examen))
+    if c.get("reparte_sabe", "defecto") == "defecto":
+        c["reparte_sabe"] = examen
+    por = {"suficiencia": ({**SUFICIENCIA, **(EXAMEN if examen else {})}, None), "ramas": (dict(RECUERDOS), 0), "sueno": (dict(REPASO_DEFECTO), SUENO_DEFECTO),
            "soltar_por": ("siempre" if c.get("soltar", "defecto") == "defecto" else "anticipo", "anticipo"), "soltar": (SOLTAR, 0.0),
            "marco": (MARCO / len(ejes) if ejes else 0.0, 0.0)}           # con más ejes no pesa más: se reparte (marco_reparte_criterios.json)
     for k, (si, no) in por.items():
@@ -404,7 +415,7 @@ def resolver(c: dict) -> dict:
         c["marco_rama"] = bool(entera and c["marco"] and ejes)
     piden = {"marco_onda": c["marco"], "averigua": c["marco"], "actos": c["marco_rama"]}
     for k, no in {**DEFECTO_050, **dict.fromkeys(DE_RAMAS)}.items():
-        if c.get(k, "defecto") == "defecto":
+        if k != "examen" and c.get(k, "defecto") == "defecto":
             c[k] = {**HORIZONTE_Y_REPASO, **MAPA_Y_ACTOS}[k] if entera and piden.get(k, True) else no
     for k in DE_RAMAS:                          # son de las ramas; None: lo que ellas digan
         v = c.pop(k)
@@ -446,9 +457,9 @@ class CerebroTasas(AprendizTresFactores):
                  soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto", marco_onda: int | str = "defecto", averigua: float | str = "defecto",
                  horizonte: float | str = "defecto", recorte: float = 5.0,
                  consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
-                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia",
-                 logro: dict | None = None, separa: bool | str = "defecto", turnos: bool | str = "defecto", nunca_visto: bool | str = "defecto",
-                 actos: bool | str = "defecto"):
+                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", cuida: bool = False, reparte: bool = False,
+                 reparte_sabe: bool | str = "defecto", parejo: bool = False, logro: dict | None = None, separa: bool | str = "defecto", turnos: bool | str = "defecto",
+                 nunca_visto: bool | str = "defecto", actos: bool | str = "defecto", examen: bool | str = "defecto"):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -458,7 +469,8 @@ class CerebroTasas(AprendizTresFactores):
                           curiosidad=curiosidad, desconocido=desconocido, bajo_consumo=bajo_consumo, compuerta_accion=compuerta_accion, soltar=soltar,
                           soltar_por=soltar_por, marco=marco, marco_ejes=marco_ejes, marco_rama=marco_rama, horizonte=horizonte,
                           consecuencia=consecuencia, rastro=rastro, logro=logro, separa=separa, marco_onda=marco_onda, averigua=averigua,
-                          turnos=turnos, nunca_visto=nunca_visto, actos=actos))
+                          turnos=turnos, nunca_visto=nunca_visto, actos=actos, examen=examen, reparte_sabe=reparte_sabe))
+        reparte_sabe = c["reparte_sabe"]
         suficiencia, ramas, sueno, soltar, soltar_por, marco, marco_rama = (
             c[k] for k in ("suficiencia", "ramas", "sueno", "soltar", "soltar_por", "marco", "marco_rama"))
         horizonte, consecuencia, rastro, marco_onda, averigua = (c[k] for k in ("horizonte", "consecuencia", "rastro", "marco_onda", "averigua"))
@@ -545,6 +557,19 @@ class CerebroTasas(AprendizTresFactores):
             self._v_des = None          # V_u de la percepción anterior y la potencia de su entrada
             self._p_des = 1.0
         # explorar en la elección: el mismo crítico enseña a unas preferencias aparte, que solo sesgan la elección
+        self._desobedecio = False
+        # cuida (candidata; registro 6.45): el peligro conocido. Cuando el estado vale menos de lo habitual y lo que anticipa se cumple, prueba menos: tanto
+        # menos cuanto más bajo, y nada a un desvío estándar. Si lo que anticipa falla, el mundo cambió y prueba como siempre
+        # reparte (candidata; registro 6.45): el mismo azar, sin rachas. Cada acto acumula la probabilidad que le tocaba y no usó; sale el que más debe, como
+        # neuronas que integran hasta el umbral y compiten. Cada acto sale tantas veces como antes, pero los desvíos no se amontonan
+        # parejo (candidata): también sin rachas, y sin deuda. El sorteo no es una moneda por paso: avanza siempre lo mismo, la parte áurea de la vuelta, que
+        # es la que reparte más parejo cualquier intervalo. Con él elige según la política de ahora: lo que no hizo en otro momento no se arrastra
+        self.parejo, self.fase_u = bool(parejo), None
+        # reparte_sabe: solo cuando no aprende, en reposo o con una rama a prueba. Mientras aprende hace falta la moneda: el actor supone que cada acto salió con la
+        # probabilidad que le da la política, y repartido no es así; aprendiendo con él, CartPole no se domina
+        self.reparte_sabe = bool(reparte_sabe)
+        self.reparte, self.debe = bool(reparte), np.zeros(n_acciones)
+        self.cuida, self.v_media, self.v_cuad = bool(cuida), 0.0, 0.0
         self.w_exp = float(explorar)
         self.tau_exp = float(tau_explorar)
         self.silencio = bool(silencio)
@@ -911,7 +936,7 @@ class CerebroTasas(AprendizTresFactores):
             b, s, y = self.precios      # lo que gastó en el paso anterior, que el mundo ya cobró
             # la sorpresa es la de g3: el error de anticipación reciente pasó al habitual
             self.suf.paso(E - self._E_prev, b + s * self._spk + y * self._syn,
-                          self.error - self.error_lento > self.delta)
+                          self.error - self.error_lento > self.delta, E, self._desobedecio)
             self.cuenta["pasos_sabe"] = self.cuenta.get("pasos_sabe", 0) + int(self.sabe)
         else:
             antes = None
@@ -952,6 +977,8 @@ class CerebroTasas(AprendizTresFactores):
                 self.raro, self.t_mal = min(1.0, self.t_mal / self.tau), 0
             pasa = self._hubo != 0 if self.consecuencia else pasa
             self.comun += (da - self.comun) / self.tau
+        if self._hubo != 0 or (self.suf is not None and self.suf.fallo):
+            self._desobedecio = False           # empieza otro intento
         self._spk = 0
         self._syn = turno
         c = self.cuenta
@@ -1924,6 +1951,14 @@ class CerebroTasas(AprendizTresFactores):
             elif self.pulso_por == "margen":
                 falta = 1.0 - self.confianza
             temperatura = temperatura * (self.pulso + (1.0 - self.pulso) * falta)
+        if self.suf is not None and (self.suf.examen or (self.suf.serena and self.sabe)):
+            temperatura = 0.0               # se examina, o ya demostró que sin azar le va mejor
+        if self.cuida:
+            d = math.sqrt(max(self.v_cuad - self.v_media * self.v_media, 0.0))
+            if self.valor < self.v_media and self.error <= self.error_lento:
+                temperatura = temperatura * max(0.0, 1.0 - (self.v_media - self.valor) / max(d, 1e-9))
+            self.v_media += (self.valor - self.v_media) / self.tau
+            self.v_cuad += (self.valor * self.valor - self.v_cuad) / self.tau
         logit = self.W_a.w @ self.phi
         if self._con_turnos():
             self.ram.turnos.actua(self.W_a.w, self.phi, logit)
@@ -1939,7 +1974,18 @@ class CerebroTasas(AprendizTresFactores):
         z = z - z.max()
         pi = np.exp(z)
         pi /= pi.sum()
-        a = int(np.searchsorted(np.cumsum(pi), self.rng.random() * (1 - 1e-12)))
+        u = self.rng.random()
+        if self.parejo:
+            self.fase_u = u if self.fase_u is None else (self.fase_u + AUREA) % 1.0
+            u = self.fase_u
+        a = int(np.searchsorted(np.cumsum(pi), u * (1 - 1e-12)))
+        if self.reparte_sabe and not self.sabe:
+            self.debe[:] = 0.0          # aprendiendo no se debe nada
+        if (self.reparte or (self.reparte_sabe and self.sabe)) and temperatura > 1e-3:
+            self.debe += pi
+            a = int(np.argmax(self.debe))
+            self.debe[a] -= 1.0
+        self._desobedecio = self._desobedecio or bool(logit[a] < logit.max())          # hizo algo distinto de lo que prefería
         self.pi = pi
         if self.pulso_por == "margen":
             u = 1.0 / self.n_acciones

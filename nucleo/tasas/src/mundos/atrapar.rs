@@ -23,6 +23,7 @@ pub const LINEAS: usize = 3 * COLS - 1;
 /// Desde qué línea se dibuja la posición de la paleta.
 pub const CUERPO: usize = 2 * COLS - 1;
 
+#[derive(Clone)]
 pub struct Atrapar {
     pub(crate) c: Conf,
     pub(crate) eco: Economia,

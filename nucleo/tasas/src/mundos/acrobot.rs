@@ -25,6 +25,7 @@ const CAMPOS: usize = 11;
 const LINEAS: usize = 4 * CAMPOS;
 const VEL: [f64; 2] = [4.0 * PI, 9.0 * PI];
 
+#[derive(Clone)]
 pub struct Acrobot {
     pub(crate) c: Conf,
     pub(crate) eco: Economia,

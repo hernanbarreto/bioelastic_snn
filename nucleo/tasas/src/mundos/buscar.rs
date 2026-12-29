@@ -19,6 +19,7 @@ const EJE: usize = 3 * L - 1;
 const PAGA: f64 = 0.05;
 const CUESTA: f64 = 0.1;
 
+#[derive(Clone)]
 pub struct Buscar {
     c: Conf,
     eco: Economia,

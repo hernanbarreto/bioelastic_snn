@@ -7,6 +7,8 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2026-12-28 | Azar que baja y no baja con necesidad, sobre la 0.6.0 | 6 000 pares nuevos en W4 ([6.43](06c-resultados-6.36-a-6.43.md#643-la-060-horizonte-aprendido-y-repaso-hacia-atrás)) | Mueren 242 contra 124, +1.97 puntos [1.27, 2.66] | Ante reglas nuevas yerra más apuestas, y el azar vuelve entero cuando la energía ya bajó a 0.51 |
+| 2026-12-28 | Dejar de aprender cuando deja de mejorar | 300 vidas de diseño en W4 ([6.44](06c-resultados-6.36-a-6.43.md#644-por-qué-no-guarda-lo-que-sabe)) | Mueren 51 %, contra 2.7 % | Deja de mejorar no es que alcance |
 | 2026-12-28 | Más azar al practicar solo cuando una vuelta no mejoró | 200 vidas de diseño en Acrobot ([6.43](06c-resultados-6.36-a-6.43.md#643-la-060-horizonte-aprendido-y-repaso-hacia-atrás)) | No destraba: 20 trabadas, las mismas que sin eso | No aislada |
 | 2026-12-28 | El paquete de cuatro piezas para la 0.6.0, en W4 | 200 pares nuevos contra la 0.5.0 ([6.43](06c-resultados-6.36-a-6.43.md#643-la-060-horizonte-aprendido-y-repaso-hacia-atrás)) | Mueren 49 contra 6 y vive 4 240 pasos menos [2 900, 5 590] | El premio cuenta como acierto cada paso en que se cobra algo, y el azar que baja con un horizonte largo la deja fija. El piloto no había llegado a W4: desde ahora va primero |
 | 2026-12-28 | Segunda candidata: sin premio, el azar no baja con necesidad | 600 pares nuevos en W4 ([6.43](06c-resultados-6.36-a-6.43.md#643-la-060-horizonte-aprendido-y-repaso-hacia-atrás)) | Mueren 21 contra 6, +2.5 puntos [0.6, 4.4] | Se la eligió entre unas 20 formas con 200 semillas. El resto de la causa no está aislado |
