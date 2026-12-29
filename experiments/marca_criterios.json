@@ -1,0 +1,23 @@
+{
+ "cuando": "2026-12-29, antes de correr ninguna vida con estas semillas",
+ "que": "competir contra la propia mejor marca: la copia que practica usa una reserva imaginada, que baja con lo que gasta y solo se llena si llega gastando menos que su marca (nucleo/tasas/src/ramas.rs, Marca). La energía de verdad y la que resuelve no se tocan",
+ "base": "hr, la 0.6.0",
+ "brazos": {"base": "hr", "marca": "la marca es el cuantil 0.25 de los últimos 19 costos por cobro; tres vueltas por búsqueda", "control": "la misma búsqueda con la reserva imaginada y sin marca", "imposible": "la marca es el mínimo de los 19: exigirse lo que casi nunca se puede. Solo en MountainCar y en Acrobot"},
+ "ya_visto": "diseño con 23 vidas de Acrobot, 28000 a 28097, 15 elegidas por estar trabadas: salen 11 con marca y 3 con el control. CartPole 29000 a 29029 corrió entero y Pong 29000 en adelante en parte, antes de escribir esto y sin leerse: no se usan para decidir",
+ "mundos": {
+  "acrobot": {"primera": [420000, 420060], "ampliacion": [420060, 420120], "brazos": ["base", "marca", "control", "imposible"]},
+  "montana": {"primera": [421000, 421030], "ampliacion": [421030, 421060], "brazos": ["base", "marca", "control", "imposible"]},
+  "pong": {"primera": [422000, 422040], "ampliacion": [422040, 422080], "brazos": ["base", "marca", "control"]},
+  "carro": {"primera": [423000, 423040], "ampliacion": [423040, 423080], "brazos": ["base", "marca", "control"]}
+ },
+ "vidas": "sin elegir. Acrobot 400 000 pasos, MountainCar 200 000, Pong 150 000 y CartPole 50 000, sin ningún rival",
+ "medidas": {"vida_pasos": "pasos por llegada en la vida entera, contando también los intentos que no llegan", "vida_energia": "energía por llegada en la vida entera", "trabada": "termina, en el último cuarto, con una mediana de más de 130 pasos (solo Acrobot)", "llega": "parte de los intentos que llega desde que guarda por primera vez", "llega_peor": "el peor tramo de 50 intentos desde ahí"},
+ "decide": {
+  "gana": "en Acrobot, marca contra base: vida_pasos baja con el IC del 97.5 % entero del lado bueno, y terminan menos trabadas (prueba exacta sobre las que cambian, p < 0.025). Y lo mismo contra control: si no le gana al control, lo que ayuda es buscar más y no la marca",
+  "no_deja_de_resolver": "en Acrobot y MountainCar, llega de marca e imposible contra base: el lado malo del intervalo no pasa de 0.01; llega_peor, de 0.05. Si se demuestra una baja, no entra así",
+  "no_dana": "Pong (nivel, domina, acierto_final) y CartPole (domina, acierto_final, retorno), marca contra base, con la regla 9. Una pérdida demostrada frena la pieza hasta corregirla",
+  "imposible": "vida_energia de imposible contra base: cuánto cuesta buscar lo que no hay. Se informa"
+ },
+ "miradas": "dos como mucho por mundo; una sola ampliación, de todos sus brazos, si algo que decide queda en duda",
+ "que_falta_despues": "que la marca no dependa del 19 ni del 0.25, Python, y 3 000 pares de W4. Esto es diseño con criterio: orienta si vale la pena, no la hace entrar"
+}
