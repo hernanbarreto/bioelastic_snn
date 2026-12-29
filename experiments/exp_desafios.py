@@ -123,6 +123,9 @@ CONDICIONES["hr_actos"] = dict(CONDICIONES["hr"], ramas=dict(CONDICIONES["hr"]["
 CONDICIONES["hr_todo"] = dict(CONDICIONES["hr_nunca"], ramas=dict(CONDICIONES["hr_nunca"]["ramas"], actos=True))
 for _c in ("hr_actos", "hr_todo"):                    # y con el tanteo, que está apagado en todas las demás
     CONDICIONES[_c.replace("hr_actos", "hr") + "_tantea"] = dict(CONDICIONES[_c], ramas=dict(CONDICIONES[_c]["ramas"], tantea=True))
+# la deuda: cuenta un fallo si se vacía aunque siga llegando (suficiencia.py, reserva)
+for _c in ("hr", "hr_todo"):
+    CONDICIONES[_c + "_deuda"] = dict(CONDICIONES[_c], suficiencia={"evidencia": True, "reserva": True})
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
 _OPUESTOS = {"carro": ((0, 1),), "w4": ()}
 
@@ -306,6 +309,7 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
     borradas = []               # con mantenimiento: lo que sabía cada rama borrada y lo mejor que quedó, por desafío
     lectura, H = [], 0          # ramas solo en la acción: cada rama que alcanza, sola, al guardarla y al cerrar la secuencia
     cada, cobro = opc.get("serie", 0), COBRO.get(cond, 1.0)
+    sabia = ""                  # en el camino: al terminar cada intento, lo que sabe alcanza y no aprende
     while not m.fin:
         a = ag.paso(o)
         if ag.red.ram_accion and opc.get("examen") and len(ag.red.ram.historia) > H:
@@ -327,6 +331,8 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
             visto += (D.Interfaz(m.ojo).codificar(o, ag.accion) - visto) / 1000.0
         o = m.paso(a, ag.spikes * cobro, ag.sinapsis * cobro)
         fs += o.intento == 0
+        if o.intento >= 0 and G[k]["juego"] == "camino":
+            sabia += "01"[bool(ag.red.sabe)]
         if cada and m.t % cada == 0:
             c, w = cuentas(ag), pesos(ag.red)
             serie.append({"t": m.t, "fase": k, "fallos": int(fs), "E": o.E,
@@ -344,6 +350,9 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
                  "t_fallos": [t - f["t0"] for t, x in I if x == 0][:60], "t_racha": rachas(I, f["t0"]),
                  "E": o.E, **{q: c[q] - c0[q] for q in c},
                  "cambio_decide": float(np.linalg.norm(w[0] - w0[0]) / (np.linalg.norm(w0[0]) + 1e-12))}
+            if "por" in f:
+                r.update(por="".join(f["por"]), t_intentos=[t - f["t0"] for t, _ in I], gastado=list(f["gastado"]), sabia=sabia)
+                sabia = ""
             if not G[k].get("visita") and opc.get("examen"):
                 # lo que acaba de aprender, y todo lo visto tras los desafíos nuevos y al cerrar la secuencia
                 todo = k == len(opc["fases"]) - 1 or G[k]["nombre"] not in [d["nombre"] for d in G[:k]]

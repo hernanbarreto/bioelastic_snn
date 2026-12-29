@@ -37,6 +37,7 @@ from typing import NamedTuple
 import numpy as np
 
 from . import atrapar as AT
+from . import camino as CA
 from . import carro as CP
 from . import montana as MC
 from . import pong as PG
@@ -122,8 +123,32 @@ class _Carro(_Episodios):
         return super().paso(int(a == 2), spk, syn)
 
 
+class _Camino:
+    """El camino corto y el largo (camino.py). cerrado=True cierra el corto, y se ve. espejo=True deja el corto a la derecha.
+    pago: cuánto paga llegar; reserva: con cuánta energía empieza la fase, en lugar de la que traía."""
+
+    def __init__(self, d: dict):
+        self.espejo = bool(d.get("espejo", False))
+        c = CA.ConfigCamino()
+        self.m = CA.MundoCamino(dataclasses.replace(c, pago_acierto=float(d.get("pago", c.pago_acierto))), bool(d.get("cerrado", False)))
+        self.o = self.m.observar()
+
+    def ver(self):
+        return CA.codificar(self.o), CA.simbolo(self.o)
+
+    def paso(self, a, spk, syn):
+        self.o = o = self.m.paso(2 - a if self.espejo else a, spk, syn)
+        return -1 if o.r == 0.0 else int(o.r > 0)
+
+    def control(self) -> int:
+        a = CA.control(self.o)
+        return 2 - a if self.espejo else a
+
+
 def _crear(d: dict, semilla: int):
     j = d["juego"]
+    if j == "camino":
+        return _Camino(d)
     if j == "pong":
         return _Pong(d, semilla)
     if j == "carro":
@@ -148,12 +173,15 @@ class MundoDesafios:
         i = len(self.fases)
         self.d = self.guion[i]
         self.j = _crear(self.d, int(np.random.SeedSequence([self.semilla, 1234, i]).generate_state(1)[0]))
+        E = float(self.d.get("reserva", E))
         self.j.m.E = float(E)
         self.j.o = self.j.o._replace(E=float(E))
         self.g0 = self.j.m.gasto
         self.racha = 0
         self.fase = {"desafio": self.d, "t0": self.t, "t1": None, "domina": False, "intentos": []}
         self.fases.append(self.fase)
+        if self.d["juego"] == "camino":
+            self.fase["por"], self.fase["gastado"] = self.j.m.por, self.j.m.gastado
         self._obs = self._mirar(-1)
 
     def _mirar(self, intento: int) -> Obs:

@@ -265,6 +265,15 @@ sustituto de tasas no se trasladó a spikes ([6.1.5](06a-resultados-6.1-a-6.18.m
     - **El caso que lo mostró:** cuatro piezas juntas ganaban en casi todos los mundos y perdían en W4, 49 muertes de 200 contra 6. Sin una de ellas y con el azar atado a la
       necesidad, 21 de 600 contra 6.
 
+15. **Primero resolver; después, querer la forma más eficiente** (metadato: 2026-12-29). Las dos cosas van en ese orden, y la segunda no reemplaza a la primera.
+    - **No resolver no es una opción.** Una red que ahorra y no llega es peor que una que llega gastando de más. La eficiencia se mide solo donde se resuelve.
+    - **Entre dos formas que resuelven, es mejor la que usa menos tiempo y menos recursos,** y la red tiene que quererla: no alcanza con quedarse en una porque también llega.
+    - **La oportunidad se avisa.** Si aparece una forma mejor, la red recibe una señal como cualquier otra entrada, sin que nada le diga qué significa. No se le pide que vaya a
+      revisar por las dudas; se le pide que, al recibirla, elija la mejor.
+    - **Recordar y querer se miden por separado.** Volver a un camino corto que ya se usó puede ser memoria. Tomar uno que nunca se usó, cuando el largo ya sirve, es preferencia.
+    - **Cómo se mide:** cuánto resuelve, en todas las fases; en qué intento toma la forma corta después de la señal; qué parte de los intentos va por ella; y pasos y energía por
+      llegada contra el mínimo posible. El primer mundo hecho para esto es el camino ([8.1](08-trabajo-en-curso.md#81-trabajo-en-curso)).
+
 **Reorientación: necesidad, plasticidad y supervivencia** (metadato: 2026-12-19). La etapa 3
 enseñó cada capa con la etiqueta de la respuesta correcta transportada por reglas locales, el
 problema clásico del campo. El avance fue chico: la sonda de la capa 3 pasó de 27.49 % (H3d) a

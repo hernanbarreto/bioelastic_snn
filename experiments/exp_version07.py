@@ -182,6 +182,8 @@ if __name__ == "__main__":
         tanda = sys.argv[3] if len(sys.argv) > 3 else "primera"
         S, B = semillas(m, tanda), brazos(m)
         if que == "correr":
+            if m == "un_eje" and CR["un_eje_peso_repartido"]["espera"]:
+                raise SystemExit("un_eje espera el peso del marco repartido entre los ejes (version07_criterios.json, un_eje_peso_repartido)")
             correr(m, S, B)
         else:
             EN._guardar(SALIDA / f"informe_{m}_{tanda}.json", leer(m, S, B, pares()))

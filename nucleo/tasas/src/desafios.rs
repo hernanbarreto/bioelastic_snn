@@ -220,6 +220,7 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
     // diagnóstico, no cambia la vida: qué sabe cada rama sola, al guardarla y al cerrar cada fase
     let solas = std::env::var_os("BIOELASTIC_SOLAS").is_some();
     let (mut visto_hist, mut traza): (usize, Vec<Value>) = (0, Vec::new());
+    let mut sabia = String::new();          // en el camino: al terminar cada intento, lo que sabe alcanza y no aprende
     while !m.fin {
         let t = m.t;
         let (a, s, y) = ag.paso(&mut m);
@@ -276,6 +277,9 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
         }
         m.paso(a, s * c.cobro, y * c.cobro);
         fs += (m.intento == Some(0)) as u64;
+        if m.intento.is_some() && g[k].juego == "camino" {
+            sabia.push(if ag.cerebro.sabe() { '1' } else { '0' });
+        }
         if c.serie > 0 && m.t % c.serie == 0 {
             let (q, w) = (cuentas(&ag.cerebro), pesos(&ag.cerebro));
             let d = (m.t - ts) as f64;
@@ -298,6 +302,10 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
             "t_racha": rachas(i, f.t0), "E": m.energia(), "energia_aprender": q.energia - c0.energia, "repasos": q.repasos - c0.repasos,
             "reposo": q.reposo - c0.reposo, "sesgo": q.sesgo - c0.sesgo, "cambio_decide": cambio(&w[0], &w0[0]),
         });
+        if g[k].juego == "camino" {
+            (r["por"], r["t_intentos"], r["gastado"]) = (json!(f.por), json!(i.iter().map(|x| x.0 - f.t0).collect::<Vec<_>>()), json!(f.gastado));
+            r["sabia"] = json!(std::mem::take(&mut sabia));
+        }
         let nombre = g[k].nombre.as_str();
         if !g[k].visita && c.examen > 0 {
             let todo = k + 1 == c.n_fases || !g[..k].iter().any(|d| d.nombre == nombre);

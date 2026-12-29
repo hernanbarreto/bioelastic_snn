@@ -88,6 +88,25 @@
     `results/mundo/criterios_fase4b.json`.
   - Las líneas de la línea de base, en [8.4](#84-líneas-de-la-línea-de-base-en-pausa).
 
+**El camino: volver a lo corto y querer lo corto** (rama `agent/eficiente`; diseño, sin confirmar; regla 15 de [2.5](02-principios.md#25-plan-de-investigación-por-etapas)). Un pasillo con la llegada en las dos puntas, a 4 pasos por un lado y a 12 por el
+otro; llegar paga lo mismo. La red ve en qué casilla está y una de dos líneas, corto abierto o corto cerrado, sin que nada le diga qué significan. Cerrado, hay una pared en la mitad del tramo corto. Código en `bioelastic/mundo/camino.py` y
+`nucleo/tasas/src/mundos/camino.rs`, iguales bit a bit; banco en `experiments/exp_camino.py`. 30 vidas por fila, semillas 42000 a 42029.
+
+| Vida y red | Llega, al final | Va por el corto al recibir la señal: primer intento | Primeros 10 | Al final | Pasos por llegada, 1 es el mínimo |
+|---|---|---|---|---|---|
+| Ya lo conocía, 0.6.0 | 1.000 | 7 de 30 | 0.81 | **1.00** | 1.16 |
+| Ya lo conocía, con el mapa y los actos | 1.000 | 14 de 30 | 0.93 | **1.00** | 1.27 |
+| Solo conoce el largo, 0.6.0 | 0.998 | 0 de 30 | 0.00 | **0.00** | 3.37 |
+| Solo conoce el largo, con el mapa y los actos | 0.999 | 0 de 30 | 0.02 | **0.00** | 3.34 |
+
+- **Recuerda y vuelve.** Si ya usó el corto, al recibir la señal lo retoma en el segundo intento, mediana, y las 30 vidas terminan yendo siempre por ahí. Ve que la situación es la de antes y abre lo que había guardado.
+- **No quiere.** Si solo conoce el largo, ninguna vida se pasa al corto en unos 1 100 intentos, y gasta 0.011 de energía por llegada contra 0.004. No es que no pueda: recién nacidas, con los dos abiertos, las 30 terminan por el corto.
+- **Probarlo no alcanza.** 10 y 13 de las 30 lo tomaron alguna vez, hasta 24 veces en una vida, y siguieron por el largo. La causa se buscó en esas mismas vidas:
+    - **No es solo que el aprendizaje esté cerrado.** De 68 llegadas por el corto, 46 fueron con el aprendizaje abierto, y al intento siguiente volvieron al largo en 63. Una llegada no alcanza para cambiar lo que ya tiene muy aprendido.
+    - **Con la reserva llena casi no nota la diferencia.** Lo que cobra se corta en el tope, así que recupera justo lo que gastó: el premio al llegar por el corto es 0.007 y por el largo 0.043, contra 0.74 en los dos a media reserva.
+    - **El hambre sola no lo arregla.** Con el largo dominado, si llegar paga apenas lo que cuesta, ninguna de 120 vidas se pasa al corto, y la energía cae por debajo de cero. Sigue llegando siempre, así que no cuenta ningún fallo: lo que sabe «alcanza» aunque se esté quedando sin reserva.
+    - **Sin haber dominado el largo, sí.** Si la señal llega antes de que domine, 55 de 60 vidas terminan por el corto. Lo que la fija es haberse dado por satisfecha.
+
 ### 8.2 Limitaciones
 
 - Ningún proyecto con arquitectura cerebral llegó a razonar como una persona; este camino no tiene

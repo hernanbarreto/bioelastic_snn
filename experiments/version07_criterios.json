@@ -438,5 +438,12 @@
   "p100": "acierto en los primeros 100 intentos. Cuenta todos los intentos vividos, también los de prueba y los de los turnos. El juego termina apenas lo domina (40 aciertos seguidos en atrapar y esquivar, 60 en Pong); si eso pasa antes de los 100, los que faltan se cuentan como aciertos",
   "vivido": "lo mismo sin completar: solo los intentos que hubo, hasta 100. Es lo que se publica",
   "efecto": "con hr_todo, estorba última contra recién nacida: p100 +0.142, +0.080 y +0.108; vivido +0.136 [0.106, 0.165], +0.055 [0.035, 0.074] y +0.094 [0.072, 0.116]. Completar favorece a quien domina antes. En los primeros 40, que todas las vidas tienen y no piden completar: +0.185, +0.088 y +0.203, las tres demostradas"
+ },
+ "un_eje_peso_repartido": {
+  "cuando": "2026-12-29, antes de correr ninguna vida de un_eje de esta preinscripción",
+  "que": "la 0.7.0 reparte el peso del marco entre los ejes: 6 sobre la cantidad de ejes, en lugar de 6 en cada uno (agent/marco-ejes, confirmado aparte con 200 pares). un_eje tiene dos ejes y se corre con el peso repartido en todos los brazos",
+  "los_demas": "tienen un solo eje: 6 / 1 es lo de antes, y no cambian. Se comprueba con vidas idénticas antes de correr un_eje",
+  "sigue_igual": "semillas, brazos, medidas y regla",
+  "espera": true
  }
 }
