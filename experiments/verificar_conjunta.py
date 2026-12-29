@@ -1,8 +1,8 @@
 """Lo que se publica es lo que se midió: repite con este código vidas ya guardadas de la confirmación (README 6.43) y exige las mismas medidas.
 
-    python experiments/verificar_conjunta.py <results/conjunta/confirma> [vidas por mundo]
+    python experiments/verificar_conjunta.py [vidas por mundo] [results/conjunta/escalon1]
 
-La red de la 0.6.0 se pide sin argumentos y la de la 0.5.0 con DEFECTO_050, que es como se usan; las que tienen una pieza menos, escritas enteras.
+La red de la 0.6.0 se pide sin argumentos y la de la 0.5.0 con DEFECTO_050, que es como se usan; las que tienen una sola pieza, escritas enteras.
 """
 import json
 import pathlib
@@ -17,12 +17,13 @@ import exp_conjunta as J  # noqa: E402
 
 from bioelastic.mundo.cerebro import DEFECTO_050  # noqa: E402
 
-R, n = pathlib.Path(sys.argv[1]), int(sys.argv[2]) if len(sys.argv) > 2 else 3
-escrita, COMO = J.brazo, {"v05": dict(DEFECTO_050), "todo": {}}
+n, R = int(sys.argv[1]) if len(sys.argv) > 1 else 3, pathlib.Path(sys.argv[2]) if len(sys.argv) > 2 else J.N.RAIZ / "results" / "conjunta" / "escalon1"
+escrita, COMO = J.brazo, {"v05": dict(DEFECTO_050), "hr": {}}
 J.brazo = lambda b: dict(COMO[b]) if b in COMO else escrita(b)
 iguales = distintas = 0
-for m, (a, _) in J.C["confirmacion"]["mundos"].items():
-    for b in J.C["confirmacion"]["solo"].get(m, J.C["confirmacion"]["brazos"]):
+E = J.C["escalones"]["escalon_1"]
+for m, (a, _) in {"w4": E["w4"]["semillas"], **E["si_pasa"]["mundos"]}.items():
+    for b in E["brazos"] if m == "w4" else E["si_pasa"]["brazos"]:
         for s in range(a, a + (n if b in COMO else 1)):
             f = R / m / b / f"s{s}.json"
             if not f.exists():
