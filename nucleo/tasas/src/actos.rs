@@ -387,6 +387,18 @@ impl Actos {
         false
     }
 
+    /// Se abre otra rama y el cuerpo es el mismo: el mapa queda. Un cambio a prueba se resuelve con lo visto hasta acá.
+    pub fn sigue(&mut self) {
+        if let Some((antes, x, ..)) = self.prueba.take() {
+            if x >= 0.0 {
+                self.mapa = antes;
+            }
+        }
+        self.tanteo = None;
+        self.ultimos.clear();
+        self.de_nuevo();
+    }
+
     /// Se abre una rama que usaba otra asignación: lo que venía midiendo era con la otra.
     pub fn abrir(&mut self, mapa: &[usize]) {
         if self.mapa != mapa {

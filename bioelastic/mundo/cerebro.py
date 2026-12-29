@@ -1888,6 +1888,8 @@ class CerebroTasas(AprendizTresFactores):
     def _mis_actos(self, m: Actos, v: int, c: int, peso: float) -> None:
         """Si sus actos cambiaron, usa para cada cosa el que ahora la hace, y el marco vuelve a ser el de siempre. Si se desmiente, todo queda como estaba."""
         if m.vive(v, m.hizo, c, peso):
+            if m.cambio and self.ram.cuerpo:
+                self.suf.A = 0.0            # los fallos de antes eran de los actos
             if m.cambio:
                 m.W_antes = self.ejes.W.copy()
                 self.ejes.W[...] = self.ejes.lenta

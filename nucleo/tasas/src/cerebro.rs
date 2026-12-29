@@ -709,8 +709,8 @@ impl Cerebro {
                 if r.turnos && ejes.is_some() {
                     q.turnos = Some(Turnos::nuevos(nf, nf - 3 * c.marco_ejes.len(), c.marco, r.turnos_en_lo_nuevo));
                 }
-                if (r.tantea || r.repetido) && !r.actos {
-                    return Err("tantea y repetido: solo con actos".into());
+                if (r.tantea || r.repetido || r.cuerpo) && !r.actos {
+                    return Err("tantea, repetido y cuerpo: solo con actos".into());
                 }
                 if r.actos {
                     let Some(m) = ejes.as_mut().filter(|_| c.marco_rama) else { return Err("actos: solo con marco_rama".into()) };
@@ -1388,6 +1388,9 @@ impl Cerebro {
                     }
                     // sus actos cambiaron: usa para cada cosa el que ahora la hace, y el marco vuelve a ser el de siempre; si se desmiente, todo
                     // queda como estaba
+                    if r.actos.cambio && r.cuerpo {
+                        self.suf.as_mut().unwrap().a = 0.0; // los fallos de antes eran de los actos
+                    }
                     if r.actos.cambio {
                         r.actos.w_antes.clone_from(&m.w);
                         m.w.copy_from_slice(&m.lenta);

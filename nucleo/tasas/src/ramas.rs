@@ -36,6 +36,8 @@ pub struct ConfRamas {
     pub tantea: bool,
     /// Lo mismo visto otra vez dice menos.
     pub repetido: bool,
+    /// Qué hace cada acto es del cuerpo de ahora, y no de cada rama.
+    pub cuerpo: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
     pub turnos: bool,
     /// Los turnos, solo si lo que ve no es lo normal de ninguna otra guardada.
@@ -71,6 +73,7 @@ impl Default for ConfRamas {
             actos: false,
             tantea: false,
             repetido: false,
+            cuerpo: false,
             turnos: false,
             turnos_en_lo_nuevo: false,
             nunca_visto: false,
@@ -328,6 +331,7 @@ pub struct Ramas {
     vuelve: bool,
     /// Qué hace cada acto en la rama abierta.
     pub actos: Actos,
+    pub cuerpo: bool,
     /// La pone la red, si tiene marco.
     pub turnos: Option<Turnos>,
     en_lo_nuevo: bool,
@@ -462,6 +466,7 @@ impl Ramas {
             contrasta: c.contrasta,
             vuelve: c.vuelve,
             actos: Actos::nuevo(1, 1, 0, 1.0, false, false),
+            cuerpo: c.cuerpo,
             turnos: None,
             en_lo_nuevo: c.turnos_en_lo_nuevo,
             lados: Vec::new(),
@@ -881,7 +886,11 @@ impl Ramas {
         let visto = self.todas[i].visto.clone();
         self.abierta = self.t;
         self.cuenta = self.todas[i].cuenta;
-        self.actos.abrir(&self.todas[i].mapa);
+        if self.cuerpo {
+            self.actos.sigue();
+        } else {
+            self.actos.abrir(&self.todas[i].mapa);
+        }
         if let Some(l) = v.lenta.as_mut() {
             l.copy_from_slice(&self.todas[i].lenta);
         }

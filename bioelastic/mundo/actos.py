@@ -18,6 +18,10 @@ superar lo que la engañó. Mientras no se confirma, lo que se guarda en una ram
 Lo repetido (repetido=True). Los avisos sin motivo salían de ver muchas veces lo mismo: la misma línea, el mismo acto y el mismo efecto, veinte veces, no son
 veinte pruebas. Lo mismo otra vez vale la mitad; la tercera, un tercio. Y para volver atrás no alcanza con una sola vista, por rara que sea.
 
+El cuerpo (ramas.cuerpo=True; registro 6.46). Qué acto hace cada cosa es del cuerpo en este momento, no del recuerdo. El mapa viajaba con cada rama: la que
+sabía Atrapar se guardaba después de notar la inversión, con el mapa invertido, y al abrirla con el cuerpo derecho jugaba al revés, fallaba y se la descartaba.
+Con esto hay un solo mapa, y abrir una rama no lo toca. Y al notar un cambio, los fallos de antes no cuentan contra la rama abierta: eran de los actos.
+
 Tantear (tantea=True). A veces cambiaron y jugando no hay cómo saberlo: en Pong ve la pelota respecto de la paleta, y con los mandos invertidos la
 paleta queda contra un extremo y casi nada se mueve. Entonces prueba sus actos a propósito. Hacen falta las dos cosas: que lo que hace haya dejado de
 mover algo, y que lo que sabía haya dejado de alcanzar (suficiencia.py). Perder solo no es motivo, porque un juego más difícil también se pierde, y no
@@ -280,6 +284,15 @@ class Actos:
         if x < -alarma:
             self.prueba = None
         return False
+
+    def sigue(self) -> None:
+        """Se abre otra rama y el cuerpo es el mismo: el mapa queda. Un cambio a prueba se resuelve con lo visto hasta acá, porque las coordenadas de antes
+        eran de la otra rama. Lo que venía midiendo, de nuevo: era con las coordenadas de aquella."""
+        if self.prueba is not None and self.prueba[1] >= 0.0:
+            self.mapa = self.prueba[0]
+        self.prueba = self.tanteo = None
+        self.ultimos.clear()
+        self._de_nuevo()
 
     def abrir(self, mapa) -> None:
         """Se abre una rama que usaba otra asignación: lo que venía midiendo era con la otra."""
