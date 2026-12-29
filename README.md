@@ -116,6 +116,7 @@ Todos los valores son de la versión 0.6.0.
 | Atrapar | 100 | alcanzan el dominio | 100 % [96, 100] |
 | Atrapar | 100 | pasos hasta el dominio, mediana [p10, p90] | 3 010 [2 000, 4 160] |
 | Atrapar | 100 | acierto en el último quinto de la vida | 0.982 ± 0.001 |
+| Atrapar | 100 | estabilidad | 0 % [0, 4] |
 | Pong, dificultad fija | 200 | alcanzan el dominio | 100 % [98, 100] |
 | Pong, dificultad fija | 200 | pasos hasta el dominio, mediana [p10, p90] | 12 530 [9 440, 16 640] |
 | Pong, dificultad fija | 200 | acierto en el último quinto | 0.9985 ± 0.0007 |
@@ -123,6 +124,7 @@ Todos los valores son de la versión 0.6.0.
 | Pong, dificultad creciente | 200 | nivel alcanzado, de 30 | 16.1 ± 0.2 |
 | Pong ya dominado, 200 000 pasos sin cambios | 40 | acierto | 0.9990 ± 0.0006 |
 | CartPole ya dominado, 100 000 pasos sin cambios, 200 pasos por intento | 40 | acierto | 0.993 ± 0.002 |
+| CartPole ya dominado, 100 000 pasos sin cambios, 200 pasos por intento | 40 | vidas sin ningún fallo | 23 de 40 |
 | Pong con un cruce que cambia la regla | 100 | dominan la regla nueva | 100 % [96, 100] |
 | Pong con un cruce que cambia la regla | 100 | pasos en dominarla, mediana [p10, p90] | 5 500 [5 010, 6 490] |
 | Pong con un cruce que cambia la regla | 100 | acierto en los primeros 40 intentos al volver a la regla original | 0.999 ± 0.001 |
@@ -159,11 +161,11 @@ Mundo W4, 6 000 vidas de hasta 30 000 pasos.
 | Acierto al anticipar | 0.962 |
 | Acierto al anticipar con reglas nunca vistas | 0.904 |
 
-| [![Pong, dificultad creciente](results/galeria/v060_pong.gif)](results/version06/videos/pong_v060_s126585.mp4) |
-|---|
-| **Pong, dificultad creciente.** El intento con que alcanza cada nivel; llega al 16. Semilla 126585, de 200. |
+| [![MountainCar](results/galeria/vigente_mountaincar.gif)](results/version06/videos/mountaincar_v060_s126350.mp4) | [![Pong, dificultad creciente](results/galeria/v060_pong.gif)](results/version06/videos/pong_v060_s126585.mp4) |
+|---|---|
+| **MountainCar.** Últimos 4 000 pasos de la vida: 31 llegadas, 0 fallos; 88 de 100 vidas terminan sin fallos. Semilla 126350, de 100. | **Pong, dificultad creciente.** El intento con que alcanza cada nivel; llega al 16. Semilla 126585, de 200. |
 
-**Figura 1.** La imagen enlaza al video completo. Se muestra la vida más cercana a la mediana del nivel alcanzado, con la regla de elección escrita antes de mirar.
+**Figura 1.** Cada imagen enlaza al video completo. Se muestra la vida más cercana a la mediana de la medida de cada juego, con la regla de elección escrita antes de mirar.
 
 ## 5. Bancos públicos de aprendizaje continuo
 
