@@ -266,10 +266,10 @@ pub struct Practica {
     directa: bool,
     /// Practica mientras mejore, aunque no falle: la vuelta se adopta si cobró más por paso que la mejor anterior.
     mejora: bool,
-    /// Y practica cuando algo le salió más barato. `cobro`: en este paso cobró, y esto llevaba gastado actuando. `ensaya`: que repase lo que acaba de hacer.
+    /// Y practica cuando algo le salió más barato. `cobro`: en este paso cobró, y esto llevaba gastado actuando. `ensaya`: que repase lo que acaba de hacer, y con cuánta energía a lo sumo.
     pub ahorra: bool,
     pub cobro: Option<f64>,
-    pub ensaya: bool,
+    pub ensaya: Option<f64>,
     por_ahorro: bool,
     gastos: (f64, u64),
     ingreso: f64,
@@ -446,7 +446,7 @@ impl Ramas {
                 mejora: c.mejora,
                 ahorra: c.ahorra,
                 cobro: None,
-                ensaya: false,
+                ensaya: None,
                 por_ahorro: false,
                 gastos: (0.0, 0),
                 ingreso: 0.0,
@@ -783,7 +783,7 @@ impl Ramas {
     }
 
     pub fn practicando(&self) -> bool {
-        self.practica.as_ref().is_some_and(|p| p.fase == Fase::Practica)
+        self.practica.as_ref().is_some_and(|p| p.fase == Fase::Practica && !p.por_ahorro)
     }
 
     /// Lo que hace la que tiene el turno.
@@ -1322,7 +1322,7 @@ impl Practica {
     }
 
     /// ¿Cobró gastando menos de lo que suele con la guardada?
-    fn barato(&mut self, q: &mut Rama, u: f64) -> bool {
+    fn barato(&mut self, q: &mut Rama, tt: f64, u: f64, juego: f64) -> bool {
         q.descanso -= u;
         let Some(c) = self.cobro.take() else { return false };
         if self.fase == Fase::Practica {
@@ -1330,7 +1330,12 @@ impl Practica {
         }
         let menos = q.ultimos.len() >= VEINTE - 1 && q.ultimos.iter().all(|x| c < *x);
         if menos && (self.por_ahorro || q.descanso <= 0.0) {
-            self.ensaya = true;
+            if !self.por_ahorro {
+                // desde acá se la prueba quieta, lo que pide darse por satisfecha
+                self.quedan = tt;
+                self.gastos = (0.0, 0);
+            }
+            self.ensaya = Some((1.0 - c / q.cuesta) * self.quedan * juego);
             self.por_ahorro = true;
             return self.fase == Fase::Reposo;
         }
@@ -1353,7 +1358,7 @@ impl Practica {
         }
         let (tt, u, fallo) = (suf.h / suf.pend, 1.0 / suf.oportunidad(), suf.fallo as i64);
         let cuatro = |k: i32| 4f64.powi(k);
-        let barato = self.ahorra && self.barato(&mut r.todas[o], u);
+        let barato = self.ahorra && self.barato(&mut r.todas[o], tt, u, if suf.costo > 0.0 { suf.costo } else { suf.premio });
         if self.fase == Fase::Reposo {
             if self.de != Some(o) {
                 self.de = Some(o);
@@ -1374,7 +1379,7 @@ impl Practica {
             }
             let copia = self.copia.get_or_insert_with(|| q.pesos.clone());
             self.fase = Fase::Practica;
-            self.quedan = tt * 2f64.powi(q.vueltas);
+            self.quedan = if barato { tt } else { tt * 2f64.powi(q.vueltas) };
             (self.n, self.k) = (0.0, 0);
             (self.ingreso, self.pasos) = (0.0, 0);
             (self.gastos, self.por_ahorro) = ((0.0, 0), barato);
@@ -1408,7 +1413,7 @@ impl Practica {
             if self.directa {
                 // siguió aprendiendo una vuelta entera y siempre alcanzó: lo guardado se pone al día. Si falló alguna vez, sigue
                 let q = &mut r.todas[o];
-                let tasa = self.ingreso / self.pasos as f64;
+                let mut tasa = self.ingreso / self.pasos as f64;
                 let mut peor = self.mejora && q.tasa.is_some_and(|m| tasa <= m);
                 if std::mem::take(&mut self.por_ahorro) {
                     // empezó por algo más barato: se queda si de verdad cuesta menos
@@ -1420,6 +1425,7 @@ impl Practica {
                     } else {
                         (q.cuesta, q.fiascos) = (c, 0);
                         q.ultimos.clear();
+                        tasa = tasa.max(q.tasa.unwrap_or(0.0));
                     }
                 }
                 if peor {

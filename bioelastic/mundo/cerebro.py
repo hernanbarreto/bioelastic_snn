@@ -958,9 +958,9 @@ class CerebroTasas(AprendizTresFactores):
                 self.sn = self.hip = self.rest = None
                 self._alarma = self.goteo = self.sueno_reposo = False
                 self.pendientes = 0
-            if self._ahorra and self.ram.practica.ensaya:
-                self.ram.practica.ensaya = False
-                self._ensayar()
+            if self._ahorra and self.ram.practica.ensaya is not None:
+                self._ensayar(self.ram.practica.ensaya)
+                self.ram.practica.ensaya = None
             if otra:                    # las trazas eran de los pesos de la otra rama
                 self.camino.clear()
                 self._separar()
@@ -1668,7 +1668,7 @@ class CerebroTasas(AprendizTresFactores):
         """Lleva cuánto gasta para cobrar (practica.py, ahorra)."""
         return self.ram is not None and self.ram.practica is not None and self.ram.practica.ahorra
 
-    def _ensayar(self) -> None:
+    def _ensayar(self, tope: float) -> None:
         """Repasa lo que acaba de hacer hasta que lo elegiría (practica.py, ahorra). Se paga como el repaso del camino."""
         g, n, spk = self.g, 0, 0.0
         P = [(phi, a) for phi, a, _, _ in self.camino]
@@ -1686,7 +1686,7 @@ class CerebroTasas(AprendizTresFactores):
                 m = np.abs(d) >= self.resolucion
                 self.W_a.w += d * m
                 n += int(m.sum())
-            if suma >= 0.5 * len(P):
+            if suma >= 0.5 * len(P) or self.precios[1] * self.k_spk * spk + self.precios[2] * n >= tope:
                 break
         self._spk += self.k_spk * spk
         self._syn += n

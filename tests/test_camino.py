@@ -72,6 +72,6 @@ def test_un_cobro_mas_barato_se_ensaya_en_la_copia_y_lo_guardado_no_se_toca():
     p, o = Practica(directa=True, mejora=True, ahorra=True), Rama()
     for c in [0.012] * 19:
         p.cobro = c
-        assert not p._barato(o, 65.0, 0.1)
+        assert not p._barato(o, 65.0, 0.1, 0.1)
     p.cobro = 0.004
-    assert p._barato(o, 65.0, 0.1) and p.ensaya and o.pesos == ["guardada"] and abs(o.cuesta - 0.012) < 1e-9
+    assert p._barato(o, 65.0, 0.1, 0.1) and abs(p.ensaya - 65 * 0.1 * 2 / 3) < 1e-9 and o.pesos == ["guardada"] and abs(o.cuesta - 0.012) < 1e-9

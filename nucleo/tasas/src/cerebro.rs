@@ -965,8 +965,8 @@ impl Cerebro {
                     self.sueno = None;
                     self.pendientes = 0;
                 }
-                if self.ramas.as_mut().and_then(|r| r.practica.as_mut()).is_some_and(|p| std::mem::take(&mut p.ensaya)) {
-                    self.ensayar();
+                if let Some(tope) = self.ramas.as_mut().and_then(|r| r.practica.as_mut()).and_then(|p| p.ensaya.take()) {
+                    self.ensayar(tope);
                 }
                 if otra {
                     self.olvidar_camino();
@@ -1599,7 +1599,7 @@ impl Cerebro {
     }
 
     /// Repasa lo que acaba de hacer hasta que lo elegiría (practica.py, ahorra). Se paga como el repaso del camino.
-    fn ensayar(&mut self) {
+    fn ensayar(&mut self, tope: f64) {
         let (mut n, mut spk) = (0.0, 0.0);
         let mut p = vec![0.0; self.n_acc];
         let mut d = vec![0.0; self.wa.len()];
@@ -1622,7 +1622,7 @@ impl Cerebro {
                 }
                 n += aplicar(&mut self.wa, &d, self.g.eta_actor * self.c.rastro / (1.0 + ddot(phi, phi)), self.c.resolucion);
             }
-            if suma_p >= 0.5 * self.camino.len() as f64 {
+            if suma_p >= 0.5 * self.camino.len() as f64 || self.c.precios[1] * self.red.k_spk * spk + self.c.precios[2] * n >= tope {
                 break;
             }
         }
