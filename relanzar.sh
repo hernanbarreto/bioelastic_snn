@@ -34,3 +34,4 @@ pgrep -f "cola_examen_sabe.sh" >/dev/null || ( cd /home/claude/wt/memoria07b && 
 # EN ESPERA de la decisión sobre el examen (29-12): lanzar v070 cola_bancos07.sh results/version07/bancos/cola.log       # Esquivar, Buscar, Pong de 20 minutos y Breakout con la 0.7.0; después de W4 largo
 pgrep -f "exp_marca.py correr" >/dev/null || ( mkdir -p /tmp/rec; cp -n /home/claude/control/competencia/* /tmp/rec/; cd /home/claude/wt/compite && setsid nohup bash /tmp/rec/mc.sh >> /tmp/rec/mc.log 2>&1 < /dev/null & )   # competir contra su propia marca, vidas sin elegir (a0bd); retoma
 sleep 20; bash /home/claude/control/prioridades.sh >/dev/null 2>&1   # al final, con las colas ya andando
+lanzar version07 cola_version07b.sh results/version07/cola_b.log       # la vuelta y la ampliación de cambio_par; después de W4 largo
