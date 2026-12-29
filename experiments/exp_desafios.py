@@ -344,6 +344,8 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
                  "t_fallos": [t - f["t0"] for t, x in I if x == 0][:60], "t_racha": rachas(I, f["t0"]),
                  "E": o.E, **{q: c[q] - c0[q] for q in c},
                  "cambio_decide": float(np.linalg.norm(w[0] - w0[0]) / (np.linalg.norm(w0[0]) + 1e-12))}
+            if "por" in f:
+                r.update(por="".join(f["por"]), t_intentos=[t - f["t0"] for t, _ in I], gastado=list(f["gastado"]))
             if not G[k].get("visita") and opc.get("examen"):
                 # lo que acaba de aprender, y todo lo visto tras los desafíos nuevos y al cerrar la secuencia
                 todo = k == len(opc["fases"]) - 1 or G[k]["nombre"] not in [d["nombre"] for d in G[:k]]

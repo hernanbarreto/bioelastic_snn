@@ -24,7 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import acrobot, atrapar, carro, montana, pong
+from . import acrobot, atrapar, camino, carro, montana, pong
 from . import cerebro as _cerebro
 from .cerebro import CerebroTasas
 from .desafios import Interfaz as _DESAFIOS
@@ -363,7 +363,7 @@ def _agente_comun(cerebro: dict | None, semilla: int) -> dict:
 def _bases() -> dict:
     d = dataclasses.asdict
     return {"pong": d(pong.ConfigPong()), "carro": d(carro.ConfigCarro(limite=200)), "montana": d(montana.ConfigMontana()),
-            "atrapar": d(atrapar.ConfigAtrapar())}
+            "atrapar": d(atrapar.ConfigAtrapar()), "camino": d(camino.ConfigCamino())}
 
 
 def pedido_cadena(llegadas: list[dict], semilla: int, cerebro: dict | None = None, ojo: str = "comun", examen: int = 4000) -> dict:

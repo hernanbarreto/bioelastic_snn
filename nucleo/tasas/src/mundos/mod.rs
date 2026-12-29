@@ -2,6 +2,7 @@
 
 pub mod acrobot;
 pub mod atrapar;
+pub mod camino;
 pub mod carro;
 pub mod desafios;
 pub mod montana;

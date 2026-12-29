@@ -284,6 +284,9 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
             "t_racha": rachas(i, f.t0), "E": m.energia(), "energia_aprender": q.energia - c0.energia, "repasos": q.repasos - c0.repasos,
             "reposo": q.reposo - c0.reposo, "sesgo": q.sesgo - c0.sesgo, "cambio_decide": cambio(&w[0], &w0[0]),
         });
+        if g[k].juego == "camino" {
+            (r["por"], r["t_intentos"], r["gastado"]) = (json!(f.por), json!(i.iter().map(|x| x.0 - f.t0).collect::<Vec<_>>()), json!(f.gastado));
+        }
         let nombre = g[k].nombre.as_str();
         if !g[k].visita && c.examen > 0 {
             let todo = k + 1 == c.n_fases || !g[..k].iter().any(|d| d.nombre == nombre);
