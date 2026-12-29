@@ -25,5 +25,11 @@
    "proporcion_a_la_vista": "el nivel medio de las 200 vidas, y en cuántas termina sin fallar con la dificultad fija"
   }
  },
- "control": "la vida grabada tiene que dar los mismos números que la medida, en las dos redes; si no, no hay video"
+ "control": "la vida grabada tiene que dar los mismos números que la medida, en las dos redes; si no, no hay video",
+ "enmienda_1": {
+  "cuando": "2026-12-28, después de ver el video de MountainCar con los tramos de arriba y antes de mirar qué pasa en el tramo nuevo",
+  "que_cambia": "solo los tramos de MountainCar: los primeros 600 pasos y los 2000 que siguen al paso 20 000, un quinto de la vida. Sale el tramo final. La vida, 126350, y la regla que la eligió no cambian",
+  "por_que": "la vida elegida es una de las 8 de 100 en que la 0.5.0 también termina llegando siempre: en los últimos 2000 pasos las dos llegan en todos los intentos, 16 de 16 y 14 de 14, y lo que las separa ahí no se ve. En esa vida la 0.6.0 lo domina a los 9 350 pasos y la 0.5.0 a los 69 962",
+  "se_dice": "el cierre dice a los cuántos pasos lo dominó cada una, que la 0.5.0 también lo aprendió en esta vida, y en cuántas de las 100 termina llegando siempre cada una. Lo que pase en el tramo sale igual, también si la 0.6.0 falla"
+ }
 }
