@@ -36,6 +36,8 @@ pub struct ConfRamas {
     pub tantea: bool,
     /// Lo mismo visto otra vez dice menos.
     pub repetido: bool,
+    /// La rama guarda el mapa con que aprendió, no el de después de notar un cambio.
+    pub origen: bool,
     /// Qué hace cada acto es del cuerpo de ahora, y no de cada rama.
     pub cuerpo: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
@@ -73,6 +75,7 @@ impl Default for ConfRamas {
             actos: false,
             tantea: false,
             repetido: false,
+            origen: false,
             cuerpo: false,
             turnos: false,
             turnos_en_lo_nuevo: false,
@@ -332,6 +335,8 @@ pub struct Ramas {
     /// Qué hace cada acto en la rama abierta.
     pub actos: Actos,
     pub cuerpo: bool,
+    pub origen: bool,
+    base: Option<Vec<usize>>,
     /// La pone la red, si tiene marco.
     pub turnos: Option<Turnos>,
     en_lo_nuevo: bool,
@@ -467,6 +472,8 @@ impl Ramas {
             vuelve: c.vuelve,
             actos: Actos::nuevo(1, 1, 0, 1.0, false, false),
             cuerpo: c.cuerpo,
+            origen: c.origen,
+            base: None,
             turnos: None,
             en_lo_nuevo: c.turnos_en_lo_nuevo,
             lados: Vec::new(),
@@ -861,6 +868,9 @@ impl Ramas {
             self.todas[i].mapa.copy_from_slice(mapa);
             self.todas[i].pesos.marco[0].copy_from_slice(w);
         }
+        if self.origen {
+            self.todas[i].mapa = self.base.clone().unwrap_or_else(|| (0..self.actos.mapa.len()).collect());
+        }
         self.todas[i].lenta = v.lenta.as_ref().map(|l| l.to_vec()).unwrap_or_default();
         (self.todas[i].nivel, self.todas[i].serena) = (self.nivel, self.serena);
         if self.mantiene {
@@ -871,6 +881,14 @@ impl Ramas {
             self.juntar(v);
         }
         self.n
+    }
+
+    /// Diagnóstico: ese mapa de actos en la abierta y en todas las guardadas.
+    pub fn con_mapa(&mut self, mapa: &[usize]) {
+        for i in self.r.clone() {
+            self.todas[i].mapa = mapa.to_vec();
+        }
+        self.actos.abrir(mapa);
     }
 
     /// Pone la rama i como la abierta.
@@ -888,6 +906,9 @@ impl Ramas {
         self.cuenta = self.todas[i].cuenta;
         if self.cuerpo {
             self.actos.sigue();
+        } else if self.origen {
+            self.base = Some(self.todas[i].mapa.clone());
+            self.actos.duda(&self.todas[i].mapa);
         } else {
             self.actos.abrir(&self.todas[i].mapa);
         }

@@ -65,6 +65,8 @@ pub struct Actos {
     prueba: Option<Prueba>,
     /// Las coordenadas que había al hacerlo.
     pub w_antes: Vec<f64>,
+    /// La sospecha: el mapa con que venía cuando abrió una rama que aprendió con uno distinto.
+    otro: Option<Vec<usize>>,
     /// Lo mismo visto otra vez dice menos; y cuánto vale cada uno de los últimos, del más nuevo al más viejo.
     repetido: bool,
     vale: Vec<f64>,
@@ -113,6 +115,7 @@ impl Actos {
             contados: 0,
             prueba: None,
             w_antes: Vec::new(),
+            otro: None,
             repetido,
             vale: Vec::new(),
         }
@@ -345,12 +348,13 @@ impl Actos {
         let q = (1..s.len()).fold(0, |b, q| if s[q].0[0] > s[b].0[0] + 1e-9 { q } else { b });
         let ([x, raro], n) = s[q];
         let duda = (VEINTE as f64).ln();
-        if x <= (VEINTE as f64 * self.total).ln().max(MARGEN * self.marca[q]) || raro >= duda {
-            return false;
-        }
         let mut mapa = self.mapa.clone();
         for (b, &j) in self.otras[q].iter().enumerate() {
             mapa[j] = self.mapa[b];
+        }
+        let vara = if self.otro.as_ref() == Some(&mapa) { duda } else { (VEINTE as f64 * self.total).ln().max(MARGEN * self.marca[q]) };
+        if x <= vara || raro >= duda {
+            return false;
         }
         if self.sobra(&mapa, n) > duda {
             return false;
@@ -360,6 +364,7 @@ impl Actos {
         }
         self.prueba = Some((std::mem::replace(&mut self.mapa, mapa), 0.0, q, x));
         self.cambio = true;
+        self.otro = None;
         self.de_nuevo();
         true
     }
@@ -385,6 +390,19 @@ impl Actos {
             self.prueba = None;
         }
         false
+    }
+
+    /// Se abre una rama que aprendió con este mapa; el que el cuerpo traía queda de sospecha.
+    pub fn duda(&mut self, mapa: &[usize]) {
+        let firme = match self.prueba.take() {
+            Some((antes, x, ..)) if x >= 0.0 => antes,
+            _ => self.mapa.clone(),
+        };
+        self.otro = Some(firme).filter(|f| f[..] != *mapa);
+        self.mapa.copy_from_slice(mapa);
+        self.tanteo = None;
+        self.ultimos.clear();
+        self.de_nuevo();
     }
 
     /// Se abre otra rama y el cuerpo es el mismo: el mapa queda. Un cambio a prueba se resuelve con lo visto hasta acá.

@@ -142,7 +142,7 @@ class Rama:
         self.cuenta = [0.0, 0.0, 0.0, 0.0]                # con ella abierta: cuánto le pasa lo malo, y lo peor que le fue (pulso_por="rama")
         self.saltos = 0                         # búsquedas seguidas en que se la probó y no se la eligió
         self.iguales: list[Rama] = []           # las que se ven igual aunque el rango no lo diga: lo mostraron los fallos (reconoce="ver")
-        self.marcas: dict[int, tuple[float, int]] = {}      # contrasta: por id de otra, lo más que se le pareció esto, y en cuántos tramos
+        self.marcas: dict[Rama, tuple[float, int]] = {}     # contrasta: por cada otra (no por su id, que se reusa si se borró), lo más que se le pareció esto, y en cuántos tramos
         self.mapa, self.lenta = None, None      # qué acto hacía para cada intención, y las coordenadas de siempre (actos.py)
         self.rango: float | None = None         # el menor parecido con su media que tuvo en su situación; None si no se sabe
 
@@ -169,7 +169,7 @@ class Ramas:
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
                  mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
-                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False):
+                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False):
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -181,8 +181,9 @@ class Ramas:
             raise ValueError("turnos: True, o nuevo")
         self.en_lo_nuevo = turnos == "nuevo"
         self.turnos, self.con_turnos = None, bool(turnos)         # la pone la red, que sabe dónde está el marco en el actor (turnos.py)
-        if (tantea or repetido or cuerpo) and not actos:
+        if (tantea or repetido or cuerpo or origen) and not actos:
             raise ValueError("tantea, repetido y cuerpo: solo con actos")
+        self.origen, self.base = bool(origen), None     # la rama guarda el mapa con que aprendió, no el de después de notar un cambio (actos.py)
         self.cuerpo = bool(cuerpo)              # qué hace cada acto es del cuerpo de ahora, y no de cada rama (actos.py)
         self.repetido = bool(repetido)          # lo mismo visto otra vez dice menos (actos.py)
         self.tantea = bool(tantea)              # y si cambiaron y no hay cómo saberlo, los prueba (actos.py)
@@ -326,7 +327,7 @@ class Ramas:
         self.lados = [z for z in self.lados if z.otra is not a and any(z.otra is r for r in self.R)]
         for r in self.R:
             if r is not a and not any(z.otra is r for z in self.lados):
-                self.lados.append(Lado(r, *(a.marcas.get(id(r), (0.0, 0)) if a is not None else (0.0, 0))))
+                self.lados.append(Lado(r, *(a.marcas.get(r, (0.0, 0)) if a is not None else (0.0, 0))))
         cierra = (self._k + 1) % self._cada == 0
         for z in self.lados:
             z.s = max(z.s + parecido(x, z.otra.visto) - mio, 0.0)
@@ -349,7 +350,7 @@ class Ramas:
         """Lo que midió la abierta contra las otras, a su memoria."""
         if self.duena is not None:
             for z in self.lados:
-                self.duena.marcas[id(z.otra)] = (z.marca, z.n)
+                self.duena.marcas[z.otra] = (z.marca, z.n)
 
     def _mirar(self, x: np.ndarray) -> None:
         """¿Sigue viendo lo normal de la rama abierta, o de las que se guardaron viendo lo mismo?"""
@@ -380,8 +381,8 @@ class Ramas:
         if self.contrasta:
             if self.partida is r and self.aviso is not None:
                 q, s = self.aviso
-                if id(q) in r.marcas:
-                    r.marcas[id(q)] = (max(r.marcas[id(q)][0], s), r.marcas[id(q)][1])
+                if q in r.marcas:
+                    r.marcas[q] = (max(r.marcas[q][0], s), r.marcas[q][1])
             self.partida = self.aviso = None
             return
         if self.partida is r:
@@ -482,9 +483,13 @@ class Ramas:
         r.cuenta, r.nivel, r.serena = self.cuenta, self.nivel, self.serena
         if self.actos is not None:
             r.mapa, r.lenta = list(self.actos.mapa), self.marco.lenta.copy()
+            if self.origen:
+                r.mapa = list(self.base or range(len(self.actos.mapa)))
             if self.actos.firme() is not None:              # lo que está a prueba no se guarda
-                r.mapa, W = list(self.actos.firme()[0]), self.actos.firme()[1]
+                mapa, W = self.actos.firme()
                 r.pesos[-5][...] = W
+                if not self.origen:
+                    r.mapa = list(mapa)
         self.historia.append((self.t, "guarda" if alcanza else "guarda a medias", len(self.R)))
         if self.mantiene:
             self._juntar()
@@ -503,6 +508,9 @@ class Ramas:
         if self.actos is not None:
             if self.cuerpo:
                 self.actos.sigue()
+            elif self.origen:
+                self.base = list(r.mapa)
+                self.actos.duda(r.mapa)
             else:
                 self.actos.abrir(r.mapa)
             self.marco.lenta[...] = r.lenta

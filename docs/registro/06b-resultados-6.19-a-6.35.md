@@ -287,19 +287,19 @@ inercia motora.
 versión del código, la configuración, la semilla, el paso de vida, el nivel, el rendimiento de la
 ventana y la energía):
 
-- [default_s0_evolucion.mp4](../../results/pong/videos/medicion/default_s0/default_s0_evolucion.mp4): el
+- default_s0_evolucion.mp4: el
   default, semilla 0, en el tramo fijo: 10 s al inicio, a un cuarto, a la mitad y al final.
-- [default_s0_evolucion_resumen.mp4](../../results/pong/videos/medicion/default_s0_evolucion/default_s0_evolucion_resumen.mp4):
+- default_s0_evolucion_resumen.mp4:
   la misma vida en el mundo que evoluciona, 4 s adaptada a cada nivel del 0 al 13, con el bloque que
   disparó cada subida.
-- [nivel 4](../../results/pong/videos/medicion/default_s0_evolucion/default_s0_nivel04_despues_del_escalon.mp4),
-  [nivel 9](../../results/pong/videos/medicion/default_s0_evolucion/default_s0_nivel09_despues_del_escalon.mp4) y
-  [nivel 12](../../results/pong/videos/medicion/default_s0_evolucion/default_s0_nivel12_despues_del_escalon.mp4):
+- nivel 4,
+  nivel 9 y
+  nivel 12:
   10 s justo después de subir, con los errores de la readaptación.
-- [comparacion_default_h3c_azar_s0.mp4](../../results/pong/videos/medicion/comparacion_default_h3c_azar_s0.mp4):
+- comparacion_default_h3c_azar_s0.mp4:
   el default, la salida H3c sin modos y la paleta al azar, lado a lado, en los mismos pasos de la
   semilla 0.
-- [default_s100_evolucion.mp4](../../results/pong/videos/piloto/vida40k/default_s100_evolucion.mp4): el
+- default_s100_evolucion.mp4: el
   piloto de calibración, semilla 100.
 
 Los registros de los que salen los videos quedan en `results/pong/videos/registros/` y
@@ -418,14 +418,14 @@ pide sujetar a la necesidad también la plasticidad del actor-crítico.
 
 **Videos de la maestría** (`results/pong/videos/maestria/`):
 
-- [racha_completa_8_s500.mp4](../../results/pong/videos/maestria/racha_completa_8_s500.mp4): la racha
+- racha_completa_8_s500.mp4: la racha
   ideal entera de la semilla 500, re-simulada y verificada en el mismo paso (637 277), en 80 s. Tiene
   el comienzo, la mitad (golpe 500), el final hasta el golpe 1 000 y dos tramos acelerados ×3, con
   el contador de golpes seguidos.
-- [maestria_8_s500_racha_ideal.mp4](../../results/pong/videos/maestria/maestria_8_s500_racha_ideal.mp4):
+- maestria_8_s500_racha_ideal.mp4:
   los últimos 30 s de esa racha.
-- [maestria_8_s500_nivel25_maximo.mp4](../../results/pong/videos/maestria/maestria_8_s500_nivel25_maximo.mp4)
-  y [maestria_32_32_s510_nivel26_maximo.mp4](../../results/pong/videos/maestria/maestria_32_32_s510_nivel26_maximo.mp4):
+- maestria_8_s500_nivel25_maximo.mp4
+  y maestria_32_32_s510_nivel26_maximo.mp4:
   la llegada al nivel máximo de cada vida, con la entrada de DishBrain y con la de 32 + 32 sitios.
 
 ### 6.20 Capa rala fija en el cerebro: prueba formal
@@ -838,27 +838,27 @@ RL. Resultado: pendiente.
 de vida, la energía, el episodio, las métricas del juego en la ventana y la autoría. Semilla de
 medición 0:
 
-- Breakout, la red actual: [inicio](../../results/juegos/breakout/videos/breakout_default_s0_v0.mp4),
-  [un cuarto](../../results/juegos/breakout/videos/breakout_default_s0_v1.mp4),
-  [mitad](../../results/juegos/breakout/videos/breakout_default_s0_v2.mp4) y
-  [final](../../results/juegos/breakout/videos/breakout_default_s0_v3.mp4) de la vida, 30 s cada uno; y
-  [evolucion](../../results/juegos/breakout/videos/breakout_default_s0_evolucion.mp4), 10 s de cada momento.
-- [Breakout, comparación](../../results/juegos/breakout/videos/breakout_comparacion_s0.mp4): la red actual,
+- Breakout, la red actual: inicio,
+  un cuarto,
+  mitad y
+  final de la vida, 30 s cada uno; y
+  evolucion, 10 s de cada momento.
+- Breakout, comparación: la red actual,
   la salida H3c sin modos y el AC(λ), lado a lado, en los mismos pasos.
-- MountainCar, la red actual: [inicio](../../results/juegos/montana/videos/montana_default_s0_v0.mp4),
-  [un cuarto](../../results/juegos/montana/videos/montana_default_s0_v1.mp4),
-  [mitad](../../results/juegos/montana/videos/montana_default_s0_v2.mp4),
-  [final](../../results/juegos/montana/videos/montana_default_s0_v3.mp4) y
-  [evolucion](../../results/juegos/montana/videos/montana_default_s0_evolucion.mp4), con el plano de fase
+- MountainCar, la red actual: inicio,
+  un cuarto,
+  mitad,
+  final y
+  evolucion, con el plano de fase
   del episodio abajo.
-- [MountainCar, comparación](../../results/juegos/montana/videos/montana_comparacion_s0.mp4): la red actual,
+- MountainCar, comparación: la red actual,
   la salida H3c sin modos y el DQN.
-- CartPole, la red actual: [inicio](../../results/juegos/carro/videos/carro_default_s0_v0.mp4),
-  [un cuarto](../../results/juegos/carro/videos/carro_default_s0_v1.mp4),
-  [mitad](../../results/juegos/carro/videos/carro_default_s0_v2.mp4),
-  [final](../../results/juegos/carro/videos/carro_default_s0_v3.mp4) y
-  [evolucion](../../results/juegos/carro/videos/carro_default_s0_evolucion.mp4).
-- [CartPole, comparación](../../results/juegos/carro/videos/carro_comparacion_s0.mp4): la red actual, la
+- CartPole, la red actual: inicio,
+  un cuarto,
+  mitad,
+  final y
+  evolucion.
+- CartPole, comparación: la red actual, la
   salida H3c sin modos y el DQN.
 
 Los registros de los que salen los videos quedan en `results/juegos/<juego>/videos/registros/`, y
@@ -2201,11 +2201,11 @@ vida cumple el criterio; «gasto igualado» le cobra el gasto del default.
 
 **Videos.**
 
-- [MountainCar, primera llegada a la cima](../../results/curiosidad/montana/videos/montana_primera_llegada_curiosidad_s4002.mp4),
+- MountainCar, primera llegada a la cima,
   episodio 113, con el default en la misma semilla y los mismos pasos. Es la semilla 4002, la primera de la medición
   que llega; en la 4000 y la 4001 no llega ninguna de las dos redes.
-- [MountainCar, final de la vida](../../results/curiosidad/montana/videos/montana_comparacion_curiosidad_s4002.mp4), semilla 4002.
-- [Breakout, comparación](../../results/curiosidad/breakout/videos/breakout_comparacion_curiosidad_s4000.mp4), semilla 4000, la
+- MountainCar, final de la vida, semilla 4002.
+- Breakout, comparación, semilla 4000, la
   primera de la medición.
 
 **Limitaciones y desvíos.**
@@ -2361,9 +2361,9 @@ cima cuando el actor no aprende a explorar.
 
 **Video** (semilla piloto 210, la primera de la calibración).
 
-- [MountainCar, primera llegada a la cima](../../results/progreso/montana/videos/montana_primera_llegada_desconocido_s210.mp4)
+- MountainCar, primera llegada a la cima
   con el valor de lo desconocido, episodio 26, y el default en la misma semilla y los mismos pasos.
-- [MountainCar, final de la vida](../../results/progreso/montana/videos/montana_comparacion_desconocido_s210.mp4).
+- MountainCar, final de la vida.
 
 **Limitaciones.**
 

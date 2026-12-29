@@ -22,6 +22,10 @@ El cuerpo (ramas.cuerpo=True; registro 6.46). Qué acto hace cada cosa es del cu
 sabía Atrapar se guardaba después de notar la inversión, con el mapa invertido, y al abrirla con el cuerpo derecho jugaba al revés, fallaba y se la descartaba.
 Con esto hay un solo mapa, y abrir una rama no lo toca. Y al notar un cambio, los fallos de antes no cuentan contra la rama abierta: eran de los actos.
 
+El origen (ramas.origen=True; registro 6.46). Un mapa común muda el problema: Pong se aprendió con los actos invertidos, y al enderezarse el cuerpo quedaba al revés. Lo
+que una rama sabe vale con el mapa con que lo aprendió, y ese es el que guarda: si nota un cambio con la rama abierta, no lo reescribe. Al abrirla empieza
+con ese, y el que el cuerpo traía queda de sospecha: deciden los efectos, en pocos pasos.
+
 Tantear (tantea=True). A veces cambiaron y jugando no hay cómo saberlo: en Pong ve la pelota respecto de la paleta, y con los mandos invertidos la
 paleta queda contra un extremo y casi nada se mueve. Entonces prueba sus actos a propósito. Hacen falta las dos cosas: que lo que hace haya dejado de
 mover algo, y que lo que sabía haya dejado de alcanzar (suficiencia.py). Perder solo no es motivo, porque un juego más difícil también se pierde, y no
@@ -67,6 +71,7 @@ class Actos:
         self.marca, self.tramo, self.tramos, self.k, self.contados = [0.0] * q, [0.0] * q, deque(), 0, 0
         self.prueba: list | None = None                     # cómo estaba, cuánto mejor se explica lo de después si nada cambió, cuál, y con cuánto
         self.W_antes: np.ndarray | None = None
+        self.otro: list | None = None                       # la sospecha: el mapa con que venía cuando abrió una rama que aprendió con uno distinto
         self.repetido = bool(repetido)
         self.tantea = bool(tantea)
         if tantea:
@@ -255,16 +260,17 @@ class Actos:
             if S[k][0] > S[q][0] + 1e-9:
                 q = k
         x, raro, n = S[q]
-        if x <= max(log(VEINTE * self.total), MARGEN * self.marca[q]) or raro >= log(VEINTE):
-            return False
         mapa = list(self.mapa)
         for b, j in enumerate(self.otras[q]):
             mapa[j] = self.mapa[b]
+        vara = log(VEINTE) if mapa == self.otro else max(log(VEINTE * self.total), MARGEN * self.marca[q])
+        if x <= vara or raro >= log(VEINTE):
+            return False
         if self._sobra(mapa, n) > log(VEINTE):
             return False
         while len(self.ultimos) > n:                        # lo de antes del cambio ya no hace falta para comparar
             self._aprende()
-        self.prueba, self.mapa, self.cambio = [self.mapa, 0.0, q, x], mapa, True
+        self.prueba, self.mapa, self.cambio, self.otro = [self.mapa, 0.0, q, x], mapa, True, None
         self._de_nuevo()
         return True
 
@@ -284,6 +290,15 @@ class Actos:
         if x < -alarma:
             self.prueba = None
         return False
+
+    def duda(self, mapa) -> None:
+        """Se abre una rama que aprendió con este mapa. Si el cuerpo venía con otro, cuál vale lo dice lo que ve que hacen sus actos: el que traía es la
+        sospecha, y para volver a él le alcanza con ser veinte veces más probable. No tiene que superar lo que podría dar el azar en toda la vida."""
+        firme = self.mapa if self.prueba is None or self.prueba[1] < 0.0 else self.prueba[0]
+        self.otro = list(firme) if list(firme) != list(mapa) else None
+        self.mapa, self.prueba, self.tanteo = list(mapa), None, None
+        self.ultimos.clear()
+        self._de_nuevo()
 
     def sigue(self) -> None:
         """Se abre otra rama y el cuerpo es el mismo: el mapa queda. Un cambio a prueba se resuelve con lo visto hasta acá, porque las coordenadas de antes

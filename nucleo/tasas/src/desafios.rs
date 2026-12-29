@@ -136,6 +136,22 @@ impl Examinador<'_> {
         Ok(Value::Object(o))
     }
 
+    /// Diagnóstico: el examen de cada desafío con cada mapa de actos, el derecho y el invertido, puesto en la abierta y en las guardadas.
+    fn con_mapas(&self, ag: &Agente, nombres: &[&str]) -> Result<Value, String> {
+        let mut o = Map::new();
+        for x in nombres {
+            let mut f = Vec::new();
+            for mapa in [[0usize, 1, 2], [2, 1, 0]] {
+                let mut z = ag.clone();
+                z.cerebro.ramas.as_mut().unwrap().con_mapa(&mapa);
+                f.push(self.examinar(&z, x, self.c.examen)?.0);
+            }
+            o.insert(x.to_string(), json!(f));
+        }
+        o.insert("mapa".into(), json!(ag.cerebro.ramas.as_ref().unwrap().actos.mapa));
+        Ok(Value::Object(o))
+    }
+
     /// Una rama guardada, sola y con la corteza de este momento.
     fn sola(&self, ag: &Agente, rama: usize, nombre: &str, pasos: u64) -> Result<f64, String> {
         let mut q = ag.clone();
@@ -218,6 +234,7 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
     let mut borradas: Vec<Value> = Vec::new();
     let (mut largo_historia, mut k) = (0, 0);
     // diagnóstico, no cambia la vida: qué sabe cada rama sola, al guardarla y al cerrar cada fase
+    let con_mapa = std::env::var_os("BIOELASTIC_CON_MAPA").is_some();
     let solas = std::env::var_os("BIOELASTIC_SOLAS").is_some();
     let (mut visto_hist, mut traza): (usize, Vec<Value>) = (0, Vec::new());
     while !m.fin {
@@ -347,6 +364,9 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
                 fotos.push((nombre.into(), ag.cerebro.clone()));
             }
             r["sabe"] = ex.todos(&ag, &vistos)?;
+            if con_mapa {
+                r["con_mapa"] = ex.con_mapas(&ag, &vistos)?;
+            }
             if solas {
                 let mut o = Vec::new();
                 let q = ag.cerebro.ramas.as_ref().unwrap();
@@ -389,6 +409,9 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
     let mut out = json!({"pasos": m.t, "fases": fases, "serie": serie,
         "sueno": {"repasos": q.cuenta.repasos, "pasos_dormido": q.cuenta.pasos_dormido, "alarmas": q.cuenta.alarmas,
             "sondas": q.cuenta.sondas, "eventos": q.cuenta.eventos, "spk_giro": q.cuenta.spk_giro, "syn_guardar": q.cuenta.syn_guardar}});
+    if con_mapa {
+        out["con_mapa"] = ex.con_mapas(&ag, &unicos(g.iter().map(|d| d.nombre.as_str())))?;
+    }
     if c.examen > 0 {
         out["sabe_final"] = ex.todos(&ag, &unicos(g.iter().map(|d| d.nombre.as_str())))?;
     }
