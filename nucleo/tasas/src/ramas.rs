@@ -1273,7 +1273,7 @@ impl Practica {
             q.n += u;
             q.k += fallo;
             self.espera -= u;
-            if q.k == 0 && !(self.mejora && q.mejoraba) || self.espera > 0.0 || fallo > 0 {
+            if q.k == 0 && !(self.mejora && q.mejoraba && !(suf.descansa && suf.serena)) || self.espera > 0.0 || fallo > 0 {
                 return None;
             }
             let copia = self.copia.get_or_insert_with(|| q.pesos.clone());

@@ -17,7 +17,7 @@ import numpy as np  # noqa: E402
 
 from bioelastic.mundo import nucleo  # noqa: E402
 
-NOMBRE = {"0": "en cada paso (hoy)", "2": "igual 2 pasos", "4": "igual 4 pasos", "8": "igual 8 pasos", "-1": "el opuesto cada dos", "-2": "repartido"}
+NOMBRE = {"0": "en cada paso (hoy)", "-1": "el opuesto cada dos", "-2": "repartido", "-3": "parejo, sin deuda"}
 m, V = sys.argv[1], []
 for s in range(int(sys.argv[2]), int(sys.argv[3])):
     r = nucleo.vida(m, s, J.L.JUEGOS[m][0], cerebro=J.X.con_cuerpo({}, m), examen=J.L.EXAMEN[m])

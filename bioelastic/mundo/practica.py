@@ -102,7 +102,7 @@ class Practica:
                 return None
             o.n, o.k = o.n + u, o.k + fallo
             self.espera -= u
-            if (o.k == 0 and not (self.mejora and o.mejoraba)) or self.espera > 0 or fallo:        # sin fallos no practica, y no empieza en medio de uno
+            if (o.k == 0 and not (self.mejora and o.mejoraba and not (suf.descansa and suf.serena))) or self.espera > 0 or fallo:        # sin fallos no practica, y no empieza en medio de uno
                 return None
             if self.copia is None:
                 self.copia = [w.copy() for w in o.pesos]

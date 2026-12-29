@@ -293,6 +293,7 @@ SOLTAR, MARCO = 0.01, 6.0
 REPASO_DEFECTO = {**SUENO_DEFECTO, "goteo": True}
 # lo que la 0.6.0 le suma a la red entera (registro 6.43): el horizonte que sale de cada cuánto le pasa algo, el repaso hacia atrás del camino que llevó a lo
 # que no esperaba, y el marco que vuelve a separar las cosas al abrir otra rama
+AUREA = 0.6180339887498949       # la parte áurea: ver parejo
 HORIZONTE_Y_REPASO = {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "separa": True}
 
 # con estos argumentos la red es la del default 0.5.0, bit a bit
@@ -437,7 +438,7 @@ class CerebroTasas(AprendizTresFactores):
                  soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto",
                  horizonte: float | str = "defecto", recorte: float = 5.0,
                  consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
-                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", cuida: bool = False, reparte: bool = False,
+                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", cuida: bool = False, reparte: bool = False, reparte_sabe: bool = False, parejo: bool = False,
                  logro: dict | None = None, separa: bool | str = "defecto"):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
@@ -539,6 +540,12 @@ class CerebroTasas(AprendizTresFactores):
         # menos cuanto más bajo, y nada a un desvío estándar. Si lo que anticipa falla, el mundo cambió y prueba como siempre
         # reparte (candidata; registro 6.45): el mismo azar, sin rachas. Cada acto acumula la probabilidad que le tocaba y no usó; sale el que más debe, como
         # neuronas que integran hasta el umbral y compiten. Cada acto sale tantas veces como antes, pero los desvíos no se amontonan
+        # parejo (candidata): también sin rachas, y sin deuda. El sorteo no es una moneda por paso: avanza siempre lo mismo, la parte áurea de la vuelta, que
+        # es la que reparte más parejo cualquier intervalo. Con él elige según la política de ahora: lo que no hizo en otro momento no se arrastra
+        self.parejo, self.fase_u = bool(parejo), None
+        # reparte_sabe: solo cuando no aprende, en reposo o con una rama a prueba. Mientras aprende hace falta la moneda: el actor supone que cada acto salió con la
+        # probabilidad que le da la política, y repartido no es así; aprendiendo con él, CartPole no se domina
+        self.reparte_sabe = bool(reparte_sabe)
         self.reparte, self.debe = bool(reparte), np.zeros(n_acciones)
         self.cuida, self.v_media, self.v_cuad = bool(cuida), 0.0, 0.0
         self.w_exp = float(explorar)
@@ -1893,8 +1900,14 @@ class CerebroTasas(AprendizTresFactores):
         z = z - z.max()
         pi = np.exp(z)
         pi /= pi.sum()
-        a = int(np.searchsorted(np.cumsum(pi), self.rng.random() * (1 - 1e-12)))
-        if self.reparte and temperatura > 1e-3:
+        u = self.rng.random()
+        if self.parejo:
+            self.fase_u = u if self.fase_u is None else (self.fase_u + AUREA) % 1.0
+            u = self.fase_u
+        a = int(np.searchsorted(np.cumsum(pi), u * (1 - 1e-12)))
+        if self.reparte_sabe and not self.sabe:
+            self.debe[:] = 0.0          # aprendiendo no se debe nada
+        if (self.reparte or (self.reparte_sabe and self.sabe)) and temperatura > 1e-3:
             self.debe += pi
             a = int(np.argmax(self.debe))
             self.debe[a] -= 1.0

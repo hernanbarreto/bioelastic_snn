@@ -409,11 +409,11 @@ fn configurar(m: &impl EnLote, c: &ConfVida, cual: i64) -> Result<Conf, String> 
         // solo cuentan con una pieza que se rechaza
         p_azar: _, precios: _, tau_soltar: _, eta_marco: _, marco_azar: _, soltar_por: _, marco_por: _, marco_ejes: _, marco_rama: _,
         // se miran acá o arriba
-        plasticidad: _, compuerta: _, salida: _, sueno, suficiencia, ramas, sin, explorar_azar, lee_anticipo, soltar, marco, horizonte, recorte, consecuencia: _, suerte, rastro, media, rastro_malo: _, rastro_siempre: _, rastro_lam: _, pulso, cuida, reparte, pulso_por: _,
+        plasticidad: _, compuerta: _, salida: _, sueno, suficiencia, ramas, sin, explorar_azar, lee_anticipo, soltar, marco, horizonte, recorte, consecuencia: _, suerte, rastro, media, rastro_malo: _, rastro_siempre: _, rastro_lam: _, pulso, cuida, reparte, reparte_sabe, parejo, pulso_por: _,
     } = k;
     no(suficiencia.is_some() || ramas.is_some() || !sin.is_empty(), "la suficiencia, las ramas o sacar piezas")?;
     no(explorar_azar.is_some() || lee_anticipo.k > 0.0 || *soltar > 0.0 || *marco > 0.0, "explorar_azar, lee_anticipo, soltar o el marco propio")?;
-    no(*horizonte > 0.0 || *recorte != 5.0 || *suerte || *rastro > 0.0 || *media || *pulso != 1.0 || *cuida || *reparte, "el horizonte, otro recorte, la suerte o el rastro")?;
+    no(*horizonte > 0.0 || *recorte != 5.0 || *suerte || *rastro > 0.0 || *media || *pulso != 1.0 || *cuida || *reparte || *reparte_sabe || *parejo, "el horizonte, otro recorte, la suerte o el rastro")?;
     no(c.tendencia != 0.0 || c.registrar || c.logro.is_some() || c.examen > 0, "la tendencia, el resultado como premio, el examen o el registro paso a paso")?;
     no(k.ocultas.is_empty() || k.ocultas.len() + 1 > CAPAS, "esa cantidad de capas")?;
     let ns = m.n_sentidos();

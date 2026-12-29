@@ -150,6 +150,12 @@ pub struct ConfCerebro {
     /// El mismo azar, sin rachas: hace el acto que más debe (candidata).
     #[serde(default)]
     pub reparte: bool,
+    /// Solo cuando no aprende.
+    #[serde(default)]
+    pub reparte_sabe: bool,
+    /// El sorteo avanza siempre la parte áurea (candidata).
+    #[serde(default)]
+    pub parejo: bool,
     /// De dónde sale lo que falta: energia, fallo, ambos o margen.
     #[serde(default = "por_energia")]
     pub pulso_por: String,
@@ -468,6 +474,7 @@ pub struct Cerebro {
     /// Diagnóstico: cómo sortea. 0, en cada paso; k > 0, el mismo sorteo k pasos; -1, el opuesto cada dos; -2, reparte: hace el acto que más debe.
     pub sorteo: i64,
     previo_u: f64,
+    fase_u: Option<f64>,
     va: i64,
     debe: Vec<f64>,
     pub(crate) pi: Vec<f64>,
@@ -799,6 +806,7 @@ impl Cerebro {
             forzar: false,
             sorteo: 0,
             previo_u: 0.5,
+            fase_u: None,
             va: 0,
             debe: vec![0.0; n_acc],
             pi: vec![0.0; n_acc],
@@ -1804,7 +1812,12 @@ impl Cerebro {
             let (u, max) = (1.0 / self.n_acc as f64, self.pi.iter().copied().fold(f64::NEG_INFINITY, f64::max));
             self.confianza += ((max - u) / (1.0 - u) - self.confianza) / self.c.tau;
         }
-        let mut u = self.rng.uniforme01() * (1.0 - 1e-12);
+        let mut u = self.rng.uniforme01();
+        if self.c.parejo || self.sorteo == -3 {
+            u = self.fase_u.map_or(u, |f| (f + 0.6180339887498949) % 1.0);
+            self.fase_u = Some(u);
+        }
+        u *= 1.0 - 1e-12;
         if self.sorteo > 0 && self.va % self.sorteo != 0 {
             u = self.previo_u;
         } else if self.sorteo == -1 && self.va % 2 == 1 {
@@ -1821,7 +1834,11 @@ impl Cerebro {
             }
         }
         assert!(a < self.n_acc, "la probabilidad acumulada no llega a 1");
-        if self.sorteo == -2 || self.c.reparte && temperatura > 1e-3 {
+        let sabe = self.sabe();
+        if self.c.reparte_sabe && !sabe {
+            self.debe.fill(0.0);
+        }
+        if self.sorteo == -2 || (self.c.reparte || self.c.reparte_sabe && sabe) && temperatura > 1e-3 {
             for (d, p) in self.debe.iter_mut().zip(&self.pi) {
                 *d += p;
             }

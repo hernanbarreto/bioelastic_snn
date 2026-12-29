@@ -180,6 +180,8 @@ fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones
     let cuantos = |m: &M| m.episodios().len();
     let desvio = std::env::var_os("BIOELASTIC_DESVIO").is_some();
     let mut desvios: Vec<Value> = Vec::new();
+    let modos = std::env::var_os("BIOELASTIC_MODOS").is_some();
+    let mut modo: Vec<u8> = Vec::new();
     for t in 1..=c.pasos {
         if mira && hechos != cuantos(&m) {
             hechos = cuantos(&m);
@@ -241,6 +243,23 @@ fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones
         if c.registrar {
             registro.push((a, s, y, m.energia(), ag.cerebro.valor));
         }
+        if modos {
+            // 0 aprende, 1 se examina, 2 en reposo con azar, 3 en reposo sin azar, 4 practica en una copia, 5 a prueba
+            let c = &ag.cerebro;
+            let r = c.ramas.as_ref();
+            let u = c.suf.as_ref().map_or(0, |u| {
+                if r.is_some_and(|r| r.practicando()) {
+                    4
+                } else if r.is_some_and(|r| r.prueba) {
+                    5
+                } else if u.cerrada {
+                    2 + u.serena as u8
+                } else {
+                    u.examen as u8
+                }
+            });
+            modo.push(u);
+        }
         if sin_energia.is_none() && m.energia() <= 0.0 {
             sin_energia = Some(t);
         }
@@ -259,11 +278,15 @@ fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones
     if desvio {
         r["desvios"] = json!(desvios);
     }
+    if modos {
+        r["modos"] = json!(modo);
+        r["historia"] = json!(ag.cerebro.ramas.as_ref().map(|r| r.historia.clone()));
+    }
     if mira {
         r["fallos"] = json!(fallos);
     }
     if std::env::var_os("BIOELASTIC_SORTEOS").is_some() {
-        for k in [0, 2, 4, 8, -1, -2] {
+        for k in [0, -1, -2, -3] {
             let mut q = ag.clone();
             q.cerebro.sorteo = k;
             r["sorteos"][k.to_string()] = examinar(&q, nace(c.semilla + 500_000), false, 4 * c.examen);
