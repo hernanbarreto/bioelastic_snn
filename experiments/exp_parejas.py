@@ -3,7 +3,8 @@
     exp_parejas.py correr|leer mundo[,mundo] a b [base]        base: hr, hr_actos (guiones, permutados y juegos sueltos) o hr_nunca (elegir)
     exp_parejas.py dos correr|leer a b                         buscar.py, cinco actos y dos ejes: 30 000 pasos y después 6 000 en otras líneas
 
-Brazos: <base>; <base>_apr, aprendido; y <base>_mal, uno de los dos pares equivocados de tres actos, (0, 1) con semilla par y (1, 2) con impar. Diseño: no decide nada.
+Brazos: <base>, dado; <base>_apr, aprendido; <base>_mal, uno de los dos pares equivocados de tres actos, (0, 1) con semilla par y (1, 2) con impar;
+<base>_cor y <base>_cormal, dado bien y dado mal pero corregible con lo que hacen los actos. Diseño: no decide nada.
 """
 from __future__ import annotations
 
@@ -24,7 +25,7 @@ _datos, _medidas = V.datos, V.medidas
 
 
 def datos(m, c, S, sal=SAL):
-    return {s: r for s in S for r in [_datos(m, c + str(s % 2) if c.endswith("_mal") else c, [s], sal).get(s)] if r}
+    return {s: r for s in S for r in [_datos(m, c + str(s % 2) if c.endswith("mal") else c, [s], sal).get(s)] if r}
 
 
 def medidas(m, D):
@@ -44,13 +45,13 @@ def dos(que: str, S) -> None:
     f = SAL / "dos.jsonl"
     f.parent.mkdir(parents=True, exist_ok=True)
     R = {(r["c"], r["semilla"]): r for r in map(json.loads, f.read_text().splitlines())} if f.exists() else {}
-    B_ = ("hr", "hr_apr", "hr_mal")
+    B_ = ("hr", "hr_apr", "hr_mal", "hr_cor", "hr_cormal")
     if que == "correr":
         for s in S:
             for c in B_:
                 if (c, s) in R:
                     continue
-                k = {**X.CONDICIONES["hr"], "marco_ejes": B.Interfaz.OPUESTOS if c == "hr" else MAL[s % 2] if c == "hr_mal" else None, "marco_aprende": c == "hr_apr"}
+                k = {**X.CONDICIONES["hr"], "marco_ejes": MAL[s % 2] if c.endswith("mal") else None if c == "hr_apr" else B.Interfaz.OPUESTOS, "marco_aprende": c in ("hr_apr", "hr_cor", "hr_cormal")}
                 PG.VERSIONES["_dos"] = k
                 sabe, nueva = AgenteCerebro(B.Interfaz, s, "_dos"), AgenteCerebro(B.Interfaz, s, "_dos")
                 pasado, E = J.fase(sabe, 0.5, s + 100000, 0, 30000)
@@ -65,7 +66,9 @@ def dos(que: str, S) -> None:
     v = {c: {n: [float(np.mean(m(R[c, s]))) for s in S] for n, m in M.items()} for c in B_}
     for c in B_:
         v[c]["ventaja al llegar"] = [a - b for a, b in zip(v[c]["al llegar, 200"], v[c]["recién nacida, 200"])]
-    for a, b in (("hr_apr", "hr"), ("hr_mal", "hr"), ("hr_apr", "hr_mal")):
+    print("## dos ejes, dado mal y corregible, parejas al final:", collections.Counter(str(sorted(map(sorted, R["hr_cormal", s]["ejes"]))) for s in S))
+    print("## dado bien y corregible contra dado, vidas idénticas:", sum(all(R["hr_cor", s][k] == R["hr", s][k] for k in ("pasado", "llega", "nueva")) for s in S), "de", len(S))
+    for a, b in (("hr_apr", "hr"), ("hr_mal", "hr"), ("hr_cor", "hr"), ("hr_cormal", "hr"), ("hr_cormal", "hr_mal"), ("hr_cormal", "hr_apr")):
         for n in v[a]:
             r = X.comparar(v[a][n], v[b][n], 1, techo=n != "ventaja al llegar")
             print(f"  {n}: {a} contra {b}  {np.mean(v[a][n]):.4f} contra {np.mean(v[b][n]):.4f}  {np.subtract(v[a][n], v[b][n]).mean():+.4f} {[round(x, 4) for x in r['ic']]} {r.get('veredicto', r.get('estado', ''))}")
@@ -79,10 +82,10 @@ elif __name__ == "__main__":
     S = list(range(int(sys.argv[3]), int(sys.argv[4])))
     for m in sys.argv[2].split(","):
         if sys.argv[1] == "correr":
-            V.correr(m, S, [base, base + "_apr"], SAL)
+            V.correr(m, S, [base, base + "_apr"] + [base + "_cor"] * (m != "w4"), SAL)          # en W4 el cuerpo no dice nada: _cor es _apr
             if m != "w4":
                 for i in (0, 1):
-                    V.correr(m, [s for s in S if s % 2 == i], [f"{base}_mal{i}"], SAL)
+                    V.correr(m, [s for s in S if s % 2 == i], [f"{base}_mal{i}", f"{base}_cormal{i}"], SAL)
         else:
-            B = [base, base + "_apr"] + (["" + base + "_mal"] if m != "w4" else [])
-            V.leer(m, S, B, [(b, base) for b in B[1:]] + ([(B[1], B[2])] if len(B) > 2 else []), SAL)
+            Q = [base, base + "_apr"] + ([f"{base}_{x}" for x in ("mal", "cor", "cormal")] if m != "w4" else [])
+            V.leer(m, S, Q, [(b, base) for b in Q[1:]] + ([(Q[4], Q[2]), (Q[4], Q[1])] if len(Q) > 2 else []), SAL)

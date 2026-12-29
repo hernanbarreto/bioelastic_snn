@@ -645,7 +645,7 @@ impl Cerebro {
         }
         let mut c = c;
         if c.marco_aprende {
-            c.marco_ejes = vec![[0, 0]; n_acc / 2]; // el lugar de los ejes que entran
+            c.marco_ejes.resize(c.marco_ejes.len().max(n_acc / 2), [0, 0]); // el lugar de los ejes que entran
         }
         let c = c;
         if c.marco < 0.0 || (c.marco > 0.0 && n_acc != 3 && c.marco_ejes.is_empty()) {
@@ -1347,6 +1347,18 @@ impl Cerebro {
         let quieta = self.c.marco_rama && self.sabe();
         if let Some(m) = self.ejes.as_mut() {
             let k = m.ver(&self.e, self.a_prev, !self.congelada, quieta);
+            // le habían dicho mal qué actos se oponen: lo que el actor y el crítico aprendieron en esos ejes se tira, también en las ramas
+            for e in std::mem::take(&mut m.vaciados) {
+                let (nf, dd) = (self.wc.len(), self.c.marco_ejes.len());
+                let q = nf - 3 * dd + 3 * e;
+                let tirar = |w: &mut [f64]| w.chunks_exact_mut(nf).for_each(|w| w[q..q + 3].fill(0.0));
+                tirar(&mut self.wa);
+                tirar(&mut self.wc);
+                if let Some(r) = self.ramas.as_mut() {
+                    r.tirar_eje(e, dd, tirar);
+                    r.actos.empezar();
+                }
+            }
             if let Some(r) = self.ramas.as_mut().filter(|_| self.c.marco_aprende) {
                 r.n = r.entera - m.faltan();
             }

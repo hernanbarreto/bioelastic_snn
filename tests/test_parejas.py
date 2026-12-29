@@ -53,6 +53,25 @@ def test_dos_ejes():
     assert sorted(m.ejes) == [(1, 2), (3, 4)]
 
 
+@pytest.mark.parametrize("dada", [(0, 1), (1, 2), (0, 2), (2, 0)])
+def test_corrige_la_que_le_dijeron_mal(dada):
+    """Con la buena, dada en cualquier sentido, no cambia nada; con otra, tira lo de ese eje y pone la que vio."""
+    m, fija = MarcoPropio(7, 3, (dada,), aprende=True), MarcoPropio(7, 3, (dada,))
+    fila(m, (-1, 0, 1))
+    if set(dada) == {0, 2}:
+        fila(fija, (-1, 0, 1))
+        assert m.ejes == [dada] and not m.vaciados and np.array_equal(m.W, fija.W) and np.array_equal(m.lugar, fija.lugar)
+    else:
+        assert m.ejes == [(0, 2)] and m.vaciados == [0] and m.contrario == [2, 1, 0]
+        assert (np.diff(m.W[0]) > 0).all()
+
+
+def test_corrige_dos_ejes_cruzados():
+    m, w = MarcoPropio(B.LINEAS_EJE * 2, 5, ((1, 3), (2, 4)), aprende=True), B.MundoBuscar(0, (0, 1), 0)
+    vivir(m, lambda: w.observar().lineas[:B.LINEAS_EJE * 2], 5, lambda a: w.paso(a), 6000)
+    assert sorted(m.ejes) == [(1, 2), (3, 4)] and sorted(set(m.vaciados)) == [0, 1]
+
+
 def test_ir_a_un_lugar_no_es_un_eje():
     m, x = MarcoPropio(4, 4, (), aprende=True), [0]
 
@@ -63,16 +82,16 @@ def test_ir_a_un_lugar_no_es_un_eje():
 
     def paso(a):
         x[0] = a
-    assert vivir(m, lineas, 4, paso, 5000) == 0 and m.parejas.halladas == 0 and not m.lugar.any()
+    assert vivir(m, lineas, 4, paso, 5000) == 0 and not m.m.any() and not m.lugar.any()
 
 
 def test_sin_efecto_no_hay_pareja():
     m, r = MarcoPropio(7, 3, (), aprende=True), np.random.default_rng(3)
     vivir(m, lambda: np.eye(7)[r.integers(7)], 3, lambda a: None, 5000)
-    assert m.parejas.halladas == 0
+    assert not m.m.any()
 
 
-@pytest.mark.parametrize("cond", ["hr_apr", "hr_nunca_apr"])
+@pytest.mark.parametrize("cond", ["hr_apr", "hr_nunca_apr", "hr_cor", "hr_cormal0", "hr_todo_cormal1"])
 def test_iguales_en_el_nucleo(cond):
     if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
         pytest.skip("pide OPENBLAS_CORETYPE=Haswell")

@@ -41,17 +41,18 @@ class MarcoPropio:
     def __init__(self, n: int, n_actos: int, ejes, eta: float = 0.3, lento: float = 0.001, resolucion: float = 1e-6, sorteadas=None, onda: int = 0, averigua: float = 0.0, aprende: bool = False):
         self.n, self.eta, self.lento, self.res = int(n), float(eta), float(lento), float(resolucion)
         self.ejes = [(int(a), int(b)) for a, b in ejes]
-        self.parejas = Parejas(n_actos, self.n) if aprende else None       # las busca, si el cuerpo no las dice (parejas.py)
-        if aprende:
-            self.ejes = [(0, 0)] * (n_actos // 2)       # el lugar de los ejes que entran
+        self.parejas = Parejas(n_actos, self.n) if aprende else None       # las busca, o corrige las que le dijeron (parejas.py)
+        if aprende:                                     # (0, 0): el lugar de un eje que todavía no hay
+            self.ejes += [(0, 0)] * (n_actos // 2 - len(self.ejes))
         if any(not (0 <= x < n_actos) for e in self.ejes for x in e):
             raise ValueError("ejes: pares de actos que existan")
         D = len(self.ejes)
         self.m = np.zeros((n_actos, D))
-        for d, (a, b) in enumerate(self.ejes if not aprende else ()):
-            self.m[a, d], self.m[b, d] = -1.0, 1.0
+        for d, (a, b) in enumerate(self.ejes):
+            if a != b:
+                self.m[a, d], self.m[b, d] = -1.0, 1.0
         self.contrario = list(range(n_actos))
-        for a, b in self.ejes if not aprende else ():
+        for a, b in self.ejes:
             self.contrario[a], self.contrario[b] = b, a
         self.onda = int(onda)
         if self.onda < 0:
@@ -69,6 +70,7 @@ class MarcoPropio:
         self.lugar = np.zeros(3 * D)
         # ¿mis actos hacen lo que espero? (actos.py). Las coordenadas de siempre siguen a W despacio, para que un cambio no se borre solo
         self.compara, self.lenta, self.efectos = False, np.zeros((D, n)), []
+        self.vaciados: list[int] = []           # los ejes que acaba de corregir: la red tira lo que había aprendido con ellos
 
     def _contar(self, z: np.ndarray, acto: int) -> bool:
         """Cuenta lo que hizo el acto. Devuelve si ya hay algún eje: antes de eso no hay marco."""
@@ -76,16 +78,30 @@ class MarcoPropio:
         if p is None:
             return True
         for a, b in p.contar(self.antes, z, acto, self.juntas):
-            if p.halladas == 0:                 # el marco arranca con lo que ya vio: desde cada línea, a dónde llevó cada acto
+            if (a, b) in self.ejes or (b, a) in self.ejes:
+                continue                        # es lo que le habían dicho
+            for d, e in enumerate(self.ejes):
+                if e[0] != e[1] and {a, b} & set(e):
+                    self._vaciar(d)             # le habían dicho otra cosa
+            if not self.m.any():                # el marco arranca con lo que ya vio: desde cada línea, a dónde llevó cada acto
                 t = np.cumsum(p.pasajes, axis=2)[:, :, -1:]
                 self.S[...] = np.where(t > 0.0, p.pasajes / np.where(t > 0.0, t, 1.0), self.S)
-            self.m[a, p.halladas], self.m[b, p.halladas] = -1.0, 1.0
+            d = self.ejes.index((0, 0))
+            self.m[a, d], self.m[b, d] = -1.0, 1.0
             self.contrario[a], self.contrario[b] = b, a
-            self.ejes[p.halladas] = (a, b)
-            p.halladas += 1
+            self.ejes[d] = (a, b)
         if sum(p.libres) < 2:
             self.parejas = None                 # no queda con quién
-        return p.halladas > 0
+        return bool(self.m.any())
+
+    def _vaciar(self, d: int) -> None:
+        """Ese eje no era: lo que sabía de él se tira. S no, porque dice a dónde lleva cada acto y no con cuál se opone."""
+        for x in self.ejes[d]:
+            self.contrario[x] = x
+        self.ejes[d], self.m[:, d] = (0, 0), 0.0
+        for x in (self.W[d], self.lenta[d], self.obedece[d], self.visto):
+            x[...] = 0.0
+        self.vaciados.append(d)
 
     def faltan(self) -> int:
         """Cuántas sinapsis de una rama son de ejes que todavía no hay: lo que no existe no se guarda ni se paga."""
@@ -170,7 +186,7 @@ class MarcoPropio:
         todas las ramas, S y `juntas`; lo de la rama abierta no cambia."""
         z, k = xr[:self.n] > 0, 0
         on = np.flatnonzero(z)
-        if aprende and not self._contar(z, acto) or not aprende and self.parejas is not None and self.parejas.halladas == 0:
+        if aprende and not self._contar(z, acto) or not aprende and not self.m.any():
             if aprende:
                 self.juntas[np.ix_(on, on)] = True
             self.antes = z if len(on) else None

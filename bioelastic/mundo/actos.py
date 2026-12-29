@@ -83,6 +83,12 @@ class Actos:
         self.tramos.clear()
         self.k = 0
 
+    def empezar(self) -> None:
+        """Los ejes eran otros: lo que esperaba de sus actos no vale. Qué acto hace para cada cosa queda."""
+        mapa, hizo = list(self.prueba[0]) if self.prueba is not None else self.mapa, self.hizo
+        self.__init__(self.n, (self.efectos - 1) // 2, len(self.conocia), self.lento, self.tantea)
+        self.mapa, self.hizo = mapa, hizo
+
     def firme(self):
         """Los actos y las coordenadas de antes, si el último cambio está a prueba."""
         return None if self.prueba is None else (self.prueba[0], self.W_antes)

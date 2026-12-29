@@ -125,6 +125,9 @@ CONDICIONES["hr_todo"] = dict(CONDICIONES["hr_nunca"], ramas=dict(CONDICIONES["h
 for _c in ("hr", "hr_nunca", "hr_actos", "hr_todo"):
     CONDICIONES[_c + "_apr"] = dict(CONDICIONES[_c], marco_ejes=None, marco_aprende=True)
     CONDICIONES.update({f"{_c}_mal{i}": dict(CONDICIONES[_c], marco_ejes=(e,)) for i, e in enumerate(((0, 1), (1, 2)))})
+    # dado pero corregible: lo que dice el cuerpo es una suposición, buena (_cor) o equivocada (_cormal)
+    CONDICIONES[_c + "_cor"] = dict(CONDICIONES[_c], marco_aprende=True)
+    CONDICIONES.update({f"{_c}_cormal{i}": dict(CONDICIONES[f"{_c}_mal{i}"], marco_aprende=True) for i in (0, 1)})
 for _c in ("hr_actos", "hr_todo"):                    # y con el tanteo, que está apagado en todas las demás
     CONDICIONES[_c.replace("hr_actos", "hr") + "_tantea"] = dict(CONDICIONES[_c], ramas=dict(CONDICIONES[_c]["ramas"], tantea=True))
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
@@ -135,8 +138,8 @@ def con_cuerpo(k: dict, mundo: str) -> dict:
     """Los argumentos del cerebro con los actos opuestos del cuerpo de ese mundo. Sin actos opuestos no hay marco."""
     if not k.get("marco"):
         return dict(k)
-    if k.get("marco_aprende"):                  # el cuerpo no dice nada: si hay parejas, las encuentra
-        return dict(k)
+    if k.get("marco_aprende"):                  # el cuerpo no dice nada y las encuentra, o dice algo y lo corrige; en W4 no hay qué decir
+        return {**k, "marco_ejes": (_OPUESTOS.get(mundo, k["marco_ejes"]) if k["marco_ejes"] else None) or None}
     e = _OPUESTOS.get(mundo, k["marco_ejes"])
     if e:
         return {**k, "marco_ejes": e}

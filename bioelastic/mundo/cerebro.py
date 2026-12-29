@@ -642,8 +642,8 @@ class CerebroTasas(AprendizTresFactores):
         self.k_marco, self.eta_marco = float(marco), float(eta_marco)
         self.ejes = None
         self.marco_aprende = bool(marco_aprende)
-        if marco_aprende:                       # las parejas salen de lo que hacen los actos (parejas.py); acá, el lugar de los ejes que entran
-            marco_ejes = ((0, 0),) * (n_acciones // 2)
+        if marco_aprende:                       # las parejas salen de lo que hacen los actos, o corrigen las dadas (parejas.py); acá, el lugar de los que entran
+            marco_ejes = (*(marco_ejes or ()), *((0, 0),) * (n_acciones // 2 - len(marco_ejes or ())))
         if marco_ejes and self.k_marco > 0:
             from .marco import MarcoPropio
             nm = len(self.sentidos) - n_acciones
@@ -1424,6 +1424,8 @@ class CerebroTasas(AprendizTresFactores):
         if self.ejes is not None:
             n = self.ejes.ver(xr, self._a_prev, self.plasticidad != "congelada", self.marco_rama and self.sabe)
             self.lugar = self.ejes.lugar
+            if self.ejes.vaciados:
+                self._corregir_ejes()
             if self.marco_aprende and self.ram is not None:
                 self.ram.n = self.ram.entera - self.ejes.faltan()
             self._syn += n
@@ -1882,6 +1884,22 @@ class CerebroTasas(AprendizTresFactores):
             else:
                 self.ejes.W[...] = m.W_antes
             self.ram.anota("actos")
+
+    def _corregir_ejes(self) -> None:
+        """Le habían dicho mal qué actos se oponen (parejas.py): lo que el actor y el crítico aprendieron en esos ejes se tira, también en las ramas."""
+        base = self.nf - 3 * len(self.ejes.ejes)
+        ramas = self.ram.R if self.ram is not None else []
+        for d in self.ejes.vaciados:
+            q = slice(base + 3 * d, base + 3 * d + 3)
+            for wa, wc in [(self.W_a.w, self.w_c.w)] + [(r.pesos[0], r.pesos[1]) for r in ramas]:
+                wa[:, q], wc[:, q] = 0.0, 0.0
+            for r in ramas if self.marco_rama else ():
+                r.pesos[-5][d], r.pesos[-4][...], r.pesos[-1][d] = 0.0, 0.0, 0.0
+                if r.lenta is not None:
+                    r.lenta[d] = 0.0
+        self.ejes.vaciados.clear()
+        if self.ram is not None and self.ram.actos is not None:         # y qué hacía cada acto en esos ejes se mide de nuevo
+            self.ram.actos.empezar()
 
     def que_hace(self, a: int) -> int:
         """El acto que ahora hace lo que quiere (actos.py)."""

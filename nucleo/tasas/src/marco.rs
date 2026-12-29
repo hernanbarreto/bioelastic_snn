@@ -19,7 +19,6 @@ struct Parejas {
     /// Las que por ahora se oponen, con los pasajes que había al notarlo: tiene que seguir valiendo con el doble.
     dudas: Vec<(usize, usize, f64)>,
     libres: Vec<bool>,
-    halladas: usize,
 }
 
 impl Parejas {
@@ -104,8 +103,10 @@ pub struct Ejes {
     d: usize,
     /// El acto que deshace cada uno.
     contrario: Vec<usize>,
-    /// Las busca, si el cuerpo no las dice.
+    /// Las busca, o corrige las que le dijeron.
     parejas: Option<Parejas>,
+    /// Los ejes que acaba de corregir: la red tira lo que había aprendido con ellos.
+    pub vaciados: Vec<usize>,
     /// Hasta cuántas líneas sigue la onda; 0, no hay.
     pub onda: usize,
     /// Cuánto empuja a averiguar, y cuántas veces hizo cada acto frente a cada línea (acto x línea).
@@ -145,7 +146,7 @@ impl Ejes {
         }
         let d = ejes.len();
         let mut m = vec![0.0; n_actos * d];
-        for (i, [a, b]) in ejes.iter().enumerate() {
+        for (i, [a, b]) in ejes.iter().enumerate().filter(|(_, [a, b])| a != b) {
             m[a * d + i] = -1.0;
             m[b * d + i] = 1.0;
         }
@@ -163,6 +164,7 @@ impl Ejes {
             d,
             contrario,
             parejas: None,
+            vaciados: Vec::new(),
             onda: 0,
             averigua: 0.0,
             hizo: vec![0.0; n_actos * n],
@@ -187,11 +189,9 @@ impl Ejes {
         })
     }
 
-    /// Que las parejas salgan de lo que hacen los actos: tantos ejes como entren, todavía sin nada.
+    /// Que las parejas salgan de lo que hacen los actos, o corrijan las dadas.
     pub fn aprender_parejas(&mut self) {
         let k = self.contrario.len();
-        self.m.fill(0.0);
-        self.contrario = (0..k).collect();
         self.parejas = Some(Parejas {
             pasajes: vec![0.0; k * self.n * self.n],
             frente: vec![0.0; k * self.n],
@@ -199,7 +199,6 @@ impl Ejes {
             t: 0,
             dudas: Vec::new(),
             libres: vec![true; k],
-            halladas: 0,
         });
     }
 
@@ -231,7 +230,25 @@ impl Ejes {
             }
         }
         for (a, b) in p.mirar(&self.juntas) {
-            if p.halladas == 0 {
+            let dd = self.d;
+            if (0..dd).any(|e| self.m[a * dd + e] != 0.0 && self.m[b * dd + e] != 0.0) {
+                continue; // es lo que le habían dicho
+            }
+            for e in 0..dd {
+                if self.m[a * dd + e] == 0.0 && self.m[b * dd + e] == 0.0 {
+                    continue;
+                }
+                // le habían dicho otra cosa: lo que sabía de ese eje se tira. `s` no, porque dice a dónde lleva cada acto y no con cuál se opone
+                for x in 0..self.contrario.len() {
+                    if self.m[x * dd + e] != 0.0 {
+                        (self.m[x * dd + e], self.contrario[x]) = (0.0, x);
+                    }
+                }
+                [&mut self.w, &mut self.lenta, &mut self.obedece].into_iter().for_each(|w| w[e * n..(e + 1) * n].fill(0.0));
+                self.visto.fill(0.0);
+                self.vaciados.push(e);
+            }
+            if self.m.iter().all(|x| *x == 0.0) {
                 // el marco arranca con lo que ya vio: desde cada línea, a dónde llevó cada acto
                 for (s, m) in self.s.chunks_exact_mut(n).zip(p.pasajes.chunks_exact(n)) {
                     let t = m.iter().fold(0.0, |t, x| t + x);
@@ -240,11 +257,11 @@ impl Ejes {
                     }
                 }
             }
-            (self.m[a * self.d + p.halladas], self.m[b * self.d + p.halladas]) = (-1.0, 1.0);
+            let e = (0..dd).find(|e| (0..self.contrario.len()).all(|x| self.m[x * dd + e] == 0.0)).expect("entra otro eje");
+            (self.m[a * dd + e], self.m[b * dd + e]) = (-1.0, 1.0);
             (self.contrario[a], self.contrario[b]) = (b, a);
-            p.halladas += 1;
         }
-        let hay = p.halladas > 0;
+        let hay = self.m.iter().any(|x| *x != 0.0);
         if p.libres.iter().filter(|l| **l).count() < 2 {
             self.parejas = None; // no queda con quién
         }
@@ -353,7 +370,7 @@ impl Ejes {
             (std::mem::take(&mut self.on), std::mem::take(&mut self.vino), std::mem::take(&mut self.ob), std::mem::take(&mut self.manda));
         on.clear();
         on.extend((0..n).filter(|&i| x[i] > 0.0));
-        if aprende && !self.contar(x, &on, acto) || !aprende && self.parejas.as_ref().is_some_and(|p| p.halladas == 0) {
+        if aprende && !self.contar(x, &on, acto) || !aprende && self.m.iter().all(|x| *x == 0.0) {
             if aprende {
                 for &a in &on {
                     for &b in &on {

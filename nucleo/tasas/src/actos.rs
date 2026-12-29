@@ -130,6 +130,13 @@ impl Actos {
         self.k = 0;
     }
 
+    /// Los ejes eran otros: lo que esperaba de sus actos no vale. Qué acto hace para cada cosa queda.
+    pub fn empezar(&mut self) {
+        let mapa = self.prueba.as_ref().map_or(self.mapa.clone(), |p| p.0.clone());
+        let w_antes = std::mem::take(&mut self.w_antes);
+        *self = Self { mapa, hizo: self.hizo, w_antes, ..Self::nuevo(self.n, (self.efectos - 1) / 2, self.conocia.len(), self.lento, self.tantea) };
+    }
+
     /// Lo que se guarda no puede ser lo que está a prueba: los actos y las coordenadas de antes.
     pub fn firme(&self) -> Option<(&[usize], &[f64])> {
         self.prueba.as_ref().map(|p| (&p.0[..], &self.w_antes[..]))

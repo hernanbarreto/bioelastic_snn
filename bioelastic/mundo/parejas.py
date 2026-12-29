@@ -5,6 +5,10 @@ sobre todas las líneas, el menor de los dos pasos, y le resta lo que cada acto 
 Un solo opuesto. En W4 mirar un lugar deshace haber mirado otro, y hay tres lugares: cada acto se opone a dos. Eso no es un eje. Por eso el par tiene que
 oponerse más del doble que cualquiera de los dos con cualquier otro acto, y no se descarta a uno que casi no se probó.
 Tiene que seguir valiendo con el doble de pasajes. Mientras no hay ninguna pareja no hay marco: ni aprende, ni pesa, ni cobra.
+
+Lo que dice el cuerpo puede ser una suposición (marco_ejes y marco_aprende juntos). La red la usa desde el primer paso y cuenta igual. Si halla lo que le
+habían dicho, no cambia nada. Si halla otra pareja, tira los ejes que tenían a alguno de esos dos actos, con lo aprendido en ellos, y pone la que vio. Una
+pareja que sus actos no desmienten queda.
 """
 from __future__ import annotations
 
@@ -21,7 +25,7 @@ def _suma(x: np.ndarray) -> float:
 class Parejas:
     def __init__(self, n_actos: int, n: int):
         self.pasajes, self.frente, self.veces = np.zeros((n_actos, n, n)), np.zeros((n_actos, n)), np.zeros(n_actos)
-        self.t, self.dudas, self.libres, self.halladas = 0, {}, [True] * n_actos, 0
+        self.t, self.dudas, self.libres = 0, {}, [True] * n_actos
 
     def contar(self, antes, z: np.ndarray, acto: int, juntas: np.ndarray) -> list[tuple[int, int]]:
         """Antes, lo que se veía al hacer el acto (None si no se compara); z, lo que se ve. Devuelve las parejas nuevas."""

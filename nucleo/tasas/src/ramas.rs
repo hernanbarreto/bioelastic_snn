@@ -855,6 +855,24 @@ impl Ramas {
         self.n
     }
 
+    /// Le habían dicho mal ese eje: lo guardado con él se tira, en todas las ramas.
+    pub fn tirar_eje(&mut self, e: usize, ejes: usize, tirar: impl Fn(&mut [f64])) {
+        for r in &mut self.todas {
+            tirar(&mut r.pesos.wa);
+            tirar(&mut r.pesos.wc);
+            let de = |w: &mut Vec<f64>| {
+                let n = w.len() / ejes;
+                w[e * n..(e + 1) * n].fill(0.0);
+            };
+            if let [w, visto, _, _, obedece] = &mut r.pesos.marco[..] {
+                de(w);
+                visto.fill(0.0);
+                de(obedece);
+            }
+            de(&mut r.lenta);
+        }
+    }
+
     /// Pone la rama i como la abierta.
     pub fn abrir(&mut self, v: &mut Vivos, i: usize) -> usize {
         if self.contrasta {
