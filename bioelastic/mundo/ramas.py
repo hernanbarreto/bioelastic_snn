@@ -134,7 +134,7 @@ class Rama:
         self.cuenta = [0.0, 0.0, 0.0, 0.0]                # con ella abierta: cuánto le pasa lo malo, y lo peor que le fue (pulso_por="rama")
         self.saltos = 0                         # búsquedas seguidas en que se la probó y no se la eligió
         self.iguales: list[Rama] = []           # las que se ven igual aunque el rango no lo diga: lo mostraron los fallos (reconoce="ver")
-        self.marcas: dict[int, tuple[float, int]] = {}      # contrasta: por id de otra, lo más que se le pareció esto, y en cuántos tramos
+        self.marcas: dict[Rama, tuple[float, int]] = {}     # contrasta: por cada otra (no por su id, que se reusa si se borró), lo más que se le pareció esto, y en cuántos tramos
         self.rango: float | None = None         # el menor parecido con su media que tuvo en su situación; None si no se sabe
 
 
@@ -268,7 +268,7 @@ class Ramas:
         self.lados = [z for z in self.lados if z.otra is not a and any(z.otra is r for r in self.R)]
         for r in self.R:
             if r is not a and not any(z.otra is r for z in self.lados):
-                self.lados.append(Lado(r, *(a.marcas.get(id(r), (0.0, 0)) if a is not None else (0.0, 0))))
+                self.lados.append(Lado(r, *(a.marcas.get(r, (0.0, 0)) if a is not None else (0.0, 0))))
         cierra = (self._k + 1) % self._cada == 0
         for z in self.lados:
             z.s = max(z.s + parecido(x, z.otra.visto) - mio, 0.0)
@@ -291,7 +291,7 @@ class Ramas:
         """Lo que midió la abierta contra las otras, a su memoria."""
         if self.duena is not None:
             for z in self.lados:
-                self.duena.marcas[id(z.otra)] = (z.marca, z.n)
+                self.duena.marcas[z.otra] = (z.marca, z.n)
 
     def _mirar(self, x: np.ndarray) -> None:
         """¿Sigue viendo lo normal de la rama abierta, o de las que se guardaron viendo lo mismo?"""
@@ -322,8 +322,8 @@ class Ramas:
         if self.contrasta:
             if self.partida is r and self.aviso is not None:
                 q, s = self.aviso
-                if id(q) in r.marcas:
-                    r.marcas[id(q)] = (max(r.marcas[id(q)][0], s), r.marcas[id(q)][1])
+                if q in r.marcas:
+                    r.marcas[q] = (max(r.marcas[q][0], s), r.marcas[q][1])
             self.partida = self.aviso = None
             return
         if self.partida is r:
