@@ -798,10 +798,10 @@ def test_el_contraste_nota_en_pocos_pasos_y_no_se_deja_enganar():
     assert primero is None and a.marcas == {}
     t = _situaciones(r, s, B, 200, azar)
     assert t is not None and t < 25 and r.actual is b and r.prueba    # cambió de verdad: pocos pasos, y queda a prueba
-    assert id(b) in a.marcas and a.marcas[id(b)][1] >= 10
-    antes = a.marcas[id(b)][0]
+    assert b in a.marcas and a.marcas[b][1] >= 10
+    antes = a.marcas[b][0]
     r._desmentida(a)                                                  # se volvió a la que se había dejado: la marca sube
-    assert a.marcas[id(b)][0] > antes
+    assert a.marcas[b][0] > antes
     assert all(np.array_equal(p, q.pesos[0]) for p, q in zip(guardado, r.R))
     r._abrir(a)
     r.actual, r.prueba = a, False
