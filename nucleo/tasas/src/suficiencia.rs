@@ -24,11 +24,13 @@ pub struct ConfSuficiencia {
     pub cobra: bool,
     #[serde(default)]
     pub azarosa: bool,
+    #[serde(default)]
+    pub llena: bool,
 }
 
 impl Default for ConfSuficiencia {
     fn default() -> Self {
-        Self { tasa: 0.05, razon: 10.0, alfa: 0.05, sequia: 2.0, tau_gasto: 1000.0, alerta: false, propio: false, cae: false, perdona: false, examina: false, cobra: false, azarosa: false }
+        Self { tasa: 0.05, razon: 10.0, alfa: 0.05, sequia: 2.0, tau_gasto: 1000.0, alerta: false, propio: false, cae: false, perdona: false, examina: false, cobra: false, azarosa: false, llena: false }
     }
 }
 
@@ -45,6 +47,7 @@ pub struct Suficiencia {
     examina: bool,
     cobra: bool,
     azarosa: bool,
+    llena: bool,
     ref_g: f64,
     x_e: f64,
     /// Pasó el examen: en reposo hace lo que prefiere.
@@ -102,6 +105,7 @@ impl Suficiencia {
             examina: c.examina,
             cobra: c.cobra,
             azarosa: c.azarosa,
+            llena: c.llena,
             ref_g: 0.0,
             x_e: 0.0,
             serena: false,
@@ -195,7 +199,7 @@ impl Suficiencia {
             (self.mejor, self.es_mejor, self.cayo, self.c, self.lleva) = (Some(nivel), true, false, 0.0, 0);
         }
         self.quieto = self.quieto || vive && !mejora;
-        if self.examina && self.quieto && vive {
+        if self.examina && self.quieto && if self.llena { antes >= 0.99 * self.tope } else { vive } {
             self.falta -= 1;
             if self.falta < 0 {
                 (self.examen, self.x_k, self.x_n, self.ref_n) = (true, 0, 0.0, n);

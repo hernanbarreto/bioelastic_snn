@@ -676,7 +676,7 @@ class Ramas:
 
     def paso(self, suf, antes: bool, sabe: bool) -> tuple[int, bool]:
         """El paso, con la cuenta del nivel propio de cada rama."""
-        self.nivel = suf.nivel if sabe or antes else suf.mejor or 0.0
+        self.nivel = suf.nivel if sabe or antes else 0.0          # a medias no tiene nivel propio: a prueba, se le pide lo de siempre
         self.serena = (sabe or antes) and suf.serena
         n, m, otra = 0, 0, False
         if not antes and not sabe and suf.es_mejor:
