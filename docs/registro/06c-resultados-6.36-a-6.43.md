@@ -1677,15 +1677,84 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 | Dos actos permutados | 6 184 | 3 465 | 814 | **611** |
 | Familia sin símbolo, pasos de los tres juegos | 27 310 | 26 460 | 27 670 | 27 780 |
 | Secuencia, visitas | 0.947 | 0.932 | 0.947 | 0.932 |
+| Familia del espejo, lo que sabe de Atrapar al final | 0.140 ± 0.038 | 0.268 ± 0.020 | 0.304 ± 0.056 | **0.559 ± 0.058** |
+| Familia del espejo, lo que sabe de su espejo | 0.799 ± 0.039 | 0.963 ± 0.019 | 0.889 ± 0.025 | 0.946 ± 0.023 |
 
 - **Juntas dan lo de cada una en lo suyo.** En elegir, la diferencia con el mapa solo no pasa de 0.016 y no se demuestra en ningún juego. Con los actos invertidos o rotados dominan antes que con los actos solos (−448 pasos [−834, −62] y −357 [−630, −84], IC del 97.5 %); con dos permutados no se demuestra (−203 [−606, 200]).
-- **W4:** 40 vidas idénticas en los cuatro brazos. **Secuencia:** los actos solos, 40 de 40 idénticas a la base.
+- **El olvido entre dos juegos que se ven iguales baja y no se resuelve.** En la familia del espejo, juntas conservan Atrapar mejor que cualquiera de las dos sola. Es todo o nada: en las 100 vidas ya publicadas de la 0.6.0 (128300 a 128399), repetidas con las dos piezas, 38 terminan acertando 0.8 o más y 57 entre 0.1 y 0.3; con la 0.6.0, 2 llegan a 0.8. De las 15 en que había una rama que sabía Atrapar y no se usaba, resuelven 6, la misma proporción que en las demás: no corrigen esa causa.
+- **Al volver a Atrapar con la red viva pasa lo mismo, medido de otra forma.** En esas 100 vidas, con una cuarta fase: en los primeros 40 intentos la 0.6.0 acierta 0.242 ± 0.021, como la primera vez que lo ve (0.221); con las dos piezas, 0.554 ± 0.034 contra 0.241. En los primeros 10, 0.079 y 0.527. Atrapar está guardado en alguna rama en las 100 vidas.
+  El examen congelado no predice esa vuelta: la correlación es 0.09, y de las 62 vidas en que da menos de 0.8, 26 vuelven acertando 0.8 o más. La copia puede dar vuelta los actos, pero arranca con los del espejo. Por eso la medida principal del olvido es la red viva, y se informan las dos. No se sabe todavía por qué unas vidas vuelven sabiendo y otras no. El promedio de los tres juegos lo tapaba: 0.645 en la base. Los actos solos tardan más en el tercer juego, 12 010 pasos contra 9 823; juntas, 8 895.
+- **W4:** 40 vidas idénticas en los cuatro brazos. Eso no dice que la supervivencia no cambie; se mide con 3 000 pares. **Secuencia:** los actos solos, 40 de 40 idénticas a la base.
 - **Dónde se pueden estorbar: la familia sin símbolo.** En 8 de 40 vidas la pieza de actos se activa sin que los actos cambien, casi siempre entre 250 y 900 pasos después de abrir la copia para el Pong en líneas nuevas. Juntas tardan 1 314 ± 1 270 pasos más que el mapa solo, casi todo por una vida, y 420 ± 300 en otras 40 semillas. No está demostrado.
 - **La familia sin símbolo gana menos de lo que se había visto.** El mapa solo contra la base: −844 ± 1 560 y −793 ± 1 500 pasos en dos tandas, contra los −3 039 ± 1 650 de antes.
 - **La pérdida de CartPole en la secuencia no se repitió.** Lo que sabe al final había bajado 0.029 ± 0.013 en 30 pares y 0.018 ± 0.017 en 40. En 100 nuevos (41700 a 41799) da +0.006 ± 0.010, y en 200 sobre el paquete anterior, +0.002 ± 0.006. En las visitas de CartPole bajó 0.029 [0.006, 0.051] en los 40 y 0.005 ± 0.006 en los 100.
   Ni la onda sola (−0.003 ± 0.005) ni averiguar solo (−0.002 ± 0.006) muestran una causa. Se vuelve a medir con 300 pares.
 - **Correcciones probadas que no entran.** Comparar los actos solo en líneas donde alguna vez alcanzó: con los actos invertidos, los primeros 40 aciertos caen de 0.92 a 0.31. Pesar la comparación por lo visto en esa línea: las activaciones sin motivo bajaron de 8 a 3 vidas y, en semillas nuevas, de 8 a 6. Callar averiguar donde ya sabe: ninguna diferencia demostrada.
 - **El tanteo y el mapa se estorban en CartPole.** En la secuencia, lo que CartPole sabe al final es 0.988 en la base, 0.966 con tanteo, 0.967 con el mapa y los actos, y 0.886 con todo (−0.08 ± 0.035 contra cada uno). El tanteo cambia de actos en 6 vidas de 40 solo y en 13 con el mapa. En estas semillas ya cuesta solo: visitas −0.033 ± 0.006. Queda apagado.
-- **Preinscripción única, sin lanzar:** `experiments/version07_criterios.json`, cinco brazos en 22 mundos; reemplaza a las dos anteriores. Morir más en W4 es lo único que frena solo; las demás pérdidas demostradas se pesan en el balance (reglas 13 y 14).
+- **Preinscripción única:** `experiments/version07_criterios.json`, cinco brazos en 22 mundos, y después W4 con 3 000 pares y la vuelta a Atrapar con la red viva; reemplaza a las dos anteriores. Morir más en W4 es lo único que frena solo; las demás pérdidas demostradas se pesan en el balance (reglas 13 y 14).
+
+**Confirmación del mapa y los actos juntos** (vidas en `results/version07/`, en curso; semillas nuevas, IC del 97.5 %).
+
+- **W4:** 100 vidas idénticas en los cinco brazos. Acota a menos de 3.6 % las vidas que podrían cambiar; faltan los 3 000 pares.
+- **Elegir: elige en los tres juegos.** 200 pares, semillas 140000 a 140199. Acierto en los primeros 100 intentos de un juego nuevo, en líneas nuevas, cuando lo último que vivió es lo que estorba, y su diferencia con una recién nacida de la misma red:
+
+| Juego | 0.6.0 | Diferencia | Juntas | Diferencia |
+|---|---|---|---|---|
+| Atrapar | 0.099 | −0.201 [−0.217, −0.185] | 0.550 | **+0.136 [0.106, 0.165]** |
+| Esquivar | 0.389 | −0.297 [−0.320, −0.273] | 0.831 | **+0.055 [0.035, 0.074]** |
+| Pong | 0.466 | −0.236 [−0.253, −0.219] | 0.867 | **+0.094 [0.072, 0.116]** |
+
+**Qué se cuenta.** Todos los intentos vividos, también los de prueba y los de los turnos, hasta 100. El juego termina apenas lo domina, así que algunas vidas tienen menos de 100. La medida preinscrita, p100, completa los que faltan como aciertos y da un poco más: +0.142, +0.080 y +0.108. En los primeros 40 intentos, que todas las vidas tienen, la diferencia es +0.185, +0.088 y +0.203.
+
+- **De dónde sale.** Los turnos con lo nunca visto son los que eligen; la onda con averiguar, sola, no elige en ninguno, y los actos solos tampoco. Recién nacida, la red con las piezas aprende antes que la 0.6.0: p100 +0.115 [0.100, 0.131] en Atrapar, +0.092 [0.086, 0.097] en Esquivar y +0.071 [0.055, 0.088] en Pong.
+
+| Pérdidas y límites | Atrapar | Esquivar | Pong |
+|---|---|---|---|
+| Solo vivió la que estorba, contra recién nacida, juntas | +0.004 [−0.012, 0.020] | **−0.171 [−0.182, −0.159]** | **−0.130 [−0.151, −0.109]** |
+| Lo mismo, la 0.6.0 | −0.203 [−0.217, −0.189] | −0.333 [−0.346, −0.319] | −0.235 [−0.251, −0.219] |
+| Sumar los actos al mapa, estorba última (p100) | −0.005 [−0.017, 0.008] | −0.005 [−0.014, 0.003] | **−0.009 [−0.018, −0.0001]** |
+| Sumar los actos al mapa, solo vivió la que ayuda (p100) | −0.003 [−0.010, 0.005] | 0.000 [0.000, 0.001] | **−0.018 [−0.030, −0.006]** |
+
+- **Elige cuando tiene de dónde elegir. Todavía no sabe decir «nada de esto sirve».** Con una sola experiencia, y que estorba, arranca peor que si no hubiera vivido nada; en los primeros 40 intentos también en Atrapar (−0.037 [−0.053, −0.021]). La pérdida es menor que la de la 0.6.0 en los tres juegos.
+- **El espejo: Atrapar, Atrapar con los actos invertidos y otra vez Atrapar.** 200 pares, semillas 161000 a 161199. La diferencia es juntas menos la 0.6.0:
+
+| Medida | 0.6.0 | Mapa | Actos | Juntas | Diferencia |
+|---|---|---|---|---|---|
+| Primeros 40, la primera vez | 0.214 | 0.240 | 0.214 | 0.240 | +0.026 [0.011, 0.041] |
+| Primeros 40 al invertirse | 0.175 | 0.182 | 0.911 | **0.971** | +0.796 [0.783, 0.808] |
+| Primeros 40 al volver | 0.238 | 0.220 | 0.935 | **0.984** | +0.746 [0.725, 0.768] |
+| Pasos hasta dominar el invertido | 3 109 | 2 021 | 1 039 | **523** | −2 585 [−2 768, −2 403] |
+| Pasos hasta dominar al volver | 2 286 | 1 898 | 714 | **445** | −1 842 [−1 968, −1 715] |
+| Sabe Atrapar al final | 0.873 | 0.940 | 0.959 | **0.989** | +0.116 [0.085, 0.147] |
+| Sabe el invertido al final | 0.460 | 0.439 | 0.761 | **0.902** | +0.441 [0.383, 0.499] |
+
+  Juntas ganan a cada una sola en todas las medidas de esta tabla, salvo la primera vez, donde igualan al mapa. Ninguna medida muestra pérdida.
+
+- **La familia del espejo: olvida menos y no está resuelto.** Atrapar, su espejo y Pong en líneas nuevas, sin símbolo; 200 pares, semillas 167000 a 167199. La diferencia es juntas menos la 0.6.0:
+
+| Medida | 0.6.0 | Mapa | Actos | Juntas | Diferencia |
+|---|---|---|---|---|---|
+| Sabe Atrapar al final | 0.111 | 0.291 | 0.404 | **0.507** | +0.396 [0.331, 0.460] |
+| Sabe su espejo al final | 0.795 | 0.957 | 0.879 | **0.976** | +0.182 [0.141, 0.223] |
+| Sabe Pong al final | 0.989 | 0.991 | 0.981 | 0.990 | +0.001 [−0.010, 0.013] |
+| Vidas que saben los dos opuestos, 0.8 o más | 4 | 7 | 47 | **73** | de 200 |
+| Pasos de los tres juegos | 18 210 | 13 250 | 17 520 | **11 290** | −6 920 [−8 292, −5 548] |
+| Pasos del tercer juego | 9 440 | 8 766 | 11 390 | 8 522 | −918 [−2 032, 195] |
+| Energía de aprender | 0.610 | 0.335 | 0.500 | **0.259** | −0.351 [−0.371, −0.332] |
+
+  **Pérdida demostrada de los actos solos:** en el tercer juego tardan 1 946 pasos más [883, 3 009] y aciertan 0.050 menos [0.030, 0.070] en los primeros 100. Con el mapa no aparece. Lo que sabe es un examen congelado; la vuelta con la red viva se mide aparte.
+
+- **Otros dos cambios de actos: los nota.** Tres actos rotados, 150 pares, semillas 161400 a 161549; dos permutados, 100 pares, 162000 a 162099. Ningún brazo muestra una pérdida demostrada.
+
+| Cambio y medida | 0.6.0 | Mapa | Actos | Juntas | Diferencia |
+|---|---|---|---|---|---|
+| Rotados, primeros 40 al cambiar | 0.049 | 0.126 | 0.948 | **0.959** | +0.910 [0.892, 0.928] |
+| Rotados, pasos hasta dominar | 5 240 | 4 101 | 925 | **511** | −4 728 [−4 950, −4 507] |
+| Rotados, primeros 40 al volver | 0.488 | 0.605 | 0.939 | **0.960** | +0.472 [0.412, 0.531] |
+| Permutados, primeros 40 al cambiar | 0.195 | 0.213 | 0.942 | 0.943 | +0.748 [0.716, 0.780] |
+| Permutados, pasos hasta dominar | 6 091 | 3 634 | 960 | **676** | −5 415 [−5 790, −5 040] |
+| Permutados, primeros 40 al volver | 0.473 | 0.636 | 0.947 | 0.941 | +0.468 [0.415, 0.522] |
+
+  Con dos permutados queda en duda si juntas dan al volver lo mismo que los actos solos: −0.006 [−0.048, 0.036] y 299 pasos antes [−209, 806]. Lleva la única ampliación escrita, 100 pares.
 
 **Limitaciones.** Falta Breakout con la 0.6.0. Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.

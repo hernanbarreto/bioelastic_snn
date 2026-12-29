@@ -21,6 +21,7 @@ F = X.RAIZ / "experiments" / "version07_criterios.json"
 CR = json.loads(F.read_text()) if F.exists() else {}
 SALIDA = X.RAIZ / "results" / "version07"
 GUIONES = ("familia_muda", "familia", "familia_espejo", "espejo", "secuencia", "calle", "quietud", "quietud_carro")
+VUELVE = "familia_espejo_vuelve"                                          # la familia del espejo y, al final, Atrapar otra vez con la red viva
 MENOS = {"domina", "domina_cambio", "volver", "gasto", "falla_despues", "fallos", "muere", "muere_temprano", "muere_al_destete"}                   # lo que conviene que baje, en las medidas de los juegos sueltos y los permutados
 PROPORCION = {"sostiene", "llega", "sabe", "sabe_azar", "acierto_final", "cambio_40", "cambio_final", "volver_40"}
 A.brazo = A.J.brazo = lambda c: dict(X.CONDICIONES[c])                   # los brazos son condiciones escritas enteras en exp_desafios.py
@@ -40,20 +41,29 @@ def pares() -> list:
     return CR["pares"] + (CR["aparte"]["pares"] if CR["aparte"]["entra"] else [])
 
 
+def criterios(m: str) -> dict:
+    if m != VUELVE:
+        return EN.criterios(m)[1]
+    K = EN.criterios("familia_espejo")[1]
+    g = K["guiones"]["familia_espejo"]
+    K["guiones"][VUELVE] = {**g, "fases": [*g["fases"], g["fases"][0]]}
+    return K
+
+
 def correr(m: str, S, B, sal: Path = SALIDA) -> None:
     if m == "elegir":
         for i in range(0, len(S), 10):
             for c in B:
                 G.correr([G.cadena(s, M.llegadas(s), c) for s in S[i:i + 10]], sal / m / f"{c}.jsonl")
-    elif m in GUIONES:
+    elif m in (*GUIONES, VUELVE):
         X.SALIDA = sal
-        X.correr(m, B, S, EN.criterios(m)[1])
+        X.correr(m, B, S, criterios(m))
     else:
         for s in S:
             for c in B:
                 f = sal / m / c / f"s{s}.json"
                 if not f.exists():
-                    EN._guardar(f, A.vida(m, c, s))
+                    EN._guardar(f, A.vida(CR.get("como", {}).get(m, m), c, s))
 
 
 def datos(m: str, c: str, S, sal: Path = SALIDA) -> dict:
@@ -66,7 +76,7 @@ def datos(m: str, c: str, S, sal: Path = SALIDA) -> dict:
 
 
 def cambios(m: str, r: dict) -> int:
-    return sum(x[1] == "actos" for x in r["ramas"]) if m in GUIONES else r.get("cambios", 0)
+    return sum(x[1] == "actos" for x in r["ramas"]) if m in (*GUIONES, VUELVE) else r.get("cambios", 0)
 
 
 def misma(m: str, a: dict, b: dict) -> bool:
@@ -78,6 +88,12 @@ def medidas(m: str, V: dict) -> dict:
     """medida: (valor por semilla, signo, si es una proporción)."""
     if m == "elegir":
         return {f"{n}, {q}": ({s: G.medidas(r[f"{x} -> {n}"])["p100"] for s, r in V.items()}, 1, True) for n, D in M.DE.items() for q, x in D.items()}
+    if m == VUELVE:
+        n = lambda r, k, a: float(np.mean([int(x) for x in r["fases"][k]["intentos"][:a]]))  # noqa: E731
+        e = lambda r, j: float(r["fases"][2]["sabe"][j]["acierto"])  # noqa: E731
+        una = {"volver_40": lambda r: n(r, 3, 40), "volver_10": lambda r: n(r, 3, 10), "primera_40": lambda r: n(r, 0, 40), "vuelve_sabiendo": lambda r: float(n(r, 3, 40) >= 0.8),
+               "volver_menos_primera": lambda r: n(r, 3, 40) - n(r, 0, 40), "examen_atrapar": lambda r: e(r, "atrapar mudo"), "examen_espejo": lambda r: e(r, "atrapar espejo mudo")}
+        return {k: ({s: g(r) for s, r in V.items()}, 1, k != "volver_menos_primera") for k, g in una.items()}
     if m in GUIONES:
         out = T.medidas(m, V, EN.criterios(m)[1])
         if m == "calle" or m.startswith("quietud"):
@@ -86,7 +102,8 @@ def medidas(m: str, V: dict) -> dict:
         if m == "secuencia":
             D = {s: L.medir_desafios("desafios", r) for s, r in V.items()}
             out.update({k: ({s: d[k] for s, d in D.items()}, g, p) for k, g, p in (("domina", -1, False), ("visitas", 1, True), ("sostiene", 1, True))})
-            out.update({f"sabe_al_final_{n}": ({s: r["sabe_final"][n]["acierto"] for s, r in V.items()}, 1, True) for n in next(iter(V.values()))["sabe_final"]})
+        # cada juego por separado: el promedio tapa el que se olvidó
+        out.update({f"sabe_al_final_{n}": ({s: r["sabe_final"][n]["acierto"] for s, r in V.items()}, 1, True) for n in next(iter(V.values()))["sabe_final"]})
         return out
     ks = [k for k, v in next(iter(V.values())).items() if k not in ("cambios", "tanteos") and isinstance(v, (int, float))]
     return {k: ({s: float(r[k]) for s, r in V.items()}, -1 if k in MENOS else 1, k in PROPORCION or k.startswith("sabe_")) for k in ks}
@@ -129,6 +146,10 @@ def leer(m: str, S, B, pares, sal: Path = SALIDA) -> dict:
             print(f"## cambia de actos {np.mean(list(N.values())):.2f} veces por vida, en {len(Z)} de {len(S)}")
             if 2 < len(Z) < len(S) and "actos" not in b and b != "hr_todo":
                 out.update({f"{k}: {a} contra {b}, solo donde cambió": v for k, v in contra(m, V[a], V[b], Z).items()})
+        if m == VUELVE:                                                 # y cada brazo contra su propia primera vez
+            for c in (a, b):
+                Q = medidas(m, V[c])
+                out[f"al volver contra la primera vez, {c}"] = X.comparar([Q["volver_40"][0][s] for s in S], [Q["primera_40"][0][s] for s in S], 1, techo=True)
         if m == "acrobot":
             x, y = (np.array([V[c][s]["retorno"] < -130 for s in S]) for c in (a, b))
             i, j = int((x & ~y).sum()), int((y & ~x).sum())
