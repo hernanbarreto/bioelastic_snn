@@ -253,7 +253,7 @@ def cuadro(p: Pantalla, J, reg, sabe: bool, n: int, c, hechos: list[int], salio,
         cx, y = (W / 2 - 75, PY + PH / 2 - 60) if J is Pong else (W / 2, PY + PH - 190 if J is Acrobot and salio else PY + 34)      # que no tape lo que importa
         if J is Pong:
             w = min(w, 430)
-        p.caja(cx - w / 2, y, w, 118, q, 28)
+        p.caja(cx - w / 2, y, w, 118, AZUL if nivel else q, 28)          # se puede subir con una pelota que se pasó
         p.centrado(y + 87, t, 78, (0.03, 0.05, 0.04), x=cx, ancho=w - 40)
     a, b = nivel[2:] if nivel else (sum(hechos), len(hechos) - sum(hechos))
     for x, n_, t, q in ((40, a, "LOGRADOS", VERDE), (W / 2 + 10, b, "FALLADOS", ROJO)):
@@ -315,7 +315,7 @@ def video(j: str, reg: dict, salida: Path) -> None:
     if reg.get("subidas"):
         S = reg["subidas"]
         cartel(p, reg, [("Y ahora el mundo", 58, SUAVE), ("se pone más difícil", 66, AZUL), ("", 40, SUAVE), ("Cada vez que domina un nivel,", 42, SUAVE), ("sube al siguiente.", 42, SUAVE),
-                        ("Este es el golpe con que sube cada uno", 42, SUAVE)])
+                        ("Sube cuando devuelve 9 de cada 10.", 42, SUAVE), ("Se ve el intento con que sube cada uno", 42, SUAVE)])
         mandar(int(3.2 * FPS))
         for u in S:
             E, f, niv = u["cuadros"], 0, (u["nivel"] - 1, S[-1]["nivel"])

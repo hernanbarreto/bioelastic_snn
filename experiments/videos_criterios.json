@@ -1,0 +1,35 @@
+{
+ "que_es": "Cómo se eligen las vidas de los videos de la 0.6.0 (figura 1 del README)",
+ "fecha": "2026-12-28, antes de calcular ninguna mediana ni ninguna semilla, de correr ninguna vida y de mirar ningún cuadro. No se cambia después",
+ "regla": "la vida de la 0.6.0 más cercana a la mediana de la medida del video. A igual distancia, la más cercana a la mediana de los pasos hasta dominar; si siguen iguales, la de número menor. La red de comparación vive esa misma semilla y sale lo que salga",
+ "videos": {
+  "montana": {
+   "de": "results/conjunta/escalon1/montana, hr (la 0.6.0) y v05 (la 0.5.0), 100 vidas",
+   "medida": "acierto_final: la fracción de intentos logrados en el último quinto de la vida",
+   "desempate": "domina: pasos hasta la primera racha de 10",
+   "se_ve": "las dos redes a la vez y con los mismos pasos: los primeros 600 y los últimos 2000 de la vida",
+   "proporcion_a_la_vista": "cuántas de las 100 vidas terminan llegando siempre, en cada red"
+  },
+  "no_olvidar": {
+   "de": "results/version06/secuencia, v06 (la 0.6.0) y v04 (la 0.4.0), 100 vidas",
+   "medida": "lo que sabe de CartPole después de los otros juegos (fase 3, copia congelada)",
+   "desempate": "pasos en dominar los cinco desafíos",
+   "se_ve": "las dos redes a la vez: lo último que hacen en cada juego nuevo (800 pasos en CartPole, 300 en cada Pong) y los primeros 2000 pasos al volver a CartPole",
+   "proporcion_a_la_vista": "en cuántas de las 100 vidas salen todos los primeros 10 intentos al volver, en cada red"
+  },
+  "pong": {
+   "de": "results/conjunta/escalon1/pong, hr (la 0.6.0), 200 vidas",
+   "medida": "nivel: el que alcanza en el mundo que evoluciona",
+   "desempate": "domina: pasos hasta la primera racha de 60, con la dificultad fija",
+   "se_ve": "los primeros 8 intentos, los últimos 10 con la dificultad fija y el intento con que sube cada nivel",
+   "proporcion_a_la_vista": "el nivel medio de las 200 vidas, y en cuántas termina sin fallar con la dificultad fija"
+  }
+ },
+ "control": "la vida grabada tiene que dar los mismos números que la medida, en las dos redes; si no, no hay video",
+ "enmienda_1": {
+  "cuando": "2026-12-28, después de ver el video de MountainCar con los tramos de arriba y antes de mirar qué pasa en el tramo nuevo",
+  "que_cambia": "solo los tramos de MountainCar: los primeros 600 pasos y los 2000 que siguen al paso 20 000, un quinto de la vida. Sale el tramo final. La vida, 126350, y la regla que la eligió no cambian",
+  "por_que": "la vida elegida es una de las 8 de 100 en que la 0.5.0 también termina llegando siempre: en los últimos 2000 pasos las dos llegan en todos los intentos, 16 de 16 y 14 de 14, y lo que las separa ahí no se ve. En esa vida la 0.6.0 lo domina a los 9 350 pasos y la 0.5.0 a los 69 962",
+  "se_dice": "el cierre dice a los cuántos pasos lo dominó cada una, que la 0.5.0 también lo aprendió en esta vida, y en cuántas de las 100 termina llegando siempre cada una. Lo que pase en el tramo sale igual, también si la 0.6.0 falla"
+ }
+}
