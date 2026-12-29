@@ -193,6 +193,10 @@ def config_cerebro(kw: dict) -> dict:
     r = dict(r) if isinstance(r, dict) else {"maximo": int(r)} if r else None
     if r is not None:
         r["azar"] = bool(r.get("azar"))
+        if r.get("ahorra"):
+            r["ahorra"] = 19 if r["ahorra"] is True else int(r["ahorra"])
+        elif "ahorra" in r:
+            r["ahorra"] = 0
         if r.get("turnos") == "nuevo":
             r.update(turnos=True, turnos_en_lo_nuevo=True)
     out["ramas"] = r

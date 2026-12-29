@@ -27,8 +27,8 @@ pub struct ConfRamas {
     pub practica: bool,
     pub directa: bool,
     pub mejora: bool,
-    /// Y practica cuando algo le salió más barato.
-    pub ahorra: bool,
+    /// Y practica cuando algo le salió más barato que las últimas tantas veces; 0: no.
+    pub ahorra: usize,
     pub desmiente: bool,
     pub contrasta: bool,
     pub vuelve: bool,
@@ -65,7 +65,7 @@ impl Default for ConfRamas {
             practica: false,
             directa: false,
             mejora: false,
-            ahorra: false,
+            ahorra: 0,
             desmiente: false,
             contrasta: false,
             vuelve: false,
@@ -271,7 +271,9 @@ pub struct Practica {
     pub cobro: Option<f64>,
     pub ensaya: Option<f64>,
     por_ahorro: bool,
-    gastos: (f64, u64),
+    ventana: usize,
+    /// Lo que gastó para cobrar en esta vuelta, cuántas veces, y cuántas menos que la mediana de la original.
+    gastos: (f64, u64, u64),
     ingreso: f64,
     pasos: u64,
     pub pagados: [i64; 2],
@@ -444,11 +446,12 @@ impl Ramas {
                 practicado: 0.0,
                 directa: c.directa,
                 mejora: c.mejora,
-                ahorra: c.ahorra,
+                ahorra: c.ahorra > 0,
+                ventana: c.ahorra,
                 cobro: None,
                 ensaya: None,
                 por_ahorro: false,
-                gastos: (0.0, 0),
+                gastos: (0.0, 0, 0),
                 ingreso: 0.0,
                 pasos: 0,
                 pagados: [0, 0],
@@ -1307,7 +1310,12 @@ fn media(m: &mut [f64], x: &[f32], a: f64) {
     }
 }
 
-const VEINTE: usize = 20;
+/// Logaritmo de la evidencia de que gasta menos: k de n veces por debajo de la mediana de la otra. Bajo la igualdad es una moneda.
+fn mas_barata(k: u64, n: u64) -> f64 {
+    let v = [0.6f64, 0.7, 0.8, 0.9, 0.95].map(|p| k as f64 * (2.0 * p).ln() + (n - k) as f64 * (2.0 * (1.0 - p)).ln());
+    let m = v.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    m + (v.iter().fold(0.0, |s, x| s + (x - m).exp()) / v.len() as f64).ln()
+}
 
 impl Practica {
     fn volver(&mut self, r: &mut Ramas, v: &mut Vivos, suf: &mut Suficiencia, que: &'static str) -> usize {
@@ -1326,14 +1334,17 @@ impl Practica {
         q.descanso -= u;
         let Some(c) = self.cobro.take() else { return false };
         if self.fase == Fase::Practica {
-            self.gastos = (self.gastos.0 + c, self.gastos.1 + 1);
+            let mut o = q.ultimos.clone();
+            o.sort_by(f64::total_cmp);
+            let menos = o.get(o.len() / 2).is_some_and(|m| c < *m);
+            self.gastos = (self.gastos.0 + c, self.gastos.1 + 1, self.gastos.2 + menos as u64);
         }
-        let menos = q.ultimos.len() >= VEINTE - 1 && q.ultimos.iter().all(|x| c < *x);
+        let menos = q.ultimos.len() >= self.ventana && q.ultimos.iter().all(|x| c < *x);
         if menos && (self.por_ahorro || q.descanso <= 0.0) {
             if !self.por_ahorro {
                 // desde acá se la prueba quieta, lo que pide darse por satisfecha
                 self.quedan = tt;
-                self.gastos = (0.0, 0);
+                self.gastos = (0.0, 0, 0);
             }
             self.ensaya = Some((1.0 - c / q.cuesta) * self.quedan * juego);
             self.por_ahorro = true;
@@ -1342,7 +1353,7 @@ impl Practica {
         if self.fase == Fase::Reposo {
             // lo que suele gastar lo dice la guardada, no la copia
             q.cuesta = if q.ultimos.is_empty() { c } else { q.cuesta + 0.1 * (c - q.cuesta) };
-            if q.ultimos.len() == VEINTE - 1 {
+            if q.ultimos.len() == self.ventana {
                 q.ultimos.remove(0);
             }
             q.ultimos.push(c);
@@ -1382,7 +1393,7 @@ impl Practica {
             self.quedan = if barato { tt } else { tt * 2f64.powi(q.vueltas) };
             (self.n, self.k) = (0.0, 0);
             (self.ingreso, self.pasos) = (0.0, 0);
-            (self.gastos, self.por_ahorro) = ((0.0, 0), barato);
+            (self.gastos, self.por_ahorro) = ((0.0, 0, 0), barato);
             v.poner(copia);
             r.anota(if barato { "ahorra" } else { "practica" });
             return Some((r.n, true));
@@ -1418,7 +1429,7 @@ impl Practica {
                 if std::mem::take(&mut self.por_ahorro) {
                     // empezó por algo más barato: se queda si de verdad cuesta menos
                     let c = self.gastos.0 / self.gastos.1.max(1) as f64;
-                    peor = self.gastos.1 == 0 || c >= q.cuesta;
+                    peor = c >= q.cuesta || mas_barata(self.gastos.2, self.gastos.1) < self.umbral;
                     if peor {
                         q.descanso = tt * cuatro(q.fiascos);
                         q.fiascos += 1;
@@ -1426,6 +1437,11 @@ impl Practica {
                         (q.cuesta, q.fiascos) = (c, 0);
                         q.ultimos.clear();
                         tasa = tasa.max(q.tasa.unwrap_or(0.0));
+                        q.pesos = v.copia();
+                        q.tasa = Some(tasa);
+                        self.copia = None;
+                        self.espera = self.espera.max(0.0);
+                        return Some((self.volver(r, v, suf, "adopta lo barato"), false));
                     }
                 }
                 if peor {

@@ -168,7 +168,7 @@ class Ramas:
                  practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False,
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
-                 mejora: bool = False, ahorra: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
+                 mejora: bool = False, ahorra: bool | int = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
                  actos: bool = False, tantea: bool = False):
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
