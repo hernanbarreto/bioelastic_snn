@@ -57,13 +57,15 @@ def vida(mundo: str, k: dict, s: int) -> dict:
 
         from bioelastic.mundo.pong import ConfigPong
         r = P.nucleo.vida("pong", s, 150_000, cerebro=k, cfg=replace(ConfigPong(), evolucion_desde=50_000))
-        return {"vida": float(r["nivel_final"]), "mejor": float("nan"), "azar": float("nan"), "desvio": r["desvio"]}
+        return {"vida": float(r["nivel_final"]), "mejor": float("nan"), "azar": float("nan"), "desvio": r["desvio"],
+                **({"acierto_16": float(np.mean(q))} if len(q := [e[1] == 1 for e in r["eventos"] if e[2] == 16]) > 20 else {})}
     if mundo in ("acrobot", "montana", "carro", "atrapar", "pong"):
         r = P.nucleo.vida(mundo, s, {"carro": 50_000, "atrapar": 50_000, "pong": 50_000, "montana": 100_000, "acrobot": 100_000}[mundo], cerebro=k, examen=10_000)
         import exp_logro as L
         ok = lambda q: float(np.mean(L.aciertos(mundo, q, r["cfg"])))  # noqa: E731
         A = L.aciertos(mundo, r, r["cfg"])
-        return {"vida": float(np.mean(A[-len(A) // 5:])), "mejor": ok(r["examen"]["mejor"]), "azar": ok(r["examen"]["azar"]), "desvio": r["desvio"]}
+        return {"vida": float(np.mean(A[-len(A) // 5:])), "mejor": ok(r["examen"]["mejor"]), "azar": ok(r["examen"]["azar"]), "desvio": r["desvio"],
+                "primera": float(next((e[1] for e, x in zip(r["episodios"], A) if x), r["pasos"])) if mundo != "pong" else 0.0}
     if mundo in ("llega", "llega_nueva"):
         return llega(k, s, mundo == "llega_nueva")
     if mundo in FAMILIAS:                          # lo que ya sabe hacer: pasos en dominar todo y lo que sabe al final, cada tarea congelada

@@ -5,12 +5,76 @@
  "por_que": "hoy las ocultas solo aprenden a anticipar. Enseñada entera, la misma red llega a 120 ladrillos; con las ocultas que deja su vida, un maestro no pasa de 6",
  "de_donde_sale": "diseño, seis ajustes en 6 vidas (151400 a 151405): 10.6 a 20.3 viviendo con 0.03 y 18.2 con 0.3; con el crítico empeora. En 30 vidas (151800 a 151829) no se vio daño en W4, la secuencia, las familias, Buscar ni los juegos sueltos medidos",
  "antecedente": "registro 6.25: el tercer factor en las ocultas no ganó en ningún mundo; el cambio era de 3 a 11 veces el de anticipar, sin cota, con vuelta fija al azar y con el crítico adentro",
- "brazos": {"base": "la 0.6.0 con el peso del marco repartido entre los ejes", "premio 0.03 0": "lo mismo con la pieza"},
- "semillas": {"w4": [153000, 154000], "breakout": [153000, 153060], "secuencia": [153000, 153200], "calle": [153000, 153100], "familia_muda": [153000, 153200], "familia": [153000, 153100], "familia_espejo": [153000, 153100], "buscar": [153000, 153200], "pong_sube": [153000, 153100], "acrobot": [153000, 153100], "montana": [153000, 153100], "carro": [153000, 153100], "atrapar": [153000, 153100]},
+ "brazos": {
+  "base": "la 0.6.0 con el peso del marco repartido entre los ejes",
+  "premio 0.03 0": "lo mismo con la pieza"
+ },
+ "semillas": {
+  "w4": [
+   153000,
+   154000
+  ],
+  "breakout": [
+   153000,
+   153060
+  ],
+  "secuencia": [
+   153000,
+   153200
+  ],
+  "calle": [
+   153000,
+   153100
+  ],
+  "familia_muda": [
+   153000,
+   153200
+  ],
+  "familia": [
+   153000,
+   153100
+  ],
+  "familia_espejo": [
+   153000,
+   153100
+  ],
+  "buscar": [
+   153000,
+   153200
+  ],
+  "pong_sube": [
+   153000,
+   153100
+  ],
+  "acrobot": [
+   153000,
+   153100
+  ],
+  "montana": [
+   153000,
+   153100
+  ],
+  "carro": [
+   153000,
+   153100
+  ],
+  "atrapar": [
+   153000,
+   153100
+  ]
+ },
  "orden": "w4 primero; si daña, se para ahí",
  "gana_si": "en Breakout, 300 000 pasos, viviendo (último quinto) y congelada eligiendo lo mejor: el intervalo pareado del 97.5 % entero a favor en las dos",
  "daña_si": "en cualquiera de estas medidas el intervalo del 97.5 % queda entero en contra: W4, pasos vividos, anticipación y reglas nunca vistas; secuencia, familias y calle, lo que sabe al final de cada juego, los primeros intentos al volver y los pasos en dominar; Buscar, viviendo y congelada; Pong que sube, nivel; juegos sueltos, viviendo y congelada",
  "margen": "además, que no quede en duda en lo que más importa: el límite inferior del 97.5 % por encima de -300 pasos de vida en W4, -0.005 de anticipación, -0.03 en lo que sabe al final de la secuencia y -0.03 en los primeros intentos al volver",
  "nota": "son muchas medidas: un daño aislado se vuelve a medir con otras tantas semillas antes de creerlo, y se informa",
- "lectura": "una vez, con todo. Si pasa, no entra solo: es un escalón propio después de la 0.7.0 y se repite sobre ella"
+ "lectura": "una vez, con todo. Si pasa, no entra solo: es un escalón propio después de la 0.7.0 y se repite sobre ella",
+ "enmienda_1": {
+  "cuando": "2026-12-29, antes de leer ninguna de las vidas de la confirmación; en W4 corrieron unas 950 parejas, sin mirarlas",
+  "que_cambia": [
+   "W4 pasa a 3 000 pares, semillas 153000 a 155999. Las 1 000 primeras valen y no se leen aparte: una sola lectura, con las 3 000. La cláusula de parar si W4 daña se aplica recién ahí, y los demás mundos no la esperan",
+   "se suman, sin decidir: en MountainCar, el paso de la primera llegada; en Pong que sube, el acierto en el nivel 16 de las vidas que lo alcanzan"
+  ],
+  "por_que": "regla del proyecto: en W4 no se decide con menos de 3 000 pares. Con 200 y con 600 ya hubo lecturas equivocadas"
+ }
 }
