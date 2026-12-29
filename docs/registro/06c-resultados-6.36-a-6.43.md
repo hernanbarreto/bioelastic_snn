@@ -1788,4 +1788,17 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 
   **Pérdidas demostradas de la pieza de los actos.** Sola, en el tercer juego tarda 581 pasos más [42, 1 120] y acierta 0.016 menos [0.005, 0.028]; sumada al mapa, 0.007 menos [0.001, 0.014]. Actúa sin que los actos cambien en 85 de 200 vidas sola y en 56 con el mapa.
 
+- **La secuencia: empata, y la pérdida en las visitas no aparece.** 300 pares, semillas 140800 a 141099. Los actos solos, 300 de 300 vidas idénticas a la 0.6.0.
+
+| Medida | 0.6.0 | Mapa | Juntas | Diferencia |
+|---|---|---|---|---|
+| Pasos hasta dominar las cinco | 44 720 | 43 840 | 44 080 | −640 [−3 306, 2 026] |
+| Visitas | 0.941 | 0.941 | 0.941 | −0.000 [−0.004, 0.004] |
+| Visitas de CartPole | 0.966 | 0.967 | 0.967 | +0.002 [−0.007, 0.011] |
+| Sabe CartPole al final | 0.978 | 0.982 | 0.982 | +0.004 [−0.007, 0.015] |
+| Sabe el Pong rápido al final | 0.863 | 0.856 | 0.857 | −0.005 [−0.016, 0.006] |
+| **Pasos hasta dominar CartPole la primera vez (pérdida)** | 6 072 | 6 400 | 6 400 | **+327 [30, 625]** |
+
+  Dentro del mapa, sumar los turnos y lo nunca visto a la onda baja las visitas 0.003 [0.0003, 0.006].
+
 **Limitaciones.** Falta Breakout con la 0.6.0. Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.
