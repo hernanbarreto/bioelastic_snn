@@ -24,6 +24,14 @@ impl Economia {
     }
 }
 
+/// La parte del premio que le toca al que llegó en `largo` pasos en un intento que empezó en `t0`, y el rival que había.
+pub fn reparto(rivales: &[(u64, u64)], resto: f64, t0: u64, largo: u64) -> f64 {
+    match rivales.iter().rev().find(|r| r.0 <= t0) {
+        Some(&(_, r)) if r > 0 && largo > r => resto,
+        _ => 1.0,
+    }
+}
+
 /// Un episodio terminado: [inicio, fin, retorno, largo, terminado].
 pub type Episodio = (u64, u64, f64, u64, bool);
 

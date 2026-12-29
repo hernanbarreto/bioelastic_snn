@@ -1,7 +1,7 @@
 //! MountainCar de Gymnasium (`mundo/montana.py`).
 
 use super::carro::{centros, semilla_entorno};
-use super::{Economia, Episodio, Mundo};
+use super::{reparto, Economia, Episodio, Mundo};
 use crate::azar::Azar;
 use crate::mate::{cuadrado, Funciones};
 
@@ -21,6 +21,12 @@ pub struct Conf {
     /// El tiempo partido en k: el camino a la cima lleva k veces más pasos.
     #[serde(default = "uno")]
     pub lentitud: u64,
+    /// Quién más busca lo mismo: desde qué paso de la vida, y en cuántos pasos llega (0: nadie). El premio es del que llega primero; al segundo le queda
+    /// `resto`. Rige lo que había al empezar el intento.
+    #[serde(default)]
+    pub rivales: Vec<(u64, u64)>,
+    #[serde(default)]
+    pub resto: f64,
 }
 
 fn uno() -> u64 {
@@ -53,6 +59,8 @@ pub struct Montana {
     pub corte: bool,
     pub(crate) ep: (u64, f64, u64),
     pub episodios: Vec<Episodio>,
+    /// Lo gastado hasta el final de cada intento.
+    pub gastado: Vec<f64>,
     pub(crate) centros: [f64; K],
     pub(crate) sig2: f64,
 }
@@ -75,6 +83,7 @@ impl Montana {
             corte: false,
             ep: (0, 0.0, 0),
             episodios: Vec::with_capacity(4096),
+            gastado: Vec::new(),
             centros: centros(),
             sig2: 2.0 * cuadrado(1.0 / (K - 1) as f64),
             c,
@@ -157,7 +166,7 @@ impl Mundo for Montana {
         self.gasto += g;
         self.e -= g;
         if self.fin {
-            self.e += self.c.pago_cima * k;
+            self.e += self.c.pago_cima * k * reparto(&self.c.rivales, self.c.resto, self.ep.0, self.t_ep);
         }
         self.e = self.e.min(self.eco.e_max);
         self.ep.1 -= 1.0;
@@ -169,6 +178,7 @@ impl Mundo for Montana {
         self.nuevo = self.fin || self.corte;
         if self.nuevo {
             self.episodios.push((self.ep.0, self.t, self.ep.1, self.ep.2, self.fin));
+            self.gastado.push(self.gasto);
             self.ep = (self.t, 0.0, 0);
             self.reiniciar();
             self.t_ep = 0;

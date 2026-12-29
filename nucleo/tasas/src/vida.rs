@@ -98,8 +98,20 @@ pub(crate) trait Ventana: Mundo {
 }
 
 impl Ventana for carro::Carro {}
-impl Ventana for montana::Montana {}
-impl Ventana for acrobot::Acrobot {}
+impl Ventana for montana::Montana {
+    fn agregar(&self, r: &mut Value) {
+        if !self.c.rivales.is_empty() {
+            r["gastado"] = json!(self.gastado);
+        }
+    }
+}
+impl Ventana for acrobot::Acrobot {
+    fn agregar(&self, r: &mut Value) {
+        if !self.c.rivales.is_empty() {
+            r["gastado"] = json!(self.gastado);
+        }
+    }
+}
 impl Ventana for atrapar::Atrapar {}
 
 pub(crate) struct PongAnotado {
