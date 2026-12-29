@@ -31,3 +31,4 @@ pgrep -f "cola_premio2.sh" >/dev/null || ( cd /home/claude/control && setsid noh
 pgrep -f "bancos060.py correr" >/dev/null || ( cd /home/claude/wt/videos060 && setsid nohup bash experiments/cola_bancos060.sh >> results/cola_bancos060.log 2>&1 < /dev/null & )   # MNIST permutado, 17 tareas
 lanzar deuda cola_deuda.sh results/deuda/cola.log       # la deuda (notar que se vacía aunque siga cobrando) en W4, 3 000 pares
 pgrep -f "cola_examen_sabe.sh" >/dev/null || ( cd /home/claude/wt/memoria07b && setsid nohup bash experiments/cola_examen_sabe.sh carro,vuelta,acrobot,atrapar,buscar,secuencia,familia,familia_muda,montana,montana_lenta,pong,esquivar,calle,quietud,quietud_carro,elegir >> results/examen_sabe/cola.log 2>&1 < /dev/null & )   # examinarse, repartir y descansar sobre version07: W4 pasó; los otros mundos
+lanzar v070 cola_bancos07.sh results/version07/bancos/cola.log       # Esquivar, Buscar, Pong de 20 minutos y Breakout con la 0.7.0; después de W4 largo
