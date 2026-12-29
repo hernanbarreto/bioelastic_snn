@@ -22,13 +22,19 @@ PIEZAS = {"A": "perdona", "B": "propio", "C": "cae", "E": "examina", "G": "cobra
 
 
 def brazo(b: str) -> dict:
+    if b == "hr":                           # la vigente escrita entera: tiene que dar lo mismo que sin argumentos
+        return dict(HR)
     return {} if b == "base" else {**HR, "suficiencia": {"evidencia": True, **{PIEZAS[p]: True for p in b}}}
 
 
 def vida_suelta(m: str, b: str, s: int) -> dict:
     import bancos060 as BC
     from bioelastic.mundo import nucleo
-    k = J.X.con_cuerpo(brazo(b), "atrapar") if m == "esquivar" else brazo(b)
+    if m == "esquivar":
+        k = J.X.con_cuerpo(brazo(b), "atrapar")
+    else:                                   # dos ejes: los actos que se oponen los dice el cuerpo de buscar, no el de los otros juegos
+        from bioelastic.mundo.buscar import Interfaz
+        k = brazo(b) and {**brazo(b), "marco_ejes": tuple(Interfaz.OPUESTOS)}
     if m == "esquivar":
         r = nucleo.vidas_desafios([nucleo.pedido_desafios([BC.ESQUIVAR], 1, {"esquivar": BC.ESQUIVAR}, s, k)])[0]["fases"][0]
         ok = [int(x) for x in r["intentos"]]
