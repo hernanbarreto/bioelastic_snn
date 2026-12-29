@@ -1661,12 +1661,29 @@ con tres actos rotados, 0.06 → 0.85 (±0.11); con dos permutados, 0.15 → 0.8
 - **Copia del mejor momento.** Mientras aprende guarda cómo era en su mejor bloque; si pasa a fallar diez veces más, eso queda guardado como completo y sigue en otra rama. Queda atrás: tarda más, llena las ramas y mata temprano en W4.
 - **Examinarse.** Cuando deja de mejorar juega sin azar. Si así falla mucho menos que en su último bloque, se da por sabida y en reposo sigue eligiendo lo que prefiere. Si no, sigue aprendiendo y espera el doble para volver a probar.
 
+Examinarse con la reserva llena contra la 0.6.0, en los demás mundos. 40 pares, ± al 97.5 %, semillas ya leídas:
+
+| Mundo | Medida | 0.6.0 | Con examen |
+|---|---|---|---|
+| Buscar | acierto en el último quinto | 0.768 | **0.896** (+0.128 ± 0.047) |
+| Atrapar | terminan sin fallos | 0 % | **25 %** (+25 puntos ± 16) |
+| CartPole | pasos en dominarlo | 33 380 | **26 940** (−6 440 ± 5 200) |
+| CartPole | terminan sin caerse | 5 % | 17.5 %, sin demostrar |
+| Familia con símbolo | acierto final en Atrapar | 0.916 | **0.959** (+0.044 ± 0.037) |
+| Familia con símbolo | acierto final en CartPole | 0.980 | 0.928, sin demostrar |
+| Familia sin símbolo | pasos en dominar los tres | 29 960 | 31 390, sin demostrar |
+| Familia sin símbolo | acierto final en CartPole | 0.708 | 0.667, sin demostrar |
+| Familia sin símbolo | acierto final en Pong | **0.998** | 0.993 (−0.004 ± 0.004) |
+| Secuencia, Pong, Acrobot, MountainCar, Esquivar | todas | | sin diferencias demostradas |
+
+CartPole baja en las dos familias sin demostrarse: es lo que hay que cuidar en la confirmación.
+
 **Números anulados. No citar.** Las primeras mediciones de estas formas (`results/memoria_1/` y `results/memoria_2/`, commits hasta 2026-12-28) tenían un error: una rama guardada a medias heredaba el nivel flojo de cuando recién aprendía, y al probarla en otro juego pasaba sin saberlo. En el espejo la red se quedaba en reposo toda la fase de Pong acertando 0.43. Quedan sin valor, de esas tandas:
 
 | Forma | Número anulado |
 |---|---|
 | Copia del mejor momento | Atrapar 0.51, Pong 0.82, 4.4 avisos por vida; W4, 10 muertes de 300 |
-| Examinarse | Atrapar 72 % y 30 % sin fallos; CartPole 17.5 %; Esquivar 15 %; Buscar 33 200 y 29 300 pasos; secuencia 0.944; espejo 75 % y 52 %; W4, 28, 29, 34 y 22 muertes de 600 |
+| Examinarse | Atrapar 72 % y 30 % sin fallos; CartPole 17.5 %; Esquivar 15 %; Buscar 33 200, 29 300 y 24 700 pasos (además corría con los ejes de un juego de una dimensión); secuencia 0.944; espejo 75 % y 52 %; W4, 28, 29, 34 y 22 muertes de 600 |
 | Dejar de aprender al dejar de mejorar | los del espejo y Atrapar; W4, 51 % de 300 muertas. No se repitió: esa forma no sigue |
 | Perdonar el fallo con actos al azar | no usa niveles: el error no la toca. En el espejo dominan los tres 40 % |
 
