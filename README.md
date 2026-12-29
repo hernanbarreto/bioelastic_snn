@@ -161,11 +161,11 @@ Mundo W4, 6 000 vidas de hasta 30 000 pasos.
 | Acierto al anticipar | 0.962 |
 | Acierto al anticipar con reglas nunca vistas | 0.904 |
 
-| [![Pong, dificultad creciente](results/galeria/v060_pong.gif)](results/version06/videos/pong_v060_s126585.mp4) |
-|---|
-| **Pong, dificultad creciente.** El intento con que alcanza cada nivel; llega al 16. Semilla 126585, de 200. |
+| [![MountainCar](results/galeria/vigente_mountaincar.gif)](results/version06/videos/mountaincar_v060_s126350.mp4) | [![Pong, dificultad creciente](results/galeria/v060_pong.gif)](results/version06/videos/pong_v060_s126585.mp4) |
+|---|---|
+| **MountainCar.** Últimos 4 000 pasos de la vida: 31 llegadas, 0 fallos; 88 de 100 vidas terminan sin fallos. Semilla 126350, de 100. | **Pong, dificultad creciente.** El intento con que alcanza cada nivel; llega al 16. Semilla 126585, de 200. |
 
-**Figura 1.** La imagen enlaza al video completo. Se muestra la vida más cercana a la mediana del nivel alcanzado, con la regla de elección escrita antes de mirar.
+**Figura 1.** Cada imagen enlaza al video completo. Se muestra la vida más cercana a la mediana de la medida de cada juego, con la regla de elección escrita antes de mirar.
 
 ## 5. Bancos públicos de aprendizaje continuo
 
