@@ -130,5 +130,158 @@
     ]
    ]
   }
+ },
+ "enmienda_4": {
+  "cuando": "2026-12-28, antes de elegir y de mirar ninguna de estas vidas",
+  "que_agrega": "los demás juegos, con la misma regla: la vida más cercana a la mediana de la medida, después la más cercana a la mediana del desempate, después la semilla menor. Tramos de pasos seguidos, con los fallos que haya",
+  "rotulo": "la última etapa se llama Dominado si esa vida alcanza el criterio, y Final de la vida si no",
+  "carro": {
+   "de": "results/conjunta/escalon1/carro, hr, 100 vidas",
+   "medida": "acierto_final",
+   "desempate": "domina",
+   "velocidad": "×2",
+   "tramos": [
+    [
+     "Inicio",
+     "pasos 0 a 300"
+    ],
+    [
+     "Aprendizaje",
+     "300 desde la mitad de los que tarda en alcanzar el criterio"
+    ],
+    [
+     "Dominado",
+     "los últimos 4000"
+    ]
+   ]
+  },
+  "atrapar": {
+   "de": "results/conjunta/escalon1/atrapar, hr, 100 vidas",
+   "medida": "acierto_final",
+   "desempate": "domina",
+   "velocidad": "10 pasos por segundo",
+   "tramos": [
+    [
+     "Inicio",
+     "pasos 0 a 45"
+    ],
+    [
+     "Aprendizaje",
+     "45 desde la mitad de los que tarda en alcanzar el criterio"
+    ],
+    [
+     "Dominado",
+     "los últimos 450"
+    ]
+   ]
+  },
+  "montana_lenta": {
+   "de": "results/conjunta/escalon1/montana_lenta, hr, 40 vidas",
+   "medida": "acierto_final",
+   "desempate": "domina",
+   "velocidad": "×3",
+   "tramos": [
+    [
+     "Inicio",
+     "pasos 0 a 1600"
+    ],
+    [
+     "Aprendizaje",
+     "1600 desde la mitad de los que tarda en alcanzar el criterio"
+    ],
+    [
+     "Dominado",
+     "los últimos 16 000"
+    ]
+   ]
+  },
+  "familias": {
+   "de": "results/conjunta/escalon1/familia_muda, hr, 200 vidas",
+   "medida": "domina: pasos en dominar los tres",
+   "desempate": "tercero",
+   "velocidad": "Atrapar, 10 pasos por segundo; los otros, ×2",
+   "tramos": [
+    [
+     "Atrapar, inicio",
+     "los primeros 30"
+    ],
+    [
+     "Atrapar, dominado",
+     "los últimos 130"
+    ],
+    [
+     "CartPole, inicio",
+     "los primeros 300"
+    ],
+    [
+     "CartPole, dominado",
+     "los últimos 1600"
+    ],
+    [
+     "Pong, inicio",
+     "los primeros 180"
+    ],
+    [
+     "Pong, dominado",
+     "los últimos 960"
+    ]
+   ]
+  },
+  "espejo": {
+   "de": "results/version06/espejo, v06, 100 vidas",
+   "medida": "pasos en dominar el contrario",
+   "desempate": "pasos en dominar los tres",
+   "velocidad": "10 pasos por segundo",
+   "tramos": [
+    [
+     "Atrapar, dominado",
+     "los últimos 120"
+    ],
+    [
+     "Controles invertidos, inicio",
+     "los primeros 90"
+    ],
+    [
+     "Controles invertidos, dominado",
+     "los últimos 150"
+    ],
+    [
+     "Regreso, inicio",
+     "los primeros 90"
+    ],
+    [
+     "Regreso, dominado",
+     "los últimos 120"
+    ]
+   ]
+  },
+  "calle": {
+   "de": "results/conjunta/escalon1/calle, hr, 100 vidas",
+   "medida": "domina: pasos en dominar Pong con las reglas cambiadas",
+   "desempate": "volver",
+   "velocidad": "×2",
+   "tramos": [
+    [
+     "Pong, dominado",
+     "los últimos 600"
+    ],
+    [
+     "Reglas nuevas, inicio",
+     "los primeros 300"
+    ],
+    [
+     "Reglas nuevas, dominado",
+     "los últimos 900"
+    ],
+    [
+     "Regreso, inicio",
+     "los primeros 600"
+    ],
+    [
+     "Regreso, dominado",
+     "los últimos 600"
+    ]
+   ]
+  }
  }
 }
