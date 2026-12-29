@@ -388,7 +388,7 @@ def resolver(c: dict) -> dict:
               and (marco == "defecto" or not marco or bool(ejes)))
     por = {"suficiencia": (dict(SUFICIENCIA), None), "ramas": (dict(RECUERDOS), 0), "sueno": (dict(REPASO_DEFECTO), SUENO_DEFECTO),
            "soltar_por": ("siempre" if c.get("soltar", "defecto") == "defecto" else "anticipo", "anticipo"), "soltar": (SOLTAR, 0.0),
-           "marco": (MARCO if ejes else 0.0, 0.0)}
+           "marco": (MARCO / len(ejes) if ejes else 0.0, 0.0)}           # con más ejes no pesa más: se reparte (marco_reparte_criterios.json)
     for k, (si, no) in por.items():
         if c.get(k, "defecto") == "defecto":
             c[k] = si if entera else no
