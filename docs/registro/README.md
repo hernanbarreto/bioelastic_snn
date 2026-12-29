@@ -4,6 +4,8 @@ Historia completa del proyecto: cada prueba con su criterio, su resultado y sus 
 
 **Cómo leerlo.** Cada sección conserva los números de la versión con que se midió: «default» es el de esa fecha. La numeración es la que citan los comentarios del código como «README 6.x».
 
+**Archivos.** El repositorio guarda solo los datos y los videos de la versión vigente. Los datos crudos y los videos de las anteriores, que estas páginas nombran, están en el historial de git: `git checkout ad4c9eae -- results`.
+
 | Parte | Contenido |
 |---|---|
 | [01-resumen-y-plan](01-resumen-y-plan.md) | Resumen y estado del plan hasta la 0.5.0 |

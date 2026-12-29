@@ -1,5 +1,0 @@
-vuelta sin rasgos en el crítico: retorno al final -99, aprenden 20 de 20
-vuelta sin rasgos en el actor: retorno al final -499, aprenden 0 de 20
-vuelta sin rasgos en ninguno: retorno al final -464, aprenden 5 de 20
-nada sin rasgos en el crítico: retorno al final -95, aprenden 20 de 20
-nada sin rasgos en el actor: retorno al final -445, aprenden 5 de 20

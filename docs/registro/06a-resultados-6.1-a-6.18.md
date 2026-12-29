@@ -1286,7 +1286,7 @@ resultados en `results/lenguaje/`.
 Resultados de la primera generación, `Cortex` con el `Thinker` ([4.5](04-arquitectura.md#45-línea-de-base-cortex-y-thinker)).
 La figura resume la versión v0.3.
 
-![resultados v0.3](../../results/v03.png)
+resultados v0.3
 
 #### 6.5.1 Percepción
 
@@ -1570,7 +1570,7 @@ subió a 5.5–7.4 ns.
   2 000 columnas.
 - **Extrapolado:** el tiempo del paso completo, como costo por columna × columnas.
 
-![escala](../../results/scaling.png)
+escala
 
 | Escala | Neuronas | Sinapsis | Memoria | Núcleo-segundos por paso |
 |---|---|---|---|---|

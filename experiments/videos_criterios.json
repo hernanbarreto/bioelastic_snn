@@ -367,5 +367,10 @@
     ]
    ]
   }
+ },
+ "enmienda_6": {
+  "cuando": "2026-12-29, después de medir y de mirar el video",
+  "que_cambia": "en Breakout la última etapa se rotula Final de la vida. La vida y los tramos son los mismos",
+  "por_que": "las 30 vidas pasan el criterio de 3 ladrillos por episodio, pero la media es 8.6 de los 30 del muro: Dominado afirma más de lo medido"
  }
 }
