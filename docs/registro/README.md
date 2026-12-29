@@ -19,3 +19,4 @@ Historia completa del proyecto: cada prueba con su criterio, su resultado y sus 
 | [09-comparacion-externa](09-comparacion-externa.md) | Comparación con referencias publicadas |
 | [10-reproducibilidad](10-reproducibilidad.md) | Reproducibilidad, comandos y ramas |
 | [11-referencias](11-referencias.md) | Referencias completas |
+| [12-comparaciones-de-la-0.6.0](12-comparaciones-de-la-0.6.0.md) | La versión vigente contra las anteriores y contra otros métodos |
