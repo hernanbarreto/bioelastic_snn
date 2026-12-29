@@ -33,6 +33,8 @@ pub struct ConfRamas {
     pub turnos: bool,
     /// Al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa.
     pub separa: bool,
+    /// La guardada a medias que después alcanza pasa a ser sabida.
+    pub cumple: bool,
     pub mantiene: bool,
     pub igual: f64,
     pub n_casos: usize,
@@ -59,6 +61,7 @@ impl Default for ConfRamas {
             vuelve: false,
             turnos: false,
             separa: false,
+            cumple: false,
             mantiene: false,
             igual: 0.08,
             n_casos: 32,
@@ -300,6 +303,7 @@ pub struct Ramas {
     /// Los fallos corrigen a la vista: anota las que se ven igual y le pide más.
     desmiente: bool,
     contrasta: bool,
+    cumple: bool,
     /// Si buscó mientras aprendía y ninguna sirvió, sigue desde lo último que aprendió, salvo que una a medias sea de esto.
     vuelve: bool,
     /// La pone la red, si tiene marco.
@@ -421,6 +425,7 @@ impl Ramas {
             vanas: 0,
             desmiente: c.desmiente,
             contrasta: c.contrasta,
+            cumple: c.cumple,
             vuelve: c.vuelve,
             turnos: None,
             lados: Vec::new(),
@@ -1129,6 +1134,7 @@ impl Ramas {
                 }
                 self.elegida(i);
                 self.anota("alcanza");
+                self.todas[i].alcanza |= self.cumple;
             }
             return (n, false);
         }

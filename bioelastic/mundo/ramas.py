@@ -82,6 +82,8 @@ hasta ahí: dos situaciones que se ven parecidas, o una vista que cambia con có
 Volver a lo último (vuelve=True). Al buscar mientras aprende y no encontrar, la red seguía desde la que más había aguantado, que podía ser vieja:
 perdía lo aprendido desde entonces. Ahora sigue desde lo último que aprendió, salvo que una probada quedó a medias y lo que ve es lo suyo. Una
 completa que falló acá no es la de esto. Si lo que ve no es lo suyo, sigue en una copia: la que dejó queda como estaba. Hace falta donde se falla seguido, como en W4: existir cuesta energía, y cada paso sin comer es un fallo.
+Cumplir (cumple=True). Una rama se guarda a medias cuando la vida cambió antes de que alcanzara. Si más tarde se la abre y se sostiene, ya alcanza, pero la
+marca se escribía solo al guardar: quedaba a medias para siempre, no practicaba, seguía soltando el hábito y era la primera en borrarse.
 Turnos (turnos=True): turnos.py. Separar (separa=True). El marco recuerda qué líneas se encendieron juntas alguna vez, porque esas no son lugares de una
 misma cosa. CartPole enciende muchas a la vez, y en las mismas líneas Pong ya no ubicaba nada. Al abrir otra rama ese recuerdo empieza de nuevo.
 A mano (orden="mano"). Guardado y a mano son dos cosas distintas. La vista propone las que se guardaron viendo esto; entre ellas no distingue, y
@@ -159,8 +161,9 @@ class Ramas:
                  practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False,
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
-                 mejora: bool = False, turnos: bool = False, separa: bool = False):
+                 mejora: bool = False, turnos: bool = False, separa: bool = False, cumple: bool = False):
         self.turnos, self.con_turnos = None, bool(turnos)         # la pone la red, que sabe dónde está el marco en el actor (turnos.py)
+        self.cumple = bool(cumple)              # la guardada a medias que después alcanza pasa a ser sabida
         self.separa = bool(separa)              # al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa
         if mejora and not directa:
             raise ValueError("mejora: solo con la práctica directa")
@@ -697,6 +700,8 @@ class Ramas:
                         self._desmentida(self.actual)
                 self._elegida(self.actual, [q for _, q in self.aguante])
                 self.historia.append((self.t, "alcanza", next(i for i, q in enumerate(self.R) if q is self.actual)))
+                if self.cumple:
+                    self.actual.alcanza = True
             return n, False
         if antes:                                                     # la abierta dejó de alcanzar
             if self.prueba and self.reconoce != "ver" and self.suya and not self._normal(self.cerca, self.actual):
