@@ -375,6 +375,9 @@ pub struct Ramas {
     nivel: f64,
     serena: bool,
     foto: Option<(Pesos, Vec<f64>)>,
+    /// Diagnóstico: en cada búsqueda, cuánto se parece lo que ve a cada rama, su corte y si ya la había probado.
+    pub anota_miradas: bool,
+    pub miradas: Vec<(u64, usize, f64, f64, u8)>,
     pub historia: Vec<(u64, &'static str, i64)>,
     xn: Vec<f32>,
     xd: Vec<f64>,
@@ -500,6 +503,8 @@ impl Ramas {
             nivel: 0.0,
             serena: false,
             foto: None,
+            anota_miradas: std::env::var_os("BIOELASTIC_SOLAS").is_some(),
+            miradas: Vec::new(),
             historia: Vec::new(),
             xn: vec![0.0; lineas],
             xd: Vec::with_capacity(lineas),
@@ -1031,7 +1036,14 @@ impl Ramas {
             // las que se guardaron viendo esto; si ninguna, las que dejó `recordar`
             let probada = |i: usize| self.vino == Some(i) || self.aguante.iter().any(|q| q.1 == i);
             let c: Vec<usize> = self.r.iter().copied().filter(|&i| !probada(i) && self.normal(&self.cerca, i)).collect();
+            let miradas: Vec<(u64, usize, f64, f64, u8)> = if self.anota_miradas {
+                let q = |i: usize| (self.t, i, parecido(&self.cerca, &self.todas[i].visto), self.todas[i].rango.unwrap_or(-1.0), probada(i) as u8);
+                self.r.iter().map(|&i| q(i)).collect()
+            } else {
+                Vec::new()
+            };
             self.cola = if c.is_empty() { self.cola.iter().copied().filter(|&i| !probada(i) && self.conoce(i)).collect() } else { self.entre_iguales(c) };
+            self.miradas.extend(miradas);
             if self.cola.is_empty() {
                 return self.a_aprender(v);
             }

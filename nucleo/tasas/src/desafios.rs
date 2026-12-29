@@ -411,6 +411,7 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
         out["ramas"] = json!(r.historia);
         if solas {
             out["traza"] = json!(traza);
+            out["miradas"] = json!(r.miradas);
         }
         if r.mantiene {
             out["mantenimiento"] = json!({"borradas": borradas, "medidas": r.medidas});
