@@ -122,11 +122,12 @@ from .practica import Practica
 
 
 class Rama:
-    __slots__ = ("alcanza", "casos", "cuenta", "iguales", "k", "marcas", "mejoraba", "n", "pesos", "rango", "saltos", "tasa", "usada", "usos", "visto", "vueltas")
+    __slots__ = ("alcanza", "casos", "cuenta", "iguales", "k", "marcas", "mejoraba", "n", "nivel", "pesos", "rango", "saltos", "tasa", "usada", "usos", "visto", "vueltas")
 
     def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
         self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
         self.tasa: float | None = None          # lo que cobró por paso la mejor vuelta de práctica
+        self.nivel = 0.0                        # los fallos por oportunidad que tenía cuando se guardó (suficiencia.py)
         self.mejoraba = True                    # la última vuelta todavía mejoraba
         self.usos = [int(usada)]                # el último paso de cada vez que sirvió
         self.n, self.k, self.vueltas = 0.0, 0, 0        # en reposo: oportunidades, fallos y prácticas sin mejorar (practica.py)
@@ -212,6 +213,8 @@ class Ramas:
         self.vanas = 0                          # búsquedas seguidas que volvieron a donde estaba: cada una dobla lo que pide la vista
         if self.reconoce and azar is not None:
             raise ValueError("ramas: reconocer y elegir al azar no se combinan")
+        self.nivel = 0.0                        # el de la abierta
+        self.foto: tuple | None = None          # cómo era al terminar su mejor bloque: sus pesos y lo que veía
         self.vivos = vivos                      # las sinapsis de la rama abierta: los arreglos que usa la red
         self.n = int(sum(w.size for w in vivos))
         self.maximo, self.sosten, self.minimo = int(maximo), float(sosten), int(minimo)
@@ -421,7 +424,7 @@ class Ramas:
             r.rango = float(self.piso)
         if self.mantiene:
             r.casos = list(self.casos)
-        r.cuenta = self.cuenta
+        r.cuenta, r.nivel = self.cuenta, self.nivel
         self.historia.append((self.t, "guarda" if alcanza else "guarda a medias", len(self.R)))
         if self.mantiene:
             self._juntar()
@@ -523,6 +526,7 @@ class Ramas:
             r = self.actual = self.cola.pop(0)
             self.prueba = True
             suf.cerrada, suf.A, suf.M = True, 0.0, 0.0
+            suf.nivel, suf.lleva = max(suf.piso_nivel, r.nivel), 0
             suf.cambios.append((suf.t, True))
             self.historia.append((self.t, "prueba", next(i for i, q in enumerate(self.R) if q is r)))
             return self._abrir(r)
@@ -666,6 +670,34 @@ class Ramas:
         return n
 
     def paso(self, suf, antes: bool, sabe: bool) -> tuple[int, bool]:
+        """El paso, con la cuenta del nivel propio de cada rama."""
+        self.nivel = suf.nivel if sabe or antes else suf.mejor or 0.0
+        n, m, otra = 0, 0, False
+        if not antes and not sabe and suf.es_mejor and suf.cae:
+            self.foto, n = ([w.copy() for w in self.vivos], self.propio.copy()), self.n
+        if not antes and not sabe and suf.cayo and self.foto is not None:
+            n, otra = self.sostener() + self._cayo(suf), True
+        else:
+            m, otra = self._paso(suf, antes, sabe)
+        if otra:
+            self.foto = None
+            if not suf.cerrada:
+                suf.empezar()
+        return n + m, otra
+
+    def _cayo(self, suf) -> int:
+        """Falla mucho más que en su mejor momento: cambió el desafío. Aquello se guarda como completo, y lo de ahora se aprende en otra rama."""
+        self.intento = 0
+        for w, a in zip(self.vivos, self.foto[0]):
+            w[...] = a
+        self.propio = self.foto[1].copy()
+        n = self.guardar(True)
+        self.anota("cayó")
+        self.partida = None
+        self._usar(self.actual)
+        return n + self._recordar(suf)
+
+    def _paso(self, suf, antes: bool, sabe: bool) -> tuple[int, bool]:
         """Un paso, después de contar fallos. antes y sabe: si lo que sabe alcanzaba en el paso anterior y ahora. Devuelve las
         sinapsis cambiadas y si se abrió otra rama."""
         n = self.sostener()

@@ -36,6 +36,15 @@ Sin evidencia no se declara conforme (evidencia=True). Que lo que sabe alcanza l
 como un banco de imágenes, no puede saberlo, y una red en reposo no aprendía nada de lo nuevo. Si pasa sin energía el doble de lo que
 suele pasar entre dos consecuencias, deja de creer que alcanza y vuelve a aprender, en una rama aparte (ramas.py, sin_energia). Donde hay energía
 no cambia nada: la vida es bit a bit la misma. El doble es el mismo de la sequía.
+
+Su propio nivel (candidatas; propio, cae, perdona; registro 6.44). La vara de arriba es casi no fallar: cierra solo por debajo de 0.02 fallos por
+oportunidad. Atrapar acierta 0.98 y falla unas diez veces más, así que nunca se daba por sabido ni se guardaba. La vida mientras aprende se parte en
+bloques de 10 fallos (la razón), y el nivel de un bloque son sus fallos por oportunidad:
+  propio   también cierra cuando deja de mejorar: el bloque no baja el mejor nivel anterior, y no vive a pérdida. Cerrada, vigila contra ese nivel y no
+           contra uno fijo: abre si falla razon veces más. Con más fallos hay más ocasiones de una falsa alarma: la barrera crece con el logaritmo de los que lleva;
+  cae      mientras aprende guarda aparte cómo era al terminar su mejor bloque. Si después falla razon veces más, el desafío cambió: esa copia queda
+           guardada y aprende en otra rama (ramas.py);
+  perdona  un fallo en un intento con algún acto distinto del que prefería no cuenta: no dice que no sepa.
 """
 from __future__ import annotations
 
@@ -44,7 +53,13 @@ import math
 
 class Suficiencia:
     def __init__(self, tasa: float = 0.05, razon: float = 10.0, alfa: float = 0.05, sequia: float = 2.0,
-                 tau_gasto: float = 1000.0, alerta: bool = False, evidencia: bool = False):
+                 tau_gasto: float = 1000.0, alerta: bool = False, evidencia: bool = False,
+                 propio: bool = False, cae: bool = False, perdona: bool = False):
+        self.propio, self.cae, self.perdona, self.razon = bool(propio), bool(cae), bool(perdona), float(razon)
+        self.piso_nivel = tasa / razon
+        self.nivel = self.piso_nivel            # los fallos por oportunidad que se espera de la rama abierta cuando sabe
+        self.lleva = 0                          # fallos desde que cerró, o desde el mejor bloque: las ocasiones que hubo de una falsa alarma
+        self.empezar()
         self.evidencia = bool(evidencia)
         self.hace = 0               # pasos desde la última consecuencia: un cobro o un golpe
         self.intervalo = 0.0        # lo que suele pasar entre dos: la media de las últimas
@@ -63,6 +78,7 @@ class Suficiencia:
         self.cerrada = False
         self.fallo = False
         self.ingreso = 0.0          # lo que el mundo dio o quitó en este paso, sin lo que la red gastó
+        self.tope = 0.0             # la reserva llena
         self.t = 0
         self.fallos = 0
         self.cambios: list[tuple[int, bool]] = []        # (paso, queda cerrada)
@@ -78,13 +94,48 @@ class Suficiencia:
         self.hace += 1
         return self.hace > self.sequia * self.intervalo
 
+    def empezar(self) -> None:
+        """Otra rama o una que vuelve a aprender: su nivel, desde cero."""
+        self.b_k, self.b_n, self.b_E = 0, 0.0, None          # el bloque de ahora: fallos, oportunidades y la energía antes del fallo con que empezó
+        self.mejor: float | None = None                      # el mejor nivel
+        self.C, self.lleva = 0.0, 0                          # la vigilancia mientras aprende
+        self.es_mejor = self.cayo = False                    # en este paso: terminó el mejor bloque; cayó muy por debajo
+
+    def _bloque(self, u: float, dE: float, E: float) -> bool:
+        """Mientras aprende. Devuelve si dejó de mejorar."""
+        self.b_n += u
+        if self.cae and self.mejor is not None:
+            self.C = max(0.0, self.C + (self.golpe if self.fallo else 0.0) - self.mejor * (self.razon - 1.0) * u)
+            self.lleva += int(self.fallo)
+            self.cayo = self.C >= self.h + math.log1p(self.lleva)
+        if not self.fallo:
+            return False
+        antes = E - dE
+        if self.b_E is None:
+            self.b_E, self.b_n = antes, 0.0
+            return False
+        self.b_k += 1
+        if self.b_k < self.razon:
+            return False
+        nivel = max(self.piso_nivel, self.b_k / max(self.b_n, 1e-9))
+        vive = antes >= self.b_E or antes >= 0.99 * self.tope
+        mejora = self.mejor is None or nivel < self.mejor
+        self.b_k, self.b_n, self.b_E = 0, 0.0, antes
+        if vive and mejora:
+            self.mejor, self.es_mejor, self.cayo, self.C, self.lleva = nivel, True, False, 0.0, 0
+        if self.propio and vive and not mejora:
+            self.nivel = nivel
+            return True
+        return False
+
     def poner(self, cerrada: bool) -> None:
         self.cerrada, self.fallo, self.A, self.M = bool(cerrada), False, 0.0, 0.0
         self.cambios.append((self.t, self.cerrada))
 
-    def paso(self, dE: float, gasto: float, sorpresa: bool = False) -> bool:
+    def paso(self, dE: float, gasto: float, sorpresa: bool = False, E: float = 0.0, desobedecio: bool = False) -> bool:
         """Un paso de vida. Devuelve si lo que sabe alcanza."""
         self.t += 1
+        self.es_mejor = self.cayo = False
         self.gasto += max(self.a_g, 1.0 / self.t) * (gasto - self.gasto)
         ingreso = self.ingreso = dE + gasto
         tol = 0.01 * gasto          # redondeo, no un umbral: los premios y los golpes son mucho mayores
@@ -107,19 +158,29 @@ class Suficiencia:
         if self.fallo:
             self.fallos += 1
             self.costo = pierde if self.costo == 0 else self.costo + 0.1 * (pierde - self.costo)
+        self.tope = max(self.tope, E)
         if self.premio <= 0:        # nunca cobró: no sabe nada
             return False
-        x = (self.golpe if self.fallo else 0.0) - self.pend / self.oportunidad
+        cuenta = self.fallo and not (self.perdona and desobedecio)
+        u = 1.0 / self.oportunidad
+        x = (self.golpe if cuenta else 0.0) - self.pend / self.oportunidad
+        h = self.h
+        if self.cerrada and self.nivel > self.piso_nivel:
+            self.lleva += int(cuenta)
+            x, h = (self.golpe if cuenta else 0.0) - self.nivel * (self.razon - 1.0) * u, self.h + math.log1p(self.lleva)
+        deja = not self.cerrada and (self.propio or self.cae) and self._bloque(u, dE, E)
         if self.cerrada:
             if self.alerta and sorpresa:
                 self.A = max(self.A, 0.5 * self.h)
             self.A = max(0.0, self.A + x)
-            if self.A >= self.h:
+            if self.A >= h:
                 self.cerrada, self.M = False, 0.0
                 self.cambios.append((self.t, False))
         else:
             self.M = min(0.0, self.M + x)
-            if self.M <= -self.h:
-                self.cerrada, self.A = True, 0.0
+            if self.M <= -self.h or deja:
+                if not deja:
+                    self.nivel = self.piso_nivel
+                self.cerrada, self.A, self.lleva = True, 0.0, 0
                 self.cambios.append((self.t, True))
         return self.cerrada

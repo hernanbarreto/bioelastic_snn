@@ -191,6 +191,8 @@ pub struct Rama {
     /// Lo que cobró por paso la mejor vuelta de práctica, y si la última todavía mejoraba.
     tasa: Option<f64>,
     mejoraba: bool,
+    /// Los fallos por oportunidad que tenía cuando se guardó.
+    nivel: f64,
 }
 
 fn parecido(a: &[f64], b: &[f64]) -> f64 {
@@ -339,6 +341,9 @@ pub struct Ramas {
     dejada: Option<usize>,
     pub t: u64,
     deuda: f64,
+    /// El nivel de la abierta, y cómo era al terminar su mejor bloque: sus pesos y lo que veía.
+    nivel: f64,
+    foto: Option<(Pesos, Vec<f64>)>,
     pub historia: Vec<(u64, &'static str, i64)>,
     xn: Vec<f32>,
     xd: Vec<f64>,
@@ -453,6 +458,8 @@ impl Ramas {
             dejada: None,
             t: 0,
             deuda: 0.0,
+            nivel: 0.0,
+            foto: None,
             historia: Vec::new(),
             xn: vec![0.0; lineas],
             xd: Vec::with_capacity(lineas),
@@ -771,6 +778,7 @@ impl Ramas {
                     marcas: Vec::new(),
                     tasa: None,
                     mejoraba: true,
+                    nivel: 0.0,
                 });
                 let i = self.todas.len() - 1;
                 self.r.push(i);
@@ -792,6 +800,7 @@ impl Ramas {
             self.todas[i].rango = Some(self.piso);
         }
         self.todas[i].cuenta = self.cuenta;
+        self.todas[i].nivel = self.nivel;
         if self.mantiene {
             self.todas[i].casos = self.casos.iter().cloned().collect();
         }
@@ -951,6 +960,7 @@ impl Ramas {
             self.actual = Some(i);
             self.prueba = true;
             suf.poner_cerrada();
+            (suf.nivel, suf.lleva) = (suf.piso_nivel.max(self.todas[i].nivel), 0);
             suf.cambios.push((suf.t, true));
             self.anota("prueba");
             return self.abrir(v, i);
@@ -1050,8 +1060,40 @@ impl Ramas {
         n
     }
 
-    /// Un paso, después de contar fallos: (sinapsis cambiadas, si se abrió otra rama).
+    /// El paso, con la cuenta del nivel propio de cada rama.
     pub fn paso(&mut self, v: &mut Vivos, suf: &mut Suficiencia, antes: bool, sabe: bool) -> (f64, bool) {
+        self.nivel = if sabe || antes { suf.nivel } else { suf.mejor.unwrap_or(0.0) };
+        let aprende = !antes && !sabe;
+        let mut n = 0.0;
+        if aprende && suf.es_mejor && suf.cae {
+            self.foto = Some((v.copia(), self.propio.clone()));
+            n = self.n as f64;
+        }
+        let (m, otra) = if aprende && suf.cayo && self.foto.is_some() { (self.sostener() + self.cayo(v, suf) as f64, true) } else { self.paso_(v, suf, antes, sabe) };
+        if otra {
+            self.foto = None;
+            if !suf.cerrada {
+                suf.empezar();
+            }
+        }
+        (n + m, otra)
+    }
+
+    /// Falla mucho más que en su mejor momento: cambió el desafío. Aquello se guarda como completo, y lo de ahora se aprende en otra rama.
+    fn cayo(&mut self, v: &mut Vivos, suf: &mut Suficiencia) -> usize {
+        self.intento = 0;
+        let (pesos, propio) = self.foto.take().unwrap();
+        v.poner(&pesos);
+        self.propio = propio;
+        let n = self.guardar(v, true);
+        self.anota("cayó");
+        self.partida = None;
+        self.usar(self.actual.unwrap());
+        n + self.recordar(v, suf)
+    }
+
+    /// Un paso, después de contar fallos: (sinapsis cambiadas, si se abrió otra rama).
+    fn paso_(&mut self, v: &mut Vivos, suf: &mut Suficiencia, antes: bool, sabe: bool) -> (f64, bool) {
         let n = self.sostener();
         if suf.fallo {
             self.intento = 0;
@@ -1260,6 +1302,8 @@ impl Practica {
                     return Some((self.volver(r, v, suf, "no mejora"), true));
                 }
                 (q.tasa, q.mejoraba) = (Some(tasa), true);
+                suf.nivel = suf.piso_nivel.max(suf.nivel.min(self.k as f64 / self.n));
+                q.nivel = suf.nivel;
                 q.pesos = v.copia();
                 (q.n, q.k, q.vueltas) = (self.n, self.k, 0);
                 self.copia = None;

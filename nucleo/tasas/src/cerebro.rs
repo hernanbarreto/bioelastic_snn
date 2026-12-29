@@ -451,6 +451,8 @@ pub struct Cerebro {
     pub(crate) xa: Vec<f32>,
     pub(crate) xp: Vec<f32>,
     pub(crate) logit: Vec<f64>,
+    /// En este intento hizo algo distinto de lo que prefería.
+    desobedecio: bool,
     pub(crate) pi: Vec<f64>,
 }
 
@@ -773,6 +775,7 @@ impl Cerebro {
             xa: vec![0.0; ancho],
             xp: vec![0.0; ancho],
             logit: vec![0.0; n_acc],
+            desobedecio: false,
             pi: vec![0.0; n_acc],
             red,
             g,
@@ -867,7 +870,7 @@ impl Cerebro {
         if let (Some(e), Some(antes), false) = (energia, self.e_previa, dormia) {
             if let Some(s) = self.suf.as_mut() {
                 let [b, p, y] = self.c.precios;
-                s.paso(e - antes, b + p * self.spk + y * self.syn, self.error - self.error_lento > self.c.delta);
+                s.paso(e - antes, b + p * self.spk + y * self.syn, self.error - self.error_lento > self.c.delta, e, self.desobedecio);
                 self.cuenta.pasos_sabe += self.sabe() as u8 as f64;
                 conto = true;
             }
@@ -918,6 +921,9 @@ impl Cerebro {
                 pasa = self.hubo != 0;
             }
             self.comun += (da - self.comun) / self.c.tau;
+        }
+        if self.hubo != 0 || self.suf.as_ref().is_some_and(|s| s.fallo) {
+            self.desobedecio = false;
         }
         self.spk = 0.0;
         self.syn = turno;
@@ -1767,6 +1773,7 @@ impl Cerebro {
             }
         }
         assert!(a < self.n_acc, "la probabilidad acumulada no llega a 1");
+        self.desobedecio = self.desobedecio || self.logit.iter().any(|l| *l > self.logit[a]);
         let gl = self.gamma * self.g.lam;
         for (e, f) in self.ec.iter_mut().zip(&self.phi) {
             *e = *e * gl + f;
