@@ -233,7 +233,7 @@ def familias():
 
 
 def espejo():
-    K = V5.X.criterios()
+    K = XC.XE.criterios("espejo")[1]
     A = V6.medidas(RAIZ / "results" / "version06" / "espejo" / "v06")
     paso = {k: [float(V5.X.hasta_dominar(f, K)) for f in r["fases"]] for k, r in A.items()}
     s = V5.tipica({k: d[1] for k, d in paso.items()}, {k: sum(d) for k, d in paso.items()})

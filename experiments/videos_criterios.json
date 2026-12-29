@@ -283,5 +283,89 @@
     ]
    ]
   }
+ },
+ "enmienda_5": {
+  "cuando": "2026-12-28, antes de correr las vidas de Breakout, buscar y esquivar, y antes de elegir y de mirar la de W4",
+  "rotulo": "igual que en la enmienda 4: Dominado solo si esa vida alcanza el criterio; si no, Final de la vida. En Breakout se cuentan ladrillos rotos y pelotas perdidas",
+  "esquivar": {
+   "de": "bancos060_criterios.json, esquivar, 100 vidas",
+   "medida": "acierto en el último quinto",
+   "desempate": "pasos hasta el criterio",
+   "velocidad": "10 pasos por segundo",
+   "tramos": [
+    [
+     "Inicio",
+     "pasos 0 a 45"
+    ],
+    [
+     "Aprendizaje",
+     "45 desde la mitad de los que tarda en alcanzar el criterio, o desde la mitad de la vida si no lo alcanza"
+    ],
+    [
+     "Dominado",
+     "los últimos 450"
+    ]
+   ]
+  },
+  "buscar": {
+   "de": "bancos060_criterios.json, buscar, 100 vidas",
+   "medida": "acierto en el último quinto",
+   "desempate": "pasos hasta el criterio",
+   "velocidad": "10 pasos por segundo",
+   "tramos": [
+    [
+     "Inicio",
+     "pasos 0 a 45"
+    ],
+    [
+     "Aprendizaje",
+     "45 desde la mitad de los que tarda en alcanzar el criterio, o desde la mitad de la vida si no lo alcanza"
+    ],
+    [
+     "Dominado",
+     "los últimos 450"
+    ]
+   ]
+  },
+  "breakout": {
+   "de": "bancos060_criterios.json, breakout, 30 vidas",
+   "medida": "ladrillos por episodio, media de los últimos 100",
+   "desempate": "pasos hasta el criterio",
+   "velocidad": "10 pasos por segundo",
+   "tramos": [
+    [
+     "Inicio",
+     "pasos 0 a 60"
+    ],
+    [
+     "Aprendizaje",
+     "60 desde la mitad de los que tarda en alcanzar el criterio, o desde la mitad de la vida si no lo alcanza"
+    ],
+    [
+     "Dominado",
+     "los últimos 450"
+    ]
+   ]
+  },
+  "w4": {
+   "de": "results/conjunta/escalon1/w4, hr, 6000 vidas",
+   "medida": "anticipacion",
+   "desempate": "reglas_nuevas",
+   "se_cuenta": "anticipar bien o mal el próximo símbolo de la fuente que atiende, cuando esa fuente sigue una regla",
+   "tramos": [
+    [
+     "Primeros pasos",
+     "0 a 60, a 10 por segundo"
+    ],
+    [
+     "Vida completa",
+     "los 30 000, a 750 por segundo: energía, acierto de las últimas 200 anticipaciones, estación y cada cambio de reglas, marcado como nuevo o como regreso"
+    ],
+    [
+     "Final de la vida",
+     "los últimos 100, a 10 por segundo"
+    ]
+   ]
+  }
  }
 }
