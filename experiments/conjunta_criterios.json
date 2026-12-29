@@ -437,6 +437,98 @@
    "resultado": "las tres formas que vuelven por el error al anticipar quedan refutadas así escritas: en 600 semillas ya leídas mueren 39 (modo aprender), 23 (modo aprender y hambre) y 56 (en proporción al error), contra 14 de horizonte y repaso solos y 21 del azar con necesidad. Detalle en agent/escalon2",
    "sigue": "el azar que no baja con necesidad se mide otra vez sobre la red del escalón 1, con miles de pares nuevos, cuando esa sea la base"
   },
-  "escalon_3": "el premio, rehecho"
+  "escalon_3": "el premio, rehecho",
+  "escalon_2b": {
+   "fecha": "2026-12-28, antes de correr ninguna de sus vidas",
+   "pregunta": "sobre la 0.6.0, el azar al elegir que baja en cada rama cuando ya no falla, y que no baja con necesidad de energía (pulso 0.2, pulso_por rama_nec): ¿sostiene CartPole sin que la red muera más?",
+   "red": "brazo azar: el default de la 0.6.0 con esa pieza. Brazo base: default, sin argumentos",
+   "diseno_antes": {
+    "semillas": "77400 a 77499, ya leídas, familia con símbolo, 100 pares, IC 97.5 %",
+    "por_que_costaba": "el costo que se había visto (0.941 contra 0.975) era del azar que baja aunque falte energía, y con el premio. Con necesidad, lo que sabe al final es 0.965 contra 0.954 sin la pieza, +0.010 ± 0.020; sin necesidad, 0.934, −0.020 ± 0.025. Con necesidad contra sin necesidad, +0.030 ± 0.027, casi todo en CartPole (+0.067 ± 0.049)",
+    "queda_una_duda": "atrapar, bien al cerrar su fase y mal al final (menos de 0.7): 8 vidas de 100 con la pieza contra 2 sin ella. Se vuelve a contar en los pares nuevos: por eso la familia lleva 200"
+   },
+   "w4": {
+    "semillas": [
+     200000,
+     206000
+    ],
+    "por_que_6000": "con las muertes de los 6 000 pares del escalón 1, la diferencia por par tiene desvío 0.221: medio ancho del 97.5 % de 0.64 puntos y 0.90 de probabilidad de demostrar un daño de un punto. Con 3 000 sería 0.59",
+    "pasa": "las tres, iguales a las del escalón 1: las muertes no son más de forma demostrada y el lado malo del intervalo no pasa de 1 punto; la vida no muestra pérdida demostrada; las muertes antes de los 10 000 pasos no son más de forma demostrada",
+    "duda": "si no muere más de forma demostrada pero el intervalo pasa de 1 punto, se suman 6 000 pares, 206000 a 211999, una sola vez, y decide el conjunto",
+    "se_informa_tambien": "la suma con el escalón 1, que se midió con otras semillas: cuánto más muere contra la 0.5.0, para que las pérdidas chicas no se junten sin verse",
+    "no_se_mira": "hasta que estén los 6 000 pares",
+    "antecedente": "en 600 pares sobre la 0.5.0 mueren 21 contra 6"
+   },
+   "si_pasa": {
+    "mundos": {
+     "secuencia": [
+      212000,
+      212200
+     ],
+     "carro": [
+      212200,
+      212300
+     ],
+     "familia": [
+      212300,
+      212500
+     ],
+     "familia_muda": [
+      212500,
+      212700
+     ],
+     "pong": [
+      212700,
+      212900
+     ],
+     "montana": [
+      212900,
+      213000
+     ],
+     "montana_lenta": [
+      213000,
+      213040
+     ],
+     "acrobot": [
+      213040,
+      213240
+     ],
+     "atrapar": [
+      213240,
+      213340
+     ],
+     "familia_espejo": [
+      213340,
+      213440
+     ],
+     "calle": [
+      213440,
+      213540
+     ],
+     "quietud_carro": [
+      213540,
+      213580
+     ],
+     "quietud": [
+      213580,
+      213620
+     ]
+    },
+    "decide": "regla 13 contra la 0.6.0. La medida principal es cuántas vidas de CartPole terminan sin caerse",
+    "se_cuidan": [
+     "secuencia.domina",
+     "secuencia.visitas",
+     "familia.final",
+     "familia_muda.domina",
+     "acrobot.retorno",
+     "acrobot: vidas que terminan con más de 130 pasos",
+     "pong.nivel",
+     "montana.sostiene"
+    ],
+    "dano": "regla 9: pérdida demostrada de 10 % o más"
+   },
+   "si_no_pasa": "no entra, y no se corren los otros mundos",
+   "se_informa": "el décimo peor y cuántas vidas no dominan o quedan trabadas, además de la media"
+  }
  }
 }

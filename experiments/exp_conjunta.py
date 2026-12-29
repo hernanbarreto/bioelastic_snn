@@ -36,6 +36,8 @@ def brazo(b: str) -> dict:
         return dict(X.CONDICIONES["v05" if b == "v05" else "v05_sep"])
     if b == "default":
         return {}
+    if b == "azar":                                   # escalón 2: el azar que baja, y con necesidad no, sobre la 0.6.0
+        return {"pulso": 0.2, "pulso_por": "rama_nec"}
     if b in ("hr", "h", "r"):                         # escalón 1: horizonte y repaso, o uno solo
         return {**X.CONDICIONES["v05_sep"], **(C["piezas"]["horizonte"] if "h" in b else {}), **(C["piezas"]["repaso"] if "r" in b else {})}
     if b.startswith("cand"):                          # enmienda 4: sin el premio, y el azar no baja con necesidad
@@ -183,6 +185,15 @@ if __name__ == "__main__":
                 correr("escalon1", {m: tuple(int(x) for x in resto[1:3]) or tuple(v)}, B)
             else:
                 leer("escalon1", {m: tuple(v)}, B, "hr")
+    elif q == "escalon2" or sys.argv[1:3] == ["leer", "escalon2"]:       # igual que escalon1
+        E = C["escalones"]["escalon_2b"]
+        resto = sys.argv[2 if q == "escalon2" else 3:]
+        for m in resto[0].split(","):
+            v = E["w4"]["semillas"] if m == "w4" else E["si_pasa"]["mundos"][m]
+            if q == "escalon2":
+                correr("escalon2", {m: tuple(int(x) for x in resto[1:3]) or tuple(v)}, ("default", "azar"))
+            else:
+                leer("escalon2", {m: tuple(v)}, ("default", "azar"), "azar")
     elif q == "riesgo" or sys.argv[1:3] == ["leer", "riesgo"]:
         M, B = {m: tuple(v) for m, v in C["enmienda_4"]["mundos"].items()}, C["enmienda_4"]["brazos"]
         solo = sys.argv[-1].split(",") if sys.argv[-1] not in ("riesgo",) else list(M)
