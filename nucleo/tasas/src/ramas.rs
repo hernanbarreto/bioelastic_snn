@@ -27,6 +27,8 @@ pub struct ConfRamas {
     pub practica: bool,
     pub directa: bool,
     pub mejora: bool,
+    /// Y practica cuando algo le salió más barato.
+    pub ahorra: bool,
     pub desmiente: bool,
     pub contrasta: bool,
     pub vuelve: bool,
@@ -63,6 +65,7 @@ impl Default for ConfRamas {
             practica: false,
             directa: false,
             mejora: false,
+            ahorra: false,
             desmiente: false,
             contrasta: false,
             vuelve: false,
@@ -205,6 +208,11 @@ pub struct Rama {
     /// Lo que cobró por paso la mejor vuelta de práctica, y si la última todavía mejoraba.
     tasa: Option<f64>,
     mejoraba: bool,
+    /// Lo que suele gastar para cobrar una vez, y las últimas; las oportunidades que faltan para volver a hacerle caso a algo más barato, y las veces que no era mejor.
+    cuesta: f64,
+    ultimos: Vec<f64>,
+    descanso: f64,
+    fiascos: i32,
     /// Qué acto hacía para cada intención.
     mapa: Vec<usize>,
     /// Las coordenadas de siempre (marco.rs).
@@ -258,6 +266,12 @@ pub struct Practica {
     directa: bool,
     /// Practica mientras mejore, aunque no falle: la vuelta se adopta si cobró más por paso que la mejor anterior.
     mejora: bool,
+    /// Y practica cuando algo le salió más barato. `cobro`: en este paso cobró, y esto llevaba gastado actuando. `ensaya`: que repase lo que acaba de hacer.
+    pub ahorra: bool,
+    pub cobro: Option<f64>,
+    pub ensaya: bool,
+    por_ahorro: bool,
+    gastos: (f64, u64),
     ingreso: f64,
     pasos: u64,
     pub pagados: [i64; 2],
@@ -430,6 +444,11 @@ impl Ramas {
                 practicado: 0.0,
                 directa: c.directa,
                 mejora: c.mejora,
+                ahorra: c.ahorra,
+                cobro: None,
+                ensaya: false,
+                por_ahorro: false,
+                gastos: (0.0, 0),
                 ingreso: 0.0,
                 pasos: 0,
                 pagados: [0, 0],
@@ -811,6 +830,10 @@ impl Ramas {
                     saltos: 0,
                     iguales: std::mem::take(&mut self.heredadas),
                     marcas: Vec::new(),
+                    cuesta: 0.0,
+                    ultimos: Vec::new(),
+                    descanso: 0.0,
+                    fiascos: 0,
                     tasa: None,
                     mejoraba: true,
                     mapa: Vec::new(),
@@ -1284,6 +1307,8 @@ fn media(m: &mut [f64], x: &[f32], a: f64) {
     }
 }
 
+const VEINTE: usize = 20;
+
 impl Practica {
     fn volver(&mut self, r: &mut Ramas, v: &mut Vivos, suf: &mut Suficiencia, que: &'static str) -> usize {
         if !suf.cerrada {
@@ -1296,6 +1321,30 @@ impl Practica {
         r.n
     }
 
+    /// ¿Cobró gastando menos de lo que suele con la guardada?
+    fn barato(&mut self, q: &mut Rama, u: f64) -> bool {
+        q.descanso -= u;
+        let Some(c) = self.cobro.take() else { return false };
+        if self.fase == Fase::Practica {
+            self.gastos = (self.gastos.0 + c, self.gastos.1 + 1);
+        }
+        let menos = q.ultimos.len() >= VEINTE - 1 && q.ultimos.iter().all(|x| c < *x);
+        if menos && (self.por_ahorro || q.descanso <= 0.0) {
+            self.ensaya = true;
+            self.por_ahorro = true;
+            return self.fase == Fase::Reposo;
+        }
+        if self.fase == Fase::Reposo {
+            // lo que suele gastar lo dice la guardada, no la copia
+            q.cuesta = if q.ultimos.is_empty() { c } else { q.cuesta + 0.1 * (c - q.cuesta) };
+            if q.ultimos.len() == VEINTE - 1 {
+                q.ultimos.remove(0);
+            }
+            q.ultimos.push(c);
+        }
+        false
+    }
+
     /// None: sigue lo de siempre. Si no, sinapsis cambiadas y si cambió de pesos.
     fn paso(&mut self, r: &mut Ramas, v: &mut Vivos, suf: &mut Suficiencia, antes: bool, sabe: bool) -> Option<(usize, bool)> {
         let o = r.actual?;
@@ -1304,6 +1353,7 @@ impl Practica {
         }
         let (tt, u, fallo) = (suf.h / suf.pend, 1.0 / suf.oportunidad(), suf.fallo as i64);
         let cuatro = |k: i32| 4f64.powi(k);
+        let barato = self.ahorra && self.barato(&mut r.todas[o], u);
         if self.fase == Fase::Reposo {
             if self.de != Some(o) {
                 self.de = Some(o);
@@ -1319,7 +1369,7 @@ impl Practica {
             q.n += u;
             q.k += fallo;
             self.espera -= u;
-            if q.k == 0 && !(self.mejora && q.mejoraba) || self.espera > 0.0 || fallo > 0 {
+            if !barato && (q.k == 0 && !(self.mejora && q.mejoraba) || self.espera > 0.0) || fallo > 0 {
                 return None;
             }
             let copia = self.copia.get_or_insert_with(|| q.pesos.clone());
@@ -1327,8 +1377,9 @@ impl Practica {
             self.quedan = tt * 2f64.powi(q.vueltas);
             (self.n, self.k) = (0.0, 0);
             (self.ingreso, self.pasos) = (0.0, 0);
+            (self.gastos, self.por_ahorro) = ((0.0, 0), barato);
             v.poner(copia);
-            r.anota("practica");
+            r.anota(if barato { "ahorra" } else { "practica" });
             return Some((r.n, true));
         }
         self.quedan -= u;
@@ -1336,6 +1387,11 @@ impl Practica {
             self.practicado += u;
             self.pagados[0] += fallo;
             if !sabe {
+                if std::mem::take(&mut self.por_ahorro) {
+                    let q = &mut r.todas[o];
+                    q.descanso = tt * cuatro(q.fiascos);
+                    q.fiascos += 1;
+                }
                 self.copia = None;
                 self.espera = tt * cuatro(r.todas[o].vueltas);
                 r.todas[o].vueltas += 1;
@@ -1353,7 +1409,20 @@ impl Practica {
                 // siguió aprendiendo una vuelta entera y siempre alcanzó: lo guardado se pone al día. Si falló alguna vez, sigue
                 let q = &mut r.todas[o];
                 let tasa = self.ingreso / self.pasos as f64;
-                if self.mejora && q.tasa.is_some_and(|m| tasa <= m) {
+                let mut peor = self.mejora && q.tasa.is_some_and(|m| tasa <= m);
+                if std::mem::take(&mut self.por_ahorro) {
+                    // empezó por algo más barato: se queda si de verdad cuesta menos
+                    let c = self.gastos.0 / self.gastos.1.max(1) as f64;
+                    peor = self.gastos.1 == 0 || c >= q.cuesta;
+                    if peor {
+                        q.descanso = tt * cuatro(q.fiascos);
+                        q.fiascos += 1;
+                    } else {
+                        (q.cuesta, q.fiascos) = (c, 0);
+                        q.ultimos.clear();
+                    }
+                }
+                if peor {
                     // dejó de mejorar: vuelve lo guardado, y descansa hasta el próximo fallo
                     (q.mejoraba, q.k) = (false, 0);
                     self.espera = tt * cuatro(q.vueltas);

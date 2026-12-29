@@ -128,12 +128,14 @@ from .practica import Practica
 
 
 class Rama:
-    __slots__ = ("alcanza", "casos", "cuenta", "iguales", "k", "lenta", "mapa", "marcas", "mejoraba", "n", "pesos", "rango", "saltos", "tasa", "usada", "usos", "visto", "vueltas")
+    __slots__ = ("alcanza", "casos", "cuenta", "cuesta", "descanso", "fiascos", "iguales", "k", "lenta", "mapa", "marcas", "mejoraba", "n", "pesos", "rango", "saltos", "tasa", "ultimos", "usada", "usos", "visto", "vueltas")
 
     def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
         self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
         self.tasa: float | None = None          # lo que cobró por paso la mejor vuelta de práctica
         self.mejoraba = True                    # la última vuelta todavía mejoraba
+        self.cuesta, self.ultimos = 0.0, []     # lo que suele gastar para cobrar una vez, y las últimas (practica.py, ahorra)
+        self.descanso, self.fiascos = 0.0, 0    # oportunidades que faltan para volver a hacerle caso a algo más barato, y veces que no era mejor
         self.usos = [int(usada)]                # el último paso de cada vez que sirvió
         self.n, self.k, self.vueltas = 0.0, 0, 0        # en reposo: oportunidades, fallos y prácticas sin mejorar (practica.py)
         self.casos: list[np.ndarray] = []       # percepciones de su situación, en uint8 (mantiene)
@@ -166,7 +168,7 @@ class Ramas:
                  practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False,
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
-                 mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
+                 mejora: bool = False, ahorra: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
                  actos: bool = False, tantea: bool = False):
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
@@ -184,6 +186,8 @@ class Ramas:
         self.tantea = bool(tantea)              # y si cambiaron y no hay cómo saberlo, los prueba (actos.py)
         self.con_actos, self.actos, self.marco = bool(actos), None, None       # ¿mis actos hacen lo que espero? (actos.py); los pone la red
         self.separa = bool(separa)              # al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa
+        if ahorra and not directa:
+            raise ValueError("ahorra: solo con la práctica directa")
         if mejora and not directa:
             raise ValueError("mejora: solo con la práctica directa")
         if vuelve and reconoce != "ver":
@@ -212,7 +216,7 @@ class Ramas:
         self.reconoce, self.desmiente = reconoce, bool(desmiente)
         if directa and not practica:
             raise ValueError("directa: solo con practica")
-        self.practica = Practica(directa=directa, mejora=mejora) if practica else None
+        self.practica = Practica(directa=directa, mejora=mejora, ahorra=ahorra) if practica else None
         self.mantiene, self.igual, self.n_casos = bool(mantiene), float(igual), int(n_casos)
         self.papelera: list | None = [] if papelera else None           # (paso, motivo, rama): solo para medir lo que se perdió
         self.casos: deque = deque(maxlen=self.n_casos)

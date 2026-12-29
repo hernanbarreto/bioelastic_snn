@@ -126,6 +126,9 @@ for _c in ("hr_actos", "hr_todo"):                    # y con el tanteo, que est
 # la deuda: cuenta un fallo si se vacía aunque siga llegando (suficiencia.py, reserva)
 for _c in ("hr", "hr_todo"):
     CONDICIONES[_c + "_deuda"] = dict(CONDICIONES[_c], suficiencia={"evidencia": True, "reserva": True})
+# la sorpresa a favor: practica y ensaya cuando algo le salió más barato (practica.py, ahorra)
+for _c in ("hr", "hr_todo", "hr_deuda", "hr_todo_deuda"):
+    CONDICIONES[_c + "_ahorra"] = dict(CONDICIONES[_c], ramas=dict(CONDICIONES[_c]["ramas"], ahorra=True))
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
 _OPUESTOS = {"carro": ((0, 1),), "w4": ()}
 

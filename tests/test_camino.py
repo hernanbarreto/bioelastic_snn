@@ -32,7 +32,7 @@ def test_la_pared_no_deja_pasar_y_se_puede_volver():
     assert m.por == ["x"] and o.r == -1.0 and o.lugar == 0
 
 
-@pytest.mark.parametrize("cond", ["hr", "hr_todo", "hr_deuda", "hr_todo_deuda"])
+@pytest.mark.parametrize("cond", ["hr", "hr_todo", "hr_deuda", "hr_todo_deuda", "hr_ahorra", "hr_todo_ahorra"])
 def test_igual_en_el_nucleo(cond):
     if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
         pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
@@ -60,3 +60,18 @@ def test_la_deuda_se_nota_aunque_siga_llegando(reserva):
             s.paso(x - E, 0.001)
             E = x
         assert (s.fallos > 0) == (reserva and nota), (pago, s.fallos)
+
+
+def test_un_cobro_mas_barato_se_ensaya_en_la_copia_y_lo_guardado_no_se_toca():
+    """Llega por el largo muchas veces y una por el corto: la copia lo ensaya, y la guardada sigue igual hasta que la copia demuestre que cuesta menos."""
+    from bioelastic.mundo.practica import Practica
+
+    class Rama:
+        pesos, alcanza, k, n, mejoraba, vueltas, tasa = ["guardada"], True, 0, 0.0, False, 0, 0.1
+        cuesta, ultimos, descanso, fiascos = 0.0, [], 0.0, 0
+    p, o = Practica(directa=True, mejora=True, ahorra=True), Rama()
+    for c in [0.012] * 19:
+        p.cobro = c
+        assert not p._barato(o, 65.0, 0.1)
+    p.cobro = 0.004
+    assert p._barato(o, 65.0, 0.1) and p.ensaya and o.pesos == ["guardada"] and abs(o.cuesta - 0.012) < 1e-9

@@ -430,6 +430,9 @@ pub struct Cerebro {
     r_media: f64,
     /// El camino desde el último cobro: lo que leía el actor, el acto y el premio que siguió.
     camino: std::collections::VecDeque<(Vec<f64>, usize, f64, f64)>,
+    /// Lo gastado actuando desde la última consecuencia, y los spikes de percibir del último paso.
+    tramo: f64,
+    spk_actuar: f64,
     /// Los arreglos del camino olvidado, para no reservar en cada paso.
     sueltos: Vec<Vec<f64>>,
     pub error: f64,
@@ -770,6 +773,8 @@ impl Cerebro {
             n_exp: 0.0,
             r_media: 0.0,
             camino: Default::default(),
+            tramo: 0.0,
+            spk_actuar: 0.0,
             sueltos: Vec::new(),
             error: 0.75,
             error_lento: 0.75,
@@ -935,6 +940,13 @@ impl Cerebro {
                 pasa = self.hubo != 0;
             }
             self.comun += (da - self.comun) / self.c.tau;
+            if let Some(q) = self.ramas.as_mut().and_then(|r| r.practica.as_mut()).filter(|q| q.ahorra) {
+                self.tramo += b + p * self.spk_actuar; // lo que gastó actuando, sin lo de aprender
+                q.cobro = (self.hubo > 0).then_some(self.tramo);
+                if self.hubo != 0 {
+                    self.tramo = 0.0;
+                }
+            }
         }
         self.spk = 0.0;
         self.syn = turno;
@@ -952,6 +964,9 @@ impl Cerebro {
                     // desde la primera rama guardada, lo que hay que conservar está en las ramas: el sueño deja de hacer falta
                     self.sueno = None;
                     self.pendientes = 0;
+                }
+                if self.ramas.as_mut().and_then(|r| r.practica.as_mut()).is_some_and(|p| std::mem::take(&mut p.ensaya)) {
+                    self.ensayar();
                 }
                 if otra {
                     self.olvidar_camino();
@@ -1373,6 +1388,7 @@ impl Cerebro {
         let s = self.red.spikes(&self.e);
         self.spk += s;
         self.cuenta.spk_percibir += s;
+        self.spk_actuar = s;
         self.hay_previo = true;
         let f = &self.red.forma;
         let salida = &self.e[f.re(f.capas())];
@@ -1582,6 +1598,41 @@ impl Cerebro {
         self.cuenta.syn_lectura += n;
     }
 
+    /// Repasa lo que acaba de hacer hasta que lo elegiría (practica.py, ahorra). Se paga como el repaso del camino.
+    fn ensayar(&mut self) {
+        let (mut n, mut spk) = (0.0, 0.0);
+        let mut p = vec![0.0; self.n_acc];
+        let mut d = vec![0.0; self.wa.len()];
+        for _ in 0..self.c.tau as usize {
+            let mut suma_p = 0.0;
+            for (phi, a, _, _) in &self.camino {
+                dgemv(&self.wa, phi, &mut p);
+                p.iter_mut().for_each(|z| *z /= self.temp);
+                let max = p.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+                p.iter_mut().for_each(|z| *z -= max);
+                self.fx.exp(&mut p);
+                let total = suma(&p);
+                p.iter_mut().for_each(|z| *z /= total);
+                suma_p += p[*a];
+                spk += suma(&phi[self.n_entrada..self.n_entrada + self.h.len()]);
+                p.iter_mut().for_each(|z| *z = -*z);
+                p[*a] += 1.0;
+                for (f, q) in d.chunks_exact_mut(self.nf).zip(&p) {
+                    f.iter_mut().zip(phi).for_each(|(d, x)| *d = q * x);
+                }
+                n += aplicar(&mut self.wa, &d, self.g.eta_actor * self.c.rastro / (1.0 + ddot(phi, phi)), self.c.resolucion);
+            }
+            if suma_p >= 0.5 * self.camino.len() as f64 {
+                break;
+            }
+        }
+        let s = self.red.k_spk * spk;
+        self.spk += s;
+        self.syn += n;
+        self.cuenta.spk_aprender += s;
+        self.cuenta.syn_lectura += n;
+    }
+
     pub fn aprender(&mut self, delta: f64, ganancia: f64) {
         if self.tanteando() {
             self.olvidar_camino();
@@ -1598,7 +1649,8 @@ impl Cerebro {
                 self.pre2 += a * (r * r - self.pre2);
             }
         }
-        if self.pendientes <= 0 && self.sabe() {
+        let ahorra = self.ramas.as_ref().and_then(|r| r.practica.as_ref()).is_some_and(|p| p.ahorra);
+        if self.pendientes <= 0 && self.sabe() && (!ahorra || self.hubo != 0) {
             self.olvidar_camino();
         }
         if self.pendientes > 0 || self.sabe() || !(self.c.suerte || self.c.media || self.c.rastro > 0.0) {

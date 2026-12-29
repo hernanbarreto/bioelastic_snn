@@ -28,6 +28,12 @@ Mientras mejore (mejora=True). Alcanzar no es el máximo: en Acrobot llegar siem
 19 000 pasos de 200 000. Acá practica también sin fallos: apenas guarda, da una vuelta, y otra mientras cada una cobre por paso más que la mejor
 anterior. La primera que no la supera se descarta y ahí descansa. No hay margen puesto a mano: por azar un récord es cada vez más raro.
 
+Sorpresa a favor (ahorra=True; candidata). Lo guardado llega siempre, y a veces, sin querer, llega gastando menos. Hasta acá eso no decía nada: solo un fallo despertaba. Ahora la red
+lleva cuánto suele gastar actuando para cobrar una vez, con la rama abierta. Si cobra gastando menos que en las `VEINTE - 1` anteriores, que por azar pasa 1 de cada 20, abre una vuelta en
+la copia, o sigue la que tenía, y ensaya lo que acaba de hacer: lo repasa hasta que la copia lo elegiría. Lo guardado no se toca. La copia queda si en su vuelta no falló dos veces seguidas y
+cobrar le costó menos que a la original; si no, vuelve la original y hace falta esperar cada vez más para otra. No se premia llegar antes: se compara lo que gastó, y solo entre las veces que cobró.
+Lo que cobra no sirve para comparar: con la reserva llena se recorta en el tope, y recupera justo lo que gastó.
+
 Lo que cuesta. Practicar sin pagar los errores no se puede en un solo mundo: los de la copia los paga la red, mientras practica y en sus
 turnos. La cota es la vigilancia de siempre: dos fallos cercanos y la copia se va.
 """
@@ -35,6 +41,7 @@ from __future__ import annotations
 
 from math import exp, log
 
+VEINTE = 20
 RAZONES = (0.1, 0.2, 0.35, 0.5, 0.7)
 
 
@@ -48,7 +55,11 @@ def evidencia(k_o: int, n_o: float, k_c: int, n_c: float) -> float:
 
 
 class Practica:
-    def __init__(self, umbral: float = 20.0, directa: bool = False, mejora: bool = False):
+    def __init__(self, umbral: float = 20.0, directa: bool = False, mejora: bool = False, ahorra: bool = False):
+        self.ahorra = bool(ahorra)              # y practica cuando algo le salió más barato
+        self.cobro: float | None = None         # en este paso cobró, y esto llevaba gastado actuando
+        self.ensaya = self.por_ahorro = False   # que repase lo que acaba de hacer; la vuelta empezó, o siguió, por eso
+        self.gastos = [0.0, 0]                  # lo que gastó para cobrar en esta vuelta, y cuántas veces
         self.mejora = bool(mejora)              # practica mientras mejore, aunque no falle
         self.ingreso, self.pasos = 0.0, 0       # lo cobrado en esta vuelta
         self.directa = bool(directa)            # sin turnos: ver arriba
@@ -83,9 +94,27 @@ class Practica:
         return self._poner(ram, self.de.pesos)
 
     def cancelar(self, ram) -> None:
+        self.por_ahorro = self.ensaya = False
         if self.fase is not None:
             self._poner(ram, self.de.pesos)
         self.fase = self.copia = None
+
+    def _barato(self, o, T: float, u: float) -> bool:
+        """¿Cobró gastando menos de lo que suele con la guardada?"""
+        o.descanso -= u
+        c, self.cobro = self.cobro, None
+        if c is None:
+            return False
+        if self.fase == "practica":
+            self.gastos = [self.gastos[0] + c, self.gastos[1] + 1]
+        menos = len(o.ultimos) >= VEINTE - 1 and c < min(o.ultimos)
+        if menos and (self.por_ahorro or o.descanso <= 0):
+            self.ensaya = self.por_ahorro = True
+            return self.fase is None
+        if self.fase is None:                               # lo que suele gastar lo dice la guardada, no la copia
+            o.cuesta = c if not o.ultimos else o.cuesta + 0.1 * (c - o.cuesta)
+            o.ultimos = [*o.ultimos[-(VEINTE - 2):], c]
+        return False
 
     def paso(self, ram, suf, antes: bool, sabe: bool) -> tuple[int, bool] | None:
         """Un paso en reposo o practicando. None: sigue lo de siempre. Si no, sinapsis cambiadas y si cambió de pesos."""
@@ -93,6 +122,7 @@ class Practica:
         if not antes or ram.prueba or o is None or not o.alcanza:
             return None
         T, u, fallo = suf.h / suf.pend, 1.0 / suf.oportunidad, int(suf.fallo)
+        barato = self._barato(o, T, u) if self.ahorra else False
         if self.fase is None:
             if self.de is not o:
                 self.de, self.copia, self.espera = o, None, 0.0
@@ -102,19 +132,21 @@ class Practica:
                 return None
             o.n, o.k = o.n + u, o.k + fallo
             self.espera -= u
-            if (o.k == 0 and not (self.mejora and o.mejoraba)) or self.espera > 0 or fallo:        # sin fallos no practica, y no empieza en medio de uno
+            if not barato and ((o.k == 0 and not (self.mejora and o.mejoraba)) or self.espera > 0) or fallo:        # sin fallos no practica, y no empieza en medio de uno
                 return None
             if self.copia is None:
                 self.copia = [w.copy() for w in o.pesos]
             self.fase, self.quedan, self.n, self.k = "practica", T * 2 ** o.vueltas, 0.0, 0
-            self.ingreso, self.pasos = 0.0, 0
-            ram.anota("practica")
+            self.ingreso, self.pasos, self.gastos, self.por_ahorro = 0.0, 0, [0.0, 0], barato
+            ram.anota("ahorra" if barato else "practica")
             return self._poner(ram, self.copia), True
         self.quedan -= u
         if self.fase == "practica":
             self.practicado += u
             self.pagados[0] += fallo
             if not sabe:
+                if self.por_ahorro:
+                    o.descanso, o.fiascos, self.por_ahorro = T * 4 ** o.fiascos, o.fiascos + 1, False
                 self.copia, self.espera = None, T * 4 ** o.vueltas
                 o.vueltas += 1
                 return self._volver(ram, suf, "descarta la copia"), True
@@ -125,7 +157,15 @@ class Practica:
                 return 0, False
             if self.directa:                                # siempre alcanzó: lo guardado se pone al día. Si falló alguna vez, sigue
                 tasa = self.ingreso / self.pasos
-                if self.mejora and o.tasa is not None and tasa <= o.tasa:
+                peor = self.mejora and o.tasa is not None and tasa <= o.tasa
+                if self.por_ahorro:                         # empezó por algo más barato: se queda si de verdad cuesta menos
+                    c, self.por_ahorro = self.gastos[0] / max(self.gastos[1], 1), False
+                    peor = self.gastos[1] == 0 or c >= o.cuesta
+                    if peor:
+                        o.descanso, o.fiascos = T * 4 ** o.fiascos, o.fiascos + 1
+                    else:
+                        o.cuesta, o.ultimos, o.fiascos = c, [], 0
+                if peor:
                     o.mejoraba, o.k = False, 0              # dejó de mejorar: vuelve lo guardado, y descansa hasta el próximo fallo
                     self.espera = T * 4 ** o.vueltas
                     o.vueltas += 1
