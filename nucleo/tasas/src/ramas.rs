@@ -34,6 +34,8 @@ pub struct ConfRamas {
     pub actos: bool,
     /// Y si cambiaron y jugando no hay cómo saberlo, los prueba a propósito.
     pub tantea: bool,
+    /// Lo mismo visto otra vez dice menos.
+    pub repetido: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
     pub turnos: bool,
     /// Los turnos, solo si lo que ve no es lo normal de ninguna otra guardada.
@@ -68,6 +70,7 @@ impl Default for ConfRamas {
             vuelve: false,
             actos: false,
             tantea: false,
+            repetido: false,
             turnos: false,
             turnos_en_lo_nuevo: false,
             nunca_visto: false,
@@ -451,7 +454,7 @@ impl Ramas {
             desmiente: c.desmiente,
             contrasta: c.contrasta,
             vuelve: c.vuelve,
-            actos: Actos::nuevo(1, 1, 0, 1.0, false),
+            actos: Actos::nuevo(1, 1, 0, 1.0, false, false),
             turnos: None,
             en_lo_nuevo: c.turnos_en_lo_nuevo,
             lados: Vec::new(),

@@ -65,10 +65,13 @@ pub struct Actos {
     prueba: Option<Prueba>,
     /// Las coordenadas que había al hacerlo.
     pub w_antes: Vec<f64>,
+    /// Lo mismo visto otra vez dice menos; y cuánto vale cada uno de los últimos, del más nuevo al más viejo.
+    repetido: bool,
+    vale: Vec<f64>,
 }
 
 impl Actos {
-    pub fn nuevo(n: usize, ejes: usize, lineas: usize, lento: f64, tantea: bool) -> Self {
+    pub fn nuevo(n: usize, ejes: usize, lineas: usize, lento: f64, tantea: bool, repetido: bool) -> Self {
         let c = 1 + 2 * ejes;
         let mut otras: Vec<Vec<usize>> = vec![vec![]];
         for _ in 0..n {
@@ -110,6 +113,8 @@ impl Actos {
             contados: 0,
             prueba: None,
             w_antes: Vec::new(),
+            repetido,
+            vale: Vec::new(),
         }
     }
 
@@ -159,6 +164,7 @@ impl Actos {
         if self.ultimos.len() > VEINTE {
             self.aprende();
         }
+        self.valen();
         if self.prueba.is_some() {
             return self.confirma(i);
         }
@@ -281,12 +287,22 @@ impl Actos {
         true
     }
 
+    /// Cuánto vale cada uno de los últimos: 1, o uno sobre las veces que ya se vio lo mismo, la misma línea, el mismo acto y el mismo efecto.
+    fn valen(&mut self) {
+        self.vale.clear();
+        for (k, u) in self.ultimos.iter().rev().enumerate() {
+            let antes = if self.repetido { self.ultimos.iter().rev().take(k).filter(|w| (w.0, w.1, w.2) == (u.0, u.1, u.2)).count() } else { 0 };
+            self.vale.push(1.0 / (1 + antes) as f64);
+        }
+    }
+
     /// El final de los veinte que más dice que pasó la asignación q: cuánto mejor lo explica, cuánto peor que lo que explica lo suyo, y cuántos son.
     fn explica(&self, q: usize) -> ([f64; 2], usize) {
         let (mut x, mut mejor) = ([0.0; 2], ([0.0; 2], 0));
         for (k, (_, acto, _, peso, cada)) in self.ultimos.iter().rev().enumerate() {
             let i = Self::intencion(&self.mapa, *acto);
             let j = self.otras[q][i];
+            let peso = peso * self.vale[k];
             x = [x[0] + peso * (cada[j][0] - cada[i][0]), x[1] + peso * (cada[j][1] - cada[j][0])];
             if x[0] > mejor.0[0] {
                 mejor = (x, k + 1);
@@ -298,7 +314,8 @@ impl Actos {
     /// Cuánto mejor se explican los n últimos si cada acto puede hacer cualquier cosa, también lo mismo que otro, que con esa asignación.
     fn sobra(&self, mapa: &[usize], n: usize) -> f64 {
         let mut suma = vec![0.0; self.n * self.n];
-        for (_, acto, _, peso, cada) in self.ultimos.iter().skip(self.ultimos.len() - n) {
+        for (k, (_, acto, _, peso, cada)) in (0..n).rev().zip(self.ultimos.iter().skip(self.ultimos.len() - n)) {
+            let peso = peso * self.vale[k];
             for j in 0..self.n {
                 suma[acto * self.n + j] += peso * cada[j][0];
             }
@@ -351,7 +368,8 @@ impl Actos {
     fn confirma(&mut self, i: usize) -> bool {
         let (_, acto, _, peso, cada) = self.ultimos.back().unwrap();
         let (antes, x, q, s) = self.prueba.as_mut().unwrap();
-        *x += peso * (cada[Self::intencion(antes, *acto)][0] - cada[i][0]);
+        let d = peso * (cada[Self::intencion(antes, *acto)][0] - cada[i][0]) * self.vale[0];
+        *x += if self.repetido { d.min((VEINTE as f64).ln()) } else { d }; // una sola vista no alcanza
         let (x, q, s) = (*x, *q, *s);
         let (duda, alarma) = ((VEINTE as f64).ln(), (VEINTE as f64 * self.total).ln());
         if x > duda || self.sobra(&self.mapa, self.ultimos.len()) > alarma {

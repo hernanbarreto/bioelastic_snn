@@ -839,7 +839,7 @@ class CerebroTasas(AprendizTresFactores):
                 if not self.marco_rama:
                     raise ValueError("actos: solo con marco_rama")
                 self.ejes.compara = True
-                self.ram.marco, self.ram.actos = self.ejes, Actos(n_acciones, len(self.ejes.ejes), self.ejes.n, self.ejes.lento, self.ram.tantea)
+                self.ram.marco, self.ram.actos = self.ejes, Actos(n_acciones, len(self.ejes.ejes), self.ejes.n, self.ejes.lento, self.ram.tantea, self.ram.repetido)
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta
