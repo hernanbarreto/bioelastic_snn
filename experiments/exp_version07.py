@@ -95,7 +95,9 @@ def medidas(m: str, V: dict) -> dict:
         e = lambda r, j: float(r["fases"][2]["sabe"][j]["acierto"])  # noqa: E731
         una = {"volver_40": lambda r: n(r, 3, 40), "volver_10": lambda r: n(r, 3, 10), "primera_40": lambda r: n(r, 0, 40), "vuelve_sabiendo": lambda r: float(n(r, 3, 40) >= 0.8),
                "volver_menos_primera": lambda r: n(r, 3, 40) - n(r, 0, 40), "examen_atrapar": lambda r: e(r, "atrapar mudo"), "examen_espejo": lambda r: e(r, "atrapar espejo mudo")}
-        return {k: ({s: g(r) for s, r in V.items()}, 1, k != "volver_menos_primera") for k, g in una.items()}
+        out = {k: ({s: g(r) for s, r in V.items()}, 1, k != "volver_menos_primera") for k, g in una.items()}
+        # lo que sabe de cada juego al terminar la vida, como en los demás guiones: la primera lectura no lo traía
+        return {**out, **{f"sabe_al_final_{n}": ({s: r["sabe_final"][n]["acierto"] for s, r in V.items()}, 1, True) for n in next(iter(V.values()))["sabe_final"]}}
     if m in GUIONES:
         out = T.medidas(m, V, EN.criterios(m)[1])
         if m == "calle" or m.startswith("quietud"):
