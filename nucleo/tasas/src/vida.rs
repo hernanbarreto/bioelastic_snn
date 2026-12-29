@@ -198,18 +198,23 @@ fn vivir<M: Ventana>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Res
     }
     for (nombre, sin_azar) in [("azar", false), ("mejor", true)] {
         if c.examen > 0 {
-            r["examen"][nombre] = examinar(&ag, nace(c.semilla + 500_000), sin_azar, c.examen);
+            r["examen"][nombre] = examinar(&ag, nace(c.semilla + 500_000), sin_azar, c.examen, c.registrar);
         }
     }
     Ok(r)
 }
 
 /// Una copia congelada juega en un mundo nuevo: lo que sabe, sin aprender ni explorar; con `sin_azar`, eligiendo siempre lo mejor.
-fn examinar(ag: &Agente, mut m: impl Ventana, sin_azar: bool, pasos: u64) -> Value {
+/// Con `registrar`, también sus actos.
+fn examinar(ag: &Agente, mut m: impl Ventana, sin_azar: bool, pasos: u64, registrar: bool) -> Value {
     let mut q = ag.para_examen();
     q.sin_azar = sin_azar;
+    let mut actos = Vec::new();
     for _ in 0..pasos {
         let (a, s, y) = q.paso(&mut m);
+        if registrar {
+            actos.push(a);
+        }
         m.paso(a, s, y);
         m.anotar();
         if !m.vivo() {
@@ -217,6 +222,9 @@ fn examinar(ag: &Agente, mut m: impl Ventana, sin_azar: bool, pasos: u64) -> Val
         }
     }
     let mut r = json!({"episodios": m.episodios(), "pasos": m.t()});
+    if registrar {
+        r["actos"] = json!(actos);
+    }
     m.agregar(&mut r);
     r
 }
