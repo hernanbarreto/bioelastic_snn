@@ -17,7 +17,7 @@ import numpy as np
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ), str(RAIZ / "experiments")]
 import pong_video as PV  # noqa: E402
-from bioelastic.mundo import acrobot, carro, montana, pong  # noqa: E402
+from bioelastic.mundo import acrobot, atrapar, carro, montana, pong  # noqa: E402
 from bioelastic.mundo.montana import altura  # noqa: E402
 
 W, H, FPS = 1080, 1350, 30
@@ -169,7 +169,7 @@ class Pong(Juego):
         cr.rectangle(x0, y0, s * k.ancho, s * k.alto)
         cr.stroke()
         h = (c[9] if len(c) > 9 else k.paleta) / 2
-        cr.set_source_rgb(*(VERDE if salio == 1 else ROJO if salio == 0 else AZUL))
+        cr.set_source_rgb(*(VERDE if salio == 1 else ROJO if salio == 0 else AMBAR if len(c) > 10 and c[10] else AZUL))   # c[10]: en ese paso los actos están cambiados
         redondo(cr, x0 + s * k.ancho - 26, y0 + (k.alto - c[4] - h) * s, 22, 2 * h * s, 8)
         cr.fill()
         bola = lambda q: (x0 + q[2] * s, y0 + (k.alto - q[3]) * s)  # noqa: E731
@@ -189,7 +189,123 @@ class Pong(Juego):
             cr.fill()
 
 
-JUEGOS = {"montana": Montana, "carro": Carro, "acrobot": Acrobot, "pong": Pong}
+class Lenta(Montana):
+    """El mismo valle con el tiempo partido en cuatro."""
+    cfg, pasos, limite, real = montana.ConfigMontana(lentitud=4), 400_000, 800, 120
+
+
+class Atrapar(Juego):
+    mundo, cfg, pasos = atrapar.MundoAtrapar, atrapar.ConfigAtrapar(), 50_000
+    titulo, real = "Atrapar", 10
+    bola = (1.0, 0.88, 0.35)
+    suave = True                              # va a pocos pasos por segundo: entre un paso y otro se interpola
+    fin = staticmethod(lambda c: None if not c[4] else int(c[5] > 0))
+
+    @staticmethod
+    def cuadro(m) -> list:
+        o = m.observar()
+        q = o.antes or o                      # al terminar, dónde quedó todo y no la caída nueva
+        return [m.t, q.fila, q.col, q.paleta, int(o.fin), o.r_juego]
+
+    @staticmethod
+    def entre(a, b, k: float) -> list:
+        """El cuadro a una fracción k del camino entre dos pasos; tras una caída terminada, se parte de la nueva."""
+        f, p = (0, 2) if a is None or a[4] else (a[1], a[3])
+        return [b[0], f + k * (b[1] - f), b[2], p + k * (b[3] - p), *b[4:]]
+
+    @classmethod
+    def dibujar(cls, cr, c, salio):
+        filas, cols = 10, 5                   # c: [t, fila, columna, paleta, terminó, premio]
+        lado = (PH - 30) / filas
+        x0, y0 = PX + (PW - 1.6 * lado * cols) / 2, PY + 15
+        ancho = 1.6 * lado
+        cr.set_source_rgb(0.13, 0.16, 0.21)
+        for k in range(cols):
+            if k % 2 == 0:
+                cr.rectangle(x0 + k * ancho, y0, ancho, lado * filas)
+                cr.fill()
+        cr.set_source_rgb(*LINEA)
+        cr.set_line_width(5)
+        cr.rectangle(x0, y0, ancho * cols, lado * filas)
+        cr.stroke()
+        cr.set_source_rgb(*(VERDE if salio == 1 else ROJO if salio == 0 else AZUL))
+        redondo(cr, x0 + c[3] * ancho + 8, y0 + (filas - 1) * lado + 30, ancho - 16, 26, 10)
+        cr.fill()
+        cr.set_source_rgb(*cls.bola)
+        cr.arc(x0 + (c[2] + 0.5) * ancho, y0 + (c[1] + 0.5) * lado, 24, 0, 2 * math.pi)
+        cr.fill()
+
+
+class Esquivar(Atrapar):
+    """La misma escena; se acierta terminando a dos columnas o más."""
+    titulo, bola = "Esquivar", (1.0, 0.55, 0.30)
+
+
+class Buscar(Juego):
+    titulo, real, suave = "Buscar", 10, True
+    fin = staticmethod(lambda c: None if c[5] < 0 else c[5])
+
+    @staticmethod
+    def entre(a, b, k: float) -> list:
+        x, y = (2, 2) if a is None or a[5] >= 0 else a[1:3]          # c: [t, cuerpo x, y, blanco x, y, terminó]
+        return [b[0], x + k * (b[1] - x), y + k * (b[2] - y), *b[3:]]
+
+    @staticmethod
+    def dibujar(cr, c, salio):
+        lado = (PH - 30) / 5
+        x0, y0 = PX + (PW - 5 * lado) / 2, PY + 15
+        for i in range(5):
+            for j in range(5):
+                cr.set_source_rgb(*((0.13, 0.16, 0.21) if (i + j) % 2 else (0.10, 0.125, 0.165)))
+                cr.rectangle(x0 + i * lado, y0 + j * lado, lado, lado)
+                cr.fill()
+        cr.set_source_rgb(*LINEA)
+        cr.set_line_width(5)
+        cr.rectangle(x0, y0, 5 * lado, 5 * lado)
+        cr.stroke()
+        cr.set_source_rgb(*AMBAR)
+        cr.set_line_width(10)
+        cr.arc(x0 + (c[3] + 0.5) * lado, y0 + (c[4] + 0.5) * lado, 48, 0, 2 * math.pi)
+        cr.stroke()
+        cr.set_source_rgb(*(VERDE if salio == 1 else ROJO if salio == 0 else AZUL))
+        redondo(cr, x0 + (c[1] + 0.5) * lado - 30, y0 + (c[2] + 0.5) * lado - 30, 60, 60, 14)
+        cr.fill()
+
+
+class Breakout(Juego):
+    titulo, real, suave = "Breakout", 10, True
+    fin = staticmethod(lambda c: 1 if c[7] else 0 if c[8] else None)          # c: MundoBreakout.cuadro()
+
+    @staticmethod
+    def entre(a, b, k: float) -> list:
+        if a is None or a[8]:
+            return b
+        m = lambda i: a[i] + k * (b[i] - a[i])  # noqa: E731
+        return [b[0], m(1), m(2), *b[3:5], m(5), a[6] if k < 1 else b[6], *b[7:]]
+
+    @staticmethod
+    def dibujar(cr, c, salio):
+        lado = (PH - 30) / 10
+        x0, y0 = PX + (PW - 10 * lado) / 2, PY + 15
+        for f, col in ((1, (0.62, 0.50, 0.95)), (2, (0.42, 0.62, 0.98)), (3, (0.35, 0.80, 0.85))):
+            cr.set_source_rgb(*col)
+            for k in range(10):
+                if int(c[6]) >> (10 * (f - 1) + k) & 1:
+                    redondo(cr, x0 + k * lado + 3, y0 + f * lado + 3, lado - 6, lado - 6, 8)
+                    cr.fill()
+        cr.set_source_rgb(*LINEA)
+        cr.set_line_width(5)
+        cr.rectangle(x0, y0, 10 * lado, 10 * lado)
+        cr.stroke()
+        cr.set_source_rgb(*(ROJO if salio == 0 else AZUL))
+        redondo(cr, x0 + c[5] * lado + 3, y0 + 9 * lado + 16, lado - 6, 28, 10)
+        cr.fill()
+        cr.set_source_rgb(1.0, 0.88, 0.35)
+        cr.arc(x0 + (c[1] + 0.5) * lado, y0 + (c[2] + 0.5) * lado, 21, 0, 2 * math.pi)
+        cr.fill()
+
+
+JUEGOS = {"montana": Montana, "carro": Carro, "acrobot": Acrobot, "pong": Pong, "montana_lenta": Lenta, "atrapar": Atrapar}
 
 
 def redondo(cr, x, y, w, h, r):

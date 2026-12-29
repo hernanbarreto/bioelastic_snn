@@ -44,18 +44,18 @@ def dominio(I: list, T_: int, racha: int) -> dict:
 def grabar(j: str, cerebro: dict, s: int, medida: dict) -> tuple[list, list, object]:
     """Los cuadros y los intentos de la vida, comprobada contra lo medido."""
     J = T.JUEGOS[j]
-    r = nucleo.vida(j, s, J.pasos, cerebro=cerebro, cfg=J.cfg, registrar=True)
+    r = nucleo.vida(j.removesuffix("_lenta"), s, J.pasos, cerebro=cerebro, cfg=J.cfg, registrar=True)
     m, C = J.mundo(J.cfg, s), []
     for a, *_ in r["registro"]:
         m.paso(int(a))
         o = m.observar()
-        C.append([m.t, int(o.bola), o.bx, o.by, o.py, int(o.golpe), int(o.error), o.E, m.nivel, m.pal] if j == "pong" else m.cuadro())
+        C.append([m.t, int(o.bola), o.bx, o.by, o.py, int(o.golpe), int(o.error), o.E, m.nivel, m.pal] if j == "pong" else J.cuadro(m) if j == "atrapar" else m.cuadro())
     I, ini = [], 0
     for i, c in enumerate(C):
         if (x := J.fin(c)) is not None:
             I.append([ini, i + 1, x])
             ini = i + 1
-    T_, racha = (50_000, 60) if j == "pong" else (J.pasos, 10)
+    T_, racha = (50_000, 60) if j == "pong" else (J.pasos, 40 if j == "atrapar" else 10)
     d = dominio([x for x in I if x[1] <= T_], T_, racha)
     if j == "pong":
         d["nivel"] = float(m.nivel)
