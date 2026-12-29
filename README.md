@@ -78,6 +78,7 @@ flowchart LR
 | Familias | Atrapar, CartPole y Pong en líneas sensoriales distintas; con un símbolo común o sin él |
 | Espejo | Un juego que se ve igual y pide lo contrario |
 | Pong, dificultad creciente | La pelota acelera y la paleta se achica en la misma vida, niveles 0 a 30 |
+| Pong con cruce | Con la pelota muy por encima de la paleta, subir y bajar quedan cambiados; el resto del juego sigue igual |
 | Entornos de control | CartPole, Acrobot y MountainCar, con la dinámica y el retorno de Gym. MountainCar lento multiplica por cuatro la duración del problema |
 | Atrapar | Interceptar un objeto que cae |
 | Esquivar | La misma escena; acierta si termina a dos columnas o más de lo que cae |
@@ -110,9 +111,9 @@ Todos los valores son de la versión 0.6.0.
 
 - **Largo de la vida:** 50 000 pasos en CartPole, 200 000 en Acrobot, 100 000 en MountainCar y 400 000 en el lento.
 - **CartPole.** Una copia congelada que elige siempre el acto preferido completa los 500 pasos en todos los intentos de las 100 vidas. Los fallos provienen del azar con que la red elige mientras vive.
-- **Acrobot.** El retorno mediano es −98.4. En 12 de 100 vidas la solución final tarda más de 130 pasos.
+- **Acrobot.** El retorno mediano es −98.4. En 12 de 100 vidas la solución final tarda más de 130 pasos. De las 5 vidas que no son estables, 4 están entre esas 12.
 
-- **Breakout de MinAtar** (30 vidas de 200 000 pasos). Rompe 8.6 [7.4, 9.9] ladrillos por episodio al final de la vida, de los 30 del muro; con actos al azar, 0.38. Las 30 vidas pasan el umbral fijado antes, 3 por episodio, en 71 180 pasos de mediana.
+- **Breakout de MinAtar** (30 vidas de 200 000 pasos). Rompe 8.6 [7.4, 9.9] ladrillos por episodio al final de la vida, de los 30 del muro; con actos al azar, 0.38. Como escala, un programa que recibe la misma información y simula los rebotes rompe 140 [120, 163] por pelota perdida. Las 30 vidas pasan el umbral fijado antes, 3 por episodio, en 71 180 pasos de mediana.
 
 ### 4.2 Interceptación y dificultad creciente
 
@@ -142,7 +143,11 @@ Todos los valores son de la versión 0.6.0.
 | CartPole ya dominado, 100 000 pasos sin cambios, 200 pasos por intento | 40 | vidas sin ningún fallo | 23 de 40 |
 | Pong con un cruce que cambia la regla | 100 | dominan la regla nueva | 100 % [96, 100] |
 | Pong con un cruce que cambia la regla | 100 | pasos en dominarla, mediana [p10, p90] | 5 500 [5 010, 6 490] |
+| Pong con un cruce que cambia la regla | 100 | acierto en los primeros 40 intentos con la regla nueva | 0.986 ± 0.007 |
 | Pong con un cruce que cambia la regla | 100 | acierto en los primeros 40 intentos al volver a la regla original | 0.999 ± 0.001 |
+
+- **Pong con cruce.** El cambio es local y casi no estorba al llegar (0.986), así que el acierto al volver no prueba por sí solo que la red separe reglas opuestas. Esa prueba es el espejo (4.4).
+- **Dominio y estabilidad.** Parte de los fallos posteriores al dominio viene del azar con que la red elige, y parte de lo que no aprendió. Una copia congelada que elige siempre el acto preferido, al final de la vida, no falla ningún intento en 100 de 100 vidas de CartPole, 199 de 200 de Pong, 91 de 100 de Atrapar y 53 de 100 de Buscar. En Buscar esa copia acierta 0.848 [0.794, 0.897].
 
 ### 4.3 Retención y aprendizaje de tareas sucesivas
 
@@ -200,7 +205,7 @@ Mundo W4, 6 000 vidas de hasta 30 000 pasos.
 
 ## 5. Bancos públicos de aprendizaje continuo
 
-Clasificación de imágenes en una sola pasada. En estos bancos no hay actos: de la red queda el aprendizaje, con el repaso repartido en la vigilia. No se mide la red completa. La tasa es la de siempre, sin calibrar para el banco.
+Clasificación de imágenes en una sola pasada. En estos bancos no hay actos: de la red queda el aprendizaje, con el repaso repartido en la vigilia. No se mide la red completa. La tasa es la de siempre, sin calibrar para el banco. Elegir la clase al azar da 0.10.
 
 | Banco | n | Medida | Valor |
 |---|---|---|---|
