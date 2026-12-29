@@ -26,3 +26,4 @@ lanzar() { # carpeta, cola, registro
 lanzar esc2 cola_escalon2.sh results/conjunta/cola_escalon2.log       # escalón 2: el azar que no baja con necesidad, W4, 6 000 pares
 lanzar version07 cola_version07.sh results/version07/cola.log       # la 0.7.0 en estudio: ubicarse, elegir y los actos, solos y juntos; W4 primero; por el candado de transferencia
 lanzar version07 cola_w4largo.sh results/version07/cola_w4largo.log   # W4, 3 000 pares, las dos piezas juntas contra la 0.6.0; espera a cola_version07.sh por el candado
+lanzar version07 cola_vuelta.sh results/version07/cola_vuelta.log       # la vuelta a Atrapar con la red viva en la familia del espejo; espera por el candado
