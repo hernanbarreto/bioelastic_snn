@@ -8,7 +8,8 @@ import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
 APARTE = {"hr_ubica": ("marco_onda", "averigua"), "hr_nunca": ("marco_onda", "averigua", "turnos", "nunca_visto"), "hr_actos": ("actos",),
-          "hr_todo": ("marco_onda", "averigua", "turnos", "nunca_visto", "actos")}
+          "hr_todo": ("marco_onda", "averigua", "turnos", "nunca_visto", "actos"), "hr_tantea": ("actos", "tantea"),
+          "hr_todo_tantea": ("marco_onda", "averigua", "turnos", "nunca_visto", "actos", "tantea")}
 
 
 def _vida(r: dict) -> dict:
@@ -34,7 +35,7 @@ def test_cada_pieza_se_apaga_sola():
         assert X.con_cuerpo(X.CONDICIONES[c], "w4")["ramas"].get("actos") is None          # sin marco no hay con qué verlo
 
 
-@pytest.mark.parametrize("cond", ["hr_nunca", "hr_actos", "hr_todo"])
+@pytest.mark.parametrize("cond", ["hr_nunca", "hr_actos", "hr_todo", "hr_todo_tantea"])
 def test_iguales_en_el_nucleo(cond):
     if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
         pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
@@ -55,3 +56,13 @@ def test_juntas_actuan_las_dos():
     X, C = _corto()
     v = {c: _vida(X.vivir_nucleo("corto", c, 5, C)) for c in ("hr", "hr_nunca", "hr_actos", "hr_todo")}
     assert v["hr_todo"] != v["hr_nunca"] and v["hr_todo"] != v["hr_actos"] and v["hr_nunca"] != v["hr"]
+
+
+def test_la_preinscripcion_no_se_pisa():
+    """Cada mundo con semillas propias, brazos que existen, y ninguna semilla de diseño (hasta 80000)."""
+    import exp_desafios as X
+    C = json.loads((pathlib.Path(__file__).resolve().parents[1] / "experiments" / "version07_criterios.json").read_text())
+    I = sorted([tuple(t) for q in C["mundos"].values() for t in q.values()] + [tuple(C["w4"]["seis_mil"])])
+    assert all(a < b for a, b in I) and all(x[1] <= y[0] for x, y in zip(I, I[1:])) and I[0][0] >= 80_000
+    assert {b for q in (C["brazos"], C["aparte"]["brazos"], *C["solo"].values()) for b in q} <= set(X.CONDICIONES)
+    assert set(C["solo"]) <= set(C["mundos"]) and next(iter(C["mundos"])) == "w4"

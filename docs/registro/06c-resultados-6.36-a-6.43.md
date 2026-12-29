@@ -1402,7 +1402,7 @@ que nunca vieron esas líneas y a prueba no aprenden. En 8 de las 200 vidas conf
 - **`separa` hace falta para la secuencia y no para lo demás.** Sin él, elegir da +0.148, +0.104 y +0.080, y las familias no cambian; la secuencia pierde 9 265 ± 3 070 pasos.
 - **La vuelta del espejo.** Con turnos, los primeros 100 intentos al volver a atrapar dan −0.052 ± 0.029 contra ubicarse solo. No es que dude al volver: en 34 de 40 vidas ya venían distintas de la fase del espejo, y que no busque cuando retoma su propia rama no lo cambia de forma demostrada (+0.023 ± 0.015). Que los turnos no empiecen si alguna guardada vio esas líneas rompe
   elegir: atrapar −0.111 ± 0.025 y esquivar −0.229 ± 0.020, porque la primera copia que se guarda ya las vio. Ninguna de las dos entra.
-- **Preinscripto y sin lanzar:** `experiments/escalon5_criterios.json`, dos escalones con tres brazos en las mismas semillas.
+- **Preinscripto y sin lanzar,** junto con los actos: `experiments/version07_criterios.json` ([6.43](#643-hacia-la-060-el-paquete-que-ganó-casi-todo-y-perdió-en-supervivencia)).
 
 **Tres señales de «lo que sé no alcanza acá», cada una en su línea de trabajo.** No están unificadas. Lo que ve cada una y las otras no:
 
@@ -1578,7 +1578,7 @@ mundo recorta el pago: sabe que cobró, porque gastó y la energía no bajó, y 
 
 **Escalón 2, el azar que baja.** Que vuelva a subir cuando la red anticipa peor que antes no sirvió en ninguna de tres formas: mueren 23, 39 y 56 de 600, contra 14 sin bajarlo.
 
-**Notar que los actos cambiaron de efecto** (`actos`, rama `agent/actos`; diseño, sin confirmar; preinscripción en `experiments/actos_criterios.json`, sin correr; IC del 97.5 %). En cada paso la red sabe qué quiso hacer y ve qué pasó, y compara las dos cosas, como la copia eferente (Crapse y Sommer 2008, https://doi.org/10.1038/nrn2457).
+**Notar que los actos cambiaron de efecto** (`actos`, rama `agent/actos`; diseño, sin confirmar; preinscripción en `experiments/version07_criterios.json`, sin correr; IC del 97.5 %). En cada paso la red sabe qué quiso hacer y ve qué pasó, y compara las dos cosas, como la copia eferente (Crapse y Sommer 2008, https://doi.org/10.1038/nrn2457).
 Aprende qué efecto tiene cada acto en cada lugar. Cada asignación posible de actos a intenciones es una explicación, y la inversión es una más. Si otra explica mucho mejor los veinte últimos efectos, usa para cada cosa el acto que ahora la hace. Es una prueba: si el acto nuevo hace lo de siempre, todo vuelve a como estaba.
 
 Atrapar, atrapar con los actos cambiados y otra vez atrapar. Aciertos en los primeros 40 intentos, sin la pieza → con ella, 20 pares, semillas 19000 a 19019, no usadas para ajustarla (código ed576e55):
@@ -1616,5 +1616,29 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 - **Lo que costaba y se corrigió.** La primera forma perdía 0.09 de visitas en la secuencia y 14 560 pasos en la familia muda: los fallos de tantear juzgaban a la rama, y descartaba lo que sabía.
 
 - **Formas que no quedaron.** Que los fallos juzguen si es la misma situación: conservaba mejor el espejo y perdía en la secuencia y en Pong. Dar vuelta las coordenadas y guardar una copia: servía solo para la inversión. Una versión anterior perdía en la familia muda (+1 831 pasos ± 1 690) porque guardaba como sabido un cambio todavía a prueba.
+
+**El mapa y los actos, juntos** (rama `agent/version07`; diseño, sin confirmar). El mapa es lo de [6.41](#641-la-red-entera-recuerdos-soltar-y-marco-juntos): la onda, averiguar, los turnos en lo que no reconoce y notar lo nunca visto. Base: la 0.5.0 con separa, horizonte y repaso.
+40 pares por mundo, semillas 41600 a 41639, no usadas para ajustar ninguna de las dos; ± error estándar. Cada pieza sola da las mismas vidas que en su rama.
+
+| Medida | Base | Mapa | Actos | Juntas |
+|---|---|---|---|---|
+| Elegir, atrapar: la que estorba última menos la recién nacida | −0.192 ± 0.016 | +0.200 ± 0.033 | −0.190 ± 0.016 | +0.190 ± 0.035 |
+| Elegir, esquivar | −0.313 ± 0.020 | +0.109 ± 0.017 | −0.294 ± 0.021 | +0.109 ± 0.016 |
+| Elegir, Pong | −0.220 ± 0.014 | +0.123 ± 0.023 | −0.217 ± 0.014 | +0.108 ± 0.025 |
+| Actos invertidos, pasos hasta dominar | 3 010 | 2 126 | 977 | **529** |
+| Actos rotados | 5 469 | 4 292 | 843 | **486** |
+| Dos actos permutados | 6 184 | 3 465 | 814 | **611** |
+| Familia sin símbolo, pasos de los tres juegos | 27 310 | 26 460 | 27 670 | 27 780 |
+| Secuencia, visitas | 0.947 | 0.932 | 0.947 | 0.932 |
+
+- **Juntas dan lo de cada una en lo suyo.** En elegir, la diferencia con el mapa solo no pasa de 0.016 y no se demuestra en ningún juego. Con los actos invertidos o rotados dominan antes que con los actos solos (−448 pasos [−834, −62] y −357 [−630, −84], IC del 97.5 %); con dos permutados no se demuestra (−203 [−606, 200]).
+- **W4:** 40 vidas idénticas en los cuatro brazos. **Secuencia:** los actos solos, 40 de 40 idénticas a la base.
+- **Dónde se pueden estorbar: la familia sin símbolo.** En 8 de 40 vidas la pieza de actos se activa sin que los actos cambien, casi siempre entre 250 y 900 pasos después de abrir la copia para el Pong en líneas nuevas. Juntas tardan 1 314 ± 1 270 pasos más que el mapa solo, casi todo por una vida, y 420 ± 300 en otras 40 semillas. No está demostrado.
+- **La familia sin símbolo gana menos de lo que se había visto.** El mapa solo contra la base: −844 ± 1 560 y −793 ± 1 500 pasos en dos tandas, contra los −3 039 ± 1 650 de antes.
+- **La pérdida de CartPole en la secuencia no se repitió.** Lo que sabe al final había bajado 0.029 ± 0.013 en 30 pares y 0.018 ± 0.017 en 40. En 100 nuevos (41700 a 41799) da +0.006 ± 0.010, y en 200 sobre el paquete anterior, +0.002 ± 0.006. En las visitas de CartPole bajó 0.029 [0.006, 0.051] en los 40 y 0.005 ± 0.006 en los 100.
+  Ni la onda sola (−0.003 ± 0.005) ni averiguar solo (−0.002 ± 0.006) muestran una causa. Se vuelve a medir con 300 pares.
+- **Correcciones probadas que no entran.** Comparar los actos solo en líneas donde alguna vez alcanzó: con los actos invertidos, los primeros 40 aciertos caen de 0.92 a 0.31. Pesar la comparación por lo visto en esa línea: las activaciones sin motivo bajaron de 8 a 3 vidas y, en semillas nuevas, de 8 a 6. Callar averiguar donde ya sabe: ninguna diferencia demostrada.
+- **El tanteo y el mapa se estorban en CartPole.** En la secuencia, lo que CartPole sabe al final es 0.988 en la base, 0.966 con tanteo, 0.967 con el mapa y los actos, y 0.886 con todo (−0.08 ± 0.035 contra cada uno). El tanteo cambia de actos en 6 vidas de 40 solo y en 13 con el mapa. En estas semillas ya cuesta solo: visitas −0.033 ± 0.006. Queda apagado.
+- **Preinscripción única, sin lanzar:** `experiments/version07_criterios.json`, cinco brazos en 22 mundos; reemplaza a las dos anteriores. Morir más en W4 es lo único que frena solo; las demás pérdidas demostradas se pesan en el balance (reglas 13 y 14).
 
 **Limitaciones.** Falta Breakout. Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.

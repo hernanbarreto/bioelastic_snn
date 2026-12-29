@@ -31,7 +31,13 @@ def semillas(m: str, tanda: str = "primera") -> list[int]:
 
 
 def brazos(m: str) -> list[str]:
-    return CR["solo"].get(m, list(CR["brazos"]))
+    """Los de ese mundo. El tanteo va aparte: con aparte.entra en falso no se corre, y nada de lo demás cambia."""
+    otros = CR["aparte"]["brazos"] if CR["aparte"]["entra"] and m in CR["aparte"]["en"] else {}
+    return [*CR["solo"].get(m, CR["brazos"]), *otros]
+
+
+def pares() -> list:
+    return CR["pares"] + (CR["aparte"]["pares"] if CR["aparte"]["entra"] else [])
 
 
 def correr(m: str, S, B, sal: Path = SALIDA) -> None:
@@ -89,6 +95,8 @@ def medidas(m: str, V: dict) -> dict:
 def contra(m: str, a: dict, b: dict, S) -> dict:
     A_, B_, out = medidas(m, a), medidas(m, b), {}
     for k, (x, signo, prop) in A_.items():
+        if k not in B_:                                                  # un_eje anota la evidencia solo si la pieza está
+            continue
         V = [s for s in S if np.isfinite(x[s]) and np.isfinite(B_[k][0][s])]
         if len(V) > 2:
             out[k] = X.comparar([x[s] for s in V], [B_[k][0][s] for s in V], signo, techo=prop)
@@ -155,4 +163,4 @@ if __name__ == "__main__":
         if que == "correr":
             correr(m, S, B)
         else:
-            EN._guardar(SALIDA / f"informe_{m}_{tanda}.json", leer(m, S, B, CR["pares"]))
+            EN._guardar(SALIDA / f"informe_{m}_{tanda}.json", leer(m, S, B, pares()))

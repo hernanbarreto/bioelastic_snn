@@ -229,11 +229,11 @@
   "pong_espejo": {
    "primera": [
     168000,
-    168040
+    168060
    ],
    "ampliacion": [
-    168040,
-    168080
+    168060,
+    168120
    ]
   },
   "montana_lenta": {
@@ -300,9 +300,13 @@
  "w4": {
   "orden": "primero y entero, antes que cualquier otro mundo",
   "identicas": "en ese cuerpo no hay actos opuestos ni marco, y las piezas no deberían existir: se esperan las 100 vidas idénticas en los cinco brazos",
-  "si_hr_actos_difiere": "si hr_actos difiere de hr en una sola vida, se detiene todo: hay un error",
+  "si_hr_actos_difiere": "si hr_actos o hr_tantea difieren de hr en una sola vida, se detiene todo: hay un error",
   "si_otro_difiere": "nunca_visto sí puede actuar ahí. Si algún otro brazo difiere, se miden 6 000 pares nuevos de hr y ese brazo, 150000 a 155999, con las reglas de muerte del escalón 1: no muere más de forma demostrada, el lado malo del intervalo no pasa de 1 punto, y no hay más muertes antes de los 10 000 pasos",
-  "frena": "morir más en W4 de forma demostrada es lo único que frena solo"
+  "frena": "morir más en W4 de forma demostrada es lo único que frena solo",
+  "seis_mil": [
+   150000,
+   156000
+  ]
  },
  "decide": {
   "regla": "regla 13: el balance de la vida entera contra hr. Una pérdida demostrada en cualquier otro mundo se informa con su tamaño y se pesa contra lo que gana; no deja afuera por sí sola",
@@ -319,5 +323,67 @@
   "cambio_muerto y cambio_doble": "si acierta igual con el acto cambiado, y cuánto tarda en volver",
   "pong_espejo": "se espera que no lo note: es un límite conocido sin tantea",
   "espejo_vuelta": "la vuelta a atrapar con los turnos y sin ellos"
- }
+ },
+ "aparte": {
+  "entra": false,
+  "que": "tantear los actos a propósito cuando cambiaron y jugando no hay cómo saberlo (ramas.tantea, apagado en todos los demás brazos)",
+  "como_se_saca": "con entra en falso no se corre ni se lee, y nada de lo demás cambia: mismas semillas, mismos brazos",
+  "brazos": [
+   "hr_tantea"
+  ],
+  "en": [
+   "w4",
+   "cambio_espejo",
+   "familia_muda",
+   "secuencia",
+   "pong",
+   "atrapar",
+   "pong_espejo"
+  ],
+  "pares": [
+   [
+    "hr_tantea",
+    "hr_actos"
+   ],
+   [
+    "hr_tantea",
+    "hr"
+   ]
+  ],
+  "capacidad": "cambio_40 y volver_40 en pong_espejo contra hr_actos: el intervalo entero por encima de 0",
+  "costo": "contra hr_actos, 40 pares, semillas 41600 a 41639, ± error estándar: visitas de la secuencia -0.033 ± 0.006 y las de CartPole -0.063 ± 0.017. En semillas 25000 a 25059, visitas -0.023 ± 0.011 (IC del 97.5 %)",
+  "decide": "entra o no por su propio balance contra hr_actos, sin tocar lo que se decida de los otros brazos",
+  "w4": "si una sola vida difiere de hr, se detiene, igual que hr_actos",
+  "por_que_apagado": "regla 14: en diseño ya muestra una pérdida demostrada en la secuencia, solo y más con el mapa, y eso se corrige aparte antes de medir. Ponerlo en verdadero es una decisión anterior a la primera vida",
+  "con_el_mapa": "no lleva brazo junto con el mapa: en esas 40 semillas lo que CartPole sabe al final es 0.988 con hr, 0.966 con hr_tantea, 0.967 con hr_todo y 0.886 con las dos; cambia de actos en 6 vidas solo y en 13 con el mapa. En pong_espejo no suma ni resta de forma demostrada"
+ },
+ "se_sabe": {
+  "como": "diseño, 40 pares, semillas 41600 a 41639, hr, hr_nunca, hr_actos y hr_todo; ± error estándar salvo donde hay corchetes, que son el IC del 97.5 %. Orienta y no decide",
+  "piezas_solas": "hr_nunca y hr_actos dan en version07 las mismas vidas que en sus ramas de origen",
+  "w4": "40 vidas idénticas en los cuatro brazos",
+  "elegir": "estorba última contra recién nacida, hr_nunca y hr_todo: atrapar +0.200 ± 0.033 y +0.190 ± 0.035; esquivar +0.109 ± 0.017 y +0.109 ± 0.016; Pong +0.123 ± 0.023 y +0.108 ± 0.025. hr: -0.192, -0.313 y -0.220; con hr, atrapar no mide elegir",
+  "permutados": "pasos hasta dominar con los actos cambiados, hr, hr_nunca, hr_actos y hr_todo: espejo 3 010, 2 126, 977 y 529; ciclo 5 469, 4 292, 843 y 486; par 6 184, 3 465, 814 y 611",
+  "familia_muda": "hr_todo contra hr_nunca, pasos de los tres juegos: +1 314 ± 1 270, casi todo de una vida, y +420 ± 300 en otras 40 semillas (41640 a 41679). hr_nunca contra hr: -844 ± 1 560 y -793 ± 1 500: la ganancia de +3 039 ± 1 650 vista antes no se repitió con ese tamaño",
+  "secuencia": "hr_actos, 40 de 40 vidas idénticas a hr. Con el mapa, lo que CartPole sabe al final: -0.029 ± 0.013 en 30 pares, -0.018 ± 0.017 en 40, y +0.005 ± 0.008 (hr_ubica) y +0.006 ± 0.010 (hr_nunca) en 100 nuevos (41700 a 41799). Las visitas de CartPole: -0.029 [-0.051, -0.006] en 40 y -0.005 ± 0.006 en los 100. En 200 pares sobre la 0.6.0, ninguna de las dos. Onda sola y averiguar solo tampoco muestran nada: -0.003 ± 0.005 y -0.002 ± 0.006",
+  "se_probo_y_no_entra": "comparar los actos solo en líneas donde alguna vez alcanzó: apaga la capacidad. Pesar la comparación por lo visto en la línea: los avisos falsos bajaron de 8 a 3 vidas y en semillas nuevas de 8 a 6. Callar averiguar donde ya sabe: ninguna diferencia demostrada"
+ },
+ "potencia": {
+  "como": "medio ancho esperado del IC del 97.5 % con los pares de la primera tanda y los desvíos de diseño",
+  "elegir, hr_todo contra hr_nunca, estorba última": "atrapar ± 0.013, esquivar ± 0.004, Pong ± 0.013",
+  "cambio_espejo, hr_todo contra hr_actos": "cambio_40 ± 0.029, domina_cambio ± 167, volver ± 85",
+  "cambio_ciclo, hr_todo contra hr_actos": "cambio_40 ± 0.016, domina_cambio ± 137, volver ± 112",
+  "cambio_par, hr_todo contra hr_actos": "cambio_40 ± 0.036, domina_cambio ± 249, volver ± 96",
+  "familia_muda/pasos_los_tres": "hr_todo contra hr ± 2 000 de 27 300; contra hr_nunca ± 1 240",
+  "secuencia, hr_todo contra hr": "visitas_carro ± 0.008, sabe_al_final_carro ± 0.014, visitas ± 0.004, domina ± 2 500 de 47 700",
+  "cambio_muerto/volver": "con 450 pares ± 235 de un desvío de 1 831 a 2 214",
+  "pong/nivel": "desvío 0.82; con 200 pares ± 0.13",
+  "atrapar/sostiene": "desvío 0.27; con 300 pares ± 0.035"
+ },
+ "se_espera": {
+  "gana": "los permutados, elegir en los tres juegos, dominar y volver en el espejo, y los permutados más con las dos piezas que con una",
+  "sin_diferencia": "W4, CartPole, MountainCar, las quietudes, la calle",
+  "en_duda": "las familias, las visitas de la secuencia, Acrobot y volver del acto muerto"
+ },
+ "semillas_ya_vistas": "mapa y unión: 40000 a 41799 y 41900. Actos: 15000 a 15029, 15100 a 15111, 18000 a 18039, 19000 a 19039, 21000 a 21039 y 25000 a 25059",
+ "ordenes": "correr y leer: experiments/exp_version07.py; todo seguido, W4 primero: experiments/cola_version07.sh, que no está en ninguna cola"
 }
