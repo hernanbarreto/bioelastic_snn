@@ -311,3 +311,18 @@ def test_copiar_un_hipocampo_conserva_sus_episodios():
     q = copy.deepcopy(h)
     assert q.n_episodios() == h.n_episodios() > 0
     assert [len(q.validos(a)) for a in q.asambleas] == [len(h.validos(a)) for a in h.asambleas]
+
+
+def test_el_peso_del_marco_se_reparte_entre_los_ejes():
+    """Con un eje, o sin ejes, la red es la de siempre, bit a bit; con dos, cada uno pesa la mitad. Lo que se pide a mano no se toca."""
+    from bioelastic.mundo.cerebro import MARCO, resolver
+    uno, dos = ((0, 2),), ((1, 2), (3, 4))
+    assert resolver({"marco_ejes": uno})["marco"] == MARCO and resolver({})["marco"] == 0.0
+    assert resolver({"marco_ejes": dos})["marco"] == MARCO / 2 and resolver({"marco": 6.0, "marco_ejes": dos})["marco"] == 6.0
+    igual = lambda f, a, b: f(a) == f(b)  # noqa: E731
+    for m in ("atrapar", "pong"):
+        assert igual(lambda k: nucleo.vida(m, 5, 4000, cerebro=k, registrar=True)["registro"], {}, {"marco": 6.0, "marco_ejes": uno})  # noqa: B023
+    G = [dict(juego="atrapar", pasos=1500, nombre="atrapar"), dict(juego="pong", pasos=1500, nombre="pong")]
+    D = {g["nombre"]: g for g in G}
+    assert igual(lambda k: nucleo.vidas_desafios([nucleo.pedido_desafios(G, 2, D, 5, cerebro=k)])[0], {}, {"marco": 6.0, "marco_ejes": uno})
+    assert igual(lambda k: nucleo.vida("buscar", 5, 3000, cerebro=k)["episodios"], {}, {"marco": 3.0, "marco_ejes": dos})
