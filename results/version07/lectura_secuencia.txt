@@ -1,0 +1,187 @@
+## secuencia: hr_todo contra hr, vidas idénticas 0 de 300
+## cambia de actos 0.10 veces por vida, en 15 de 300
+## secuencia: hr_todo contra hr_nunca, vidas idénticas 284 de 300
+## cambia de actos 0.10 veces por vida, en 15 de 300
+## secuencia: hr_todo contra hr_actos, vidas idénticas 0 de 300
+## cambia de actos 0.10 veces por vida, en 15 de 300
+## secuencia: hr_ubica contra hr, vidas idénticas 0 de 300
+## secuencia: hr_nunca contra hr_ubica, vidas idénticas 68 de 300
+## secuencia: hr_nunca contra hr, vidas idénticas 0 de 300
+## secuencia: hr_actos contra hr, vidas idénticas 300 de 300
+## secuencia
+  pasos_hasta_dominar_las_cinco: hr_todo contra hr n300 4.408e+04 contra 4.472e+04  mejora 640 [-2026, 3306] no daña
+  acierto_en_la_vida: hr_todo contra hr n300 0.8809 contra 0.8802  mejora 0.0006658 [-0.002276, 0.003607] no daña
+  sabe_al_final: hr_todo contra hr n300 0.9462 contra 0.9467  mejora -0.000559 [-0.00597, 0.004852] no daña
+  gasto_de_aprender: hr_todo contra hr n300 46.65 contra 47.6  mejora 0.9563 [-0.4719, 2.384] no daña
+  acierto_en_las_visitas: hr_todo contra hr n300 0.9407 contra 0.9408  mejora -0.0001237 [-0.004257, 0.00401] no daña
+  visitas_carro: hr_todo contra hr n300 0.9674 contra 0.9655  mejora 0.001874 [-0.007368, 0.01111] no daña
+  final_carro: hr_todo contra hr   n300 0.9824 contra 0.9782  mejora 0.004241 [-0.006694, 0.01517] no daña
+  dominar_carro: hr_todo contra hr n300 6400 contra 6072  mejora -327.2 [-624.6, -29.85] duda
+  visitas_bajo: hr_todo contra hr  n300 0.9989 contra 0.9989  mejora -5.914e-05 [-0.0008428, 0.0007246] duda
+  final_bajo: hr_todo contra hr    n300 0.9988 contra 0.9994  mejora -0.0006123 [-0.001649, 0.0004246] duda
+  dominar_bajo: hr_todo contra hr  n300 1.245e+04 contra 1.259e+04  mejora 139.2 [-546.5, 824.9] no daña
+  visitas_alto: hr_todo contra hr  n300 0.8558 contra 0.858  mejora -0.002186 [-0.009408, 0.005036] no daña
+  final_alto: hr_todo contra hr    n300 0.8573 contra 0.8626  mejora -0.005305 [-0.01616, 0.005551] no daña
+  dominar_alto: hr_todo contra hr  n300 1.712e+04 contra 1.804e+04  mejora 922.5 [-1614, 3460] no daña
+  carro_tras_los_nuevos: hr_todo contra hr n300 0.9831 contra 0.9749  mejora 0.008144 [-0.002176, 0.01846] no daña
+  energia_de_aprender_en_visitas: hr_todo contra hr n300 8.517 contra 8.544  mejora 0.02712 [-0.4243, 0.4786] no daña
+  domina: hr_todo contra hr        n300 4.408e+04 contra 4.472e+04  mejora 640 [-2026, 3306] no daña
+  visitas: hr_todo contra hr       n300 0.9407 contra 0.9408  mejora -0.0001237 [-0.004257, 0.00401] no daña
+  sostiene: hr_todo contra hr      n300 0 contra 0  mejora 0 [0, 0] duda
+  sabe_al_final_alto: hr_todo contra hr n300 0.8573 contra 0.8626  mejora -0.005305 [-0.01616, 0.005551] no daña
+  sabe_al_final_bajo: hr_todo contra hr n300 0.9988 contra 0.9994  mejora -0.0006123 [-0.001649, 0.0004246] duda
+  sabe_al_final_carro: hr_todo contra hr n300 0.9824 contra 0.9782  mejora 0.004241 [-0.006694, 0.01517] no daña
+  pasos_hasta_dominar_las_cinco: hr_todo contra hr, solo donde cambió n15 5.086e+04 contra 4.886e+04  mejora -2000 [-1.755e+04, 1.355e+04] duda
+  acierto_en_la_vida: hr_todo contra hr, solo donde cambió n15 0.8755 contra 0.8783  mejora -0.002765 [-0.02248, 0.01695] no daña
+  sabe_al_final: hr_todo contra hr, solo donde cambió n15 0.9541 contra 0.9432  mejora 0.01096 [-0.01298, 0.0349] no daña
+  gasto_de_aprender: hr_todo contra hr, solo donde cambió n15 50.61 contra 50.61  mejora -0.001436 [-8.961, 8.958] duda
+  acierto_en_las_visitas: hr_todo contra hr, solo donde cambió n15 0.9449 contra 0.9344  mejora 0.0105 [-0.01248, 0.03348] no daña
+  visitas_carro: hr_todo contra hr, solo donde cambió n15 0.9833 contra 0.9591  mejora 0.02424 [-0.02217, 0.07066] duda
+  final_carro: hr_todo contra hr, solo donde cambió n15 1 contra 0.98  mejora 0.02 [-0.009491, 0.04949] no daña
+  dominar_carro: hr_todo contra hr, solo donde cambió n15 6216 contra 5902  mejora -314 [-1907, 1279] duda
+  visitas_bajo: hr_todo contra hr, solo donde cambió n15 0.9995 contra 0.9986  mejora 0.0009657 [-0.001925, 0.003856] duda
+  final_bajo: hr_todo contra hr, solo donde cambió n15 1 contra 1  mejora 0 [0, 0] duda
+  dominar_bajo: hr_todo contra hr, solo donde cambió n15 1.43e+04 contra 1.315e+04  mejora -1151 [-4371, 2069] duda
+  visitas_alto: hr_todo contra hr, solo donde cambió n15 0.8518 contra 0.8455  mejora 0.006295 [-0.03377, 0.04636] no daña
+  final_alto: hr_todo contra hr, solo donde cambió n15 0.8623 contra 0.8495  mejora 0.01289 [-0.0559, 0.08168] no daña
+  dominar_alto: hr_todo contra hr, solo donde cambió n15 2.197e+04 contra 2.102e+04  mejora -944.9 [-1.57e+04, 1.381e+04] duda
+  carro_tras_los_nuevos: hr_todo contra hr, solo donde cambió n15 0.99 contra 0.96  mejora 0.03 [0.003172, 0.05683] gana
+  energia_de_aprender_en_visitas: hr_todo contra hr, solo donde cambió n15 9.04 contra 9.288  mejora 0.2472 [-1.48, 1.975] duda
+  domina: hr_todo contra hr, solo donde cambió n15 5.086e+04 contra 4.886e+04  mejora -2000 [-1.755e+04, 1.355e+04] duda
+  visitas: hr_todo contra hr, solo donde cambió n15 0.9449 contra 0.9344  mejora 0.0105 [-0.01248, 0.03348] no daña
+  sostiene: hr_todo contra hr, solo donde cambió n15 0 contra 0  mejora 0 [0, 0] duda
+  sabe_al_final_alto: hr_todo contra hr, solo donde cambió n15 0.8623 contra 0.8495  mejora 0.01289 [-0.0559, 0.08168] no daña
+  sabe_al_final_bajo: hr_todo contra hr, solo donde cambió n15 1 contra 1  mejora 0 [0, 0] duda
+  sabe_al_final_carro: hr_todo contra hr, solo donde cambió n15 1 contra 0.98  mejora 0.02 [-0.009491, 0.04949] no daña
+  pasos_hasta_dominar_las_cinco: hr_todo contra hr_nunca n300 4.408e+04 contra 4.384e+04  mejora -246.2 [-730.4, 238] no daña
+  acierto_en_la_vida: hr_todo contra hr_nunca n300 0.8809 contra 0.8813  mejora -0.0004032 [-0.0009686, 0.0001622] no daña
+  sabe_al_final: hr_todo contra hr_nunca n300 0.9462 contra 0.9454  mejora 0.0007738 [-0.0002017, 0.001749] no daña
+  gasto_de_aprender: hr_todo contra hr_nunca n300 46.65 contra 46.43  mejora -0.2127 [-0.4905, 0.06509] no daña
+  acierto_en_las_visitas: hr_todo contra hr_nunca n300 0.9407 contra 0.9406  mejora 0.0001197 [-0.0007147, 0.0009542] no daña
+  visitas_carro: hr_todo contra hr_nunca n300 0.9674 contra 0.9667  mejora 0.0006951 [-0.001105, 0.002495] no daña
+  final_carro: hr_todo contra hr_nunca n300 0.9824 contra 0.9818  mejora 0.0006667 [-0.0003935, 0.001727] no daña
+  dominar_carro: hr_todo contra hr_nunca n300 6400 contra 6400  mejora 0 [0, 0] no daña
+  visitas_bajo: hr_todo contra hr_nunca n300 0.9989 contra 0.9987  mejora 0.00013 [5.196e-06, 0.0002548] gana
+  final_bajo: hr_todo contra hr_nunca n300 0.9988 contra 0.9987  mejora 7.407e-05 [-9.28e-05, 0.0002409] no daña
+  dominar_bajo: hr_todo contra hr_nunca n300 1.245e+04 contra 1.238e+04  mejora -68.47 [-181.2, 44.23] no daña
+  visitas_alto: hr_todo contra hr_nunca n300 0.8558 contra 0.8563  mejora -0.000466 [-0.001661, 0.0007286] no daña
+  final_alto: hr_todo contra hr_nunca n300 0.8573 contra 0.8557  mejora 0.001581 [-0.0008114, 0.003973] no daña
+  dominar_alto: hr_todo contra hr_nunca n300 1.712e+04 contra 1.698e+04  mejora -141.6 [-611.3, 328.2] no daña
+  carro_tras_los_nuevos: hr_todo contra hr_nunca n300 0.9831 contra 0.9831  mejora 3.701e-19 [-0.0005319, 0.0005319] no daña
+  energia_de_aprender_en_visitas: hr_todo contra hr_nunca n300 8.517 contra 8.448  mejora -0.06858 [-0.1624, 0.0252] no daña
+  domina: hr_todo contra hr_nunca  n300 4.408e+04 contra 4.384e+04  mejora -246.2 [-730.4, 238] no daña
+  visitas: hr_todo contra hr_nunca n300 0.9407 contra 0.9406  mejora 0.0001197 [-0.0007147, 0.0009542] no daña
+  sostiene: hr_todo contra hr_nunca n300 0 contra 0  mejora 0 [0, 0] duda
+  sabe_al_final_alto: hr_todo contra hr_nunca n300 0.8573 contra 0.8557  mejora 0.001581 [-0.0008114, 0.003973] no daña
+  sabe_al_final_bajo: hr_todo contra hr_nunca n300 0.9988 contra 0.9987  mejora 7.407e-05 [-9.28e-05, 0.0002409] no daña
+  sabe_al_final_carro: hr_todo contra hr_nunca n300 0.9824 contra 0.9818  mejora 0.0006667 [-0.0003935, 0.001727] no daña
+  pasos_hasta_dominar_las_cinco: hr_todo contra hr_nunca, solo donde cambió n15 5.086e+04 contra 4.594e+04  mejora -4924 [-1.56e+04, 5749] duda
+  acierto_en_la_vida: hr_todo contra hr_nunca, solo donde cambió n15 0.8755 contra 0.8836  mejora -0.008064 [-0.01997, 0.003838] no daña
+  sabe_al_final: hr_todo contra hr_nunca, solo donde cambió n15 0.9541 contra 0.9393  mejora 0.01484 [-0.005361, 0.03504] no daña
+  gasto_de_aprender: hr_todo contra hr_nunca, solo donde cambió n15 50.61 contra 46.36  mejora -4.254 [-10.01, 1.505] duda
+  acierto_en_las_visitas: hr_todo contra hr_nunca, solo donde cambió n15 0.9449 contra 0.9425  mejora 0.002394 [-0.01675, 0.02154] no daña
+  visitas_carro: hr_todo contra hr_nunca, solo donde cambió n15 0.9833 contra 0.9694  mejora 0.0139 [-0.02653, 0.05433] duda
+  final_carro: hr_todo contra hr_nunca, solo donde cambió n15 1 contra 0.9867  mejora 0.01333 [-0.009466, 0.03613] duda
+  dominar_carro: hr_todo contra hr_nunca, solo donde cambió n15 6216 contra 6216  mejora 0 [0, 0] no daña
+  visitas_bajo: hr_todo contra hr_nunca, solo donde cambió n15 0.9995 contra 0.9969  mejora 0.0026 [0.0002831, 0.004916] gana
+  final_bajo: hr_todo contra hr_nunca, solo donde cambió n15 1 contra 0.9985  mejora 0.001481 [-0.002236, 0.005199] duda
+  dominar_bajo: hr_todo contra hr_nunca, solo donde cambió n15 1.43e+04 contra 1.293e+04  mejora -1369 [-3805, 1066] duda
+  visitas_alto: hr_todo contra hr_nunca, solo donde cambió n15 0.8518 contra 0.8611  mejora -0.009319 [-0.03614, 0.0175] no daña
+  final_alto: hr_todo contra hr_nunca, solo donde cambió n15 0.8623 contra 0.8326  mejora 0.0297 [-0.02162, 0.08102] no daña
+  dominar_alto: hr_todo contra hr_nunca, solo donde cambió n15 2.197e+04 contra 1.914e+04  mejora -2831 [-1.349e+04, 7824] duda
+  carro_tras_los_nuevos: hr_todo contra hr_nunca, solo donde cambió n15 0.99 contra 0.99  mejora 7.401e-18 [-0.01225, 0.01225] duda
+  energia_de_aprender_en_visitas: hr_todo contra hr_nunca, solo donde cambió n15 9.04 contra 7.669  mejora -1.372 [-3.336, 0.5925] duda
+  domina: hr_todo contra hr_nunca, solo donde cambió n15 5.086e+04 contra 4.594e+04  mejora -4924 [-1.56e+04, 5749] duda
+  visitas: hr_todo contra hr_nunca, solo donde cambió n15 0.9449 contra 0.9425  mejora 0.002394 [-0.01675, 0.02154] no daña
+  sostiene: hr_todo contra hr_nunca, solo donde cambió n15 0 contra 0  mejora 0 [0, 0] duda
+  sabe_al_final_alto: hr_todo contra hr_nunca, solo donde cambió n15 0.8623 contra 0.8326  mejora 0.0297 [-0.02162, 0.08102] no daña
+  sabe_al_final_bajo: hr_todo contra hr_nunca, solo donde cambió n15 1 contra 0.9985  mejora 0.001481 [-0.002236, 0.005199] duda
+  sabe_al_final_carro: hr_todo contra hr_nunca, solo donde cambió n15 1 contra 0.9867  mejora 0.01333 [-0.009466, 0.03613] duda
+  pasos_hasta_dominar_las_cinco: hr_todo contra hr_actos n300 4.408e+04 contra 4.472e+04  mejora 640 [-2026, 3306] no daña
+  acierto_en_la_vida: hr_todo contra hr_actos n300 0.8809 contra 0.8802  mejora 0.0006658 [-0.002276, 0.003607] no daña
+  sabe_al_final: hr_todo contra hr_actos n300 0.9462 contra 0.9467  mejora -0.000559 [-0.00597, 0.004852] no daña
+  gasto_de_aprender: hr_todo contra hr_actos n300 46.65 contra 47.6  mejora 0.9563 [-0.4719, 2.384] no daña
+  acierto_en_las_visitas: hr_todo contra hr_actos n300 0.9407 contra 0.9408  mejora -0.0001237 [-0.004257, 0.00401] no daña
+  visitas_carro: hr_todo contra hr_actos n300 0.9674 contra 0.9655  mejora 0.001874 [-0.007368, 0.01111] no daña
+  final_carro: hr_todo contra hr_actos n300 0.9824 contra 0.9782  mejora 0.004241 [-0.006694, 0.01517] no daña
+  dominar_carro: hr_todo contra hr_actos n300 6400 contra 6072  mejora -327.2 [-624.6, -29.85] duda
+  visitas_bajo: hr_todo contra hr_actos n300 0.9989 contra 0.9989  mejora -5.914e-05 [-0.0008428, 0.0007246] duda
+  final_bajo: hr_todo contra hr_actos n300 0.9988 contra 0.9994  mejora -0.0006123 [-0.001649, 0.0004246] duda
+  dominar_bajo: hr_todo contra hr_actos n300 1.245e+04 contra 1.259e+04  mejora 139.2 [-546.5, 824.9] no daña
+  visitas_alto: hr_todo contra hr_actos n300 0.8558 contra 0.858  mejora -0.002186 [-0.009408, 0.005036] no daña
+  final_alto: hr_todo contra hr_actos n300 0.8573 contra 0.8626  mejora -0.005305 [-0.01616, 0.005551] no daña
+  dominar_alto: hr_todo contra hr_actos n300 1.712e+04 contra 1.804e+04  mejora 922.5 [-1614, 3460] no daña
+  carro_tras_los_nuevos: hr_todo contra hr_actos n300 0.9831 contra 0.9749  mejora 0.008144 [-0.002176, 0.01846] no daña
+  energia_de_aprender_en_visitas: hr_todo contra hr_actos n300 8.517 contra 8.544  mejora 0.02712 [-0.4243, 0.4786] no daña
+  domina: hr_todo contra hr_actos  n300 4.408e+04 contra 4.472e+04  mejora 640 [-2026, 3306] no daña
+  visitas: hr_todo contra hr_actos n300 0.9407 contra 0.9408  mejora -0.0001237 [-0.004257, 0.00401] no daña
+  sostiene: hr_todo contra hr_actos n300 0 contra 0  mejora 0 [0, 0] duda
+  sabe_al_final_alto: hr_todo contra hr_actos n300 0.8573 contra 0.8626  mejora -0.005305 [-0.01616, 0.005551] no daña
+  sabe_al_final_bajo: hr_todo contra hr_actos n300 0.9988 contra 0.9994  mejora -0.0006123 [-0.001649, 0.0004246] duda
+  sabe_al_final_carro: hr_todo contra hr_actos n300 0.9824 contra 0.9782  mejora 0.004241 [-0.006694, 0.01517] no daña
+  pasos_hasta_dominar_las_cinco: hr_ubica contra hr n300 4.44e+04 contra 4.472e+04  mejora 321.8 [-2337, 2980] no daña
+  acierto_en_la_vida: hr_ubica contra hr n300 0.8836 contra 0.8802  mejora 0.003344 [0.0002334, 0.006455] gana
+  sabe_al_final: hr_ubica contra hr n300 0.9454 contra 0.9467  mejora -0.00132 [-0.006543, 0.003903] no daña
+  gasto_de_aprender: hr_ubica contra hr n300 46.42 contra 47.6  mejora 1.18 [-0.2186, 2.579] no daña
+  acierto_en_las_visitas: hr_ubica contra hr n300 0.9436 contra 0.9408  mejora 0.002818 [-0.001128, 0.006764] no daña
+  visitas_carro: hr_ubica contra hr n300 0.9722 contra 0.9655  mejora 0.006691 [-0.001902, 0.01528] no daña
+  final_carro: hr_ubica contra hr  n300 0.9808 contra 0.9782  mejora 0.002567 [-0.008556, 0.01369] no daña
+  dominar_carro: hr_ubica contra hr n300 6400 contra 6072  mejora -327.2 [-624.6, -29.85] duda
+  visitas_bajo: hr_ubica contra hr n300 0.9987 contra 0.9989  mejora -0.0002396 [-0.001062, 0.0005826] duda
+  final_bajo: hr_ubica contra hr   n300 0.9989 contra 0.9994  mejora -0.0005148 [-0.001549, 0.0005197] duda
+  dominar_bajo: hr_ubica contra hr n300 1.205e+04 contra 1.259e+04  mejora 539.2 [-123.1, 1202] no daña
+  visitas_alto: hr_ubica contra hr n300 0.86 contra 0.858  mejora 0.002003 [-0.005063, 0.009068] no daña
+  final_alto: hr_ubica contra hr   n300 0.8566 contra 0.8626  mejora -0.006013 [-0.01637, 0.004348] no daña
+  dominar_alto: hr_ubica contra hr n300 1.798e+04 contra 1.804e+04  mejora 61.53 [-2490, 2613] duda
+  carro_tras_los_nuevos: hr_ubica contra hr n300 0.984 contra 0.9749  mejora 0.009053 [-0.0007207, 0.01883] no daña
+  energia_de_aprender_en_visitas: hr_ubica contra hr n300 8.158 contra 8.544  mejora 0.3859 [-0.07154, 0.8434] no daña
+  domina: hr_ubica contra hr       n300 4.44e+04 contra 4.472e+04  mejora 321.8 [-2337, 2980] no daña
+  visitas: hr_ubica contra hr      n300 0.9436 contra 0.9408  mejora 0.002818 [-0.001128, 0.006764] no daña
+  sostiene: hr_ubica contra hr     n300 0 contra 0  mejora 0 [0, 0] duda
+  sabe_al_final_alto: hr_ubica contra hr n300 0.8566 contra 0.8626  mejora -0.006013 [-0.01637, 0.004348] no daña
+  sabe_al_final_bajo: hr_ubica contra hr n300 0.9989 contra 0.9994  mejora -0.0005148 [-0.001549, 0.0005197] duda
+  sabe_al_final_carro: hr_ubica contra hr n300 0.9808 contra 0.9782  mejora 0.002567 [-0.008556, 0.01369] no daña
+  pasos_hasta_dominar_las_cinco: hr_nunca contra hr_ubica n300 4.384e+04 contra 4.44e+04  mejora 564.5 [-1530, 2659] no daña
+  acierto_en_la_vida: hr_nunca contra hr_ubica n300 0.8813 contra 0.8836  mejora -0.002275 [-0.004732, 0.0001815] no daña
+  sabe_al_final: hr_nunca contra hr_ubica n300 0.9454 contra 0.9454  mejora -1.251e-05 [-0.003904, 0.003879] no daña
+  gasto_de_aprender: hr_nunca contra hr_ubica n300 46.43 contra 46.42  mejora -0.01141 [-1.076, 1.054] no daña
+  acierto_en_las_visitas: hr_nunca contra hr_ubica n300 0.9406 contra 0.9436  mejora -0.003061 [-0.005868, -0.0002551] no daña
+  visitas_carro: hr_nunca contra hr_ubica n300 0.9667 contra 0.9722  mejora -0.005512 [-0.01066, -0.000365] no daña
+  final_carro: hr_nunca contra hr_ubica n300 0.9818 contra 0.9808  mejora 0.001007 [-0.005869, 0.007883] no daña
+  dominar_carro: hr_nunca contra hr_ubica n300 6400 contra 6400  mejora 0 [0, 0] no daña
+  visitas_bajo: hr_nunca contra hr_ubica n300 0.9987 contra 0.9987  mejora 5.052e-05 [-0.0006326, 0.0007336] no daña
+  final_bajo: hr_nunca contra hr_ubica n300 0.9987 contra 0.9989  mejora -0.0001716 [-0.001104, 0.000761] duda
+  dominar_bajo: hr_nunca contra hr_ubica n300 1.238e+04 contra 1.205e+04  mejora -331.6 [-849.3, 186.1] no daña
+  visitas_alto: hr_nunca contra hr_ubica n300 0.8563 contra 0.86  mejora -0.003722 [-0.01008, 0.002637] no daña
+  final_alto: hr_nunca contra hr_ubica n300 0.8557 contra 0.8566  mejora -0.0008727 [-0.0106, 0.008859] no daña
+  dominar_alto: hr_nunca contra hr_ubica n300 1.698e+04 contra 1.798e+04  mejora 1003 [-1051, 3056] no daña
+  carro_tras_los_nuevos: hr_nunca contra hr_ubica n300 0.9831 contra 0.984  mejora -0.0009091 [-0.005949, 0.004131] no daña
+  energia_de_aprender_en_visitas: hr_nunca contra hr_ubica n300 8.448 contra 8.158  mejora -0.2902 [-0.6646, 0.08416] no daña
+  domina: hr_nunca contra hr_ubica n300 4.384e+04 contra 4.44e+04  mejora 564.5 [-1530, 2659] no daña
+  visitas: hr_nunca contra hr_ubica n300 0.9406 contra 0.9436  mejora -0.003061 [-0.005868, -0.0002551] no daña
+  sostiene: hr_nunca contra hr_ubica n300 0 contra 0  mejora 0 [0, 0] duda
+  sabe_al_final_alto: hr_nunca contra hr_ubica n300 0.8557 contra 0.8566  mejora -0.0008727 [-0.0106, 0.008859] no daña
+  sabe_al_final_bajo: hr_nunca contra hr_ubica n300 0.9987 contra 0.9989  mejora -0.0001716 [-0.001104, 0.000761] duda
+  sabe_al_final_carro: hr_nunca contra hr_ubica n300 0.9818 contra 0.9808  mejora 0.001007 [-0.005869, 0.007883] no daña
+  pasos_hasta_dominar_las_cinco: hr_nunca contra hr n300 4.384e+04 contra 4.472e+04  mejora 886.3 [-1756, 3528] no daña
+  acierto_en_la_vida: hr_nunca contra hr n300 0.8813 contra 0.8802  mejora 0.001069 [-0.001872, 0.00401] no daña
+  sabe_al_final: hr_nunca contra hr n300 0.9454 contra 0.9467  mejora -0.001333 [-0.006739, 0.004074] no daña
+  gasto_de_aprender: hr_nunca contra hr n300 46.43 contra 47.6  mejora 1.169 [-0.2436, 2.582] no daña
+  acierto_en_las_visitas: hr_nunca contra hr n300 0.9406 contra 0.9408  mejora -0.0002434 [-0.004363, 0.003876] no daña
+  visitas_carro: hr_nunca contra hr n300 0.9667 contra 0.9655  mejora 0.001179 [-0.008049, 0.01041] no daña
+  final_carro: hr_nunca contra hr  n300 0.9818 contra 0.9782  mejora 0.003574 [-0.007416, 0.01456] no daña
+  dominar_carro: hr_nunca contra hr n300 6400 contra 6072  mejora -327.2 [-624.6, -29.85] duda
+  visitas_bajo: hr_nunca contra hr n300 0.9987 contra 0.9989  mejora -0.0001891 [-0.0009834, 0.0006052] duda
+  final_bajo: hr_nunca contra hr   n300 0.9987 contra 0.9994  mejora -0.0006864 [-0.001736, 0.0003631] duda
+  dominar_bajo: hr_nunca contra hr n300 1.238e+04 contra 1.259e+04  mejora 207.6 [-474.9, 890.1] no daña
+  visitas_alto: hr_nunca contra hr n300 0.8563 contra 0.858  mejora -0.00172 [-0.00899, 0.00555] no daña
+  final_alto: hr_nunca contra hr   n300 0.8557 contra 0.8626  mejora -0.006886 [-0.01757, 0.003803] no daña
+  dominar_alto: hr_nunca contra hr n300 1.698e+04 contra 1.804e+04  mejora 1064 [-1457, 3585] no daña
+  carro_tras_los_nuevos: hr_nunca contra hr n300 0.9831 contra 0.9749  mejora 0.008144 [-0.002217, 0.0185] no daña
+  energia_de_aprender_en_visitas: hr_nunca contra hr n300 8.448 contra 8.544  mejora 0.0957 [-0.3641, 0.5555] no daña
+  domina: hr_nunca contra hr       n300 4.384e+04 contra 4.472e+04  mejora 886.3 [-1756, 3528] no daña
+  visitas: hr_nunca contra hr      n300 0.9406 contra 0.9408  mejora -0.0002434 [-0.004363, 0.003876] no daña
+  sostiene: hr_nunca contra hr     n300 0 contra 0  mejora 0 [0, 0] duda
+  sabe_al_final_alto: hr_nunca contra hr n300 0.8557 contra 0.8626  mejora -0.006886 [-0.01757, 0.003803] no daña
+  sabe_al_final_bajo: hr_nunca contra hr n300 0.9987 contra 0.9994  mejora -0.0006864 [-0.001736, 0.0003631] duda
+  sabe_al_final_carro: hr_nunca contra hr n300 0.9818 contra 0.9782  mejora 0.003574 [-0.007416, 0.01456] no daña
