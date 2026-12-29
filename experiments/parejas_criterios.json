@@ -1,0 +1,484 @@
+{
+ "cuando": "2026-12-29, antes de correr ninguna vida con estas semillas",
+ "que": "qué actos se oponen: dicho por el cuerpo y fijo, como hasta ahora; dicho pero corregible con lo que hacen los actos; o aprendido sin que nadie lo diga (bioelastic/mundo/parejas.py, registro 6.44)",
+ "base": "hr_todo, la candidata que mide version07_criterios.json: la 0.6.0 con el mapa y los actos. Se corre después de esa cola. Si de ahí queda vigente otra forma, esto no la confirma: para esa forma se escribe otra preinscripción, con otras semillas",
+ "brazos": {
+  "": "la base, con las parejas buenas dadas y fijas",
+  "_cor": "las mismas, corregibles. Es la candidata a reemplazar a la dada",
+  "_cormal": "dadas mal y corregibles: un cuerpo mal descripto",
+  "_apr": "nadie dice nada: las aprende",
+  "_mal": "dadas mal y fijas, el control. Mal dada es uno de los dos pares equivocados de tres actos, (0, 1) con semilla par y (1, 2) con impar; en dos ejes, uno de los dos repartos que cruzan los ejes"
+ },
+ "preguntas": {
+  "A": "con el cuerpo bien descripto, ¿corregir no cambia nada? _cor contra la base",
+  "B": "con el cuerpo mal descripto, ¿corregir recupera lo perdido? _cormal contra _mal, y cuánto le falta contra la base",
+  "C": "¿cuánto de lo que transfiere depende de que el cuerpo lo diga? _apr contra la base",
+  "D": "la duda del diseño: ¿lo que sabe al final del juego invertido baja si las parejas no son dadas? sabe_cambiado"
+ },
+ "regla": {
+  "ic": "97.5 %, pareado por semilla",
+  "no_es_peor": "el lado malo del intervalo no pasa el margen",
+  "peor": "el intervalo entero queda más allá del margen",
+  "gana": "el intervalo entero del lado bueno",
+  "duda": "ninguna de las anteriores",
+  "perdida_demostrada": "el intervalo entero del lado malo, aunque no pase el margen: se informa siempre",
+  "no_se_distingue": "no alcanza para decir que son iguales: solo se dice «no es peor», con el margen al lado"
+ },
+ "margenes": "en las unidades de cada medida, fijados antes, con la regla 9: el 10 % de lo que dio la base en el diseño (semillas 26000 a 26039) y, en los aciertos, nunca más que la mitad de lo que falla. Con los desvíos del diseño y sin diferencia de verdad, los pares alcanzan para no quedar en duda 9 de cada 10 veces en _cormal contra la base en los pasos de las tres familias, «techo» de elegir, Atrapar, Pong y el final de dos ejes. No alcanzan en sabe_al_final de la familia, cambio_40, volver_40 y sabe_cambiado sobre hr_todo, ni al llegar en dos ejes: ahí puede quedar en duda y se dice",
+ "decide": {
+  "corregible_reemplaza": "A: _cor da la misma vida que la base en todos los mundos; donde alguna difiera, se dice cuántas y en cada medida con margen no es peor. B: _cormal gana a _mal en los pasos de familia y familia_muda, en «techo» de los tres juegos de elegir y, en dos ejes, en los 200 primeros al llegar a otras líneas. Y W4 sin una vida distinta. Entonces el default pasa a tener las parejas dadas como suposición corregible",
+  "cormal_contra_la_base": "no decide: hoy la alternativa con un cuerpo mal descripto es _mal, no la base. Se informa mundo por mundo, y donde sea peor se escribe como límite",
+  "aprendido": "no reemplaza a nadie en esta prueba. Si en «techo» de los tres juegos de elegir no es peor que la base, se afirma que lo que transfiere no depende de que el cuerpo lo diga. Se espera que la recién nacida arranque peor y que la familia sin símbolo tarde más; las dos cosas se informan con su tamaño",
+  "sabe_cambiado": "va escrita como medida propia sobre hr, donde apareció la duda, y sobre hr_todo. Si con 500 pares la pérdida se demuestra, se informa como costo de aprender las parejas, y si es en _cormal, como costo de corregirlas. Si queda en duda, se dice que queda en duda"
+ },
+ "miradas": "dos como mucho, por mundo. La primera con la tanda completa. Si una comparación de las que nombra decide queda en duda, una sola ampliación de ese mundo con todos sus brazos, leída con las dos tandas juntas",
+ "w4": {
+  "orden": "primero y entero",
+  "se_espera": "las 3 000 vidas idénticas: ahí el cuerpo no tiene parejas que decir, _cor es lo mismo que _apr, y no halla ninguna",
+  "si_difiere_una": "se cuenta cuántas, se mira cuántas mueren más, y no se sigue hasta entenderlo",
+  "que_acota": "si no difiere ninguna, la parte de vidas que la pieza puede cambiar es menor que 0.12 % (IC del 95 %)"
+ },
+ "mundos": {
+  "w4": {
+   "primera": [
+    800000,
+    803000
+   ],
+   "ampliacion": [
+    803000,
+    806000
+   ],
+   "brazos": [
+    "",
+    "_cor"
+   ]
+  },
+  "elegir": {
+   "primera": [
+    810000,
+    810200
+   ],
+   "ampliacion": [
+    810200,
+    810400
+   ],
+   "brazos": [
+    "",
+    "_cor",
+    "_cormal",
+    "_apr",
+    "_mal"
+   ],
+   "pares": [
+    [
+     "_cor",
+     ""
+    ],
+    [
+     "_cormal",
+     ""
+    ],
+    [
+     "_cormal",
+     "_mal"
+    ],
+    [
+     "_apr",
+     ""
+    ],
+    [
+     "_mal",
+     ""
+    ]
+   ],
+   "margen": {
+    "atrapar', techo": 0.06,
+    "esquivar', techo": 0.029,
+    "pong', techo": 0.035,
+    "atrapar', estorba ultima": 0.06,
+    "esquivar', estorba ultima": 0.056,
+    "pong', estorba ultima": 0.071,
+    "atrapar', nueva": 0.043,
+    "esquivar', nueva": 0.077,
+    "pong', nueva": 0.078
+   }
+  },
+  "familia": {
+   "primera": [
+    820000,
+    820200
+   ],
+   "ampliacion": [
+    820200,
+    820400
+   ],
+   "brazos": [
+    "",
+    "_cor",
+    "_cormal",
+    "_apr",
+    "_mal"
+   ],
+   "pares": [
+    [
+     "_cor",
+     ""
+    ],
+    [
+     "_cormal",
+     ""
+    ],
+    [
+     "_cormal",
+     "_mal"
+    ],
+    [
+     "_apr",
+     ""
+    ],
+    [
+     "_mal",
+     ""
+    ]
+   ],
+   "margen": {
+    "pasos_los_tres": 1756,
+    "sabe_al_final": 0.018
+   }
+  },
+  "familia_muda": {
+   "primera": [
+    830000,
+    830320
+   ],
+   "ampliacion": [
+    830320,
+    830640
+   ],
+   "brazos": [
+    "",
+    "_cor",
+    "_cormal",
+    "_apr",
+    "_mal"
+   ],
+   "pares": [
+    [
+     "_cor",
+     ""
+    ],
+    [
+     "_cormal",
+     ""
+    ],
+    [
+     "_cormal",
+     "_mal"
+    ],
+    [
+     "_apr",
+     ""
+    ],
+    [
+     "_mal",
+     ""
+    ]
+   ],
+   "margen": {
+    "pasos_los_tres": 2612,
+    "sabe_al_final": 0.05
+   }
+  },
+  "familia_espejo": {
+   "primera": [
+    840000,
+    840520
+   ],
+   "ampliacion": [
+    840520,
+    841040
+   ],
+   "brazos": [
+    "",
+    "_cor",
+    "_cormal",
+    "_apr"
+   ],
+   "pares": [
+    [
+     "_cor",
+     ""
+    ],
+    [
+     "_cormal",
+     ""
+    ],
+    [
+     "_cormal",
+     "_mal"
+    ],
+    [
+     "_apr",
+     ""
+    ],
+    [
+     "_mal",
+     ""
+    ]
+   ],
+   "margen": {
+    "pasos_los_tres": 1502,
+    "sabe_al_final": 0.067,
+    "sabe_al_final_atrapar mudo": 0.065,
+    "sabe_al_final_atrapar espejo mudo": 0.023
+   }
+  },
+  "cambio_espejo_060": {
+   "como": "cambio_espejo",
+   "base": "hr",
+   "primera": [
+    850000,
+    850500
+   ],
+   "ampliacion": [
+    850500,
+    851000
+   ],
+   "brazos": [
+    "",
+    "_cor",
+    "_cormal",
+    "_apr"
+   ],
+   "pares": [
+    [
+     "_cor",
+     ""
+    ],
+    [
+     "_cormal",
+     ""
+    ],
+    [
+     "_cormal",
+     "_mal"
+    ],
+    [
+     "_apr",
+     ""
+    ],
+    [
+     "_mal",
+     ""
+    ]
+   ],
+   "margen": {
+    "sabe_cambiado": 0.048,
+    "sabe_propio": 0.05
+   }
+  },
+  "cambio_espejo": {
+   "primera": [
+    852000,
+    852400
+   ],
+   "ampliacion": [
+    852400,
+    852800
+   ],
+   "brazos": [
+    "",
+    "_cor",
+    "_cormal",
+    "_apr"
+   ],
+   "pares": [
+    [
+     "_cor",
+     ""
+    ],
+    [
+     "_cormal",
+     ""
+    ],
+    [
+     "_cormal",
+     "_mal"
+    ],
+    [
+     "_apr",
+     ""
+    ],
+    [
+     "_mal",
+     ""
+    ]
+   ],
+   "margen": {
+    "cambio_40": 0.012,
+    "volver_40": 0.012,
+    "sabe_cambiado": 0.025
+   }
+  },
+  "atrapar": {
+   "primera": [
+    860000,
+    860200
+   ],
+   "ampliacion": [
+    860200,
+    860400
+   ],
+   "brazos": [
+    "",
+    "_cor",
+    "_cormal",
+    "_apr",
+    "_mal"
+   ],
+   "pares": [
+    [
+     "_cor",
+     ""
+    ],
+    [
+     "_cormal",
+     ""
+    ],
+    [
+     "_cormal",
+     "_mal"
+    ],
+    [
+     "_apr",
+     ""
+    ],
+    [
+     "_mal",
+     ""
+    ]
+   ],
+   "margen": {
+    "domina": 206,
+    "acierto_final": 0.0057
+   }
+  },
+  "pong": {
+   "primera": [
+    870000,
+    870200
+   ],
+   "ampliacion": [
+    870200,
+    870400
+   ],
+   "brazos": [
+    "",
+    "_cor",
+    "_cormal",
+    "_apr",
+    "_mal"
+   ],
+   "pares": [
+    [
+     "_cor",
+     ""
+    ],
+    [
+     "_cormal",
+     ""
+    ],
+    [
+     "_cormal",
+     "_mal"
+    ],
+    [
+     "_apr",
+     ""
+    ],
+    [
+     "_mal",
+     ""
+    ]
+   ],
+   "margen": {
+    "domina": 1272,
+    "nivel": 1.66
+   }
+  },
+  "dos": {
+   "primera": [
+    890000,
+    890200
+   ],
+   "ampliacion": [
+    890200,
+    890400
+   ],
+   "brazos": [
+    "",
+    "_cor",
+    "_cormal",
+    "_apr",
+    "_mal"
+   ],
+   "pares": [
+    [
+     "_cor",
+     ""
+    ],
+    [
+     "_cormal",
+     ""
+    ],
+    [
+     "_cormal",
+     "_mal"
+    ],
+    [
+     "_apr",
+     ""
+    ],
+    [
+     "_mal",
+     ""
+    ]
+   ],
+   "margen": {
+    "primeros 1000 intentos": 0.052,
+    "final de los 30 000 pasos": 0.055,
+    "al llegar, 200": 0.031,
+    "al llegar, final": 0.068,
+    "recién nacida, 200": 0.0084
+   }
+  },
+  "secuencia": {
+   "primera": [
+    880000,
+    880060
+   ],
+   "ampliacion": [
+    880060,
+    880120
+   ],
+   "brazos": [
+    "",
+    "_cor"
+   ],
+   "margen": {
+    "visitas": 0.028,
+    "sabe_al_final": 0.025
+   }
+  }
+ },
+ "se_sabe": {
+  "como": "diseño, 40 pares, semillas 26000 a 26039; mejora de cada brazo contra la base (más es mejor), IC del 97.5 %. Orienta y no decide",
+  "_cor": "la misma vida que la base en 40 de 40, en cada uno de estos mundos",
+  "_mal contra la base": "pasos de la familia -6 900 ± 2 400 y sin símbolo -19 100 ± 5 730; techo de Atrapar -0.273 ± 0.067, esquivar -0.177 ± 0.020, Pong -0.157 ± 0.051; dos ejes al llegar -0.275 ± 0.097",
+  "_cormal contra la base": "familia -627 ± 2 170, sin símbolo -803 ± 2 590, espejo +2 620 ± 3 420; techo -0.046 ± 0.065, -0.004 ± 0.008, +0.003 ± 0.027. Atrapar al final de la familia del espejo -0.19 [-0.36, -0.03]",
+  "_apr contra la base": "familia -117 ± 1 680, sin símbolo -6 520 ± 4 650, espejo +2 090 ± 4 150; recién nacida de elegir -0.159, -0.204 y -0.059, las tres demostradas",
+  "sabe_cambiado sobre hr": "_apr -0.200 [-0.343, -0.057] en 40 semillas y -0.044 [-0.183, 0.095] en otras 60"
+ },
+ "no_incluye": "las cuentas de pasajes no se cobran en energía, como tampoco las de los actos: es un costo que ninguna comparación ve",
+ "ordenes": "experiments/exp_opuestos.py correr|leer mundo [ampliacion]; todo seguido, W4 primero: experiments/cola_opuestos.sh"
+}

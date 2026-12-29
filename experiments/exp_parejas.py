@@ -1,7 +1,7 @@
 """Qué actos se oponen: dicho por el cuerpo, aprendido de lo que hacen, o mal dicho (parejas.py; registro 6.44).
 
     exp_parejas.py correr|leer mundo[,mundo] a b [base]        base: hr, hr_actos (guiones, permutados y juegos sueltos) o hr_nunca (elegir)
-    exp_parejas.py dos correr|leer a b                         buscar.py, cinco actos y dos ejes: 30 000 pasos y después 6 000 en otras líneas
+    exp_parejas.py dos correr|leer a b [base]                  buscar.py, cinco actos y dos ejes: 30 000 pasos y después 6 000 en otras líneas (en el núcleo)
 
 Brazos: <base>, dado; <base>_apr, aprendido; <base>_mal, uno de los dos pares equivocados de tres actos, (0, 1) con semilla par y (1, 2) con impar;
 <base>_cor y <base>_cormal, dado bien y dado mal pero corregible con lo que hacen los actos. Diseño: no decide nada.
@@ -84,7 +84,7 @@ def dos(que: str, S, base: str = "hr", brazos=("", "_apr", "_mal", "_cor", "_cor
 
 V.datos, V.medidas = datos, medidas
 if __name__ == "__main__" and sys.argv[1] == "dos":
-    dos(sys.argv[2], range(int(sys.argv[3]), int(sys.argv[4])))
+    dos(sys.argv[2], range(int(sys.argv[3]), int(sys.argv[4])), *sys.argv[5:6])
 elif __name__ == "__main__":
     base = sys.argv[5] if len(sys.argv) > 5 else "hr"
     S = list(range(int(sys.argv[3]), int(sys.argv[4])))
