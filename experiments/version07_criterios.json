@@ -432,5 +432,11 @@
   "limite": "la red viva reaprende mientras se la mide: volver_40 mezcla conservar con reaprender rápido. Por eso se informa volver_10",
   "se_sabe": "diseño con las 100 semillas ya publicadas, 128300 a 128399, ± error estándar. volver_40: hr 0.242 ± 0.021 y hr_todo 0.554 ± 0.034; la primera vez, 0.221 y 0.241. volver_10: 0.079 ± 0.014 y 0.527 ± 0.028. Examen: 0.091 ± 0.018 y 0.523 ± 0.036. Con hr_todo, 41 vidas de 100 vuelven con 0.8 o más; 26 de las 62 en que el examen da menos de 0.8",
   "orden": "al final, con experiments/cola_vuelta.sh, que espera el mismo candado"
+ },
+ "aclaracion_p100": {
+  "cuando": "2026-12-28, después de leer elegir. Aclara una definición que ya estaba en el código (diag_transferencia.medidas) y no cambia ninguna regla",
+  "p100": "acierto en los primeros 100 intentos. Cuenta todos los intentos vividos, también los de prueba y los de los turnos. El juego termina apenas lo domina (40 aciertos seguidos en atrapar y esquivar, 60 en Pong); si eso pasa antes de los 100, los que faltan se cuentan como aciertos",
+  "vivido": "lo mismo sin completar: solo los intentos que hubo, hasta 100. Es lo que se publica",
+  "efecto": "con hr_todo, estorba última contra recién nacida: p100 +0.142, +0.080 y +0.108; vivido +0.136 [0.106, 0.165], +0.055 [0.035, 0.074] y +0.094 [0.072, 0.116]. Completar favorece a quien domina antes. En los primeros 40, que todas las vidas tienen y no piden completar: +0.185, +0.088 y +0.203, las tres demostradas"
  }
 }
