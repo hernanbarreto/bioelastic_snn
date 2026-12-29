@@ -1,0 +1,8 @@
+## w4: hr_todo contra hr, vidas idénticas 100 de 100
+## w4: hr_todo contra hr_nunca, vidas idénticas 100 de 100
+## w4: hr_todo contra hr_actos, vidas idénticas 100 de 100
+## w4: hr_ubica contra hr, vidas idénticas 100 de 100
+## w4: hr_nunca contra hr_ubica, vidas idénticas 100 de 100
+## w4: hr_nunca contra hr, vidas idénticas 100 de 100
+## w4: hr_actos contra hr, vidas idénticas 100 de 100
+## w4
