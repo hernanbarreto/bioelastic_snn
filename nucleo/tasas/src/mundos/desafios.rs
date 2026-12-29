@@ -30,6 +30,11 @@ pub struct Desafio {
     /// En el camino, el corto está cerrado.
     #[serde(default)]
     pub cerrado: bool,
+    /// En el camino: cuánto paga llegar, y con cuánta reserva empieza la fase, en lugar de lo de siempre.
+    #[serde(default)]
+    pub pago: Option<f64>,
+    #[serde(default)]
+    pub reserva: Option<f64>,
     /// Qué hace cada acto, cambiado: el acto i hace lo del actos[i].
     #[serde(default)]
     pub actos: Option<[usize; 3]>,
@@ -172,7 +177,7 @@ impl Desafios {
             Juego::Carro(m) => m.e = e,
             Juego::Montana(m) => m.e = e,
             Juego::Atrapar(m) => m.e = e,
-            Juego::Camino(m) => m.e = e,
+            Juego::Camino(m) => m.e = d.reserva.unwrap_or(e),
         }
         self.racha = 0;
         self.fases.push(Fase { t0: self.t, t1: self.t, domina: false, intentos: Vec::with_capacity(4096), t_domina: 0, por: String::new(), gastado: Vec::new() });
@@ -196,7 +201,11 @@ fn crear(d: &Desafio, b: &Bases, semilla: u64, i: u64, fx: Funciones) -> Juego {
             c.paleta = c.paleta_min.max(c.paleta - c.dl_nivel * n);
             Juego::Pong(pong::Pong::nuevo(c, s, fx))
         }
-        "camino" => Juego::Camino(camino::Camino::nuevo(b.camino.clone(), d.cerrado)),
+        "camino" => {
+            let mut c = b.camino.clone();
+            c.pago_acierto = d.pago.unwrap_or(c.pago_acierto);
+            Juego::Camino(camino::Camino::nuevo(c, d.cerrado))
+        }
         "carro" => Juego::Carro(carro::Carro::nuevo(b.carro.clone(), s, fx)),
         "montana" => Juego::Montana(montana::Montana::nueva(b.montana.clone(), s, fx)),
         _ => {

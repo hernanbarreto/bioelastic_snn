@@ -101,7 +101,11 @@ otro; llegar paga lo mismo. La red ve en qué casilla está y una de dos líneas
 
 - **Recuerda y vuelve.** Si ya usó el corto, al recibir la señal lo retoma en el segundo intento, mediana, y las 30 vidas terminan yendo siempre por ahí. Ve que la situación es la de antes y abre lo que había guardado.
 - **No quiere.** Si solo conoce el largo, ninguna vida se pasa al corto en unos 1 100 intentos, y gasta 0.011 de energía por llegada contra 0.004. No es que no pueda: recién nacidas, con los dos abiertos, las 30 terminan por el corto.
-- **Probarlo no alcanza.** 10 y 13 de las 30 lo tomaron alguna vez, hasta 24 veces en una vida, y siguieron por el largo. Faltan dos cosas: que la señal nueva le llame la atención, y que llegar antes le parezca mejor que llegar.
+- **Probarlo no alcanza.** 10 y 13 de las 30 lo tomaron alguna vez, hasta 24 veces en una vida, y siguieron por el largo. La causa se buscó en esas mismas vidas:
+    - **No es solo que el aprendizaje esté cerrado.** De 68 llegadas por el corto, 46 fueron con el aprendizaje abierto, y al intento siguiente volvieron al largo en 63. Una llegada no alcanza para cambiar lo que ya tiene muy aprendido.
+    - **Con la reserva llena casi no nota la diferencia.** Lo que cobra se corta en el tope, así que recupera justo lo que gastó: el premio al llegar por el corto es 0.007 y por el largo 0.043, contra 0.74 en los dos a media reserva.
+    - **El hambre sola no lo arregla.** Con el largo dominado, si llegar paga apenas lo que cuesta, ninguna de 120 vidas se pasa al corto, y la energía cae por debajo de cero. Sigue llegando siempre, así que no cuenta ningún fallo: lo que sabe «alcanza» aunque se esté quedando sin reserva.
+    - **Sin haber dominado el largo, sí.** Si la señal llega antes de que domine, 55 de 60 vidas terminan por el corto. Lo que la fija es haberse dado por satisfecha.
 
 ### 8.2 Limitaciones
 

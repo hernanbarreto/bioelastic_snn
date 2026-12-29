@@ -19,6 +19,8 @@ from bioelastic.mundo import camino as CA
 X, EN = M.X, M.EN
 DOMINA = dict(juego="camino", racha=40, tope=40000, quedarse=10000)
 VIDAS = {"recuerda": ["abierto", "cerrado", "vuelve"], "quiere": ["cerrado", "vuelve"]}
+# para la causa, no para medir a la red: el largo dominado como siempre, y al llegar la señal cambia solo la energía. justo: paga lo que cuesta ir por el largo; llena o media: con cuánta empieza
+CAUSA = {f"quiere_{n}": ["cerrado", "vuelve_" + n] for n in ("justo_llena", "justo_media")}
 MINIMO = {"abierto": CA.CORTO, "vuelve": CA.CORTO, "cerrado": CA.LARGO}
 
 
@@ -26,23 +28,24 @@ def criterios(s: int, vida: str) -> dict:
     K = X.criterios()
     e = dict(espejo=bool(s % 2))
     K["desafios"].update(abierto={**DOMINA, **e}, cerrado={**DOMINA, **e, "cerrado": True}, vuelve={"juego": "camino", "pasos": 15000, **e})
-    K["guiones"][vida] = {"fases": VIDAS[vida], "examen": 0}
+    K["desafios"].update(vuelve_justo_llena={**K["desafios"]["vuelve"], "pago": 0.0112}, vuelve_justo_media={**K["desafios"]["vuelve"], "pago": 0.0112, "reserva": 0.35})
+    K["guiones"][vida] = {"fases": {**VIDAS, **CAUSA}[vida], "examen": 0}
     return K
 
 
-def correr(S, B, sal: Path) -> None:
+def correr(S, B, sal: Path, vidas=VIDAS) -> None:
     for s in S:
-        for v in VIDAS:
+        for v in vidas:
             for c in B:
                 f = sal / v / c / f"s{s}.json"
                 if not f.exists():
                     r = X.vivir_motor(v, c, s, criterios(s, v))
-                    EN._guardar(f, {"semilla": s, "pasos": r["pasos"], "ramas": r["ramas"], "fases": [{k: q[k] for k in ("nombre", "t0", "pasos", "domina", "acierto", "n", "por", "t_intentos", "gastado", "reposo", "E")} for q in r["fases"]]})
+                    EN._guardar(f, {"semilla": s, "pasos": r["pasos"], "ramas": r["ramas"], "fases": [{k: q[k] for k in ("nombre", "t0", "pasos", "domina", "acierto", "n", "por", "sabia", "t_intentos", "gastado", "reposo", "E")} for q in r["fases"]]})
 
 
 def medir(f: dict) -> dict:
     """Una fase: si resuelve, por dónde, cuánto tarda y cuánto gasta por llegada. Lo final es el último cuarto de los pasos."""
-    p, t, g, m = f["por"], np.array([0, *f["t_intentos"]]), np.array([0.0, *f["gastado"]]), MINIMO[f["nombre"]]
+    p, t, g, m = f["por"], np.array([0, *f["t_intentos"]]), np.array([0.0, *f["gastado"]]), MINIMO[f["nombre"].split("_")[0]]
     fin = [i for i in range(len(p)) if t[i + 1] > 0.75 * f["pasos"]] or [len(p) - 1]
     q = [p[i] for i in fin]
     llega = max(sum(x != "x" for x in q), 1)
@@ -51,9 +54,9 @@ def medir(f: dict) -> dict:
             "corto_primero": float(p[0] == "c"), "corto_10": p[:10].count("c") / 10, "corto_100": p[:100].count("c") / len(p[:100])}
 
 
-def leer(S, B, sal: Path) -> dict:
+def leer(S, B, sal: Path, vidas=VIDAS) -> dict:
     out = {}
-    for v, F in VIDAS.items():
+    for v, F in vidas.items():
         for c in B:
             R = [json.loads(f.read_text()) for s in S if (f := sal / v / c / f"s{s}.json").exists()]
             for k, n in enumerate(F):
@@ -67,4 +70,4 @@ def leer(S, B, sal: Path) -> dict:
 
 
 if __name__ == "__main__":
-    {"correr": correr, "leer": leer}[sys.argv[1]](range(int(sys.argv[2]), int(sys.argv[3])), sys.argv[4].split(","), Path(sys.argv[5]))
+    {"correr": correr, "leer": leer}[sys.argv[1]](range(int(sys.argv[2]), int(sys.argv[3])), sys.argv[4].split(","), Path(sys.argv[5]), CAUSA if sys.argv[6:] == ["causa"] else VIDAS)

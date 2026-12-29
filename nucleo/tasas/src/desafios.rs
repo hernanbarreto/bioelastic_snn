@@ -217,6 +217,7 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
     let mut lectura: Vec<Lectura> = Vec::new();
     let mut borradas: Vec<Value> = Vec::new();
     let (mut largo_historia, mut k) = (0, 0);
+    let mut sabia = String::new();          // en el camino: al terminar cada intento, lo que sabe alcanza y no aprende
     while !m.fin {
         let t = m.t;
         let (a, s, y) = ag.paso(&mut m);
@@ -262,6 +263,9 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
         }
         m.paso(a, s * c.cobro, y * c.cobro);
         fs += (m.intento == Some(0)) as u64;
+        if m.intento.is_some() && g[k].juego == "camino" {
+            sabia.push(if ag.cerebro.sabe() { '1' } else { '0' });
+        }
         if c.serie > 0 && m.t % c.serie == 0 {
             let (q, w) = (cuentas(&ag.cerebro), pesos(&ag.cerebro));
             let d = (m.t - ts) as f64;
@@ -286,6 +290,7 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
         });
         if g[k].juego == "camino" {
             (r["por"], r["t_intentos"], r["gastado"]) = (json!(f.por), json!(i.iter().map(|x| x.0 - f.t0).collect::<Vec<_>>()), json!(f.gastado));
+            r["sabia"] = json!(std::mem::take(&mut sabia));
         }
         let nombre = g[k].nombre.as_str();
         if !g[k].visita && c.examen > 0 {

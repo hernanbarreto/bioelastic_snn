@@ -124,11 +124,13 @@ class _Carro(_Episodios):
 
 
 class _Camino:
-    """El camino corto y el largo (camino.py). cerrado=True cierra el corto, y se ve. espejo=True deja el corto a la derecha."""
+    """El camino corto y el largo (camino.py). cerrado=True cierra el corto, y se ve. espejo=True deja el corto a la derecha.
+    pago: cuánto paga llegar; reserva: con cuánta energía empieza la fase, en lugar de la que traía."""
 
     def __init__(self, d: dict):
         self.espejo = bool(d.get("espejo", False))
-        self.m = CA.MundoCamino(CA.ConfigCamino(), bool(d.get("cerrado", False)))
+        c = CA.ConfigCamino()
+        self.m = CA.MundoCamino(dataclasses.replace(c, pago_acierto=float(d.get("pago", c.pago_acierto))), bool(d.get("cerrado", False)))
         self.o = self.m.observar()
 
     def ver(self):
@@ -171,6 +173,7 @@ class MundoDesafios:
         i = len(self.fases)
         self.d = self.guion[i]
         self.j = _crear(self.d, int(np.random.SeedSequence([self.semilla, 1234, i]).generate_state(1)[0]))
+        E = float(self.d.get("reserva", E))
         self.j.m.E = float(E)
         self.j.o = self.j.o._replace(E=float(E))
         self.g0 = self.j.m.gasto
