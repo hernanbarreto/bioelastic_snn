@@ -260,7 +260,7 @@ def reglas():
                    ("Regreso, dominado", 2, "fin", 600)], f"n {len(A)}, llegan {int(sum(r['llega'] for r in A.values()))}, primeros al volver {sum(r['primeros'] for r in A.values()) / len(A):.3f}")
 
 
-def _corta(j: str, entorno: str, clave: str, T_: int, actos, inicio: int, fin: int, cuentas=("Aciertos", "Fallos")) -> tuple[Path, float]:
+def _corta(j: str, entorno: str, clave: str, T_: int, actos, inicio: int, fin: int, cuentas=("Aciertos", "Fallos"), cierre: str = "") -> tuple[Path, float]:
     """Los juegos medidos en bancos060.py. actos(s, medida) -> los cuadros de la vida entera, comprobada contra lo medido."""
     A, J = V6.medidas(RAIZ / "results" / "version06" / "bancos" / j), {"esquivar": T.Esquivar, "buscar": T.Buscar, "breakout": T.Breakout}[j]
     s = V5.tipica({k: r[clave] for k, r in A.items()}, {k: r["pasos"] for k, r in A.items()})
@@ -274,7 +274,7 @@ def _corta(j: str, entorno: str, clave: str, T_: int, actos, inicio: int, fin: i
     reg = V5.guardado(SAL / "registros" / f"{j}_accion_s{s}.json", hacer)
     v = Video(SAL / f"{j}_v060_s{s}.mp4", entorno, s, T_)
     v.cuentas = cuentas
-    cuenta = [v.tramo(J, e, V, a, 1) for e, a, V in reg["tramos"]]
+    cuenta = [v.tramo(J, cierre or e if a == T_ - fin else e, V, a, 1) for e, a, V in reg["tramos"]]
     return v.cerrar(f"{j}, semilla {s}, n {len(A)}, llegan al criterio {sum(r['criterio'] for r in A.values())}", cuenta), v.marcas[-1][1]
 
 
@@ -326,7 +326,7 @@ def breakout():
             C.append(c)
         assert abs(sum(e[2] for e in m.episodios[-100:]) / 100 - medida["ladrillos"]) < 1e-9, "la vida grabada no es la medida"
         return C
-    return _corta("breakout", "Breakout de MinAtar", "ladrillos", 200_000, actos, 60, 450, ("Ladrillos", "Pelotas perdidas"))
+    return _corta("breakout", "Breakout de MinAtar", "ladrillos", 200_000, actos, 60, 450, ("Ladrillos", "Pelotas perdidas"), "Final de la vida")          # enmienda 6
 
 
 class Figuras:
