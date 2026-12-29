@@ -169,9 +169,13 @@ Mundo W4, 6 000 vidas de hasta 30 000 pasos.
 | Acierto al anticipar | 0.962 |
 | Acierto al anticipar con reglas nunca vistas | 0.904 |
 
-| [![MountainCar](results/galeria/vigente_mountaincar.gif)](results/version06/videos/mountaincar_v060_s126350.mp4) | [![Pong](results/galeria/vigente_pong.gif)](results/version06/videos/pong_dificultad_v060_s126585.mp4) |
-|---|---|
-| **MountainCar.** Últimos 4 000 pasos de la vida: 31 llegadas, 0 fallos; 88 de 100 vidas terminan sin fallos. Semilla 126350, de 100. | **Pong.** Dificultad fija: 14 devoluciones, 0 fallos. Creciente: 34 y 0 en los niveles 4, 8 y 12; 6 y 5 en el 16, el último que alcanza. Semilla 126585, de 200. |
+| [![MountainCar](results/galeria/vigente_mountaincar.gif)](results/version06/videos/mountaincar_v060_s126350.mp4) | [![Pong](results/galeria/vigente_pong.gif)](results/version06/videos/pong_dificultad_v060_s126585.mp4) | [![CartPole](results/galeria/vigente_cartpole.gif)](results/version06/videos/cartpole_v060_s126285.mp4) |
+|---|---|---|
+| **MountainCar.** Últimos 4 000 pasos: 31 llegadas, 0 fallos. Terminan sin fallos 88 de 100 vidas. Semilla 126350. | **Pong.** Dificultad fija: 14 devoluciones, 0 fallos. Creciente: 34 y 0 en los niveles 4, 8 y 12; 6 y 5 en el 16, el último que alcanza. Terminan sin fallos, con dificultad fija, 179 de 200 vidas. Semilla 126585. | **CartPole.** Últimos 4 000 pasos: 8 episodios completos, 0 fallos. En el último quinto, esta vida completa el 86 % y la media es 82 %; terminan sin fallos 9 de 100 vidas. Semilla 126285. |
+| [![Acrobot](results/galeria/vigente_acrobot.gif)](results/version06/videos/acrobot_v060_s126969.mp4) | [![Retención](results/galeria/vigente_retencion.gif)](results/version06/videos/retencion_v060_s128074.mp4) | [![Atrapar](results/galeria/vigente_atrapar.gif)](results/version06/videos/atrapar_v060_s127047.mp4) |
+| **Acrobot.** Últimos 2 000 pasos: 21 aciertos, 0 fallos. Terminan sin fallos 95 de 100 vidas. Semilla 126969. | **Retención.** CartPole, dos niveles de Pong y regreso sin aviso a CartPole: 13 aciertos, 2 fallos. En los 10 primeros intentos del regreso, 0.957 de acierto, 100 vidas. Semilla 128074. | **Atrapar.** Últimos 450 pasos: 50 aciertos, 0 fallos. Acierto en el último quinto 0.982; ninguna de las 100 vidas termina sin fallos. Semilla 127047. |
+| [![MountainCar lento](results/galeria/vigente_mountaincar_lento.gif)](results/version06/videos/mountaincar_lento_v060_s126605.mp4) | [![Tres juegos en una vida](results/galeria/vigente_familias.gif)](results/version06/videos/familias_v060_s126828.mp4) |  |
+| **MountainCar lento.** Cada paso dividido en cuatro. Últimos 16 000 pasos: 31 llegadas, 0 fallos. Terminan sin fallos 36 de 40 vidas. Semilla 126605. | **Tres juegos en una vida**, sin símbolo común. Las 200 vidas alcanzan el dominio en los tres. Al cerrar cada tarea: Atrapar, 14 aciertos y 1 fallo; CartPole, 6 y 5; Pong, 13 y 0. Semilla 126828. |  |
 
 **Figura 1.** Cada imagen enlaza al video completo. Se muestra la vida más cercana a la mediana de la medida de cada juego, con la regla de elección escrita antes de mirar.
 

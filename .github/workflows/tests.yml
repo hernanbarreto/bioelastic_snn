@@ -2,7 +2,14 @@ name: tests
 
 on:
   push:
+    # master y v0.3-dev son copias de main: el mismo commit se prueba una sola vez.
+    branches-ignore: [master, v0.3-dev, control]
   pull_request:
+
+# Una subida nueva a la misma rama reemplaza a la corrida anterior.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   pytest:
