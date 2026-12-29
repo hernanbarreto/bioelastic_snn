@@ -131,5 +131,10 @@
   "olvido": "si en vuelta sube Atrapar y baja su espejo de forma demostrada, no se escribe que olvida menos",
   "identidad": "el código de QELD está en agent/memoria07b. Base y EL dan ahí las mismas vidas: 80 de 80 en W4 y 20 de 20 en la familia del espejo y Atrapar, comparadas sin mirar sus medidas"
  },
- "resultado_w4": "leída el 2026-12-29 con las 18 000 vidas completas. Pasan los dos brazos. Mueren 178 de 6 000 (base), 137 (EL) y 164 (QELD). EL menos base: −0.68 puntos [−1.32, −0.05] al 97.5 %, que no llega al 99.17 % pedido para llamarla ganancia; vida +84 pasos [5, 164]; antes de los 10 000 pasos, 15 contra 21. QELD menos base: −0.23 puntos [−0.90, 0.43]; vida +47 [−36, 129]; 18 contra 21. QELD menos EL: +0.45 puntos [−0.17, 1.07]. Siguen los dos a los otros mundos"
+ "resultado_w4": "leída el 2026-12-29 con las 18 000 vidas completas. Pasan los dos brazos. Mueren 178 de 6 000 (base), 137 (EL) y 164 (QELD). EL menos base: −0.68 puntos [−1.32, −0.05] al 97.5 %, que no llega al 99.17 % pedido para llamarla ganancia; vida +84 pasos [5, 164]; antes de los 10 000 pasos, 15 contra 21. QELD menos base: −0.23 puntos [−0.90, 0.43]; vida +47 [−36, 129]; 18 contra 21. QELD menos EL: +0.45 puntos [−0.17, 1.07]. Siguen los dos a los otros mundos",
+ "enmienda_2": {
+  "cuando": "2026-12-29, antes de correr ninguna vida de Buscar; W4 y CartPole leídos, vuelta corriendo y sin leer",
+  "que": "en Buscar el peso del marco es 3 en cada uno de los dos ejes, en los tres brazos, en lugar de 6",
+  "por_que": "la 0.7.0 reparte ese peso entre los ejes (agent/marco-ejes, 1244c4f7, confirmado aparte con 200 pares). Con 6 ninguno de los brazos sería la red que se publica. Los demás mundos tienen un eje o ninguno y no cambian"
+ }
 }
