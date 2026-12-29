@@ -6,7 +6,7 @@
 
 BioElastic es una red neuronal bioinspirada que aprende mientras actúa, muestra por muestra, durante toda su vida, con reglas de plasticidad locales y sin retropropagación global. No distingue entre entrenamiento y uso. La plasticidad se abre cuando lo que la red sabe no alcanza y se cierra cuando alcanza; lo aprendido queda guardado en ramas que lo nuevo no modifica.
 
-En una vida con cinco desafíos sucesivos, sin aviso de cambio, la red conserva 0.985 de acierto en el primer juego después de aprender otros, contra 0.012 de la misma red sin ramas, soltar ni marco. En tres juegos emparentados que se ven distintos los domina en 18 919 pasos contra 56 745, y sin ninguna señal externa que los vincule, en 28 993 contra 106 241.
+En una vida con cinco desafíos sucesivos, sin aviso de cambio, la red conserva 0.985 de acierto en el primer juego después de aprender otros, contra 0.012 de la versión 0.4.0, sin ramas, soltar ni marco. En tres juegos emparentados que se ven distintos los domina en 18 919 pasos contra 56 745, y sin ninguna señal externa que los vincule, en 28 993 contra 106 241.
 
 La versión 0.6.0 agrega un horizonte que se ajusta a la experiencia y el repaso inverso del camino que llevó al éxito. Con ellos domina MountainCar, que la 0.5.0 no dominaba: 88 de 100 vidas terminan llegando siempre, contra 8. La mortalidad en supervivencia no aumenta de forma demostrada. El costo es Acrobot, donde 12 de 100 vidas quedan en una solución mediocre, contra 2. La red es chica, dos capas ocultas de 32 unidades, y no se midió con imágenes naturales, voz ni lenguaje.
 
@@ -190,6 +190,7 @@ Nada de esto forma parte de la red vigente.
 
 - **Sostener CartPole.** Que el azar al elegir baje cuando la red ya no falla lleva de 3 % a 85 % las vidas que terminan sin caerse, en una red que llevaba además otras piezas. En supervivencia esa red moría más. Se vuelve a medir con miles de vidas, sin bajar el azar cuando falta energía.
 - **Acrobot.** Practicar con más variación antes de darse por satisfecha baja a la mitad las vidas en una solución mediocre, en diseño y sin confirmar. Cuesta en CartPole y en la secuencia.
+- **Elegir qué experiencia sirve, y notar que los propios actos cambiaron de efecto.** Dos piezas en diseño, con pruebas de 20 a 40 vidas a favor. Se confirman juntas.
 - **Un premio por mejorar.** Acelera varios juegos y mata más en supervivencia. No entra hasta que se resuelva.
 
 El detalle, con lo que no funcionó, está en el [registro](docs/registro/06c-resultados-6.36-a-6.43.md#643-la-060-horizonte-aprendido-y-repaso-hacia-atrás).
