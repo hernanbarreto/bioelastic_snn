@@ -42,6 +42,8 @@ pub struct ConfRamas {
     pub mapas: bool,
     /// En el paso en que cobra o pierde, lo que cambia de lugar no es efecto de su acto.
     pub termina: bool,
+    #[serde(default)]
+    pub vieron: bool,
     /// Qué hace cada acto es del cuerpo de ahora, y no de cada rama.
     pub cuerpo: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
@@ -82,6 +84,7 @@ impl Default for ConfRamas {
             origen: false,
             mapas: false,
             termina: false,
+            vieron: false,
             cuerpo: false,
             turnos: false,
             turnos_en_lo_nuevo: false,
@@ -347,6 +350,7 @@ pub struct Ramas {
     base: Option<Vec<usize>>,
     pub mapas: bool,
     pub termina: bool,
+    vieron: bool,
     mios: Vec<Vec<usize>>,
     puesta: Option<usize>,
     /// La pone la red, si tiene marco.
@@ -488,6 +492,7 @@ impl Ramas {
             base: None,
             mapas: c.mapas,
             termina: c.termina,
+            vieron: c.vieron,
             mios: Vec::new(),
             puesta: None,
             turnos: None,
@@ -1081,7 +1086,12 @@ impl Ramas {
             // salió de lo suyo y falló antes de poder decir de quién es lo que ve: las que se guardaron viendo otra cosa
             self.ordenar(self.r.iter().copied().filter(|&i| !self.igual_a_lo_conocido(i)).collect())
         } else if self.reconoce == Reconoce::Ver {
-            Vec::new()
+            // no conoce nada de lo que ve: las que alguna vez vieron algo de esto, aunque no se les parezca tanto como lo suyo de siempre
+            if self.vieron && self.ajena() {
+                self.ordenar(self.r.iter().copied().filter(|&i| self.conoce(i)).collect())
+            } else {
+                Vec::new()
+            }
         } else {
             self.ordenar(self.r.clone())
         };

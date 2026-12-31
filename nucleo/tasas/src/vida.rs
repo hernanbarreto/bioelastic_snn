@@ -99,7 +99,11 @@ pub(crate) trait Ventana: Mundo {
     fn agregar(&self, _r: &mut Value) {}
 }
 
-impl Ventana for carro::Carro {}
+impl Ventana for carro::Carro {
+    fn agregar(&self, r: &mut Value) {
+        r["finales"] = json!(self.finales);
+    }
+}
 impl Ventana for montana::Montana {}
 impl Ventana for acrobot::Acrobot {}
 impl Ventana for atrapar::Atrapar {}
