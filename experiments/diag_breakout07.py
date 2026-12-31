@@ -110,8 +110,28 @@ def leer(T: int = T0) -> None:
                   + f" | curva {' '.join(f'{x:.0f}' for x in np.nanmean([r['curva'] for r in R.values()], 0))}")
 
 
+def confirma() -> None:
+    """premio07_criterios.json: una lectura, con las 60 parejas."""
+    S = range(*json.loads((P.RAIZ / "experiments" / "premio07_criterios.json").read_text())["semillas"])
+    A, B = ({s: json.loads(f.read_text()) for s in S if (f := ruta(c, T0) / f"s{s}.json").exists()} for c in ("base", "premio"))
+    if min(len(A), len(B)) < len(S):
+        raise SystemExit(f"faltan {len(S) - len(A)} y {len(S) - len(B)}: no se lee")
+    gana = []
+    for k, n in (("vida", "viviendo"), ("mejor", "lo mejor"), ("azar", "con azar"), ("perdidas_mil", "pierde por mil"), ("desvio", "se desvía")):
+        a, b = (np.array([X[s][k] for s in S]) for X in (A, B))
+        q = (b - a)[np.random.default_rng(0).integers(len(a), size=(20_000, len(a)))].mean(1)
+        lo, hi = np.percentile(q, (1.25, 98.75))
+        gana += [lo > 0] if n in ("viviendo", "lo mejor") else []
+        print(f"{n:15s} {a.mean():.3f} → {b.mean():.3f}  {(b - a).mean():+.3f} [{lo:+.3f}, {hi:+.3f}]  medianas {np.median(a):.2f} → {np.median(b):.2f}")
+    print("GANA" if all(gana) else "NO GANA")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "leer":
+        leer(*map(int, sys.argv[2:3]))
+    elif sys.argv[1] == "confirma":
+        confirma()
+    elif False:
         leer(*map(int, sys.argv[2:3]))
     elif sys.argv[1] == "ensenar":
         for s in range(*map(int, sys.argv[2:4])):

@@ -1,0 +1,13 @@
+{
+ "pregunta": "¿Que el error del premio llegue a las ocultas mejora Breakout sobre la 0.7.0?",
+ "fecha": "2026-12-31, antes de correr ninguna semilla desde la 435000",
+ "pieza": "premio_ocultas = 0.03, sin el error del crítico: la misma de premio_ocultas_criterios.json, sin tocar, llevada a la 0.7.0. Solo en el núcleo en Rust",
+ "de_donde_sale": "diseño sobre la 0.6.0: 6 vidas, seis ajustes, 10.6 a 20.3 viviendo. Sobre la 0.7.0, 2 vidas (430000 y 430001): 12 a 23 viviendo y 12 a 29 eligiendo lo mejor. La confirmación sobre la 0.6.0 se pausó sin leer: la base ya es la 0.7.0",
+ "brazos": {"base": "la 0.7.0 sin argumentos", "premio": "lo mismo con la pieza"},
+ "mundo": "Breakout de MinAtar, 300 000 pasos; la copia congelada juega 30 000 en un mundo nuevo, con su azar y eligiendo lo mejor",
+ "semillas": [435000, 435060],
+ "medidas": {"viviendo": "ladrillos por episodio en el último quinto de la vida", "lo mejor": "ladrillos por episodio de la copia, eligiendo lo mejor", "con azar": "la copia, con su azar; solo se informa", "pierde por mil": "pelotas perdidas por cada mil pasos de la copia eligiendo lo mejor; solo se informa"},
+ "gana_si": "viviendo y eligiendo lo mejor: el intervalo pareado del 97.5 % entero a favor en las dos",
+ "si_gana": "no entra: es la primera etapa. Después, con semillas de 436000 en adelante, W4 con 3 000 pares, la secuencia, las familias, los controles invertidos, la vuelta y los juegos sueltos, con criterios propios subidos antes",
+ "lectura": "una vez, con las 60. Los diagnósticos que corren a la vez usan las semillas 430000 a 434999 y no cambian este ajuste"
+}
