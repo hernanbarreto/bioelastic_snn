@@ -1839,7 +1839,10 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 | Buscar, pasos hasta el dominio, media | 100 | 14 510 | **5 440** | −9 070 [−10 283, −7 857] |
 | Pong, minutos 5 a 20, acierto | 100 | 0.855 | **0.914** | +0.059 [0.033, 0.084] |
 | Pong, golpes por pelota perdida, media | 100 | 9.6 | **20.2** | +10.6 [5.2, 16.0] |
+| Breakout de MinAtar, ladrillos por episodio al final | 30 | 8.6 | 8.3 | −0.3 [−1.9, 1.3] |
+| Breakout, pasos hasta 3 ladrillos por episodio, media | 30 | 78 860 | 89 020 | +10 160 [−6 240, 26 570] |
 
+  En Breakout no cambia nada de forma demostrada: 29 de 30 vidas pasan el umbral de 3 ladrillos, contra 30.
   En Buscar la 0.7.0 lleva además el peso del marco repartido entre los dos ejes; no se separó cuánto pone cada cosa.
 
-**Limitaciones.** Falta Breakout con la 0.6.0. Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.
+**Limitaciones.** Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.
