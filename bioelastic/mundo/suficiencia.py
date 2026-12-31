@@ -51,6 +51,9 @@ bloques de 10 fallos (la razón), y el nivel de un bloque son sus fallos por opo
   cobra    para pasar, además, no puede ganar menos energía por oportunidad que en ese bloque: no fallar por no intentar no es saber;
   llena    se examina solo con la reserva llena: probarse es un riesgo, y se toma cuando no falta nada;
   descansa la que aprobó no practica mientras no falle. Practicar es con azar, en una copia, y ahí volvía a caerse: en CartPole, 19 de 91 caídas;
+  mejorando  se examina aunque todavía mejore. La que falla cada vez menos nunca deja de mejorar, y seguía con azar toda la vida: en CartPole, 48 de las 54 que se
+           caían al final no se examinaron ni una vez, y jugando sin azar ninguna se caía;
+  ya       se examina sin esperar los 10 fallos del bloque, cuando en el de ahora ya falla mucho menos que en el anterior;
   azarosa  pasa el examen y guarda, pero en reposo sigue actuando con el azar de siempre;
   perdona  un fallo en un intento con algún acto distinto del que prefería no cuenta: no dice que no sepa.
 """
@@ -64,8 +67,9 @@ from .practica import evidencia
 class Suficiencia:
     def __init__(self, tasa: float = 0.05, razon: float = 10.0, alfa: float = 0.05, sequia: float = 2.0,
                  tau_gasto: float = 1000.0, alerta: bool = False, evidencia: bool = False,
-                 propio: bool = False, cae: bool = False, perdona: bool = False, examina: bool = False, cobra: bool = False, azarosa: bool = False, llena: bool = False, descansa: bool = False):
+                 propio: bool = False, cae: bool = False, perdona: bool = False, examina: bool = False, cobra: bool = False, azarosa: bool = False, llena: bool = False, descansa: bool = False, mejorando: bool = False, ya: bool = False):
         self.descansa = bool(descansa)
+        self.mejorando, self.ya = bool(mejorando), bool(ya)
         self.llena = bool(llena)
         self.cobra, self.azarosa = bool(cobra), bool(azarosa)   # variantes del examen: ver arriba
         self.examina, self.serena = bool(examina), False     # serena: pasó el examen, y en reposo hace lo que prefiere
@@ -116,6 +120,7 @@ class Suficiencia:
         self.quieto = False                                  # dejó de mejorar
         self.examen = self.serena = False                    # está haciendo siempre lo que prefiere, a prueba
         self.x_k, self.x_n, self.ref_n, self.ref_g, self.x_E = 0, 0.0, 0.0, 0.0, 0.0          # sus fallos y oportunidades, y las del bloque contra el que se compara
+        self.ult_n = 0.0                                     # las oportunidades del último bloque entero
         self.falta, self.espera = 0, 1                       # bloques hasta el próximo examen, y cuántos esperará si no lo pasa
         self.es_mejor = self.cayo = False                    # en este paso: terminó el mejor bloque; cayó muy por debajo
 
@@ -130,6 +135,8 @@ class Suficiencia:
             self.lleva += int(self.fallo)
             self.cayo = self.C >= self.h + math.log1p(self.lleva)
         if not self.fallo:
+            if self.ya and self.falta <= 0 and self.ult_n > 0 and E >= 0.99 * self.tope and evidencia(int(self.razon), self.ult_n, self.b_k, self.b_n) >= math.log(20.0):
+                self.examen, self.x_k, self.x_n, self.ref_n, self.ref_g, self.x_E = True, 0, 0.0, self.ult_n, 0.0, E
             return
         antes = E - dE
         if self.b_E is None:
@@ -146,7 +153,8 @@ class Suficiencia:
         if vive and mejora:
             self.mejor, self.es_mejor, self.cayo, self.C, self.lleva = nivel, True, False, 0.0, 0
         self.quieto = self.quieto or (vive and not mejora)
-        if self.examina and self.quieto and (antes >= 0.99 * self.tope if self.llena else vive):
+        self.ult_n = n
+        if self.examina and (self.quieto or self.mejorando) and (antes >= 0.99 * self.tope if self.llena else vive):
             self.falta -= 1
             if self.falta < 0:
                 self.examen, self.x_k, self.x_n, self.ref_n, self.ref_g, self.x_E = True, 0, 0.0, n, gana, antes
@@ -158,7 +166,7 @@ class Suficiencia:
             return True
         if self.x_n >= self.ref_n or evidencia(int(self.razon), self.ref_n, self.x_k, self.ref_n) < math.log(20.0):       # ya no puede pasar
             self.examen, self.falta, self.espera = False, self.espera, 2 * self.espera
-            self.b_k, self.b_n, self.b_E = 0, 0.0, None
+            self.b_k, self.b_n, self.b_E, self.ult_n = 0, 0.0, None, 0.0
         return False
 
     def poner(self, cerrada: bool) -> None:
