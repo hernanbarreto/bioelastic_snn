@@ -203,7 +203,9 @@ La primera generación, `Cortex` con el `Thinker`, queda como vara de comparaci�
 | Horizonte aprendido y repaso del camino que funcionó | Prueba formal sobre la 0.4.0, nueve mundos; sobre la 0.5.0, W4 con 6 000 pares: no muere más | Default desde 0.6.0 | 6.37, 6.43 |
 | Azar que baja cuando domina | Prueba formal: sostiene CartPole y MountainCar; con las demás piezas muere más en W4 | No entra en esta forma | 6.43 |
 | Premio por mejorar | Prueba formal: acelera; es la pieza que más daña en W4 | No entra en esta forma | 6.42, 6.43 |
-| Mapa de lo nuevo, averiguar y turnos | Prueba formal, 200 pares: elige en un juego de tres; acelera las familias y el espejo, y pierde en Acrobot | Candidato apagado | 6.41 |
+| Mapa de lo nuevo, averiguar, turnos y notar lo nunca visto | Prueba formal sobre la 0.6.0: elige en los tres juegos y domina antes las familias, Pong, Esquivar y Buscar; indicio en contra en Acrobot | Default desde 0.7.0 | 6.41, 6.43 |
+| Notar que los actos hacen otra cosa | Prueba formal: con los actos invertidos, rotados o permutados acierta entre 0.96 y 0.97 en los primeros 40 intentos. Después de volver a Atrapar pierde Pong en 23 de 200 vidas | Default desde 0.7.0 | 6.43 |
+| La deuda: la sequía cuenta lo gastado menos lo cobrado | Prueba formal en W4, 3 000 pares: 87 muertes contra 84; la mejora del diseño no se repitió | Apagada | 8.1 |
 | Nunca vi nada de esto | Diseño, 40 semillas | Candidato apagado, sin confirmar | 6.41 |
 | Capas con la vuelta del error que aprende | Piloto, 3 semillas | Candidato, en medición | Lo que sigue, 19 |
 | Herencia entre generaciones | Diseño | Posterior | Lo que sigue |

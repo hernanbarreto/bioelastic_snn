@@ -21,6 +21,8 @@ Desde la versión 0.3.0 el default duerme. Toda cifra «del default» medida ant
 
 La versión 0.6.0 le suma el horizonte que sale de su experiencia, el repaso hacia atrás del camino que funcionó y un marco que vuelve a separar las cosas al abrir otra rama ([6.43](06c-resultados-6.36-a-6.43.md#643-la-060-horizonte-aprendido-y-repaso-hacia-atrás)).
 
+La versión 0.7.0 le suma el mapa y los actos ([6.43](06c-resultados-6.36-a-6.43.md#643-la-060-horizonte-aprendido-y-repaso-hacia-atrás)). El mapa: una onda extiende lo que aprende de un paso a las líneas vecinas (`marco_onda`), prueba el acto que menos hizo frente a lo que no conoce (`averigua`), y en una situación nunca vista abre una copia y prueba por turnos lo que saben las otras ramas (`turnos`, `nunca_visto`). Los actos: compara lo que quiso hacer con lo que vio y, si otra asignación de actos lo explica mucho mejor, la adopta a prueba (`actos`). Con dos ejes, el peso del marco se reparte entre ellos. `DEFECTO_060` devuelve la anterior.
+
 ```mermaid
 flowchart LR
     M["Mundo digital: W2, W4 o un juego<br/>cobra cada spike esperado y cada sinapsis cambiada"]
