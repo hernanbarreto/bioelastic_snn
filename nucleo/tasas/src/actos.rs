@@ -54,6 +54,10 @@ pub struct Actos {
     vistos: Vec<f64>,
     /// Los veinte últimos, que todavía no aprendió: más atrás estaría comparando con lo que aprendió del cambio.
     ultimos: VecDeque<Paso>,
+    /// Con `mueve`: desde lo último que se movió, por acto y por intención, cuánto peor que siempre explica lo quieto; y lo quieto anterior a cada
+    /// uno de los últimos.
+    quieta: Vec<f64>,
+    quietas: VecDeque<Vec<f64>>,
     total: f64,
     /// Cuánto le sirvió saber qué acto hacía para anticipar lo que vio, en logaritmos. Antes de eso no espera nada de ellos.
     sirve: f64,
@@ -103,6 +107,8 @@ impl Actos {
             f: vec![0.0; (1 + lineas) * n * c],
             vistos: vec![0.0; (1 + lineas) * n],
             ultimos: VecDeque::new(),
+            quieta: vec![0.0; n * n],
+            quietas: VecDeque::new(),
             total: 0.0,
             sirve: 0.0,
             sabe: false,
@@ -148,17 +154,24 @@ impl Actos {
         if self.tanteo.is_some() {
             return self.tantear(v, i, c, peso);
         }
-        if self.mueve && c == 0 {
-            self.cuenta(v, i, c);
-            return false;
+        let mut cada: Vec<[f64; 2]> =
+            (0..self.n).map(|j| [self.p(v, j, c).ln(), (0..self.efectos).map(|x| self.p(v, j, x)).fold(0.0, |s, p| s + p * p.ln())]).collect();
+        if self.mueve {
+            if c == 0 {
+                // no movió nada: se aprende, no dice qué acto fue, y sí si esto es lo de siempre
+                for (j, x) in cada.iter().enumerate() {
+                    self.quieta[acto * self.n + j] += peso * (x[1] - x[0]);
+                }
+                self.cuenta(v, i, c);
+                return false;
+            }
+            for (j, x) in cada.iter_mut().enumerate() {
+                // hacia dónde, dado que se movió; lo segundo menos lo primero sigue siendo lo de todo
+                let dado = (self.p(v, j, c) / (1.0 - self.p(v, j, 0))).ln();
+                *x = [dado, dado + (x[1] - x[0])];
+            }
+            self.quietas.push_back(std::mem::replace(&mut self.quieta, vec![0.0; self.n * self.n]));
         }
-        let cada: Vec<[f64; 2]> = (0..self.n)
-            .map(|j| {
-                let mueve = if self.mueve { 1.0 - self.p(v, j, 0) } else { 1.0 };
-                let suele = (self.mueve as usize..self.efectos).map(|x| self.p(v, j, x) / mueve).fold(0.0, |s, p| s + p * p.ln());
-                [(self.p(v, j, c) / mueve).ln(), suele]
-            })
-            .collect();
         if !self.sabe {
             let media = cada.iter().fold(0.0, |s, x| s + x[0].exp());
             self.sirve = (self.sirve + peso * (cada[i][0] - (media / self.n as f64).ln())).max(0.0);
@@ -300,6 +313,11 @@ impl Actos {
             let i = Self::intencion(&self.mapa, *acto);
             let j = self.otras[q][i];
             x = [x[0] + peso * (cada[j][0] - cada[i][0]), x[1] + peso * (cada[j][1] - cada[j][0])];
+            if self.mueve {
+                for (h, z) in self.quietas[self.quietas.len() - 1 - k].chunks_exact(self.n).enumerate() {
+                    x[1] += z[self.otras[q][Self::intencion(&self.mapa, h)]];
+                }
+            }
             if x[0] > mejor.0[0] {
                 mejor = (x, k + 1);
             }
@@ -323,6 +341,9 @@ impl Actos {
 
     fn aprende(&mut self) {
         let (v, acto, c, _, _) = self.ultimos.pop_front().unwrap();
+        if self.mueve {
+            self.quietas.pop_front();
+        }
         let i = Self::intencion(&self.mapa, acto);
         self.total += 1.0;
         self.cuenta(v, i, c);
@@ -392,6 +413,8 @@ impl Actos {
             self.prueba = None;
             self.tanteo = None;
             self.ultimos.clear();
+            self.quietas.clear();
+            self.quieta.fill(0.0);
             self.de_nuevo();
         }
     }

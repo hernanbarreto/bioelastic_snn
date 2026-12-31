@@ -26,7 +26,8 @@ pasados otros tantos pasos sin alcanzar, ya está aprendiendo otra cosa. No vuel
 Mientras tantea no está haciendo lo que sabe: sus fallos no juzgan a la rama ni a la suficiencia, y el actor y el crítico no aprenden (cerebro.py).
 
 Solo lo que se movió (mueve=True). Donde casi nada se mueve, veinte efectos seguidos traen dos que dicen algo, y nunca alcanzan. Entonces los que no
-movieron nada se aprenden y no opinan: los veinte últimos son los que movieron algo, y se compara hacia dónde, dado que se movió.
+movieron nada se aprenden y no eligen: los veinte últimos son los que movieron algo, y se compara hacia dónde, dado que se movió. Pero sí pueden
+negar: la asignación tiene que explicar todo lo que ve tan bien como siempre, también lo quieto. Si no, es otro juego en las mismas líneas.
 
 Límites. Sin tantear, en Pong ve la pelota respecto de la paleta, y con los mandos invertidos la paleta queda contra un extremo: casi nada se mueve, y jugando no
 hay cómo distinguir la inversión de otra cosa (diag_actos.py, sostener).
@@ -56,6 +57,8 @@ class Actos:
         self.otras = sorted((p for p in permutations(range(n)) if cambia(p)), key=cambia)       # el acto de i hace ahora lo de p[i]
         self.f = np.zeros(((1 + lineas) * n, self.efectos))
         self.vistos = np.zeros((1 + lineas) * n)
+        self.quieta = [[0.0] * n for _ in range(n)]         # mueve: desde lo último que se movió, por acto y por intención, cuánto peor que siempre explica lo quieto
+        self.quietas: deque = deque()                       # y lo quieto anterior a cada uno de los últimos
         self.ultimos: deque = deque()                       # (línea, acto, efecto, peso, por intención cuánto lo explica y cuánto suele explicar lo suyo)
         self.total = self.sirve = 0.0
         self.sabe = False
@@ -95,15 +98,23 @@ class Actos:
         i, cada = self.mapa.index(acto), []
         if self.tanteo is not None:
             return self._tantear(v, i, c, peso)
-        if self.mueve and c == 0:                           # no movió nada: se aprende, y no dice qué acto fue
-            self._cuenta(v, i, c)
-            return False
         for j in range(self.n):
-            suele, mueve = 0.0, 1.0 - self.p(v, j, 0) if self.mueve else 1.0
-            for x in range(1 if self.mueve else 0, self.efectos):
-                p = self.p(v, j, x) / mueve
+            suele = 0.0
+            for x in range(self.efectos):
+                p = self.p(v, j, x)
                 suele += p * log(p)
-            cada.append((log(self.p(v, j, c) / mueve), suele))
+            cada.append((log(self.p(v, j, c)), suele))
+        if self.mueve:
+            if c == 0:                                      # no movió nada: se aprende, no dice qué acto fue, y sí si esto es lo de siempre
+                for j, x in enumerate(cada):
+                    self.quieta[acto][j] += peso * (x[1] - x[0])
+                self._cuenta(v, i, c)
+                return False
+            for j, (x, suele) in enumerate(cada):           # hacia dónde, dado que se movió; lo segundo menos lo primero sigue siendo lo de todo
+                dado = log(self.p(v, j, c) / (1.0 - self.p(v, j, 0)))
+                cada[j] = (dado, dado + (suele - x))
+            self.quietas.append(self.quieta)
+            self.quieta = [[0.0] * self.n for _ in range(self.n)]
         if not self.sabe:
             media = 0.0
             for x in cada:
@@ -212,6 +223,9 @@ class Actos:
             i = self.mapa.index(acto)
             j = self.otras[q][i]
             a, b = a + peso * (cada[j][0] - cada[i][0]), b + peso * (cada[j][1] - cada[j][0])
+            if self.mueve:
+                for h, x in enumerate(self.quietas[-1 - k]):
+                    b += x[self.otras[q][self.mapa.index(h)]]
             if a > mejor[0]:
                 mejor = (a, b, k + 1)
         return mejor
@@ -229,6 +243,8 @@ class Actos:
 
     def _aprende(self) -> None:
         v, acto, c, _, _ = self.ultimos.popleft()
+        if self.mueve:
+            self.quietas.popleft()
         self.total += 1.0
         self._cuenta(v, self.mapa.index(acto), c)
 
@@ -279,4 +295,6 @@ class Actos:
         if self.mapa != list(mapa):
             self.mapa, self.prueba, self.tanteo = list(mapa), None, None
             self.ultimos.clear()
+            self.quietas.clear()
+            self.quieta = [[0.0] * self.n for _ in range(self.n)]
             self._de_nuevo()
