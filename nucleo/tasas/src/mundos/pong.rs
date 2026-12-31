@@ -42,6 +42,7 @@ pub struct Conf {
 /// [inicio, fin, golpes, terminado].
 pub type Peloteo = (u64, Option<u64>, u64, bool);
 
+#[derive(Clone)]
 pub struct Pong {
     pub c: Conf,
     pub(crate) eco: Economia,

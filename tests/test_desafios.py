@@ -117,9 +117,19 @@ def test_cierra_con_aciertos_y_abre_con_dos_fallos():
 
 
 def test_la_deuda_no_cuenta():
-    """La señal lee el cambio de energía y nunca el nivel: la misma vida con la reserva llena o en deuda es la misma."""
-    m = Suficiencia.paso.__code__.co_varnames[:Suficiencia.paso.__code__.co_argcount]
-    assert m == ("self", "dE", "gasto", "sorpresa")
+    """Si alcanza o no lo dice el cambio de energía y nunca el nivel: la misma vida con la reserva llena o en deuda es la misma."""
+    def vive(E, **k):
+        s, rng = Suficiencia(**k), np.random.default_rng(0)
+        return s, [s.paso((0.15 if rng.random() > 0.02 else -0.1) - 0.001 if t % 90 == 0 else -0.001, 0.001, E=E(t)) for t in range(20000)]
+    llena, deuda, sube = (lambda t: 0.7), (lambda t: -5.0), (lambda t: 0.7 * t / 20000)
+    a, de_a = vive(llena)
+    assert a.cambios
+    for E in (deuda, sube):
+        b, de_b = vive(E)
+        assert de_a == de_b and a.cambios == b.cambios
+    # con el examen, el nivel dice cuándo conviene probarse, y solo eso: sin la reserva llena no se examina
+    c, _ = vive(sube, examina=True, llena=True)
+    assert not c.serena and not c.examen
 
 
 def test_no_depende_de_la_escala_de_la_energia():
@@ -798,10 +808,10 @@ def test_el_contraste_nota_en_pocos_pasos_y_no_se_deja_enganar():
     assert primero is None and a.marcas == {}
     t = _situaciones(r, s, B, 200, azar)
     assert t is not None and t < 25 and r.actual is b and r.prueba    # cambió de verdad: pocos pasos, y queda a prueba
-    assert b in a.marcas and a.marcas[b][1] >= 10
-    antes = a.marcas[b][0]
+    assert id(b) in a.marcas and a.marcas[id(b)][1] >= 10
+    antes = a.marcas[id(b)][0]
     r._desmentida(a)                                                  # se volvió a la que se había dejado: la marca sube
-    assert a.marcas[b][0] > antes
+    assert a.marcas[id(b)][0] > antes
     assert all(np.array_equal(p, q.pesos[0]) for p, q in zip(guardado, r.R))
     r._abrir(a)
     r.actual, r.prueba = a, False

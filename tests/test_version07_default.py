@@ -7,7 +7,7 @@ import pytest
 from bioelastic.mundo import desafios as D
 from bioelastic.mundo import nucleo
 from bioelastic.mundo.agente import Agente
-from bioelastic.mundo.cerebro import DEFECTO_050, DEFECTO_060, HORIZONTE_Y_REPASO, MAPA_Y_ACTOS, MARCO, RECUERDOS, con_cuerpo, resolver
+from bioelastic.mundo.cerebro import CON_EXAMEN, DEFECTO_050, DEFECTO_060, HORIZONTE_Y_REPASO, MAPA_Y_ACTOS, MARCO, RECUERDOS, con_cuerpo, resolver
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
 CUERPOS = (("juegos", ((0, 2),)), ("carro", ((0, 1),)), ("w4", ()))
@@ -18,7 +18,7 @@ def test_es_la_red_medida_y_las_anteriores_siguen_estando(mundo, opuestos):
     """La misma configuración que se midió, en cada cuerpo; y con DEFECTO_060 y DEFECTO_050, las suyas."""
     import exp_desafios as X
     c = lambda k: nucleo.config_cerebro(con_cuerpo(k, opuestos))  # noqa: E731
-    for k, escrita in (({}, "hr_todo"), (dict(DEFECTO_060), "hr"), (dict(DEFECTO_050), "v05")):
+    for k, escrita in ((dict(examen=False), "hr_todo"), (dict(DEFECTO_060), "hr"), (dict(DEFECTO_050), "v05")):
         assert c(k) == nucleo.config_cerebro(X.con_cuerpo(X.CONDICIONES[escrita], mundo)), (escrita, mundo)
 
 
@@ -28,6 +28,8 @@ def test_cada_pieza_se_apaga_sola():
     assert on["ramas"] == {**RECUERDOS, "separa": True, "turnos": "nuevo", "nunca_visto": True, "actos": True}
     assert (on["marco_onda"], on["averigua"], on["marco"], on["horizonte"]) == (8, 12.0, MARCO, HORIZONTE_Y_REPASO["horizonte"])
     for k, no in DEFECTO_060.items():
+        if k == "examen":
+            continue
         r = resolver({**e, k: no})
         plano = lambda c: {**{q: c[q] for q in ("marco_onda", "averigua")}, **{q: c["ramas"].get(q, False) for q in ("turnos", "nunca_visto", "actos")}}  # noqa: E731
         assert plano(r) == {**plano(on), k: no}
@@ -51,4 +53,21 @@ def test_en_los_bancos_de_imagenes_es_la_misma_red(banco):
     """Sin actos no hay mapa: el aprendiz y sus parámetros son los de la 0.6.0, y sus valores publicados siguen valiendo (bancos07_criterios.json)."""
     from examen import criterios, externo_aprendiz
     pide = lambda k: externo_aprendiz({"cerebro": k}, banco, criterios())  # noqa: E731
-    assert pide({}) == pide(dict(DEFECTO_060)) and pide({}) is not None
+    assert pide({"examen": True}) == pide({"examen": "solo"}) == pide({"examen": False}) == pide(dict(DEFECTO_060)) and pide({}) is not None
+
+
+@pytest.mark.parametrize("mundo, opuestos", CUERPOS)
+def test_el_examen_se_enciende_con_un_interruptor(mundo, opuestos, monkeypatch):
+    """examen=True es el brazo QELD de la confirmación (examen_sabe_criterios.json) y "solo", el EL; el default lo dice CON_EXAMEN, y DEFECTO_060 lo apaga siempre."""
+    import exp_desafios as X
+
+    from bioelastic.mundo import cerebro
+    c = lambda k: nucleo.config_cerebro(con_cuerpo(k, opuestos))  # noqa: E731
+    qeld = {**X.CONDICIONES["hr_todo"], "suficiencia": {"evidencia": True, "examina": True, "llena": True, "descansa": True}, "reparte_sabe": True}          # diag_memoria.brazo
+    el = {**X.CONDICIONES["hr_todo"], "suficiencia": {"evidencia": True, "examina": True, "llena": True}}
+    da = {va: nucleo.config_cerebro(X.con_cuerpo(k, mundo)) for va, k in ((True, qeld), ("solo", el), (False, X.CONDICIONES["hr_todo"]))}
+    assert da[True] != da["solo"] != da[False] != da[True] and c({}) == da[CON_EXAMEN]
+    for va in da:
+        assert c({"examen": va}) == da[va]
+        monkeypatch.setattr(cerebro, "CON_EXAMEN", va)
+        assert c({}) == da[va] and c(dict(DEFECTO_060)) == nucleo.config_cerebro(X.con_cuerpo(X.CONDICIONES["hr"], mundo))
