@@ -322,5 +322,11 @@
  "enmienda_3": {
   "cuando": "2026-12-31, antes de leer vuelven los tres y los mundos que siguen",
   "que": "se declara, no cambia nada: a61ef corrió la 0.7.0 (solo base) en 317300 a 317303 (Pong), 316200 a 316207 (Buscar) y 316300 a 316310 (Atrapar) para un examen con partes tapadas del tomógrafo. De Pong no miró nada de la vida ni de otros brazos; las otras dos tandas ya estaban leídas"
+ },
+ "resultado_familia_espejo_vuelven": {
+  "leido": "2026-12-31, 200 vidas de base y de QMSAVC, una vez",
+  "no_se_puede_perder": "sin daño y sin ninguna pérdida demostrada: espejo vivo +0.010 [−0.010, 0.030], Pong vivo +0.037 [0.010, 0.064], los exámenes de los tres juegos en las dos formas iguales o mejores",
+  "gana": "al 99.5 %: Atrapar vivo +0.117 [0.068, 0.165], examen final del espejo +0.378 [0.325, 0.431], de Atrapar +0.090 [0.033, 0.147]",
+  "pierde": "Pong nuevo, primeros 10: −0.091 [−0.131, −0.051], demostrado. No es daño por lo escrito en la enmienda 1: primeros 40 −0.021 [−0.051, 0.008] y lo domina en 443 pasos menos [−1866, 981]"
  }
 }
