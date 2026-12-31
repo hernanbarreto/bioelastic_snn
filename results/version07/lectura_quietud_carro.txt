@@ -1,0 +1,32 @@
+## quietud_carro: hr_todo contra hr, vidas idénticas 0 de 40
+## quietud_carro: hr_todo contra hr_nunca, vidas idénticas 40 de 40
+## quietud_carro: hr_todo contra hr_actos, vidas idénticas 0 de 40
+## quietud_carro: hr_ubica contra hr, vidas idénticas 0 de 40
+## quietud_carro: hr_nunca contra hr_ubica, vidas idénticas 40 de 40
+## quietud_carro: hr_nunca contra hr, vidas idénticas 0 de 40
+## quietud_carro: hr_actos contra hr, vidas idénticas 40 de 40
+## quietud_carro
+  acierto: hr_todo contra hr       n40 0.9937 contra 0.9927  mejora 0.0009951 [-0.001732, 0.003722] no daña
+  domina: hr_todo contra hr        n40 6494 contra 6164  mejora -330.4 [-1364, 702.9] duda
+  llega: hr_todo contra hr         n40 1 contra 1  mejora 0 [0, 0] duda
+  sostiene: hr_todo contra hr      n40 0.525 contra 0.4  mejora 0.125 [-0.1138, 0.3638] duda
+  fallos: hr_todo contra hr        n40 0.16 contra 0.19  mejora 0.03 [-0.0723, 0.1323] duda
+  gasto: hr_todo contra hr         n40 4.124e-05 contra 4.418e-05  mejora 2.933e-06 [-1.657e-05, 2.243e-05] duda
+  acierto: hr_todo contra hr_actos n40 0.9937 contra 0.9927  mejora 0.0009951 [-0.001732, 0.003722] no daña
+  domina: hr_todo contra hr_actos  n40 6494 contra 6164  mejora -330.4 [-1364, 702.9] duda
+  llega: hr_todo contra hr_actos   n40 1 contra 1  mejora 0 [0, 0] duda
+  sostiene: hr_todo contra hr_actos n40 0.525 contra 0.4  mejora 0.125 [-0.1138, 0.3638] duda
+  fallos: hr_todo contra hr_actos  n40 0.16 contra 0.19  mejora 0.03 [-0.0723, 0.1323] duda
+  gasto: hr_todo contra hr_actos   n40 4.124e-05 contra 4.418e-05  mejora 2.933e-06 [-1.657e-05, 2.243e-05] duda
+  acierto: hr_ubica contra hr      n40 0.9937 contra 0.9927  mejora 0.0009951 [-0.001732, 0.003722] no daña
+  domina: hr_ubica contra hr       n40 6494 contra 6164  mejora -330.4 [-1364, 702.9] duda
+  llega: hr_ubica contra hr        n40 1 contra 1  mejora 0 [0, 0] duda
+  sostiene: hr_ubica contra hr     n40 0.525 contra 0.4  mejora 0.125 [-0.1138, 0.3638] duda
+  fallos: hr_ubica contra hr       n40 0.16 contra 0.19  mejora 0.03 [-0.0723, 0.1323] duda
+  gasto: hr_ubica contra hr        n40 4.124e-05 contra 4.418e-05  mejora 2.933e-06 [-1.657e-05, 2.243e-05] duda
+  acierto: hr_nunca contra hr      n40 0.9937 contra 0.9927  mejora 0.0009951 [-0.001732, 0.003722] no daña
+  domina: hr_nunca contra hr       n40 6494 contra 6164  mejora -330.4 [-1364, 702.9] duda
+  llega: hr_nunca contra hr        n40 1 contra 1  mejora 0 [0, 0] duda
+  sostiene: hr_nunca contra hr     n40 0.525 contra 0.4  mejora 0.125 [-0.1138, 0.3638] duda
+  fallos: hr_nunca contra hr       n40 0.16 contra 0.19  mejora 0.03 [-0.0723, 0.1323] duda
+  gasto: hr_nunca contra hr        n40 4.124e-05 contra 4.418e-05  mejora 2.933e-06 [-1.657e-05, 2.243e-05] duda
