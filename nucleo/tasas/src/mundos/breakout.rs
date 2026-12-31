@@ -16,6 +16,15 @@ pub struct Conf {
     pub por_sinapsis: f64,
     pub pago_ladrillo: f64,
     pub costo_perdida: f64,
+    /// Solo diagnóstico: ve además a cuántas columnas de la paleta va a caer la pelota (experiments/diag_breakout_arreglo.py, Ideal).
+    #[serde(default)]
+    pub ve_caida: bool,
+    /// Solo diagnóstico: lo que paga devolver la pelota, en el paso en que la toca.
+    #[serde(default)]
+    pub pago_golpe: f64,
+    /// Solo diagnóstico: la energía no baja de acá.
+    #[serde(default)]
+    pub piso: Option<f64>,
 }
 
 const N: usize = 10;
@@ -46,6 +55,7 @@ pub struct Breakout {
     pub fin: bool,
     /// Ladrillos rotos en el último paso.
     pub r: f64,
+    golpe: bool,
     ep: (u64, f64, u64),
     pub episodios: Vec<Episodio>,
 }
@@ -69,6 +79,7 @@ impl Breakout {
             nuevo: true,
             fin: false,
             r: 0.0,
+            golpe: false,
             ep: (0, 0.0, 0),
             episodios: Vec::with_capacity(8192),
             c,
@@ -93,6 +104,7 @@ impl Breakout {
 
     /// Un paso de la pelota: (ladrillos rotos, llegó al piso).
     fn mover(&mut self, acto: usize) -> (f64, bool) {
+        self.golpe = false;
         self.paleta = (self.paleta + acto as i32 - 1).clamp(0, 9);
         self.antes = (self.x, self.y);
         let mut x = self.x + if matches!(self.dir, 0 | 3) { -1 } else { 1 };
@@ -121,9 +133,11 @@ impl Breakout {
             if self.x == self.paleta {
                 self.dir = ESPEJO_Y[self.dir as usize];
                 y = self.y;
+                self.golpe = true;
             } else if x == self.paleta {
                 self.dir = VUELTA[self.dir as usize];
                 y = self.y;
+                self.golpe = true;
             } else {
                 fin = true;
             }
@@ -135,6 +149,62 @@ impl Breakout {
         (r, fin)
     }
 
+    /// La dirección de la pelota según un solo cuadro (`breakout.direccion_sin_memoria`).
+    fn direccion_vista(&self) -> u8 {
+        let (dx, dy) = self.desplazamiento();
+        if self.nuevo {
+            return if self.x == 0 { 2 } else { 3 };
+        }
+        let (h, v) = if dx != 0 && dy != 0 {
+            (dx, dy)
+        } else if dx == 0 {
+            (if self.x == 0 { 1 } else { -1 }, if dy != 0 { dy } else { 1 })
+        } else if self.y == 8 && self.antes.1 == 8 {
+            (if self.paleta == self.x { -dx } else { dx }, -1)
+        } else {
+            (dx, 1)
+        };
+        if v < 0 { (h > 0) as u8 } else { 2 + (h < 0) as u8 }
+    }
+
+    /// Dónde va a caer, con los ladrillos por columna y pegados arriba (`breakout.columna_llegada`).
+    fn caida(&self) -> i32 {
+        let mut muro = [[false; N]; N];
+        for k in 0..N {
+            for fila in muro.iter_mut().skip(1).take(self.muro.iter().filter(|f| f[k]).count()) {
+                fila[k] = true;
+            }
+        }
+        let (mut x, mut y, mut d, mut toco) = (self.x, self.y, self.direccion_vista() as usize, false);
+        for _ in 0..400 {
+            if y == 8 && d >= 2 {
+                return x;
+            }
+            let (mut nx, mut ny, mut toca) = (x + if d == 0 || d == 3 { -1 } else { 1 }, y + if d < 2 { -1 } else { 1 }, false);
+            if !(0..=9).contains(&nx) {
+                nx = nx.clamp(0, 9);
+                d = ESPEJO_X[d] as usize;
+            }
+            if ny < 0 {
+                ny = 0;
+                d = ESPEJO_Y[d] as usize;
+            } else if muro[ny as usize][nx as usize] {
+                toca = true;
+                if !toco {
+                    toco = true;
+                    muro[ny as usize][nx as usize] = false;
+                    ny = y;
+                    d = ESPEJO_Y[d] as usize;
+                }
+            } else if ny == 9 {
+                return x;
+            }
+            toco &= toca;
+            (x, y) = (nx, ny);
+        }
+        x
+    }
+
     fn desplazamiento(&self) -> (i32, i32) {
         ((self.x - self.antes.0).signum(), (self.y - self.antes.1).signum())
     }
@@ -142,7 +212,7 @@ impl Breakout {
 
 impl Mundo for Breakout {
     fn n_sentidos(&self) -> usize {
-        REL + 4 * N + 6 + 3
+        REL + 4 * N + 6 + 3 + if self.c.ve_caida { 19 } else { 0 }
     }
     fn n_actos(&self) -> usize {
         3
@@ -172,6 +242,9 @@ impl Mundo for Breakout {
         if previa >= 0 {
             x[k + 6 + N + previa as usize] = 1.0;
         }
+        if self.c.ve_caida {
+            x[(REL + 4 * N + 9) + (self.caida() - self.paleta + 9) as usize] = 1.0;
+        }
     }
     fn energia(&self) -> f64 {
         self.e
@@ -185,10 +258,16 @@ impl Mundo for Breakout {
         self.gasto += g;
         self.e -= g;
         self.e += self.c.pago_ladrillo * self.r;
+        if self.golpe {
+            self.e += self.c.pago_golpe;
+        }
         if self.fin {
             self.e -= self.c.costo_perdida;
         }
         self.e = self.e.min(self.eco.e_max);
+        if let Some(p) = self.c.piso {
+            self.e = self.e.max(p);
+        }
         self.t += 1;
         self.ep.1 += self.r;
         self.ep.2 += 1;
@@ -207,5 +286,8 @@ impl Mundo for Breakout {
     }
     fn episodios(&self) -> &[Episodio] {
         &self.episodios
+    }
+    fn maestro(&self) -> Option<usize> {
+        Some((1 + (self.caida() - self.paleta).signum()) as usize)
     }
 }

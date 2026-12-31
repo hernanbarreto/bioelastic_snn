@@ -1,0 +1,131 @@
+"""Breakout sobre la 0.7.0: ¿qué le falta para llegar sola a lo que le cabe? Diseño: semillas 430000 a 434999, una intervención por vez.
+
+La misma red, enseñada, rompe unos 120 ladrillos por pelota. Sola, unos 10. «Premio» es la pieza en estudio, que el error del premio llegue a las ocultas (premio_ocultas 0.03).
+Con ella puesta, cada intervención saca una dificultad. Todas se examinan en el juego de verdad, congeladas y sin ayuda.
+
+  explorar      guía: en una fracción de los pasos de la primera mitad de la vida el acto es el del programa que sabe jugar, y la red aprende de lo que pasa como si fuera suyo.
+                Si después, sola, llega mucho más alto, le faltaba encontrar la jugada
+  mérito        el pago llega al devolver la pelota y no cuando rompe el ladrillo, unos cinco pasos después
+  representar   ve además en qué columna va a caer la pelota
+  necesidad     la energía no baja de 0: la deuda de los primeros miles de pasos cambia el premio y el azar
+  sostener      nace enseñada, ocultas y elección. Si vivir la baja, lo que falla no es encontrar la jugada sino cómo aprende cuando ya la tiene
+  tamaño        más unidades o más capas, pagando lo suyo o al precio de la red chica
+
+    python experiments/diag_breakout07.py correr condición,... desde hasta [pasos] | ensenar desde hasta | leer [pasos]
+"""
+from __future__ import annotations
+
+import collections
+import json
+import sys
+import time
+
+import diag_breakout_por_que as P          # fija el entorno antes de importar NumPy  # noqa: I001
+import numpy as np
+
+BK, XE, nucleo = P.BK, P.XE, P.nucleo
+SAL = P.RAIZ / "results" / "diag" / "breakout07"
+PR = {"premio_ocultas": 0.03}
+T0 = 300_000
+
+
+def tam(*n):
+    return {"ocultas": tuple(n)}
+
+
+# condición: (cerebro, mundo, opciones)
+C = {
+    "base": ({}, {}, {}), "premio": (PR, {}, {}),
+    "premio, guía mitad": (PR, {}, {"guia": 0.5}), "premio, guía entera": (PR, {}, {"guia": 1.0}), "base, guía mitad": ({}, {}, {"guia": 0.5}),
+    "premio, paga al golpe": (PR, {"pago_golpe": 0.05, "pago_ladrillo": 0.0}, {}), "premio, ve la caída": (PR, {"ve_caida": True}, {"ve": True}), "base, ve la caída": ({}, {"ve_caida": True}, {"ve": True}),
+    "premio, sin deuda": (PR, {"piso": 0.0}, {}), "base, sin deuda": ({}, {"piso": 0.0}, {}),
+    "nace enseñada": ({}, {}, {"nace": True}), "premio, nace enseñada": (PR, {}, {"nace": True}), "premio, ocultas enseñadas": (PR, {}, {"nace": "ocultas"}), "base, ocultas enseñadas": ({}, {}, {"nace": "ocultas"}),
+    **{f"premio, {'-'.join(map(str, n))}{b}": ({**PR, **tam(*n)}, {}, {"barato": bool(b)}) for n in ((64, 64), (128, 128), (32, 32, 32), (64, 64, 64), (128, 128, 128)) for b in ("", ", mismo precio")},
+    **{f"base, {'-'.join(map(str, n))}, mismo precio": (tam(*n), {}, {"barato": True}) for n in ((128, 128), (64, 64, 64))},
+}
+
+
+def ensenada(s: int) -> dict:
+    """Dos ocultas de 32 y la elección, enseñadas por el programa; la salida sin sesgo, para que la elección de la red la pueda copiar entera."""
+    f = SAL / "ensenada" / f"s{s}.json"
+    if not f.exists():
+        net, m, p, a = XE.RedTasas([BK.N_SENTIDOS, 32, 32, 3], "h3c", 0.1, 20_000 + s, salida="logodds", modos_eps=0.3, retro=0.0), P.mundo(s), BK.AgentePlanificadorVector(), -1
+        o = m.observar()
+        for _ in range(T0):
+            a = int(net.train_batch(BK.codificar(o, a).astype(np.float32)[None], np.array([p.paso(o)]))[0])
+            net.b[3][...] = 0.0
+            o = m.paso(a)
+        r = {"W": [net.W[i].ravel().tolist() for i in (1, 2, 3)], "b": [net.b[i].tolist() for i in (1, 2)], "juega": P.juega(net, lambda v: v, s + 500, 30_000)}
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(r))
+        print("enseñada", s, r["juega"], flush=True)
+    return json.loads(f.read_text())
+
+
+def vida(c: str, s: int, T: int) -> dict:
+    k, mundo, op = C[c]
+    k, X = dict(k), 30_000
+    de_verdad = BK.ConfigBreakout(ve_caida=bool(op.get("ve")))
+    if op.get("barato"):
+        f = 64 / sum(k["ocultas"])
+        k["precios"] = (de_verdad.basal, de_verdad.por_spike * f, de_verdad.por_sinapsis * f * f)
+        mundo = {**mundo, "por_spike": k["precios"][1], "por_sinapsis": k["precios"][2]}
+        de_verdad = BK.ConfigBreakout(por_spike=k["precios"][1], por_sinapsis=k["precios"][2])
+    p = nucleo.pedido("breakout", s, T, cerebro=k, cfg=BK.ConfigBreakout(**mundo), examen=X, serie=10_000)
+    p["examen_mundo"] = {"tipo": "breakout", "cfg": {q: getattr(de_verdad, q) for q in p["mundo"]["cfg"]}}
+    if "guia" in op:
+        p["guia"] = [T // 2, op["guia"]]
+    if op.get("nace"):
+        e = ensenada(430_000 + s % 4)
+        p["ocultas_dadas"] = [[w, b] for w, b in zip(e["W"][:2], e["b"])]
+        if op["nace"] is True:
+            nf = 3 * (BK.N_SENTIDOS + 2 + 64 + 3)
+            W = np.zeros((3, nf // 3))
+            i = BK.N_SENTIDOS + 2 + 32
+            W[:, i:i + 32] = 4.0 * np.array(e["W"][2]).reshape(3, 32)
+            p["actor_dado"] = W.ravel().tolist()
+    r = nucleo.vidas([p])[0]
+    m = lambda E: float(np.mean([e[2] for e in E])) if E else float("nan")  # noqa: E731
+    por = lambda x: sum(e[2] for e in x["episodios"]) / max(1, len(x["episodios"]))  # noqa: E731
+    # la curva: ladrillos por episodio en cada décimo de la vida; perdidas por cada mil pasos, que no se dispara con unas pocas partidas largas
+    return {"vida": m([e for e in r["episodios"] if e[1] > 0.8 * T]), **{q: por(r["examen"][q]) for q in ("mejor", "azar")}, "desvio": r["desvio"],
+            "perdidas_mil": 1000 * len(r["examen"]["mejor"]["episodios"]) / X, "curva": [m([e for e in r["episodios"] if i * T / 10 < e[1] <= (i + 1) * T / 10]) for i in range(10)],
+            "E": r["E_final"], "sin_energia": r["t_sin_energia"], "E_curva": [v[2] for v in r["serie"]]}
+
+
+def ruta(c: str, T: int):
+    return SAL / f"{T // 1000}k" / c.replace(", ", "_").replace(" ", "-")
+
+
+def leer(T: int = T0) -> None:
+    V = {c: {int(f.stem[1:]): json.loads(f.read_text()) for f in ruta(c, T).glob("s*.json")} for c in C}
+    for c, R in V.items():
+        if R:
+            q = lambda k: np.array([r[k] for r in R.values()], float)  # noqa: B023, E731
+            ref = V["premio" if c.startswith("premio") and c != "premio" else "base"]
+            S = sorted(set(R) & set(ref))
+            d = np.array([np.log(R[s]["mejor"] + 1) - np.log(ref[s]["mejor"] + 1) for s in S])
+            print(f"  {c:34s} n{len(R):3d} | viviendo {q('vida').mean():6.1f} | con azar {q('azar').mean():6.1f} | lo mejor {q('mejor').mean():6.1f}, mediana {np.median(q('mejor')):6.1f} | pierde por mil {q('perdidas_mil').mean():5.2f} | se desvía {q('desvio').mean():.3f}"
+                  + (f" | lo mejor, veces {np.exp(d.mean()):.2f} [{np.exp(d.mean() - 2.1 * d.std(ddof=1) / len(d) ** .5):.2f}, {np.exp(d.mean() + 2.1 * d.std(ddof=1) / len(d) ** .5):.2f}]" if len(S) > 3 and ref is not R else "")
+                  + f" | curva {' '.join(f'{x:.0f}' for x in np.nanmean([r['curva'] for r in R.values()], 0))}")
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "leer":
+        leer(*map(int, sys.argv[2:3]))
+    elif sys.argv[1] == "ensenar":
+        for s in range(*map(int, sys.argv[2:4])):
+            ensenada(s)
+    else:
+        a, b, *resto = map(int, sys.argv[3:])
+        T, cs = resto[0] if resto else T0, sys.argv[2].split(";")
+        for s in range(a, b):                      # por semilla: siempre hay pares para mirar
+            for c in cs:
+                f = ruta(c, T) / f"s{s}.json"
+                if f.exists():
+                    continue
+                t0 = time.time()
+                r = vida(c, s, T)
+                f.parent.mkdir(parents=True, exist_ok=True)
+                f.write_text(json.dumps(r))
+                print(c, s, {q: round(r[q], 2) for q in ("vida", "azar", "mejor", "desvio", "perdidas_mil", "E")}, f"{time.time() - t0:.0f} s", flush=True)

@@ -47,4 +47,8 @@ pub trait Mundo {
     fn episodios(&self) -> &[Episodio] {
         &[]
     }
+    /// Solo diagnóstico: el acto que haría ahora un programa que sabe jugar, si el mundo lo tiene.
+    fn maestro(&self) -> Option<usize> {
+        None
+    }
 }

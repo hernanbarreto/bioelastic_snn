@@ -46,6 +46,18 @@ pub struct ConfVida {
     /// Devuelve los pesos y las medias al final.
     #[serde(default)]
     pub estado: bool,
+    /// Solo diagnóstico: con qué pesos y sesgos nacen las ocultas, por capa. Con `eta` 0, quedan fijas.
+    #[serde(default)]
+    pub ocultas_dadas: Vec<(Vec<f32>, Vec<f32>)>,
+    /// Solo diagnóstico: con qué pesos nace lo que elige; vacío, en 0.
+    #[serde(default)]
+    pub actor_dado: Vec<f64>,
+    /// Solo diagnóstico: hasta qué paso, y en qué fracción de los pasos, el acto es el del programa que sabe jugar.
+    #[serde(default)]
+    pub guia: (u64, f64),
+    /// El mundo del examen, si no es el de la vida: sin las ayudas del diagnóstico.
+    #[serde(default)]
+    pub examen_mundo: Option<ConfMundo>,
 }
 
 /// Lo que queda de la red: para comparar con la referencia y para seguir una vida en otro lado.
@@ -165,17 +177,40 @@ impl Ventana for PongAnotado {
 }
 
 fn vivir<M: Ventana>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Result<Value, String> {
+    vivir_y_examinar(&nace, &nace, c, fx)
+}
+
+fn vivir_y_examinar<M: Ventana>(nace: impl Fn(u64) -> M, prueba: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Result<Value, String> {
     let mut m = nace(c.semilla);
     let mut ag = Agente::nuevo(&m, c.semilla, c.genes, c.cerebro, c.tendencia, fx)?.con_logro(&c.logro);
+    if !c.actor_dado.is_empty() {
+        ag.cerebro.wa.copy_from_slice(&c.actor_dado);
+    }
+    let mut azar = crate::azar::Azar::nuevo(&[c.semilla, 7707]);
+    for (l, (w, b)) in c.ocultas_dadas.iter().enumerate() {
+        let r = &mut ag.cerebro.red;
+        let (iw, ib) = (r.forma.rw(l + 1), r.forma.rb(l + 1));
+        r.w[iw].copy_from_slice(w);
+        r.b[ib].copy_from_slice(b);
+    }
     let (mut spk, mut syn, mut vs) = (0.0, 0.0, 0.0);
+    // actos que no son el que más vale, en el último quinto de la vida
+    let (mut otros, mut cuantos) = (0u64, 0u64);
     let mut serie = Vec::new();
     let mut registro: Vec<(usize, f64, f64, f64, f64)> = Vec::with_capacity(if c.registrar { c.pasos as usize } else { 0 });
     let mut sin_energia = None;
     for t in 1..=c.pasos {
+        if t <= c.guia.0 && azar.uniforme01() < c.guia.1 {
+            ag.cerebro.forzado = m.maestro();
+        }
         let (a, s, y) = ag.paso(&mut m);
         spk += s;
         syn += y;
         vs += s;
+        if 5 * t > 4 * c.pasos {
+            cuantos += 1;
+            otros += (a != mayor(&ag.cerebro.pi)) as u64;
+        }
         m.paso(a, s, y);
         m.anotar();
         if c.registrar {
@@ -193,23 +228,29 @@ fn vivir<M: Ventana>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Res
         }
     }
     let mut r = resumir(&m, &ag, spk, syn, serie, sin_energia, c.estado);
+    r["desvio"] = json!(otros as f64 / cuantos.max(1) as f64);
     if c.registrar {
         r["registro"] = json!(registro);
     }
     for (nombre, sin_azar) in [("azar", false), ("mejor", true)] {
         if c.examen > 0 {
-            r["examen"][nombre] = examinar(&ag, nace(c.semilla + 500_000), sin_azar, c.examen);
+            r["examen"][nombre] = examinar(&ag, prueba(c.semilla + 500_000), sin_azar, c.examen, c.registrar);
         }
     }
     Ok(r)
 }
 
 /// Una copia congelada juega en un mundo nuevo: lo que sabe, sin aprender ni explorar; con `sin_azar`, eligiendo siempre lo mejor.
-fn examinar(ag: &Agente, mut m: impl Ventana, sin_azar: bool, pasos: u64) -> Value {
+/// Con `registrar`, también sus actos.
+fn examinar(ag: &Agente, mut m: impl Ventana, sin_azar: bool, pasos: u64, registrar: bool) -> Value {
     let mut q = ag.para_examen();
     q.sin_azar = sin_azar;
+    let mut actos = Vec::new();
     for _ in 0..pasos {
         let (a, s, y) = q.paso(&mut m);
+        if registrar {
+            actos.push(a);
+        }
         m.paso(a, s, y);
         m.anotar();
         if !m.vivo() {
@@ -217,6 +258,9 @@ fn examinar(ag: &Agente, mut m: impl Ventana, sin_azar: bool, pasos: u64) -> Val
         }
     }
     let mut r = json!({"episodios": m.episodios(), "pasos": m.t()});
+    if registrar {
+        r["actos"] = json!(actos);
+    }
     m.agregar(&mut r);
     r
 }
@@ -251,7 +295,13 @@ pub fn correr(c: ConfVida, fx: Funciones) -> Result<Value, String> {
         ConfMundo::Montana(k) => vivir(|s| montana::Montana::nueva(k.clone(), s, fx), c, fx),
         ConfMundo::Acrobot(k) => vivir(|s| acrobot::Acrobot::nuevo(k.clone(), s, fx), c, fx),
         ConfMundo::Atrapar(k) => vivir(|s| atrapar::Atrapar::nuevo(k.clone(), s), c, fx),
-        ConfMundo::Breakout(k) => vivir(|s| breakout::Breakout::nuevo(k.clone(), s), c, fx),
+        ConfMundo::Breakout(k) => {
+            let q = match &c.examen_mundo {
+                Some(ConfMundo::Breakout(q)) => q.clone(),
+                _ => k.clone(),
+            };
+            vivir_y_examinar(|s| breakout::Breakout::nuevo(k.clone(), s), |s| breakout::Breakout::nuevo(q.clone(), s), c, fx)
+        }
         ConfMundo::Buscar(k) => vivir(|s| buscar::Buscar::nuevo(k.clone(), s), c, fx),
     }
 }

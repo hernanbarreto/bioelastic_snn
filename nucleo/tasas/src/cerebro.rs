@@ -110,6 +110,12 @@ pub struct ConfCerebro {
     /// Control: coordenadas sorteadas al nacer, que no aprenden.
     #[serde(default)]
     pub marco_azar: bool,
+    /// El error del premio también llega a las ocultas, por la vuelta del actor y del crítico y con la regla de ráfagas; 0: no llega.
+    #[serde(default)]
+    pub premio_ocultas: f64,
+    /// Cuánto del premio de las ocultas viene del crítico.
+    #[serde(default)]
+    pub premio_critico: f64,
     /// «todas» las líneas encendidas dan la coordenada, o la más «ajeno»: la que más cambia sin que el acto lo explique.
     #[serde(default)]
     pub marco_por: String,
@@ -381,6 +387,10 @@ pub struct Cerebro {
     // lectura: actor y crítico, con sus elegibilidades
     pub wa: Vec<f64>,
     pub ea: Vec<f64>,
+    /// Solo diagnóstico: el acto que va a hacer en este paso, elija lo que elija; aprende de él como propio.
+    pub forzado: Option<usize>,
+    /// La etiqueta de cada sinapsis de las ocultas, y al final las de sus sesgos: qué cambio habría acercado el acto elegido.
+    pub eo: Vec<f64>,
     /// Los pesos de salida del nacimiento, para el control de lee_anticipo; vacío sin él.
     salida0: Vec<f32>,
     /// Medias móviles de lo que el mundo da y quita (solo con soltar).
@@ -722,6 +732,8 @@ impl Cerebro {
             azar_evento: Azar::semilla(c.semilla + 7919),
             wa: vec![0.0; n_acc * nf],
             ea: vec![0.0; n_acc * nf],
+            forzado: None,
+            eo: vec![0.0; if c.premio_ocultas > 0.0 { red.w.len() + red.b.len() } else { 0 }],
             salida0: if c.lee_anticipo.k > 0.0 && c.lee_anticipo.azar { red.w[red.forma.rw(capas)].to_vec() } else { Vec::new() },
             gana: 0.0,
             pierde: 0.0,
@@ -957,6 +969,7 @@ impl Cerebro {
                     self.olvidar_camino();
                     self.separa();
                     self.ea.fill(0.0);
+        self.eo.fill(0.0);
                     self.ec.fill(0.0);
                     self.e_vale = false;
                 }
@@ -1695,7 +1708,60 @@ impl Cerebro {
             }
             self.syn += n;
             self.cuenta.syn_lectura += n;
+            if self.c.premio_ocultas > 0.0 {
+                self.premiar_ocultas(ganancia * delta);
+            }
         }
+    }
+
+    /// La vuelta del actor nace en 0 y aprende con el mismo producto que él, así que es la suya: cada oculta recibe cuánto pesa en el acto.
+    fn etiquetar_ocultas(&mut self, a: usize, gl: f64) {
+        let f = &self.red.forma;
+        let (amp, n_w) = (self.red.amp as f64, self.red.w.len());
+        let mut j0 = self.n_entrada;
+        for l in 1..f.capas() {
+            let (n, m) = (f.tam[l], f.tam[l - 1]);
+            let (antes, ahora) = (&self.e[f.re(l - 1)], &self.e[f.re(l)]);
+            let (iw, ib) = (f.rw(l), f.rb(l));
+            for j in 0..n {
+                let mut u = self.c.premio_critico * self.wc[j0 + j];
+                for (i, p) in self.pi.iter().enumerate() {
+                    u += self.wa[i * self.nf + j0 + j] * (if i == a { 1.0 } else { 0.0 } - p);
+                }
+                let e = ahora[j] as f64;
+                let d = ((0.5 + amp * 4.0 * (1.0 - e) * u).clamp(0.0, 1.0) - 0.5) * e / amp;
+                for (t, x) in self.eo[iw.start + j * m..iw.start + (j + 1) * m].iter_mut().zip(antes) {
+                    *t = *t * gl + d * *x as f64;
+                }
+                let t = &mut self.eo[n_w + ib.start + j];
+                *t = *t * gl + d;
+            }
+            j0 += n;
+        }
+    }
+
+    /// El error del premio convierte las etiquetas en cambio, con el paso dividido por lo que entra a cada capa.
+    fn premiar_ocultas(&mut self, k: f64) {
+        let f = &self.red.forma;
+        let (n_w, res) = (self.red.w.len(), self.c.resolucion);
+        let mut n = 0u64;
+        for l in 1..f.capas() {
+            let x = &self.e[f.re(l - 1)];
+            let q = self.c.premio_ocultas * k / (1.0 + x.iter().map(|v| (*v as f64) * (*v as f64)).sum::<f64>());
+            let (iw, ib) = (f.rw(l), f.rb(l));
+            for (w, t) in self.red.w[iw.clone()].iter_mut().zip(&self.eo[iw]) {
+                let d = q * t;
+                if d.abs() >= res {
+                    *w += d as f32;
+                    n += 1;
+                }
+            }
+            for (b, t) in self.red.b[ib.clone()].iter_mut().zip(&self.eo[n_w + ib.start..]) {
+                *b += (q * t) as f32;
+            }
+        }
+        self.syn += n as f64;
+        self.cuenta.syn_lectura += n as f64;
     }
 
     /// Cuánto explorar ahora, en [0, 1].
@@ -1832,6 +1898,7 @@ impl Cerebro {
             }
         }
         assert!(a < self.n_acc, "la probabilidad acumulada no llega a 1");
+        a = self.forzado.take().unwrap_or(a);
         let gl = self.gamma * self.g.lam;
         for (e, f) in self.ec.iter_mut().zip(&self.phi) {
             *e = *e * gl + f;
@@ -1841,6 +1908,9 @@ impl Cerebro {
             for (e, f) in fila.iter_mut().zip(&self.phi) {
                 *e = *e * gl + c * f;
             }
+        }
+        if self.c.premio_ocultas > 0.0 && !self.congelada && !self.sabe() {
+            self.etiquetar_ocultas(a, gl);
         }
         let ocultas = self.n_entrada..self.n_entrada + self.h.len();
         if self.sin.rasgos_actor {
@@ -1959,6 +2029,7 @@ impl Cerebro {
         }
         self.olvidar_camino();
         self.ea.fill(0.0);
+        self.eo.fill(0.0);
         self.ec.fill(0.0);
         self.e_vale = false;
         self.hay_previo = false;
