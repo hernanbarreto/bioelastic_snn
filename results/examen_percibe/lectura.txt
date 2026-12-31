@@ -1,0 +1,77 @@
+## familia, 200 pares
+  atrapar              siempre    0.6.0 0.900  juntas 0.975  +0.076 [+0.053, +0.098]  menos de 0.5: 7 y 0  0.8 o más: 170 y 197
+  atrapar              corregido  0.6.0 0.900  juntas 0.975  +0.076 [+0.053, +0.098]  menos de 0.5: 7 y 0  0.8 o más: 170 y 197
+  atrapar              hr       corregido menos el de siempre +0.000 [+0.000, +0.000]
+  atrapar              hr_todo  corregido menos el de siempre +0.000 [-0.000, +0.000]
+  carro                siempre    0.6.0 0.978  juntas 0.978  -0.000 [-0.016, +0.016]  menos de 0.5: 1 y 1  0.8 o más: 199 y 198
+  carro                corregido  0.6.0 0.978  juntas 0.978  +0.000 [-0.016, +0.016]  menos de 0.5: 1 y 1  0.8 o más: 199 y 198
+  carro                hr       corregido menos el de siempre +0.000 [+0.000, +0.000]
+  carro                hr_todo  corregido menos el de siempre +0.000 [-0.000, +0.001]
+  pong'                siempre    0.6.0 0.978  juntas 0.983  +0.005 [-0.014, +0.023]  menos de 0.5: 4 y 1  0.8 o más: 192 y 197
+  pong'                corregido  0.6.0 0.978  juntas 0.982  +0.004 [-0.015, +0.023]  menos de 0.5: 4 y 2  0.8 o más: 192 y 197
+  pong'                hr       corregido menos el de siempre +0.000 [+0.000, +0.000]
+  pong'                hr_todo  corregido menos el de siempre -0.001 [-0.004, +0.002]
+## familia_muda, 200 pares
+  atrapar mudo         siempre    0.6.0 0.862  juntas 0.952  +0.089 [+0.059, +0.119]  menos de 0.5: 11 y 3  0.8 o más: 152 y 189
+  atrapar mudo         corregido  0.6.0 0.862  juntas 0.959  +0.096 [+0.069, +0.124]  menos de 0.5: 11 y 1  0.8 o más: 152 y 191
+  atrapar mudo         hr       corregido menos el de siempre +0.000 [+0.000, +0.000]
+  atrapar mudo         hr_todo  corregido menos el de siempre +0.007 [-0.004, +0.018]
+  carro mudo           siempre    0.6.0 0.743  juntas 0.717  -0.026 [-0.084, +0.032]  menos de 0.5: 32 y 38  0.8 o más: 119 y 111
+  carro mudo           corregido  0.6.0 0.743  juntas 0.717  -0.026 [-0.084, +0.032]  menos de 0.5: 32 y 38  0.8 o más: 119 y 111
+  carro mudo           hr       corregido menos el de siempre -0.000 [-0.001, +0.000]
+  carro mudo           hr_todo  corregido menos el de siempre -0.000 [-0.002, +0.002]
+  pong' mudo           siempre    0.6.0 0.982  juntas 0.986  +0.004 [-0.013, +0.020]  menos de 0.5: 2 y 1  0.8 o más: 195 y 198
+  pong' mudo           corregido  0.6.0 0.982  juntas 0.986  +0.004 [-0.012, +0.021]  menos de 0.5: 2 y 1  0.8 o más: 195 y 198
+  pong' mudo           hr       corregido menos el de siempre +0.000 [+0.000, +0.000]
+  pong' mudo           hr_todo  corregido menos el de siempre +0.000 [-0.000, +0.001]
+## familia_espejo, 200 pares
+  atrapar espejo mudo  siempre    0.6.0 0.794  juntas 0.976  +0.182 [+0.141, +0.223]  menos de 0.5: 25 y 3  0.8 o más: 136 y 197
+  atrapar espejo mudo  corregido  0.6.0 0.794  juntas 0.979  +0.185 [+0.144, +0.225]  menos de 0.5: 25 y 2  0.8 o más: 136 y 198
+  atrapar espejo mudo  hr       corregido menos el de siempre +0.000 [+0.000, +0.000]
+  atrapar espejo mudo  hr_todo  corregido menos el de siempre +0.003 [-0.003, +0.009]
+  atrapar mudo         siempre    0.6.0 0.111  juntas 0.507  +0.396 [+0.331, +0.460]  menos de 0.5: 184 y 124  0.8 o más: 7 y 75
+  atrapar mudo         corregido  0.6.0 0.111  juntas 0.702  +0.591 [+0.527, +0.656]  menos de 0.5: 184 y 72  0.8 o más: 7 y 125
+  atrapar mudo         hr       corregido menos el de siempre +0.000 [+0.000, +0.000]
+  atrapar mudo         hr_todo  corregido menos el de siempre +0.196 [+0.142, +0.249]
+  pong' mudo           siempre    0.6.0 0.989  juntas 0.990  +0.001 [-0.010, +0.013]  menos de 0.5: 1 y 0  0.8 o más: 197 y 199
+  pong' mudo           corregido  0.6.0 0.989  juntas 0.990  +0.001 [-0.010, +0.013]  menos de 0.5: 1 y 0  0.8 o más: 197 y 199
+  pong' mudo           hr       corregido menos el de siempre +0.000 [+0.000, +0.000]
+  pong' mudo           hr_todo  corregido menos el de siempre -0.000 [-0.000, +0.000]
+  saben los dos opuestos, corregido, hr: 4 de 200
+  saben los dos opuestos, corregido, hr_todo: 123 de 200
+  saben los dos opuestos, siempre, hr: 4 de 200
+  saben los dos opuestos, siempre, hr_todo: 73 de 200
+## familia_espejo_vuelve, 200 pares
+  atrapar espejo mudo  siempre    0.6.0 0.612  juntas 0.778  +0.166 [+0.091, +0.242]  menos de 0.5: 72 y 48  0.8 o más: 95 y 133
+  atrapar espejo mudo  corregido  0.6.0 0.612  juntas 0.804  +0.192 [+0.117, +0.266]  menos de 0.5: 72 y 43  0.8 o más: 95 y 142
+  atrapar espejo mudo  hr       corregido menos el de siempre +0.000 [+0.000, +0.000]
+  atrapar espejo mudo  hr_todo  corregido menos el de siempre +0.026 [+0.006, +0.046]
+  atrapar mudo         siempre    0.6.0 0.891  juntas 0.968  +0.077 [+0.046, +0.107]  menos de 0.5: 8 y 3  0.8 o más: 176 y 195
+  atrapar mudo         corregido  0.6.0 0.891  juntas 0.972  +0.081 [+0.052, +0.110]  menos de 0.5: 8 y 2  0.8 o más: 176 y 196
+  atrapar mudo         hr       corregido menos el de siempre +0.000 [+0.000, +0.000]
+  atrapar mudo         hr_todo  corregido menos el de siempre +0.004 [-0.004, +0.012]
+  pong' mudo           siempre    0.6.0 0.985  juntas 0.912  -0.073 [-0.108, -0.037]  menos de 0.5: 0 y 23  0.8 o más: 196 y 176
+  pong' mudo           corregido  0.6.0 0.985  juntas 0.911  -0.074 [-0.109, -0.038]  menos de 0.5: 0 y 22  0.8 o más: 196 y 175
+  pong' mudo           hr       corregido menos el de siempre +0.000 [+0.000, +0.000]
+  pong' mudo           hr_todo  corregido menos el de siempre -0.001 [-0.008, +0.005]
+  saben los dos opuestos, corregido, hr: 90 de 200
+  saben los dos opuestos, corregido, hr_todo: 140 de 200
+  saben los dos opuestos, siempre, hr: 90 de 200
+  saben los dos opuestos, siempre, hr_todo: 131 de 200
+  examen de Atrapar al cerrar la tercera, siempre, hr: 0.108, correlación con volver_40 0.39
+  examen de Atrapar al cerrar la tercera, corregido, hr: 0.108, correlación con volver_40 0.39
+  examen de Atrapar al cerrar la tercera, siempre, hr_todo: 0.509, correlación con volver_40 0.08
+  examen de Atrapar al cerrar la tercera, corregido, hr_todo: 0.666, correlación con volver_40 0.04
+## secuencia, 300 pares
+  alto                 siempre    0.6.0 0.863  juntas 0.857  -0.005 [-0.016, +0.006]  menos de 0.5: 0 y 1  0.8 o más: 266 y 251
+  alto                 corregido  0.6.0 0.863  juntas 0.857  -0.005 [-0.016, +0.005]  menos de 0.5: 0 y 1  0.8 o más: 266 y 251
+  alto                 hr       corregido menos el de siempre +0.000 [+0.000, +0.000]
+  alto                 hr_todo  corregido menos el de siempre -0.000 [-0.000, +0.000]
+  bajo                 siempre    0.6.0 0.999  juntas 0.999  -0.001 [-0.002, +0.000]  menos de 0.5: 0 y 0  0.8 o más: 300 y 300
+  bajo                 corregido  0.6.0 0.999  juntas 0.999  -0.001 [-0.002, +0.000]  menos de 0.5: 0 y 0  0.8 o más: 300 y 300
+  bajo                 hr       corregido menos el de siempre +0.000 [+0.000, +0.000]
+  bajo                 hr_todo  corregido menos el de siempre +0.000 [-0.000, +0.000]
+  carro                siempre    0.6.0 0.978  juntas 0.982  +0.004 [-0.007, +0.015]  menos de 0.5: 1 y 0  0.8 o más: 297 y 298
+  carro                corregido  0.6.0 0.978  juntas 0.982  +0.004 [-0.007, +0.015]  menos de 0.5: 1 y 0  0.8 o más: 297 y 298
+  carro                hr       corregido menos el de siempre +0.000 [+0.000, +0.000]
+  carro                hr_todo  corregido menos el de siempre +0.000 [+0.000, +0.000]

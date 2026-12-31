@@ -1,0 +1,97 @@
+## familia_espejo_vuelve: hr_todo contra hr, vidas idénticas 0 de 200
+## cambia de actos 5.46 veces por vida, en 200 de 200
+## familia_espejo_vuelve: hr_todo contra hr_nunca, vidas idénticas 0 de 200
+## cambia de actos 5.46 veces por vida, en 200 de 200
+## familia_espejo_vuelve: hr_todo contra hr_actos, vidas idénticas 0 de 200
+## cambia de actos 5.46 veces por vida, en 200 de 200
+## familia_espejo_vuelve: hr_ubica contra hr, vidas idénticas 0 de 200
+## familia_espejo_vuelve: hr_nunca contra hr_ubica, vidas idénticas 0 de 200
+## familia_espejo_vuelve: hr_nunca contra hr, vidas idénticas 0 de 200
+## familia_espejo_vuelve: hr_actos contra hr, vidas idénticas 1 de 200
+## cambia de actos 4.79 veces por vida, en 199 de 200
+## familia_espejo_vuelve
+  volver_40: hr_todo contra hr     n200 0.5945 contra 0.2646  mejora 0.3299 [0.2728, 0.387] gana
+  volver_10: hr_todo contra hr     n200 0.561 contra 0.092  mejora 0.469 [0.4169, 0.5211] gana
+  primera_40: hr_todo contra hr    n200 0.2416 contra 0.2151  mejora 0.0265 [0.0129, 0.0401] gana
+  vuelve_sabiendo: hr_todo contra hr n200 0.395 contra 0.035  mejora 0.36 [0.2767, 0.4433] gana
+  volver_menos_primera: hr_todo contra hr n200 0.3529 contra 0.0495  mejora 0.3034 [0.2459, 0.3608] gana
+  examen_atrapar: hr_todo contra hr n200 0.5092 contra 0.1078  mejora 0.4014 [0.3356, 0.4671] gana
+  examen_espejo: hr_todo contra hr n200 0.9722 contra 0.7982  mejora 0.1739 [0.1365, 0.2114] gana
+  sabe_al_final_atrapar espejo mudo: hr_todo contra hr n200 0.778 contra 0.6119  mejora 0.1661 [0.09069, 0.2416] gana
+  sabe_al_final_atrapar mudo: hr_todo contra hr n200 0.9679 contra 0.8911  mejora 0.07681 [0.04638, 0.1072] gana
+  sabe_al_final_pong' mudo: hr_todo contra hr n200 0.912 contra 0.9846  mejora -0.07253 [-0.1079, -0.03711] daña
+  al volver contra la primera vez, hr_todo n200 0.5945 contra 0.2416  mejora 0.3529 [0.3029, 0.4028] gana
+  al volver contra la primera vez, hr n200 0.2646 contra 0.2151  mejora 0.0495 [0.01474, 0.08426] gana
+  volver_40: hr_todo contra hr_nunca n200 0.5945 contra 0.2279  mejora 0.3666 [0.3084, 0.4249] gana
+  volver_10: hr_todo contra hr_nunca n200 0.561 contra 0.1585  mejora 0.4025 [0.3525, 0.4525] gana
+  primera_40: hr_todo contra hr_nunca n200 0.2416 contra 0.2416  mejora 0 [0, 0] no daña
+  vuelve_sabiendo: hr_todo contra hr_nunca n200 0.395 contra 0.005  mejora 0.39 [0.3103, 0.4697] gana
+  volver_menos_primera: hr_todo contra hr_nunca n200 0.3529 contra -0.01375  mejora 0.3666 [0.3084, 0.4249] gana
+  examen_atrapar: hr_todo contra hr_nunca n200 0.5092 contra 0.2822  mejora 0.227 [0.1662, 0.2879] gana
+  examen_espejo: hr_todo contra hr_nunca n200 0.9722 contra 0.9646  mejora 0.007523 [-0.007053, 0.0221] no daña
+  sabe_al_final_atrapar espejo mudo: hr_todo contra hr_nunca n200 0.778 contra 0.7295  mejora 0.04854 [-0.01996, 0.117] no daña
+  sabe_al_final_atrapar mudo: hr_todo contra hr_nunca n200 0.9679 contra 0.9419  mejora 0.02598 [0.001974, 0.04999] gana
+  sabe_al_final_pong' mudo: hr_todo contra hr_nunca n200 0.912 contra 0.9842  mejora -0.07214 [-0.1073, -0.03696] daña
+  al volver contra la primera vez, hr_nunca n200 0.2279 contra 0.2416  mejora -0.01375 [-0.04367, 0.01617] duda
+  volver_40: hr_todo contra hr_actos n200 0.5945 contra 0.5511  mejora 0.04337 [-0.02221, 0.109] no daña
+  volver_10: hr_todo contra hr_actos n200 0.561 contra 0.4105  mejora 0.1505 [0.08985, 0.2111] gana
+  primera_40: hr_todo contra hr_actos n200 0.2416 contra 0.2151  mejora 0.0265 [0.0129, 0.0401] gana
+  vuelve_sabiendo: hr_todo contra hr_actos n200 0.395 contra 0.345  mejora 0.05 [-0.04966, 0.1497] duda
+  volver_menos_primera: hr_todo contra hr_actos n200 0.3529 contra 0.336  mejora 0.01687 [-0.04807, 0.08182] duda
+  examen_atrapar: hr_todo contra hr_actos n200 0.5092 contra 0.4155  mejora 0.09374 [0.01305, 0.1744] gana
+  examen_espejo: hr_todo contra hr_actos n200 0.9722 contra 0.8989  mejora 0.07327 [0.04489, 0.1016] gana
+  sabe_al_final_atrapar espejo mudo: hr_todo contra hr_actos n200 0.778 contra 0.615  mejora 0.163 [0.08731, 0.2387] gana
+  sabe_al_final_atrapar mudo: hr_todo contra hr_actos n200 0.9679 contra 0.9085  mejora 0.0594 [0.03323, 0.08557] gana
+  sabe_al_final_pong' mudo: hr_todo contra hr_actos n200 0.912 contra 0.9468  mejora -0.03477 [-0.07445, 0.004897] duda
+  al volver contra la primera vez, hr_actos n200 0.5511 contra 0.2151  mejora 0.336 [0.2836, 0.3884] gana
+  volver_40: hr_ubica contra hr    n200 0.3088 contra 0.2646  mejora 0.04412 [-0.004454, 0.0927] no daña
+  volver_10: hr_ubica contra hr    n200 0.212 contra 0.092  mejora 0.12 [0.07791, 0.1621] gana
+  primera_40: hr_ubica contra hr   n200 0.2416 contra 0.2151  mejora 0.0265 [0.0129, 0.0401] gana
+  vuelve_sabiendo: hr_ubica contra hr n200 0.05 contra 0.035  mejora 0.015 [-0.02575, 0.05575] duda
+  volver_menos_primera: hr_ubica contra hr n200 0.06713 contra 0.0495  mejora 0.01762 [-0.03163, 0.06688] duda
+  examen_atrapar: hr_ubica contra hr n200 0.2489 contra 0.1078  mejora 0.141 [0.08847, 0.1936] gana
+  examen_espejo: hr_ubica contra hr n200 0.9122 contra 0.7982  mejora 0.114 [0.06872, 0.1593] gana
+  sabe_al_final_atrapar espejo mudo: hr_ubica contra hr n200 0.7607 contra 0.6119  mejora 0.1488 [0.07307, 0.2245] gana
+  sabe_al_final_atrapar mudo: hr_ubica contra hr n200 0.9398 contra 0.8911  mejora 0.0487 [0.01338, 0.08403] gana
+  sabe_al_final_pong' mudo: hr_ubica contra hr n200 0.9654 contra 0.9846  mejora -0.01916 [-0.03779, -0.0005194] daña
+  al volver contra la primera vez, hr_ubica n200 0.3088 contra 0.2416  mejora 0.06713 [0.02784, 0.1064] gana
+  volver_40: hr_nunca contra hr_ubica n200 0.2279 contra 0.3088  mejora -0.08088 [-0.122, -0.03977] daña
+  volver_10: hr_nunca contra hr_ubica n200 0.1585 contra 0.212  mejora -0.0535 [-0.0906, -0.0164] daña
+  primera_40: hr_nunca contra hr_ubica n200 0.2416 contra 0.2416  mejora 0 [0, 0] no daña
+  vuelve_sabiendo: hr_nunca contra hr_ubica n200 0.005 contra 0.05  mejora -0.045 [-0.07819, -0.01181] daña
+  volver_menos_primera: hr_nunca contra hr_ubica n200 -0.01375 contra 0.06713  mejora -0.08088 [-0.122, -0.03977] daña
+  examen_atrapar: hr_nunca contra hr_ubica n200 0.2822 contra 0.2489  mejora 0.03328 [-0.007256, 0.07381] no daña
+  examen_espejo: hr_nunca contra hr_ubica n200 0.9646 contra 0.9122  mejora 0.0524 [0.02049, 0.08431] gana
+  sabe_al_final_atrapar espejo mudo: hr_nunca contra hr_ubica n200 0.7295 contra 0.7607  mejora -0.03119 [-0.1079, 0.04552] duda
+  sabe_al_final_atrapar mudo: hr_nunca contra hr_ubica n200 0.9419 contra 0.9398  mejora 0.002128 [-0.02662, 0.03088] no daña
+  sabe_al_final_pong' mudo: hr_nunca contra hr_ubica n200 0.9842 contra 0.9654  mejora 0.01877 [0.001045, 0.0365] gana
+  volver_40: hr_nunca contra hr    n200 0.2279 contra 0.2646  mejora -0.03675 [-0.0777, 0.004199] duda
+  volver_10: hr_nunca contra hr    n200 0.1585 contra 0.092  mejora 0.0665 [0.03287, 0.1001] gana
+  primera_40: hr_nunca contra hr   n200 0.2416 contra 0.2151  mejora 0.0265 [0.0129, 0.0401] gana
+  vuelve_sabiendo: hr_nunca contra hr n200 0.005 contra 0.035  mejora -0.03 [-0.06166, 0.001658] duda
+  volver_menos_primera: hr_nunca contra hr n200 -0.01375 contra 0.0495  mejora -0.06325 [-0.106, -0.02046] daña
+  examen_atrapar: hr_nunca contra hr n200 0.2822 contra 0.1078  mejora 0.1743 [0.1308, 0.2179] gana
+  examen_espejo: hr_nunca contra hr n200 0.9646 contra 0.7982  mejora 0.1664 [0.1296, 0.2032] gana
+  sabe_al_final_atrapar espejo mudo: hr_nunca contra hr n200 0.7295 contra 0.6119  mejora 0.1176 [0.04145, 0.1938] gana
+  sabe_al_final_atrapar mudo: hr_nunca contra hr n200 0.9419 contra 0.8911  mejora 0.05083 [0.01719, 0.08448] gana
+  sabe_al_final_pong' mudo: hr_nunca contra hr n200 0.9842 contra 0.9846  mejora -0.0003831 [-0.01206, 0.0113] duda
+  volver_40: hr_actos contra hr    n200 0.5511 contra 0.2646  mejora 0.2865 [0.2236, 0.3494] gana
+  volver_10: hr_actos contra hr    n200 0.4105 contra 0.092  mejora 0.3185 [0.2678, 0.3692] gana
+  primera_40: hr_actos contra hr   n200 0.2151 contra 0.2151  mejora 0 [0, 0] no daña
+  vuelve_sabiendo: hr_actos contra hr n200 0.345 contra 0.035  mejora 0.31 [0.2278, 0.3922] gana
+  volver_menos_primera: hr_actos contra hr n200 0.336 contra 0.0495  mejora 0.2865 [0.2236, 0.3494] gana
+  examen_atrapar: hr_actos contra hr n200 0.4155 contra 0.1078  mejora 0.3076 [0.2352, 0.38] gana
+  examen_espejo: hr_actos contra hr n200 0.8989 contra 0.7982  mejora 0.1007 [0.05778, 0.1435] gana
+  sabe_al_final_atrapar espejo mudo: hr_actos contra hr n200 0.615 contra 0.6119  mejora 0.003142 [-0.08235, 0.08863] duda
+  sabe_al_final_atrapar mudo: hr_actos contra hr n200 0.9085 contra 0.8911  mejora 0.01741 [-0.01893, 0.05375] no daña
+  sabe_al_final_pong' mudo: hr_actos contra hr n200 0.9468 contra 0.9846  mejora -0.03775 [-0.06404, -0.01147] daña
+  volver_40: hr_actos contra hr, solo donde cambió n199 0.5525 contra 0.2646  mejora 0.2879 [0.2248, 0.3511] gana
+  volver_10: hr_actos contra hr, solo donde cambió n199 0.4116 contra 0.09146  mejora 0.3201 [0.2693, 0.3709] gana
+  primera_40: hr_actos contra hr, solo donde cambió n199 0.2151 contra 0.2151  mejora 0 [0, 0] no daña
+  vuelve_sabiendo: hr_actos contra hr, solo donde cambió n199 0.3467 contra 0.03518  mejora 0.3116 [0.229, 0.3941] gana
+  volver_menos_primera: hr_actos contra hr, solo donde cambió n199 0.3374 contra 0.0495  mejora 0.2879 [0.2248, 0.3511] gana
+  examen_atrapar: hr_actos contra hr, solo donde cambió n199 0.4172 contra 0.1081  mejora 0.3092 [0.2365, 0.3819] gana
+  examen_espejo: hr_actos contra hr, solo donde cambió n199 0.8984 contra 0.7973  mejora 0.1012 [0.05808, 0.1443] gana
+  sabe_al_final_atrapar espejo mudo: hr_actos contra hr, solo donde cambió n199 0.6178 contra 0.6146  mejora 0.003158 [-0.08276, 0.08908] duda
+  sabe_al_final_atrapar mudo: hr_actos contra hr, solo donde cambió n199 0.9081 contra 0.8906  mejora 0.0175 [-0.01903, 0.05402] no daña
+  sabe_al_final_pong' mudo: hr_actos contra hr, solo donde cambió n199 0.9468 contra 0.9847  mejora -0.03794 [-0.06436, -0.01153] daña

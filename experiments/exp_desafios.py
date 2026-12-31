@@ -229,9 +229,12 @@ def congelar(ag):
     return q
 
 
-def examinar(ag, d: dict, semilla: int, pasos: int, ojo: str = "comun", cobro: float = 1.0) -> dict:
-    """La copia congelada juega un desafío. Mide lo que sabe, no lo rápido que lo reaprende."""
+def examinar(ag, d: dict, semilla: int, pasos: int, ojo: str = "comun", cobro: float = 1.0, anota: bool = False) -> dict:
+    """La copia congelada juega un desafío. Mide lo que sabe, no lo rápido que lo reaprende. anota: sigue anotando qué líneas del
+    ojo se encienden juntas, que es percibir y no aprender: al abrir una rama las separa, y sin volver a anotarlas confunde el lugar de cada cosa."""
     q = congelar(ag)
+    if anota and q.red.ejes is not None:
+        q.red.ejes.anota = True
     q.E_prev, q.V_prev, q.accion, q.red._E_prev = None, None, -1, None
     if q.red.ram is None:
         q.red.suf = None
@@ -253,12 +256,12 @@ def examinar(ag, d: dict, semilla: int, pasos: int, ojo: str = "comun", cobro: f
     return {"acierto": float(np.mean(I)) if I else 0.0, "n": len(I)}
 
 
-def sola(ag, r, d: dict, semilla: int, pasos: int, ojo: str = "comun", cobro: float = 1.0) -> float:
+def sola(ag, r, d: dict, semilla: int, pasos: int, ojo: str = "comun", cobro: float = 1.0, anota: bool = False) -> float:
     """El acierto de una rama guardada, sola y con la corteza de este momento: si la corteza que comparte la sigue sirviendo."""
     q = copy.deepcopy(ag)
     q.red.ram._abrir(r)
     q.red.ram = None
-    return examinar(q, d, semilla, pasos, ojo, cobro)["acierto"]
+    return examinar(q, d, semilla, pasos, ojo, cobro, anota)["acierto"]
 
 
 def arreglos(red) -> list[np.ndarray]:
@@ -312,12 +315,12 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
             H, r = len(ag.red.ram.historia), ag.red.ram.actual
             if r is not None and r.alcanza and not any(r is q["rama"] for q in lectura):
                 lectura.append({"rama": r, "desafio": G[k]["nombre"], "t": m.t,
-                                "recien": sola(ag, r, C["desafios"][G[k]["nombre"]], semilla, opc["examen"], m.ojo, cobro)})
+                                "recien": sola(ag, r, C["desafios"][G[k]["nombre"]], semilla, opc["examen"], m.ojo, cobro, opc.get("examen_anota", False))})
         while ag.red.ram is not None and ag.red.ram.papelera:
             t_, que, r_ = ag.red.ram.papelera.pop(0)
             n_ = opc.get("examen_borradas", 4000)
-            v_ = {x: [sola(ag, r_, C["desafios"][x], semilla, n_, m.ojo, cobro),
-                      max([sola(ag, q, C["desafios"][x], semilla, n_, m.ojo, cobro) for q in ag.red.ram.R], default=0.0)]
+            v_ = {x: [sola(ag, r_, C["desafios"][x], semilla, n_, m.ojo, cobro, opc.get("examen_anota", False)),
+                      max([sola(ag, q, C["desafios"][x], semilla, n_, m.ojo, cobro, opc.get("examen_anota", False)) for q in ag.red.ram.R], default=0.0)]
                   for x in dict.fromkeys(d["nombre"] for d in G[:k + 1])}
             borradas.append({"t": m.t, "que": que, "completa": bool(r_.alcanza), "acierto": v_,
                              "se_pierde": max(max(0.0, a_ - b_) for a_, b_ in v_.values())})
@@ -352,7 +355,7 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
                     vistos = list(dict.fromkeys(d["nombre"] for d in G))
                 n1 = G[0]["nombre"]
                 if opc.get("injerto") and ag.red.ram is None and todo and k > 0 and G[k]["nombre"] != n1 and n1 in fotos:
-                    r["injerto"] = {x: examinar(injertar(ag, fotos[n1], x), C["desafios"][n1], semilla, opc["examen"], m.ojo, cobro)
+                    r["injerto"] = {x: examinar(injertar(ag, fotos[n1], x), C["desafios"][n1], semilla, opc["examen"], m.ojo, cobro, opc.get("examen_anota", False))
                                     for x in ("accion", "corteza")}
                     if X:       # lo que elige la acción vieja, y lo que responden las ocultas, con la corteza de entonces y con la de ahora
                         v = injertar(injertar(ag, fotos[n1], "accion"), fotos[n1], "corteza")
@@ -361,7 +364,7 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
                         h_ = [np.array([(q_.percibir(x, None), q_.h.copy())[1] for x in X]) for q_ in n_]
                         r["lectura_vieja"] = {"politica": float(0.5 * np.abs(a_ - b_).sum(1).mean()), "actividad": float(np.abs(h_[0] - h_[1]).mean())}
                 fotos.setdefault(G[k]["nombre"], foto(ag.red))
-                r["sabe"] = {x: examinar(ag, C["desafios"][x], semilla, opc["examen"], m.ojo, cobro) for x in vistos}
+                r["sabe"] = {x: examinar(ag, C["desafios"][x], semilla, opc["examen"], m.ojo, cobro, opc.get("examen_anota", False)) for x in vistos}
             if opc.get("fotos") and cond == "default" and f["domina"] and G[k]["nombre"] not in archivo:
                 archivo[G[k]["nombre"]] = np.concatenate([visto, *(w.ravel() for w in arreglos(ag.red))]).astype(np.float32)
             if opc.get("politica"):
@@ -370,7 +373,7 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
             if k == len(opc["fases"]) - 1:
                 for q in lectura:
                     if any(q["rama"] is z for z in ag.red.ram.R):
-                        q["al_cerrar"] = sola(ag, q["rama"], C["desafios"][q["desafio"]], semilla, opc["examen"], m.ojo, cobro)
+                        q["al_cerrar"] = sola(ag, q["rama"], C["desafios"][q["desafio"]], semilla, opc["examen"], m.ojo, cobro, opc.get("examen_anota", False))
             if opc.get("charla"):
                 print("  ", cond, semilla, r["nombre"], r["pasos"], r["domina"], round(r["acierto"], 3), "reposo", r["reposo"],
                       "primeros 20:", sum(r["primeros"][:20]), {x: round(v["acierto"], 2) for x, v in r.get("sabe", {}).items()},
@@ -380,7 +383,7 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
            "segundos": round(time.time() - t0, 1),
            "codigo": subprocess.run(["git", "-C", str(RAIZ), "rev-parse", "--short=8", "HEAD"], capture_output=True, text=True).stdout.strip()}
     if opc.get("examen"):
-        out["sabe_final"] = {x: examinar(ag, C["desafios"][x], semilla, opc["examen"], m.ojo, cobro)
+        out["sabe_final"] = {x: examinar(ag, C["desafios"][x], semilla, opc["examen"], m.ojo, cobro, opc.get("examen_anota", False))
                              for x in dict.fromkeys(d["nombre"] for d in G)}
     if archivo:
         (SALIDA / "fotos" / nombre).mkdir(parents=True, exist_ok=True)
@@ -419,7 +422,7 @@ def vivir_nucleo(nombre: str, cond: str, semilla: int, C: dict | None = None) ->
     archivar = bool(opc.get("fotos")) and cond == "default"
     p = nucleo.pedido_desafios(guion(nombre, semilla, C), len(opc["fases"]), C["desafios"], semilla, cerebro=CONDICIONES[cond],
                                ojo=opc.get("ojo", "comun"), cobro=COBRO.get(cond, 1.0), fotos=archivar,
-                               **{k: opc[k] for k in ("examen", "serie", "adelanto", "injerto", "politica", "examen_borradas") if k in opc})
+                               **{k: opc[k] for k in ("examen", "serie", "adelanto", "injerto", "politica", "examen_borradas", "examen_anota") if k in opc})
     r = nucleo.vidas_desafios([p])[0]
     archivo = r.pop("fotos", None)
     if archivo:
