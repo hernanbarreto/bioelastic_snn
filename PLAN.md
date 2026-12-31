@@ -12,6 +12,8 @@ Regla: DOS mediciones largas a la vez, no más. Pensar, leer y escribir no ocupa
 | 30 | dos redes en el mismo mundo, y el segundo intento temprano | a0bd | eficiencia y competencia |
 | 40 | el premio hasta las ocultas en Breakout, sobre la 0.7.0 | a7bef | el juego que no resuelve |
 | 50 | la vuelta (ángulo) y el precio de la energía | aa3dc | |
+| 35 | examinarse también en deuda («pobre»), W4 de diseño | a2c68 | que no suelte el camino corto |
+| 55 | opuestos dados pero corregibles, sobre el candidato | a0bd | que el cuerpo no venga dado |
 | 60 | mundos que faltan en el README (MountainCar lento, un eje) | a5b7 | |
 | 70 | redes externas en varios juegos | aa3dc | |
 | 80 | MNIST permutado de 17 tareas | a7bef | |
