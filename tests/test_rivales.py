@@ -54,7 +54,7 @@ def test_el_gradiente(clase):
 
 def test_el_sorteo_no_cambia():
     import json
-
+    _listo()
     import exp_rivales as R
     if not R.CRIT.exists():
         pytest.skip("sin preinscribir")

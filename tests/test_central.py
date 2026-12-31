@@ -64,7 +64,7 @@ def test_la_vuelta_opuesta_nace_a_180_grados():
 
 @pytest.mark.parametrize("parte", ["idea", "precio", "vuelta"])
 def test_criterios_con_semillas_propias(parte):
-    import exp_central as E
+    E, *_ = _listo()
     f = E.RAIZ / "experiments" / f"{E.PARTES[parte]}_criterios.json"
     if not f.exists():
         pytest.skip("sin preinscribir")
