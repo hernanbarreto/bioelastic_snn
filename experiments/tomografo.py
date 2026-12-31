@@ -3,7 +3,7 @@
     nice -n 15 python experiments/tomografo.py espejo [carro breakout ...]        # graba, comprueba y arma results/tomografo/<caso>.html
     python experiments/tomografo.py --pagina espejo                               # solo rearma la página con lo ya grabado
     python experiments/tomografo.py --examen cuerpo "pong' mudo" mapa=2,1,0       # lo mismo en el examen final de un juego
-    python experiments/tomografo.py --ysi espejo 24797 rama=A sin_azar             # la misma vida desde ese paso, cambiando una sola cosa por vez
+    python experiments/tomografo.py --ysi espejo 24797 rama=A sin_azar             # la misma vida desde ese paso, cambiando una sola cosa por vez; 24797:9000, durante 9000 pasos
 
 Para ver otra versión de la red, TOMOGRAFO_RAIZ=<carpeta con su código>. El caso dice cuál le corresponde.
 
@@ -386,15 +386,15 @@ class VidaDesafios:
     """Una vida de desafíos en secuencia (exp_desafios.vivir), contra la que midió el núcleo."""
     actos = LADO3
 
-    def __init__(self, guion: str, semilla: int, medida: Path | None = None, red: str = "default", vuelve: str = "", examina: tuple = ()):
+    def __init__(self, guion: str, semilla: int, medida: Path | None = None, red: str = "default", vuelve: str = "", examina: tuple = (), criterios: dict | None = None):
         """medida: la vida que midió el núcleo; sin ella, se corre acá. vuelve: el primer desafío, otra vez, al final de ese guion."""
-        self.C = XE.criterios(vuelve or guion)[1]
+        self.C = criterios or XE.criterios(vuelve or guion)[1]
         if vuelve:
             g = self.C["guiones"][vuelve]
             self.C["guiones"][guion] = {**g, "fases": [*g["fases"], g["fases"][0]]}
         self.semilla, self.examina = semilla, examina
         self.G = X.guion(guion, semilla, self.C)
-        X.PG.VERSIONES["tomografo"] = X.CONDICIONES["_tomografo"] = {} if red == "default" else X.con_cuerpo(dict(X.CONDICIONES[red]), vuelve or guion)
+        X.PG.VERSIONES["tomografo"] = X.CONDICIONES["_tomografo"] = {} if red == "default" else X.con_cuerpo(dict(X.CONDICIONES[red]), "familia_espejo" if criterios else vuelve or guion)
         if medida is None:
             os.environ["BIOELASTIC_NUCLEO"] = "1"
             self.medida = json.loads(json.dumps(X.vivir_motor(guion, "_tomografo", semilla, self.C)))
@@ -469,16 +469,23 @@ class VidaDesafios:
 class VidaSuelta:
     """Un solo juego toda la vida, contra el registro paso a paso del núcleo."""
 
-    def __init__(self, juego: str, semilla: int, pasos: int):
+    def __init__(self, juego: str, semilla: int, pasos: int, cerebro: dict | None = None, medida: Path | None = None):
+        """cerebro: los argumentos de otra versión. medida: además del registro del núcleo, los episodios de una vida ya publicada."""
         self.j, self.semilla, self.pasos = juego, semilla, pasos
+        X.PG.VERSIONES["suelta"] = cerebro or {}
         mod = __import__(f"bioelastic.mundo.{juego}", fromlist=["x"])
         Conf, Mundo = {"carro": ("ConfigCarro", "MundoCarro"), "breakout": ("ConfigBreakout", "MundoBreakout")}[juego]
         self.it, self.m = mod.Interfaz(), getattr(mod, Mundo)(getattr(mod, Conf)(), semilla)
         self.actos = {2: ["izquierda", "derecha"], 3: LADO3}[self.it.N_ACTOS]
-        self.r = nucleo.vida(juego, semilla, pasos, registrar=True)
+        self.version = "suelta" if cerebro else "default"
+        self.r = nucleo.vida(juego, semilla, pasos, registrar=True, **({"cerebro": cerebro} if cerebro else {}))
+        if medida is not None:
+            q = json.loads(medida.read_text())["episodios"]
+            if [[e[1], e[3], bool(e[4])] for e in self.r["episodios"]] != q:
+                raise SystemExit("la vida no es la publicada")
 
     def agente(self):
-        return AgenteCerebro(self.it, self.semilla)
+        return AgenteCerebro(self.it, self.semilla, self.version)
 
     def fin(self) -> bool:
         return self.m.t >= self.pasos
@@ -596,7 +603,7 @@ def grabar(caso: str) -> dict:
             if t % cada_ex == 0:
                 ex.append([t, *[round(v.examinar(tm.copia(), d, n_ex), 4) for d in D_ex.values()]])
         o = v.m.paso(a, ag.spikes, ag.sinapsis)
-        if c.get("caidas") and any(h[1] == "guarda" for h in hechos) and v.m.t % 20 == 0:
+        if c.get("caidas") and (v.m.t >= c["caidas_desde"] if "caidas_desde" in c else any(h[1] == "guarda" for h in hechos)) and v.m.t % 20 == 0:
             fotos.append((v.m.t, (copy.deepcopy(v.m), tm.copia(), o, v.intento)))
         registro.append((a, float(ag.spikes), float(ag.sinapsis), float(o.E), float(ag.red.valor)))
         if tramo is not None and (v.m.t >= hasta or v.fin()):
@@ -613,7 +620,7 @@ def grabar(caso: str) -> dict:
     return {"caso": caso, "titulo": c["titulo"], "version": c.get("version", "0.6.0"), "semilla": v.semilla, "pasos": v.m.t, "comprobado": v.lo_comprobado(), "cada": CADA, "critico": r.periodo_critico,
             "actos": v.actos, "simbolos": {j: SIMBOLOS.get(j) for j in {f["juego"] for f in v.fases()}}, "ocultas": [int(n) for n in r.red.sizes[1:3]], "ejes": len(r.phi) - r.n_entrada - len(r.h),
             "fases": v.fases(), "intentos": {"t": b64(np.array([x[0] for x in intentos], np.uint32)), "r": b64(np.array([x[1] for x in intentos], np.uint8))},
-            "vida": {k: b64(np.rint(np.clip(np.array(x) * (1 if k == "estado" else 255), 0, 255)).astype(np.uint8)) for k, x in vida.items()}, "hechos": hechos, "ramas": ramas, "busca": busca, "maxima": maxima, "razones": razones, "caidas": caidas, "caidas_antes": c.get("caidas", 0),
+            "vida": {k: b64(np.rint(np.clip(np.array(x) * (1 if k == "estado" else 255), 0, 255)).astype(np.uint8)) for k, x in vida.items()}, "hechos": hechos, "ramas": ramas, "busca": busca, "maxima": maxima, "razones": razones, "caidas": caidas, "caidas_antes": c.get("caidas", 0), "caidas_desde": c.get("caidas_desde"),
             "examenes": {"nombres": [NOMBRES[n] for n in D_ex], "claves": list(D_ex), "abierta": ex, "guardadas": sabe, "pasos": n_ex}, "K": K, "final": c.get("mapas", False), "lugares": c.get("lugares", []), "tramos": tramos}
 
 
@@ -652,6 +659,9 @@ def cambiar(ag, cambio: str, letras: dict[str, int], grupos: list[dict]) -> str:
         for w in (red.ejes.W, red.ejes.lenta, *(z for r in red.ram.R for z in (r.pesos[k], r.lenta))):       # y las de siempre, que vuelven al notar un cambio
             w[:, a:b + 1] *= -1.0
         return "ubica la pelota de ese juego del otro lado"
+    if que == "examina":                        # las dos piezas de examinarse antes (suficiencia.py)
+        red.suf.mejorando = red.suf.ya = True
+        return "se examina antes"
     if que == "abrir":
         red.suf.poner(False)
         return "vuelve a aprender"
@@ -811,6 +821,9 @@ def pagina(caso: str) -> Path:
     q = SALIDA / f"{caso}_ysi.json"
     d["ysi"] = json.loads(q.read_text()) if q.exists() else []
     d["lugares"] = CASOS[caso].get("lugares", [])
+    d["caidas_nota"] = CASOS[caso].get("caidas_nota")
+    if "casos" in CASOS[caso]:
+        d["casos"] = CASOS[caso]["casos"]()
     f = SALIDA / f"{caso}.html"
     datos = json.dumps({**d, "lectura": CASOS[caso].get("lectura", []), "acierto": CASOS[caso].get("acierto")}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     f.write_text(PLANTILLA.read_text().replace("{{TITULO}}", f"{d['titulo']}: la red por dentro").replace("/*DATOS*/null", datos))
@@ -825,15 +838,44 @@ def vida_cuerpo(semilla: int, brazo: str = "cu_CR"):
     return VidaDesafios("familia_espejo_vuelve", semilla, medida, red=brazo, vuelve="familia_espejo")
 
 
+def vida_borde(semilla: int, brazo: str = "QMS"):
+    """CartPole con version07, el examen y los mapas (diag_cuerpo.py)."""
+    import diag_cuerpo as C
+    medida = Path(os.environ["TOMOGRAFO_MEDIDAS"]) / "results" / "pronto" / "carro" / brazo / f"s{semilla}.json"
+    return VidaSuelta("carro", semilla, 50_000, X.con_cuerpo(dict(C.V.X.CONDICIONES[f"cu_{brazo}"]), "carro"), medida)
+
+
+def cuatro_versiones() -> dict:
+    """Las cuatro versiones de diag_pronto.py en dos semillas: cuándo se cae y en qué estado está."""
+    wt = Path("/home/claude/wt")
+    B = [("0.7.0", "pronto", "base"), ("Con examen (QMS)", "pronto", "QMS"), ("Se examina antes (QMSA)", "pronto", "QMSA"), ("Candidata: además, no fallar es aprobar (QMSAVC)", "vieron", "QMSAVC")]
+    lee = lambda w, b, s: json.loads((wt / w / "results" / "pronto" / "carro" / b / f"s{s}.json").read_text())  # noqa: E731
+    cae = lambda r: [e[0] for e in r["episodios"] if e[2]]  # noqa: E731
+    sin = [sum(max(cae(lee(w, b, s)), default=0) <= 40_000 for s in range(316400, 316460)) for _, w, b in B]
+    return {"texto": "Las mismas dos semillas con la 0.7.0 y con tres versiones en estudio.",
+            "vidas": [{"titulo": t, "filas": [{"nombre": n, "caidas": cae(q := lee(w, b, s)), "modos": q["modos"]} for n, w, b in B]} for s, t in ((316421, "Esta vida, semilla 316421"), (316436, "Otra, semilla 316436"))],
+            "pie": f"En 60 vidas, las que no se caen en los últimos 10 000 pasos son {sin[0]}, {sin[1]}, {sin[2]} y {sin[3]}, en ese orden. Son vidas de diseño, ya leídas: orientan, no confirman."}
+
+
 CASOS = {
+    "borde": {"titulo": "CartPole: se cae por el borde", "version": "0.7.0 con examen (QMS)", "vida": lambda: vida_borde(316421), "caidas": 500, "caidas_desde": 15_193, "casos": cuatro_versiones,
+              "caidas_nota": "Si deja el azar recién 100 pasos antes de caerse, se salva solo en 2 de las 28.",
+              "tramos": [("Recién nacida", 0, 200), ("Donde la otra se examina", 15_100, 15_300), ("Una caída a mitad de la vida", 25_200, 25_290), ("Otra más", 36_430, 36_530), ("La última caída", 49_330, 49_480)],
+              "lectura": [
+                  ("En el paso 15 193 la otra versión se examina: deja de elegir al azar. Esta no, porque pide haber dejado de mejorar y siempre mejora un poco. No se examina en toda la vida.", 15_193),
+                  ("Las 28 caídas desde entonces son iguales: el palo está en pie y el carro se sale por un borde.", 25_286),
+                  ("Se va corriendo desde el comienzo del intento. La posición casi no pesa: en la última caída, sin poder verla, hace lo mismo durante 119 pasos.", 49_363),
+                  ("Lo que la salva es dejar el azar a tiempo. Repetidas las 28 caídas eligiendo siempre lo que prefiere desde que empieza el intento, no se cae en ninguna.", None),
+                  ("Examinándose en el paso 15 193 aprueba en el 20 362 y no se cae más en los 34 800 pasos que quedan. Es una sola vida.", None)]},
     "cuerpo": {"titulo": "Pong, aprendido al revés", "version": "0.7.0 en prueba, con un solo mapa de actos para todo el cuerpo (cu_CR)", "examen": 1400, "cada_examen": 1000, "mapas": True,
                "vida": lambda: vida_cuerpo(128370), "lugares": [{"nombre": "Atrapar", "desde": 0, "n": 9, "de": "izquierda", "a": "derecha"}, {"nombre": "Pong", "desde": 44, "n": 8, "de": "abajo", "a": "arriba"}],
                "tramos": [("Se dan vuelta los controles", 11_920, 12_060), ("Llega Pong", 22_640, 22_940), ("Domina Pong", 27_260, 27_400), ("Vuelve Atrapar", 39_060, 39_260), ("Final de la vida", 49_374, 49_474)],
                "lectura": [
+                   ("Dos errores que se compensan: usa los actos al revés y ubica la pelota de Pong al revés. Mientras están los dos juega perfecto; cuando corrige uno solo, pierde Pong.", None),
                    ("Se dan vuelta los controles. A los 24 pasos lo nota y cambia su mapa de actos: para ir a la izquierda hace «derecha». Está bien.", 11_995),
                    ("Llega Pong, con los controles derechos. El mapa sigue dado vuelta y no puede notarlo: Pong usa líneas que nunca vio, y no espera ningún efecto de sus actos.", 22_691),
                    ("En 300 pasos ya ubica la pelota de Pong, pero al revés: aprende de qué lado queda por lo que quiso hacer, y no por lo que hizo.", 22_930),
-                   ("Con las dos cosas al revés, juega perfecto y domina Pong.", 27_300),
+                   ("Con los dos errores a la vez, juega perfecto y domina Pong.", 27_300),
                    ("Vuelve Atrapar. A los 2 pasos nota que sus actos volvieron a ser los de siempre y endereza el mapa. Lo que sabe de Pong sigue al revés.", 39_116),
                    ("Desde ahí sabe Atrapar y el contrario, y Pong lo juega en contra: 28 % en el examen final. Con el mapa con que lo aprendió acertaría 95 %.", None),
                    ("Comprobado: si el mapa se endereza cuando empieza Pong, acierta lo mismo en los primeros 3 000 pasos y 100 % en el examen final. "
@@ -879,7 +921,7 @@ CASOS = {
 if __name__ == "__main__":
     if sys.argv[1] in ("--ysi", "--examen"):
         caso, q = sys.argv[2], SALIDA / f"{sys.argv[2]}_ysi.json"
-        nueva = ysi(caso, int(sys.argv[3]), sys.argv[4:]) if sys.argv[1] == "--ysi" else examen(caso, sys.argv[3], sys.argv[4:])
+        nueva = ysi(caso, int(sys.argv[3].split(":")[0]), sys.argv[4:], int((sys.argv[3].split(":") + ["3000"])[1])) if sys.argv[1] == "--ysi" else examen(caso, sys.argv[3], sys.argv[4:])
         ya = [x for x in (json.loads(q.read_text()) if q.exists() else []) if x["paso"] != nueva["paso"]]
         q.write_text(json.dumps(sorted([*ya, nueva], key=lambda x: x["paso"]), ensure_ascii=False, separators=(",", ":")))
         if (SALIDA / f"{caso}.json").exists():

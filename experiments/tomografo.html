@@ -135,6 +135,9 @@ summary { cursor: pointer; min-height: 32px; font-weight: 600; } details p { mar
 
   <section class="bloque" id="cajalec" aria-labelledby="hl"><h2 id="hl">Qué mirar en esta vida</h2><ol class="lectura" id="lectura"></ol></section>
 
+  <section class="bloque" id="cajacasos" aria-labelledby="hc"><h2 id="hc">La misma vida con cada versión</h2>
+    <p class="sec" id="ctexto"></p><div class="leyenda" id="cley"></div><div id="casos"></div><p class="sec" id="cpie" style="margin-top:8px"></p></section>
+
   <div class="mesa">
     <section class="bloque juego" aria-label="El juego y el acto">
       <canvas id="juego" height="200" role="img" aria-label="El juego en este paso"></canvas>
@@ -176,6 +179,7 @@ summary { cursor: pointer; min-height: 32px; font-weight: 600; } details p { mar
     <p class="dice" id="ytexto"></p>
     <div class="dos-vidas"><div><h2 id="yt0"></h2><canvas id="yj0" height="120" role="img" aria-label="Como fue"></canvas><div id="ya0"></div><p class="sec" id="yh0" style="min-height:2.9em"></p></div><div><h2 id="yt1"></h2><canvas id="yj1" height="120" role="img" aria-label="Con el cambio"></canvas><div id="ya1"></div><p class="sec" id="yh1" style="min-height:2.9em"></p></div></div>
     <label class="ypaso"><span id="yn"></span><input type="range" id="yr" min="0" value="0"></label>
+    <div id="cajapos"><p class="sec">Dónde está el carro, de borde a borde. Cada corte es un intento nuevo.</p><canvas id="ypos" height="120" role="img" aria-label="Posición del carro en las dos vidas"></canvas><div class="leyenda"><span><i style="border-color:var(--s2)"></i>Como fue</span><span><i style="border-color:var(--s1)"></i>Con el cambio</span></div></div>
     <canvas id="ytira" height="58" role="img" aria-label="Aciertos y fallos de las dos vidas"></canvas>
     <p class="sec" id="ypie"></p></section>
 
@@ -553,6 +557,20 @@ function condiciones() {
   if (pre && pre[3] === 1 && (pre[2] === 2 || pre[2] === 4) && z.alarma >= 1) pon("Abre el aprendizaje", `Dos fallos cercanos: alarma ${pc(z.alarma)}, el corte es 100\u00a0%.`);
   if (!c.children.length) $("cajacond").hidden = true;
 }
+// ------------------------------------------------------------------ la misma vida con otras versiones
+const MODO = [["Aprende, con azar", "--celda0"], ["Se examina: sin azar", "--cambia"], ["Ya sabe y elige lo que prefiere", "--s1"], ["Ya sabe, pero practica o elige con azar", "--base"]], modoDe = k => k === 0 ? 0 : k === 1 ? 1 : k === 3 ? 2 : 3;
+function dibujarCasos() {
+  const C = D.casos; $("cajacasos").hidden = !C; if (!C) return; const c = $("casos");
+  if (!c.children.length) {
+    $("ctexto").textContent = C.texto; $("cpie").textContent = C.pie; MODO.forEach(([n, v]) => { const s = el("span"), k = el("i"); k.style.cssText = `border-top:10px solid var(${v})`; s.append(k, n); $("cley").append(s); });
+    { const s = el("span"), k = el("i"); k.style.cssText = "border:0;width:3px;height:14px;background:var(--mal)"; s.append(k, "Se cae"); $("cley").append(s); }
+    C.vidas.forEach((v, m) => { c.append(el("h2", v.titulo)); c.lastChild.style.marginTop = "14px"; v.filas.forEach((f, k) => { const p = el("p", null, "sec"), n = f.caidas.filter(t => t > 40000).length; p.style.marginTop = "6px"; p.append(el("strong", f.nombre), `: ${n ? `${n} ${n === 1 ? "caída" : "caídas"}` : "ninguna caída"} en los últimos 10\u202f000 pasos`); const l = el("canvas"); l.id = `c${m}_${k}`; l.setAttribute("role", "img"); l.setAttribute("aria-label", `${f.nombre}, ${f.caidas.length} caídas en la vida`); c.append(p, l); }); });
+  }
+  C.vidas.forEach((v, m) => v.filas.forEach((f, k) => {
+    const [g, w, h] = lienzo(`c${m}_${k}`, 22), X = t => w * t / D.pasos;
+    f.modos.forEach(([t, q], j) => { g.fillStyle = css(MODO[modoDe(q)][1]); const b = j + 1 < f.modos.length ? f.modos[j + 1][0] : D.pasos; g.fillRect(X(t), 5, X(b) - X(t), h - 10); }); g.fillStyle = color.mal; f.caidas.forEach(t => g.fillRect(X(t) - 1, 0, 2, h));
+  }));
+}
 // ------------------------------------------------------------------ ¿y si…?
 const YS = (D.ysi || []).map(y => ({ ...y, brazos: y.brazos.map(b => ({ ...b, juego: y.juego, a: leer(b.a, Int8Array), quiso: leer(b.quiso || b.a, Int8Array), intento: leer(b.intento, Int8Array), pi: bytes(b.pi) })) }));
 let yq = 0, yb = 1, yi = 0;
@@ -567,6 +585,12 @@ function dibujarYsi() {
   [a, b].forEach((v, k) => { dibujarJuego("yj" + k, v, yi); barras("ya" + k, D.actos.map((n, m) => [n, v.pi[yi * A + m] / 255, m === v.quiso[yi]])); $("yh" + k).textContent = v.quiso[yi] === v.a[yi] ? `Hace «${D.actos[v.a[yi]]}».` : `Quiere «${D.actos[v.quiso[yi]]}» y hace «${D.actos[v.a[yi]]}».`; });
   const s = b.separa, ds = s == null ? -1 : s - y.paso;
   $("ytexto").textContent = s == null ? `En los ${N(y.pasos)} pasos medidos eligió siempre lo mismo.` : `Hacen algo distinto por primera vez en el paso ${y.titulo ? N(ds) + " del examen" : N(s)}` + (ds < M ? `: ${D.actos[a.a[ds]]} como fue, ${D.actos[b.a[ds]]} con el cambio.` : ".");
+  $("cajapos").hidden = y.juego !== "carro";
+  if (y.juego === "carro") {
+    const [g, w, h] = lienzo("ypos", 120), X = k => w * k / (M - 1), Y = p => h / 2 - p / 2.4 * (h / 2 - 8); g.lineWidth = 1; g.strokeStyle = color.mal; for (const p of [-2.4, 2.4]) { g.beginPath(); g.moveTo(0, Y(p)); g.lineTo(w, Y(p)); g.stroke(); } g.strokeStyle = color.linea; g.beginPath(); g.moveTo(0, Y(0)); g.lineTo(w, Y(0)); g.stroke();
+    [a, b].forEach((v, m) => { g.strokeStyle = m ? color.s1 : color.s2; g.lineWidth = 2; g.beginPath(); for (let k = 0; k < M; k++) { const p = v.cuadro[k][0]; g[k && Math.abs(p - v.cuadro[k - 1][0]) < 0.5 ? "lineTo" : "moveTo"](X(k), Y(p)); } g.stroke(); });
+    g.fillStyle = color.tinta; g.fillRect(X(yi), 0, 1.5, h);
+  }
   const [g, w, h] = lienzo("ytira", 58), X = t => w * (t - y.paso) / y.pasos;
   letra(g, 11, 500); g.textBaseline = "alphabetic"; [a, b].forEach((v, k) => { const y0 = 12 + 28 * k; g.fillStyle = color.tinta2; g.textAlign = "left"; g.fillText(k ? "Con el cambio" : "Como fue", 0, y0 - 2); v.intentos.forEach(([t, x]) => { g.fillStyle = x ? color.a2 : color.mal; g.fillRect(X(t) - 1, x ? y0 + 7 : y0 + 1, 2, x ? 7 : 13); }); });
   g.fillStyle = color.tinta; g.fillRect(X(y.paso + yi), 0, 1.5, h);
@@ -606,7 +630,7 @@ $("titulo").textContent = D.titulo;
 $("sub").textContent = `La red por dentro, paso a paso. Versión ${D.version}, semilla ${D.semilla}. La vida grabada es idéntica a la medida.`;
 $("fuente").textContent = `Es una vida real de la red, sin nada simulado para la página. Se comprobó contra la que midió el núcleo: ${D.comprobado}.`;
 [[D.acierto || "Acierto en los últimos 40 intentos", "--tinta"], ["Evidencia de que lo que sabe alcanza. Al llegar a 100 % lo guarda y deja de aprender, hasta que vuelve a fallar", "--cambia"]].forEach(([n, c]) => { const s = el("span"), k = el("i"); k.style.borderColor = `var(${c})`; s.append(k, n); $("leyvida").append(s); });
-if ((D.caidas || []).length) { const n = D.caidas.length, a = D.caidas.filter(c => c[1]).length; $("caidas").textContent = `Triángulos: las ${n} caídas desde que lo dio por sabido. ${a} ${a === 1 ? "fue" : "fueron"} por azar (triángulo vacío): repetida la vida desde ${D.caidas_antes} pasos antes, o desde el comienzo del intento, pero eligiendo siempre su acto preferido, no cae. En las otras ${n - a} cae igual.`; }
+if ((D.caidas || []).length) { const n = D.caidas.length, a = D.caidas.filter(c => c[1]).length; $("caidas").textContent = `Triángulos: las ${n} caídas desde ${D.caidas_desde ? "el paso " + N(D.caidas_desde) : "que lo dio por sabido"}. ${a === n ? "Todas son" : `${a} ${a === 1 ? "fue" : "fueron"}`} por azar (triángulo vacío): repetida la vida desde ${D.caidas_antes >= 500 ? "el comienzo del intento" : `${D.caidas_antes} pasos antes, o desde el comienzo del intento`}, pero eligiendo siempre su acto preferido, no cae.${a === n ? "" : ` En las otras ${n - a} cae igual.`} ${D.caidas_nota || ""}`; }
 TR.forEach((t, k) => { const b = el("button", t.nombre); b.append(el("small", `pasos ${N(t.t0)} a ${N(t.t0 + t.T)}`)); b.onclick = () => { parar(); tramo(k); }; $("tramos").append(b); });
 if (!D.lectura.length) $("cajalec").hidden = true;
 D.lectura.forEach(([x, t]) => { const l = el("li"); l.append(el("p", x.replace(/(\d) (?=\d{3})/g, "$1\u202f").replace(/ %/g, "\u00a0%"))); if (t != null) { const b = el("button", "Ir al paso " + N(t)); b.onclick = () => { alPaso(t); document.querySelector(".mesa").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }; l.append(b); } $("lectura").append(l); });
@@ -621,10 +645,10 @@ addEventListener("scroll", () => globo(null), { passive: true });
 document.addEventListener("keydown", e => { if (/SELECT|BUTTON|SUMMARY/.test(e.target.tagName) && e.key === " ") return; if (e.target.tagName === "SELECT") return; const k = { ArrowRight: () => ir_(i + 1), ArrowLeft: () => ir_(i - 1), " ": () => $("va").onclick() }[e.key]; if (k) { e.preventDefault(); if (e.key !== " ") parar(); k(); } });
 $("tabla").parentElement.ontoggle = tabla;
 const oscuro = () => document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "oscuro" : matchMedia("(prefers-color-scheme: dark)").matches;
-const repinta = () => { colores(); dibujarYsi(); $("tema").textContent = oscuro() ? "Claro" : "Oscuro"; prepararTira(); todo(); };
+const repinta = () => { colores(); dibujarCasos(); dibujarYsi(); $("tema").textContent = oscuro() ? "Claro" : "Oscuro"; prepararTira(); todo(); };
 $("tema").onclick = () => { document.documentElement.dataset.tema = oscuro() ? "claro" : "oscuro"; repinta(); };
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repinta);
-let ancho = innerWidth; addEventListener("resize", () => { if (innerWidth !== ancho) { ancho = innerWidth; todo(); dibujarYsi(); } });
+let ancho = innerWidth; addEventListener("resize", () => { if (innerWidth !== ancho) { ancho = innerWidth; todo(); dibujarCasos(); dibujarYsi(); } });
 colores(); const llega = new URLSearchParams(location.hash.slice(1)).get("paso"); tramo(0); repinta(); if (llega) alPaso(+llega);
 </script>
 </body>
