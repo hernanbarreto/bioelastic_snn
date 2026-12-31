@@ -1830,6 +1830,22 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 
 - **Acrobot: sin pérdida demostrada, con un indicio en contra.** 300 pares, semillas 141600 a 141899, IC del 97.5 %. Lo dominan las 300, en 4 800 pasos contra 4 868 (+68 [−181, 316]). El retorno final baja de −103.8 a −107.5 (−3.7 [−7.9, 0.5]) y terminan sin fallos 94.3 % contra 96.3 % (−2.0 puntos [−5.8, 1.8]). **Quedan en una solución lenta, de más de 130 pasos, 38 vidas contra 22:** 33 solo con las juntas y 17 solo con la 0.6.0, prueba exacta p 0.033, que no llega al 97.5 % de confianza. En diseño el mapa ya había perdido retorno acá, así que lo más probable es que haya una pérdida chica. Viene de la onda y de averiguar: los turnos, lo nunca visto y los actos no cambian ninguna vida.
 - **Atrapar: gana y no pierde nada de forma demostrada.** 300 pares, IC del 97.5 %. Lo domina en 2 044 pasos contra 3 072 (−1 028 [−1 161, −895]), acierta 0.990 contra 0.983 en el último quinto (+0.007 [0.006, 0.008]) y gasta 9 % menos por paso. Ninguna vida termina sin fallos, igual que antes.
+- **CartPole: no pierde nada de forma demostrada, y sigue sin sostenerse.** 200 pares. Lo dominan 178 contra 166 (+6 puntos [−2, 14]), en 31 850 pasos contra 33 260 (−1 409 [−3 939, 1 120]); retorno final 461.4 contra 460.1 (+1.3 [−0.9, 3.6]). Terminan sin fallos 11.5 % en las dos.
+- **Pong con un cruce que cambia la regla: empata.** 100 pares. Domina la regla nueva en 6 089 pasos contra 6 229 (−140 [−845, 565]) y al volver acierta 0.997 contra 0.998. Volver a dominar la primera tarda 376 pasos más [−129, 880], sin demostrarse.
+- **El examen final, corregido.** Al abrir una rama el marco olvida qué líneas se encienden juntas y vuelve a anotarlas; la copia congelada del examen abría ramas y no volvía a anotar. Eso no le pasa a la red viva, y anotar lo que se ve no cambia pesos. Criterios en `experiments/examen_percibe_criterios.json`, subidos antes de correr; las mismas semillas, 2 200 vidas repetidas e idénticas a las guardadas. El README lleva esta medida; acá van las dos:
+
+| Sabe al terminar la vida | 0.6.0, las dos medidas | Juntas, examen de siempre | Juntas, corregido | Juntas menos la 0.6.0, corregido |
+|---|---|---|---|---|
+| Familia del espejo, Atrapar | 0.111 | 0.507 | **0.702** | +0.591 [0.527, 0.656] |
+| Familia del espejo, vidas que saben los dos opuestos | 4 | 73 | **123** | de 200 |
+| La vuelta, el espejo | 0.612 | 0.778 | 0.804 | +0.192 [0.117, 0.266] |
+| La vuelta, Atrapar | 0.891 | 0.968 | 0.972 | +0.081 [0.052, 0.110] |
+| **La vuelta, Pong** | **0.985** | 0.912 | 0.911 | **−0.074 [−0.109, −0.038]** |
+| La vuelta, vidas con menos de 0.5 en Pong | 0 | 23 | 22 | de 200 |
+
+  - **La pérdida de Pong en la vuelta no era del examen:** queda igual.
+  - En la 0.6.0 el promedio de ningún juego cambia. En las juntas, las familias sin espejo y la secuencia cambian 0.007 o menos, sin demostrarse. Atrapar en la familia del espejo es lo que más se mueve: +0.196 [0.142, 0.249].
+  - **La corrección favorece a la 0.7.0,** porque solo a ella le cambia el resultado; por eso se publican las dos. Tampoco corregido predice cómo vuelve la red viva a Atrapar: correlación 0.04.
 - **Bancos con la 0.7.0**, contra la 0.6.0 en las mismas semillas, IC del 97.5 % (`experiments/bancos07_criterios.json`, rama `agent/v070`):
 
 | Banco | n | 0.6.0 | 0.7.0 | Diferencia |
