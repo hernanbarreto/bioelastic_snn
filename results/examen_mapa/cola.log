@@ -431,3 +431,4 @@ familia_espejo_vuelven cu_QMSA 380142 [('atrapar mudo', 11899, True, 0.889), ('a
 familia_espejo_vuelven cu_base 380143 [('atrapar mudo', 11485, True, 0.929), ('atrapar espejo mudo', 10360, True, 0.943), ("pong' mudo", 15590, True, 0.967), ('atrapar espejo mudo', 12664, True, 0.967), ('atrapar mudo', 10630, True, 0.99), ("pong' mudo", 15166, True, 0.994)] 5.8 s
 experiments/cola_examen_mapa.sh: line 1: kill: (20582) - No such process
 Terminated
+w4, QMS: vidas idénticas a las del examen confirmado
