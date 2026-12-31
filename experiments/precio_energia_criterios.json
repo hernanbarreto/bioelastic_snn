@@ -8,7 +8,9 @@
   "precio_doble": "los dos al doble",
   "precio_x4": "los dos por cuatro",
   "spike_doble": "solo el spike al doble",
-  "sinapsis_doble": "solo la sinapsis al doble"
+  "sinapsis_doble": "solo la sinapsis al doble",
+  "precio_1_25": "los dos por 1.25",
+  "precio_1_5": "los dos por 1.5"
  },
  "mundos": {
   "w4": {
@@ -21,12 +23,16 @@
     "precio_doble",
     "precio_x4",
     "spike_doble",
-    "sinapsis_doble"
+    "sinapsis_doble",
+    "precio_1_25",
+    "precio_1_5"
    ],
    "menos": {
     "precio_x4": 600,
     "spike_doble": 600,
-    "sinapsis_doble": 600
+    "sinapsis_doble": 600,
+    "precio_1_25": 1000,
+    "precio_1_5": 1000
    },
    "pares": [
     [
@@ -48,6 +54,14 @@
     [
      "sinapsis_doble",
      "vigente"
+    ],
+    [
+     "precio_1_25",
+     "vigente"
+    ],
+    [
+     "precio_1_5",
+     "vigente"
     ]
    ]
   }
@@ -65,5 +79,11 @@
   "entre_medio": "si no, se informa el intervalo y se dice que depende algo",
   "por_cuatro": "con 600 vidas, solo describe: dónde se cae. Lo mismo las de un solo precio: dicen cuál de los dos pesa más"
  },
- "miradas": "una, con la tanda completa"
+ "miradas": "una, con la tanda completa",
+ "enmienda_1": {
+  "cuando": "2026-12-31, antes de la primera vida de medición",
+  "que": "dos precios intermedios, por 1.25 y por 1.5, con 1 000 vidas cada uno",
+  "por_que": "al probar el lector con 4 vidas piloto (2090400 a 2090403) murieron 3 al doble de precio. Si el doble la mata, lo que falta saber es dónde empieza a caer. Los criterios de la mitad y del doble no cambian",
+  "decide": "los dos nuevos solo describen la curva"
+ }
 }

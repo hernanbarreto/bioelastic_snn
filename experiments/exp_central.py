@@ -36,7 +36,7 @@ BRAZOS = {
 for _b, _k in BRAZOS.items():                                            # el parecido entre lo que sube y lo que baja se anota cada 1 000 pasos; no cambia la vida
     X.CONDICIONES["c_" + _b] = {**BASE, **_k, "mide_vuelta": 1000}
 X.CONDICIONES["c_unica"] = {**SIN_RAMAS, "compuerta": "siempre"}         # siempre abierta y un solo juego de pesos: ninguna rama guarda nada
-PRECIOS = {"precio_medio": (0.5, 0.5), "precio_doble": (2.0, 2.0), "precio_x4": (4.0, 4.0), "spike_doble": (2.0, 1.0), "sinapsis_doble": (1.0, 2.0)}
+PRECIOS = {"precio_medio": (0.5, 0.5), "precio_1_25": (1.25, 1.25), "precio_1_5": (1.5, 1.5), "precio_doble": (2.0, 2.0), "precio_x4": (4.0, 4.0), "spike_doble": (2.0, 1.0), "sinapsis_doble": (1.0, 2.0)}
 PARTES = {"idea": "idea_central", "precio": "precio_energia", "vuelta": "vuelta"}
 GUIONES = (*V.GUIONES, V.VUELVE)
 
@@ -149,6 +149,24 @@ def donde(sal, m: str, b: str):
     return (RAIZ / "results" / PARTES["idea"] if b == "vigente" and sal.name != "piloto" else sal) / m / b
 
 
+def wilson(k: int, n: int, z: float = 1.96) -> list[float]:
+    p, d = k / n, 1 + z * z / n
+    c, h = (p + z * z / (2 * n)) / d, z * np.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / d
+    return [float(c - h), float(c + h)]
+
+
+def angulos(V_: dict) -> dict:
+    """En grados, entre lo que sube y lo que baja, por capa: al nacer, a los 4 000 pasos, a la mitad y al final de la vida, y la diferencia final menos nacer."""
+    g = lambda c: float(np.degrees(np.arccos(np.clip(c, -1.0, 1.0))))  # noqa: E731
+    L = [r["vuelta"] for r in V_.values() if r.get("vuelta")]
+    out = {}
+    for c in range(len(L[0][0][1])) if L else ():
+        A = np.array([[g(v[0][1][c]), g(v[min(4, len(v) - 1)][1][c]), g(v[len(v) // 2][1][c]), g(v[-1][1][c])] for v in L])
+        out[f"capa {c + 1} con {c + 2}"] = {**{q: {"media": float(x.mean()), "p10": float(np.percentile(x, 10)), "p90": float(np.percentile(x, 90))} for q, x in zip(("nacer", "4000", "mitad", "final"), A.T)},
+                                            "final_menos_nacer": X.ic(A[:, 3] - A[:, 0]), "n": len(A)}
+    return out
+
+
 def leer(parte: str, m: str, S, pares, sal, escribir: bool = True, w: dict | None = None) -> dict:
     B, w = list(dict.fromkeys(b for p in pares for b in p)), w or {}
     D = {b: {s: json.loads(f.read_text()) for s in cuantas(w, b, S) if (f := donde(sal, m, b) / f"s{s}.json").exists()} for b in B}
@@ -157,6 +175,18 @@ def leer(parte: str, m: str, S, pares, sal, escribir: bool = True, w: dict | Non
     M, out = {b: medidas(m, v) for b, v in D.items()}, {"n": len(S), "media": {}, "pares": {}}
     for b in B:
         out["media"][b] = {k: float(np.nanmean(list(v[0].values()))) for k, v in M[b].items()}
+    out["angulos"] = {b: z for b in B if (z := angulos(D[b]))}
+    for b, z in out["angulos"].items():
+        for c, q in z.items():
+            print(f"   ángulo {b:10s} {c}: " + ", ".join(f"{k} {q[k]['media']:.1f} [{q[k]['p10']:.0f}, {q[k]['p90']:.0f}]" for k in ("nacer", "4000", "mitad", "final"))
+                  + f"; final menos nacer [{q['final_menos_nacer'][0]:+.1f}, {q['final_menos_nacer'][1]:+.1f}]")
+    if m == "w4":
+        out["sobreviven"] = {}
+        for b in B:
+            k, n = sum(r["muere"] == 0 for r in D[b].values()), len(D[b])
+            causas = [r["causa"] for r in D[b].values() if r["muere"]]
+            out["sobreviven"][b] = {"de": n, "sobreviven": k / n, "wilson95": wilson(k, n), "causas": {str(c): causas.count(c) for c in set(causas)}}
+            print(f"   {b}: sobreviven {k} de {n}, {100 * k / n:.1f} % {[round(100 * x, 1) for x in wilson(k, n)]}", out["sobreviven"][b]["causas"])
     for a, b in pares:
         q = out["pares"][f"{a} contra {b}"] = {}
         for k, (x, signo, prop) in M[a].items():
