@@ -299,3 +299,7 @@ sesion 140097 {'largo': 5.786, 'tasa': 0.853, 'golpes': 81, 'errores': 14} 0.3 s
 sesion 140098 {'largo': 40.0, 'tasa': 0.976, 'golpes': 80, 'errores': 2} 0.3 s
 sesion 140099 {'largo': 3.579, 'tasa': 0.782, 'golpes': 68, 'errores': 19} 0.3 s
 breakout 140300 {'ladrillos': 10.79, 'criterio': True, 'pasos': 47858.0, 'episodios': 4224, 'sin_red': 0.401} 20.4 s
+On branch agent/v070
+Your branch is up to date with 'origin/agent/v070'.
+
+nothing to commit, working tree clean
