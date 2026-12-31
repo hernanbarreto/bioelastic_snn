@@ -1752,7 +1752,7 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 | **Sabe Pong al terminar la vida** | **0.985** | 0.984 | 0.947 | **0.912** | **−0.073 [−0.108, −0.037]** |
 
   - **Queda sin resolver:** 121 de 200 vidas no llegan a 0.8 en los primeros 40, y 44 aciertan 2 o menos de los primeros 10 (con la 0.6.0, 179). Una de las 200 no vuelve a dominar Atrapar; con la 0.6.0 lo dominan todas.
-  - **Pérdida demostrada de las juntas: Pong después de que vuelve Atrapar.** En el examen del final aciertan menos de 0.5 en 23 de 200 vidas, contra ninguna de la 0.6.0, 4 de ubicarse solo, 1 del mapa y 11 de los actos solos. Los actos solos también pierden (−0.038 [−0.064, −0.011]). En la familia del espejo, que termina en Pong, no aparece. La primera lectura de este mundo no traía lo que sabe al terminar la vida; se agregó después, sin tocar las vidas.
+  - **Pérdida demostrada de las juntas: Pong después de que vuelve Atrapar.** En el examen del final aciertan menos de 0.5 en 23 de 200 vidas, contra ninguna de la 0.6.0, 4 de ubicarse solo, 1 del mapa y 11 de los actos solos. Los actos solos también pierden (−0.038 [−0.064, −0.011]). En la familia del espejo, que termina en Pong, no aparece. Contado aparte, en 20 de las 23 la rama de Pong se guardó después de notar el cambio de actos, con el mapa equivocado. La primera lectura de este mundo no traía lo que sabe al terminar la vida; se agregó después, sin tocar las vidas.
   - **El mapa sin los actos pierde al volver:** `nunca_visto` baja los primeros 40 de 0.309 a 0.228 (−0.081 [−0.122, −0.040]) contra ubicarse solo, y contra la 0.6.0 mejora menos sobre su primera vez (−0.063 [−0.106, −0.020]). Con los actos no aparece: juntas contra actos solos, +0.043 [−0.022, 0.109].
   - **El examen congelado sigue sin predecir la vuelta de las juntas:** correlación 0.08; de las 128 vidas en que da menos de 0.8, 52 vuelven con 0.8 o más.
 
@@ -1767,7 +1767,7 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 | Permutados, pasos hasta dominar | 6 091 | 3 634 | 960 | **676** | −5 415 [−5 790, −5 040] |
 | Permutados, primeros 40 al volver | 0.473 | 0.636 | 0.947 | 0.941 | +0.468 [0.415, 0.522] |
 
-  Con dos permutados queda en duda si juntas dan al volver lo mismo que los actos solos: −0.006 [−0.048, 0.036] y 299 pasos antes [−209, 806]. Lleva la única ampliación escrita, 100 pares.
+  Con dos permutados queda en duda si juntas dan al volver lo mismo que los actos solos: −0.006 [−0.048, 0.036] y 299 pasos antes [−209, 806]. **La ampliación escrita lo resuelve**, 200 pares, semillas 162000 a 162199: al volver aciertan lo mismo (+0.008 [−0.018, 0.034]) y vuelven a dominar 298 pasos antes [22, 573]. Contra la 0.6.0, con los 200: al cambiar 0.194 → 0.957, al volver 0.447 → 0.952, y domina el cambiado en 575 pasos contra 6 096. Sigue sin haber pérdidas demostradas.
 
 - **La familia sin símbolo: empata en el total y pierde en el tercer juego.** Atrapar, CartPole y Pong en líneas nuevas; 200 pares, semillas 164400 a 164599. La diferencia es juntas menos la 0.6.0:
 
@@ -1824,4 +1824,39 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 
   Dentro del mapa, sumar los turnos y lo nunca visto a la onda baja el nivel 0.12 [0.03, 0.21].
 
-**Limitaciones.** Falta Breakout con la 0.6.0. Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.
+- **Acrobot: sin pérdida demostrada, con un indicio en contra.** 300 pares, semillas 141600 a 141899, IC del 97.5 %. Lo dominan las 300, en 4 800 pasos contra 4 868 (+68 [−181, 316]). El retorno final baja de −103.8 a −107.5 (−3.7 [−7.9, 0.5]) y terminan sin fallos 94.3 % contra 96.3 % (−2.0 puntos [−5.8, 1.8]). **Quedan en una solución lenta, de más de 130 pasos, 38 vidas contra 22:** 33 solo con las juntas y 17 solo con la 0.6.0, prueba exacta p 0.033, que no llega al 97.5 % de confianza. En diseño el mapa ya había perdido retorno acá, así que lo más probable es que haya una pérdida chica. Viene de la onda y de averiguar: los turnos, lo nunca visto y los actos no cambian ninguna vida.
+- **Atrapar: gana y no pierde nada de forma demostrada.** 300 pares, IC del 97.5 %. Lo domina en 2 044 pasos contra 3 072 (−1 028 [−1 161, −895]), acierta 0.990 contra 0.983 en el último quinto (+0.007 [0.006, 0.008]) y gasta 9 % menos por paso. Ninguna vida termina sin fallos, igual que antes.
+- **CartPole: no pierde nada de forma demostrada, y sigue sin sostenerse.** 200 pares. Lo dominan 178 contra 166 (+6 puntos [−2, 14]), en 31 850 pasos contra 33 260 (−1 409 [−3 939, 1 120]); retorno final 461.4 contra 460.1 (+1.3 [−0.9, 3.6]). Terminan sin fallos 11.5 % en las dos.
+- **MountainCar: sin diferencias demostradas, con la estabilidad en duda.** 100 pares. Lo dominan las 100, en 13 650 pasos contra 14 230 (−573 [−3 320, 2 174]); retorno final −131.1 contra −133.6 (+2.5 [−1.3, 6.2]). Terminan sin fallos 84 contra 92 de 100 (−8 puntos [−18, 2]). En Acrobot baja igual, 94.3 % contra 96.3 %. Ninguna de las dos se demuestra; van para el mismo lado, y cuesta más verlo con 100 pares. Los turnos, lo nunca visto y los actos no cambian ninguna vida: si hay pérdida, viene de la onda o de averiguar.
+- **Pong con un cruce que cambia la regla: empata.** 100 pares. Domina la regla nueva en 6 089 pasos contra 6 229 (−140 [−845, 565]) y al volver acierta 0.997 contra 0.998. Volver a dominar la primera tarda 376 pasos más [−129, 880], sin demostrarse.
+- **El examen final, corregido.** Al abrir una rama el marco olvida qué líneas se encienden juntas y vuelve a anotarlas; la copia congelada del examen abría ramas y no volvía a anotar. Eso no le pasa a la red viva, y anotar lo que se ve no cambia pesos. Criterios en `experiments/examen_percibe_criterios.json`, subidos antes de correr; las mismas semillas, 2 200 vidas repetidas e idénticas a las guardadas. El README lleva esta medida; acá van las dos:
+
+| Sabe al terminar la vida | 0.6.0, las dos medidas | Juntas, examen de siempre | Juntas, corregido | Juntas menos la 0.6.0, corregido |
+|---|---|---|---|---|
+| Familia del espejo, Atrapar | 0.111 | 0.507 | **0.702** | +0.591 [0.527, 0.656] |
+| Familia del espejo, vidas que saben los dos opuestos | 4 | 73 | **123** | de 200 |
+| La vuelta, el espejo | 0.612 | 0.778 | 0.804 | +0.192 [0.117, 0.266] |
+| La vuelta, Atrapar | 0.891 | 0.968 | 0.972 | +0.081 [0.052, 0.110] |
+| **La vuelta, Pong** | **0.985** | 0.912 | 0.911 | **−0.074 [−0.109, −0.038]** |
+| La vuelta, vidas con menos de 0.5 en Pong | 0 | 23 | 22 | de 200 |
+
+  - **La pérdida de Pong en la vuelta no era del examen:** queda igual.
+  - En la 0.6.0 el promedio de ningún juego cambia. En las juntas, las familias sin espejo y la secuencia cambian 0.007 o menos, sin demostrarse. Atrapar en la familia del espejo es lo que más se mueve: +0.196 [0.142, 0.249].
+  - **La corrección favorece a la 0.7.0,** porque solo a ella le cambia el resultado; por eso se publican las dos. Tampoco corregido predice cómo vuelve la red viva a Atrapar: correlación 0.04.
+- **Bancos con la 0.7.0**, contra la 0.6.0 en las mismas semillas, IC del 97.5 % (`experiments/bancos07_criterios.json`, rama `agent/v070`):
+
+| Banco | n | 0.6.0 | 0.7.0 | Diferencia |
+|---|---|---|---|---|
+| Esquivar, acierto en el último quinto | 100 | 0.927 | **0.983** | +0.057 [0.054, 0.059] |
+| Esquivar, pasos hasta el dominio, media | 100 | 8 975 | **2 269** | −6 706 [−8 033, −5 379] |
+| Buscar, acierto en el último quinto | 100 | 0.778 | **0.927** | +0.148 [0.123, 0.174] |
+| Buscar, pasos hasta el dominio, media | 100 | 14 510 | **5 440** | −9 070 [−10 283, −7 857] |
+| Pong, minutos 5 a 20, acierto | 100 | 0.855 | **0.914** | +0.059 [0.033, 0.084] |
+| Pong, golpes por pelota perdida, media | 100 | 9.6 | **20.2** | +10.6 [5.2, 16.0] |
+| Breakout de MinAtar, ladrillos por episodio al final | 30 | 8.6 | 8.3 | −0.3 [−1.9, 1.3] |
+| Breakout, pasos hasta 3 ladrillos por episodio, media | 30 | 78 860 | 89 020 | +10 160 [−6 240, 26 570] |
+
+  En Breakout no cambia nada de forma demostrada: 29 de 30 vidas pasan el umbral de 3 ladrillos, contra 30.
+  En Buscar la 0.7.0 lleva además el peso del marco repartido entre los dos ejes; no se separó cuánto pone cada cosa.
+
+**Limitaciones.** Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.
