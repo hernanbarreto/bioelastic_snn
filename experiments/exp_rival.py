@@ -108,37 +108,59 @@ def parejas(juego: str, S, b: str, sal: Path) -> None:
         print(juego, s, flush=True)
 
 
+def mitad(juego: str, ep, g) -> dict:
+    """Lo que hace con esos intentos (dos_redes_criterios.json)."""
+    e, u = np.array(ep), np.array(ep)[:, 2] == 1
+    fin = u & (e[:, 0] >= 1.5 * MITAD[juego])
+    return {"pasos": float(e[:, 1].sum() / max(u.sum(), 1)), "energia": float(np.sum(g) / max(u.sum(), 1)), "llega": float(u.mean()),
+            "llega_peor": float(min(u[i:i + 50].mean() for i in range(0, max(len(u) - 49, 1), 10))), "trabadas": float(not fin.any() or np.median(e[fin, 1]) > 130)}
+
+
 def leer_parejas(juego: str, S, b: str, sal: Path) -> None:
-    m, L = MITAD[juego], []
+    m, F, reparte = MITAD[juego], [], []
     for s in S:
         A = json.loads((sal / juego / b / "pareja" / f"s{s}.json").read_text())
         ep = [np.array(r["ep"])[r["desde"]:] for r in A]
         n = min(map(len, ep))
-        q = [np.where(e[:n, 2] == 1, e[:n, 1], 10**6) for e in ep]                  # carrera por carrera; el que no llega no gana
-        fin = slice(-n // 4, None)
-        fila = {"tarda_solas": [], "tarda": [], "llega": [], "llega_solas": [], "premios": [], "reposo": []}
+        q = [np.where(e[:n, 2] == 1, e[:n, 1], 10**6) for e in ep]                  # carrera por carrera; la que no llega no gana
+        cobra = [float(((q[i] < 10**6) & (q[i] <= q[1 - i]))[-n // 4:].mean()) for i in (0, 1)]
+        reparte.append((max(cobra), min(cobra)))
+        fila = []
         for i, r in enumerate(A):
-            sola = medir(juego, json.loads((sal / juego / b / "nadie" / f"s{r['semilla']}.json").read_text()))
-            llego = q[i][fin] < 10**6
-            fila["tarda"].append(float(np.median(q[i][fin][llego])) if llego.any() else np.inf)
-            fila["llega"].append(float(llego.mean()))
-            fila["premios"].append(float((llego & (q[i][fin] <= q[1 - i][fin])).mean()))
-            fila["tarda_solas"].append(sola["tarda"])
-            fila["llega_solas"].append(sola["llega"])
-            fila["reposo"].append(reposo(r, m, 2 * m))
-        L.append(fila)
-        print(s, {k: [round(x, 3) for x in v] for k, v in fila.items()})
-    a = {k: np.array([f[k] for f in L]) for k in L[0]}
-    for k, x, y in (("tarda", "tarda", "tarda_solas"), ("llega", "llega", "llega_solas")):
-        for n, g in (("las dos", lambda v: v.mean(1)), ("la que largaba más lenta", lambda v: v[np.arange(len(v)), a["tarda_solas"].argmax(1)]), ("la más rápida", lambda v: v[np.arange(len(v)), a["tarda_solas"].argmin(1)])):
-            d = g(a[x]) - g(a[y])
-            i = X.ic(d[np.isfinite(d)])
-            print(f"{juego} {b} {k}, {n}: {np.median(g(a[x])):.4g} contra {np.median(g(a[y])):.4g} solas; diferencia media {d[np.isfinite(d)].mean():+.4g} [{i[0]:+.4g}, {i[1]:+.4g}], n {np.isfinite(d).sum()} de {len(d)}")
+            sola = json.loads((sal / juego / b / "nadie" / f"s{r['semilla']}.json").read_text())
+            e, g = np.array(sola["ep"]), np.diff([0.0, *sola["gastado"]])
+            v = e[:, 0] >= m
+            fila.append((medir(juego, sola)["tarda_antes"], mitad(juego, ep[i], np.diff([0.0, *r["gastado"]])[r["desde"]:]), mitad(juego, e[v], g[v])))
+        F.append(sorted(fila, key=lambda x: -x[0]))                                # primero, la que en la primera mitad tardaba más
+    for n, de in (("las dos", (0, 1)), ("la que tardaba más", (0,)), ("la que tardaba menos", (1,))):
+        for k in ("pasos", "trabadas", "energia", "llega", "llega_peor"):
+            x, y = (np.array([np.mean([f[i][c][k] for i in de]) for f in F]) for c in (1, 2))
+            i = X.ic(x - y)
+            print(f"{juego} {b} {n:21s} {k:10s} en pareja {x.mean():.4g}  solas {y.mean():.4g}  diferencia {np.mean(x - y):+.4g} [{i[0]:+.4g}, {i[1]:+.4g}]  n {len(F)}")
+    r = np.array(reparte)
+    print(f"cobran, del último cuarto: la que más {r[:, 0].mean():.2f}, la que menos {r[:, 1].mean():.2f}; una se queda con más del 90 % y la otra con menos del 10 % en {int(((r[:, 0] > .9) & (r[:, 1] < .1)).sum())} de {len(r)}")
+
+
+def senal(juego: str, S, b: str, sal: Path) -> None:
+    """¿Tienen las trabadas algún motivo propio para buscar?"""
+    x, y, nunca = [], [], []
+    for s in S:
+        r = json.loads((sal / juego / b / "nadie" / f"s{s}.json").read_text())
+        e, g = np.array(r["ep"]), np.diff([0.0, *r["gastado"]])
+        u = e[:, 2] == 1
+        c = g[u & (e[:, 0] >= 120_000) & (e[:, 0] < 200_000)]
+        x.append(np.mean(c < 0.7 * np.median(c)))
+        y.append(np.median(e[u & (e[:, 0] >= 300_000), 1]) > 130)
+        nunca.append(not (u & (e[:, 0] > 30_000) & (e[:, 1] <= 110)).any())
+    x, y, nunca, z = np.array(x), np.array(y), np.array(nunca), np.random.default_rng(0)
+    auc = lambda i: np.mean([(a > x[i][~y[i]]).mean() + 0.5 * (a == x[i][~y[i]]).mean() for a in x[i][y[i]]])  # noqa: E731
+    B = [auc(i) for _ in range(4000) if 0 < y[i := z.integers(len(x), size=len(x))].sum() < len(x)]
+    print(f"señal, {len(x)} vidas, {y.sum()} trabadas: AUC {auc(np.arange(len(x))):.2f} [{np.percentile(B, 1.25):.2f}, {np.percentile(B, 98.75):.2f}]; medias {x[y].mean():.4f} y {x[~y].mean():.4f}; nunca en 110 o menos: {nunca[y].sum()} de {y.sum()} trabadas, {nunca[~y].sum()} de las demás")
 
 
 if __name__ == "__main__":
-    if sys.argv[1] in ("parejas", "leer_parejas"):
-        {"parejas": parejas, "leer_parejas": leer_parejas}[sys.argv[1]](sys.argv[2], range(int(sys.argv[3]), int(sys.argv[4])), sys.argv[5], Path(sys.argv[6]))
+    if sys.argv[1] in ("parejas", "leer_parejas", "senal"):
+        {"parejas": parejas, "leer_parejas": leer_parejas, "senal": senal}[sys.argv[1]](sys.argv[2], range(int(sys.argv[3]), int(sys.argv[4])), sys.argv[5], Path(sys.argv[6]))
     if sys.argv[1] == "leer":
         leer(sys.argv[2], range(int(sys.argv[3]), int(sys.argv[4])), sys.argv[5].split(","), Path(sys.argv[6]))
     if sys.argv[1] == "correr":

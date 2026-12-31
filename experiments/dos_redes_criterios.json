@@ -1,0 +1,15 @@
+{
+ "cuando": "2026-12-31, antes de correr ninguna vida con estas semillas",
+ "que": "dos redes iguales en el mismo mundo de Acrobot: viven solas la primera mitad y en la segunda largan juntas cada intento; el premio es de la que llega primero, empatar paga a las dos y a la que pierde no le queda nada. No se les dice nada",
+ "base": "hr_todo, la 0.7.0 (igual bit a bit a la red sin argumentos)",
+ "semillas": {"solas": [424100, 424220], "parejas": "2k contra 2k + 1, k de 212050 a 212109: 60 parejas. Cada red, además, vive sola toda la vida; la primera mitad es la misma vida"},
+ "medidas": {"pasos": "pasos por llegada en la segunda mitad, contando los intentos que no llegan; en la pareja, desde la primera carrera", "trabadas": "de las dos de cada pareja, cuántas terminan (último cuarto) con una mediana de más de 130 pasos", "llega": "parte de los intentos que llega, en la segunda mitad", "llega_peor": "el peor tramo de 50 intentos", "energia": "energía por llegada"},
+ "decide": {
+  "compite_mejora": "pasos y trabadas, pareja menos solas, promedio de las dos redes: el IC del 97.5 % entero del lado bueno en las dos",
+  "no_se_arruina": "llega: el lado malo del intervalo no pasa de 0.01. Con dos redes iguales no hay rival imposible, pero la que queda atrás puede no volver a cobrar",
+  "quien": "la que en la primera mitad tardaba más y la que tardaba menos, por separado. Se clasifica con la primera mitad, que es común, y no con el final, para no elegir por el resultado",
+  "carrera": "si una de las dos se queda con casi todo: en cuántas parejas una cobra más del 90 % de las carreras del último cuarto. Se informa"
+ },
+ "senal": {"que": "en las 120 que viven solas: ¿las trabadas tienen algún motivo propio para buscar?", "prediccion": "no. La parte de llegadas entre los pasos 120 000 y 200 000 que gastan menos de 0.7 de su propia mediana es MENOR en las trabadas: AUC por debajo de 0.5 con el IC del 97.5 % por remuestreo de vidas", "se_informa": "cuántas trabadas nunca llegan en 110 pasos o menos después del paso 30 000", "visto_antes": "0.6.0, 100 vidas: AUC 0.12, y 11 de 15"},
+ "miradas": "una sola. Es diseño con criterio: orienta, no hace entrar nada"
+}
