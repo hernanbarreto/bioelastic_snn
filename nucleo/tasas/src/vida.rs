@@ -101,7 +101,10 @@ pub(crate) trait Ventana: Mundo {
 
 impl Ventana for carro::Carro {
     fn agregar(&self, r: &mut Value) {
-        r["finales"] = json!(self.finales);
+        // solo para diagnosticar: el estado al terminar cada intento
+        if std::env::var_os("BIOELASTIC_MODOS").is_some() {
+            r["finales"] = json!(self.finales);
+        }
     }
 }
 impl Ventana for montana::Montana {
