@@ -41,6 +41,7 @@ lanzar externas cola_vuelta_precio.sh results/vuelta/cola.log       # la vuelta 
 lanzar externas cola_rivales.sh results/rivales/cola.log            # redes externas en varios juegos, ajuste y medición: orden 70
 pgrep -f "cola_premio07.sh" >/dev/null || ( cd /home/claude/wt/breakout07 && setsid nohup /home/claude/control/turno.sh 40 premio07 bash experiments/cola_premio07.sh >> results/premio07.log 2>&1 < /dev/null & )   # el premio hasta las ocultas en Breakout, sobre la 0.7.0
 pgrep -f "cola_bancos060.sh" >/dev/null || ( cd /home/claude/wt/videos060 && setsid nohup /home/claude/control/turno.sh 80 mnist17 bash experiments/cola_bancos060.sh >> results/cola_bancos060.log 2>&1 < /dev/null & )   # MNIST permutado, 17 tareas
+pgrep -f "cola_dos_redes.sh" >/dev/null || ( cd /home/claude/wt/dosredes && setsid nohup /home/claude/control/turno.sh 30 dos_redes bash experiments/cola_dos_redes.sh >> results/competencia/cola.log 2>&1 < /dev/null & )   # dos redes en el mismo mundo (a0bd), carril B
 sleep 20; bash /home/claude/control/prioridades.sh >/dev/null 2>&1   # al final, con las colas ya andando
 # CERRADA 2026-12-31: lanzar version07 cola_version07b.sh results/version07/cola_b.log       # la vuelta y la ampliación de cambio_par; después de W4 largo
 pgrep -f "cola_examen_mapa.sh" >/dev/null || ( cd /home/claude/wt/cuerpo3 && setsid nohup bash experiments/cola_examen_mapa.sh >> results/examen_mapa/cola.log 2>&1 < /dev/null & )   # la conjunta, enmienda 2: primero base y QMSAVC en todos los mundos
