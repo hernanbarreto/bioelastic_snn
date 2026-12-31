@@ -36,6 +36,9 @@ pgrep -f "cola_examen_sabe.sh" >/dev/null || ( cd /home/claude/wt/memoria07b && 
 # CERRADA 2026-12-31: lanzar v070 cola_bancos07.sh results/version07/bancos/cola.log       # Esquivar, Buscar, Pong de 20 minutos y Breakout con la 0.7.0; después de W4 largo
 # CERRADA 2026-12-31: lanzar v07ex cola_examen_percibe.sh results/examen_percibe/cola.log       # el examen corregido de la 0.7.0; detrás de Acrobot
 # CERRADA 31-12 (la marca con cuantil no pasó): pgrep -f "exp_marca.py correr" >/dev/null || ( mkdir -p /tmp/rec; cp -n /home/claude/control/competencia/* /tmp/rec/; cd /home/claude/wt/compite && setsid nohup bash /tmp/rec/mc.sh >> /tmp/rec/mc.log 2>&1 < /dev/null & )   # competir contra su propia marca, vidas sin elegir (a0bd); retoma
+lanzar externas cola_idea.sh results/idea_central/cola.log          # la idea central, siempre abierta contra la vigente: por turno.sh, orden 20
+lanzar externas cola_vuelta_precio.sh results/vuelta/cola.log       # la vuelta (ángulo) y el precio de la energía en W4: orden 50
+lanzar externas cola_rivales.sh results/rivales/cola.log            # redes externas en varios juegos, ajuste y medición: orden 70
 sleep 20; bash /home/claude/control/prioridades.sh >/dev/null 2>&1   # al final, con las colas ya andando
 # CERRADA 2026-12-31: lanzar version07 cola_version07b.sh results/version07/cola_b.log       # la vuelta y la ampliación de cambio_par; después de W4 largo
 pgrep -f "cola_examen_mapa.sh" >/dev/null || ( cd /home/claude/wt/cuerpo3 && setsid nohup bash experiments/cola_examen_mapa.sh >> results/examen_mapa/cola.log 2>&1 < /dev/null & )   # examen con los mapas de cada rama, sobre version07: criterios en examen_mapa_criterios.json
