@@ -143,5 +143,10 @@
   "gana": "al 99.17 %, volver_40: EL +0.086 [0.010, 0.162], QELD +0.102 [0.022, 0.182]; examen_atrapar: +0.114 [0.023, 0.204] y +0.099 [0.002, 0.196]; volver_10 y vuelve_sabiendo, solo QELD",
   "se_escribe": "cambia parte del espejo por parte de Atrapar; no que olvida menos",
   "despues_de_leer": "diagnóstico en 40 de estas vidas (agent/cuerpo3): con el mapa de actos correcto el espejo da 0.988 en QELD y 0.985 en base. Lo sabe y lo juega con el mapa equivocado"
+ },
+ "resultado_acrobot": {
+  "leido": "2026-12-31, 200 vidas por brazo, una vez",
+  "EL": "las mismas medidas que base en todo",
+  "QELD": "retorno −2.38 [−3.84, −0.92], demostrado y menor que el margen de la regla 9 (2 %); trabadas 22 contra 25; domina en los mismos pasos. No frena"
  }
 }
