@@ -1266,7 +1266,10 @@ impl Cerebro {
             let salida = self.red.forma.re(self.red.forma.capas());
             s.errores[r] = error_de(&self.e2[salida], y, self.c.eps_pred);
             self.red.deltas(&self.e2, y, &mut self.d);
-            self.anticipa_menos();
+            if self.c.anticipa_ocultas != 1.0 {
+                let r = self.red.forma.e[1]..self.red.forma.e[self.red.forma.capas()];
+                self.d[r].iter_mut().for_each(|d| *d *= self.c.anticipa_ocultas as f32);
+            }
             let mut n_syn = 0.0;
             for l in self.desde_capa..=self.red.forma.capas() {
                 let n = self.red.forma.tam[l - 1];
