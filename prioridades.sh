@@ -5,6 +5,7 @@ pon() { for p in $(pgrep -f "$1"); do [ -w /proc/$p/autogroup ] && echo "$2" > /
 for p in $(pgrep -f "python3? (experiments|/tmp|-m pytest)"); do n=$(ps -o ni= -p "$p" | tr -d ' '); [ "${n:-0}" -gt 0 ] && echo "$n" > /proc/$p/autogroup 2>/dev/null; done
 pon "experiments/bancos060.py" 15
 pon "experiments/diag_credito.py" 12
+pon "experiments/diag_breakout07.py" 8
 pon "experiments/exp_deuda.py" 10
 pon "experiments/exp_rival.py" 12
 pon "experiments/exp_marca.py" 10
