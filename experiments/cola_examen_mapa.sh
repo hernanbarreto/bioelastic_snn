@@ -6,5 +6,5 @@ export BIOELASTIC_NUCLEO=1 OPENBLAS_CORETYPE=Haswell OPENBLAS_NUM_THREADS=1 OMP_
 guardar() { git add results/examen_mapa; git commit -qm "Examen con mapas: vidas de la confirmación" -- results/examen_mapa && git push -q origin HEAD:refs/heads/agent/cuerpo3; }
 ( while sleep 1800; do guardar; done ) & g=$!
 trap 'kill $g; guardar' EXIT
-nice -n 1 python experiments/exp_examen_mapa.py correr "${1:-w4,familia_espejo_vuelven,carro,familia_espejo_viva,acrobot,atrapar,buscar,secuencia,familia,familia_muda,queda,alterna,cambio_espejo,cambio_ciclo,cambio_par,pong,esquivar,montana,montana_lenta,calle,quietud,quietud_carro,elegir}"
+nice -n 1 python experiments/exp_examen_mapa.py correr "${1:-w4,familia_espejo_vuelven,familia_espejo_viva,carro,acrobot,atrapar,buscar,secuencia,familia,familia_muda,queda,alterna,cambio_espejo,cambio_ciclo,cambio_par,pong,esquivar,montana,montana_lenta,calle,quietud,quietud_carro,elegir}"
 echo "TERMINO"

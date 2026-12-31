@@ -30,7 +30,18 @@ def semillas(m: str) -> list[int]:
 
 def propios(m: str) -> list[str]:
     """Los brazos que se corren acá."""
-    return CR["propias"][m]["brazos"] if m in CR["propias"] else list(CR["brazos_nuevos"])
+    de_alla = [] if m in CR["propias"] else [b for b in ("base", "Q") if len(datos_de_alla(m, b, semillas(m))) == len(semillas(m))]
+    return [b for b in [*CR["primero"], *CR["despues"].get(m, [])] if b not in de_alla]
+
+
+def datos_de_alla(m: str, b: str, S: list[int]) -> dict:
+    """base y Q (QELD) de la otra confirmación."""
+    if m == "elegir":
+        f = OTRA / m / {"base": "sabe_base.jsonl", "Q": "sabe_QELD.jsonl"}[b]
+        R = {r["semilla"]: r["R"] for r in map(json.loads, f.read_text().splitlines())} if f.exists() else {}
+        return {s: R[s] for s in S if s in R}
+    d = OTRA / m / {"base": "base", "Q": "QELD"}[b]
+    return {s: json.loads(f.read_text()) for s in S if (f := d / f"s{s}.json").exists()}
 
 
 def una(m: str, b: str, s: int) -> dict:
@@ -63,16 +74,11 @@ def correr(m: str) -> None:
 
 
 def datos(m: str, b: str, S: list[int]) -> dict:
-    d = SAL / m / B[b]
     if b not in propios(m):
-        d = OTRA / m / {"base": "base", "Q": "QELD"}[b]
-        if m == "elegir":
-            f = OTRA / m / {"base": "sabe_base.jsonl", "Q": "sabe_QELD.jsonl"}[b]
-            R = {r["semilla"]: r["R"] for r in map(json.loads, f.read_text().splitlines())} if f.exists() else {}
-            return {s: R[s] for s in S if s in R}
-    elif m == "elegir":
+        return datos_de_alla(m, b, S)
+    if m == "elegir":
         return V.datos(m, B[b], S, SAL)
-    return {s: json.loads(f.read_text()) for s in S if (f := d / f"s{s}.json").exists()}
+    return {s: json.loads(f.read_text()) for s in S if (f := SAL / m / B[b] / f"s{s}.json").exists()}
 
 
 def tabla(m: str, R: dict) -> dict:
@@ -85,13 +91,13 @@ def tabla(m: str, R: dict) -> dict:
 
 
 def leer(m: str) -> None:
-    S, bs = semillas(m), [b for b in B if b in propios(m) or m in CR["compartidas"]]
+    S, bs = semillas(m), [b for b in B if b in propios(m) or (m in CR["compartidas"] and b in ("base", "Q") and len(datos_de_alla(m, b, S)) == len(S))]
     R = {b: datos(m, b, S) for b in bs}
     if any(len(r) < len(S) for r in R.values()):
         raise SystemExit(f"{m}: falta completar la tanda {({b: len(r) for b, r in R.items()})}")
     T = tabla(m, R)
     print(f"\n== {m}, {len(S)} vidas por brazo. Entre corchetes, 97.5 %; * lo excluye el 0, ** también al {CR['nivel_ganancia']:.1%}. En una proporción, E: la parte que falla crece la mitad o más")
-    for b in CR["brazos_nuevos"]:
+    for b in [x for x in CR["brazos_nuevos"] if x in bs]:
         for a in bs[:bs.index(b)]:
             n = sum(all(np.array_equal(T[k][b][i], T[k][a][i], equal_nan=True) for k in T) for i in range(len(S)))
             print(f"-- {b} contra {a}: {n} vidas con todas las medidas iguales")

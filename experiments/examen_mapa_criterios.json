@@ -300,5 +300,18 @@
   "w4": "313000 a 315999 contra la base ya guardada, que ya se había leído; las vidas de QMSAVC no existen. Las mismas condiciones que QMSA. No se decide con menos de los 3 000. La duda, si la hay, 310000 a 312999, una sola vez, y decide el conjunto",
   "que_entra": "QMSAVC si pasa W4, gana contra base en carro.sostiene y en al menos una de las dos: carro.domina o Atrapar al volver en familia_espejo_viva; y no tiene daño en lo que no se puede perder, ni contra base ni contra QMSA. Si falla, QMSA por lo ya escrito; si tampoco, QMS",
   "pong_nuevo": "primeros 10 de la primera vez: en diseño baja en todos los brazos. Se informa como pérdida si se demuestra. Es daño si además tarda más en dominarlo o pierde en los primeros 40, de forma demostrada: diez puntos de un juego que dura miles se pesan contra eso"
+ },
+ "primero": [
+  "base",
+  "QMSAVC"
+ ],
+ "despues": {},
+ "enmienda_2": {
+  "cuando": "2026-12-31, con W4 de QMSAVC a medio correr y sin leer, y ningún otro mundo leído de ningún brazo. Motivo: terminar antes con dos núcleos, y no algo visto en los resultados",
+  "que": "en cada mundo que falta corren primero base y QMSAVC. QMSA y QMS se corren solo en los mundos donde QMSAVC tenga daño o quede en duda, y se anotan en «despues» antes de su primera vida ahí. Lo que ya había de QMSA y QMS en familia_espejo_vuelven (143 vidas de 200) queda sin leer, salvo que ese mundo se complete por esta regla",
+  "duda": "en una de las medidas que no se pueden perder: una pérdida demostrada al 97.5 % que no llega a daño, o un intervalo cuyo lado malo pasa del margen de daño de esa medida",
+  "compartidas": "base se corre acá en las que la otra confirmación no completó, con las mismas semillas; en Acrobot, Atrapar, Buscar y la secuencia sale de ahí. La otra confirmación se detiene al completar la secuencia: lo que faltaba de Q no decide nada",
+  "nivel": "queda el 99.5 % de las cinco comparaciones, aunque se hagan menos",
+  "que_entra": "QMSAVC por lo escrito en la enmienda 1, contra base. Contra QMSA, solo en los mundos donde QMSA se haya corrido"
  }
 }
