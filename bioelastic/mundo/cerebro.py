@@ -305,9 +305,11 @@ DE_RAMAS = ("separa", "turnos", "nunca_visto", "actos")
 # examinarse antes de darse por sabida, repartir el azar cuando ya sabe y descansar después de aprobar (registro 6.44 y 6.45). El interruptor del default es CON_EXAMEN; en una red
 # suelta, examen=True (las tres piezas), "solo" (nada más que examinarse con la reserva llena) o False
 # "mapa": las tres piezas y, si el cuerpo tiene actos opuestos, que cada rama recuerde con qué mapas anduvo y que el final de un intento no se lea como
-# efecto de un acto (registro 6.46). "antes": además se examina aunque todavía mejore y sin esperar los 10 fallos del bloque
+# efecto de un acto (registro 6.46). "antes": además se examina aunque todavía mejore y sin esperar los 10 fallos del bloque. "todo": además, juntar sin fallar
+# lo que pide la vara de siempre durante el examen es aprobar, y si no conoce nada de lo que ve prueba las ramas que alguna vez lo vieron
 _TRES = {"examina": True, "llena": True, "descansa": True}
-EXAMEN = {True: _TRES, "solo": {"examina": True, "llena": True}, "mapa": _TRES, "antes": {**_TRES, "mejorando": True, "ya": True}, False: {}}
+EXAMEN = {True: _TRES, "solo": {"examina": True, "llena": True}, "mapa": _TRES, "antes": {**_TRES, "mejorando": True, "ya": True},
+          "todo": {**_TRES, "mejorando": True, "ya": True, "cierra": True}, False: {}}
 DEL_MAPA = {"mapas": True, "termina": True}
 CON_EXAMEN = False
 
@@ -425,8 +427,10 @@ def resolver(c: dict) -> dict:
         v = c.pop(k)
         if v is not None and isinstance(c["ramas"], dict):
             c["ramas"] = {q: w for q, w in c["ramas"].items() if q != k} | ({k: v} if v else {})
-    if examen in ("mapa", "antes") and isinstance(c["ramas"], dict) and c["ramas"].get("actos"):
+    if examen in ("mapa", "antes", "todo") and isinstance(c["ramas"], dict) and c["ramas"].get("actos"):
         c["ramas"] = {**c["ramas"], **DEL_MAPA}
+    if examen == "todo" and isinstance(c["ramas"], dict) and c["ramas"].get("nunca_visto"):
+        c["ramas"] = {**c["ramas"], "vieron": True}
     c["logro"] = dict(c["logro"]) if c.get("logro") else None
     return c
 

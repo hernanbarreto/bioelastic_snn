@@ -32,11 +32,13 @@ pub struct ConfSuficiencia {
     pub mejorando: bool,
     #[serde(default)]
     pub ya: bool,
+    #[serde(default)]
+    pub cierra: bool,
 }
 
 impl Default for ConfSuficiencia {
     fn default() -> Self {
-        Self { tasa: 0.05, razon: 10.0, alfa: 0.05, sequia: 2.0, tau_gasto: 1000.0, alerta: false, propio: false, cae: false, perdona: false, examina: false, cobra: false, azarosa: false, llena: false, descansa: false, mejorando: false, ya: false }
+        Self { tasa: 0.05, razon: 10.0, alfa: 0.05, sequia: 2.0, tau_gasto: 1000.0, alerta: false, propio: false, cae: false, perdona: false, examina: false, cobra: false, azarosa: false, llena: false, descansa: false, mejorando: false, ya: false, cierra: false }
     }
 }
 
@@ -57,6 +59,7 @@ pub struct Suficiencia {
     pub descansa: bool,
     mejorando: bool,
     ya: bool,
+    cierra: bool,
     /// Las oportunidades del último bloque entero.
     ult_n: f64,
     ref_g: f64,
@@ -120,6 +123,7 @@ impl Suficiencia {
             descansa: c.descansa,
             mejorando: c.mejorando,
             ya: c.ya,
+            cierra: c.cierra,
             ult_n: 0.0,
             ref_g: 0.0,
             x_e: 0.0,
@@ -305,6 +309,7 @@ impl Suficiencia {
         } else {
             self.m = (self.m + x).min(0.0);
             if self.m <= -self.h || aprobo {
+                aprobo = aprobo || self.cierra && self.examen;
                 self.nivel = if aprobo { self.piso_nivel.max(self.x_k as f64 / self.x_n) } else { self.piso_nivel };
                 (self.serena, self.examen) = (aprobo && !self.azarosa, false);
                 self.lleva = 0;
