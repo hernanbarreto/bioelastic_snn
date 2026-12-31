@@ -12,5 +12,6 @@ pon "experiments/exp_marca.py" 10
 pon "experiments/diag_cuerpo.py" 5
 pon "experiments/exp_examen_sabe.py" 4
 pon "experiments/exp_version07.py" 0          # la 0.7.0, primero
+pon "experiments/exp_estable07.py" 0
 pon "experiments/exp_bancos07.py|cola_bancos07.sh" 0
 for p in $(pgrep -f "[p]ython3? (experiments|/tmp|-m pytest)"); do echo "$(cut -d' ' -f3 /proc/$p/autogroup) $(ps -o args= -p $p | cut -c1-90)"; done | sort -n
