@@ -39,7 +39,7 @@ pgrep -f "cola_estable07.sh" >/dev/null || ( cd /home/claude/wt/estable07 && set
 lanzar externas cola_idea.sh results/idea_central/cola.log          # la idea central, siempre abierta contra la vigente: por turno.sh, orden 20
 lanzar externas cola_vuelta_precio.sh results/vuelta/cola.log       # la vuelta (ángulo) y el precio de la energía en W4: orden 50
 lanzar externas cola_rivales.sh results/rivales/cola.log            # redes externas en varios juegos, ajuste y medición: orden 70
-pgrep -f "cola_premio07.sh" >/dev/null || ( cd /home/claude/wt/breakout07 && setsid nohup /home/claude/control/turno.sh 40 premio07 bash experiments/cola_premio07.sh >> results/premio07.log 2>&1 < /dev/null & )   # el premio hasta las ocultas en Breakout, sobre la 0.7.0
+pgrep -f "cola_premio07.sh" >/dev/null || ( cd /home/claude/wt/premio07 && setsid nohup /home/claude/control/turno.sh 40 premio07 bash experiments/cola_premio07.sh >> results/premio07.log 2>&1 < /dev/null & )   # el premio hasta las ocultas en Breakout, sobre la 0.7.0
 pgrep -f "cola_bancos060.sh" >/dev/null || ( cd /home/claude/wt/videos060 && setsid nohup /home/claude/control/turno.sh 80 mnist17 bash experiments/cola_bancos060.sh >> results/cola_bancos060.log 2>&1 < /dev/null & )   # MNIST permutado, 17 tareas
 pgrep -f "cola_dos_redes.sh" >/dev/null || ( cd /home/claude/wt/dosredes && setsid nohup /home/claude/control/turno.sh 30 dos_redes bash experiments/cola_dos_redes.sh >> results/competencia/cola.log 2>&1 < /dev/null & )   # dos redes en el mismo mundo (a0bd), carril B
 sleep 20; bash /home/claude/control/prioridades.sh >/dev/null 2>&1   # al final, con las colas ya andando
