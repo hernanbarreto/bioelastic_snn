@@ -12,20 +12,36 @@ pub struct ConfProfundidad {
     pub azar: f64,
     pub olvido: f64,
     pub siguiente: f64,
+    /// Al nacer la vuelta es la ida al revés, con el signo cambiado; y cuántas veces más grande nace.
+    pub opuesta: bool,
+    pub escala: f64,
+    /// Cada sinapsis de la vuelta cambia 1 + desigual u veces lo que la ida, con u fija entre -1 y 1; y la parte de los eventos que se pierde.
+    pub desigual: f64,
+    pub pierde: f64,
 }
 
 impl Default for ConfProfundidad {
     fn default() -> Self {
-        Self { columna: 1.0, azar: 0.3, olvido: 0.0, siguiente: 0.0 }
+        Self { columna: 1.0, azar: 0.3, olvido: 0.0, siguiente: 0.0, opuesta: false, escala: 1.0, desigual: 0.0, pierde: 0.0 }
     }
 }
 
 /// Entre ocultas del mismo ancho, la ida y la vuelta nacen en columna: el azar achicado más una sinapsis fuerte con su par.
 pub fn nacer(r: &mut Red, c: &ConfProfundidad) {
+    let f = &r.forma;
+    for l in 2..=f.capas() {
+        let (n, m) = (f.tam[l - 1], f.tam[l]);
+        let (w, y) = (&r.w[f.rw(l)], &mut r.y[f.ry(l - 1)]);
+        if c.opuesta {
+            (0..n * m).for_each(|k| y[k] = -w[k % m * n + k / m]);
+        }
+        if c.escala != 1.0 {
+            y.iter_mut().for_each(|v| *v *= c.escala as f32);
+        }
+    }
     if c.columna == 0.0 {
         return;
     }
-    let f = &r.forma;
     for l in 2..f.capas() {
         let n = f.tam[l];
         if n != f.tam[l - 1] {
@@ -40,8 +56,27 @@ pub fn nacer(r: &mut Red, c: &ConfProfundidad) {
     }
 }
 
+/// La vuelta que no cambia igual que la ida: cada sinapsis con su ganancia, o eventos que no le llegan.
+#[derive(Clone)]
+pub struct Desigual {
+    g: Vec<f32>,
+    pierde: f64,
+    azar: Azar,
+}
+
+impl Desigual {
+    pub fn nueva(f: &Forma, c: &ConfProfundidad, semilla: u64) -> Option<Self> {
+        if c.desigual == 0.0 && c.pierde == 0.0 {
+            return None;
+        }
+        let mut r = Azar::nuevo(&[semilla, 8231]);
+        let n = f.ry(f.capas() - 1).end;
+        Some(Self { g: (0..n).map(|_| (1.0 + c.desigual * (2.0 * r.uniforme01() - 1.0)) as f32).collect(), pierde: c.pierde, azar: Azar::nuevo(&[semilla, 8232]) })
+    }
+}
+
 /// La vuelta de la capa l a la de abajo, después de que la ida cambió en dw. Devuelve las sinapsis de la vuelta que cambian.
-pub fn volver(r: &mut Red, l: usize, dw: &[f32], olvido: f64) -> u64 {
+pub fn volver(r: &mut Red, l: usize, dw: &[f32], olvido: f64, desigual: Option<&mut Desigual>) -> u64 {
     let f = &r.forma;
     let g = (1.0 - olvido) as f32;
     if olvido != 0.0 {
@@ -56,6 +91,19 @@ pub fn volver(r: &mut Red, l: usize, dw: &[f32], olvido: f64) -> u64 {
     }
     let (n, m) = (f.tam[l - 1], f.tam[l]);
     let mut k = 0;
+    if let Some(q) = desigual {
+        if q.pierde > 0.0 && q.azar.uniforme01() < q.pierde {
+            return 0;
+        }
+        let g = &q.g[f.ry(l - 1)];
+        for (i, fila) in dw.chunks_exact(n).enumerate() {
+            for (j, v) in fila.iter().enumerate() {
+                y[j * m + i] += v * g[j * m + i];
+                k += (*v != 0.0) as u64;
+            }
+        }
+        return k;
+    }
     for (i, fila) in dw.chunks_exact(n).enumerate() {
         for (j, v) in fila.iter().enumerate() {
             y[j * m + i] += v;

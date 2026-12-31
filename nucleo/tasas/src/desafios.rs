@@ -366,6 +366,9 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
     if c.examen > 0 {
         out["sabe_final"] = ex.todos(&ag, &unicos(g.iter().map(|d| d.nombre.as_str())))?;
     }
+    if !q.vuelta.is_empty() {
+        out["vuelta"] = json!(q.vuelta);
+    }
     if c.fotos {
         out["fotos"] = Value::Object(archivo);
     }

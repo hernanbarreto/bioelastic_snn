@@ -1,0 +1,380 @@
+{
+ "cuando": "2026-12-31, antes de correr el ajuste y antes de cualquier vida de medición",
+ "pregunta": "¿cómo quedan redes chicas estándar en las mismas vidas: varios juegos sin aviso, la familia del espejo, CartPole, Acrobot y MountainCar?",
+ "condiciones": "la misma entrada (las líneas del ojo y la copia del último acto), los mismos pasos de vida, una sola vida sin reiniciar nada, y lo que hacen mientras exploran cuenta. Nadie les avisa que cambió el juego, igual que a la nuestra",
+ "a_favor_de_ellas": [
+  "no pagan energía",
+  "el premio es limpio: +1 al acertar un intento y −1 al fallar; en los juegos de Gym pueden usar también el premio de Gym",
+  "se ajustan por separado para cada mundo; la nuestra usa la misma configuración en todos",
+  "el examen final las deja elegir siempre lo mejor; la nuestra se examina con su azar"
+ ],
+ "en_contra_de_ellas": [
+  "no reciben el símbolo que la nuestra anticipa, que sale de lo mismo que ven",
+  "la nuestra se diseñó en estos mundos durante semanas, con miles de vidas de diseño; el ajuste de ellas es una búsqueda de configuraciones. No es el mismo esfuerzo y se dice",
+  "la exploración baja una sola vez, al principio de la vida: subirla en cada juego pediría un aviso"
+ ],
+ "clases": {
+  "ac": "actor-crítico en línea con trazas, sin repaso",
+  "dqn_sin": "DQN doble que aprende solo de la última transición",
+  "dqn": "DQN doble con memoria de repaso, de lo último o de toda la vida",
+  "ewc": "DQN doble con memoria corta y EWC en línea, sin aviso de tarea"
+ },
+ "ajuste": {
+  "sorteo": 20261231,
+  "mundos": [
+   "secuencia",
+   "familia_espejo_vuelve",
+   "carro",
+   "acrobot",
+   "montana"
+  ],
+  "semillas": {
+   "secuencia": 2050000,
+   "familia_espejo_vuelve": 2051000,
+   "carro": 2052000,
+   "acrobot": 2053000,
+   "montana": 2054000
+  },
+  "rondas": [
+   {
+    "semillas": 2
+   },
+   {
+    "semillas": 5,
+    "siguen": 8
+   },
+   {
+    "semillas": 10,
+    "siguen": 3
+   }
+  ],
+  "nota": "dos partes de lo bien que lo hace y una de lo pronto que lo domina. Bien: en la secuencia, el acierto en las visitas; en el espejo, la media de los primeros 40 al volver y del examen; en los juegos de Gym, la media del acierto final y del examen, y en Acrobot el retorno llevado de 0 a 1. Pronto: 1 menos los pasos hasta dominar sobre el tope",
+  "eleccion": "la mejor nota de la última ronda en cada mundo («propia»), y una sola para todos los mundos, la de mejor nota media en la primera ronda («una»), que es la condición en que vive la nuestra",
+  "clases": {
+   "ac": {
+    "configuraciones": 40,
+    "rangos": {
+     "lr": {
+      "log": [
+       0.0001,
+       0.01
+      ]
+     },
+     "lam": [
+      0.0,
+      0.5,
+      0.8,
+      0.9,
+      0.95
+     ],
+     "entropia": {
+      "log": [
+       0.0001,
+       0.1
+      ]
+     },
+     "gamma": [
+      0.9,
+      0.95,
+      0.97,
+      0.99,
+      0.995
+     ],
+     "ocultas": [
+      [
+       32
+      ],
+      [
+       64
+      ],
+      [
+       128
+      ],
+      [
+       32,
+       32
+      ],
+      [
+       64,
+       64
+      ]
+     ],
+     "premio": [
+      "intento",
+      "juego"
+     ]
+    }
+   },
+   "dqn_sin": {
+    "configuraciones": 40,
+    "rangos": {
+     "lr": {
+      "log": [
+       3e-05,
+       0.003
+      ]
+     },
+     "objetivo": [
+      1,
+      100,
+      300,
+      1000
+     ],
+     "eps_fin": [
+      0.0,
+      0.01,
+      0.03,
+      0.1
+     ],
+     "eps_pasos": [
+      1000,
+      3000,
+      10000,
+      30000
+     ],
+     "gamma": [
+      0.9,
+      0.95,
+      0.97,
+      0.99,
+      0.995
+     ],
+     "ocultas": [
+      [
+       32
+      ],
+      [
+       64
+      ],
+      [
+       128
+      ],
+      [
+       32,
+       32
+      ],
+      [
+       64,
+       64
+      ]
+     ],
+     "premio": [
+      "intento",
+      "juego"
+     ]
+    }
+   },
+   "dqn": {
+    "configuraciones": 40,
+    "rangos": {
+     "lr": {
+      "log": [
+       0.0001,
+       0.003
+      ]
+     },
+     "objetivo": [
+      200,
+      500,
+      1000,
+      2000
+     ],
+     "memoria": [
+      5000,
+      20000,
+      100000
+     ],
+     "reservorio": [
+      0,
+      1
+     ],
+     "lote": [
+      16,
+      32
+     ],
+     "cada": [
+      1,
+      2,
+      4
+     ],
+     "eps_fin": [
+      0.0,
+      0.01,
+      0.03,
+      0.1
+     ],
+     "eps_pasos": [
+      1000,
+      3000,
+      10000,
+      30000
+     ],
+     "gamma": [
+      0.9,
+      0.95,
+      0.97,
+      0.99,
+      0.995
+     ],
+     "ocultas": [
+      [
+       32
+      ],
+      [
+       64
+      ],
+      [
+       128
+      ],
+      [
+       32,
+       32
+      ],
+      [
+       64,
+       64
+      ]
+     ],
+     "premio": [
+      "intento",
+      "juego"
+     ]
+    }
+   },
+   "ewc": {
+    "configuraciones": 40,
+    "rangos": {
+     "lr": {
+      "log": [
+       0.0001,
+       0.003
+      ]
+     },
+     "objetivo": [
+      200,
+      500,
+      1000,
+      2000
+     ],
+     "memoria": [
+      500,
+      2000,
+      5000
+     ],
+     "ewc": {
+      "log": [
+       1.0,
+       1000.0
+      ]
+     },
+     "consolida": [
+      2000,
+      5000,
+      10000,
+      20000
+     ],
+     "retiene": [
+      0.9,
+      1.0
+     ],
+     "lote": [
+      16,
+      32
+     ],
+     "cada": [
+      1,
+      2,
+      4
+     ],
+     "eps_fin": [
+      0.0,
+      0.01,
+      0.03,
+      0.1
+     ],
+     "eps_pasos": [
+      1000,
+      3000,
+      10000,
+      30000
+     ],
+     "gamma": [
+      0.9,
+      0.95,
+      0.97,
+      0.99,
+      0.995
+     ],
+     "ocultas": [
+      [
+       32
+      ],
+      [
+       64
+      ],
+      [
+       128
+      ],
+      [
+       32,
+       32
+      ],
+      [
+       64,
+       64
+      ]
+     ],
+     "premio": [
+      "intento",
+      "juego"
+     ]
+    }
+   }
+  }
+ },
+ "mundos": {
+  "secuencia": {
+   "semillas": [
+    2010000,
+    2010050
+   ]
+  },
+  "familia_espejo_vuelve": {
+   "semillas": [
+    2011000,
+    2011100
+   ]
+  },
+  "carro": {
+   "semillas": [
+    2012000,
+    2012100
+   ]
+  },
+  "acrobot": {
+   "semillas": [
+    2014000,
+    2014050
+   ]
+  },
+  "montana": {
+   "semillas": [
+    2015000,
+    2015050
+   ]
+  }
+ },
+ "la_nuestra": "las vidas del brazo vigente de results/idea_central, con esas mismas semillas",
+ "medidas": {
+  "principales": [
+   "secuencia: visitas y domina",
+   "espejo con vuelta: volver_40, sabe_peor y domina",
+   "CartPole, Acrobot y MountainCar: retorno, domina y sostiene"
+  ],
+  "las_demas": "se informan todas"
+ },
+ "estadistica": "pares de la misma semilla de mundo, IC del 97.5 % por medida, la nuestra contra cada una de las ocho (cuatro clases, propia y una)",
+ "decide": "no hay nada que pase o no pase: se informa quién gana cada medida principal, también donde gane la externa. «La nuestra es mejor en un mundo» se dice solo si gana todas las principales de ese mundo contra las cuatro «propia»; «una externa es mejor», si alguna «propia» gana todas las principales contra la nuestra; si no, está repartido y se dice en qué",
+ "va_a": "el registro, no el README",
+ "miradas": "una por mundo, con la tanda completa"
+}

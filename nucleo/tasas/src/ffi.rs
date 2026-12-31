@@ -75,7 +75,7 @@ pub(crate) fn a_c(v: Value) -> *mut c_char {
 }
 
 /// Corre una lista de vidas independientes, a lo sumo `hilos` a la vez: de un juego (tipo 0), de desafíos (1), de W4 (2) o
-/// cadenas de llegadas (3). Devuelve la lista
+/// cadenas de llegadas (3), o de una red externa (4). Devuelve la lista
 /// de resultados, en JSON; se libera con `tasas_liberar`.
 ///
 /// # Safety
@@ -89,6 +89,7 @@ pub unsafe extern "C" fn tasas_vidas(tipo: i32, json: *const u8, n: usize, hilos
         1 => varias(datos, hilos, |c: ConfVidaDesafios| correr_desafios(c, fx)),
         2 => varias(datos, hilos, |c: ConfVidaW4| correr_w4(c, fx)),
         3 => varias(datos, hilos, |c: ConfCadena| correr_cadena(c, fx)),
+        4 => varias(datos, hilos, |c: crate::rivales::ConfRival| crate::rivales::correr_rival(c, fx)),
         _ => Err(format!("tipo de vida {tipo} desconocido")),
     }))
 }

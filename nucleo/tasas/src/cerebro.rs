@@ -9,7 +9,7 @@ use crate::marco::Ejes;
 use crate::hipocampo::{ConfSueno, Hipocampo, Vigilancia};
 use crate::mate::Funciones;
 use crate::modos::Circuito;
-use crate::profunda::{nacer, volver, ConfProfundidad, Siguiente};
+use crate::profunda::{Desigual, nacer, volver, ConfProfundidad, Siguiente};
 use crate::turnos::Turnos;
 use crate::ramas::{ConfRamas, Decisor, Ramas, Vivos};
 use crate::red::Red;
@@ -151,6 +151,16 @@ pub struct ConfCerebro {
     /// De dónde sale lo que falta: energia, fallo, ambos o margen.
     #[serde(default = "por_energia")]
     pub pulso_por: String,
+    /// Qué cierra la plasticidad: «alcanza», lo que sabe; «nunca», nada; «critico», el fin del período crítico.
+    #[serde(default = "por_alcanza")]
+    pub cierre: String,
+    /// Cada cuántos pasos anota el parecido entre lo que sube y lo que baja (0: nunca). No cambia la vida.
+    #[serde(default)]
+    pub mide_vuelta: i64,
+}
+
+fn por_alcanza() -> String {
+    "alcanza".into()
 }
 
 fn por_energia() -> String {
@@ -338,6 +348,7 @@ impl Marco {
 
 #[derive(Clone)]
 pub(crate) struct Profunda {
+    pub(crate) desigual: Option<Desigual>,
     pub(crate) olvido: f64,
     pub(crate) dw: Vec<f32>,
     pub(crate) siguiente: Option<Siguiente>,
@@ -447,6 +458,10 @@ pub struct Cerebro {
     pub ramas_accion: bool,
     pub(crate) durmio: bool,
     pub(crate) prof: Option<Profunda>,
+    nunca: bool,
+    critico: bool,
+    /// (paso, coseno entre W_l e Y_{l-1} transpuesta, de la capa 2 a la salida).
+    pub vuelta: Vec<(i64, Vec<f64>)>,
     pub cuenta: Cuenta,
     pub(crate) fx: Funciones,
     // lugar de trabajo
@@ -541,6 +556,9 @@ impl Cerebro {
             "alostatica_informacion" => Compuerta::AlostaticaInformacion,
             x => return Err(format!("compuerta {x:?} desconocida")),
         };
+        if !["alcanza", "nunca", "critico"].contains(&c.cierre.as_str()) {
+            return Err(format!("cierre {:?} desconocido", c.cierre));
+        }
         if c.explorar_azar.is_some() && !(c.explorar > 0.0) {
             return Err("explorar_azar pide explorar".into());
         }
@@ -699,7 +717,11 @@ impl Cerebro {
             ramas,
             ramas_accion,
             durmio: false,
+            nunca: c.cierre == "nunca",
+            critico: c.cierre == "critico",
+            vuelta: Vec::new(),
             prof: c.profundidad.as_ref().map(|p| Profunda {
+                desigual: Desigual::nueva(&red.forma, p, c.semilla),
                 olvido: p.olvido,
                 dw: vec![0.0; (1..=capas).map(|l| red.forma.rw(l).len()).max().unwrap()],
                 siguiente: (p.siguiente > 0.0).then(|| Siguiente::nueva(&red.forma, p.siguiente, c.semilla)),
@@ -806,6 +828,30 @@ impl Cerebro {
         self.vigila() && !self.ramas.as_ref().is_some_and(|r| r.practicando())
     }
 
+    /// No cambia ningún peso: lo que sabe alcanza, salvo con la plasticidad siempre abierta.
+    fn cerrada(&self) -> bool {
+        self.sabe() && !self.nunca
+    }
+
+    /// El coseno entre las matrices que suben y las que bajan.
+    fn anotar_vuelta(&mut self) {
+        let f = &self.red.forma;
+        let v = (2..=f.capas())
+            .map(|l| {
+                let (w, y, n, m) = (&self.red.w[f.rw(l)], &self.red.y[f.ry(l - 1)], f.tam[l - 1], f.tam[l]);
+                let (mut p, mut a, mut b) = (0.0f64, 0.0f64, 0.0f64);
+                for i in 0..m {
+                    for j in 0..n {
+                        let (u, v) = (w[i * n + j] as f64, y[j * m + i] as f64);
+                        (p, a, b) = (p + u * v, a + u * u, b + v * v);
+                    }
+                }
+                (p / (a * b).sqrt() * 1e4).round() / 1e4
+            })
+            .collect();
+        self.vuelta.push((self.cuenta.pasos, v));
+    }
+
     /// Las ramas y la suficiencia, con las sinapsis que cambian de rama.
     fn con_ramas(&mut self) -> Option<(&mut Ramas, Option<&mut Suficiencia>, Vivos<'_>)> {
         let toda = !self.ramas_accion;
@@ -836,7 +882,7 @@ impl Cerebro {
     }
 
     fn probabilidad_evento(&self, necesidad: f64, e: Option<f64>) -> f64 {
-        if self.sabe() || (self.ramas_accion && self.vigila()) {
+        if self.cerrada() || (self.ramas_accion && self.vigila() && !self.nunca) {
             return 0.0;
         }
         if self.compuerta == Compuerta::Siempre || (0 < self.cuenta.pasos && self.cuenta.pasos <= self.c.periodo_critico) {
@@ -876,6 +922,10 @@ impl Cerebro {
 
     fn llega(&mut self, simbolo: usize, valido: bool, necesidad: f64, energia: Option<f64>) {
         self.ultimo = valido.then_some(simbolo);
+        if self.c.mide_vuelta > 0 && self.cuenta.pasos % self.c.mide_vuelta == 0 {
+            self.anotar_vuelta();
+        }
+        self.congelada |= self.critico && self.cuenta.pasos >= self.c.periodo_critico;
         // con ramas, lo que pasó mientras dormía no juzga a la rama abierta
         let tantea = self.tanteando(); // tampoco lo que pasa mientras prueba sus actos: no está haciendo lo que sabe
         let dormia = std::mem::take(&mut self.durmio) && self.ramas.is_some() || tantea;
@@ -939,9 +989,12 @@ impl Cerebro {
         self.spk = 0.0;
         self.syn = turno;
         if self.ramas.is_some() {
-            if conto && self.cuenta.pasos > self.c.periodo_critico {
-                let vigila = self.vigila();
+            if conto && self.cuenta.pasos > self.c.periodo_critico && !(self.critico && self.congelada) {
+                let (vigila, nunca) = (self.vigila(), self.nunca && !self.congelada);
                 let (r, s, mut v) = self.con_ramas().unwrap();
+                if nunca {
+                    r.al_dia(&v, vigilaba);
+                }
                 let (n, otra) = r.paso(&mut v, s.unwrap(), vigilaba, vigila);
                 let decidir = v.decisor.gasto;
                 self.spk += decidir;
@@ -1120,7 +1173,7 @@ impl Cerebro {
                     if p.siguiente.is_some() {
                         p.trazas[i..i + n + 1].copy_from_slice(traza);
                     }
-                    let v = volver(&mut self.red, l, dw, p.olvido);
+                    let v = volver(&mut self.red, l, dw, p.olvido, p.desigual.as_mut());
                     self.cuenta.syn_vuelta += v as f64;
                     k + v
                 }
@@ -1254,7 +1307,7 @@ impl Cerebro {
                     Some(p) => {
                         let dw = &mut p.dw[..self.red.forma.rw(l).len()];
                         let k = self.red.aplicar_y_anotar(l, &self.d[r], traza, None, res, !self.sin.sesgos, dw);
-                        let v = volver(&mut self.red, l, dw, p.olvido);
+                        let v = volver(&mut self.red, l, dw, p.olvido, p.desigual.as_mut());
                         self.cuenta.syn_vuelta += v as f64;
                         k + v
                     }
@@ -1334,7 +1387,7 @@ impl Cerebro {
         if self.marco.is_some() {
             self.ubicar();
         }
-        let quieta = self.c.marco_rama && self.sabe();
+        let quieta = self.c.marco_rama && self.cerrada();
         if let Some(m) = self.ejes.as_mut() {
             let k = m.ver(&self.e, self.a_prev, !self.congelada, quieta);
             self.syn += k;
@@ -1598,10 +1651,10 @@ impl Cerebro {
                 self.pre2 += a * (r * r - self.pre2);
             }
         }
-        if self.pendientes <= 0 && self.sabe() {
+        if self.pendientes <= 0 && self.cerrada() {
             self.olvidar_camino();
         }
-        if self.pendientes > 0 || self.sabe() || !(self.c.suerte || self.c.media || self.c.rastro > 0.0) {
+        if self.pendientes > 0 || self.cerrada() || !(self.c.suerte || self.c.media || self.c.rastro > 0.0) {
             return self.aprender_(delta, ganancia);
         }
         let (mut delta, mut r) = (delta, delta - self.gamma * self.valor + self.v_antes);
@@ -1638,7 +1691,7 @@ impl Cerebro {
             q.delta = cola[azar.entero(cola.len())];
             q.baraja = Some((azar, cola));
         }
-        if self.pendientes > 0 || self.sabe() {
+        if self.pendientes > 0 || self.cerrada() {
             return;
         }
         let delta = delta.clamp(-self.c.recorte, self.c.recorte);
@@ -1667,7 +1720,7 @@ impl Cerebro {
         let k = ganancia * delta / norma;
         if !self.congelada {
             let mut n = aplicar(&mut self.wc, &self.ec, g.eta_critico * k, res) + aplicar(&mut self.wa, &self.ea, g.eta_actor * k, res);
-            if self.c.soltar > 0.0 && self.ramas.as_ref().is_none_or(|r| r.suelta()) {
+            if self.c.soltar > 0.0 && (self.nunca || self.ramas.as_ref().is_none_or(|r| r.suelta())) {
                 let f = if self.pierde > self.gana { (self.pierde - self.gana) / (self.pierde + self.gana) } else { 0.0 };
                 let a = match self.c.soltar_por.as_str() {
                     "critico" if self.pre2 > 0.0 => (1.0 - self.err2 / self.pre2).max(0.0),

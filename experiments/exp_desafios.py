@@ -388,6 +388,8 @@ def vivir(nombre: str, cond: str, semilla: int, C: dict | None = None) -> dict:
     if archivo:
         (SALIDA / "fotos" / nombre).mkdir(parents=True, exist_ok=True)
         np.savez_compressed(SALIDA / "fotos" / nombre / f"s{semilla}.npz", **archivo)
+    if ag.red.vuelta:
+        out["vuelta"] = ag.red.vuelta
     if ag.red.suf is not None:
         out["cambios"] = ag.red.suf.cambios
     if ag.red.ram is not None:

@@ -1,0 +1,239 @@
+{
+ "cuando": "2026-12-31, antes de correr ninguna vida con estas semillas",
+ "pregunta": "la plasticidad se abre cuando lo que sabe no alcanza y se cierra cuando alcanza. ¿Aprende mejor, olvida menos, gasta menos o vive más que la misma red con la plasticidad siempre abierta?",
+ "base": "la 0.7.0 escrita entera, hr_todo",
+ "brazos": {
+  "vigente": "la red de la versión",
+  "abierta": "la misma, con la plasticidad siempre abierta: aprende en cada paso de la vida, también en reposo y mientras prueba una rama. La suficiencia sigue contando fallos y decide cuándo guardar y abrir ramas; lo guardado de la rama en uso es lo que sabe ahora. Es la comparación central",
+  "corteza": "la misma, sin la compuerta de necesidad de la corteza (compuerta siempre), pero en reposo sigue quieta: separa la compuerta de la suficiencia",
+  "unica": "siempre abierta y con un solo juego de pesos: sin suficiencia ni ramas. Dice cuánto de no olvidar lo ponen las ramas y no el cierre. Le faltan además las piezas que viven en las ramas (separar, turnos, nunca visto, actos), así que no es un control limpio del cierre",
+  "critico": "aprende los primeros 4 000 pasos y nunca más, ni guarda ni abre ramas"
+ },
+ "se_sabe": "piloto, 6 vidas de secuencia, 2090000 a 2090005, y las que sigan hasta 2090699: la abierta gasta en aprender unas 2.4 veces más por paso y no se ve diferencia en lo que acierta ni en lo que recuerda; la crítica no aprende los juegos. De una versión anterior (registro 6.17): sin compuerta en W4, 272 pares, 30 % más de energía de aprender, la misma vida y 0.016 más de anticipación. El piloto eligió tamaños y nada más: no se suma a la medición",
+ "mundos": {
+  "secuencia": {
+   "semillas": [
+    2010000,
+    2010100
+   ],
+   "brazos": [
+    "vigente",
+    "abierta",
+    "corteza",
+    "unica",
+    "critico"
+   ],
+   "menos": {
+    "critico": 40
+   },
+   "pares": [
+    [
+     "vigente",
+     "abierta"
+    ],
+    [
+     "vigente",
+     "corteza"
+    ],
+    [
+     "vigente",
+     "unica"
+    ],
+    [
+     "vigente",
+     "critico"
+    ],
+    [
+     "abierta",
+     "unica"
+    ]
+   ]
+  },
+  "familia_espejo_vuelve": {
+   "semillas": [
+    2011000,
+    2011200
+   ],
+   "brazos": [
+    "vigente",
+    "abierta",
+    "corteza",
+    "unica",
+    "critico"
+   ],
+   "menos": {
+    "critico": 40
+   },
+   "pares": [
+    [
+     "vigente",
+     "abierta"
+    ],
+    [
+     "vigente",
+     "corteza"
+    ],
+    [
+     "vigente",
+     "unica"
+    ],
+    [
+     "vigente",
+     "critico"
+    ],
+    [
+     "abierta",
+     "unica"
+    ]
+   ]
+  },
+  "carro": {
+   "semillas": [
+    2012000,
+    2012200
+   ],
+   "brazos": [
+    "vigente",
+    "abierta",
+    "corteza",
+    "unica",
+    "critico"
+   ],
+   "menos": {
+    "critico": 40
+   },
+   "pares": [
+    [
+     "vigente",
+     "abierta"
+    ],
+    [
+     "vigente",
+     "corteza"
+    ],
+    [
+     "vigente",
+     "unica"
+    ],
+    [
+     "vigente",
+     "critico"
+    ]
+   ]
+  },
+  "atrapar": {
+   "semillas": [
+    2013000,
+    2013100
+   ],
+   "brazos": [
+    "vigente",
+    "abierta",
+    "corteza",
+    "unica",
+    "critico"
+   ],
+   "menos": {
+    "critico": 40
+   },
+   "pares": [
+    [
+     "vigente",
+     "abierta"
+    ],
+    [
+     "vigente",
+     "corteza"
+    ],
+    [
+     "vigente",
+     "unica"
+    ],
+    [
+     "vigente",
+     "critico"
+    ]
+   ]
+  },
+  "acrobot": {
+   "semillas": [
+    2014000,
+    2014050
+   ],
+   "brazos": [
+    "vigente"
+   ],
+   "pares": []
+  },
+  "montana": {
+   "semillas": [
+    2015000,
+    2015050
+   ],
+   "brazos": [
+    "vigente"
+   ],
+   "pares": []
+  },
+  "w4": {
+   "semillas": [
+    2000000,
+    2003000
+   ],
+   "brazos": [
+    "vigente",
+    "abierta",
+    "corteza",
+    "critico"
+   ],
+   "menos": {
+    "critico": 300
+   },
+   "pares": [
+    [
+     "vigente",
+     "abierta"
+    ],
+    [
+     "vigente",
+     "corteza"
+    ],
+    [
+     "vigente",
+     "critico"
+    ]
+   ]
+  }
+ },
+ "mundos_nota": "acrobot y montana llevan solo la vigente: son la mitad de la comparación con las redes externas (rivales_criterios.json). En W4 no hay ejes ni actos opuestos. La crítica lleva menos vidas: se espera una diferencia grande y en W4 no decide nada",
+ "medidas": {
+  "aprende": [
+   "secuencia: domina (pasos en dominar los cinco) y visitas",
+   "familia_espejo_vuelve: pasos en dominar los juegos",
+   "carro y atrapar: domina, acierto_final, retorno",
+   "w4: anticipacion y reglas_nuevas"
+  ],
+  "olvida": [
+   "secuencia: sabe_al_final por juego y visitas_carro",
+   "familia_espejo_vuelve: volver_40, y sabe_al_final por juego, con el examen corregido"
+  ],
+  "gasta": [
+   "aprender, la energía de aprender por paso, en todos",
+   "gasto, la energía total de cómputo por paso, en carro, atrapar y w4"
+  ],
+  "vive": [
+   "w4: muere, con las vidas apareadas"
+  ]
+ },
+ "estadistica": "pares de la misma semilla, IC del 97.5 % por medida, sin corrección global. Cuatro estados, los de la regla 9: gana, daña, no daña, duda",
+ "decide": {
+  "cada_parte": "cada una de las cuatro partes se contesta por separado contra «abierta»: sí, si al menos una de sus medidas gana y ninguna muestra una pérdida demostrada; no, si alguna pierde de forma demostrada y ninguna gana; mezclado, si hay de las dos; sin diferencia demostrada, si no",
+  "se_sostiene_entera": "gasta menos, y además aprende mejor, olvida menos o vive más, sin una pérdida demostrada en ninguna de las cuatro",
+  "se_sostiene_a_medias": "solo gasta menos, sin pérdida demostrada en lo demás: entonces la hipótesis queda como una de ahorro, y el README deja de decir que cerrar la plasticidad protege lo aprendido",
+  "no_se_sostiene": "no gasta menos; o pierde de forma demostrada en aprender, recordar o vivir y no gana en ninguna de esas tres",
+  "ramas": "si la vigente y la abierta empatan en olvidar y las dos ganan a la única, lo que evita el olvido son las ramas y no el cierre, y se escribe así",
+  "compuerta": "si la vigente no gana en nada a «corteza», la compuerta de necesidad sobra (regla 11) y se propone sacarla; si solo gasta menos, se dice cuánto",
+  "w4": "con menos de 3 000 pares no se decide nada"
+ },
+ "miradas": "una por mundo, con la tanda completa. Sin ampliación"
+}

@@ -1,0 +1,69 @@
+{
+ "cuando": "2026-12-31, antes de correr ninguna vida con estas semillas y sin piloto",
+ "pregunta": "¿cuánto depende la supervivencia en W4, 97.5 %, del precio puesto a mano al spike (1e-6) y a la sinapsis (4e-8)?",
+ "como": "el mundo cobra el precio nuevo y la red lo conoce, como conoce el de siempre: descuenta de lo que cambió su energía lo que ella gastó. No se toca nada más: ni lo que paga acertar, ni el basal, ni ningún parámetro de la red",
+ "brazos": {
+  "vigente": "el precio de siempre; las vidas son las de results/idea_central/w4",
+  "precio_medio": "spike y sinapsis a la mitad",
+  "precio_doble": "los dos al doble",
+  "precio_x4": "los dos por cuatro",
+  "spike_doble": "solo el spike al doble",
+  "sinapsis_doble": "solo la sinapsis al doble"
+ },
+ "mundos": {
+  "w4": {
+   "semillas": [
+    2000000,
+    2003000
+   ],
+   "brazos": [
+    "precio_medio",
+    "precio_doble",
+    "precio_x4",
+    "spike_doble",
+    "sinapsis_doble"
+   ],
+   "menos": {
+    "precio_x4": 600,
+    "spike_doble": 600,
+    "sinapsis_doble": 600
+   },
+   "pares": [
+    [
+     "precio_medio",
+     "vigente"
+    ],
+    [
+     "precio_doble",
+     "vigente"
+    ],
+    [
+     "precio_x4",
+     "vigente"
+    ],
+    [
+     "spike_doble",
+     "vigente"
+    ],
+    [
+     "sinapsis_doble",
+     "vigente"
+    ]
+   ]
+  }
+ },
+ "medidas": [
+  "sobreviven los 30 000 pasos, con el intervalo de Wilson del 95 %",
+  "muere, apareada contra el precio de siempre",
+  "vida, anticipacion, reglas_nuevas",
+  "spikes y sinapsis por paso: si gasta distinto cuando cuesta distinto",
+  "causa de muerte"
+ ],
+ "decide": {
+  "robusta": "a la mitad y al doble la supervivencia cambia menos de 2 puntos, con el intervalo del 97.5 % entero adentro de ±2: el 97.5 % no depende del precio en ese rango",
+  "depende": "el intervalo de alguna de las dos queda entero afuera de ±2 puntos: el README dice de qué precio depende y cuánto",
+  "entre_medio": "si no, se informa el intervalo y se dice que depende algo",
+  "por_cuatro": "con 600 vidas, solo describe: dónde se cae. Lo mismo las de un solo precio: dicen cuál de los dos pesa más"
+ },
+ "miradas": "una, con la tanda completa"
+}

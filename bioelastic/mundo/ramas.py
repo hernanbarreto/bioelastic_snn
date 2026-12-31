@@ -473,15 +473,27 @@ class Ramas:
         if self.mantiene:
             r.casos = list(self.casos)
         r.cuenta = self.cuenta
+        self._de_actos(r)
+        self.historia.append((self.t, "guarda" if alcanza else "guarda a medias", len(self.R)))
+        if self.mantiene:
+            self._juntar()
+        return self.n
+
+    def _de_actos(self, r: Rama) -> None:
         if self.actos is not None:
             r.mapa, r.lenta = list(self.actos.mapa), self.marco.lenta.copy()
             if self.actos.firme() is not None:              # lo que está a prueba no se guarda
                 r.mapa, W = list(self.actos.firme()[0]), self.actos.firme()[1]
                 r.pesos[-5][...] = W
-        self.historia.append((self.t, "guarda" if alcanza else "guarda a medias", len(self.R)))
-        if self.mantiene:
-            self._juntar()
-        return self.n
+
+    def al_dia(self, antes: bool) -> None:
+        """Con la plasticidad siempre abierta, la rama en uso sigue cambiando aunque alcance: lo guardado de ella es lo que sabe ahora."""
+        r = self.actual
+        if not antes or self.prueba or r is None or not r.alcanza or (self.practica is not None and self.practica.fase is not None):
+            return
+        for a, w in zip(r.pesos, self.vivos):
+            a[...] = w
+        self._de_actos(r)
 
     def _abrir(self, r: Rama) -> int:
         if self.contrasta:

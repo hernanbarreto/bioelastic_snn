@@ -1,0 +1,108 @@
+{
+ "cuando": "2026-12-31, antes de correr ninguna vida con estas semillas y sin piloto de los brazos",
+ "pregunta": "las matrices que suben y las que bajan nacen al azar e independientes y suman el mismo cambio. ¿Se acercan a lo largo de una vida? ¿Qué pasa si nacen más lejos o si el cambio de las dos no es idéntico?",
+ "medida_del_angulo": "el coseno entre W de la capa l y la traspuesta de la que baja a su lugar, de la rama abierta, cada 1 000 pasos: oculta 1 con oculta 2, y oculta 2 con la salida. Se informa en grados: 90 es sin relación y 0 es la misma",
+ "brazos": {
+  "vigente": "nacen independientes, a unos 90 grados; las vidas son las de results/idea_central",
+  "opuesta": "la que baja nace como la que sube cambiada de signo, a 180 grados: el peor comienzo",
+  "grande": "la que baja nace tres veces más grande: lo que las diferencia pesa más",
+  "desigual": "cada sinapsis que baja cambia entre 0 y 2 veces lo que cambia la que sube, con un factor fijo sorteado al nacer",
+  "contraria": "lo mismo entre −1 y 3 veces: una de cada cuatro cambia para el lado contrario",
+  "pierde": "la mitad de los cambios, sorteados, no le llegan a la que baja",
+  "fija": "la que baja no aprende: el control de no tener esta pieza"
+ },
+ "mundos": {
+  "secuencia": {
+   "semillas": [
+    2010000,
+    2010100
+   ],
+   "brazos": [
+    "opuesta",
+    "grande",
+    "desigual",
+    "contraria",
+    "pierde",
+    "fija"
+   ],
+   "pares": [
+    [
+     "opuesta",
+     "vigente"
+    ],
+    [
+     "grande",
+     "vigente"
+    ],
+    [
+     "desigual",
+     "vigente"
+    ],
+    [
+     "contraria",
+     "vigente"
+    ],
+    [
+     "pierde",
+     "vigente"
+    ],
+    [
+     "fija",
+     "vigente"
+    ]
+   ]
+  },
+  "w4": {
+   "semillas": [
+    2000000,
+    2000300
+   ],
+   "brazos": [
+    "opuesta",
+    "grande",
+    "desigual",
+    "contraria",
+    "pierde",
+    "fija"
+   ],
+   "pares": [
+    [
+     "opuesta",
+     "vigente"
+    ],
+    [
+     "grande",
+     "vigente"
+    ],
+    [
+     "desigual",
+     "vigente"
+    ],
+    [
+     "contraria",
+     "vigente"
+    ],
+    [
+     "pierde",
+     "vigente"
+    ],
+    [
+     "fija",
+     "vigente"
+    ]
+   ]
+  }
+ },
+ "por_que_esos_mundos": "son donde hay un símbolo que anticipar. En las familias mudas la corteza no recibe error y la vuelta no hace nada",
+ "medidas": [
+  "ángulo al nacer, a los 4 000 pasos, a la mitad y al final, por capa: media y percentiles 10 y 90",
+  "secuencia: domina, visitas, sabe_al_final",
+  "w4, 300 pares: anticipacion y reglas_nuevas. De las muertes no se decide nada con esta cantidad"
+ ],
+ "decide": {
+  "se_acercan": "el ángulo final de la vigente está por debajo del de nacer con el intervalo del 97.5 % entero, en las dos capas. Se informa cuánto: si queda lejos de 0 se dice, porque entonces la señal que baja no es el gradiente",
+  "aguanta": "un brazo aguanta si en ninguna medida de lo que aprende muestra una pérdida demostrada contra la vigente",
+  "importa": "si «fija» tampoco pierde, la pieza no se nota en estos mundos con esta red, y se escribe así (regla 11)"
+ },
+ "miradas": "una por mundo, con la tanda completa"
+}

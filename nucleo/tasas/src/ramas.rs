@@ -783,6 +783,16 @@ impl Ramas {
     }
 
     // ------------------------------------------------------------------ guardar y abrir
+    /// Con qué actos sirve; lo que está a prueba no se guarda.
+    fn de_actos(&mut self, v: &Vivos, i: usize) {
+        self.todas[i].mapa = self.actos.mapa.clone();
+        if let Some((mapa, w)) = self.actos.firme() {
+            self.todas[i].mapa.copy_from_slice(mapa);
+            self.todas[i].pesos.marco[0].copy_from_slice(w);
+        }
+        self.todas[i].lenta = v.lenta.as_ref().map(|l| l.to_vec()).unwrap_or_default();
+    }
+
     /// Lo que sabe la rama abierta, a la memoria.
     pub fn guardar(&mut self, v: &mut Vivos, alcanza: bool) -> usize {
         if let Some(t) = self.turnos.as_mut() {
@@ -836,12 +846,7 @@ impl Ramas {
             self.todas[i].rango = Some(self.piso);
         }
         self.todas[i].cuenta = self.cuenta;
-        self.todas[i].mapa = self.actos.mapa.clone();
-        if let Some((mapa, w)) = self.actos.firme() {
-            self.todas[i].mapa.copy_from_slice(mapa);
-            self.todas[i].pesos.marco[0].copy_from_slice(w);
-        }
-        self.todas[i].lenta = v.lenta.as_ref().map(|l| l.to_vec()).unwrap_or_default();
+        self.de_actos(v, i);
         if self.mantiene {
             self.todas[i].casos = self.casos.iter().cloned().collect();
         }
@@ -1138,6 +1143,16 @@ impl Ramas {
         let n = self.deuda.trunc();
         self.deuda -= n;
         n
+    }
+
+    /// Con la plasticidad siempre abierta, la rama en uso sigue cambiando aunque alcance: lo guardado de ella es lo que sabe ahora.
+    pub fn al_dia(&mut self, v: &Vivos, antes: bool) {
+        let Some(i) = self.actual.filter(|i| antes && !self.prueba && self.todas[*i].alcanza) else { return };
+        if self.practica.as_ref().is_some_and(|p| p.fase != Fase::Reposo) {
+            return;
+        }
+        self.todas[i].pesos = v.copia();
+        self.de_actos(v, i);
     }
 
     /// Un paso, después de contar fallos: (sinapsis cambiadas, si se abrió otra rama).

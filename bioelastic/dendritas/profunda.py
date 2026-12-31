@@ -43,10 +43,22 @@ DEFECTO = {"columna": 1.0, "azar": 0.3, "olvido": 0.0}
 class Profundidad:
     """red: cualquier red con L, sizes, W, b, Y (rate.RateNet, cerebro._RedH3c, la de los bancos externos)."""
 
-    def __init__(self, red, columna: float = 1.0, azar: float = 0.3, olvido: float = 0.0):
+    def __init__(self, red, columna: float = 1.0, azar: float = 0.3, olvido: float = 0.0, opuesta: bool = False, escala: float = 1.0,
+                 desigual: float = 0.0, pierde: float = 0.0, semilla: int = 0):
         if not 0.0 <= olvido < 1.0:
             raise ValueError("olvido en [0, 1)")
         self.red, self.olvido = red, float(olvido)
+        # controles de la vuelta (registro 6.48): nace al revés que la ida, o más grande; cada sinapsis cambia 1 + desigual u veces lo que la ida, con u
+        # fija entre -1 y 1; y se pierde esa parte de los eventos
+        for l in range(2, red.L + 1):
+            if opuesta:
+                red.Y[l - 1][...] = -red.W[l].T
+            if escala != 1.0:
+                red.Y[l - 1] *= red.Y[l - 1].dtype.type(escala)
+        self.g, self.pierde = None, float(pierde)
+        if desigual or pierde:
+            rng, self.azar_vuelta = np.random.default_rng([semilla, 8231]), np.random.default_rng([semilla, 8232])
+            self.g = [None, *((1.0 + desigual * (2.0 * rng.random(red.Y[l].shape) - 1.0)).astype(red.Y[l].dtype) for l in range(1, red.L))]
         if columna:
             for l in range(2, red.L):
                 if red.sizes[l] == red.sizes[l - 1]:
@@ -64,6 +76,11 @@ class Profundidad:
             return 0
         if self.olvido:
             red.Y[l - 1] *= f
+        if self.g is not None:
+            if self.pierde > 0.0 and self.azar_vuelta.random() < self.pierde:
+                return 0
+            red.Y[l - 1] += dW.T * self.g[l - 1]
+            return int(np.count_nonzero(dW))
         red.Y[l - 1] += dW.T
         return int(np.count_nonzero(dW))
 
@@ -110,7 +127,7 @@ class Siguiente:
         return [M for D in (self.A, self.P, self.Q, self.c) for M in D.values()]
 
 
-def armar(red, profundidad: dict | None, retro: float | None = None) -> Profundidad | None:
+def armar(red, profundidad: dict | None, retro: float | None = None, semilla: int = 0) -> Profundidad | None:
     """La única puerta de la pieza. retro = lambda es la forma corta de la vuelta que aprende sola, sin nacer en columna: la que ya
     usaban las versiones de la red. None en las dos es el default."""
     if profundidad is None and retro is None:
@@ -119,7 +136,7 @@ def armar(red, profundidad: dict | None, retro: float | None = None) -> Profundi
         raise ValueError("retro es una forma corta de profundidad: una de las dos")
     if retro is not None:
         profundidad = {"columna": 0.0, "olvido": float(retro)}
-    return Profundidad(red, **{**DEFECTO, **{k: v for k, v in profundidad.items() if k != "siguiente"}})
+    return Profundidad(red, **{**DEFECTO, **{k: v for k, v in profundidad.items() if k != "siguiente"}}, semilla=semilla)
 
 
 def sinapsis_vivas(red) -> list[np.ndarray]:

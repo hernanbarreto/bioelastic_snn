@@ -249,6 +249,11 @@ ningún símbolo: que el fracaso no sorprenda. A = max(0, 1 - D / R), con D y R 
 parte de lo que le pasa que el crítico ya veía venir. Si falla y ya lo veía venir, el que se equivoca es el actor; si falla y la
 sorprende, todavía no conoce la situación. soltar_por="siempre" es A = 1, el control.
 
+Qué cierra la plasticidad (cierre; control de la idea central, registro 6.45). "alcanza" es la red: en reposo no cambia ningún peso. "nunca": con
+compuerta="siempre", aprende en cada paso de la vida, también en reposo y a prueba; la suficiencia sigue contando fallos y decide cuándo guardar y
+abrir ramas, y lo guardado de la rama en uso es lo que sabe ahora. "critico": aprende en el período crítico y nunca más, ni guarda ni abre ramas.
+mide_vuelta = n anota cada n pasos el coseno entre las matrices que suben y las que bajan, sin cambiar la vida.
+
 Sacar una pieza (sin = ("nombre", ...); README 6.38 y regla 11 de 2.5). Cada función del default tiene que ser necesaria, y la
 prueba es sacarla. SACABLES dice qué queda en su lugar. Lo que ya se saca con otro argumento no está ahí: sueno=None, modos=0,
 salida="h3c", periodo_critico=0, compuerta="siempre", ocultas=(64,), plasticidad="reservorio"; y con genes (senales.Emocion y las
@@ -448,7 +453,10 @@ class CerebroTasas(AprendizTresFactores):
                  consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
                  rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia",
                  logro: dict | None = None, separa: bool | str = "defecto", turnos: bool | str = "defecto", nunca_visto: bool | str = "defecto",
-                 actos: bool | str = "defecto"):
+                 actos: bool | str = "defecto", cierre: str = "alcanza", mide_vuelta: int = 0):
+        if cierre not in ("alcanza", "nunca", "critico"):
+            raise ValueError(f"cierre {cierre!r}: alcanza, nunca o critico")
+        self.cierre, self.mide_vuelta, self.vuelta = cierre, int(mide_vuelta), []      # qué cierra la plasticidad; y (paso, coseno entre lo que sube y lo que baja)
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -500,7 +508,7 @@ class CerebroTasas(AprendizTresFactores):
         self.k_spk = self.SPK_POR_UNIDAD * (1 if self.red.lineal else 1 + 3 * self.red.pb)
         if profundidad is not None or plasticidad != "completa":
             retro = None           # profundidad ya dice cómo es la vuelta, y sin ocultas que aprendan no hace falta
-        self.prof = armar_profundidad(self.red, profundidad, retro)
+        self.prof = armar_profundidad(self.red, profundidad, retro, semilla)
         w_sig = float((profundidad or {}).get("siguiente", 0.0))
         if w_sig > 0 and prospectiva:
             raise ValueError("siguiente no se combina con prospectiva")
@@ -860,6 +868,16 @@ class CerebroTasas(AprendizTresFactores):
         return self._vigila and not (self.ram is not None and self.ram.practicando)
 
     @property
+    def _cerrada(self) -> bool:
+        """No cambia ningún peso: lo que sabe alcanza, salvo con la plasticidad siempre abierta (cierre="nunca")."""
+        return self.sabe and self.cierre != "nunca"
+
+    def _anotar_vuelta(self) -> None:
+        r = self.red
+        par = [(r.W[l].astype(float), r.Y[l - 1].T.astype(float)) for l in range(2, r.L + 1)]
+        self.vuelta.append((self.cuenta["pasos"], [round(float((w * y).sum() / np.sqrt((w * w).sum() * (y * y).sum())), 4) for w, y in par]))
+
+    @property
     def _vigila(self) -> bool:
         """Cuenta fallos para notar que dejó de alcanzar: en reposo, y también mientras practica en una copia (practica.py)."""
         return self.suf is not None and self.suf.cerrada and self.cuenta["pasos"] > self.periodo_critico
@@ -870,7 +888,7 @@ class CerebroTasas(AprendizTresFactores):
 
     def probabilidad_evento(self, necesidad: float, E: float | None = None) -> float:
         c = self.compuerta
-        if self.sabe or (self.ram_accion and self._vigila):      # con ramas solo en la acción se practica con la corteza quieta
+        if self._cerrada or (self.ram_accion and self._vigila and self.cierre != "nunca"):      # con ramas solo en la acción se practica con la corteza quieta
             return 0.0
         if c == "siempre" or 0 < self.cuenta["pasos"] <= self.periodo_critico:
             return 1.0
@@ -902,6 +920,10 @@ class CerebroTasas(AprendizTresFactores):
         self._valido_ant = bool(valido) and hubo
 
     def _resultado(self, simbolo: int, valido: bool, necesidad: float, E: float | None = None) -> None:
+        if self.mide_vuelta and self.cuenta["pasos"] % self.mide_vuelta == 0:
+            self._anotar_vuelta()
+        if self.cierre == "critico" and self.cuenta["pasos"] >= self.periodo_critico and self.plasticidad != "congelada":
+            self.plasticidad, self.capas = "congelada", []
         # con ramas, lo que pasó mientras dormía no juzga a la rama abierta: no decidió ella, y el gasto fue del sueño
         # tampoco lo que pasa mientras prueba sus actos (actos.py): no está haciendo lo que sabe
         tantea = self._tanteando
@@ -955,7 +977,9 @@ class CerebroTasas(AprendizTresFactores):
         self._spk = 0
         self._syn = turno
         c = self.cuenta
-        if self.ram is not None and antes is not None and c["pasos"] > self.periodo_critico:
+        if self.ram is not None and antes is not None and c["pasos"] > self.periodo_critico and self.cierre != "critico":
+            if self.cierre == "nunca" and self.plasticidad != "congelada":
+                self.ram.al_dia(antes)
             n, otra = self.ram.paso(self.suf, antes, self._vigila)
             self._syn += n
             c["syn_ramas"] += n
@@ -1430,7 +1454,7 @@ class CerebroTasas(AprendizTresFactores):
         if self.w_des > 0 or self.w_exp > 0:
             self._conocer(xr)
         if self.ejes is not None:
-            n = self.ejes.ver(xr, self._a_prev, self.plasticidad != "congelada", self.marco_rama and self.sabe)
+            n = self.ejes.ver(xr, self._a_prev, self.plasticidad != "congelada", self.marco_rama and self._cerrada)
             self.lugar = self.ejes.lugar
             self._syn += n
             self.cuenta["syn_marco"] = self.cuenta.get("syn_marco", 0.0) + n
@@ -1761,7 +1785,7 @@ class CerebroTasas(AprendizTresFactores):
                 self.pre2 += self.a_sol * (r ** 2 - self.pre2)
         if self.pendientes > 0:          # dormida: el actor y el crítico no aprenden
             return
-        if self.sabe:                    # en reposo no se repasa ningún camino
+        if self._cerrada:                # en reposo no se repasa ningún camino
             self.camino.clear()
         elif self.suerte or self.media or self.rastro > 0:
             r = float(delta) - self.gamma * self.valor + self._V_ant
@@ -1784,7 +1808,7 @@ class CerebroTasas(AprendizTresFactores):
         self._aprender(delta, ganancia)
 
     def _aprender(self, delta: float, ganancia: float) -> None:
-        if self.sabe:                    # lo que sabe alcanza: el actor y el crítico no aprenden; a lo sumo, se guarda
+        if self._cerrada:                # lo que sabe alcanza: el actor y el crítico no aprenden; a lo sumo, se guarda
             if self.cadena_reposo and self.plasticidad != "congelada":
                 n = sum(cad.paso(w) for w, cad in self.cadenas)
                 self._syn += n
@@ -1842,7 +1866,7 @@ class CerebroTasas(AprendizTresFactores):
         k_a = k if d_u == 0.0 else ganancia * delta_actor / norma
         self._aplicar(self.W_a, g.eta_actor * k_a * self.W_a.eleg)
         if self.rho > 0:
-            if self.ram is None or self.ram.suelta:       # con ramas, solo lo que todavía aprende: nunca una que ya alcanza
+            if self.ram is None or self.ram.suelta or self.cierre == "nunca":       # con ramas, solo lo que todavía aprende: nunca una que ya alcanza
                 self._soltar(norma)
         if self.capas_tf and self.plasticidad != "congelada":
             p = self.probabilidad_evento(self._nec, self._E)

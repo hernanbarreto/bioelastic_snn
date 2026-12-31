@@ -227,7 +227,7 @@ pub(crate) fn resumir(m: &impl Ventana, ag: &Agente, spk: f64, syn: f64, serie: 
     let cer = &ag.cerebro;
     let mut r = json!({
         "pasos": m.t(), "E_final": m.energia(), "t_sin_energia": sin_energia, "spikes_por_paso": spk / n, "sinapsis_por_paso": syn / n,
-        "gasto": m.gasto(), "serie": serie, "episodios": m.episodios(), "cuenta": cer.cuenta, "sueno": resumen_sueno(cer),
+        "gasto": m.gasto(), "serie": serie, "episodios": m.episodios(), "cuenta": cer.cuenta, "vuelta": cer.vuelta, "sueno": resumen_sueno(cer),
         "pasos_acotados": cer.acotados(),
     });
     m.agregar(&mut r);
@@ -358,7 +358,7 @@ pub fn correr_w4(c: ConfVidaW4, fx: Funciones) -> Result<Value, String> {
     let mut r = json!({
         "t": t, "causa": m.causa, "gasto": gasto, "racion": racion, "ingreso": ingreso, "spikes": spk, "sinapsis": syn,
         "apuestas": {"real": apuestas[0], "falsa": apuestas[1], "toxica": apuestas[2]}, "pred": pred, "serie_E": serie_e,
-        "serie_act": serie_act, "cambios": cambios, "flujos": m.flujos, "flujos_destete": destete, "cuenta": cer.cuenta,
+        "serie_act": serie_act, "cambios": cambios, "flujos": m.flujos, "flujos_destete": destete, "cuenta": cer.cuenta, "vuelta": cer.vuelta,
         "sueno": resumen_sueno(cer), "pasos_acotados": cer.acotados(),
     });
     if c.registrar {
