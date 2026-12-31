@@ -242,8 +242,75 @@ enum Fase {
     Compara,
 }
 
+/// Competir contra sí misma: en la copia que practica, un cobro que costó más que la marca no se siente como un premio. La marca sale de lo que le
+/// costaron los últimos cobros a la que resuelve.
+#[derive(Clone)]
+pub struct Marca {
+    pub cuantil: f64,
+    pub vueltas: i32,
+    /// Llegar a tiempo se siente siempre igual, el mayor premio reciente, y no lo que faltaba para llenar la reserva: con la reserva cerca del tope, cobrar es
+    /// recuperar lo gastado, y tardar más se sentía mejor.
+    pub parejo: f64,
+    llevo: f64,
+    ultimos: VecDeque<f64>,
+    copia: VecDeque<f64>,
+    n: u32,
+    k: u32,
+    /// Vueltas que lleva esta copia.
+    van: i32,
+}
+
+const ULTIMOS: usize = 19;
+
+impl Marca {
+    fn sumar(u: &mut VecDeque<f64>, c: f64) {
+        u.push_back(c);
+        if u.len() > ULTIMOS {
+            u.pop_front();
+        }
+    }
+
+    fn que(&self, q: f64) -> f64 {
+        let mut u: Vec<f64> = self.ultimos.iter().copied().collect();
+        u.sort_by(f64::total_cmp);
+        u[((u.len() as f64 * q) as usize).min(u.len() - 1)]
+    }
+
+    /// Un paso. Devuelve si cobró tarde.
+    fn paso(&mut self, suf: &Suficiencia, practica: bool) -> bool {
+        self.llevo += suf.gasto_paso;
+        if suf.ingreso < 0.0 && suf.fallo {
+            self.llevo = 0.0;
+        }
+        if !suf.cobro {
+            return false;
+        }
+        let c = std::mem::take(&mut self.llevo);
+        if !practica {
+            Self::sumar(&mut self.ultimos, c);
+            return false;
+        }
+        Self::sumar(&mut self.copia, c);
+        if self.ultimos.len() < ULTIMOS {
+            return false;
+        }
+        self.n += 1;
+        self.k += (c < self.que(0.5)) as u32;
+        self.cuantil <= 1.0 && c > self.que(self.cuantil) // más de 1: el control, la misma búsqueda sin marca
+    }
+
+    /// Logaritmo de la evidencia de que la copia cobra gastando menos: k de n veces por debajo de la mediana de la otra.
+    fn evidencia(&self) -> f64 {
+        let (k, n) = (self.k as f64, self.n as f64);
+        let v = [0.6f64, 0.7, 0.8, 0.9, 0.95].map(|p| k * (2.0 * p).ln() + (n - k) * (2.0 * (1.0 - p)).ln());
+        let m = v.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+        m + (v.iter().map(|x| (x - m).exp()).sum::<f64>() / 5.0).ln()
+    }
+}
+
 #[derive(Clone)]
 pub struct Practica {
+    pub marca: Option<Marca>,
     umbral: f64,
     fase: Fase,
     de: Option<usize>,
@@ -418,6 +485,10 @@ impl Ramas {
             azar: c.azar.then(|| Azar::nuevo(&[semilla, 8111])),
             reconoce,
             practica: c.practica.then(|| Practica {
+                marca: std::env::var("MARCA").ok().map(|x| {
+                    let x: Vec<f64> = x.split(',').map(|y| y.parse().unwrap()).collect();
+                    Marca { cuantil: x[0], vueltas: x[1] as i32, parejo: x.get(2).copied().unwrap_or(0.0), llevo: 0.0, ultimos: VecDeque::new(), copia: VecDeque::new(), n: 0, k: 0, van: 0 }
+                }),
                 umbral: 20f64.ln(),
                 fase: Fase::Reposo,
                 de: None,
@@ -763,6 +834,23 @@ impl Ramas {
         self.r.is_empty()
     }
 
+    /// Después de contar fallos: si lo que acaba de cobrar la copia que practica costó más que la marca.
+    pub fn tarde(&mut self, suf: &Suficiencia) -> bool {
+        let p = self.practicando();
+        self.practica.as_mut().and_then(|x| x.marca.as_mut()).is_some_and(|m| m.paso(suf, p))
+    }
+
+    /// En la copia que practica con marca, lo que se siente al llegar a tiempo.
+    pub fn parejo(&self, suf: &Suficiencia) -> Option<(f64, f64)> {
+        let m = self.practica.as_ref()?.marca.as_ref()?;
+        (m.parejo > 0.0 && suf.cobro && self.practicando()).then_some((suf.premio, m.parejo))
+    }
+
+    /// Practica con una reserva imaginada: parejo negativo.
+    pub fn imagina(&self) -> bool {
+        self.practicando() && self.practica.as_ref().and_then(|p| p.marca.as_ref()).is_some_and(|m| m.parejo < 0.0 && m.ultimos.len() >= ULTIMOS)
+    }
+
     pub fn practicando(&self) -> bool {
         self.practica.as_ref().is_some_and(|p| p.fase == Fase::Practica)
     }
@@ -864,6 +952,9 @@ impl Ramas {
         }
         let visto = self.todas[i].visto.clone();
         self.abierta = self.t;
+        if let Some(m) = self.practica.as_mut().and_then(|p| p.marca.as_mut()) {
+            (m.llevo, m.ultimos) = (0.0, VecDeque::new());
+        }
         self.cuenta = self.todas[i].cuenta;
         self.actos.abrir(&self.todas[i].mapa);
         if let Some(l) = v.lenta.as_mut() {
@@ -1322,9 +1413,16 @@ impl Practica {
             if q.k == 0 && !(self.mejora && q.mejoraba) || self.espera > 0.0 || fallo > 0 {
                 return None;
             }
+            if let Some(m) = self.marca.as_mut() {
+                if m.ultimos.len() < ULTIMOS {
+                    return None; // todavía no sabe cuánto le cuesta
+                }
+                (m.n, m.k, m.van) = (0, 0, 0);
+                m.copia.clear();
+            }
             let copia = self.copia.get_or_insert_with(|| q.pesos.clone());
             self.fase = Fase::Practica;
-            self.quedan = tt * 2f64.powi(q.vueltas);
+            self.quedan = if self.marca.is_some() { tt } else { tt * 2f64.powi(q.vueltas) };
             (self.n, self.k) = (0.0, 0);
             (self.ingreso, self.pasos) = (0.0, 0);
             v.poner(copia);
@@ -1353,6 +1451,27 @@ impl Practica {
                 // siguió aprendiendo una vuelta entera y siempre alcanzó: lo guardado se pone al día. Si falló alguna vez, sigue
                 let q = &mut r.todas[o];
                 let tasa = self.ingreso / self.pasos as f64;
+                if let Some(m) = self.marca.as_mut() {
+                    if m.evidencia() >= self.umbral {
+                        m.ultimos = std::mem::take(&mut m.copia);
+                        q.pesos = v.copia();
+                        (q.n, q.k, q.vueltas, q.tasa, q.mejoraba) = (self.n, self.k, 0, Some(tasa), true);
+                        self.copia = None;
+                        self.espera = 0.0;
+                        return Some((self.volver(r, v, suf, "adopta"), false));
+                    }
+                    m.van += 1;
+                    if m.van < m.vueltas {
+                        (m.n, m.k) = (0, 0);
+                        self.quedan = tt;
+                        return Some((0, false));
+                    }
+                    (q.mejoraba, q.k) = (true, 0);
+                    self.espera = tt * m.vueltas as f64 * cuatro(q.vueltas);
+                    q.vueltas += 1;
+                    self.copia = None;
+                    return Some((self.volver(r, v, suf, "no mejora"), true));
+                }
                 if self.mejora && q.tasa.is_some_and(|m| tasa <= m) {
                     // dejó de mejorar: vuelve lo guardado, y descansa hasta el próximo fallo
                     (q.mejoraba, q.k) = (false, 0);

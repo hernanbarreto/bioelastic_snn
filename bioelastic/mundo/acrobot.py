@@ -20,6 +20,8 @@ from typing import NamedTuple
 import numpy as np
 from gymnasium.envs.classic_control.acrobot import AcrobotEnv
 
+from .montana import reparto
+
 NEG, NADA, POS = 0, 1, 2
 N_ACTOS = 3
 K_CAMPOS = 11
@@ -35,6 +37,8 @@ class ConfigAcrobot:
     por_spike: float = 1.0e-6
     por_sinapsis: float = 4.0e-8
     pago_cima: float = 0.3
+    rivales: tuple = ()          # (desde qué paso de la vida, en cuántos llega; 0, nadie): el premio es del que llega primero (reparto)
+    resto: float = 0.0           # la parte que le queda al que llega segundo
 
 
 class ObsAcrobot(NamedTuple):
@@ -75,7 +79,7 @@ class MundoAcrobot:
         corte = (not term) and self.t_ep >= c.limite
         g = c.basal + c.por_spike * spikes + c.por_sinapsis * sinapsis
         self.gasto += g
-        self.E = float(min(self.E - g + (c.pago_cima if term else 0.0), c.E_max))
+        self.E = float(min(self.E - g + (c.pago_cima * reparto(c, self._ep[0], self.t_ep) if term else 0.0), c.E_max))
         self._ep[2] -= 1.0                       # -1 por paso, también el último: retorno = -largo
         self._ep[3] += 1
         s, antes = self._s(), None

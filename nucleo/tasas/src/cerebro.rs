@@ -408,6 +408,11 @@ pub struct Cerebro {
     pub potencia: f64,
     pub cobrado: f64,
     /// El descuento de ahora, los pasos desde el último cobro y cada cuánto cobra.
+    /// La copia que practica cobró esto, y más tarde que su marca: no lo siente como un premio (ramas.rs, Marca).
+    pub tarde: Option<f64>,
+    pub parejo: Option<(f64, f64)>,
+    /// La copia practica con una reserva imaginada: lo que gastó, y lo que gana si llegó a tiempo.
+    pub imagina: Option<(f64, f64)>,
     pub gamma: f64,
     pub t_cobro: u64,
     pub intervalo: f64,
@@ -751,6 +756,9 @@ impl Cerebro {
             potencia: 0.0,
             cobrado: 0.0,
             gamma: g.gamma,
+            tarde: None,
+            parejo: None,
+            imagina: None,
             t_cobro: 0,
             intervalo: 0.0,
             comun: 0.0,
@@ -876,6 +884,7 @@ impl Cerebro {
 
     fn llega(&mut self, simbolo: usize, valido: bool, necesidad: f64, energia: Option<f64>) {
         self.ultimo = valido.then_some(simbolo);
+        (self.tarde, self.parejo, self.imagina) = (None, None, None);
         // con ramas, lo que pasó mientras dormía no juzga a la rama abierta
         let tantea = self.tanteando(); // tampoco lo que pasa mientras prueba sus actos: no está haciendo lo que sabe
         let dormia = std::mem::take(&mut self.durmio) && self.ramas.is_some() || tantea;
@@ -887,6 +896,11 @@ impl Cerebro {
                 s.paso(e - antes, b + p * self.spk + y * self.syn, self.error - self.error_lento > self.c.delta);
                 self.cuenta.pasos_sabe += self.sabe() as u8 as f64;
                 conto = true;
+                if let (Some(r), Some(s)) = (self.ramas.as_mut(), self.suf.as_ref()) {
+                    self.tarde = r.tarde(s).then_some(s.ingreso);
+                    self.parejo = r.parejo(s);
+                    self.imagina = r.imagina().then(|| (s.gasto_paso, if s.cobro { if self.tarde.is_some() { 0.0 } else { s.premio } } else { s.ingreso.min(0.0) }));
+                }
             }
         }
         let mut turno = 0.0;
@@ -894,7 +908,7 @@ impl Cerebro {
             let [b, p, y] = self.c.precios;
             let gasto = b + p * self.spk + y * self.syn;
             let da = e - antes + gasto;
-            let da = if da.abs() > 0.01 * gasto { da } else { 0.0 };
+            let da = if da.abs() > 0.01 * gasto && self.tarde.is_none() { da } else { 0.0 };
             let a = 1.0 / self.c.tau_soltar;
             self.gana += a * (da.max(0.0) - self.gana);
             self.pierde += a * ((-da).max(0.0) - self.pierde);
@@ -909,7 +923,7 @@ impl Cerebro {
             let gasto = b + p * self.spk + y * self.syn;
             let bien = e - antes + gasto > 0.0;
             let da = (e - antes + gasto).abs();
-            let da = if da > 0.01 * gasto { da } else { 0.0 };
+            let da = if da > 0.01 * gasto && self.tarde.is_none() { da } else { 0.0 };
             if da > 3.0 * self.comun {
                 self.hubo = if bien { 1 } else { -1 };
             }

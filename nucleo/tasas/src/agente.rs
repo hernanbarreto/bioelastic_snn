@@ -20,6 +20,10 @@ pub struct Agente {
     pub(crate) impulso_previo: Option<f64>,
     pub(crate) x: Vec<f64>,
     pub(crate) sesgo: Vec<f64>,
+    /// Solo diagnóstico (variable SIN): qué de tener hambre no le llega. h, la entrada; p, el premio más grande; t, la temperatura y la ganancia.
+    sin: String,
+    reserva: Option<f64>,
+    ant: f64,
 }
 
 impl Agente {
@@ -37,6 +41,9 @@ impl Agente {
             impulso_previo: None,
             x: vec![0.0; n + 2],
             sesgo: vec![0.0; m.n_actos()],
+            sin: std::env::var("SIN").unwrap_or_default(),
+            ant: f64::NAN,
+            reserva: None,
         })
     }
 
@@ -75,10 +82,34 @@ impl Agente {
             r = l.paso(e, self.cerebro.actividad(), r);
             self.cerebro.bien = l.bien;
         }
-        let hambre = (2.0 * (g.E_eq - e) / g.E_eq).clamp(0.0, 1.0);
-        self.emo.paso(g, &self.fx, r, r.abs());
+        const LLENA: f64 = 0.565; // como está la reserva sin rival antes de cobrar
+        let baja = !self.sin.is_empty() && self.ant < 0.4 && m.t() >= 200_000; // desde que aparece el rival
+        if baja && self.sin.contains('p') {
+            let de = e - self.ant;
+            r = g.g_recompensa * (impulso(g, &self.fx, LLENA, 0.0, 0.0) - impulso(g, &self.fx, (LLENA + de).min(g.E_eq), 0.0, 0.0));
+        }
+        self.ant = e;
+        let e_h = if baja && self.sin.contains('h') { LLENA } else { e };
+        let hambre = (2.0 * (g.E_eq - e_h) / g.E_eq).clamp(0.0, 1.0);
         let s = m.simbolo();
         self.cerebro.resultado(s.unwrap_or(0), s.is_some(), hambre, Some(e));
+        if let Some((gasto, gana)) = self.cerebro.imagina {
+            let antes = self.reserva.unwrap_or(e);
+            let ahora = (antes - gasto + gana).min(g.E_eq);
+            self.reserva = Some(ahora);
+            let dp = impulso(g, &self.fx, antes, 0.0, 0.0);
+            r = g.g_recompensa * (dp - impulso(g, &self.fx, ahora, 0.0, 0.0)).min(dp);
+        } else if let Some(cobro) = self.cerebro.tarde {
+            r = g.g_recompensa * (dp - impulso(g, &self.fx, e - cobro, 0.0, 0.0)).min(dp); // practica, y llegó después que su propia marca
+        } else if let Some((p, veces)) = self.cerebro.parejo {
+            r = veces * g.g_recompensa * impulso(g, &self.fx, g.E_eq - p, 0.0, 0.0);
+        }
+        if !(baja && self.sin.contains('t')) {
+            if self.cerebro.imagina.is_none() {
+            self.reserva = None;
+        }
+        self.emo.paso(g, &self.fx, r, r.abs());
+        }
         let n = self.x.len();
         self.x.fill(0.0);
         m.codificar(self.accion, &mut self.x[..n - 2]);
