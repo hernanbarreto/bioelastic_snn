@@ -30,6 +30,8 @@ pub struct Actos {
     pub cambio: bool,
     /// Si sus actos cambiaron y jugando no hay cómo saberlo, los prueba a propósito.
     tantea: bool,
+    /// Lo que no movió nada se aprende y no opina: se compara hacia dónde, dado que se movió.
+    mueve: bool,
     /// Lo que sabe alcanza; alcanzaba, y no se tanteó desde entonces; está probando una rama.
     alcanza: bool,
     sabia: bool,
@@ -68,7 +70,7 @@ pub struct Actos {
 }
 
 impl Actos {
-    pub fn nuevo(n: usize, ejes: usize, lineas: usize, lento: f64, tantea: bool) -> Self {
+    pub fn nuevo(n: usize, ejes: usize, lineas: usize, lento: f64, tantea: bool, mueve: bool) -> Self {
         let c = 1 + 2 * ejes;
         let mut otras: Vec<Vec<usize>> = vec![vec![]];
         for _ in 0..n {
@@ -86,6 +88,7 @@ impl Actos {
             hizo: 0,
             cambio: false,
             tantea,
+            mueve,
             alcanza: false,
             sabia: false,
             conocia: vec![false; lineas],
@@ -145,8 +148,17 @@ impl Actos {
         if self.tanteo.is_some() {
             return self.tantear(v, i, c, peso);
         }
-        let cada: Vec<[f64; 2]> =
-            (0..self.n).map(|j| [self.p(v, j, c).ln(), (0..self.efectos).map(|x| self.p(v, j, x)).fold(0.0, |s, p| s + p * p.ln())]).collect();
+        if self.mueve && c == 0 {
+            self.cuenta(v, i, c);
+            return false;
+        }
+        let cada: Vec<[f64; 2]> = (0..self.n)
+            .map(|j| {
+                let mueve = if self.mueve { 1.0 - self.p(v, j, 0) } else { 1.0 };
+                let suele = (self.mueve as usize..self.efectos).map(|x| self.p(v, j, x) / mueve).fold(0.0, |s, p| s + p * p.ln());
+                [(self.p(v, j, c) / mueve).ln(), suele]
+            })
+            .collect();
         if !self.sabe {
             let media = cada.iter().fold(0.0, |s, x| s + x[0].exp());
             self.sirve = (self.sirve + peso * (cada[i][0] - (media / self.n as f64).ln())).max(0.0);
@@ -313,6 +325,10 @@ impl Actos {
         let (v, acto, c, _, _) = self.ultimos.pop_front().unwrap();
         let i = Self::intencion(&self.mapa, acto);
         self.total += 1.0;
+        self.cuenta(v, i, c);
+    }
+
+    fn cuenta(&mut self, v: usize, i: usize, c: usize) {
         for q in [i, (1 + v) * self.n + i] {
             self.vistos[q] += 1.0;
             let r = self.lento.max(1.0 / self.vistos[q]);

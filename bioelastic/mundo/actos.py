@@ -25,6 +25,9 @@ la respuesta no puede llegar: donde los efectos no dicen qué acto los hizo, com
 pasados otros tantos pasos sin alcanzar, ya está aprendiendo otra cosa. No vuelve a hacerlo hasta que alcance y deje de alcanzar otra vez.
 Mientras tantea no está haciendo lo que sabe: sus fallos no juzgan a la rama ni a la suficiencia, y el actor y el crítico no aprenden (cerebro.py).
 
+Solo lo que se movió (mueve=True). Donde casi nada se mueve, veinte efectos seguidos traen dos que dicen algo, y nunca alcanzan. Entonces los que no
+movieron nada se aprenden y no opinan: los veinte últimos son los que movieron algo, y se compara hacia dónde, dado que se movió.
+
 Límites. Sin tantear, en Pong ve la pelota respecto de la paleta, y con los mandos invertidos la paleta queda contra un extremo: casi nada se mueve, y jugando no
 hay cómo distinguir la inversión de otra cosa (diag_actos.py, sostener).
 Si lo que cambia es lo que se premia y no lo
@@ -44,7 +47,7 @@ EMPUJON, HASTA = 12.0, 50 * VEINTE
 
 
 class Actos:
-    def __init__(self, n: int, ejes: int, lineas: int, lento: float, tantea: bool = False):
+    def __init__(self, n: int, ejes: int, lineas: int, lento: float, tantea: bool = False, mueve: bool = False):
         self.n, self.efectos, self.lento = int(n), 1 + 2 * int(ejes), float(lento)
         self.mapa = list(range(n))                          # qué acto se hace para cada intención
         self.cambio = False                                 # lo último fue un cambio, y no volver a como estaba
@@ -60,7 +63,7 @@ class Actos:
         self.marca, self.tramo, self.tramos, self.k, self.contados = [0.0] * q, [0.0] * q, deque(), 0, 0
         self.prueba: list | None = None                     # cómo estaba, cuánto mejor se explica lo de después si nada cambió, cuál, y con cuánto
         self.W_antes: np.ndarray | None = None
-        self.tantea = bool(tantea)
+        self.tantea, self.mueve = bool(tantea), bool(mueve)
         if tantea:
             self.marca, self.tramo = [0.0] * (q + 1), [0.0] * (q + 1)       # la última es la de que lo que hace no mueve nada
         self.alcanza = self.sabia = self.buscando = False   # lo que sabe alcanza; alcanzaba y no se tanteó desde entonces; prueba una rama
@@ -92,12 +95,15 @@ class Actos:
         i, cada = self.mapa.index(acto), []
         if self.tanteo is not None:
             return self._tantear(v, i, c, peso)
+        if self.mueve and c == 0:                           # no movió nada: se aprende, y no dice qué acto fue
+            self._cuenta(v, i, c)
+            return False
         for j in range(self.n):
-            suele = 0.0
-            for x in range(self.efectos):
-                p = self.p(v, j, x)
+            suele, mueve = 0.0, 1.0 - self.p(v, j, 0) if self.mueve else 1.0
+            for x in range(1 if self.mueve else 0, self.efectos):
+                p = self.p(v, j, x) / mueve
                 suele += p * log(p)
-            cada.append((log(self.p(v, j, c)), suele))
+            cada.append((log(self.p(v, j, c) / mueve), suele))
         if not self.sabe:
             media = 0.0
             for x in cada:
@@ -223,8 +229,10 @@ class Actos:
 
     def _aprende(self) -> None:
         v, acto, c, _, _ = self.ultimos.popleft()
-        i = self.mapa.index(acto)
         self.total += 1.0
+        self._cuenta(v, self.mapa.index(acto), c)
+
+    def _cuenta(self, v: int, i: int, c: int) -> None:
         for q in (i, (1 + v) * self.n + i):
             self.vistos[q] += 1.0
             r = max(self.lento, 1.0 / float(self.vistos[q]))
