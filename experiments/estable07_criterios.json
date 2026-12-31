@@ -1,0 +1,17 @@
+{
+ "cuando": "2026-12-31, antes de correr ninguna vida con estas semillas",
+ "pregunta": "¿el mapa de la 0.7.0 cuesta estabilidad en Acrobot y MountainCar, o a la 0.6.0 le tocaron semillas buenas?",
+ "se_sabe": "confirmación de la 0.7.0: en Acrobot quedan en la solución lenta 38 contra 22 de 300 (p 0.033); en MountainCar terminan sin fallos 84 contra 92 de 100 (−8 puntos [−18, 2]). En Acrobot, sin averiguar, la vida es la de la 0.6.0. Sobre una 0.6.0 anterior, un empuje de control de 0.05 en lugar de 12, que desvía sin informar, trababa tanto como las piezas. En una vida de MountainCar ya leída (142000), averiguar cambia el acto preferido en 10.5 % de los pasos del primer décimo y en ninguno desde el cuarto: actúa al comienzo",
+ "brazos": {"hr": "la 0.6.0 escrita entera", "hr_todo": "la 0.7.0", "desvia": "la 0.7.0 con averigua = 0.05: la vida se desvía igual de temprano y casi no hay empuje"},
+ "mundos": {"acrobot": [450000, 450600], "montana": [451000, 451300]},
+ "ampliacion_montana": {"semillas": [144500, 144600], "brazos": ["hr", "hr_todo"], "que": "la única ampliación escrita en version07_criterios.json, leída junto con las 100 primeras"},
+ "medidas": {"acrobot": "principal: vidas que quedan en la solución lenta, retorno final peor que −130. Al lado: retorno, sostiene", "montana": "principal: vidas que terminan sin ningún fallo en el último quinto. Al lado: retorno, pasos hasta el dominio"},
+ "estadistica": "pares de la misma semilla. Diferencia de proporciones con IC del 97.5 % y prueba exacta sobre las vidas que cambian. Las semillas nuevas se leen solas: las que hicieron sospechar no entran",
+ "se_lee": {
+  "cuesta": "hr_todo contra hr es peor con el intervalo entero de un lado. Entonces, si desvia queda como hr, lo que cuesta es el empuje; si desvia queda como hr_todo, cuesta cualquier desvío, y la 0.6.0 tendría algo en su comienzo que hay que buscar",
+  "era_suerte": "el intervalo de hr_todo contra hr no contiene la pérdida que se vio (5.3 puntos en Acrobot, 8 en MountainCar). Se escribe la cota que quede",
+  "no_se_sabe": "ninguna de las dos. Se dice así, con el intervalo"
+ },
+ "miradas": "una por mundo, con la tanda completa",
+ "potencia": "si la pérdida es la que se vio, 600 pares en Acrobot y 300 en MountainCar la demuestran con más del 75 %"
+}
