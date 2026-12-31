@@ -268,5 +268,10 @@
   "medidas": "sostiene (dominó y no falla ningún intento en el último quinto), falla_despues (parte de los intentos que falla después de dominar), y el retorno final; en CartPole, Atrapar, MountainCar y Acrobot",
   "decide": "es una quinta parte, «sostiene», con la misma regla que las otras cuatro. «Se sostiene entera» pide gastar menos y además ganar en aprender, olvidar, vivir o sostener, sin pérdida demostrada en ninguna",
   "orden": "secuencia, espejo con vuelta, CartPole, Atrapar, MountainCar, Acrobot, W4"
+ },
+ "enmienda_2": {
+  "cuando": "2026-12-31, antes de la primera vida de medición",
+  "que": "queda escrito el caso que faltaba: si gasta menos y en lo demás gana unas cosas y pierde otras, se informa «repartida» y se dice cada una. «Pérdida demostrada» es el intervalo entero del lado malo, sin el corte del 10 %. La cuenta la hace exp_central.py veredicto",
+  "piloto_visto": "además de la secuencia, 12 vidas de la familia del espejo y 12 de CartPole (2090100 a 2090111 y 2090200 a 2090211): la abierta aprende y recuerda parecido y gasta el triple en CartPole; en el espejo, sin símbolo, la corteza no aprende y el gasto es igual; la única olvida más"
  }
 }

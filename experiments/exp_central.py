@@ -1,6 +1,6 @@
 """Cuatro mediciones sobre la 0.7.0 pedidas por revisores externos: la idea central, el precio de la energía y la vuelta. Las redes externas van en exp_rivales.py.
 
-    exp_central.py correr <parte> <mundo>[,<mundo>...] [desde hasta] | leer <parte> [mundo,...] | piloto <parte> <mundo> a b [brazo,...]
+    exp_central.py correr <parte> <mundo>[,<mundo>...] [desde hasta] | leer <parte> [mundo,...] | veredicto [brazo] | piloto <parte> <mundo> a b [brazo,...]
 
 Partes: idea (experiments/idea_central_criterios.json), precio (precio_energia_criterios.json), vuelta (vuelta_criterios.json). Con BIOELASTIC_NUCLEO=1.
 Una vida por archivo, en results/<carpeta>/<mundo>/<brazo>/s<semilla>.json; retoma. Solo se lee la tanda completa. La red es la 0.7.0 escrita entera (hr_todo).
@@ -128,6 +128,9 @@ def medidas(m: str, V_: dict) -> dict:
     """medida: ({semilla: valor}, signo, si es una proporción)."""
     if m in GUIONES:
         out = V.medidas(m, V_)
+        if m == V.VUELVE:
+            K = guiones(m)
+            out["domina"] = ({s: float(sum(X.hasta_dominar(f, K) for f in r["fases"])) for s, r in V_.items()}, -1, False)
         out["aprender"] = ({s: sum(f["energia_aprender"] for f in r["fases"]) / r["pasos"] for s, r in V_.items()}, -1, False)
         out["reposo"] = ({s: sum(f["reposo"] for f in r["fases"]) / r["pasos"] for s, r in V_.items()}, 1, False)
         return out
@@ -206,7 +209,49 @@ def leer(parte: str, m: str, S, pares, sal, escribir: bool = True, w: dict | Non
     return out
 
 
+PREGUNTAS = {
+    "aprende mejor": {"secuencia": ("domina", "visitas"), V.VUELVE: ("domina",), "carro": ("domina", "acierto_final", "retorno"), "atrapar": ("domina", "acierto_final", "retorno"),
+                      "w4": ("anticipacion", "reglas_nuevas")},
+    "olvida menos": {"secuencia": ("sabe_al_final_carro", "sabe_al_final_bajo", "sabe_al_final_alto", "visitas_carro"),
+                     V.VUELVE: ("volver_40", "sabe_al_final_atrapar mudo", "sabe_al_final_atrapar espejo mudo", "sabe_al_final_pong' mudo")},
+    "gasta menos": {**{m: ("aprender",) for m in ("secuencia", V.VUELVE)}, **{m: ("aprender", "gasto") for m in ("carro", "atrapar", "montana", "acrobot", "w4")}},
+    "vive más": {"w4": ("muere",)},
+    "sostiene": {m: ("sostiene", "falla_despues", "retorno") for m in ("carro", "atrapar", "montana", "acrobot")},
+}
+
+
+def veredicto(contra: str = "abierta") -> dict:
+    """La vigente contra ese brazo, pregunta por pregunta, con lo que dice idea_central_criterios.json. Dice qué mundos faltan."""
+    out, faltan = {}, set()
+    for q, M in PREGUNTAS.items():
+        g, p = [], []
+        for m, ks in M.items():
+            f = RAIZ / "results" / PARTES["idea"] / f"informe_{m}.json"
+            if not f.exists():
+                faltan.add(m)
+                continue
+            for k in ks:
+                v = json.loads(f.read_text())["pares"][f"vigente contra {contra}"][k]
+                (g if v["ic"][0] > 0 else p if v["ic"][1] < 0 else []).append(f"{m} {k} {v['pieza']:.4g} contra {v['default']:.4g}")
+        out[q] = {"dice": "mezclado" if g and p else "sí" if g else "no" if p else "sin diferencia demostrada", "gana": g, "pierde": p}
+        print(f"{q}: {out[q]['dice'].upper()}\n   gana: {'; '.join(g) or '-'}\n   pierde: {'; '.join(p) or '-'}")
+    otras = [out[q] for q in out if q != "gasta menos"]
+    gana, pierde = any(o["gana"] for o in otras), any(o["pierde"] for o in out.values())
+    ahorra = out["gasta menos"]["dice"] == "sí"
+    out["hipotesis"] = ("se sostiene entera" if ahorra and gana and not pierde else "a medias: solo ahorra" if ahorra and not gana and not pierde
+                        else "no se sostiene" if not ahorra or not gana else "repartida: gana y pierde")
+    print("HIPÓTESIS:", f"faltan {sorted(faltan)}" if faltan else out["hipotesis"])
+    out["faltan"] = sorted(faltan)
+    EN._guardar(RAIZ / "results" / PARTES["idea"] / f"veredicto_{contra}.json", out)
+    return out
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "veredicto":
+        for _c in sys.argv[2:] or ("abierta", "corteza"):
+            print(f"\n== vigente contra {_c}")
+            veredicto(_c)
+        raise SystemExit
     que, parte = sys.argv[1:3]
     if que == "piloto":                                                    # a mano, solo para mirar y medir tiempos: nunca confirma
         m, a, b = sys.argv[3], int(sys.argv[4]), int(sys.argv[5])

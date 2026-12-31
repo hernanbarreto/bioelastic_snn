@@ -244,7 +244,6 @@ def correr(mundos, C) -> None:
 
 
 def leer(mundos, C) -> None:
-    inf = {}
     for m in mundos:
         S = range(*C["mundos"][m]["semillas"])
         D_ = {}
@@ -254,15 +253,15 @@ def leer(mundos, C) -> None:
             if falta:
                 raise SystemExit(f"{m}, {b}: faltan {len(falta)} vidas")
             D_[b] = [medidas(m, json.loads(f(s).read_text())) for s in S]
-        inf[m] = {}
+        inf = {}
         print(f"\n## {m}, {len(S)} vidas; la red contra cada una (positivo: la red es mejor), IC del 97.5 %")
         for k in D_["red"][0]:
             print(f"  {k}: red {np.mean([r[k] for r in D_['red']]):.4g}")
             for b in list(D_)[1:]:
                 q = X.comparar([r[k] for r in D_["red"]], [r[k] for r in D_[b]], -1 if k in BAJA else 1, techo=k not in BAJA | {"retorno"})
-                inf[m][f"{k}: red contra {b}"] = q
+                inf[f"{k}: red contra {b}"] = q
                 print(f"      {b:14s} {q['default']:10.4g}  {q['mejora']:+.4g} [{q['ic'][0]:+.4g}, {q['ic'][1]:+.4g}] {q['estado']}")
-    EN._guardar(SAL / "informe.json", inf)
+        EN._guardar(SAL / f"informe_{m}.json", inf)
 
 
 if __name__ == "__main__":
