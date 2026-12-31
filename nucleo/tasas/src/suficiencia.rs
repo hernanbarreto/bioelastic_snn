@@ -38,6 +38,9 @@ pub struct Suficiencia {
     pub ingreso: f64,
     /// Lo que gastó en este paso, y si cobró.
     pub gasto_paso: f64,
+    /// La reserva, y la que le alcanza; las pone la red.
+    pub energia: f64,
+    pub e_eq: f64,
     pub cobro: bool,
     pub t: u64,
     pub fallos: u64,
@@ -67,6 +70,8 @@ impl Suficiencia {
             fallo: false,
             ingreso: 0.0,
             gasto_paso: 0.0,
+            energia: 0.0,
+            e_eq: 1.0,
             cobro: false,
             t: 0,
             fallos: 0,

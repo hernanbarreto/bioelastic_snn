@@ -23,6 +23,9 @@ pub struct Agente {
     /// Solo diagnóstico (variable SIN): qué de tener hambre no le llega. h, la entrada; p, el premio más grande; t, la temperatura y la ganancia.
     sin: String,
     reserva: Option<f64>,
+    /// El ánimo de la otra: el del segundo intento cuando juega la primera, y al revés.
+    emo_otra: Emocion,
+    con_otra: bool,
     ant: f64,
 }
 
@@ -44,6 +47,8 @@ impl Agente {
             sin: std::env::var("SIN").unwrap_or_default(),
             ant: f64::NAN,
             reserva: None,
+            emo_otra: Emocion::nueva(tendencia),
+            con_otra: false,
         })
     }
 
@@ -93,6 +98,10 @@ impl Agente {
         let hambre = (2.0 * (g.E_eq - e_h) / g.E_eq).clamp(0.0, 1.0);
         let s = m.simbolo();
         self.cerebro.resultado(s.unwrap_or(0), s.is_some(), hambre, Some(e));
+        if self.con_otra != self.cerebro.con_otra {
+            self.con_otra = self.cerebro.con_otra;
+            std::mem::swap(&mut self.emo, &mut self.emo_otra);
+        }
         if let Some((gasto, gana)) = self.cerebro.imagina {
             let antes = self.reserva.unwrap_or(e);
             let ahora = (antes - gasto + gana).min(g.E_eq);
@@ -120,7 +129,7 @@ impl Agente {
             self.cerebro.aprender(r + self.cerebro.gamma * v - antes, self.emo.ganancia(g));
         }
         self.v_previo = Some(v);
-        let t = if self.sin_azar { 0.0 } else { self.emo.temperatura(g, &self.fx) };
+        let t = if self.sin_azar || self.cerebro.preferida() { 0.0 } else { self.emo.temperatura(g, &self.fx) };
         let a = self.cerebro.actuar(&self.sesgo, t);
         self.accion = a as i64;
         let (spk, syn) = self.cerebro.actividad();

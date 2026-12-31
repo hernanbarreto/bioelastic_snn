@@ -23,6 +23,7 @@ pub mod prueba;
 pub mod ramas;
 pub mod turnos;
 pub mod red;
+pub mod segunda;
 pub mod senales;
 pub mod suficiencia;
 pub mod suma;

@@ -9,6 +9,7 @@ use crate::azar::Azar;
 use crate::blas::{ddot, dgemv, sdot};
 use crate::mate::Funciones;
 use crate::red::{propagar, spikes, Forma};
+use crate::segunda::{Pone, Segunda};
 use crate::suficiencia::Suficiencia;
 use crate::suma::{suma, suma64};
 
@@ -42,6 +43,12 @@ pub struct ConfRamas {
     pub nunca_visto: bool,
     /// Al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa.
     pub separa: bool,
+    /// Un segundo intento desde el nacimiento (segunda.rs).
+    pub segunda: bool,
+    /// Nace de corrido, sin que la primera le cuide la reserva: solo para ver qué aporta nacer por ratos.
+    pub corrida: bool,
+    /// Hasta qué reserva juega la segunda, en partes de la que le alcanza: 0.5 es hambre plena; 0, que se acabe.
+    pub piso: f64,
     pub mantiene: bool,
     pub igual: f64,
     pub n_casos: usize,
@@ -72,6 +79,9 @@ impl Default for ConfRamas {
             turnos_en_lo_nuevo: false,
             nunca_visto: false,
             separa: false,
+            segunda: false,
+            corrida: false,
+            piso: 0.5,
             mantiene: false,
             igual: 0.08,
             n_casos: 32,
@@ -145,7 +155,7 @@ impl Decisor<'_> {
 }
 
 #[derive(Clone, Default)]
-struct Pesos {
+pub struct Pesos {
     wa: Vec<f64>,
     wc: Vec<f64>,
     corteza: [Vec<f32>; 3],
@@ -153,10 +163,10 @@ struct Pesos {
 }
 
 impl Vivos<'_> {
-    fn copia(&self) -> Pesos {
+    pub fn copia(&self) -> Pesos {
         Pesos { wa: self.wa.to_vec(), wc: self.wc.to_vec(), corteza: std::array::from_fn(|i| self.corteza[i].to_vec()), marco: self.marco.iter().flatten().map(|m| m.to_vec()).collect() }
     }
-    fn poner(&mut self, p: &Pesos) {
+    pub fn poner(&mut self, p: &Pesos) {
         self.wa.copy_from_slice(&p.wa);
         self.wc.copy_from_slice(&p.wc);
         for (a, b) in self.corteza.iter_mut().zip(&p.corteza) {
@@ -300,7 +310,7 @@ impl Marca {
     }
 
     /// Logaritmo de la evidencia de que la copia cobra gastando menos: k de n veces por debajo de la mediana de la otra.
-    fn evidencia(&self) -> f64 {
+    pub fn evidencia(&self) -> f64 {
         let (k, n) = (self.k as f64, self.n as f64);
         let v = [0.6f64, 0.7, 0.8, 0.9, 0.95].map(|p| k * (2.0 * p).ln() + (n - k) * (2.0 * (1.0 - p)).ln());
         let m = v.iter().copied().fold(f64::NEG_INFINITY, f64::max);
@@ -345,7 +355,7 @@ fn sum_py(x: impl Iterator<Item = f64>) -> f64 {
     }
 }
 
-fn evidencia(k_o: i64, n_o: f64, k_c: i64, n_c: f64) -> f64 {
+pub fn evidencia(k_o: i64, n_o: f64, k_c: i64, n_c: f64) -> f64 {
     if n_o <= 0.0 || n_c <= 0.0 {
         return 0.0;
     }
@@ -364,6 +374,9 @@ pub struct Ramas {
     abierta: u64,
     reconoce: Reconoce,
     pub practica: Option<Practica>,
+    pub segunda: Option<Segunda>,
+    /// Lo último que se abrió es otra forma de hacer lo mismo, no otra situación.
+    pub misma: bool,
     abre: u64,
     intento: u64,
     corta: Vec<f64>,
@@ -484,6 +497,8 @@ impl Ramas {
             abierta: 0,
             azar: c.azar.then(|| Azar::nuevo(&[semilla, 8111])),
             reconoce,
+            segunda: None,
+            misma: false,
             practica: c.practica.then(|| Practica {
                 marca: std::env::var("MARCA").ok().map(|x| {
                     let x: Vec<f64> = x.split(',').map(|y| y.parse().unwrap()).collect();
@@ -576,6 +591,9 @@ impl Ramas {
     // ------------------------------------------------------------------ lo que ve
     /// Cada percepción despierta; devuelve las sinapsis de las dos medias.
     pub fn ver(&mut self, x: &[f32]) -> f64 {
+        if self.segunda.as_ref().is_some_and(|s| s.juega_otra()) {
+            return 0.0; // cómo anda la segunda no dice qué es lo normal en esta situación
+        }
         let (mut a_c, mut a_l) = (self.a_c, self.a_l);
         self.xn.copy_from_slice(x);
         if self.reconoce != Reconoce::No {
@@ -852,7 +870,7 @@ impl Ramas {
     }
 
     pub fn practicando(&self) -> bool {
-        self.practica.as_ref().is_some_and(|p| p.fase == Fase::Practica)
+        self.practica.as_ref().is_some_and(|p| p.fase == Fase::Practica) || self.segunda.as_ref().is_some_and(|s| s.aprende())
     }
 
     /// Lo que hace la que tiene el turno.
@@ -1225,7 +1243,7 @@ impl Ramas {
     /// El sostén de lo guardado; dormida, es lo único que ocurre.
     pub fn sostener(&mut self) -> f64 {
         self.t += 1;
-        self.deuda += (self.n * self.r.len()) as f64 / self.sosten;
+        self.deuda += (self.n * (self.r.len() + self.segunda.as_ref().is_some_and(|s| s.ocupada()) as usize)) as f64 / self.sosten;
         let n = self.deuda.trunc();
         self.deuda -= n;
         n
@@ -1255,6 +1273,7 @@ impl Ramas {
                 self.corta.copy_from_slice(&self.aqui);
             }
             let mut m = 0;
+            self.suspende_segunda(v);
             if let Some(p) = self.practica.as_mut().filter(|p| p.fase != Fase::Reposo) {
                 (p.fase, p.copia) = (Fase::Reposo, None);
                 v.poner(&self.todas[self.actual.unwrap()].pesos);
@@ -1282,6 +1301,9 @@ impl Ramas {
                 self.extrana = 0;
             }
             return (n + m as f64, true);
+        }
+        if let Some(q) = self.paso_segunda(v, suf, antes, sabe) {
+            return (n + q as f64, q > 0);
         }
         if let Some(mut p) = self.practica.take() {
             let q = p.paso(self, v, suf, antes, sabe);
@@ -1359,8 +1381,61 @@ impl Ramas {
         (n, false)
     }
 
+    fn suspende_segunda(&mut self, v: &mut Vivos) {
+        if self.segunda.as_mut().is_some_and(|s| s.suspende(v)) {
+            v.poner(&self.todas[self.actual.unwrap()].pesos);
+        }
+    }
+
+    /// El segundo intento. Some: es lo único que pasa en este paso, y cuántas sinapsis cambiaron. Mientras dura, no se practica.
+    fn paso_segunda(&mut self, v: &mut Vivos, suf: &mut Suficiencia, antes: bool, sabe: bool) -> Option<usize> {
+        let mut s = self.segunda.take()?;
+        let o = self.actual.filter(|i| self.todas[*i].alcanza && !self.prueba);
+        if !sabe && !s.juega_otra() {
+            s.suspende(v); // la primera dejó de alcanzar: lo de siempre
+            self.segunda = Some(s);
+            return None;
+        }
+        let que = if antes || s.juega_otra() { s.paso(v, suf, o, sabe) } else { Pone::Nada };
+        let ocupada = s.ocupada();
+        let mut r = ocupada.then_some(0);
+        let (pesos, nombre) = match que {
+            Pone::Nada => (None, ""),
+            Pone::Primera(q) => (Some(&self.todas[o.unwrap()].pesos), q),
+            Pone::Otra(q) => (Some(&s.otra), q),
+            Pone::Adopta => {
+                let i = o.unwrap();
+                self.todas[i].pesos = s.otra.clone();
+                self.todas[i].tasa = None;
+                (Some(&s.otra), "gana la segunda")
+            }
+        };
+        if let Some(p) = pesos {
+            if !sabe {
+                suf.cambios.push((suf.t, true));
+            }
+            suf.poner_cerrada();
+            v.poner(p);
+            self.misma = true;
+            r = Some(self.n);
+        }
+        self.segunda = Some(s);
+        if !nombre.is_empty() {
+            self.anota(nombre);
+            let s = self.segunda.as_ref().unwrap();
+            if s.fase == crate::segunda::Fase::Listo {
+                self.historia.push((self.t, "cobró aprendiendo", s.cobros as i64));
+                self.historia.push((self.t, "pares, gana la segunda", (s.n as i64) * 1000 + s.k as i64));
+                self.historia.push((self.t, "falla la primera, la segunda", s.f[0].0 * 1000 + s.f[1].0));
+            }
+        }
+        r
+    }
+
     /// Termina una práctica con la original puesta y la apaga: para examinar lo que sabe.
     pub fn sin_practica(&mut self, v: &mut Vivos) {
+        self.suspende_segunda(v);
+        self.segunda = None;
         if let Some(p) = self.practica.take() {
             if p.fase != Fase::Reposo {
                 v.poner(&self.todas[p.de.unwrap()].pesos);

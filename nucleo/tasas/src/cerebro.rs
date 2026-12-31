@@ -413,6 +413,9 @@ pub struct Cerebro {
     pub parejo: Option<(f64, f64)>,
     /// La copia practica con una reserva imaginada: lo que gastó, y lo que gana si llegó a tiempo.
     pub imagina: Option<(f64, f64)>,
+    /// El segundo intento nace entero: cada cuánto cobra, su descuento y su balance son suyos (segunda.rs). Si está puesto lo de la segunda.
+    aparte: (f64, u64, f64, f64),
+    pub con_otra: bool,
     pub gamma: f64,
     pub t_cobro: u64,
     pub intervalo: f64,
@@ -700,7 +703,8 @@ impl Cerebro {
             }
             None => None,
         };
-        Ok(Self {
+        let (segunda, corrida, piso) = c.ramas.as_ref().map_or((false, false, 0.5), |r| (r.segunda, r.corrida, r.piso));
+        let mut red = Self {
             ramas,
             ramas_accion,
             durmio: false,
@@ -759,6 +763,8 @@ impl Cerebro {
             tarde: None,
             parejo: None,
             imagina: None,
+            aparte: (0.0, 0, g.gamma, 0.0),
+            con_otra: false,
             t_cobro: 0,
             intervalo: 0.0,
             comun: 0.0,
@@ -800,7 +806,12 @@ impl Cerebro {
             red,
             g,
             c,
-        })
+        };
+        if segunda {
+            let (r, _, v) = red.con_ramas().unwrap();
+            r.segunda = Some(crate::segunda::Segunda::nueva(v.copia(), corrida, piso)); // cómo nació
+        }
+        Ok(red)
     }
 
     // ------------------------------------------------------------------ compuerta
@@ -812,6 +823,11 @@ impl Cerebro {
     /// Lo que sabe alcanza.
     pub fn sabe(&self) -> bool {
         self.vigila() && !self.ramas.as_ref().is_some_and(|r| r.practicando())
+    }
+
+    /// Está comparando dos formas de hacer lo mismo: cada una con su jugada preferida.
+    pub fn preferida(&self) -> bool {
+        self.ramas.as_ref().and_then(|r| r.segunda.as_ref()).is_some_and(|s| s.preferida())
     }
 
     /// Las ramas y la suficiencia, con las sinapsis que cambian de rama.
@@ -896,7 +912,11 @@ impl Cerebro {
                 s.paso(e - antes, b + p * self.spk + y * self.syn, self.error - self.error_lento > self.c.delta);
                 self.cuenta.pasos_sabe += self.sabe() as u8 as f64;
                 conto = true;
+                (self.suf.as_mut().unwrap().energia, self.suf.as_mut().unwrap().e_eq) = (e, self.g.E_eq);
                 if let (Some(r), Some(s)) = (self.ramas.as_mut(), self.suf.as_ref()) {
+                    if let Some(q) = r.segunda.as_mut() {
+                        q.gasta(s);
+                    }
                     self.tarde = r.tarde(s).then_some(s.ingreso);
                     self.parejo = r.parejo(s);
                     self.imagina = r.imagina().then(|| (s.gasto_paso, if s.cobro { if self.tarde.is_some() { 0.0 } else { s.premio } } else { s.ingreso.min(0.0) }));
@@ -969,7 +989,15 @@ impl Cerebro {
                 }
                 if otra {
                     self.olvidar_camino();
-                    self.separa();
+                    if !std::mem::take(&mut self.ramas.as_mut().unwrap().misma) {
+                        self.separa();
+                    }
+                    let juega = self.ramas.as_ref().unwrap().segunda.as_ref().is_some_and(|s| s.juega_otra());
+                    if juega != self.con_otra {
+                        self.con_otra = juega;
+                        let a = (self.intervalo, self.t_cobro, self.gamma, self.balance);
+                        (self.intervalo, self.t_cobro, self.gamma, self.balance) = std::mem::replace(&mut self.aparte, a);
+                    }
                     self.ea.fill(0.0);
                     self.ec.fill(0.0);
                     self.e_vale = false;
