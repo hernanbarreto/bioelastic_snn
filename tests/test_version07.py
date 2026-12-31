@@ -35,7 +35,7 @@ def test_cada_pieza_se_apaga_sola():
         assert X.con_cuerpo(X.CONDICIONES[c], "w4")["ramas"].get("actos") is None          # sin marco no hay con qué verlo
 
 
-@pytest.mark.parametrize("cond", ["hr_nunca", "hr_actos", "hr_todo", "hr_todo_tantea"])
+@pytest.mark.parametrize("cond", ["hr_nunca", "hr_actos", "hr_todo", "hr_todo_tantea", "hr_todo_rep"])
 def test_iguales_en_el_nucleo(cond):
     if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
         pytest.skip("pide OPENBLAS_CORETYPE=Haswell")

@@ -304,7 +304,11 @@ DE_RAMAS = ("separa", "turnos", "nunca_visto", "actos")
 
 # examinarse antes de darse por sabida, repartir el azar cuando ya sabe y descansar después de aprobar (registro 6.44 y 6.45). El interruptor del default es CON_EXAMEN; en una red
 # suelta, examen=True (las tres piezas), "solo" (nada más que examinarse con la reserva llena) o False
-EXAMEN = {True: {"examina": True, "llena": True, "descansa": True}, "solo": {"examina": True, "llena": True}, False: {}}
+# "mapa": las tres piezas y, si el cuerpo tiene actos opuestos, que cada rama recuerde con qué mapas anduvo y que el final de un intento no se lea como
+# efecto de un acto (registro 6.46). "antes": además se examina aunque todavía mejore y sin esperar los 10 fallos del bloque
+_TRES = {"examina": True, "llena": True, "descansa": True}
+EXAMEN = {True: _TRES, "solo": {"examina": True, "llena": True}, "mapa": _TRES, "antes": {**_TRES, "mejorando": True, "ya": True}, False: {}}
+DEL_MAPA = {"mapas": True, "termina": True}
 CON_EXAMEN = False
 
 # con estos argumentos la red es la del default 0.6.0, bit a bit, con un eje o ninguno. Con dos o más, además marco = 6 y marco_ejes: la 0.6.0 no repartía el peso entre los ejes
@@ -404,7 +408,7 @@ def resolver(c: dict) -> dict:
     examen = c.pop("examen", "defecto")
     examen = (CON_EXAMEN if examen == "defecto" else examen) if entera else False
     if c.get("reparte_sabe", "defecto") == "defecto":
-        c["reparte_sabe"] = examen is True
+        c["reparte_sabe"] = examen not in ("solo", False)
     por = {"suficiencia": ({**SUFICIENCIA, **EXAMEN[examen]}, None), "ramas": (dict(RECUERDOS), 0), "sueno": (dict(REPASO_DEFECTO), SUENO_DEFECTO),
            "soltar_por": ("siempre" if c.get("soltar", "defecto") == "defecto" else "anticipo", "anticipo"), "soltar": (SOLTAR, 0.0),
            "marco": (MARCO / len(ejes) if ejes else 0.0, 0.0)}           # con más ejes no pesa más: se reparte (marco_reparte_criterios.json)
@@ -421,6 +425,8 @@ def resolver(c: dict) -> dict:
         v = c.pop(k)
         if v is not None and isinstance(c["ramas"], dict):
             c["ramas"] = {q: w for q, w in c["ramas"].items() if q != k} | ({k: v} if v else {})
+    if examen in ("mapa", "antes") and isinstance(c["ramas"], dict) and c["ramas"].get("actos"):
+        c["ramas"] = {**c["ramas"], **DEL_MAPA}
     c["logro"] = dict(c["logro"]) if c.get("logro") else None
     return c
 
@@ -875,7 +881,7 @@ class CerebroTasas(AprendizTresFactores):
                 if not self.marco_rama:
                     raise ValueError("actos: solo con marco_rama")
                 self.ejes.compara = True
-                self.ram.marco, self.ram.actos = self.ejes, Actos(n_acciones, len(self.ejes.ejes), self.ejes.n, self.ejes.lento, self.ram.tantea)
+                self.ram.marco, self.ram.actos = self.ejes, Actos(n_acciones, len(self.ejes.ejes), self.ejes.n, self.ejes.lento, self.ram.tantea, self.ram.repetido)
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta
@@ -1465,7 +1471,7 @@ class CerebroTasas(AprendizTresFactores):
                 m = self.ram.actos
                 m.ahora(self.suf.cerrada, self.ram.prueba or not self.ram.suelta)
                 tanteaba = m.tanteo is not None
-                for v, c, peso in self.ejes.efectos:
+                for v, c, peso in self.ejes.efectos if not (self.ram.termina and self.suf.sin_cobrar == 0.0) else ():
                     self._mis_actos(m, v, c, peso)
                 if m.tanteo is not None and not tanteaba:
                     self.ram.anota("tantea")
@@ -1909,6 +1915,10 @@ class CerebroTasas(AprendizTresFactores):
     def _mis_actos(self, m: Actos, v: int, c: int, peso: float) -> None:
         """Si sus actos cambiaron, usa para cada cosa el que ahora la hace, y el marco vuelve a ser el de siempre. Si se desmiente, todo queda como estaba."""
         if m.vive(v, m.hizo, c, peso):
+            if m.cambio:
+                self.ram.anduvo(m.prueba[0])
+            if m.cambio and (self.ram.cuerpo or self.ram.origen or self.ram.mapas):
+                self.suf.A = 0.0            # los fallos de antes eran de los actos
             if m.cambio:
                 m.W_antes = self.ejes.W.copy()
                 self.ejes.W[...] = self.ejes.lenta

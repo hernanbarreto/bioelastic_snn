@@ -709,13 +709,13 @@ impl Cerebro {
                 if r.turnos && ejes.is_some() {
                     q.turnos = Some(Turnos::nuevos(nf, nf - 3 * c.marco_ejes.len(), c.marco, r.turnos_en_lo_nuevo));
                 }
-                if r.tantea && !r.actos {
-                    return Err("tantea: solo con actos".into());
+                if (r.tantea || r.repetido || r.cuerpo || r.origen || r.mapas || r.termina) && !r.actos {
+                    return Err("tantea, repetido y cuerpo: solo con actos".into());
                 }
                 if r.actos {
                     let Some(m) = ejes.as_mut().filter(|_| c.marco_rama) else { return Err("actos: solo con marco_rama".into()) };
                     m.compara = true;
-                    q.actos = crate::actos::Actos::nuevo(n_acc, c.marco_ejes.len(), ns - n_acc, m.lento, r.tantea);
+                    q.actos = crate::actos::Actos::nuevo(n_acc, c.marco_ejes.len(), ns - n_acc, m.lento, r.tantea, r.repetido);
                 }
                 Some(q)
             }
@@ -1382,12 +1382,21 @@ impl Cerebro {
                 let recuerda = r.prueba || !r.suelta();
                 r.actos.ahora(self.suf.as_ref().is_some_and(|s| s.cerrada), recuerda);
                 let tanteaba = r.actos.tanteo.is_some();
+                if r.termina && self.suf.as_ref().is_some_and(|s| s.sin_cobrar == 0.0) {
+                    m.efectos.clear();
+                }
                 for (v, c, peso) in m.efectos.drain(..) {
                     if !r.actos.vive(v, r.actos.hizo, c, peso) {
                         continue;
                     }
                     // sus actos cambiaron: usa para cada cosa el que ahora la hace, y el marco vuelve a ser el de siempre; si se desmiente, todo
                     // queda como estaba
+                    if r.actos.cambio {
+                        r.anduvo();
+                    }
+                    if r.actos.cambio && (r.cuerpo || r.origen || r.mapas) {
+                        self.suf.as_mut().unwrap().a = 0.0; // los fallos de antes eran de los actos
+                    }
                     if r.actos.cambio {
                         r.actos.w_antes.clone_from(&m.w);
                         m.w.copy_from_slice(&m.lenta);

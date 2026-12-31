@@ -65,7 +65,9 @@ def test_el_examen_se_enciende_con_un_interruptor(mundo, opuestos, monkeypatch):
     c = lambda k: nucleo.config_cerebro(con_cuerpo(k, opuestos))  # noqa: E731
     qeld = {**X.CONDICIONES["hr_todo"], "suficiencia": {"evidencia": True, "examina": True, "llena": True, "descansa": True}, "reparte_sabe": True}          # diag_memoria.brazo
     el = {**X.CONDICIONES["hr_todo"], "suficiencia": {"evidencia": True, "examina": True, "llena": True}}
-    da = {va: nucleo.config_cerebro(X.con_cuerpo(k, mundo)) for va, k in ((True, qeld), ("solo", el), (False, X.CONDICIONES["hr_todo"]))}
+    mapa = {**qeld, "ramas": {**qeld["ramas"], "mapas": True, "termina": True}}                       # QMS y QMSA, examen_mapa_criterios.json
+    antes = {**mapa, "suficiencia": {**qeld["suficiencia"], "mejorando": True, "ya": True}}
+    da = {va: nucleo.config_cerebro(X.con_cuerpo(k, mundo)) for va, k in ((True, qeld), ("solo", el), ("mapa", mapa), ("antes", antes), (False, X.CONDICIONES["hr_todo"]))}
     assert da[True] != da["solo"] != da[False] != da[True] and c({}) == da[CON_EXAMEN]
     for va in da:
         assert c({"examen": va}) == da[va]

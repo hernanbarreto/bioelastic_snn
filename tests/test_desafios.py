@@ -808,10 +808,10 @@ def test_el_contraste_nota_en_pocos_pasos_y_no_se_deja_enganar():
     assert primero is None and a.marcas == {}
     t = _situaciones(r, s, B, 200, azar)
     assert t is not None and t < 25 and r.actual is b and r.prueba    # cambió de verdad: pocos pasos, y queda a prueba
-    assert id(b) in a.marcas and a.marcas[id(b)][1] >= 10
-    antes = a.marcas[id(b)][0]
+    assert b in a.marcas and a.marcas[b][1] >= 10
+    antes = a.marcas[b][0]
     r._desmentida(a)                                                  # se volvió a la que se había dejado: la marca sube
-    assert a.marcas[id(b)][0] > antes
+    assert a.marcas[b][0] > antes
     assert all(np.array_equal(p, q.pesos[0]) for p, q in zip(guardado, r.R))
     r._abrir(a)
     r.actual, r.prueba = a, False
@@ -1253,3 +1253,27 @@ def test_lo_que_se_pierde_al_borrar_lleva_signo_y_mira_lo_que_sabia():
     z = lambda *p: {"acierto": {str(i): q for i, q in enumerate(p)}}  # noqa: E731
     r = X.lo_que_se_pierde([[z([0.9, 0.7], [0.1, 0.0])], [z([0.8, 1.0]), z([1.0, 1.0])], []])
     assert r["vidas"] == 2 and r["casos"] == 3 and r["media"] == pytest.approx(0.05) and r["pierde_mas_de_0.1"] == pytest.approx(1 / 3)
+
+
+def test_se_examina_aunque_todavia_mejore():
+    """Con mejorando=True alcanza un bloque de fallos; sin él, una red que falla cada vez menos nunca se examina."""
+    from bioelastic.mundo.suficiencia import Suficiencia
+
+    def examenes(**k):
+        s, n, largo = Suficiencia(evidencia=True, examina=True, llena=True, **k), 0, 20
+        for bloque in range(6):
+            for _ in range(10):
+                for i in range(largo):
+                    antes = s.examen
+                    s.paso(-0.02 - 0.001 if i == largo - 1 else 0.0, 0.001, E=0.7)
+                    n += int(s.examen and not antes)
+            largo += 5
+        return n
+    assert examenes() == 0
+    assert examenes(mejorando=True) > 0
+
+
+def test_sin_actos_opuestos_no_quedan_piezas_del_mapa():
+    import exp_desafios as X
+    r = X.con_cuerpo({"marco": 6.0, "marco_ejes": (), "ramas": {"maximo": 8, "actos": True, "mapas": True, "termina": True}}, "w4")
+    assert r == {"ramas": {"maximo": 8}}
