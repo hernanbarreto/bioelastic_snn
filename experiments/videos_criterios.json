@@ -141,26 +141,6 @@
     ]
    ]
   },
-  "mountaincar_lento": {
-   "de": "results/version07/montana_lenta",
-   "medida": "acierto en el último quinto de la vida",
-   "desempate": "pasos hasta el criterio",
-   "velocidad": "×3",
-   "tramos": [
-    [
-     "Inicio",
-     "los primeros 1600"
-    ],
-    [
-     "Aprendizaje",
-     "1600 desde la mitad de los que tarda en alcanzar el criterio"
-    ],
-    [
-     "Dominado",
-     "los últimos 16 000"
-    ]
-   ]
-  },
   "familias": {
    "de": "results/version07/familia_muda",
    "medida": "pasos en dominar los tres juegos",
@@ -193,7 +173,7 @@
     ]
    ]
   },
-  "controles": {
+  "espejo": {
    "de": "results/version07/cambio_espejo",
    "medida": "acierto en los primeros 40 intentos después de que los controles se inviertan",
    "desempate": "acierto en los primeros 40 al volver, y después pasos en dominar el juego invertido",
@@ -370,5 +350,6 @@
     ]
    ]
   }
- }
+ },
+ "cambio_de_nombre": "2026-12-31: «controles» pasa a llamarse «espejo», y sale MountainCar lento, que no se mide con la 0.7.0. Ninguna regla ni ningún tramo cambia"
 }
