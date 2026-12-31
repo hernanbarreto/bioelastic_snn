@@ -600,3 +600,4 @@ familia_espejo_vuelve sabe_QELD 316198 [('atrapar mudo', 12349, True, 0.904), ('
 familia_espejo_vuelve sabe_base 316199 [('atrapar mudo', 12277, True, 0.933), ('atrapar espejo mudo', 10765, True, 0.968), ("pong' mudo", 22248, True, 0.956), ('atrapar mudo', 19972, True, 0.671)] 2.5 s
 familia_espejo_vuelve sabe_EL 316199 [('atrapar mudo', 12277, True, 0.933), ('atrapar espejo mudo', 10765, True, 0.966), ("pong' mudo", 23102, True, 0.971), ('atrapar mudo', 10738, True, 0.974)] 1.9 s
 familia_espejo_vuelve sabe_QELD 316199 [('atrapar mudo', 12277, True, 0.933), ('atrapar espejo mudo', 10765, True, 0.966), ("pong' mudo", 23102, True, 0.971), ('atrapar mudo', 10594, True, 0.99)] 2.0 s
+Terminated
