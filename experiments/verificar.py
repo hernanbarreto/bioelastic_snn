@@ -24,6 +24,7 @@ def mira(m: str, s: int, f: pathlib.Path, corre) -> None:
         print(m, s, "sin medir", flush=True)
         return
     x, y = V.EN._limpia(json.loads(f.read_text())), V.EN._limpia(json.loads(json.dumps(corre(), default=float)))
+    x.pop("sin_red", None)                                                       # el control sin red de los bancos se corre aparte
     d = {k for k in {*x, *y} if repr(x.get(k)) != repr(y.get(k))}               # se comparan como texto: nan es igual a nan
     iguales, distintas = iguales + (not d), distintas + bool(d)
     if d:

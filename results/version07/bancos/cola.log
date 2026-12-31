@@ -332,3 +332,4 @@ breakout 140326 {'ladrillos': 7.35, 'criterio': True, 'pasos': 106606.0, 'episod
 breakout 140327 {'ladrillos': 11.68, 'criterio': True, 'pasos': 85542.0, 'episodios': 5499, 'sin_red': 0.379} 19.8 s
 breakout 140328 {'ladrillos': 8.43, 'criterio': True, 'pasos': 103724.0, 'episodios': 6088, 'sin_red': 0.377} 19.3 s
 breakout 140329 {'ladrillos': 10.27, 'criterio': True, 'pasos': 67908.0, 'episodios': 4778, 'sin_red': 0.399} 22.9 s
+LISTO bancos07
