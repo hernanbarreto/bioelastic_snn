@@ -40,6 +40,10 @@ C = {
     "premio, paga al golpe": (PR, {"pago_golpe": 0.05, "pago_ladrillo": 0.0}, {}), "premio, ve la caída": (PR, {"ve_caida": True}, {"ve": True}), "base, ve la caída": ({}, {"ve_caida": True}, {"ve": True}),
     "premio, sin deuda": (PR, {"piso": 0.0}, {}), "base, sin deuda": ({}, {"piso": 0.0}, {}),
     "nace enseñada": ({}, {}, {"nace": True}), "premio, nace enseñada": (PR, {}, {"nace": True}), "premio, ocultas enseñadas": (PR, {}, {"nace": "ocultas"}), "base, ocultas enseñadas": ({}, {}, {"nace": "ocultas"}),
+    # lo que enseñado se pierde al vivir lo borra el error de anticipar en las ocultas: cuánto le llega, de 1 (hoy) a 0
+    "premio, solo premio": ({**PR, "anticipa_ocultas": 0.0}, {}, {}), "premio x10, solo premio": ({"premio_ocultas": 0.3, "anticipa_ocultas": 0.0}, {}, {}),
+    "premio, anticipa 0.1": ({**PR, "anticipa_ocultas": 0.1}, {}, {}), "base, no anticipa": ({"anticipa_ocultas": 0.0}, {}, {}),
+    "nace enseñada, sin marco": ({"marco": 0.0}, {}, {"nace": True}), "premio, sin marco": ({**PR, "marco": 0.0}, {}, {}),
     **{f"premio, {'-'.join(map(str, n))}{b}": ({**PR, **tam(*n)}, {}, {"barato": bool(b)}) for n in ((64, 64), (128, 128), (32, 32, 32), (64, 64, 64), (128, 128, 128)) for b in ("", ", mismo precio")},
     **{f"base, {'-'.join(map(str, n))}, mismo precio": (tam(*n), {}, {"barato": True}) for n in ((128, 128), (64, 64, 64))},
 }
@@ -79,7 +83,7 @@ def vida(c: str, s: int, T: int) -> dict:
         e = ensenada(430_000 + s % 4)
         p["ocultas_dadas"] = [[w, b] for w, b in zip(e["W"][:2], e["b"])]
         if op["nace"] is True:
-            nf = 3 * (BK.N_SENTIDOS + 2 + 64 + 3)
+            nf = 3 * (BK.N_SENTIDOS + 2 + 64 + (0 if k.get("marco") == 0.0 else 3))
             W = np.zeros((3, nf // 3))
             i = BK.N_SENTIDOS + 2 + 32
             W[:, i:i + 32] = 4.0 * np.array(e["W"][2]).reshape(3, 32)

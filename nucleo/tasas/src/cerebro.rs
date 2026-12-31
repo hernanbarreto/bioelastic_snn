@@ -116,6 +116,9 @@ pub struct ConfCerebro {
     /// Cuánto del premio de las ocultas viene del crítico.
     #[serde(default)]
     pub premio_critico: f64,
+    /// Cuánto del error de anticipar llega a las ocultas: 1, todo, lo de siempre; 0, solo aprende la salida.
+    #[serde(default = "uno_f")]
+    pub anticipa_ocultas: f64,
     /// «todas» las líneas encendidas dan la coordenada, o la más «ajeno»: la que más cambia sin que el acto lo explique.
     #[serde(default)]
     pub marco_por: String,
@@ -476,6 +479,10 @@ fn error_de(salida: &[f32], clase: usize, eps: f64) -> f64 {
 }
 
 /// W += d donde |d| llega a la resolución; devuelve cuántas sinapsis cambian. d = k e.
+fn uno_f() -> f64 {
+    1.0
+}
+
 fn aplicar(w: &mut [f64], e: &[f64], k: f64, res: f64) -> f64 {
     let mut n = 0u64;
     for (w, e) in w.iter_mut().zip(e) {
@@ -1053,6 +1060,16 @@ impl Cerebro {
         self.evento(simbolo);
     }
 
+    /// Cuánto del error de anticipar llega a las ocultas (`anticipa_ocultas`).
+    fn anticipa_menos(&mut self) {
+        let k = self.c.anticipa_ocultas as f32;
+        if k != 1.0 {
+            let c = self.red.forma.capas();
+            let r = self.red.forma.e[1]..self.red.forma.e[c];
+            self.d[r].iter_mut().for_each(|d| *d *= k);
+        }
+    }
+
     /// El evento de plasticidad: la corteza aprende con la percepción anterior y el símbolo que llegó.
     fn evento(&mut self, simbolo: usize) {
         // la reactivación da las mismas actividades mientras los pesos no cambien desde que percibió: no se vuelven a calcular
@@ -1105,6 +1122,7 @@ impl Cerebro {
             }
         }
         self.red.deltas(&self.e, simbolo, &mut self.d);
+        self.anticipa_menos();
         for l in self.desde_capa..=self.red.forma.capas() {
             let n = self.red.forma.tam[l - 1];
             self.xa[..n].copy_from_slice(&self.e[self.red.forma.re(l - 1)]);
@@ -1248,6 +1266,7 @@ impl Cerebro {
             let salida = self.red.forma.re(self.red.forma.capas());
             s.errores[r] = error_de(&self.e2[salida], y, self.c.eps_pred);
             self.red.deltas(&self.e2, y, &mut self.d);
+            self.anticipa_menos();
             let mut n_syn = 0.0;
             for l in self.desde_capa..=self.red.forma.capas() {
                 let n = self.red.forma.tam[l - 1];

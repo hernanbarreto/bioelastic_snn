@@ -444,7 +444,7 @@ class CerebroTasas(AprendizTresFactores):
                  sustento: bool = True, suficiencia: bool | dict | str | None = "defecto", precios=(0.0004, 1.0e-6, 4.0e-8),
                  ramas: int | dict | str = "defecto", profundidad: dict | None = None,
                  retro: float | None = 0.0, sin=(), lee_anticipo: float | dict = 0.0, soltar: float | str = "defecto", tau_soltar: float = 500.0,
-                 marco: float | str = "defecto", eta_marco: float = 0.3, marco_azar: bool = False, premio_ocultas: float = 0.0, premio_critico: float = 0.0,
+                 marco: float | str = "defecto", eta_marco: float = 0.3, marco_azar: bool = False, premio_ocultas: float = 0.0, premio_critico: float = 0.0, anticipa_ocultas: float = 1.0,
                  soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto", marco_onda: int | str = "defecto", averigua: float | str = "defecto",
                  horizonte: float | str = "defecto", recorte: float = 5.0,
                  consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
@@ -653,7 +653,7 @@ class CerebroTasas(AprendizTresFactores):
             raise ValueError("lee_anticipo: un número, o un dict con k y uno de los controles, azar o verdad")
         self.k_ant, self.ant_azar, self.ant_verdad = float(la.get("k", 0.0)), bool(la.get("azar", False)), bool(la.get("verdad", False))
         self.k_marco, self.eta_marco = float(marco), float(eta_marco)
-        if premio_ocultas and os.environ.get("BIOELASTIC_NUCLEO") != "1":
+        if (premio_ocultas or anticipa_ocultas != 1.0) and os.environ.get("BIOELASTIC_NUCLEO") != "1":
             raise ValueError("premio_ocultas: en diseño, por ahora solo en el núcleo")
         self.ejes = None
         if marco_ejes and self.k_marco > 0:
