@@ -28,11 +28,15 @@ pub struct ConfSuficiencia {
     pub llena: bool,
     #[serde(default)]
     pub descansa: bool,
+    #[serde(default)]
+    pub mejorando: bool,
+    #[serde(default)]
+    pub ya: bool,
 }
 
 impl Default for ConfSuficiencia {
     fn default() -> Self {
-        Self { tasa: 0.05, razon: 10.0, alfa: 0.05, sequia: 2.0, tau_gasto: 1000.0, alerta: false, propio: false, cae: false, perdona: false, examina: false, cobra: false, azarosa: false, llena: false, descansa: false }
+        Self { tasa: 0.05, razon: 10.0, alfa: 0.05, sequia: 2.0, tau_gasto: 1000.0, alerta: false, propio: false, cae: false, perdona: false, examina: false, cobra: false, azarosa: false, llena: false, descansa: false, mejorando: false, ya: false }
     }
 }
 
@@ -51,6 +55,10 @@ pub struct Suficiencia {
     azarosa: bool,
     llena: bool,
     pub descansa: bool,
+    mejorando: bool,
+    ya: bool,
+    /// Las oportunidades del último bloque entero.
+    ult_n: f64,
     ref_g: f64,
     x_e: f64,
     /// Pasó el examen: en reposo hace lo que prefiere.
@@ -110,6 +118,9 @@ impl Suficiencia {
             azarosa: c.azarosa,
             llena: c.llena,
             descansa: c.descansa,
+            mejorando: c.mejorando,
+            ya: c.ya,
+            ult_n: 0.0,
             ref_g: 0.0,
             x_e: 0.0,
             serena: false,
@@ -165,7 +176,7 @@ impl Suficiencia {
         (self.b_k, self.b_n, self.b_e, self.mejor, self.c, self.lleva) = (0, 0.0, None, None, 0.0, 0);
         (self.es_mejor, self.cayo, self.quieto, self.examen) = (false, false, false, false);
         self.serena = false;
-        (self.x_k, self.x_n, self.ref_n, self.falta, self.espera) = (0, 0.0, 0.0, 0, 1);
+        (self.x_k, self.x_n, self.ref_n, self.falta, self.espera, self.ult_n) = (0, 0.0, 0.0, 0, 1, 0.0);
     }
 
     /// Mientras aprende: el nivel de cada bloque de fallos.
@@ -182,6 +193,10 @@ impl Suficiencia {
             self.cayo = self.c >= self.h + (self.lleva as f64).ln_1p();
         }
         if !self.fallo {
+            if self.ya && self.falta <= 0 && self.ult_n > 0.0 && e >= 0.99 * self.tope && evidencia(self.razon as i64, self.ult_n, self.b_k as i64, self.b_n) >= 20f64.ln() {
+                (self.examen, self.x_k, self.x_n, self.ref_n) = (true, 0, 0.0, self.ult_n);
+                (self.ref_g, self.x_e) = (0.0, e);
+            }
             return;
         }
         let antes = e - de;
@@ -203,7 +218,8 @@ impl Suficiencia {
             (self.mejor, self.es_mejor, self.cayo, self.c, self.lleva) = (Some(nivel), true, false, 0.0, 0);
         }
         self.quieto = self.quieto || vive && !mejora;
-        if self.examina && self.quieto && if self.llena { antes >= 0.99 * self.tope } else { vive } {
+        self.ult_n = n;
+        if self.examina && (self.quieto || self.mejorando) && if self.llena { antes >= 0.99 * self.tope } else { vive } {
             self.falta -= 1;
             if self.falta < 0 {
                 (self.examen, self.x_k, self.x_n, self.ref_n) = (true, 0, 0.0, n);
@@ -222,7 +238,7 @@ impl Suficiencia {
         // ya no puede pasar
         if self.x_n >= self.ref_n || evidencia(self.razon as i64, self.ref_n, self.x_k, self.ref_n) < 20f64.ln() {
             (self.examen, self.falta, self.espera) = (false, self.espera, 2 * self.espera);
-            (self.b_k, self.b_n, self.b_e) = (0, 0.0, None);
+            (self.b_k, self.b_n, self.b_e, self.ult_n) = (0, 0.0, None, 0.0);
         }
         false
     }
