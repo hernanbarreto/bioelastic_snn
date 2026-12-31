@@ -1,6 +1,6 @@
 """Redes estándar en las mismas vidas que la red (bioelastic/mundo/rivales.py). Criterios: experiments/rivales_criterios.json; registro 6.46.
 
-    exp_rivales.py ajustar [clase,...] | elegir | correr [mundo,...] | leer [mundo,...]
+    exp_rivales.py ajustar [clase,...] [mundo] [ronda] | elegir | correr [mundo,...] | leer [mundo,...]
 
 Ajuste: semillas propias, sorteo de configuraciones y tres rondas en que siguen las mejores. Una vida por archivo; retoma. Las vidas de la red son las del brazo
 «vigente» de results/idea_central, con las mismas semillas de mundo.
@@ -186,10 +186,10 @@ def _notas(clase, m, H, S, C) -> dict:
     return out
 
 
-def ajustar(clases, C) -> None:
+def ajustar(clases, C, mundos=None, rondas=None) -> None:
     """Por mundo y clase: ronda a ronda, más semillas para menos configuraciones. La general sale de las que llegaron a cada final y del promedio de lugares."""
-    for ronda in range(len(C["ajuste"]["rondas"])):
-        for m in C["ajuste"]["mundos"]:
+    for ronda in rondas or range(len(C["ajuste"]["rondas"])):
+        for m in mundos or C["ajuste"]["mundos"]:
             for clase in clases:
                 H, S = finalistas(clase, m, ronda, C)
                 _vidas(clase, m, [(s, h, SAL / "ajuste" / m / clase / f"c{h['n']}_s{s}.json") for h in H for s in S])
@@ -268,5 +268,5 @@ def leer(mundos, C) -> None:
 if __name__ == "__main__":
     que, C = sys.argv[1], json.loads(CRIT.read_text())
     M = sys.argv[2].split(",") if len(sys.argv) > 2 else None
-    {"ajustar": lambda: ajustar(M or list(C["ajuste"]["clases"]), C), "elegir": lambda: elegir(C), "correr": lambda: correr(M or list(C["mundos"]), C),
+    {"ajustar": lambda: ajustar(M or list(C["ajuste"]["clases"]), C, sys.argv[3:4], [int(x) for x in sys.argv[4:5]]), "elegir": lambda: elegir(C), "correr": lambda: correr(M or list(C["mundos"]), C),
      "leer": lambda: leer(M or list(C["mundos"]), C)}[que]()

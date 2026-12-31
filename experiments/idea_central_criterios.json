@@ -158,22 +158,44 @@
   "acrobot": {
    "semillas": [
     2014000,
-    2014050
+    2014100
    ],
    "brazos": [
-    "vigente"
+    "vigente",
+    "abierta",
+    "corteza"
    ],
-   "pares": []
+   "pares": [
+    [
+     "vigente",
+     "abierta"
+    ],
+    [
+     "vigente",
+     "corteza"
+    ]
+   ]
   },
   "montana": {
    "semillas": [
     2015000,
-    2015050
+    2015200
    ],
    "brazos": [
-    "vigente"
+    "vigente",
+    "abierta",
+    "corteza"
    ],
-   "pares": []
+   "pares": [
+    [
+     "vigente",
+     "abierta"
+    ],
+    [
+     "vigente",
+     "corteza"
+    ]
+   ]
   },
   "w4": {
    "semillas": [
@@ -205,7 +227,7 @@
    ]
   }
  },
- "mundos_nota": "acrobot y montana llevan solo la vigente: son la mitad de la comparación con las redes externas (rivales_criterios.json). En W4 no hay ejes ni actos opuestos. La crítica lleva menos vidas: se espera una diferencia grande y en W4 no decide nada",
+ "mundos_nota": "acrobot y montana son además la mitad de la comparación con las redes externas (rivales_criterios.json). En W4 no hay ejes ni actos opuestos. La crítica lleva menos vidas: se espera una diferencia grande y en W4 no decide nada",
  "medidas": {
   "aprende": [
    "secuencia: domina (pasos en dominar los cinco) y visitas",
@@ -223,6 +245,9 @@
   ],
   "vive": [
    "w4: muere, con las vidas apareadas"
+  ],
+  "sostiene": [
+   "carro, atrapar, montana y acrobot: sostiene, falla_despues y retorno"
   ]
  },
  "estadistica": "pares de la misma semilla, IC del 97.5 % por medida, sin corrección global. Cuatro estados, los de la regla 9: gana, daña, no daña, duda",
@@ -235,5 +260,13 @@
   "compuerta": "si la vigente no gana en nada a «corteza», la compuerta de necesidad sobra (regla 11) y se propone sacarla; si solo gasta menos, se dice cuánto",
   "w4": "con menos de 3 000 pares no se decide nada"
  },
- "miradas": "una por mundo, con la tanda completa. Sin ampliación"
+ "miradas": "una por mundo, con la tanda completa. Sin ampliación",
+ "enmienda_1": {
+  "cuando": "2026-12-31 23:10 UTC, antes de la primera vida de medición",
+  "que": "se agrega la estabilidad: MountainCar y Acrobot llevan también la abierta y la corteza, con 200 y 100 vidas, y se mira si lo dominado se deshace",
+  "por_que": "en otra línea, 6 vidas de MountainCar con un rival, seguir aprendiendo de actos al azar deshizo el camino corto ya encontrado. Si cerrar la plasticidad vale para algo más que ahorrar, puede ser ahí. Acá no hay rival: si no se ve diferencia, vale para una vida sin rival",
+  "medidas": "sostiene (dominó y no falla ningún intento en el último quinto), falla_despues (parte de los intentos que falla después de dominar), y el retorno final; en CartPole, Atrapar, MountainCar y Acrobot",
+  "decide": "es una quinta parte, «sostiene», con la misma regla que las otras cuatro. «Se sostiene entera» pide gastar menos y además ganar en aprender, olvidar, vivir o sostener, sin pérdida demostrada en ninguna",
+  "orden": "secuencia, espejo con vuelta, CartPole, Atrapar, MountainCar, Acrobot, W4"
+ }
 }
