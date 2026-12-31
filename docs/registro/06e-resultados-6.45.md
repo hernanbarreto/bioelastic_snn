@@ -1,0 +1,51 @@
+# Resultados 6.45
+
+[Índice del registro](README.md)
+
+### 6.45 Resolver mejor lo que ya se resuelve: el rival, la propia marca y un segundo intento
+
+**Pregunta.** Con el desafío resuelto, la red descansa. ¿Qué la lleva a buscar una forma más eficiente, y qué cuesta buscarla? Todo es diseño en Acrobot y MountainCar, salvo donde dice que hubo criterio antes de correr. Intervalos del 97.5 %.
+
+**Un rival se lleva el premio si llega antes** (`montana.reparto`, `experiments/exp_rival.py`; la 0.6.0). La primera mitad de la vida es sin rival. A la red no se le dice nada: llega y no cobra.
+
+| Juego, vidas | Rival | Llega | Pasos por llegada | Diferencia en pasos |
+|---|---|---|---|---|
+| Acrobot, 15 trabadas | nadie | 0.999 | 165 | |
+| | un poco más rápido (0.9 de su tiempo) | 1.000 | 92 | −73 [−78, −69] |
+| | imposible | 0.36 | 466 | +301 [73, 530] |
+| Acrobot, 16 normales | un poco más rápido | 1.000 | 91 (94 sin rival) | −4 [−11, 4] |
+| | imposible | 0.37 | 464 | +369 [128, 611] |
+| MountainCar, 20 | nadie | 0.99 | 140 | |
+| | un poco más rápido | 0.87 | 151 | +11 [−3, 26] |
+| | imposible | 0.20 | 197 | +57 [9, 105] |
+
+- «Trabada» es una vida que termina en una solución de más de 130 pasos, 15 de 100. **Con un rival apenas más rápido salen las 15.**
+- En MountainCar 16 de 20 encuentran en algún tramo un camino un 10 % más rápido y una sola lo conserva.
+- Con un rival imposible deja de resolver. No sabe dejarlo.
+- **Qué del rival las destraba.** Quitando una cosa por vez desde que aparece: sin sentir la entrada de hambre salen 14 de 15; sin el premio más grande que se siente con hambre, 8; sin el cambio de temperatura y ganancia, 10; sin las tres, 7.
+
+**Competir contra la propia marca** (candidata, no pasó). La copia que practica usa una reserva imaginada, que baja con lo que gasta y solo se llena si llega gastando menos que su marca, el mejor cuarto de sus últimos 19 costos. En las 15 trabadas elegidas salían 11, y 3 o 4 con la misma búsqueda sin marca. Con criterio previo y vidas sin elegir (`experiments/marca_criterios.json`) no se sostuvo:
+
+| Medida | 0.6.0 | Con marca | Diferencia |
+|---|---|---|---|
+| Acrobot, 60: pasos por llegada, vida entera | 107.2 | 108.1 | +0.9 [−5.8, 7.6] |
+| Energía por llegada | 0.101 | 0.109 | +0.008 [0.002, 0.015] |
+| Trabadas al final | 6 | 2 (control, 5) | p 0.22; contra el control, 0.38 |
+| Peor tramo de 50 intentos | 0.996 | 0.990 | −0.006 [−0.009, −0.002] |
+| Pong, 40: acierto final | 0.9990 | 0.9957 | −0.003 [−0.006, −0.0002] |
+
+- **Por qué baja el peor tramo.** Practicar es actuar con la copia: la copia protege lo guardado y no la conducta. En 16 vidas elegidas por ese tramo no llega 2.0 veces de cada mil mientras actúa la copia, contra 0.15 en la base.
+- **Desde adentro una trabada no tiene motivo para buscar.** De las 15, 11 no llegaron nunca en 110 pasos o menos después del paso 30 000, y tienen menos llegadas baratas respecto de lo suyo que las normales. Una pieza que busque solo cuando algo salió mejor no se enciende en ellas. Se vuelve a medir con vidas nuevas (`experiments/dos_redes_criterios.json`).
+
+**La recompensa con la reserva casi llena** (criterio previo, `experiments/diag_reserva_llena.py`; 20 vidas nuevas de Acrobot). La recompensa del paso en que cobra crece con lo que tardó: correlación +0.62 [0.51, 0.74]. Pero el intento entero, descontado desde la salida, prefiere llegar antes en 20 de 20: −0.73 [−0.80, −0.65]. No es un error de signo. Es una preferencia débil: 0.53 [0.07, 0.99] entre el cuarto más rápido y el más lento, contra 1.49 [0.61, 2.36] si el premio se sintiera entero.
+
+**Trabarse es suerte del comienzo.** Las 15 semillas trabadas, rehechas con un cambio chico que actúa solo mientras la red nace con hambre, se traban en 4 de 30 vidas, como cualquiera. En los primeros 20 000 pasos las trabadas tienen 0 llegadas de 110 pasos o menos y las normales 80, en la mediana.
+
+**Un segundo intento desde el nacimiento** (`nucleo/tasas/src/segunda.rs`, apagado, solo en Rust; sobre la 0.7.0). Apenas la primera solución alcanza y la reserva está llena, la red aprende otra desde como nació. Gasta a lo sumo lo que gastó en nacer la primera, y después compara las dos quietas, cada una con su jugada preferida. Gana la segunda solo con evidencia de 20 a 1.
+
+- **Cómo nace importa.** Si la primera vuelve apenas hay hambre plena, la segunda no aprende: rescata 0 de 12 trabadas. Con ánimo propio y una cuenta propia que sigue de rato en rato, 3 de 10. Jugando hasta la reserva más baja que la red ya vivió al nacer, 5 de 10.
+- **El balance, en 21 vidas seguidas ya leídas:** trabadas al final, 0 contra 2; pasos por llegada en la vida entera, −3.0 [−14.5, 8.4]; intentos que no llegan, +14 por vida [9, 18]; peor tramo de 50, −0.21 [−0.26, −0.16]. Nacer es fallar, y se paga en la conducta.
+
+**Una rama a medias que alcanza y no pasa a sabida** (defecto de la 0.6.0; `ramas.cumple`, apagado). Una rama guardada a medias que después demuestra que alcanza conservaba la marca: no practicaba y era la primera en borrarse. Lo tienen 2 de 100 vidas de Acrobot, 5 de 200 de la familia del espejo y 4 de 200 de la familia sin símbolo con la forma entera. Falta medir qué cambia al corregirlo.
+
+**Limitaciones.** Los grupos de trabadas se eligieron por su resultado; por eso cada comparación lleva su control. El rival y el segundo intento no se probaron en W4. La marca y el segundo intento no existen en la referencia de Python.

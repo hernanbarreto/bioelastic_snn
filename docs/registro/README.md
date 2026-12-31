@@ -16,6 +16,7 @@ Historia completa del proyecto: cada prueba con su criterio, su resultado y sus 
 | [06a-resultados-6.1-a-6.18](06a-resultados-6.1-a-6.18.md) | Resultados 6.1 a 6.18: neurona, capas, mundo digital, memoria |
 | [06b-resultados-6.19-a-6.35](06b-resultados-6.19-a-6.35.md) | Resultados 6.19 a 6.35: Pong, juegos, sueño, curiosidad, exploración |
 | [06c-resultados-6.36-a-6.43](06c-resultados-6.36-a-6.43.md) | Resultados 6.36 a 6.43: desafíos sucesivos, versiones 0.4.0 a 0.7.0 |
+| [06e-resultados-6.45](06e-resultados-6.45.md) | Resultados 6.45: el rival, la propia marca y un segundo intento |
 | [07-resultados-negativos](07-resultados-negativos.md) | Resultados negativos |
 | [08-trabajo-en-curso](08-trabajo-en-curso.md) | Trabajo en curso y limitaciones |
 | [09-comparacion-externa](09-comparacion-externa.md) | Comparación con referencias publicadas |
