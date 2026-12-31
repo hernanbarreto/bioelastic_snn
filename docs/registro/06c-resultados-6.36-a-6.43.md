@@ -1828,4 +1828,18 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 
   Dentro del mapa, sumar los turnos y lo nunca visto a la onda baja el nivel 0.12 [0.03, 0.21].
 
+- **Acrobot: sin pérdida demostrada, con un indicio en contra.** 300 pares, semillas 141600 a 141899, IC del 97.5 %. Lo dominan las 300, en 4 800 pasos contra 4 868 (+68 [−181, 316]). El retorno final baja de −103.8 a −107.5 (−3.7 [−7.9, 0.5]) y terminan sin fallos 94.3 % contra 96.3 % (−2.0 puntos [−5.8, 1.8]). **Quedan en una solución lenta, de más de 130 pasos, 38 vidas contra 22:** 33 solo con las juntas y 17 solo con la 0.6.0, prueba exacta p 0.033, que no llega al 97.5 % de confianza. En diseño el mapa ya había perdido retorno acá, así que lo más probable es que haya una pérdida chica. Viene de la onda y de averiguar: los turnos, lo nunca visto y los actos no cambian ninguna vida.
+- **Bancos con la 0.7.0**, contra la 0.6.0 en las mismas semillas, IC del 97.5 % (`experiments/bancos07_criterios.json`, rama `agent/v070`):
+
+| Banco | n | 0.6.0 | 0.7.0 | Diferencia |
+|---|---|---|---|---|
+| Esquivar, acierto en el último quinto | 100 | 0.927 | **0.983** | +0.057 [0.054, 0.059] |
+| Esquivar, pasos hasta el dominio, media | 100 | 8 975 | **2 269** | −6 706 [−8 033, −5 379] |
+| Buscar, acierto en el último quinto | 100 | 0.778 | **0.927** | +0.148 [0.123, 0.174] |
+| Buscar, pasos hasta el dominio, media | 100 | 14 510 | **5 440** | −9 070 [−10 283, −7 857] |
+| Pong, minutos 5 a 20, acierto | 100 | 0.855 | **0.914** | +0.059 [0.033, 0.084] |
+| Pong, golpes por pelota perdida, media | 100 | 9.6 | **20.2** | +10.6 [5.2, 16.0] |
+
+  En Buscar la 0.7.0 lleva además el peso del marco repartido entre los dos ejes; no se separó cuánto pone cada cosa.
+
 **Limitaciones.** Falta Breakout con la 0.6.0. Las medidas son muchas y alguna diferencia chica puede salir por azar. Todo se midió a escala chica, con dos ocultas de 32 unidades.
