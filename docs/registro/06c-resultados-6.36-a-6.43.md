@@ -2008,7 +2008,7 @@ En Atrapar y MountainCar (20 vidas) y en Acrobot (15) logra lo mismo que hoy. El
 
 ### 6.46 El examen, confirmado en parte, y con qué mapa de actos juega cada juego
 
-**La confirmación del examen sobre version07** (`experiments/examen_sabe_criterios.json`, semillas nuevas; cambio contra version07 al 97.5 %). Leídos: W4, CartPole, la vuelta y Acrobot. Las tres piezas son el examen, repartir cuando no aprende y descansar.
+**La confirmación del examen sobre version07** (`experiments/examen_sabe_criterios.json`, semillas nuevas; cambio contra version07 al 97.5 %). Leídos: W4, CartPole, la vuelta, Acrobot, Buscar y Atrapar. Las tres piezas son el examen, repartir cuando no aprende y descansar.
 
 | Mundo | Medida | version07 | Examen | Las tres | Las tres menos version07 |
 |---|---|---|---|---|---|
@@ -2018,6 +2018,10 @@ En Atrapar y MountainCar (20 vidas) y en Acrobot (15) logra lo mismo que hoy. El
 | La vuelta, 200 | **examen del espejo** | **0.972** | 0.884 | 0.878 | **−0.094 [−0.139, −0.050], daño** |
 | Acrobot, 200 | retorno | **−106.8** | −106.8 | −109.1 | −2.4 [−3.8, −0.9] |
 | Acrobot, 200 | trabadas | 25 | 25 | 22 | |
+| Buscar, 100 | terminan sin fallos | 0 % | 66 % | **88 %** | +88 [81, 95] |
+| Buscar, 100 | acierto en el último quinto | 0.925 | 0.989 | **0.994** | +0.069 [0.058, 0.080] |
+| Atrapar, 100 | terminan sin fallos | 0 % | 30 % | **42 %** | +42 [31, 53] |
+| Atrapar, 100 | acierto en el último quinto | 0.989 | 0.994 | **0.995** | +0.006 [0.004, 0.008] |
 
 **El espejo no se olvidó: se juega con los actos al revés.** En 40 de esas vidas, con el mapa de actos correcto, la red con las tres piezas saca 0.988 en el espejo y version07 0.985. Por eso el examen no entra sin arreglar el mapa.
 
@@ -2045,3 +2049,19 @@ En Atrapar y MountainCar (20 vidas) y en Acrobot (15) logra lo mismo que hoy. El
 - **La posición se ve y casi no se usa** (3 vidas sondeadas, indicio): el valor baja del centro al borde, de 0.28 a −0.19 en una, y la preferencia entre izquierda y derecha cambia como mucho 0.27 por la posición, contra 1.7 a 2.1 por el ángulo. Con azar, nada la devuelve al centro.
 
 **Se confirma junto** en `experiments/examen_mapa_criterios.json`, semillas 380000 a 380959 y las del examen que no se habían leído.
+
+- **W4, leído: pasa.** Con el mapa, 600 de 600 vidas idénticas a las del examen. Con el examen anticipado, 3 000 pares: mueren 68 contra 81 (−0.43 puntos [−1.33, 0.47]) y antes de los 10 000 pasos 8 contra 11. **Pérdida demostrada y chica:** anticipa 0.0011 menos [0.0005, 0.0016].
+
+**Lo que sigue, en diseño** (`experiments/diag_cuerpo.py`, `experiments/diag_pronto.py`, rama `agent/vieron`; semillas ya leídas, ± al 97.5 %). No está en la confirmación en marcha.
+
+- **Por qué Pong baja al volver.** La red sí lo tiene guardado, y en 25 de 60 regresos (examen anticipado) no lo prueba: a los 19 pasos nota que no conoce lo que ve, compara con lo que venía viendo, que todavía mezcla el juego anterior, y ninguna guardada llega a su parecido de siempre. Empieza de nuevo un juego que sabía.
+- **`vieron`:** si no conoce nada de lo que ve, prueba las guardadas que alguna vez vieron algo de eso, la más parecida primero.
+
+| Pong al volver, primeros 40, 30 vidas | Con el mapa | y `vieron` | Con el mapa, antes | y `vieron` |
+|---|---|---|---|---|
+| Vuelven los tres | 0.899 | 0.963 (+0.063 ± 0.064) | 0.866 | **0.952** (+0.086 ± 0.068) |
+| El orden original | 0.915 | 0.950 (+0.035 ± 0.056) | 0.868 | **0.948** (+0.080 ± 0.078) |
+
+- **Las que todavía se caen en CartPole con el examen anticipado** (60 vidas): 28 caídas en 14 vidas, todas por el borde; 18 practicando, 7 aprendiendo y 3 en reposo sin azar. En 11 vidas el examen no terminó aprobado aunque no fallaba: juntó antes las 65 oportunidades de la vara de siempre, y por ese camino quedaba con azar y practicando.
+- **`cierra`:** si junta eso mientras se examina, también aprobó. **Terminan sin caerse 88 %, contra 77 % sin esto y 10 % en version07** (+78 ± 12 contra version07). Quedan 7 vidas.
+- **La deriva es del azar.** Intentos que llegan a los 500 pasos, distancia al centro, mediana: 0.43 eligiendo lo que prefiere, 0.82 practicando y 0.92 aprendiendo. Se caen en el 0.5, 16 y 27 % de los intentos.
