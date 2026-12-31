@@ -81,7 +81,7 @@ impl Default for ConfRamas {
             separa: false,
             segunda: false,
             corrida: false,
-            piso: 0.5,
+            piso: -1.0,
             mantiene: false,
             igual: 0.08,
             n_casos: 32,

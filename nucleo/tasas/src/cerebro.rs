@@ -416,6 +416,8 @@ pub struct Cerebro {
     /// El segundo intento nace entero: cada cuánto cobra, su descuento y su balance son suyos (segunda.rs). Si está puesto lo de la segunda.
     aparte: (f64, u64, f64, f64),
     pub con_otra: bool,
+    /// Mientras nace, la segunda siente su propia cuenta: lo que gastó y lo que ganó ella. La reserva de verdad la cuida la primera.
+    pub deuda_otra: Option<(f64, f64)>,
     pub gamma: f64,
     pub t_cobro: u64,
     pub intervalo: f64,
@@ -765,6 +767,7 @@ impl Cerebro {
             imagina: None,
             aparte: (0.0, 0, g.gamma, 0.0),
             con_otra: false,
+            deuda_otra: None,
             t_cobro: 0,
             intervalo: 0.0,
             comun: 0.0,
@@ -900,7 +903,7 @@ impl Cerebro {
 
     fn llega(&mut self, simbolo: usize, valido: bool, necesidad: f64, energia: Option<f64>) {
         self.ultimo = valido.then_some(simbolo);
-        (self.tarde, self.parejo, self.imagina) = (None, None, None);
+        (self.tarde, self.parejo, self.imagina, self.deuda_otra) = (None, None, None, None);
         // con ramas, lo que pasó mientras dormía no juzga a la rama abierta
         let tantea = self.tanteando(); // tampoco lo que pasa mientras prueba sus actos: no está haciendo lo que sabe
         let dormia = std::mem::take(&mut self.durmio) && self.ramas.is_some() || tantea;
@@ -916,6 +919,7 @@ impl Cerebro {
                 if let (Some(r), Some(s)) = (self.ramas.as_mut(), self.suf.as_ref()) {
                     if let Some(q) = r.segunda.as_mut() {
                         q.gasta(s);
+                        self.deuda_otra = q.aprende().then_some((s.gasto_paso, if s.cobro { s.premio } else { s.ingreso.min(0.0) }));
                     }
                     self.tarde = r.tarde(s).then_some(s.ingreso);
                     self.parejo = r.parejo(s);

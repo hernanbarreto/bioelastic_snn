@@ -45,7 +45,10 @@ pub struct Segunda {
     /// Cuántas veces cobró la segunda mientras aprendía.
     pub cobros: u64,
     corrida: bool,
+    /// Hasta qué reserva juega la segunda: la más baja que la red ya vivió mientras nacía la primera. Donde estuvo, sabe que sobrevive. Más de 0, para medir: esa parte
+    /// de la que le alcanza.
     piso: f64,
+    vivida: f64,
     /// Fallos y oportunidades de cada una mientras se comparan: la primera y la segunda.
     pub f: [(i64, f64); 2],
     umbral: f64,
@@ -69,7 +72,7 @@ pub enum Pone {
 
 impl Segunda {
     pub fn nueva(nacio: Pesos, corrida: bool, piso: f64) -> Self {
-        Self { fase: Fase::Nace, otra: nacio, de: 0, tope: 0.0, gasto: 0.0, llevo: 0.0, turno_otra: false, formada: false, costo: None, n: 0.0, k: 0.0, cobros: 0, corrida, piso, f: [(0, 0.0); 2], umbral: 20f64.ln() }
+        Self { fase: Fase::Nace, otra: nacio, de: 0, tope: 0.0, gasto: 0.0, llevo: 0.0, turno_otra: false, formada: false, costo: None, n: 0.0, k: 0.0, cobros: 0, corrida, piso, vivida: f64::INFINITY, f: [(0, 0.0); 2], umbral: 20f64.ln() }
     }
 
     /// Juega y aprende la segunda: lo que sabe la primera no la calla.
@@ -95,6 +98,7 @@ impl Segunda {
     pub fn gasta(&mut self, suf: &Suficiencia) {
         if self.fase == Fase::Nace {
             self.tope += suf.gasto_paso;
+            self.vivida = self.vivida.min(suf.energia);
         }
     }
 
@@ -111,7 +115,7 @@ impl Segunda {
         if self.de != o {
             return Pone::Nada; // es otra situación: espera a volver a esta
         }
-        let (llena, hambre) = (suf.energia >= suf.e_eq, suf.energia <= self.piso * suf.e_eq);
+        let (llena, hambre) = (suf.energia >= suf.e_eq, suf.energia <= if self.piso < 0.0 { self.vivida } else { self.piso * suf.e_eq });
         self.llevo += suf.gasto_paso;
         match self.fase {
             Fase::Espera if suf.cobro && llena && sabe => {
@@ -125,7 +129,7 @@ impl Segunda {
             Fase::Aprende => {
                 self.gasto += suf.gasto_paso;
                 self.cobros += suf.cobro as u64;
-                if !self.corrida && (hambre || suf.fallo || !sabe) || self.gasto >= self.tope && suf.cobro {
+                if !self.corrida && (hambre || self.piso >= 0.0 && (suf.fallo || !sabe)) || self.gasto >= self.tope && suf.cobro {
                     self.otra = v.copia();
                     self.fase = Fase::Espera;
                     return Pone::Primera("la primera");

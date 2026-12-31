@@ -25,6 +25,7 @@ pub struct Agente {
     reserva: Option<f64>,
     /// El ánimo de la otra: el del segundo intento cuando juega la primera, y al revés.
     emo_otra: Emocion,
+    reserva_otra: Option<f64>,
     con_otra: bool,
     ant: f64,
 }
@@ -48,6 +49,7 @@ impl Agente {
             ant: f64::NAN,
             reserva: None,
             emo_otra: Emocion::nueva(tendencia),
+            reserva_otra: None,
             con_otra: false,
         })
     }
@@ -102,7 +104,13 @@ impl Agente {
             self.con_otra = self.cerebro.con_otra;
             std::mem::swap(&mut self.emo, &mut self.emo_otra);
         }
-        if let Some((gasto, gana)) = self.cerebro.imagina {
+        if let Some((gasto, gana)) = self.cerebro.deuda_otra {
+            let antes = self.reserva_otra.unwrap_or(e);
+            let ahora = (antes - gasto + gana).min(g.E_eq);
+            self.reserva_otra = Some(ahora);
+            let dp = impulso(g, &self.fx, antes, 0.0, 0.0);
+            r = g.g_recompensa * (dp - impulso(g, &self.fx, ahora, 0.0, 0.0)).min(dp);
+        } else if let Some((gasto, gana)) = self.cerebro.imagina {
             let antes = self.reserva.unwrap_or(e);
             let ahora = (antes - gasto + gana).min(g.E_eq);
             self.reserva = Some(ahora);
