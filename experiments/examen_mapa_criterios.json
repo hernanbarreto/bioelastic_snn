@@ -318,5 +318,9 @@
   "QMS": "600 de 600 vidas idénticas a las de Q",
   "QMSA": "3 000 pares: mueren 68 contra 81 de base, −0.43 puntos [−1.33, 0.47]; antes de 10 000 pasos 8 contra 11. Pasa. Anticipa 0.0011 menos, demostrado",
   "QMSAVC": "3 000 pares: mueren 78 contra 97, −0.63 puntos [−1.59, 0.33]; antes de 10 000 pasos 5 contra 10. Pasa. Anticipa 0.0012 menos [0.0006, 0.0017], demostrado"
+ },
+ "enmienda_3": {
+  "cuando": "2026-12-31, antes de leer vuelven los tres y los mundos que siguen",
+  "que": "se declara, no cambia nada: a61ef corrió la 0.7.0 (solo base) en 317300 a 317303 (Pong), 316200 a 316207 (Buscar) y 316300 a 316310 (Atrapar) para un examen con partes tapadas del tomógrafo. De Pong no miró nada de la vida ni de otros brazos; las otras dos tandas ya estaban leídas"
  }
 }
