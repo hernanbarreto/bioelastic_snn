@@ -1927,3 +1927,43 @@ En Atrapar y MountainCar (20 vidas) y en Acrobot (15) logra lo mismo que hoy. El
 
 - **La pérdida es de eficiencia:** en Acrobot repartir alarga el camino final 3.9 pasos. En la secuencia, una vida de 40 no domina los cinco, contra ninguna.
 - **En qué estaba la red al caerse,** con el examen solo, 30 vidas, 91 caídas del último quinto: 50 aprendiendo, 19 practicando, 19 con una rama a prueba, 3 en reposo con azar y ninguna en reposo sin azar.
+
+### 6.46 El examen, confirmado en parte, y con qué mapa de actos juega cada juego
+
+**La confirmación del examen sobre version07** (`experiments/examen_sabe_criterios.json`, semillas nuevas; cambio contra version07 al 97.5 %). Leídos: W4, CartPole, la vuelta y Acrobot. Las tres piezas son el examen, repartir cuando no aprende y descansar.
+
+| Mundo | Medida | version07 | Examen | Las tres | Las tres menos version07 |
+|---|---|---|---|---|---|
+| W4, 6 000 | mueren | 178 | 137 | 164 | −0.23 puntos [−0.90, 0.43] |
+| CartPole, 200 | terminan sin caerse | 10.5 % | 21 % | **50 %** | +39.5 [30.9, 48.1] |
+| La vuelta, 200 | Atrapar al volver, primeros 40 | 0.575 | 0.661 | **0.677** | +0.102 [0.035, 0.170] |
+| La vuelta, 200 | **examen del espejo** | **0.972** | 0.884 | 0.878 | **−0.094 [−0.139, −0.050], daño** |
+| Acrobot, 200 | retorno | **−106.8** | −106.8 | −109.1 | −2.4 [−3.8, −0.9] |
+| Acrobot, 200 | trabadas | 25 | 25 | 22 | |
+
+**El espejo no se olvidó: se juega con los actos al revés.** En 40 de esas vidas, con el mapa de actos correcto, la red con las tres piezas saca 0.988 en el espejo y version07 0.985. Por eso el examen no entra sin arreglar el mapa.
+
+**Dos arreglos del mapa.**
+- **`mapas`:** cada rama recuerda con qué mapas anduvo. Al abrirla sigue el del cuerpo si es uno de esos; si no, el último suyo, y los demás quedan como sospechas. Al notar un cambio anota también el mapa de antes: sin eso, la rama se guardaba con el equivocado.
+- **`termina`:** lo que se ve en el paso en que se cobra o se pierde es la pelota siguiente, y no el efecto del acto.
+
+**Diseño, semillas ya leídas, ± al 97.5 % contra version07.** «Antes» es examinarse aunque todavía mejore y sin esperar los 10 fallos del bloque.
+
+| Vidas | Medida | version07 | Las tres | Con el mapa | Con el mapa, antes |
+|---|---|---|---|---|---|
+| 40, la vuelta | examen del espejo | 0.985 | 0.847 | 0.968 | |
+| 40, la vuelta | examen de Atrapar | 0.493 | 0.621 | **0.945** (+0.452 ± 0.14) | |
+| 30, vuelven los tres | espejo vivo, primeros 40 | 0.972 | **0.790** (−0.182 ± 0.14) | 0.935 | 0.973 |
+| 30, vuelven los tres | Atrapar vivo, primeros 40 | 0.790 | 0.721 | 0.876 | 0.945 (+0.155 ± 0.11) |
+| 30, vuelven los tres | Pong vivo, primeros 40 | 0.933 | 0.943 | 0.899 | 0.866, sin demostrar |
+| 30, vuelven los tres | Pong nuevo, primeros 10 | 0.650 | 0.587 | 0.517 (**−0.133 ± 0.11**) | 0.557 |
+| 30, CartPole | terminan sin caerse | 13 % | | 63 % | **80 %** (+67 ± 28) |
+| 30, CartPole | pasos en dominarlo | 33 330 | | 29 420 | **18 920** (−14 400 ± 5 600) |
+| 20, Atrapar | terminan sin fallos | 0 % | | 35 % | 85 % (+85 ± 19) |
+
+- **Las vidas de version07 que perdían Pong** (23 de 200, 180000 a 180199): con las tres piezas y el mapa, ninguna queda por debajo de 0.5; con el mapa solo, 3.
+- **Las caídas que quedaban en CartPole** (120 vidas de la confirmación): las 151 del último quinto son por el borde y ninguna por el palo. Ninguna de esas 54 vidas había aprobado el examen antes de los 40 000 pasos y 48 no hicieron ninguno, porque cada bloque mejoraba al anterior.
+- **No les faltaba saber.** Congeladas a los 15 000, 20 000, 30 000 y 40 000 pasos y eligiendo lo mejor, 30, 29, 30 y 30 de 30 no se caen ni una vez en 10 000 pasos. Vivas se caían 9.7, 6.7, 4.7 y 2.7 veces.
+- **La posición se ve y casi no se usa** (3 vidas sondeadas, indicio): el valor baja del centro al borde, de 0.28 a −0.19 en una, y la preferencia entre izquierda y derecha cambia como mucho 0.27 por la posición, contra 1.7 a 2.1 por el ángulo. Con azar, nada la devuelve al centro.
+
+**Se confirma junto** en `experiments/examen_mapa_criterios.json`, semillas 380000 a 380959 y las del examen que no se habían leído.

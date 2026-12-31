@@ -15,6 +15,7 @@ dos cosas:
            migajas en cada paso (CartPole) leía un fallo cada tres pasos al llegar a un mundo que paga de a ratos.
 Ninguna de las dos mira cuánta energía hay: una red en deuda que no falla es suficiente, y una con la reserva llena que
 falla no lo es. El hambre se sacia actuando con lo que se sabe.
+Con el examen (abajo, llena=True) el nivel de energía dice cuándo probarse, porque probarse es un riesgo, y sigue sin decir si alcanza: eso lo dicen los fallos.
 
 Unidad de tiempo. Una oportunidad es el tiempo en que vivir cuesta lo mismo que fallar: u = (lo que cuesta un fallo) /
 (gasto por paso). Con eso la tasa de fallos no tiene unidades: 0.05 fallos por oportunidad quiere decir que fallar pesa el
