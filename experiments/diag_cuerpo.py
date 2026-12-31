@@ -18,6 +18,8 @@ V.X.CONDICIONES.update(cu_base=T, cu_C=con(cuerpo=True), cu_R=con(repetido=True)
 # Las piezas del examen (QELD: examina, llena, descansa y repartir cuando no aprende) solas y con las del mapa
 SABE = dict(suficiencia={"evidencia": True, "examina": True, "llena": True, "descansa": True}, reparte_sabe=True)
 V.X.CONDICIONES.update({f"cu_Q{k}": {**V.X.CONDICIONES[f"cu_{b}"], **SABE} for k, b in (("", "base"), ("M", "M"), ("S", "S"), ("MS", "MS"))})
+# y además se examina antes: aunque todavía mejore, y sin esperar los 10 fallos del bloque
+V.X.CONDICIONES["cu_QMSA"] = {**V.X.CONDICIONES["cu_QMS"], "suficiencia": {**SABE["suficiencia"], "mejorando": True, "ya": True}}
 VIVA = "familia_espejo_viva"                             # la familia del espejo, y al final vuelven Atrapar y Pong con la red viva
 SAL = Path(V.X.RAIZ) / "results" / "cuerpo"
 ALTERNA = "alterna"                                    # dos cuerpos que se turnan: Atrapar derecho e invertido, tres veces cada uno
@@ -103,7 +105,7 @@ def verificar() -> None:
         if m == "cambio_espejo":
             continue
         K["guiones"][m]["examen"] = 500
-        for b in ("cu_M", "cu_MS", "cu_OS"):
+        for b in ("cu_MS", "cu_QMS", "cu_QMSA"):
             r = []
             for motor in "01":
                 os.environ["BIOELASTIC_NUCLEO"] = motor

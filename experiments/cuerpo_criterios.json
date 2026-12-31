@@ -1,66 +1,80 @@
 {
- "experimento": "Qué hace cada acto es del cuerpo de ahora y no de cada rama (ramas.cuerpo), con una sola vista que no deshace un cambio (ramas.repetido, de agent/avisos), sobre version07",
- "cuando": "2026-12-29, después de la intervención en las 100 vidas ya leídas (128300 a 128399) y antes de correr ninguna de estas semillas",
- "que_es": "diseño con semillas nuevas: elige entre los brazos y busca daños. La confirmación se escribe aparte, con otras semillas",
- "brazos": {
-  "base": "hr_todo",
-  "C": "cuerpo",
-  "R": "repetido",
-  "CR": "los dos"
+ "cuando": "2026-12-27, antes de correr ninguna semilla desde la 42000. Lo que se sabe viene de pilotos de 8 semillas, 40300 a 40324 (results/transferencia/piloto, e_ a h_)",
+ "preguntas": [
+  "1. Si el marco separa el cuerpo del mundo, ¿transfiere sin símbolo en los dos sentidos, Pong y atrapar, y sin atrasar a la recién nacida?",
+  "2. ¿Llegar sabiendo y no dominar antes se debe al hábito saturado?"
+ ],
+ "mundos": "diag_transferencia.py, ESCALERA, sin ningún símbolo y con la paleta a la vista en los dos juegos (con_cuerpo): en Pong se agregan 5 sitios de altura de la paleta, que atrapar ya tenía. Es más difícil que en 6.39, donde Pong no la mostraba",
+ "condiciones": {
+  "cuerpo": {
+   "marco": 6.0,
+   "marco_por": "ajeno",
+   "soltar": 0.01,
+   "soltar_por": "siempre"
+  },
+  "todas": {
+   "marco": 6.0,
+   "soltar": 0.01,
+   "soltar_por": "siempre"
+  },
+  "sorteado": {
+   "marco": 6.0,
+   "marco_azar": true,
+   "soltar": 0.01,
+   "soltar_por": "siempre"
+  },
+  "nada": {
+   "soltar": 0.01,
+   "soltar_por": "siempre"
+  },
+  "cuerpo_sin_soltar": {
+   "marco": 6.0,
+   "marco_por": "ajeno"
+  }
  },
- "intervencion": "100 pares ya leídos, ± al 97.5 %. Primeros 40 al volver a Atrapar, red viva: base 0.554, C 0.724 (+0.169 ± 0.065), R 0.741 (+0.187 ± 0.095), CR 0.873 (+0.319 ± 0.085). Primeros 10: 0.527, 0.586, 0.704 y 0.739. Vuelven con 0.8 o más: 41, 68, 60 y 82",
- "mundos": {
-  "familia_espejo_vuelve": [
-   340000,
-   340040
+ "que_es_cada_una": {
+  "cuerpo": "la pieza: manda la cosa que ni el acto ni otra línea anuncian",
+  "todas": "el marco de 6.39, sin separar",
+  "sorteado": "control: coordenadas sorteadas al nacer",
+  "nada": "la misma red sin marco",
+  "cuerpo_sin_soltar": "para la pregunta 2"
+ },
+ "llegadas": [
+  "pong'",
+  "atrapar'",
+  "atrapar espejo"
+ ],
+ "medidas": {
+  "p100": "acierto en los primeros 100 intentos: la que decide. El marco de las líneas nuevas tarda unos cientos de pasos en formarse",
+  "p20": "en los primeros 20: también decide, como en 6.39",
+  "pasos": "hasta dominar: decide solo en la pregunta 2 y en el atraso de la recién nacida"
+ },
+ "regla": {
+  "transfiere": "la de anticipo_criterios.json: gana en p20 o p100 contra la recién nacida y contra la que viene de CartPole, sin dañar en la otra medida, IC del 98.75 %",
+  "en_los_dos_sentidos": "transfiere en atrapar -> pong' y en pong -> atrapar'. Y la ventaja sobre CartPole es mayor que con el marco sorteado en p100, IC del 97.5 % entero del lado bueno, en las dos llegadas",
+  "no_atrasa": "la recién nacida con la pieza contra `nada`, en pasos y en p100, en los dos juegos: no daña según la regla 9",
+  "habito": "la causa es el hábito si, viniendo de otro juego o de la misma escena, `cuerpo` domina antes que `cuerpo_sin_soltar` (IC del 97.5 % en pasos) en al menos una de las llegadas a cada juego. Si además `cuerpo` no domina antes que su recién nacida, se escribe que soltar quita el freno y no da ventaja en los pasos",
+  "miradas": "dos: 60 semillas y otras 60 en las condiciones con comparaciones que deciden en duda"
+ },
+ "se_espera": [
+  "cuerpo transfiere en los dos sentidos en p100; en p20, solo hacia Pong",
+  "todas transfiere hacia Pong y no hacia atrapar",
+  "la recién nacida con la pieza domina antes que sin marco en los dos juegos",
+  "sin soltar, viniendo de atrapar tarda más; con soltar, lo mismo que la recién nacida, no menos"
+ ],
+ "semillas": {
+  "primera": [
+   42000,
+   42060
   ],
-  "alterna": [
-   340040,
-   340080
-  ],
-  "cambio_espejo": [
-   340080,
-   340120
-  ],
-  "cambio_ciclo": [
-   340120,
-   340160
-  ],
-  "cambio_par": [
-   340160,
-   340200
-  ],
-  "familia_muda": [
-   340200,
-   340240
-  ],
-  "familia": [
-   340240,
-   340280
-  ],
-  "secuencia": [
-   340280,
-   340320
-  ],
-  "pong": [
-   340320,
-   340360
-  ],
-  "elegir": [
-   340360,
-   340380
-  ],
-  "atrapar": [
-   340380,
-   340420
-  ],
-  "w4": [
-   340420,
-   340440
+  "ampliacion": [
+   42060,
+   42120
   ]
  },
- "que_se_busca": "que no pierda donde la forma de hoy podía ganar: alterna, dos cuerpos que se turnan (vuelve_10 y vuelve_40); y que no tarde más en aprender algo nuevo (pasos de las familias, domina_cambio)",
- "w4": "ahí no hay ejes ni actos opuestos: las vidas tienen que ser idénticas. Si alguna difiere, se para y se mira",
- "sigue_si": "CR conserva en familia_espejo_vuelve la ventaja en volver_40 con el intervalo por encima de 0, y ningún otro mundo muestra un daño de la regla 9. Si C o R solos dan lo mismo que CR, queda el más simple",
- "despues": "sobre lo que quede, volver a medir probar las ramas que el corte de parecido deja afuera"
+ "limites": [
+  "una recta y tres actos con signo puesto a mano (-1, 0, 1)",
+  "dos juegos parecidos",
+  "la competencia entre lugares guarda qué líneas se encendieron juntas alguna vez: si una cosa cambia de líneas con el tiempo, ese recuerdo no se borra"
+ ]
 }
