@@ -36,3 +36,4 @@ lanzar v07ex cola_examen_percibe.sh results/examen_percibe/cola.log       # el e
 pgrep -f "exp_marca.py correr" >/dev/null || ( mkdir -p /tmp/rec; cp -n /home/claude/control/competencia/* /tmp/rec/; cd /home/claude/wt/compite && setsid nohup bash /tmp/rec/mc.sh >> /tmp/rec/mc.log 2>&1 < /dev/null & )   # competir contra su propia marca, vidas sin elegir (a0bd); retoma
 sleep 20; bash /home/claude/control/prioridades.sh >/dev/null 2>&1   # al final, con las colas ya andando
 lanzar version07 cola_version07b.sh results/version07/cola_b.log       # la vuelta y la ampliación de cambio_par; después de W4 largo
+pgrep -f "cola_examen_mapa.sh" >/dev/null || ( cd /home/claude/wt/cuerpo3 && setsid nohup bash experiments/cola_examen_mapa.sh >> results/examen_mapa/cola.log 2>&1 < /dev/null & )   # examen con los mapas de cada rama, sobre version07: criterios en examen_mapa_criterios.json
