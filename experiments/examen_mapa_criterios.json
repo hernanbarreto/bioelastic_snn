@@ -313,5 +313,10 @@
   "compartidas": "base se corre acá en las que la otra confirmación no completó, con las mismas semillas; en Acrobot, Atrapar, Buscar y la secuencia sale de ahí. La otra confirmación se detiene al completar la secuencia: lo que faltaba de Q no decide nada",
   "nivel": "queda el 99.5 % de las cinco comparaciones, aunque se hagan menos",
   "que_entra": "QMSAVC por lo escrito en la enmienda 1, contra base. Contra QMSA, solo en los mundos donde QMSA se haya corrido"
+ },
+ "resultado_w4": {
+  "QMS": "600 de 600 vidas idénticas a las de Q",
+  "QMSA": "3 000 pares: mueren 68 contra 81 de base, −0.43 puntos [−1.33, 0.47]; antes de 10 000 pasos 8 contra 11. Pasa. Anticipa 0.0011 menos, demostrado",
+  "QMSAVC": "3 000 pares: mueren 78 contra 97, −0.63 puntos [−1.59, 0.33]; antes de 10 000 pasos 5 contra 10. Pasa. Anticipa 0.0012 menos [0.0006, 0.0017], demostrado"
  }
 }
