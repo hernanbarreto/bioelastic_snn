@@ -90,7 +90,7 @@ def leer(m: str) -> None:
     if any(len(r) < len(S) for r in R.values()):
         raise SystemExit(f"{m}: falta completar la tanda {({b: len(r) for b, r in R.items()})}")
     T = tabla(m, R)
-    print(f"\n== {m}, {len(S)} vidas por brazo. Entre corchetes, 97.5 %; * lo excluye el 0, ** también al 99.17 %. En una proporción, E: la parte que falla crece la mitad o más")
+    print(f"\n== {m}, {len(S)} vidas por brazo. Entre corchetes, 97.5 %; * lo excluye el 0, ** también al {CR['nivel_ganancia']:.1%}. En una proporción, E: la parte que falla crece la mitad o más")
     for b in CR["brazos_nuevos"]:
         for a in bs[:bs.index(b)]:
             n = sum(all(np.array_equal(T[k][b][i], T[k][a][i], equal_nan=True) for k in T) for i in range(len(S)))
@@ -100,7 +100,7 @@ def leer(m: str) -> None:
                 x = x[np.isfinite(x)]
                 if len(x) < 3 or not x.any():
                     continue
-                i, g, u, w = D.J.N.XV.ic(x, 0.975), D.J.N.XV.ic(x, 1 - 0.025 / 3), np.nanmean(v[a]), np.nanmean(v[b])
+                i, g, u, w = D.J.N.XV.ic(x, 0.975), D.J.N.XV.ic(x, CR['nivel_ganancia']), np.nanmean(v[a]), np.nanmean(v[b])
                 e = 0 <= min(v[a].min(), v[b].min()) and max(v[a].max(), v[b].max()) <= 1 and 1 - w >= 1.5 * (1 - u)
                 print(f"   {k:48s} {u:.5g} a {w:.5g}  {x.mean():+.4g} [{i[0]:+.4g}, {i[1]:+.4g}]{'*' if i[0] * i[1] > 0 else ''}{'*' if g[0] * g[1] > 0 else ''}{' E' if e else ''}")
     peor = lambda x, k: np.nanpercentile(x, 90 if any(q in k for q in ("domina", "pasos")) else 10)  # noqa: E731
@@ -123,14 +123,17 @@ def w4(correr_: bool) -> None:
     print("w4, QMS:", "vidas idénticas a las del examen confirmado" if not mal else f"{len(mal)} DISTINTAS: {mal[:10]}. Se detiene", flush=True)
     if mal:
         raise SystemExit(1)
-    S = list(range(*CR["w4"]["QMSA"]["semillas"]))
-    R = {"QMSA": {s: lee("QMSA", s) for s in S}, "base": {s: otra("base", s) for s in S}}
-    if correr_:
-        return
-    for k in R["base"][S[0]]:
-        a, b = (np.array([R[c][s][k] for s in S], float) for c in ("base", "QMSA"))
-        i = D.J.N.XV.ic(b - a, 0.975)
-        print(f"   {k:30s} base {np.nanmean(a):.5g}  QMSA {np.nanmean(b):.5g}  {np.nanmean(b - a):+.4g} [{i[0]:+.4g}, {i[1]:+.4g}]")
+    for q in ("QMSA", "QMSAVC"):
+        S = list(range(*CR["w4"][q]["semillas"]))
+        a_, b_ = {s: otra("base", s) for s in S}, {s: lee(q, s) for s in S}
+        if correr_:
+            continue
+        print(f"w4, {q} contra base, {len(S)} pares, 97.5 %")
+        for k in a_[S[0]]:
+            a, b = (np.array([R[s][k] for s in S], float) for R in (a_, b_))
+            d = (b - a)[np.isfinite(b - a)]
+            i = D.J.N.XV.ic(d, 0.975)
+            print(f"   {k:30s} base {np.nanmean(a):.5g}  {q} {np.nanmean(b):.5g}  {d.mean():+.4g} [{i[0]:+.4g}, {i[1]:+.4g}]")
 
 
 if __name__ == "__main__":
