@@ -55,6 +55,8 @@ bloques de 10 fallos (la razón), y el nivel de un bloque son sus fallos por opo
   mejorando  se examina aunque todavía mejore. La que falla cada vez menos nunca deja de mejorar, y seguía con azar toda la vida: en CartPole, 48 de las 54 que se
            caían al final no se examinaron ni una vez, y jugando sin azar ninguna se caía;
   ya       se examina sin esperar los 10 fallos del bloque, cuando en el de ahora ya falla mucho menos que en el anterior;
+  cierra   si durante el examen junta lo que pide la vara de siempre, 65 oportunidades sin fallar, también aprobó. Sin esto quedaba con azar y practicando la
+           que mejor venía: en CartPole, la mitad de las vidas que se seguían cayendo;
   azarosa  pasa el examen y guarda, pero en reposo sigue actuando con el azar de siempre;
   perdona  un fallo en un intento con algún acto distinto del que prefería no cuenta: no dice que no sepa.
 """
@@ -68,7 +70,8 @@ from .practica import evidencia
 class Suficiencia:
     def __init__(self, tasa: float = 0.05, razon: float = 10.0, alfa: float = 0.05, sequia: float = 2.0,
                  tau_gasto: float = 1000.0, alerta: bool = False, evidencia: bool = False,
-                 propio: bool = False, cae: bool = False, perdona: bool = False, examina: bool = False, cobra: bool = False, azarosa: bool = False, llena: bool = False, descansa: bool = False, mejorando: bool = False, ya: bool = False):
+                 propio: bool = False, cae: bool = False, perdona: bool = False, examina: bool = False, cobra: bool = False, azarosa: bool = False, llena: bool = False, descansa: bool = False, mejorando: bool = False, ya: bool = False, cierra: bool = False):
+        self.cierra = bool(cierra)
         self.descansa = bool(descansa)
         self.mejorando, self.ya = bool(mejorando), bool(ya)
         self.llena = bool(llena)
@@ -224,6 +227,7 @@ class Suficiencia:
         else:
             self.M = min(0.0, self.M + x)
             if self.M <= -self.h or aprobo:
+                aprobo = aprobo or (self.cierra and self.examen)
                 self.nivel = max(self.piso_nivel, self.x_k / self.x_n) if aprobo else self.piso_nivel
                 self.serena, self.examen = aprobo and not self.azarosa, False
                 self.cerrada, self.A, self.lleva = True, 0.0, 0
