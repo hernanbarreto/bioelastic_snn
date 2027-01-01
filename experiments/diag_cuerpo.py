@@ -39,6 +39,9 @@ con_r = lambda b, **k: {**V.X.CONDICIONES[b], "ramas": dict(V.X.CONDICIONES[b]["
 V.X.CONDICIONES.update(cu_V1=con_r("cu_QMSAVC", mide=True), cu_V2=con_r("cu_QMSAVCD", mide=True), cu_V3=con_r("cu_QMSAVCD", mide=True, termina=False))
 # mide, solo si lo que ve no es lo normal de ninguna guardada
 V.X.CONDICIONES.update(cu_W2=con_r("cu_V2", mira=True), cu_W3=con_r("cu_V3", mira=True))
+# y si todavía mejora, el examen se aprueba solo con la vara de siempre
+con_s = lambda b, **k: {**V.X.CONDICIONES[b], "suficiencia": dict(V.X.CONDICIONES[b]["suficiencia"], **k)}  # noqa: E731
+V.X.CONDICIONES.update(cu_X2=con_s("cu_W2", vara=True), cu_X3=con_s("cu_W3", vara=True), cu_X2m=con_s("cu_W2", vara=True, ya=False))
 VIVA = "familia_espejo_viva"                             # la familia del espejo, y al final vuelven Atrapar y Pong con la red viva
 SAL = Path(V.X.RAIZ) / "results" / "cuerpo"
 ALTERNA = "alterna"                                    # dos cuerpos que se turnan: Atrapar derecho e invertido, tres veces cada uno
@@ -124,7 +127,7 @@ def verificar() -> None:
         if m == "cambio_espejo":
             continue
         K["guiones"][m]["examen"] = 500
-        for b in ("cu_W2", "cu_W3"):
+        for b in ("cu_X2", "cu_X3"):
             r = []
             for motor in "01":
                 os.environ["BIOELASTIC_NUCLEO"] = motor

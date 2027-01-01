@@ -59,6 +59,8 @@ bloques de 10 fallos (la razón), y el nivel de un bloque son sus fallos por opo
            que mejor venía: en CartPole, la mitad de las vidas que se seguían cayendo;
   pobre    se examina también sin la reserva llena, y viviendo a pérdida, si en este bloque falló menos que en todos los de antes: si lo que cuesta es el azar, estar en
            deuda es un motivo para probar sin él. Si así no falla mucho menos, se corta como siempre, y espera el doble;
+  vara     si todavía mejora, fallar mucho menos que en su último bloque no alcanza para aprobar: recién empieza, y ese bloque era malo. Se daba por sabida sin
+           haber dominado el juego y dejaba de aprender. Ahí aprueba solo si junta, sin azar, lo que pide la vara de siempre (con cierra);
   azarosa  pasa el examen y guarda, pero en reposo sigue actuando con el azar de siempre;
   perdona  un fallo en un intento con algún acto distinto del que prefería no cuenta: no dice que no sepa.
 """
@@ -72,7 +74,8 @@ from .practica import evidencia
 class Suficiencia:
     def __init__(self, tasa: float = 0.05, razon: float = 10.0, alfa: float = 0.05, sequia: float = 2.0,
                  tau_gasto: float = 1000.0, alerta: bool = False, evidencia: bool = False,
-                 propio: bool = False, cae: bool = False, perdona: bool = False, examina: bool = False, cobra: bool = False, azarosa: bool = False, llena: bool = False, descansa: bool = False, mejorando: bool = False, ya: bool = False, cierra: bool = False, pobre: bool = False):
+                 propio: bool = False, cae: bool = False, perdona: bool = False, examina: bool = False, cobra: bool = False, azarosa: bool = False, llena: bool = False, descansa: bool = False, mejorando: bool = False, ya: bool = False, cierra: bool = False, pobre: bool = False, vara: bool = False):
+        self.vara, self.temprano = bool(vara), False
         self.pobre = bool(pobre)
         self.cierra = bool(cierra)
         self.descansa = bool(descansa)
@@ -145,6 +148,7 @@ class Suficiencia:
         if not self.fallo:
             if self.ya and self.falta <= 0 and self.ult_n > 0 and (self.pobre or E >= 0.99 * self.tope) and evidencia(int(self.razon), self.ult_n, self.b_k, self.b_n) >= math.log(20.0):
                 self.examen, self.x_k, self.x_n, self.ref_n, self.ref_g, self.x_E = True, 0, 0.0, self.ult_n, 0.0, E
+                self.temprano = self.vara and not self.quieto
             return
         antes = E - dE
         if self.b_E is None:
@@ -167,13 +171,14 @@ class Suficiencia:
             self.falta -= 1
             if self.falta < 0:
                 self.examen, self.x_k, self.x_n, self.ref_n, self.ref_g, self.x_E = True, 0, 0.0, n, gana, antes
+                self.temprano = self.vara and not self.quieto
 
     def _aprobo(self, E: float) -> bool:
         """Durante el examen: ¿ya demostró que sin azar falla mucho menos?"""
-        if evidencia(int(self.razon), self.ref_n, self.x_k, self.x_n) >= math.log(20.0) and (
+        if not self.temprano and evidencia(int(self.razon), self.ref_n, self.x_k, self.x_n) >= math.log(20.0) and (
                 not self.cobra or E >= 0.99 * self.tope or (E - self.x_E) / self.x_n >= self.ref_g):
             return True
-        if self.x_n >= self.ref_n or evidencia(int(self.razon), self.ref_n, self.x_k, self.ref_n) < math.log(20.0):       # ya no puede pasar
+        if (not self.temprano and self.x_n >= self.ref_n) or evidencia(int(self.razon), self.ref_n, self.x_k, self.ref_n) < math.log(20.0):       # ya no puede pasar
             self.examen, self.falta, self.espera = False, self.espera, 2 * self.espera
             self.b_k, self.b_n, self.b_E, self.ult_n = 0, 0.0, None, 0.0
         return False
