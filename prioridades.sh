@@ -15,7 +15,10 @@ pon "experiments/exp_candidato.py" 0          # carril A: el candidato
 pon "experiments/exp_examen_mapa.py" 0        # la versión que sigue, primero
 pon "experiments/diag_invertido.py|invp/ctl.sh" 12
 pon "experiments/exp_version07.py" 5
+pon "experiments/exp_tamano.py" 9          # cede ante el carril C (piloto.sh): no es urgente
 pon "experiments/exp_central.py" 6
 pon "experiments/exp_estable07.py" 0
 pon "experiments/exp_bancos07.py|cola_bancos07.sh" 0
+# carril C: todo lo que cuelga de piloto.sh va a 2
+for q in $(pgrep -f "control/piloto.sh"); do for c in $(pgrep -g $(ps -o pgid= -p $q | tr -d " ")); do echo 2 > /proc/$c/autogroup 2>/dev/null; done; done
 for p in $(pgrep -f "[p]ython3? (experiments|/tmp|-m pytest)"); do echo "$(cut -d' ' -f3 /proc/$p/autogroup) $(ps -o args= -p $p | cut -c1-90)"; done | sort -n
