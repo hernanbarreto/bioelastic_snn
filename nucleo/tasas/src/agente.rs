@@ -28,6 +28,8 @@ pub struct Agente {
     /// Solo diagnóstico: el crítico ve además si llega a la pelota: lo que espera por cuánto le sobra y cuánto falta, aprendido con el mismo error. Vacía, no.
     pub tabla: Vec<f64>,
     huella: Vec<f64>,
+    /// En estudio: la capa propia del crítico.
+    pub capa: Option<crate::critico::CapaCritico>,
     pub(crate) accion: i64,
     pub(crate) v_previo: Option<f64>,
     pub(crate) impulso_previo: Option<f64>,
@@ -54,6 +56,7 @@ impl Agente {
             hambre: 0.0,
             tabla: Vec::new(),
             huella: Vec::new(),
+            capa: None,
             accion: -1,
             v_previo: None,
             impulso_previo: None,
@@ -123,6 +126,8 @@ impl Agente {
         let mut v = self.cerebro.percibir(&self.x);
         let lugar = m.margen().filter(|_| !self.tabla.is_empty()).map(|(d, f)| lugar(d, f));
         v += lugar.map_or(0.0, |i| self.tabla[i]);
+        let x = &self.x;
+        v += self.capa.as_mut().map_or(0.0, |q| q.ver(x));
         if let Some(antes) = self.v_previo {
             let delta = match (self.senal, bien) {
                 (2, Some(x)) => x,
@@ -133,9 +138,15 @@ impl Agente {
                 let x = delta.clamp(-5.0, 5.0);
                 self.tabla.iter_mut().zip(&self.huella).for_each(|(w, e)| *w += 0.1 * x * e);
             }
+            if let Some(q) = self.capa.as_mut().filter(|_| !self.cerebro.congelada_()) {
+                q.aprender(delta.clamp(-5.0, 5.0));
+            }
             self.cerebro.aprender(delta, self.emo.ganancia(g));
         }
         self.v_previo = Some(v);
+        if let Some(q) = self.capa.as_mut() {
+            q.anotar(self.cerebro.gamma * g.lam);
+        }
         if let Some(i) = lugar {
             self.huella.resize(self.tabla.len(), 0.0);
             let k = self.cerebro.gamma * g.lam;

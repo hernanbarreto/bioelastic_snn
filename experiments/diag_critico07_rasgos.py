@@ -1,6 +1,8 @@
 """¿El crítico no ve a 4 a 6 pasos de la caída porque sus rasgos no alcanzan o porque su regla no lo aprende? Con las ocultas enseñadas y quietas, los rasgos son fijos: se ajusta fuera de línea
 la mejor lectura lineal del premio que de verdad siguió, y se le hace la misma pregunta que al crítico. Se ajusta con los primeros dos tercios y se pregunta en el resto.
 
+También, lo mismo con una capa oculta propia del crítico.
+
     python experiments/diag_critico07_rasgos.py semilla,...
 """
 import json
@@ -36,6 +38,27 @@ def pregunta(R, V):
     return s
 
 
+def capa_propia(X, G, Q, m, n=64, vueltas=6, paso=3e-3, semilla=0):
+    """Una capa oculta solo para el crítico, ajustada por descenso (Adam) a lo que siguió: si ni así distingue, tampoco lo hará con una regla local."""
+    r = np.random.default_rng(semilla)
+    P = [r.standard_normal((X.shape[1], n)) / np.sqrt(8), np.zeros(n), np.zeros(n), np.zeros(1)]
+    M, S, t = [np.zeros_like(p) for p in P], [np.zeros_like(p) for p in P], 0
+    f = lambda x: np.maximum(0, x @ P[0] + P[1]) @ P[2] + P[3][0]  # noqa: E731
+    for _ in range(vueltas):
+        o = r.permutation(m)
+        for k in range(0, m - 63, 64):
+            x, y = X[o[k:k + 64]], G[o[k:k + 64]]
+            h = np.maximum(0, x @ P[0] + P[1])
+            d = (h @ P[2] + P[3][0] - y) / 64
+            e = d[:, None] * P[2] * (h > 0)
+            g, t = [x.T @ e, e.sum(0), h.T @ d, np.array([d.sum()])], t + 1
+            for p, q, a, b in zip(P, g, M, S):
+                a += 0.1 * (q - a)
+                b += 0.001 * (q * q - b)
+                p -= paso * (a / (1 - 0.9**t)) / (np.sqrt(b / (1 - 0.999**t)) + 1e-8)
+    return np.stack([f(q) for q in Q], 1), f(X)
+
+
 for s in (int(x) for x in sys.argv[1].split(",")):
     r = D.vida(c, s, D.T0, decisiones=(A, B))
     R, n = np.array(r["decisiones"], np.float32), D.BK.N_SENTIDOS + 2
@@ -53,8 +76,8 @@ for s in (int(x) for x in sys.argv[1].split(",")):
         G = np.zeros(len(R))
         for i in range(len(R) - 2, -1, -1):
             G[i] = prem[i] + g * G[i + 1]
-        # de más: la distancia a la caída y los pasos que faltan, que juntas dicen si llega
-        d, f = R[:, 2].astype(int), np.minimum(R[:, 3].astype(int), 19)
+        W, z = capa_propia(3 * X[0] / np.linalg.norm(X[0], axis=1, keepdims=True), G, [3 * x / np.linalg.norm(x, axis=1, keepdims=True) for x in X[1:]], m)
+        print(s, f"capa propia, gamma {g}", {k: round(v, 3) for k, v in pregunta(R[m:], W[m:]).items()}, "explica %.3f" % (1 - np.var(G[m:] - z[m:]) / np.var(G[m:])), flush=True)
         for nom, F, Q in (("mejor lectura lineal", P[0], P[1:]), ("solo la entrada", P[0][:, :n], [p[:, :n] for p in P[1:]])):
             M = F[:m].astype(np.float64)
             w = np.linalg.solve(M.T @ M + 1e-2 * np.eye(M.shape[1]), M.T @ G[:m])

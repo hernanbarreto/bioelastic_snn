@@ -64,6 +64,9 @@ pub struct ConfVida {
     /// se suma al error del crítico.
     #[serde(default)]
     pub compara: (f64, bool),
+    /// En estudio: la capa propia del crítico: unidades, y el paso de su lectura y de sus ocultas.
+    #[serde(default)]
+    pub capa_critico: Option<(usize, f64, f64)>,
     /// Solo diagnóstico: `Agente::tabla`.
     #[serde(default)]
     pub ve_si_llega: bool,
@@ -202,6 +205,9 @@ fn vivir_y_examinar<M: Ventana>(nace: impl Fn(u64) -> M, prueba: impl Fn(u64) ->
     let mut m = nace(c.semilla);
     let mut ag = Agente::nuevo(&m, c.semilla, c.genes, c.cerebro, c.tendencia, fx)?.con_logro(&c.logro);
     (ag.plano, ag.senal) = (c.plano, c.senal);
+    if let Some((n, a, b)) = c.capa_critico {
+        ag.capa = Some(crate::critico::CapaCritico::nueva(m.n_sentidos() + 2, n, (a, b), c.semilla));
+    }
     if c.ve_si_llega {
         ag.tabla = vec![0.0; crate::agente::LUGARES];
     }
@@ -237,7 +243,10 @@ fn vivir_y_examinar<M: Ventana>(nace: impl Fn(u64) -> M, prueba: impl Fn(u64) ->
         // lo que la tabla espera después de cada acto
         let de_tabla = |ag: &Agente, d: i32, f: i32, b: usize| if ag.tabla.is_empty() { 0.0 } else { ag.tabla[crate::agente::lugar(d - (b as i32 - 1), f - 1)] };
         if let (true, Some((d, f, actos))) = (c.compara.0 > 0.0, &si) {
-            let mut v: Vec<f64> = actos.iter().map(|(_, _, x)| ag.cerebro.valor_si(&[&x[..], &[ag.hambre, 1.0]].concat()).unwrap_or(0.0)).collect();
+            let mut v: Vec<f64> = actos.iter().map(|(_, _, x)| {
+                let x = [&x[..], &[ag.hambre, 1.0]].concat();
+                ag.cerebro.valor_si(&x).unwrap_or(0.0) + ag.capa.as_ref().map_or(0.0, |q| q.valor(&x))
+            }).collect();
             let peor = v.iter().copied().fold(f64::INFINITY, f64::min);
             v.iter_mut().enumerate().for_each(|(b, q)| *q += de_tabla(&ag, *d, *f, b));
             // perder ahí mismo vale lo peor de los tres menos lo que duele perder
@@ -254,7 +263,7 @@ fn vivir_y_examinar<M: Ventana>(nace: impl Fn(u64) -> M, prueba: impl Fn(u64) ->
             for (b, (fin, rompe, mut x)) in actos.into_iter().enumerate() {
                 x.extend([ag.hambre, 1.0]);
                 vistas.push(junta(&x));
-                fila.extend([ag.cerebro.valor_si(&x).unwrap_or(f64::NAN) + de_tabla(&ag, dist, falta, b), fin as u8 as f64, rompe as u8 as f64]);
+                fila.extend([ag.cerebro.valor_si(&x).unwrap_or(f64::NAN) + de_tabla(&ag, dist, falta, b) + ag.capa.as_ref().map_or(0.0, |q| q.valor(&x)), fin as u8 as f64, rompe as u8 as f64]);
             }
             decisiones.push(fila);
             if c.entradas {

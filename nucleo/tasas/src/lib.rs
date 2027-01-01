@@ -8,6 +8,7 @@ pub mod azar;
 pub mod blas;
 pub mod capas;
 pub mod cerebro;
+pub mod critico;
 pub mod desafios;
 pub mod externo;
 pub mod ffi;
