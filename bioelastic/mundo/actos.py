@@ -74,6 +74,7 @@ class Actos:
         self.marca, self.tramo, self.tramos, self.k, self.contados = [0.0] * q, [0.0] * q, deque(), 0, 0
         self.prueba: list | None = None                     # cómo estaba, cuánto mejor se explica lo de después si nada cambió, cuál, y con cuánto
         self.W_antes: np.ndarray | None = None
+        self.junta = False                                  # ver ramas.junta
         self.limpia = False                                 # ver ramas.limpia
         self.callado = False                                # estrena una rama: no cree en cambios hasta que lo que sabe alcance
         self.otros: list = []                               # las sospechas al abrir una rama: [mapa, cuánto mejor explica lo visto desde que abrió]
@@ -313,9 +314,10 @@ class Actos:
         trae = list(self.mapa if self.prueba is None or self.prueba[1] < 0.0 else self.prueba[0])
         self.mapa, self.callado = trae if trae in suyos else list(suyos[-1]), False
         self.otros = [[list(m), 0.0] for m in [*suyos, trae] if m != self.mapa]
-        self.prueba = self.tanteo = None
-        self.ultimos.clear()
-        self._de_nuevo()
+        seguia, self.prueba, self.tanteo = self.prueba is None, None, None
+        if not (self.junta and seguia and trae == self.mapa):          # lo visto habla del cuerpo, y abrir una rama no lo borra
+            self.ultimos.clear()
+            self._de_nuevo()
 
     def _sospecha(self, acto: int, i: int, peso: float, cada) -> bool:
         """Recién abierta la rama hay pocas explicaciones, los mapas con que anduvo y el que el cuerpo traía, y lo que ya sabe dice qué tendría que pasar con cada

@@ -21,6 +21,10 @@ for b in ("base", "Z", "ZL"):
     for q, k in (("D", {"marco_duda": "todo"}), ("OD", {"marco_grupo": True, "marco_duda": "todo"}), ("N", {"marco_duda": "lee"}), ("ON", {"marco_grupo": True, "marco_duda": "lee"}), ("O", {"marco_grupo": True}), ("E", {"efecto_grupo": True}), ("OE", {"marco_grupo": True, "efecto_grupo": True})):
         X.CONDICIONES[f"cu_{b}{q}"] = {**X.CONDICIONES[f"cu_{b}"], **k}
 
+# B: lo que vio hacer a sus actos sobrevive a abrir una rama con el mismo mapa (ramas.junta, de agent/evid)
+for b in ("ZL", "ZLO"):
+    X.CONDICIONES[f"cu_{b}B"] = {**X.CONDICIONES[f"cu_{b}"], "ramas": dict(X.CONDICIONES[f"cu_{b}"]["ramas"], junta=True)}
+
 
 SUELTOS = {"atrapar": None, "viento": "atrapar", "montana": None, "pong": None, "carro": None, "acrobot": None, "breakout": None}
 

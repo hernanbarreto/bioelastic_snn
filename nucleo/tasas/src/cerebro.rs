@@ -723,7 +723,7 @@ impl Cerebro {
                     let Some(m) = ejes.as_mut().filter(|_| c.marco_rama) else { return Err("actos: solo con marco_rama".into()) };
                     m.compara = true;
                     q.actos = crate::actos::Actos::nuevo(n_acc, c.marco_ejes.len(), ns - n_acc, m.lento, r.tantea, r.repetido);
-                    q.actos.limpia = r.limpia;
+                    (q.actos.limpia, q.actos.junta) = (r.limpia, r.junta);
                 }
                 Some(q)
             }
