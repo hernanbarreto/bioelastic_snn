@@ -33,8 +33,8 @@ lleva cuánto suele gastar actuando para cobrar una vez, con la rama abierta. Si
 la copia, o sigue la que tenía, y ensaya lo que acaba de hacer: lo repasa hasta que la copia lo elegiría, o hasta gastar lo que ese ahorro le devolvería en la vuelta. Después la prueba quieta, sin aprender, que gasta lo mismo que descansar. Lo guardado no se toca. La copia queda si en su vuelta no falló dos veces seguidas y
 cobrar le costó menos que a la original con la misma evidencia de siempre, 20 a 1: cuántas veces gastó menos que la mediana de las últimas de la original, contra que sea la mitad. Donde gastar
 menos es suerte, no la alcanza. Adoptarla no vuelve a empezar las vueltas de mejorar; si no la alcanza, vuelve la original y hace falta esperar cada vez más para otra. No se premia llegar antes: se compara lo que gastó, y solo entre las veces que cobró.
-Lo que gasta depende también de cómo empezó: en Pong una pelota que viene cerca sale barata sin que ella haga nada mejor. Por eso cada rama aprende cuánto suele gastar según lo que ve
-al empezar, y lo que se compara es cuánto se apartó de eso. Esa cuenta la aprende solo actuando con la guardada.
+Lo que gasta depende también de cómo empezó: en Pong una pelota que viene cerca sale barata sin que ella haga nada mejor. Por eso cada rama recuerda, por situación de salida, las últimas `VEINTE - 1`, y solo
+compara con las que salieron de ahí. Estimarlo con una cuenta lineal sobre lo que ve no sirve: cuando la señal cambia esperaba gastar la cuarta parte, y lo barato no parecía barato.
 Contra qué se compara (limpio). Lo que cuesta cuando en todo el intento hizo lo que prefería, desde esa salida. Con el promedio de todos los intentos, los que salían baratos eran los que
 no se equivocaron: 80 de 81 avisos eran vueltas limpias por el camino de siempre. Así que la referencia la aprenden solo los limpios, y solo puede avisar uno en que hizo otra cosa: si haciendo
 otra cosa gastó menos que haciendo lo que prefiere, hay algo mejor. La copia se prueba igual, con sus intentos limpios.
@@ -73,7 +73,7 @@ class Practica:
     def __init__(self, umbral: float = 20.0, directa: bool = False, mejora: bool = False, ahorra: bool | int = False):
         self.ventana = VEINTE - 1 if ahorra is True else int(ahorra)         # contra cuántas de las últimas veces se mira si salió más barato
         self.ahorra = bool(ahorra)              # y practica cuando algo le salió más barato
-        self.salida = None                      # lo que veía al empezar este tramo
+        self.salida: tuple | None = None        # en qué situación empezó este tramo (busca.py, situacion)
         self.cobro: float | None = None         # en este paso cobró, y esto llevaba gastado actuando
         self.limpio = True                      # y en todo el intento hizo lo que prefería
         self.ensaya: float | None = None        # que repase lo que acaba de hacer, y con cuánta energía a lo sumo
@@ -118,28 +118,27 @@ class Practica:
             self._poner(ram, self.de.pesos)
         self.fase = self.copia = None
 
+    def sabe_cuanto(self, o) -> bool:
+        """¿Sabe cuánto le cuesta cobrar saliendo de donde salió?"""
+        return o is not None and len(o.cuestan.get(self.salida, ())) >= self.ventana
+
     def _barato(self, o, T: float, u: float, juego: float) -> bool:
         """¿Cobró gastando menos de lo que suele con la guardada?"""
         o.descanso -= u
         c, self.cobro = self.cobro, None
         if c is None or self.salida is None:
             return False
-        s, gasto = self.salida, c
-        if o.w_gasto is None:
-            o.w_gasto = np.zeros(len(s))
-        c = gasto - float(o.w_gasto @ s)                    # cuánto se apartó de lo que suele gastar desde ahí
-        if self.fase == "practica" and self.limpio:
-            self.gastos = [self.gastos[0] + c, self.gastos[1] + 1, self.gastos[2] + (len(o.ultimos) > 0 and c < sorted(o.ultimos)[len(o.ultimos) // 2])]
-        menos = not self.limpio and c < -0.01 * gasto and len(o.ultimos) >= self.ventana and c < min(o.ultimos)
-        if menos and (self.por_ahorro or o.descanso <= 0):
+        gasto, ref = c, o.cuestan.setdefault(self.salida, [])                               # las últimas veces que salió de ahí y en todo hizo lo que prefiere
+        conoce = len(ref) >= self.ventana
+        if self.fase == "practica" and self.limpio and conoce:
+            self.gastos = [self.gastos[0] + gasto, self.gastos[1] + 1, self.gastos[2] + (gasto < sorted(ref)[len(ref) // 2])]
+        if not self.limpio and conoce and gasto < 0.99 * min(ref) and (self.por_ahorro or o.descanso <= 0):
             if not self.por_ahorro:                         # desde acá se la prueba quieta, lo que pide darse por satisfecha
                 self.quedan, self.gastos = T, [0.0, 0, 0]
-            self.ensaya, self.por_ahorro = min(1.0, max(0.0, -c / o.cuesta)) * self.quedan * juego, True          # una oportunidad es lo que cuesta un fallo
+            self.ensaya, self.por_ahorro = (1.0 - gasto / (sum(ref) / len(ref))) * self.quedan * juego, True            # una oportunidad es lo que cuesta un fallo
             return self.fase is None
         if self.limpio and not self.por_ahorro:             # lo que cuesta hacerlo como prefiere; practicando también, no mientras prueba lo barato
-            o.cuesta = gasto if o.cuesta == 0.0 else o.cuesta + 0.1 * (gasto - o.cuesta)
-            o.w_gasto += 0.1 * c / (1.0 + float(s @ s)) * s
-            o.ultimos = [*o.ultimos, c][-self.ventana:]
+            o.cuestan[self.salida] = [*ref, gasto][-self.ventana:]
         return False
 
     def paso(self, ram, suf, antes: bool, sabe: bool) -> tuple[int, bool] | None:
@@ -190,7 +189,7 @@ class Practica:
                     if peor:
                         o.descanso, o.fiascos = T * 4 ** o.fiascos, o.fiascos + 1
                     else:
-                        o.ultimos, o.fiascos = [], 0
+                        o.cuestan, o.fiascos = {}, 0
                         tasa = max(tasa, o.tasa or 0.0)
                         for a, w in zip(o.pesos, ram.vivos):
                             a[...] = w

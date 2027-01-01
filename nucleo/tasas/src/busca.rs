@@ -1,8 +1,13 @@
 //! ¿Habrá una manera mejor? Cuando ya sabe y le sobra, prueba lo que nunca probó (`mundo/busca.py`).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 const VEINTE: u64 = 20;
+
+/// Las líneas del ojo encendidas a más de la mitad.
+pub fn situacion(ve: &[f32]) -> Vec<u16> {
+    ve.iter().enumerate().filter(|(_, x)| **x >= 0.5).map(|(i, _)| i as u16).collect()
+}
 
 #[derive(Clone)]
 pub struct Busca {
@@ -14,6 +19,8 @@ pub struct Busca {
     pub intentos: u64,
     pub fallos: u64,
     pub pruebas: u64,
+    /// Por dónde pasó en este intento.
+    anduvo: HashSet<Vec<u16>>,
     pub va: bool,
     /// Todavía se está apartando de lo que prefiere.
     sigue: bool,
@@ -22,12 +29,14 @@ pub struct Busca {
 
 impl Busca {
     pub fn nueva(contrario: Vec<usize>, por_fallo: u64) -> Self {
-        Self { contrario, por_fallo, hizo: HashMap::new(), intentos: 0, fallos: 0, pruebas: 0, va: false, sigue: false, ultimo: None }
+        Self { contrario, por_fallo, hizo: HashMap::new(), intentos: 0, fallos: 0, pruebas: 0, anduvo: HashSet::new(), va: false, sigue: false, ultimo: None }
     }
 
     /// El acto que hace: el que iba a hacer, o uno que casi nunca hizo acá.
     pub fn elige(&mut self, ve: &[f32], a: usize, puede: bool) -> usize {
-        let k: Vec<u16> = ve.iter().enumerate().filter(|(_, x)| **x >= 0.5).map(|(i, _)| i as u16).collect();
+        let k = situacion(ve);
+        self.sigue = !self.anduvo.contains(&k) && self.sigue; // volver por donde vino no es nuevo
+        self.anduvo.insert(k.clone());
         let (h, probo) = self.hizo.entry(k).or_insert_with(|| (vec![0; self.contrario.len()], vec![false; self.contrario.len()]));
         let mut a = a;
         if self.sigue || !self.va && puede && self.intentos >= self.por_fallo * (self.fallos + 1) {
@@ -56,5 +65,6 @@ impl Busca {
         self.fallos += (self.va && !bien) as u64;
         self.va = false;
         self.sigue = false;
+        self.anduvo.clear();
     }
 }

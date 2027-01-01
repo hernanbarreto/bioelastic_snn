@@ -844,10 +844,12 @@ impl Cerebro {
         Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza, marco, lenta, decisor }))
     }
 
-    /// Lo que sabe alcanza y casi no tiene hambre: puede buscar algo mejor.
+    /// Lo que sabe alcanza, también si lo está practicando con la original guardada, y casi no tiene hambre: puede buscar algo mejor.
     fn le_sobra(&self) -> bool {
         let r = self.ramas.as_ref().unwrap();
-        self.sabe() && !self.congelada && !r.prueba && self.e_previa.is_some_and(|e| self.hambre(e) <= 0.05)
+        // si es para ahorrar, hace falta saber cuánto le cuesta desde donde salió: si no, no sabría que lo que encontró es mejor
+        let cuanto = r.practica.as_ref().filter(|p| p.ahorra).is_none_or(|p| r.actual.is_some_and(|i| p.sabe_cuanto(&r.todas[i])));
+        self.vigila() && !self.congelada && !r.prueba && self.e_previa.is_some_and(|e| self.hambre(e) <= 0.05) && cuanto
     }
 
     fn hambre(&self, e: f64) -> f64 {
@@ -1477,8 +1479,11 @@ impl Cerebro {
         if self.sale {
             // lo primero que ve después de cobrar o fallar
             self.sale = false;
-            if let Some(q) = self.ramas.as_mut().and_then(|r| r.practica.as_mut()) {
-                q.salida.clone_from(&self.phi);
+            if let Some(r) = self.ramas.as_mut() {
+                let k = crate::busca::situacion(&self.e[..r.ojo]);
+                if let Some(q) = r.practica.as_mut() {
+                    q.salida = Some(k);
+                }
             }
         }
         self.valor

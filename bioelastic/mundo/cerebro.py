@@ -269,7 +269,7 @@ from ..dendritas.proyeccion import ProyeccionHebbiana
 from ..dendritas.rala import CapaRala
 from ..dendritas.rate import RateNet
 from .actos import EMPUJON, Actos
-from .busca import Busca
+from .busca import Busca, situacion
 from .aprendiz import AprendizTresFactores, _Plastica
 from .ramas import Ramas
 from .suficiencia import Suficiencia
@@ -848,7 +848,7 @@ class CerebroTasas(AprendizTresFactores):
             if self.ram.busca:
                 if self.ejes is None or not (self.consecuencia or self.rastro > 0):
                     raise ValueError("busca: pide marco, que dice qué acto deshace a cuál, y que note las consecuencias")
-                self.busca, self._ve = Busca(n_acciones, self.ejes.contrario, self.ram.busca), np.zeros(self.ejes.n)
+                self.busca = Busca(n_acciones, self.ejes.contrario, self.ram.busca)
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta
@@ -1440,8 +1440,8 @@ class CerebroTasas(AprendizTresFactores):
             self.cuenta["novedad"] += self.novedad
         if self.w_des > 0 or self.w_exp > 0:
             self._conocer(xr)
-        if self.busca is not None:
-            self._ve = xr[:self.ejes.n]
+        if self.ram is not None:
+            self._ve = xr[:self.ram.ojo]
         if self.ejes is not None:
             n = self.ejes.ver(xr, self._a_prev, self.plasticidad != "congelada", self.marco_rama and self.sabe)
             self.lugar = self.ejes.lugar
@@ -1500,7 +1500,7 @@ class CerebroTasas(AprendizTresFactores):
         self._V_ant = self.valor
         self.valor = float(self.w_c.w[0] @ self.phi)
         if self._sale and self._ahorra:                     # lo primero que ve después de cobrar o fallar
-            self._sale, self.ram.practica.salida = False, self.phi.copy()
+            self._sale, self.ram.practica.salida = False, situacion(self._ve)
         return self.valor
 
     def _ubicar(self, xr: np.ndarray) -> None:
@@ -1683,8 +1683,10 @@ class CerebroTasas(AprendizTresFactores):
 
     @property
     def _le_sobra(self) -> bool:
-        """Lo que sabe alcanza y casi no tiene hambre: puede buscar algo mejor."""
-        return (self.sabe and self.plasticidad != "congelada" and not self.ram.prueba and self._E is not None and self._hambre(self._E) <= 0.05)
+        """Lo que sabe alcanza, también si lo está practicando con la original guardada, y casi no tiene hambre: puede buscar algo mejor. Si es para
+        ahorrar, hace falta además saber cuánto le cuesta desde donde salió: si no, no sabría que lo que encontró es mejor."""
+        return (self._vigila and self.plasticidad != "congelada" and not self.ram.prueba and self._E is not None and self._hambre(self._E) <= 0.05
+                and (not self._ahorra or self.ram.practica.sabe_cuanto(self.ram.actual)))
 
     @property
     def _ahorra(self) -> bool:
