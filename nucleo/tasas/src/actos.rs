@@ -68,7 +68,9 @@ pub struct Actos {
     /// La sospecha: el mapa con que venía cuando abrió una rama que aprendió con uno distinto.
     otro: Option<Vec<usize>>,
     /// Las sospechas al abrir una rama: el mapa y cuánto mejor explica lo visto desde que abrió.
-    otros: Vec<(Vec<usize>, f64)>,
+    pub otros: Vec<(Vec<usize>, f64)>,
+    /// Estrena una rama: no cree en cambios hasta que lo que sabe alcance.
+    callado: bool,
     /// Lo mismo visto otra vez dice menos; y cuánto vale cada uno de los últimos, del más nuevo al más viejo.
     repetido: bool,
     vale: Vec<f64>,
@@ -119,6 +121,7 @@ impl Actos {
             w_antes: Vec::new(),
             otro: None,
             otros: Vec::new(),
+            callado: false,
             repetido,
             vale: Vec::new(),
         }
@@ -174,7 +177,7 @@ impl Actos {
         if self.prueba.is_some() {
             return self.confirma(i);
         }
-        if !self.otros.is_empty() && self.sospecha(acto, i) {
+        if !self.otros.is_empty() && !self.callado && self.sospecha(acto, i) {
             return true;
         }
         let mut s: Vec<([f64; 2], usize)> = (0..self.otras.len()).map(|q| self.explica(q)).collect();
@@ -196,7 +199,7 @@ impl Actos {
                 self.contados += 1;
             }
         }
-        if self.contados < 10 {
+        if self.contados < 10 || self.callado {
             return false;
         }
         if self.reasigna(&s[..self.otras.len()]) {
@@ -226,6 +229,7 @@ impl Actos {
             }
         }
         (self.alcanza, self.buscando) = (alcanza, buscando);
+        self.callado &= !alcanza;
         self.hace = if alcanza { 0 } else { self.hace + 1 };
         self.sabia = (self.sabia || alcanza) && self.hace <= HASTA; // más tarde ya está aprendiendo otra cosa
     }
@@ -399,8 +403,20 @@ impl Actos {
         false
     }
 
+    /// Lo que sigue es nuevo para ella.
+    pub fn estrena(&mut self, mide: bool, calla: bool) {
+        if mide {
+            self.marca.fill(0.0);
+            self.otros.clear();
+            self.contados = 0;
+            self.de_nuevo();
+        }
+        self.callado = calla;
+    }
+
     /// Se abre una rama que anduvo con estos mapas. Si el que trae el cuerpo es uno, sigue; si no, el último suyo. Los otros quedan de sospecha.
     pub fn elige(&mut self, suyos: &[Vec<usize>]) {
+        self.callado = false;
         let trae = match self.prueba.take() {
             Some((antes, x, ..)) if x >= 0.0 => antes,
             _ => self.mapa.clone(),

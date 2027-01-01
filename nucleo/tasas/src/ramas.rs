@@ -47,6 +47,13 @@ pub struct ConfRamas {
     /// Si va a aprender algo que no conoce, lo que sabía ya no alcanza.
     #[serde(default)]
     pub despierta: bool,
+    /// Lo que empieza a aprender no hereda las sospechas de la rama de la que se copia.
+    #[serde(default)]
+    pub sin_dudas: bool,
+    #[serde(default)]
+    pub mide: bool,
+    #[serde(default)]
+    pub calla: bool,
     /// Qué hace cada acto es del cuerpo de ahora, y no de cada rama.
     pub cuerpo: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
@@ -89,6 +96,9 @@ impl Default for ConfRamas {
             termina: false,
             vieron: false,
             despierta: false,
+            sin_dudas: false,
+            mide: false,
+            calla: false,
             cuerpo: false,
             turnos: false,
             turnos_en_lo_nuevo: false,
@@ -356,6 +366,9 @@ pub struct Ramas {
     pub termina: bool,
     vieron: bool,
     despierta: bool,
+    sin_dudas: bool,
+    mide: bool,
+    calla: bool,
     mios: Vec<Vec<usize>>,
     puesta: Option<usize>,
     /// La pone la red, si tiene marco.
@@ -499,6 +512,9 @@ impl Ramas {
             termina: c.termina,
             vieron: c.vieron,
             despierta: c.despierta,
+            sin_dudas: c.sin_dudas,
+            mide: c.mide,
+            calla: c.calla,
             mios: Vec::new(),
             puesta: None,
             turnos: None,
@@ -1171,6 +1187,10 @@ impl Ramas {
         if self.mapas && !sigue {
             self.puesta = None;
             self.mios = vec![self.actos.mapa.clone()];
+            if self.sin_dudas {
+                self.actos.otros.clear();
+            }
+            self.actos.estrena(self.mide, self.calla);
         }
         if !sigue {
             self.cuentas.push([0.0; 4]);
@@ -1218,6 +1238,10 @@ impl Ramas {
         if self.mapas && !sigue {
             self.puesta = None;
             self.mios = vec![self.actos.mapa.clone()];
+            if self.sin_dudas {
+                self.actos.otros.clear();
+            }
+            self.actos.estrena(self.mide, self.calla);
         }
         if !sigue {
             self.cuentas.push([0.0; 4]);
