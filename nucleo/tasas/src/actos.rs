@@ -407,6 +407,7 @@ impl Actos {
     pub fn estrena(&mut self, mide: bool, calla: bool) {
         if mide {
             self.marca.fill(0.0);
+            self.otros.clear();
             self.contados = 0;
             self.de_nuevo();
         }

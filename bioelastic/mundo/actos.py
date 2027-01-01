@@ -303,7 +303,7 @@ class Actos:
     def estrena(self, mide: bool, calla: bool) -> None:
         """Lo que sigue es nuevo para ella."""
         if mide:
-            self.marca, self.contados = [0.0] * len(self.marca), 0
+            self.marca, self.contados, self.otros = [0.0] * len(self.marca), 0, []
             self._de_nuevo()
         self.callado = bool(calla)
 

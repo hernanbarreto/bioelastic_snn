@@ -197,7 +197,8 @@ class Ramas:
         # sin_dudas: lo que empieza a aprender no hereda las sospechas de la rama de la que se copia. Con ellas cambiaba de mapa con poca evidencia en un juego
         # del que todavía no sabe nada, y daba vuelta lo que acababa de aprender. Notar que sus actos cambiaron, con la evidencia de siempre, sigue igual
         self.sin_dudas = bool(sin_dudas)
-        # mide: en lo que empieza a aprender, cuánto se confunde por azar se mide de nuevo antes de creer que sus actos cambiaron
+        # mide: lo que empieza a aprender no hereda sospechas de mapa, y cuánto se confunde por azar se mide de nuevo ahí antes de creer que sus actos
+        # cambiaron. Todavía no hay un antes con qué comparar. Reemplaza a sin_dudas
         # calla: lo que empieza a aprender no cree que sus actos cambiaron hasta que lo que sabe alcance: todavía no hay un antes con qué comparar
         self.mide, self.calla = bool(mide), bool(calla)
         self.mapas, self.mios, self.puesta = bool(mapas), None, None
