@@ -64,6 +64,9 @@ pub struct ConfVida {
     /// se suma al error del crítico.
     #[serde(default)]
     pub compara: (f64, bool),
+    /// Compara solo si los actos difieren en más que esto; negativo, en más que tantas veces la duda del crítico aparte.
+    #[serde(default)]
+    pub compara_si: f64,
     /// Desde qué paso compara.
     #[serde(default)]
     pub compara_desde: u64,
@@ -264,7 +267,11 @@ fn vivir_y_examinar<M: Ventana>(nace: impl Fn(u64) -> M, prueba: impl Fn(u64) ->
             // perder ahí mismo vale lo peor de los tres menos lo que duele perder
             v.iter_mut().zip(actos).filter(|q| q.1 .0).for_each(|q| *q.0 = peor - 1.0);
             let media: f64 = v.iter().zip(&ag.cerebro.pi).map(|(v, p)| v * p).sum();
-            compara = Some((c.compara.0 * (v[a] - media), c.compara.1));
+            let (min, max) = v.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), x| (a.min(*x), b.max(*x)));
+            let u = if c.compara_si < 0.0 { -c.compara_si * ag.aparte.as_ref().map_or(0.0, |q| q.duda()) } else { c.compara_si };
+            // si no alcanza la diferencia, aprende como siempre
+            let sabe = max - min > u;
+            compara = (sabe || c.compara_si == 0.0).then(|| (c.compara.0 * (v[a] - media), c.compara.1));
         }
         if let Some((dist, falta, actos)) = si.filter(|_| anota) {
             let mut fila = vec![t as f64, a as f64, dist as f64, falta as f64, ag.delta, ag.premio, ag.cerebro.gamma, ag.cerebro.valor];

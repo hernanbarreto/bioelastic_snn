@@ -72,6 +72,8 @@ C = {
         *((f"capa propia 64 0.1 0.5, compara{q} desde 100 mil", {}, {"capa": (64, 0.1, 0.5), "compara": (10.0, s), "desde": 100_000}) for q, s in (("", False), (" y suma", True))),
         # el crítico que compara, aparte y repasando: unidades, pasos, horizonte y transiciones por paso
         *((f"aparte mira {g} repasa {k}{q}", {}, {"aparte": (64, 0.1, 0.5, 1 - 1 / g, k), **o}) for g in (10, 33) for k in (1, 8, 32) for q, o in (("", {}), (", compara", {"compara": (10.0, False)}), (", compara y suma", {"compara": (10.0, True)}))),
+        # y solo donde los actos difieren más que un umbral, o más que lo que el crítico suele errar
+        *((f"aparte mira 10 repasa 1, compara{q} si difieren {u}", {}, {"aparte": (64, 0.1, 0.5, 0.9, 1), "compara": (10.0, s), "si": v}) for q, s in (("", False), (" y suma", True)) for u, v in (("0.3", 0.3), ("0.2", 0.2), ("más que su duda", -1.0), ("dos dudas", -2.0))),
         ("compara y suma desde 100 mil", {}, {"compara": (10.0, True), "desde": 100_000}),
         # el crítico con una capa propia que aprende en línea de su propio error: unidades, y el paso de su lectura y de sus ocultas
         *((f"capa propia {n} {a} {b}{q}", {}, {"capa": (n, a, b), **o}) for n in (32, 64, 256) for a in (0.02, 0.1) for b in (0.1, 0.5, 2.0) for q, o in (("", {}), (", compara", {"compara": (10.0, False)}), (", compara y suma", {"compara": (10.0, True)}))),
@@ -119,6 +121,7 @@ def vida(c: str, s: int, T: int, decisiones=None) -> dict:
         p["decisiones"], p["entradas"] = list(decisiones), True
     if op.get("compara"):
         p["compara"], p["compara_desde"] = list(op["compara"]), op.get("desde", 0)
+        p["compara_si"] = op.get("si", 0.0)
     if op.get("aparte"):
         p["aparte"] = list(op["aparte"])
     if op.get("capa"):

@@ -203,3 +203,10 @@ ocultas enseñadas quietas, sin marco, capa propia 64 0.1 0.5, compara desde 100
 ocultas enseñadas quietas, sin marco, capa propia 64 0.1 0.5, compara y suma desde 100 mil 430000 {'vida': 13.16, 'azar': 12.97, 'mejor': 18.75, 'desvio': 0.06, 'perdidas_mil': 4.1, 'E': 0.7} 349 s
 ocultas enseñadas quietas, sin marco, compara y suma desde 100 mil 430000 {'vida': 5.35, 'azar': 10.08, 'mejor': 27.35, 'desvio': 0.08, 'perdidas_mil': 2.67, 'E': 0.66} 93 s
 ocultas enseñadas quietas, sin marco, capa propia 64 0.1 0.5, compara desde 100 mil 430004 {'vida': 13.46, 'azar': 13.66, 'mejor': 19.99, 'desvio': 0.09, 'perdidas_mil': 3.23, 'E': 0.7} 353 s
+ocultas enseñadas quietas, sin marco, aparte mira 10 repasa 1, compara y suma 430000 {'vida': 18.14, 'azar': 17.48, 'mejor': 23.13, 'desvio': 0.04, 'perdidas_mil': 2.57, 'E': 0.7} 26 s
+ocultas enseñadas quietas, sin marco, aparte mira 10 repasa 1, compara 430000 {'vida': 8.1, 'azar': 7.93, 'mejor': 9.05, 'desvio': 0.05, 'perdidas_mil': 8.57, 'E': 0.59} 88 s
+ocultas enseñadas quietas, sin marco, aparte mira 10 repasa 8, compara y suma 430000 {'vida': 18.24, 'azar': 17.57, 'mejor': 28.84, 'desvio': 0.12, 'perdidas_mil': 1.87, 'E': 0.69} 449 s
+ocultas enseñadas quietas, sin marco, aparte mira 10 repasa 1, compara y suma 430004 {'vida': 19.09, 'azar': 15.88, 'mejor': 29.36, 'desvio': 0.07, 'perdidas_mil': 2.2, 'E': 0.69} 172 s
+ocultas enseñadas quietas, sin marco, aparte mira 10 repasa 1, compara 430004 {'vida': 7.0, 'azar': 7.63, 'mejor': 11.86, 'desvio': 0.08, 'perdidas_mil': 6.77, 'E': 0.68} 207 s
+ocultas enseñadas quietas, sin marco, aparte mira 10 repasa 8, compara y suma 430004 {'vida': 17.18, 'azar': 7.53, 'mejor': 25.65, 'desvio': 0.05, 'perdidas_mil': 2.0, 'E': 0.6} 659 s
+ocultas enseñadas quietas, sin marco, aparte mira 10 repasa 1, compara y suma 430008 {'vida': 12.78, 'azar': 12.97, 'mejor': 18.58, 'desvio': 0.09, 'perdidas_mil': 4.03, 'E': 0.57} 221 s

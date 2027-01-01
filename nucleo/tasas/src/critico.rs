@@ -93,13 +93,18 @@ pub struct CriticoAparte {
     sigue: usize,
     azar: Azar,
     antes: Option<Vec<f64>>,
+    /// Su error típico (la media del cuadrado): cuánto duda.
+    duda2: f64,
 }
 
 const GUARDA: usize = 20_000;
 
 impl CriticoAparte {
     pub fn nuevo(ent: usize, n: usize, eta: (f64, f64), gamma: f64, repasos: usize, semilla: u64) -> Self {
-        Self { capa: CapaCritico::nueva(ent, n, eta, semilla), gamma, repasos, guarda: Vec::new(), sigue: 0, azar: Azar::nuevo(&[semilla, 9174]), antes: None }
+        Self { capa: CapaCritico::nueva(ent, n, eta, semilla), gamma, repasos, guarda: Vec::new(), sigue: 0, azar: Azar::nuevo(&[semilla, 9174]), antes: None, duda2: 1.0 }
+    }
+    pub fn duda(&self) -> f64 {
+        self.duda2.sqrt()
     }
     pub fn valor(&self, x: &[f64]) -> f64 {
         self.capa.valor(x)
@@ -125,6 +130,7 @@ impl CriticoAparte {
             let (x, r, y) = &self.guarda[self.azar.entero(self.guarda.len())];
             let v = q.activar(y, &mut h);
             let d = (r + self.gamma * v - q.activar(x, &mut h)).clamp(-5.0, 5.0);
+            self.duda2 += 0.001 * (d * d - self.duda2);
             let (kx, kh) = (q.eta.1 * d / 10.0, q.eta.0 * d / (1.0 + h.iter().map(|v| v * v).sum::<f64>()));
             for i in 0..q.n {
                 let g = kx * q.sale[i] * h[i] * (1.0 - h[i]);
