@@ -1,0 +1,12 @@
+freno red      533100 paga -0.093 E -160.6 curva [-0.11, -0.1, -0.11, -0.1, -0.09, -0.1, -0.1, -0.08, -0.09, -0.09, -0.1]
+     {'viajes': 149, 'llega': 0.09, 'en_la_marca': 0.0, 'error_cm_mediana': 272.37, 'error_cm_p90': 442.77, 'atraso_s_medio': 0.0, 'a_horario': 0.09, 'kwh': 0.76, 'aceleracion_max': 0.88, 'tiron_al_parar': 0.11, 'en_la_marca_seco': 0.0, 'en_la_marca_lluvia': 0.0}
+     {'ramas': {'guarda a medias': 55, 'recuerda': 62, 'prueba': 29, 'aprende': 59, 'borra': 37, 'guarda': 4, 'practica': 7, 'descarta la copia': 7, 'alcanza': 3}, 'reposo': 0.040883333333333334, 'fallos': 16985, 'gasta_por_paso': 0.0014527569121551725, 'actos': [4183, 3902, 3915], 'valor': [-32.83692723218948, -25.408529506227246, -20.46643270961211]} 1.6 s
+freno red      533101 paga -0.072 E -167.1 curva [-0.11, -0.1, -0.11, -0.11, -0.11, -0.08, -0.09, -0.1, -0.09, -0.07, -0.04]
+     {'viajes': 112, 'llega': 0.24, 'en_la_marca': 0.01, 'error_cm_mediana': 224.56, 'error_cm_p90': 464.5, 'atraso_s_medio': 0.0, 'a_horario': 0.24, 'kwh': 0.88, 'aceleracion_max': 1.02, 'tiron_al_parar': 0.05, 'en_la_marca_seco': 0.01, 'en_la_marca_lluvia': 0.0}
+     {'ramas': {'guarda a medias': 52, 'recuerda': 69, 'prueba': 74, 'aprende': 65, 'borra': 39, 'guarda': 13, 'practica': 20, 'descarta la copia': 18, 'alcanza': 4, 'adopta': 2, 'actos': 2}, 'reposo': 0.11815, 'fallos': 19744, 'gasta_por_paso': 0.001503587781532005, 'actos': [4200, 3697, 4103], 'valor': [-30.060743465770226, -23.140547416090165, -17.938654239481195]} 1.6 s
+freno ac       533100 paga -0.084 E -95.5 curva [-0.11, -0.1, -0.1, -0.1, -0.12, -0.12, -0.11, -0.1, -0.09, -0.09]
+     {'viajes': 66, 'llega': 0.17, 'en_la_marca': 0.0, 'error_cm_mediana': 331.59, 'error_cm_p90': 440.61, 'atraso_s_medio': 0.0, 'a_horario': 0.17, 'kwh': 1.08, 'aceleracion_max': 0.82, 'tiron_al_parar': 0.1, 'en_la_marca_seco': 0.0, 'en_la_marca_lluvia': 0.0}
+     None 12.4 s
+freno ac       533101 paga -0.096 E -83.9 curva [-0.11, -0.11, -0.11, -0.1, -0.11, -0.1, -0.1, -0.1, -0.1, -0.1, -0.1]
+     {'viajes': 78, 'llega': 0.05, 'en_la_marca': 0.0, 'error_cm_mediana': 134.36, 'error_cm_p90': 200.02, 'atraso_s_medio': 0.0, 'a_horario': 0.05, 'kwh': 1.29, 'aceleracion_max': 0.92, 'tiron_al_parar': 0.15, 'en_la_marca_seco': 0.0, 'en_la_marca_lluvia': 0.0}
+     None 12.3 s

@@ -1,0 +1,41 @@
+freno 0 0.1327 Ajuste(b=0.35, kp=2.0, margen=0.2, afloja=0.4, crucero=(15.0, 18.0, 16.0, 19.0, 18.0))
+freno 1 0.1329 Ajuste(b=0.35, kp=1.0, margen=0.2, afloja=0.4, crucero=(15.0, 18.0, 16.0, 19.0, 18.0))
+freno 2 0.1329 Ajuste(b=0.35, kp=1.0, margen=0.2, afloja=0.4, crucero=(15.0, 18.0, 16.0, 19.0, 18.0))
+viaje 0 0.361 Ajuste(b=0.7, kp=1.0, margen=0.0, afloja=0.5, crucero=(14.0, 17.0, 16.0, 18.0, 18.0))
+viaje 1 0.361 Ajuste(b=0.7, kp=1.0, margen=0.0, afloja=0.5, crucero=(14.0, 17.0, 16.0, 18.0, 18.0))
+freno clasico  533100 paga +0.131 E 0.7 curva [0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13]
+     {'viajes': 25, 'llega': 1.0, 'en_la_marca': 0.96, 'error_cm_mediana': 16.39, 'error_cm_p90': 27.28, 'atraso_s_medio': 0.0, 'a_horario': 1.0, 'kwh': 0.08, 'aceleracion_max': 0.68, 'tiron_al_parar': 0.05, 'en_la_marca_seco': 0.92, 'en_la_marca_lluvia': 1.0}
+     None 0.2 s
+freno clasico  533101 paga +0.133 E 0.7 curva [0.13, 0.12, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13]
+     {'viajes': 26, 'llega': 1.0, 'en_la_marca': 0.96, 'error_cm_mediana': 15.86, 'error_cm_p90': 22.62, 'atraso_s_medio': 0.0, 'a_horario': 1.0, 'kwh': 0.11, 'aceleracion_max': 0.64, 'tiron_al_parar': 0.02, 'en_la_marca_seco': 1.0, 'en_la_marca_lluvia': 0.67}
+     None 0.3 s
+freno fisico   533100 paga +0.132 E 0.7 curva [0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13]
+     {'viajes': 25, 'llega': 1.0, 'en_la_marca': 1.0, 'error_cm_mediana': 7.31, 'error_cm_p90': 22.56, 'atraso_s_medio': 0.0, 'a_horario': 1.0, 'kwh': 0.44, 'aceleracion_max': 0.75, 'tiron_al_parar': 0.02, 'en_la_marca_seco': 1.0, 'en_la_marca_lluvia': 1.0}
+     None 5.3 s
+freno fisico   533101 paga +0.132 E 0.7 curva [0.13, 0.12, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13, 0.13]
+     {'viajes': 27, 'llega': 1.0, 'en_la_marca': 1.0, 'error_cm_mediana': 5.28, 'error_cm_p90': 18.06, 'atraso_s_medio': 0.0, 'a_horario': 1.0, 'kwh': 0.77, 'aceleracion_max': 0.87, 'tiron_al_parar': 0.03, 'en_la_marca_seco': 1.0, 'en_la_marca_lluvia': 1.0}
+     None 5.3 s
+freno azar     533100 paga -0.105 E -18.3 curva [-0.11, -0.11, -0.11, -0.11, -0.11, -0.11, -0.11, -0.11, -0.11, -0.11, -0.09]
+     {'viajes': 29, 'llega': 0.03, 'en_la_marca': 0.0, 'error_cm_mediana': 294.52, 'error_cm_p90': 294.52, 'atraso_s_medio': 0.0, 'a_horario': 0.03, 'kwh': 0.22, 'aceleracion_max': 0.8, 'tiron_al_parar': 0.0, 'en_la_marca_seco': 0.0, 'en_la_marca_lluvia': 0.0}
+     None 0.2 s
+freno azar     533101 paga -0.106 E -18.7 curva [-0.11, -0.11, -0.11, -0.11, -0.11, -0.11, -0.11, -0.11, -0.1, -0.11, -0.1]
+     {'viajes': 25, 'llega': 0.04, 'en_la_marca': 0.0, 'error_cm_mediana': 301.74, 'error_cm_p90': 301.74, 'atraso_s_medio': 0.0, 'a_horario': 0.04, 'kwh': 0.43, 'aceleracion_max': 0.94, 'tiron_al_parar': 0.0, 'en_la_marca_seco': 0.0, 'en_la_marca_lluvia': 0.0}
+     None 0.2 s
+viaje clasico  533100 paga +0.372 E 0.7 curva [0.36, 0.36, 0.34, 0.37, 0.37, 0.36, 0.37, 0.37, 0.37, 0.37, 0.37, 0.38]
+     {'viajes': 12, 'llega': 1.0, 'en_la_marca': 0.92, 'error_cm_mediana': 5.07, 'error_cm_p90': 25.14, 'atraso_s_medio': 1.27, 'a_horario': 1.0, 'kwh': 13.68, 'aceleracion_max': 1.13, 'tiron_al_parar': 0.1, 'en_la_marca_seco': 0.92, 'en_la_marca_lluvia': None}
+     None 0.3 s
+viaje clasico  533101 paga +0.367 E 0.7 curva [0.26, 0.37, 0.08, 0.26, 0.37, 0.37, 0.37, 0.36, 0.36, 0.36, 0.37, 0.38]
+     {'viajes': 12, 'llega': 1.0, 'en_la_marca': 0.92, 'error_cm_mediana': 10.62, 'error_cm_p90': 19.8, 'atraso_s_medio': 2.32, 'a_horario': 1.0, 'kwh': 16.15, 'aceleracion_max': 0.94, 'tiron_al_parar': 0.02, 'en_la_marca_seco': 0.92, 'en_la_marca_lluvia': None}
+     None 0.3 s
+viaje fisico   533100 paga +0.379 E 0.6 curva [0.37, 0.37, 0.38, 0.38, 0.37, 0.37, 0.37, 0.38, 0.38, 0.38, 0.38, 0.38]
+     {'viajes': 11, 'llega': 1.0, 'en_la_marca': 1.0, 'error_cm_mediana': 3.68, 'error_cm_p90': 17.38, 'atraso_s_medio': 3.46, 'a_horario': 1.0, 'kwh': 10.63, 'aceleracion_max': 1.14, 'tiron_al_parar': 0.02, 'en_la_marca_seco': 1.0, 'en_la_marca_lluvia': None}
+     None 15.8 s
+viaje fisico   533101 paga +0.372 E 0.6 curva [0.36, 0.38, 0.23, 0.35, 0.38, 0.38, 0.38, 0.37, 0.37, 0.37, 0.37]
+     {'viajes': 11, 'llega': 1.0, 'en_la_marca': 1.0, 'error_cm_mediana': 15.72, 'error_cm_p90': 23.26, 'atraso_s_medio': 3.43, 'a_horario': 1.0, 'kwh': 13.87, 'aceleracion_max': 0.91, 'tiron_al_parar': 0.0, 'en_la_marca_seco': 1.0, 'en_la_marca_lluvia': None}
+     None 15.9 s
+viaje azar     533100 paga -0.133 E -9.2 curva [-0.13, -0.13, -0.13, -0.14, -0.13, -0.14, -0.13, -0.12, -0.13, -0.14, -0.13]
+     {'viajes': 10, 'llega': 0.0, 'en_la_marca': 0.0}
+     None 0.3 s
+viaje azar     533101 paga -0.122 E -9.0 curva [-0.13, -0.12, -0.14, -0.12, -0.13, -0.13, -0.13, -0.13, -0.12, -0.13, -0.11]
+     {'viajes': 8, 'llega': 0.0, 'en_la_marca': 0.0}
+     None 0.3 s

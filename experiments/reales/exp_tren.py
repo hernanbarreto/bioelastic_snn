@@ -3,6 +3,7 @@
     python experiments/reales/exp_tren.py ajustar [viaje|freno]              # los números del control clásico, con las semillas 533000 a 533005
     python experiments/reales/exp_tren.py correr TAREA QUIEN[,..] A-B PASOS  # red (sin argumentos), ac, azar, clasico, fisico; una vida por archivo; retoma
     python experiments/reales/exp_tren.py tabla TAREA
+    python experiments/reales/exp_tren.py medicion | leer                    # tren_criterios.json; retoma
 
 Resultados: results/reales/tren/<tarea>/<quien>/s<semilla>.json
 """
@@ -29,7 +30,7 @@ AJUSTE = Path(__file__).with_name("tren_ajuste.json")
 
 
 def ajuste(tarea: str) -> T.Ajuste:
-    q = json.loads(AJUSTE.read_text())[tarea]["ajuste"]
+    q = json.loads(AJUSTE.read_text())["freno" if tarea == "freno" else "viaje"]["ajuste"]
     return T.Ajuste(**{**q, "crucero": tuple(q["crucero"])})
 
 
@@ -75,7 +76,7 @@ def vida(tarea: str, quien: str, s: int, pasos: int) -> dict:
         T.vivir(QUIENES[quien](m, s, tarea), m, pasos)
     E = [e[2] for e in m.episodios]
     n = max(len(E) // 10, 1)
-    out = {"tarea": tarea, "quien": quien, "semilla": s, "pasos": pasos, "final": T.medir(m.viajes, int(0.8 * pasos)), "paga_final": float(np.mean([e[2] for e in m.episodios if e[1] > 0.8 * pasos] or [0.0])),
+    out = {"tarea": tarea, "quien": quien, "semilla": s, "pasos": pasos, "final": T.medir([v for v in m.viajes if v["entero"] or tarea == "freno"], int(0.8 * pasos)), "paga_final": float(np.mean([e[2] for e in m.episodios if e[1] > 0.8 * pasos] or [0.0])),
            "curva": [float(np.mean(E[i:i + n])) for i in range(0, len(E), n)], "E_final": m.E, "viajes": [[v["t"], v["tramo"], int(v["llueve"]), int(v["paro"]), round(v["error"], 3), v["atraso"]] for v in m.viajes][-400:],
            "cpu_s": round(time.process_time() - t0, 1)}
     if quien == "red":
@@ -88,6 +89,39 @@ def vida(tarea: str, quien: str, s: int, pasos: int) -> dict:
     return out
 
 
+def una(tarea: str, q: str, s: int, pasos: int) -> dict:
+    f = SAL / tarea / q / f"s{s}.json"
+    if not f.exists():
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.with_suffix(".tmp").write_text(json.dumps(vida(tarea, q, s, pasos)))
+        f.with_suffix(".tmp").rename(f)
+    return json.loads(f.read_text())
+
+
+def medicion() -> None:
+    C = json.loads(Path(__file__).with_name("tren_criterios.json").read_text())["tareas"]
+    for t, d in C.items():
+        for q, (a, b, pasos) in d["brazos"].items():
+            for s in range(a, b):
+                una(t, q, s, pasos)
+                print(t, q, s, flush=True)
+
+
+def leer() -> None:
+    """Cada medida en el último quinto de la vida: media de las vidas con su intervalo del 95 % (t), y la red menos el clásico en las mismas semillas."""
+    from scipy import stats
+    C = json.loads(Path(__file__).with_name("tren_criterios.json").read_text())["tareas"]
+    for t, d in C.items():
+        V = {q: {s: json.loads((SAL / t / q / f"s{s}.json").read_text())["final"] for s in range(a, b)} for q, (a, b, _) in d["brazos"].items()}
+        print(f"== {t}, último quinto de la vida" + ("" if t == "freno" else ", solo los viajes enteros"))
+        for k in ("llega", "en_la_marca", "en_la_marca_seco", "en_la_marca_lluvia", "error_cm_mediana", "error_cm_p90", "a_horario", "atraso_s_medio", "kwh", "aceleracion_max", "sacude", "tiron_al_parar"):
+            def ic(x):
+                x = np.array([v for v in x if v is not None], float)
+                return f"{x.mean():.3g} ± {stats.sem(x) * stats.t.ppf(0.975, len(x) - 1):.2g} ({len(x)})" if len(x) > 2 else "sin dato"
+            dif = [V["red"][s].get(k) - V["clasico"][s].get(k) for s in V["red"] if s in V["clasico"] and None not in (V["red"][s].get(k), V["clasico"][s].get(k))]
+            print(f"   {k:20s} " + "  ".join(f"{q} {ic([v.get(k) for v in r.values()])}" for q, r in V.items()) + f"   red - clásico {ic(dif)}")
+
+
 def muestra(v: dict) -> None:
     f = {k: (round(x, 2) if isinstance(x, float) else x) for k, x in v["final"].items()}
     print(f"{v['tarea']} {v['quien']:8s} {v['semilla']} paga {v['paga_final']:+.3f} E {v['E_final']:.1f} curva {[round(x, 2) for x in v['curva']]}\n     {f}\n     {v.get('adentro')} {v['cpu_s']} s", flush=True)
@@ -97,6 +131,8 @@ if __name__ == "__main__":
     que, tarea = sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else "viaje"
     if que == "ajustar":
         ajustar(tarea)
+    elif que in ("medicion", "leer"):
+        {"medicion": medicion, "leer": leer}[que]()
     elif que == "tabla":
         for f in sorted((SAL / tarea).glob("*/*.json")):
             muestra(json.loads(f.read_text()))
