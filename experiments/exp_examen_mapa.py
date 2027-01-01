@@ -91,7 +91,8 @@ def tabla(m: str, R: dict) -> dict:
 
 
 def leer(m: str) -> None:
-    S, bs = semillas(m), [b for b in B if b in propios(m) or (m in CR["compartidas"] and b in ("base", "Q") and len(datos_de_alla(m, b, S)) == len(S))]
+    S = semillas(m)
+    bs = [b for b in B if b in propios(m) or (m in CR["compartidas"] and b in ("base", "Q") and len(datos_de_alla(m, b, S)) == len(S))]
     R = {b: datos(m, b, S) for b in bs}
     if any(len(r) < len(S) for r in R.values()):
         raise SystemExit(f"{m}: falta completar la tanda {({b: len(r) for b, r in R.items()})}")

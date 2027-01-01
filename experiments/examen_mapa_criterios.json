@@ -340,5 +340,9 @@
   "leido": "2026-12-31, 200 vidas de base y de QMSAVC, una vez",
   "gana": "todo al 99.5 %: terminan sin caerse 13 % a 90.5 %, +77.5 puntos [70.8, 84.2]; lo dominan en 19 600 pasos contra 30 800, −11 200 [−13 150, −9 260]; lo dominan 197 contra 176 de 200; retorno +7.1 [5.8, 8.5]; gasta 24 % menos por paso",
   "pierde": "nada demostrado"
+ },
+ "resultado_acrobot": {
+  "leido": "2026-12-31, 200 vidas de QMSAVC, una vez; base y Q ya leídas, así que solo para ver que no dañe",
+  "dano": "no: retorno −2.3 [−3.8, −0.9], demostrado y chico (2 %), el mismo de Q; 199 de 200 vidas con las mismas medidas que Q; trabadas 22 contra 25 de base"
  }
 }
