@@ -71,6 +71,12 @@ Cuánto descansa no las distingue al nacer y sí después: AUC 0.42 en los prime
 
 En Atrapar (30), Pong (12), MountainCar (20) y CartPole (30) no hay diferencia demostrada. El viento es el caso difícil: pide ir a la derecha más de cuatro veces por cada una a la izquierda. La confirmación tiene criterios escritos antes (`experiments/cuna_criterios.json`) y todavía no se leyó.
 
-**Una rama a medias que alcanza y no pasa a sabida** (defecto de la 0.6.0; `ramas.cumple`, apagado). Una rama guardada a medias que después demuestra que alcanza conservaba la marca: no practicaba y era la primera en borrarse. Lo tienen 2 de 100 vidas de Acrobot, 5 de 200 de la familia del espejo y 4 de 200 de la familia sin símbolo con la forma entera. Falta medir qué cambia al corregirlo.
+**Una llegada barata puede ser solo una salida con suerte** (`experiments/diag_salida_montana.py`; MountainCar, la 0.6.0, 20 vidas ya leídas). El mínimo posible, por programación dinámica, es de unos 103 pasos saliendo de −0.60 a −0.50, 91 desde −0.45 y 83 desde −0.40.
+
+- En el último cuarto de la vida, las 626 llegadas de 90 pasos o menos con rival y las 760 sin rival salieron todas de más cerca que −0.45. No son un camino mejor que la red no aprovecha.
+- La ineficiencia está en otro lado: llega a menos de 20 pasos del mínimo de su propia salida en 0.32 de las veces con rival y 0.39 sin rival.
+- Una pieza que compare costos entre intentos tiene que descontar la salida. Si no, premia la suerte.
+
+**Una rama a medias que alcanza y no pasa a sabida** (defecto de la 0.6.0; `ramas.cumple`, apagado). Una rama guardada a medias que después demuestra que alcanza conservaba la marca: no practicaba y era la primera en borrarse. Lo tienen 2 de 100 vidas de Acrobot, 5 de 200 de la familia del espejo y 4 de 200 de la familia sin símbolo con la forma entera. En el candidato que sigue pasa en 58 de 200 vidas de otro guion de la familia del espejo, donde vuelven dos juegos. En esas 58, corregirlo deja 0.74 ramas completas más por vida [0.60, 0.89], y el juego que peor sabe al final cambia +0.046 [−0.043, 0.135]: no demostrado. Tiene criterios para medirse con más vidas (`experiments/cumple_criterios.json`, rama agent/cumple_sig).
 
 **Limitaciones.** Los grupos de trabadas se eligieron por su resultado; por eso cada comparación lleva su control. El rival y el segundo intento no se probaron en W4. La marca y el segundo intento no existen en la referencia de Python.
