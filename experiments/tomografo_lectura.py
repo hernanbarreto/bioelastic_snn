@@ -100,7 +100,7 @@ def pagina() -> Path:
 if __name__ == "__main__":
     if sys.argv[1] != "--pagina":
         s = int(sys.argv[1])
-        d = {"semilla": s, "nombres": ["Como está", "Con el arreglo", "0.7.0"], "vidas": [grabar("cu_Z", s), grabar("cu_Z", s, True), grabar("cu_base", s)]}
+        d = {"semilla": s, "nombres": ["Como estaba", "Sin borrar", "0.7.0"], "vidas": [grabar("cu_Z", s), grabar("cu_Z", s, True), grabar("cu_base", s)]}
         (SALIDA / "lectura.json").write_text(json.dumps(d, ensure_ascii=False, separators=(",", ":")))
     if (AQUI / "tomografo_lectura.html").exists():
         pagina()

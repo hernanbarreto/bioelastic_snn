@@ -5,6 +5,6 @@
 ["En el paso 13 ya tiene evidencia de sobra de que los controles volvieron: 67, y le alcanza con 13. Pero lo mal anotado le parece raro, y con algo tan raro no se anima a cambiar.", 0, 13],
 ["En el paso 36 abre otra rama. Se borra toda la evidencia, que iba por 84, y de nuevo lo que sabía distinguir.", 0, 36],
 ["En el paso 79 por fin corrige. En el 86 otro movimiento mal anotado la convence de que se equivocó: vuelve atrás, y desde ahí se pide 91 en lugar de 13.", 0, 86],
-["Con el arreglo, abrir la copia no borra nada. No anota nada al revés, corrige en el paso 13 y acierta todo lo que sigue.", 1, 13],
+["Si abrir la copia no borra nada, es otra vida. No anota ninguno al revés, corrige en el paso 13 y acierta todo lo que sigue.", 1, 13],
 ["La 0.7.0 corrige en el paso 2. También borra al abrir una rama, pero acá no abre ninguna.", 2, 2]
 ]
