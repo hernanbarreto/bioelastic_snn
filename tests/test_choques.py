@@ -13,8 +13,9 @@ sys.path.insert(0, str(RAIZ / "experiments"))
 
 @pytest.fixture(autouse=True)
 def entorno(monkeypatch):
-    for k, v in (("OPENBLAS_CORETYPE", "Haswell"), ("OPENBLAS_NUM_THREADS", "1"), ("OMP_NUM_THREADS", "1")):
-        monkeypatch.setenv(k, v)                        # mundos.py lo pide; acá no corre ninguna vida
+    """Lo que mundos.py pide y prende al importarse; acá no corre ninguna vida, y las pruebas que siguen tienen que encontrar el entorno como estaba."""
+    for k, v in (("OPENBLAS_CORETYPE", "Haswell"), ("OPENBLAS_NUM_THREADS", "1"), ("OMP_NUM_THREADS", "1"), ("BIOELASTIC_NUCLEO", "1"), ("BIOELASTIC_CON_MAPA", "1"), ("BIOELASTIC_SOLAS", "1")):
+        monkeypatch.setenv(k, v)
 
 
 def test_cada_ocho_semillas_estan_las_128_y_cada_una_es_pareja():
