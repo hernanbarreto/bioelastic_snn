@@ -1,0 +1,87 @@
+"""La cuna: mientras nunca supo nada, de dos actos opuestos el que menos usó recibe un empujón (cuna de cerebro.py), sobre el candidato (QMSAVC y despierta).
+
+    BIOELASTIC_NUCLEO=1 python experiments/exp_cuna.py correr|leer mundo,... [brazo,...] [desde hasta] [carpeta]
+
+Brazos: sale (el candidato), cuna (con el empujón), todos (el control: empuja parejo los tres actos), vieja y vieja_cuna (la 0.7.0 sin y con el empujón).
+Mundos: los de diag_memoria.py; acrobot, con lo que le costó cada llegada en la vida entera; atrapar_viento, el caso difícil: el viento corre la paleta a
+la izquierda un paso de cada dos, y hay que ir a la derecha muchas más veces que a la izquierda; w4, donde no hay actos opuestos y nada cambia.
+Una vida por archivo; retoma. Sin semillas ni carpeta, lo preinscripto en cuna_criterios.json, y se lee solo completo.
+"""
+from __future__ import annotations
+
+import json
+import sys
+
+import diag_cuerpo as C  # noqa: I001  primero: prepara el entorno del núcleo antes de NumPy
+import diag_memoria as D
+import exp_version07 as V
+import numpy as np
+
+RAIZ, X, L = D.J.N.RAIZ, V.X, D.J.L
+F_CR = RAIZ / "experiments" / "cuna_criterios.json"
+CR = json.loads(F_CR.read_text()) if F_CR.exists() else {}
+SALE, VIEJA = X.CONDICIONES["cu_QMSAVCD"], X.CONDICIONES["hr_todo"]
+B = {"sale": SALE, "cuna": {**SALE, "cuna": "opuestos"}, "todos": {**SALE, "cuna": "todos"}, "vieja": VIEJA, "vieja_cuna": {**VIEJA, "cuna": "opuestos"}}
+D.brazo = D.J.brazo = V.A.brazo = V.A.J.brazo = lambda b: dict(B[b])
+MALAS = ("trabada", "pasos_por_llegada", "fallos", "fallos_10000", "alcanza", "domina", "gasto", "muere", "muere_temprano", "muere_al_destete", "falla_despues")
+
+
+def una(m: str, b: str, s: int) -> dict:
+    if m not in ("acrobot", "atrapar_viento"):
+        return D.vida(m, b, s)
+    from bioelastic.mundo import atrapar, nucleo
+    j = m.removesuffix("_viento")
+    T, cfg = L.JUEGOS[j][0], atrapar.ConfigAtrapar(viento=2) if m == "atrapar_viento" else None
+    r = nucleo.vida(j, s, T, cerebro=X.con_cuerpo(B[b], j), cfg=cfg, examen=L.EXAMEN[j], registrar=True)
+    E, c = r["episodios"], r["suficiencia"]["cambios"]
+    A = np.array([x[0] for x in r["registro"]])
+    out = {**L.dominio(L.aciertos(j, r, r["cfg"]), [e[1] for e in E], T, L.JUEGOS[j][1]), "alcanza": float(c[0][0] if c else T), "gasto": float(r["gasto"]) / T if "gasto" in r else 0.0,
+           "sabe": float(np.mean(L.aciertos(j, r["examen"]["mejor"], r["cfg"]) or [0.0])), "usa_0": float((A[-T // 3:] == 0).mean()), "usa_1": float((A[-T // 3:] == 1).mean()), "usa_2": float((A[-T // 3:] == 2).mean())}
+    if j == "acrobot":
+        u = np.array([e[4] for e in E], bool)
+        n, t = np.array([e[3] for e in E], float), np.array([e[0] for e in E])
+        ult = n[u & (t >= 2 * T // 3)]
+        med = float(np.median(ult)) if len(ult) else float(r["cfg"]["limite"] if isinstance(r["cfg"], dict) else r["cfg"].limite)
+        out |= {"trabada": float(med > 130), "mediana": med, "pasos_por_llegada": float(n.sum() / max(u.sum(), 1)), "fallos": float((~u).sum()), "fallos_10000": float((~u[t < 10_000]).sum()),
+                "retorno": float(np.mean([e[2] for e in E[-100:]]))}
+    return {k: float(v) for k, v in out.items()}
+
+
+def correr(m: str, bs: list, S, sal) -> None:
+    for s in S:
+        for b in bs:
+            f = sal / m / b / f"s{s}.json"
+            if not f.exists():
+                X._guardar(f, una(m, b, s)) if hasattr(X, "_guardar") else D.J.N.XF._guardar(f, una(m, b, s))
+
+
+def leer(m: str, bs: list, S, sal, parcial: bool) -> None:
+    R = {b: {s: json.loads(f.read_text()) for s in S if (f := sal / m / b / f"s{s}.json").exists()} for b in bs}
+    if not parcial and any(len(r) < len(S) for r in R.values()):
+        raise SystemExit(f"{m}: falta completar la tanda {({b: len(r) for b, r in R.items()})}")
+    S = [s for s in S if all(s in r for r in R.values())]
+    print(f"\n== {m}, {len(S)} vidas por brazo; {bs[0]} es la base. Entre corchetes, 97.5 %; * excluye el 0; E: lo que falla crece la mitad o más")
+    for b in bs[1:]:
+        print(f"-- {b}: {sum(R[b][s] == R[bs[0]][s] for s in S)} vidas idénticas")
+        for k in R[b][S[0]]:
+            v, w = (np.array([R[q][s].get(k, np.nan) for s in S], float) for q in (bs[0], b))
+            d = (w - v)[np.isfinite(w - v)]
+            if len(d) < 3 or not d.any():
+                continue
+            i = D.J.N.XV.ic(d, 0.975)
+            e = k not in MALAS and 0 <= np.nanmin(v) and max(np.nanmax(v), np.nanmax(w)) <= 1 and 1 - np.nanmean(w) >= 1.5 * (1 - np.nanmean(v))
+            print(f"   {k:34s} {np.nanmean(v):.5g} a {np.nanmean(w):.5g}  {d.mean():+.4g} [{i[0]:+.4g}, {i[1]:+.4g}]{'*' if i[0] * i[1] > 0 else ''}{' E' if e else ''}")
+        if "trabada" in R[b][S[0]]:
+            a = [(R[bs[0]][s]["trabada"], R[b][s]["trabada"]) for s in S]
+            n, k = sum(x != y for x, y in a), sum(x < y for x, y in a)
+            from math import comb
+            print(f"   trabadas: salen {n - k}, se traban {k}; signo, una cola, p = {sum(comb(n, q) for q in range(k + 1)) / 2 ** n:.2g}")
+
+
+if __name__ == "__main__":
+    for m_ in sys.argv[2].split(","):
+        q = CR.get("mundos", {}).get(m_, {})
+        bs_ = sys.argv[3].split(",") if len(sys.argv) > 3 else q["brazos"]
+        S_ = range(int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else range(*q["semillas"])
+        sal_ = C.Path(sys.argv[6]) if len(sys.argv) > 6 else RAIZ / "results" / "cuna"
+        correr(m_, bs_, S_, sal_) if sys.argv[1] == "correr" else leer(m_, bs_, S_, sal_, len(sys.argv) > 6)

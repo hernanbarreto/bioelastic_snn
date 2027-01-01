@@ -436,7 +436,7 @@ class CerebroTasas(AprendizTresFactores):
                  ramas: int | dict | str = "defecto", profundidad: dict | None = None,
                  retro: float | None = 0.0, sin=(), lee_anticipo: float | dict = 0.0, soltar: float | str = "defecto", tau_soltar: float = 500.0,
                  marco: float | str = "defecto", eta_marco: float = 0.3, marco_azar: bool = False,
-                 soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto", marco_onda: int = 0, averigua: float = 0.0,
+                 soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto", marco_onda: int = 0, averigua: float = 0.0, cuna: str = "",
                  horizonte: float | str = "defecto", recorte: float = 5.0,
                  consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
                  rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", cuida: bool = False, reparte: bool = False, reparte_sabe: bool = False, parejo: bool = False,
@@ -663,6 +663,12 @@ class CerebroTasas(AprendizTresFactores):
                                     np.random.default_rng([semilla, 6390]).standard_normal(len(marco_ejes) * nm) if marco_azar else None, marco_onda, averigua)
         elif marco_onda or averigua:
             raise ValueError("marco_onda y averigua piden marco_ejes")
+        # Cuna (candidata): mientras nunca supo nada, hasta la primera vez que lo que sabe alcanza, de dos actos opuestos el que menos usó recibe un
+        # empujón, la mitad del logaritmo de cuántas veces más usó el otro. Parejos, nada. Una preferencia del actor sigue mandando: gasta la mitad.
+        # «todos»: el control, que empuja parejo todos los actos hacia el que menos usó, sean o no opuestos
+        if cuna not in ("", "opuestos", "todos") or (cuna and (not suficiencia or (cuna == "opuestos" and self.ejes is None))):
+            raise ValueError("cuna: opuestos (pide marco_ejes) o todos, y las dos piden suficiencia")
+        self.cuna, self.usos = cuna, np.zeros(n_acciones)
         if self.k_marco < 0 or (self.k_marco > 0 and ((n_acciones != 3 and self.ejes is None) or repaso)):
             raise ValueError("marco pide tres actos y no se combina todavía con el repaso despierto")
         if self.k_marco > 0 and ramas and (self.ejes is None or (isinstance(ramas, dict) and ramas.get("mantiene"))):
@@ -1687,6 +1693,22 @@ class CerebroTasas(AprendizTresFactores):
             n_exp = 0.0
         return n_exp
 
+    def _mecer(self, logit: np.ndarray) -> None:
+        """El empujón de la cuna (ver cuna en __init__)."""
+        q = [math.log(n + 1.0) for n in self.usos.tolist()]
+        if self.cuna == "todos":
+            media = 0.0
+            for x in q:                     # sum() compensa desde Python 3.12, y el núcleo no
+                media += x
+            media /= len(q)
+            for a, x in enumerate(q):
+                logit[a] += media - x
+            return
+        for a, b in self.ejes.ejes:
+            d = 0.5 * (q[a] - q[b])
+            logit[a] -= d
+            logit[b] += d
+
     def _sesgo_explorar(self) -> np.ndarray:
         n_exp = self._n_exp = self._necesidad_explorar()
         b = n_exp * (self.W_x @ self.phi)
@@ -1948,6 +1970,8 @@ class CerebroTasas(AprendizTresFactores):
         logit = logit + sesgo
         if self.ejes is not None and self.ejes.averigua:
             self.ejes.averiguar(logit)
+        if self.cuna and not self.suf.cambios:
+            self._mecer(logit)
         if self.w_exp > 0:
             logit = logit + self._sesgo_explorar()
         pide = self.ram.actos.pide() if self.ram is not None and self.ram.actos is not None else None
@@ -1986,6 +2010,7 @@ class CerebroTasas(AprendizTresFactores):
         if "rasgos_critico" in self.sin:
             self.w_c.eleg[:, self.n_entrada:self.n_rasgos] = 0.0
         self._a_prev = a
+        self.usos[a] += 1.0
         if self.rastro > 0:
             self._temp = max(temperatura, 1e-3)
             self.camino.append([self.phi.copy(), a, 0.0, 1.0 if self.rastro_siempre else self._n_exp])
