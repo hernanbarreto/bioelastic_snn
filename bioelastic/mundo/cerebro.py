@@ -846,7 +846,7 @@ class CerebroTasas(AprendizTresFactores):
             if kr.get("orden") == "azar":
                 kr["semilla"] = semilla
             if adelante:
-                self.ade = Adelante(len(self.sentidos), n_acciones, adelante, eta, self.a_lento, resolucion, adelante_fuerza)
+                self.ade = Adelante(len(self.sentidos), n_acciones, adelante, eta, self.a_lento, resolucion, adelante_fuerza, adelante_como, semilla)
                 self.cuenta["syn_adelante"] = 0.0
             self.ram = Ramas(self.sinapsis_de_rama(donde), self.red.sizes[0], **kr)
             self.ram.decide = self._decide_rama
@@ -862,8 +862,6 @@ class CerebroTasas(AprendizTresFactores):
                 self.ram.marco, self.ram.actos = self.ejes, Actos(n_acciones, len(self.ejes.ejes), self.ejes.n, self.ejes.lento, self.ram.tantea, self.ram.repetido)
                 self.ram.actos.limpia = self.ram.limpia
             self.cuenta.update(syn_ramas=0.0)
-        if adelante_como:
-            raise ValueError("adelante_como: en estudio, solo en el núcleo")
         if adelante and (self.ade is None or self.ram_accion):
             raise ValueError("adelante pide ramas en toda la red, que es donde guarda lo que anuncia")
 
@@ -977,6 +975,8 @@ class CerebroTasas(AprendizTresFactores):
         self._syn = turno
         c = self.cuenta
         if self.ram is not None and antes is not None and c["pasos"] > self.periodo_critico:
+            if self.ade is not None:
+                self.ade.anota_juego()
             n, otra = self.ram.paso(self.suf, antes, self._vigila)
             self._syn += n
             c["syn_ramas"] += n
@@ -988,6 +988,7 @@ class CerebroTasas(AprendizTresFactores):
             if otra:                    # las trazas eran de los pesos de la otra rama
                 self.camino.clear()
                 if self.ade is not None:
+                    self.ade.lee_juego()
                     self.ade.olvidar()
                     if self.ram.actual is None:         # una rama nueva hereda lo que anuncia, no cuánto le cree
                         self.ade.desconfiar()
@@ -1851,6 +1852,8 @@ class CerebroTasas(AprendizTresFactores):
             self.cuenta["necesidad_explorar"] += n_exp
         delta_actor = float(np.clip(float(delta) + d_u, -self.recorte, self.recorte))
         delta = float(np.clip(delta, -self.recorte, self.recorte))
+        if self.ade is not None and self.plasticidad != "congelada":
+            self.ade.juzgar(delta)
         if self.w_exp > 0 and self.plasticidad != "congelada":
             self._aprender_a_explorar(ganancia)
         if self.rd is not None:
@@ -2001,6 +2004,8 @@ class CerebroTasas(AprendizTresFactores):
             u = 1.0 / self.n_acciones
             self.confianza += ((float(pi.max()) - u) / (1.0 - u) - self.confianza) / self.tau
         gl = self.gamma * g.lam
+        if self.ade is not None:
+            self.ade.eligio(a, pi, gl)
         oh = np.zeros(self.n_acciones)
         oh[a] = 1.0
         self.w_c.eleg *= gl

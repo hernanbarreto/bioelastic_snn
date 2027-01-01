@@ -33,13 +33,20 @@ import numpy as np
 
 MEDIO = 64.0            # con cuántas sinapsis encendidas cada una aprende la mitad
 NACE = -2.0             # el sesgo con que nace: que algo pase es raro
+COMO = ("propio", "sortea", "medida", "juzga")         # lo que está en estudio; el resto de las variantes, solo en el núcleo
 OLVIDA = 0.98           # lo que paga un acierto: el mayor reciente
 
 
 class Adelante:
-    def __init__(self, n: int, n_actos: int, pasos: int, eta: float, lento: float, resolucion: float, fuerza: float = 30.0):
+    def __init__(self, n: int, n_actos: int, pasos: int, eta: float, lento: float, resolucion: float, fuerza: float = 30.0, como: str = "", semilla: int = 0):
         self.n, self.A, self.H = int(n), int(n_actos), int(pasos)
         self.eta, self.lento, self.res, self.fuerza = float(eta), float(lento), float(resolucion), float(fuerza)
+        self.como = frozenset(q for q in como.split(",") if q)
+        if self.como - set(COMO):
+            raise ValueError(f"adelante_como {sorted(self.como - set(COMO))}: solo en el núcleo")
+        self.azar = np.random.default_rng([semilla, 5757])
+        self.juego = np.array([0.0, 0.0, 1.0])                   # de cada rama: lo que paga, lo que está en juego y cuánto caso le hace
+        self.cuanto, self.mayor, self.caso, self.huella, self.delta2, self.consejo = (0.0, 0.0), 0.0, 1.0, 0.0, 0.0, np.zeros(self.A)
         self.W = np.zeros((self.n * (self.n + 1) // 2 + 1, self.H * 2 * self.A))      # par de líneas (el último, el sesgo) x (distancia, cobro o golpe, acto)
         self.W[-1] = NACE
         self.medias = np.zeros((self.H, 2, 3))                    # error, error de no saber, lo habitual
@@ -48,22 +55,23 @@ class Adelante:
         self.olvidar()
 
     def sinapsis(self) -> list[np.ndarray]:
-        return [self.W, self.medias]
+        return [self.W, self.medias, self.juego]
 
     def desconfiar(self) -> None:
         """Lo que anuncia todavía no vale nada: las dos medias empiezan iguales."""
+        self.caso = 1.0
         self.medias[:, :, :2] = 0.25 * self.lento
         self.medias[:, :, 2] = 0.0
 
     def olvidar(self) -> None:
         """Lo de antes no se compara con lo que viene."""
-        self.antes = None
+        self.antes, self.huella = None, 0.0
         self.p = np.zeros((self.H, 2, self.A))
 
     def siente(self, E: float | None, antes: float | None, gasto: float) -> None:
         """Qué le hizo el mundo en este paso, leído en su energía y su gasto, y cuánto paga un acierto y cuesta un fallo. Con la reserva llena el mundo recorta el
         pago: se sabe que cobró y no cuánto, y vale lo que se recuerda (como senales.Logro)."""
-        self.pasa = 0
+        self.pasa, self.cuanto = 0, (0.0, 0.0)
         if E is None:
             return
         lleno, self.tope = E >= self.tope, max(E, self.tope)
@@ -76,6 +84,25 @@ class Adelante:
         elif da < -0.01 * gasto:
             self.pasa = -1
             self.cuesta = -da if self.cuesta == 0.0 else self.cuesta + 0.1 * (-da - self.cuesta)
+        if "medida" in self.como and self.pasa:
+            v = self.paga if self.pasa > 0 and lleno else abs(da)
+            self.mayor = max(v, self.mayor * (1.0 - self.lento))
+            self.cuanto = (v / self.mayor, 0.0) if self.pasa > 0 else (0.0, v / self.mayor)
+
+    def anota_juego(self) -> None:
+        """Lo que está en juego es de la rama abierta: antes de que cambie se deja donde ella lo guarda, y después se lee."""
+        self.juego[2] = self.caso
+        if "propio" in self.como:
+            self.juego[:2] = self.paga, self.mayor if "medida" in self.como else self.cuesta
+
+    def lee_juego(self) -> None:
+        self.caso = float(self.juego[2])
+        if "propio" in self.como:
+            self.paga = float(self.juego[0])
+            if "medida" in self.como:
+                self.mayor = float(self.juego[1])
+            else:
+                self.cuesta = float(self.juego[1])
 
     def sabe(self) -> np.ndarray:
         """Por distancia y consecuencia: el producto de lo que sabe cada una hasta ahí."""
@@ -105,8 +132,16 @@ class Adelante:
             for q in x0.tolist():
                 s += q * q
             eta = self.eta * MEDIO / (MEDIO + s)
+            suerte = self.azar.random() if "sortea" in self.como and aprende else 0.0
             for h in range(self.H):
-                if h == 0:
+                if "medida" in self.como:
+                    c, g = self.cuanto
+                    if h == 0:
+                        y = (c, g)
+                    else:
+                        b = max(range(self.A), key=lambda a: (p[h - 1, 0, a] - p[h - 1, 1, a], -a))      # noqa: B023
+                        y = (c + (1.0 - c) * (1.0 - g) * float(p[h - 1, 0, b]), g + (1.0 - g) * float(p[h - 1, 1, b]))
+                elif h == 0:
                     y = (float(pasa > 0), float(pasa < 0))
                 elif pasa < 0:
                     y = (0.0, 1.0)
@@ -122,6 +157,10 @@ class Adelante:
                     m[2] += self.lento * d
                     if not aprende:
                         continue
+                    if "sortea" in self.como:           # aprende tantas veces como se equivoca, y siempre lo mismo
+                        if suerte >= abs(e):
+                            continue
+                        e = float(np.copysign(1.0, e))
                     c = eta * e * x0
                     c *= np.abs(c) >= self.res
                     self.W[on0, (h * 2 + k) * self.A + acto] += c
@@ -131,12 +170,15 @@ class Adelante:
 
     def prefiere(self, logit: np.ndarray) -> None:
         """Suma a cada acto lo que anuncia, tanto como le cree."""
-        paga, cuesta = self.paga, self.cuesta
-        juego = max(paga, cuesta)
+        self.consejo[:] = 0.0
+        paga, cuesta = (1.0, 1.0) if "medida" in self.como else (self.paga, self.cuesta)
+        juego = 0.0 if "medida" in self.como and self.mayor == 0.0 else max(paga, cuesta)
         if self.antes is None or juego <= 0.0:
             return
         s, rango = self.sabe(), float(logit.max() - logit.min())
         f = self.fuerza * rango / juego
+        if "juzga" in self.como:
+            f = f * self.caso
         for a in range(self.A):
             u = 0.0
             for k, v in ((0, paga), (1, -cuesta)):
@@ -146,3 +188,18 @@ class Adelante:
                     u += v * float(s[h, k]) * (q - ant)
                     ant = q
             logit[a] += f * u
+            self.consejo[a] = u
+
+    def eligio(self, a: int, pi: np.ndarray, gl: float) -> None:
+        """Eligió `a` con esas probabilidades: cuánto más de lo habitual siguió el consejo."""
+        media = 0.0
+        for p, u in zip(pi.tolist(), self.consejo.tolist()):
+            media += p * u
+        self.huella = self.huella * gl + float(self.consejo[a]) - media
+
+    def juzgar(self, delta: float) -> None:
+        """El crítico esperaba otra cosa. Seguir el consejo vale por lo que da de más sobre lo que la red ya esperaba: si da menos, deja de hacerle caso."""
+        if "juzga" in self.como:
+            self.delta2 += self.lento * (delta * delta - self.delta2)
+            if self.delta2 > 0.0:
+                self.caso = min(max(self.caso + self.eta * delta / max(self.delta2 ** 0.5, abs(delta)) * self.huella, 0.0), 1.0)

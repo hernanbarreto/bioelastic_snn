@@ -87,7 +87,7 @@ impl Adelante {
     }
 
     pub fn sinapsis(&self) -> usize {
-        self.w.len() + self.medias.len()
+        self.w.len() + self.medias.len() + self.juego.len()
     }
 
     /// Lo que anuncia todavía no vale nada: las dos medias empiezan iguales.
