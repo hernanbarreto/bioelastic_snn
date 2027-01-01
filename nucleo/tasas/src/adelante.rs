@@ -17,8 +17,8 @@ pub struct Adelante {
     lento: f64,
     res: f64,
     pub fuerza: f64,
-    /// Lo que está en estudio: (propio, sortea, crece, precisa, norma, fija, importa, medida, juzga).
-    como: [bool; 9],
+    /// Lo que está en estudio: (propio, sortea, crece, precisa, norma, fija, importa, medida, juzga, parte).
+    como: [bool; 10],
     azar: Azar,
     /// Lo que paga un acierto y lo que cuesta un fallo, si es de cada rama.
     pub juego: Vec<f64>,
@@ -60,7 +60,7 @@ impl Adelante {
             lento,
             res,
             fuerza,
-            como: ["propio", "sortea", "crece", "precisa", "norma", "fija", "importa", "medida", "juzga"].map(|q| como.split(',').any(|c| c == q)),
+            como: ["propio", "sortea", "crece", "precisa", "norma", "fija", "importa", "medida", "juzga", "parte"].map(|q| como.split(',').any(|c| c == q)),
             azar: Azar::nuevo(&[semilla, 5757]),
             juego: vec![0.0, 0.0, 1.0],
             w,
@@ -93,6 +93,7 @@ impl Adelante {
     /// Lo que anuncia todavía no vale nada: las dos medias empiezan iguales.
     pub fn desconfiar(&mut self) {
         self.caso = 1.0;
+        self.mayor = 0.0;           // en lo nuevo, lo que está en juego es otra cosa
         for m in self.medias.chunks_exact_mut(3) {
             (m[0], m[1], m[2]) = (0.25 * self.lento, 0.25 * self.lento, 0.0);
         }
@@ -128,7 +129,7 @@ impl Adelante {
         if self.como[7] {
             let v = if self.pasa > 0 && lleno { self.paga } else { da.abs() };
             if self.pasa != 0 {
-                self.mayor = v.max(self.mayor * (1.0 - self.lento));
+                self.mayor = v.max(self.mayor);
                 self.cuanto[(self.pasa < 0) as usize] = v / self.mayor;
             }
         }
@@ -228,7 +229,9 @@ impl Adelante {
                     }
                     let c = if !self.como[1] {
                         eta * e
-                    } else if suerte < e.abs() {
+                    } else if self.como[9] && suerte < 4.0 * e.abs() {
+                        eta * e.signum() * e.abs().max(0.25)
+                    } else if !self.como[9] && suerte < e.abs() {
                         eta * e.signum()           // aprende tantas veces como se equivoca, y siempre lo mismo
                     } else {
                         continue;

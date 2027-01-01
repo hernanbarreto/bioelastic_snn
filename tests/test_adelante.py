@@ -23,7 +23,7 @@ def _vida(monkeypatch, extra, s, T, mundo="pacman"):
 
 @NUCLEO
 @pytest.mark.parametrize("mundo, extra, T", [("pacman", {}, 1500), ("pacman", {"adelante": 3, "adelante_fuerza": 30.0}, 3000), ("atrapar", {"adelante": 3, "adelante_fuerza": 30.0}, 6000),
-    ("pacman", {"adelante": 8, "adelante_como": "propio,sortea,medida,juzga"}, 3000), ("atrapar", {"adelante": 8, "adelante_como": "propio,sortea,medida,juzga"}, 6000)])
+    ("pacman", {"adelante": 8, "adelante_como": "propio,sortea,medida,juzga"}, 3000), ("atrapar", {"adelante": 8, "adelante_como": "propio,sortea,medida,juzga,importa,parte"}, 6000)])
 def test_el_nucleo_vive_la_misma_vida(monkeypatch, mundo, extra, T):
     from bioelastic.mundo import nucleo
     a, r = _vida(monkeypatch, extra, 5, T, mundo)
