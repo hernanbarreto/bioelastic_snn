@@ -24,8 +24,10 @@ def anotar(c: str, s: int, a: int, b: int) -> np.ndarray:
     if not f.exists():
         r = D.vida(c, s, D.T0, decisiones=(a, b))
         f.parent.mkdir(parents=True, exist_ok=True)
-        np.save(f, np.array(r.pop("decisiones"), np.float32))
-        f.with_suffix(".json").write_text(json.dumps(r))
+        R = np.array(r.pop("decisiones"), np.float32)
+        r.pop("entradas")
+        np.save(f, R)                                                    # 5 MB por vida: queda afuera de git; lo leído va en el .json
+        f.with_suffix(".json").write_text(json.dumps({**r, "lectura": medir(R)}))
     return np.load(f)
 
 

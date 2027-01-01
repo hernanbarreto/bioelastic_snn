@@ -22,3 +22,4 @@ results/dendritas/pesos/
 results/juegos/*/maestria/*/*.pkl
 results/juegos/*/videos/calibracion/
 results/juegos/*/videos/registros/piloto_*
+results/diag/**/*.npy
