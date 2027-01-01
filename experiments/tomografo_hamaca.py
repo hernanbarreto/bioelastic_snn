@@ -20,7 +20,7 @@ SALIDA, b64, AQUI = T.SALIDA, T.b64, Path(__file__).resolve().parent
 PASOS = 200_000
 LECTURA = [
     ("Para llegar hay que hamacarse: empujar a un lado y después al otro. Esta red empuja solo a la izquierda y descansa. Llega igual, pero tarda 166 pasos; la misma con la cuna tarda 100.", 2),
-    ("El vicio nace antes de haber cobrado nunca. Las ganas de explorar, que tendrían que hacerla probar de todo, la empujan siempre para el mismo lado: entre los pasos 500 y 2 000 empuja a la derecha una sola vez.", 0),
+    ("El vicio nace antes de haber cobrado nunca. Las ganas de explorar, que tendrían que hacerla probar de todo, la empujan siempre para el mismo lado: entre los pasos 500 y 2 000 empuja a la derecha una sola vez. No siempre empieza así: de otras 25 semillas que se traban, en 16 el lado que les falta al final ya era el menos usado antes de cobrar; en las demás el vicio aparece después.", 0),
     ("En el paso 2 394 llega por primera vez, empujando a la izquierda. Aprende de lo que hizo, y desde ahí la que empuja a la izquierda es ella.", 1),
     ("No sabe que hay algo mejor: la derecha casi no la prueba. En el paso 17 080 da por sabido lo que sabe y deja de aprender. Se conforma.", None),
     ("La cuna compensa ese empujón parejo mientras nunca supo nada. La misma semilla prueba los dos lados, llega en el paso 1 183 y aprende a alternarlos.", None),
