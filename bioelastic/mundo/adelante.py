@@ -33,7 +33,7 @@ import numpy as np
 
 MEDIO = 64.0            # con cuántas sinapsis encendidas cada una aprende la mitad
 NACE = -2.0             # el sesgo con que nace: que algo pase es raro
-COMO = ("propio", "sortea", "medida", "juzga", "fija", "importa", "parte")         # lo que está en estudio; el resto de las variantes, solo en el núcleo
+COMO = ("propio", "sortea", "medida", "juzga", "fija", "importa", "parte", "decima")         # lo que está en estudio; el resto de las variantes, solo en el núcleo
 OLVIDA = 0.98           # lo que paga un acierto: el mayor reciente
 
 
@@ -159,7 +159,7 @@ class Adelante:
                     if not aprende:
                         continue
                     if "sortea" in self.como:           # aprende tantas veces como se equivoca, y siempre lo mismo
-                        q = 4.0 if "parte" in self.como else 1.0
+                        q = 10.0 if "decima" in self.como else 4.0 if "parte" in self.como else 1.0
                         if suerte >= q * abs(e):
                             continue
                         e = float(np.copysign(max(abs(e), 1.0 / q), e)) if q > 1.0 else float(np.copysign(1.0, e))

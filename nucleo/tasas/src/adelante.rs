@@ -17,8 +17,8 @@ pub struct Adelante {
     lento: f64,
     res: f64,
     pub fuerza: f64,
-    /// Lo que está en estudio: (propio, sortea, crece, precisa, norma, fija, importa, medida, juzga, parte).
-    como: [bool; 10],
+    /// Lo que está en estudio: (propio, sortea, crece, precisa, norma, fija, importa, medida, juzga, parte, decima).
+    como: [bool; 11],
     azar: Azar,
     /// Lo que paga un acierto y lo que cuesta un fallo, si es de cada rama.
     pub juego: Vec<f64>,
@@ -60,7 +60,7 @@ impl Adelante {
             lento,
             res,
             fuerza,
-            como: ["propio", "sortea", "crece", "precisa", "norma", "fija", "importa", "medida", "juzga", "parte"].map(|q| como.split(',').any(|c| c == q)),
+            como: ["propio", "sortea", "crece", "precisa", "norma", "fija", "importa", "medida", "juzga", "parte", "decima"].map(|q| como.split(',').any(|c| c == q)),
             azar: Azar::nuevo(&[semilla, 5757]),
             juego: vec![0.0, 0.0, 1.0],
             w,
@@ -227,12 +227,12 @@ impl Adelante {
                     if !aprende {
                         continue;
                     }
+                    // hasta qué error aprende siempre: 1, un cuarto o un décimo
+                    let q = if self.como[10] { 10.0 } else if self.como[9] { 4.0 } else { 1.0 };
                     let c = if !self.como[1] {
                         eta * e
-                    } else if self.como[9] && suerte < 4.0 * e.abs() {
-                        eta * e.signum() * e.abs().max(0.25)
-                    } else if !self.como[9] && suerte < e.abs() {
-                        eta * e.signum()           // aprende tantas veces como se equivoca, y siempre lo mismo
+                    } else if suerte < q * e.abs() {
+                        eta * e.signum() * if q > 1.0 { e.abs().max(1.0 / q) } else { 1.0 }          // aprende tantas veces como se equivoca, y siempre lo mismo
                     } else {
                         continue;
                     };
