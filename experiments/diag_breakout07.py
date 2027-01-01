@@ -57,6 +57,8 @@ C = {
     "ocultas enseñadas quietas, elige x10": ({"anticipa_ocultas": 0.0, "genes": {"eta_actor": 0.2}}, {}, {"nace": "ocultas"}),
     **{f"ocultas enseñadas quietas, elige x3, {n}": ({"anticipa_ocultas": 0.0, **k, "genes": {"eta_actor": 0.06, **g}}, mu, {"nace": "ocultas"}) for n, k, g, mu in (
         ("lam 0.95", {}, {"lam": 0.95}, {}), ("lam 0.6", {}, {"lam": 0.6}, {}), ("paga al golpe", {}, {}, {"pago_golpe": 0.05, "pago_ladrillo": 0.0}), ("menos azar", {"pulso": 0.2}, {}, {}), ("valora x3", {}, {"eta_critico": 0.06}, {}))},
+    # lo mismo, desde cero
+    **{f"{b}, {n}": ({**k, "genes": g}, {}, {}) for b, k in (("base", {}), ("premio", PR)) for n, g in (("elige x3", {"eta_actor": 0.06}), ("elige x10", {"eta_actor": 0.2}), ("elige x10, lam 0.95", {"eta_actor": 0.2, "lam": 0.95}), ("lam 0.95", {"lam": 0.95}))},
     "nace enseñada, sin marco": ({"marco": 0.0}, {}, {"nace": True}), "premio, sin marco": ({**PR, "marco": 0.0}, {}, {}),
     **{f"premio, {'-'.join(map(str, n))}{b}": ({**PR, **tam(*n)}, {}, {"barato": bool(b)}) for n in ((64, 64), (128, 128), (32, 32, 32), (64, 64, 64), (128, 128, 128)) for b in ("", ", mismo precio")},
     **{f"base, {'-'.join(map(str, n))}, mismo precio": (tam(*n), {}, {"barato": True}) for n in ((128, 128), (64, 64, 64))},
