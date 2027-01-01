@@ -1,0 +1,41 @@
+{
+ "experimento": "¿Se estorban entre sí las piezas del escalón siguiente? Antes de confirmarlas juntas sobre la 0.8.0",
+ "cuando": "2027-01-01, antes de correr ninguna de estas vidas. La puerta de pobre corre aparte y no se leyó",
+ "que_es": "diseño: busca choques y daños grandes. No demuestra que una pieza sirva y nada de lo que dé se informa como ganancia",
+ "salida": "choques",
+ "pong_con_rampa": true,
+ "brazos": {},
+ "compara": [],
+ "piezas": {
+  "duda": {"argumentos": {"marco_duda": true}, "que": "al abrir otra rama, lo que sabía de qué líneas son de cosas distintas queda en duda y sirve solo para leer"},
+  "grupo": {"argumentos": {"marco_grupo": true}, "que": "qué líneas son de la misma cosa se decide por grupo"},
+  "pobre": {"argumentos": {"examen": {"pobre": true}}, "que": "se examina también en deuda"},
+  "curiosa": {"argumentos": {"examen": {"curiosa": true}}, "que": "la curiosidad vuelve al empezar lo que no se ve como nada guardado"},
+  "cuna": {"argumentos": {"cuna": true}, "que": "al nacer, y mientras vive a pérdida, empuja a los actos que menos usó"},
+  "menos": {"argumentos": {"examen": {"despierta": false, "copia": false}}, "que": "sin despierta ni la copia inútil"},
+  "arreglos": {"argumentos": {"examen": {"corta": true, "solo_aprende": true}}, "que": "el examen no sigue en la rama que abre, y el repaso no toca lo que ya sabe"}
+ },
+ "diseno": "cada semilla corre 16 de las 128 combinaciones (experiments/exp_choques.py); cada ocho semillas están las 128. Con 24 semillas, 384 vidas por mundo, y las 384 cuentan para cada pieza y para cada par",
+ "mundos": {
+  "pong": {"semillas": [579800, 579824], "repite": [579824, 579848], "medidas": ["acierto_en_la_rampa"]},
+  "acrobot": {"semillas": [579800, 579824], "repite": [579824, 579848], "medidas": ["retorno"]},
+  "montana": {"semillas": [579800, 579824], "repite": [579824, 579848], "medidas": ["domina"]},
+  "familia_espejo_vuelven": {"semillas": [579800, 579824], "repite": [579824, 579848], "medidas": ["4 atrapar mudo: primeros 40"]},
+  "familia": {"semillas": [579800, 579824], "repite": [579824, 579848], "medidas": ["sabe_al_final_carro", "pasos_los_tres"]},
+  "w4": {"semillas": [579800, 579992], "medidas": ["muere", "vida"], "por_que": "192 semillas y no 24: con 384 vidas habría unas diez muertes y no se vería nada"}
+ },
+ "menos_es_mejor": ["domina", "pasos_los_tres", "muere"],
+ "firme": 0.9997,
+ "por_que_0.9997": "8 medidas por 21 pares son 168 comparaciones: 0.05 / 168",
+ "sospechas_escritas_antes": ["pobre x cuna: las dos actúan mientras vive a pérdida", "curiosa x cuna: las dos tocan cómo explora", "duda x grupo: las dos tocan qué líneas son de la misma cosa"],
+ "reglas": {
+  "choque": "un par en contra al 99.97 %, o al 99 % y de nuevo al 99 % en la repetición con las 24 semillas de `repite`, leída sola. Además, las dos juntas tienen que dar menos que la mejor de las dos sola",
+  "si_hay_choque": "de las dos queda afuera de la conjunta la que tiene menos evidencia propia con semillas nuevas; se confirma después, aparte",
+  "dano_de_una": "una pieza en contra al 99 % con tamaño de daño (10 % del valor, o la mitad más de lo que falla), y de nuevo en la repetición: no entra en la conjunta",
+  "w4": "no se repite: una sospecha acá se anota y la decide la W4 de la conjunta",
+  "lo_demas": "todo lo otro entra. Que una pieza no muestre ganancia acá no la saca: no hay vidas para eso"
+ },
+ "lo_que_no_ve": "con 384 vidas una pieza se mide con ± 0.3 desvíos y un par con ± 0.6: un choque más chico que eso pasa, y lo tiene que atajar la conjunta",
+ "orden": ["acrobot", "familia_espejo_vuelven", "familia", "montana", "pong", "w4"],
+ "miradas": "una por mundo, con todas sus vidas, y la de la repetición donde la regla la pide"
+}
