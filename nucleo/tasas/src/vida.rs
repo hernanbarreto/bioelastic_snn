@@ -41,6 +41,9 @@ pub struct ConfVida {
     /// Pasos de cada examen al terminar la vida, con la red congelada: con su azar y eligiendo lo mejor. 0: no se examina.
     #[serde(default)]
     pub examen: u64,
+    /// Solo diagnóstico: `Agente::senal`.
+    #[serde(default)]
+    pub senal: u8,
     /// Guarda, paso a paso, acto, spikes, sinapsis, energía y valor (para comparar con la referencia).
     #[serde(default)]
     pub registrar: bool,
@@ -189,6 +192,7 @@ impl Ventana for PongAnotado {
 fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Result<Value, String> {
     let mut m = nace(c.semilla);
     let mut ag = Agente::nuevo(&m, c.semilla, c.genes, c.cerebro, c.tendencia, fx)?.con_logro(&c.logro);
+    ag.senal = c.senal;
     let (mut spk, mut syn, mut vs) = (0.0, 0.0, 0.0);
     let mut serie = Vec::new();
     let mut registro: Vec<(usize, f64, f64, f64, f64)> = Vec::with_capacity(if c.registrar { c.pasos as usize } else { 0 });
@@ -259,6 +263,9 @@ fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones
         spk += s;
         syn += y;
         vs += s;
+        if c.senal > 0 {
+            ag.acerto = m.maestro().map(|b| b[a]);
+        }
         m.paso(a, s, y);
         m.anotar();
         if c.registrar {
@@ -324,6 +331,7 @@ fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones
 /// Una copia congelada juega en un mundo nuevo: lo que sabe, sin aprender ni explorar; con `sin_azar`, eligiendo siempre lo mejor.
 fn examinar(ag: &Agente, mut m: impl Ventana, sin_azar: bool, pasos: u64) -> Value {
     let mut q = ag.para_examen();
+    q.senal = 0;
     q.sin_azar = sin_azar;
     for _ in 0..pasos {
         let (a, s, y) = q.paso(&mut m);
