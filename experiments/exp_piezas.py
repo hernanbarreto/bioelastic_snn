@@ -9,6 +9,7 @@ Una vida por archivo; retoma. Cada mundo se lee solo completo; `leer mundo+` lo 
 from __future__ import annotations
 
 import json
+import os
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -44,6 +45,8 @@ if CR.get("pong_con_rampa"):
 
 
 def brazos(m: str) -> list[str]:
+    if pide := os.environ.get("BRAZOS"):                  # para explorar un mundo ya leído: otros brazos, con las mismas semillas
+        return pide.split(",")
     return CR["mundos"][m].get("brazos") or list(CR["brazos"])
 
 
@@ -58,7 +61,7 @@ def leer(m: str, mas: bool) -> None:
     if any(len(r) < len(S) for r in R.values()):
         raise SystemExit(f"{m}: falta completar la tanda {({b: len(r) for b, r in R.items()})}")
     Q = {b: M.medidas(m, r) for b, r in R.items()}
-    for con, contra in CR["compara"]:
+    for con, contra in [(b, a) for i, a in enumerate(B) for b in B[i + 1:]] if os.environ.get("BRAZOS") else CR["compara"]:
         if con not in B or contra not in B:
             continue
         print(f"\n== {m}, {con} menos {contra}, {len(S)} pares, {100 * NIVEL:g} %; * lo excluye el 0. D: pérdida demostrada con tamaño de daño (regla 9)")
