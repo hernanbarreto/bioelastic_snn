@@ -903,6 +903,7 @@ impl Ramas {
     // ------------------------------------------------------------------ guardar y abrir
     /// Lo que sabe la rama abierta, a la memoria.
     pub fn guardar(&mut self, v: &mut Vivos, alcanza: bool) -> usize {
+        let suyo = self.suyo();
         if let Some(t) = self.turnos.as_mut() {
             t.olvidar();
         }
@@ -916,7 +917,7 @@ impl Ramas {
                 }
                 self.todas.push(Rama {
                     pesos: v.copia(),
-                    visto: self.suyo(),
+                    visto: suyo,
                     alcanza,
                     usada: self.t,
                     usos: vec![self.t],
@@ -946,7 +947,7 @@ impl Ramas {
             Some(i) => {
                 let r = &mut self.todas[i];
                 r.pesos = v.copia();
-                r.visto.copy_from_slice(&self.propio);
+                r.visto.copy_from_slice(&suyo);
                 (r.alcanza, r.usada, r.n, r.k, r.vueltas) = (alcanza, self.t, 0.0, 0, 0);
                 (r.tasa, r.mejoraba) = (None, true);
                 self.usar(i);
