@@ -1340,3 +1340,27 @@ def test_la_curiosidad_vuelve_al_estrenar(versiones):
         finally:
             Ramas.paso = real
         assert bool(r.u_des.min() > 0.97) is curiosa
+
+
+@pytest.mark.parametrize("insiste", [False, True])
+def test_la_que_no_aprende_no_se_queda_en_una_copia_vacia(insiste):
+    """Dos guardadas; falla con una y no reconoce a la otra. La que se examina la prueba igual con insiste=True; sin él, abre una copia. La que puede aprender, siempre copia."""
+    from bioelastic.mundo.ramas import Ramas
+    from bioelastic.mundo.suficiencia import Suficiencia
+    for congelada in (False, True):
+        ram, suf = Ramas([np.ones((2, 2))], 4, practica=True, directa=True, reconoce="ver", contrasta=True, insiste=insiste), Suficiencia()
+        for v in (np.array([1.0, 0, 0, 0]), np.array([0, 1.0, 0, 0])):
+            ram.actual, ram.propio, ram.cerca = None, v.copy(), v.copy()
+            ram.guardar(True)
+            ram.actual.rango = 0.99
+        una, otra = ram.R
+        ram.actual, ram.cerca, suf.fallo, ram.congelada = una, np.array([0, 0, 0.7, 0.7]), True, congelada
+        ram._recordar(suf)
+        if insiste and congelada:
+            assert ram.prueba and ram.actual is otra and suf.cerrada
+            ram.van = 3.0
+            ram.aguante.append((ram.van, otra))
+            ram._siguiente(suf)
+            assert ram.actual is una                     # y si tampoco, la primera otra vez
+        else:
+            assert ram.actual is None and not ram.prueba

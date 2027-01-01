@@ -228,6 +228,8 @@ def congelar(ag):
     """Una copia que no aprende nada: lo que la red sabe en este momento."""
     q = copy.deepcopy(ag)
     q.red.plasticidad, q.red.capas = "congelada", []
+    if q.red.ram is not None:
+        q.red.ram.congelada = True
     return q
 
 

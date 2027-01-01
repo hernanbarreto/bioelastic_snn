@@ -54,6 +54,7 @@ V.X.CONDICIONES["cu_ZLe"] = con_s("cu_ZL", corta=True)        # el examen termin
 con_g = lambda b: {**V.X.CONDICIONES[b], "sueno": {**V.X.CONDICIONES[b]["sueno"], "solo_aprende": True}}  # noqa: E731
 V.X.CONDICIONES.update(cu_ZLg=con_g("cu_ZL"), cu_ZLeg=con_g("cu_ZLe"))        # lo que ya sabe no se repasa (cerebro.py, solo_aprende)
 V.X.CONDICIONES.update(cu_ZLc=con_r("cu_ZL", curiosa=True), cu_ZLegc=con_r("cu_ZLeg", curiosa=True))        # lo que no se ve como nada guardado es todo desconocido (ramas.py, curiosa)
+V.X.CONDICIONES.update(cu_ZLi=con_r("cu_ZL", insiste=True))        # la que se examina no se queda en una copia que no sabe nada (ramas.py, insiste)
 VIVA = "familia_espejo_viva"                             # la familia del espejo, y al final vuelven Atrapar y Pong con la red viva
 SAL = Path(V.X.RAIZ) / "results" / "cuerpo"
 ALTERNA = "alterna"                                    # dos cuerpos que se turnan: Atrapar derecho e invertido, tres veces cada uno
