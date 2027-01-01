@@ -116,5 +116,27 @@
     1
    ]
   ]
+ },
+ "espejo": {
+  "semilla": 516600,
+  "archivo": "espejo_v080_s516600.mp4",
+  "segundos": 54.0,
+  "etapas": [
+   [
+    "Dominado",
+    10,
+    0
+   ],
+   [
+    "Controles invertidos",
+    25,
+    0
+   ],
+   [
+    "Controles de vuelta",
+    25,
+    0
+   ]
+  ]
  }
 }

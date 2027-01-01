@@ -6,6 +6,12 @@
   "leyenda": "Últimos 4 000 pasos: 8 episodios completos, 0 caídas. Terminan sin caerse 179 de 200 vidas."
  },
  {
+  "juego": "espejo",
+  "titulo": "Controles que se invierten",
+  "semilla": 516600,
+  "leyenda": "Atrapar, sin aviso. Al invertirse, 25 aciertos y 0 fallos; al volver, 25 y 0."
+ },
+ {
   "juego": "vuelta",
   "titulo": "Vuelven los tres juegos",
   "semilla": 500016,
