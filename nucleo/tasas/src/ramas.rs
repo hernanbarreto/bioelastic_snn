@@ -29,6 +29,8 @@ pub struct ConfRamas {
     pub mejora: bool,
     /// Y practica cuando algo le salió más barato que las últimas tantas veces; 0: no.
     pub ahorra: usize,
+    /// Cuántos intentos tiene que haber vivido por cada fallo que arriesga buscando algo mejor; 0: no busca.
+    pub busca: u64,
     pub desmiente: bool,
     pub contrasta: bool,
     pub vuelve: bool,
@@ -66,6 +68,7 @@ impl Default for ConfRamas {
             directa: false,
             mejora: false,
             ahorra: 0,
+            busca: 0,
             desmiente: false,
             contrasta: false,
             vuelve: false,
@@ -1336,6 +1339,10 @@ impl Practica {
         r.anota(que);
         v.poner(&r.todas[self.de.unwrap()].pesos);
         r.n
+    }
+
+    pub fn en_reposo(&self) -> bool {
+        self.fase == Fase::Reposo
     }
 
     /// ¿Cobró gastando menos de lo que suele con la guardada?

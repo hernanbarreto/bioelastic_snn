@@ -6,6 +6,7 @@ pub mod agente;
 pub mod agente_w4;
 pub mod azar;
 pub mod blas;
+pub mod busca;
 pub mod capas;
 pub mod cerebro;
 pub mod desafios;

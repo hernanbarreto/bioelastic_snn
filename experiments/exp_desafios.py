@@ -131,6 +131,10 @@ for _c in ("hr", "hr_todo", "hr_deuda", "hr_todo_deuda"):
     CONDICIONES.update({f"{_c}_ahorra{n or ''}": dict(CONDICIONES[_c], ramas=dict(CONDICIONES[_c]["ramas"], ahorra=n or True)) for n in (0, 10, 40)})
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
 _OPUESTOS = {"carro": ((0, 1),), "w4": ()}
+# y buscar lo que nunca probó, arriesgando un fallo por cada tantos intentos (busca.py); sola, y con la sorpresa a favor que lo aprovecha
+for _n in (1000, 1):
+    CONDICIONES.update({f"hr_todo_busca{_n}": dict(CONDICIONES["hr_todo"], ramas=dict(CONDICIONES["hr_todo"]["ramas"], busca=_n)),
+                        f"hr_todo_ahorra_busca{_n}": dict(CONDICIONES["hr_todo"], ramas=dict(CONDICIONES["hr_todo"]["ramas"], ahorra=True, busca=_n))})
 
 
 def con_cuerpo(k: dict, mundo: str) -> dict:

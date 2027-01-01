@@ -432,6 +432,8 @@ pub struct Cerebro {
     camino: std::collections::VecDeque<(Vec<f64>, usize, f64, f64)>,
     /// Lo gastado actuando desde la última consecuencia, y los spikes de percibir del último paso.
     tramo: f64,
+    /// ¿Habrá una manera mejor?
+    busca: Option<crate::busca::Busca>,
     /// En lo que va del intento hizo siempre lo que prefería.
     limpio: bool,
     sale: bool,
@@ -778,6 +780,7 @@ impl Cerebro {
             camino: Default::default(),
             tramo: 0.0,
             limpio: true,
+            busca: busca_de(&c, n_acc),
             sale: false,
             spk_actuar: 0.0,
             sueltos: Vec::new(),
@@ -839,6 +842,12 @@ impl Cerebro {
         };
         let (marco, lenta) = self.ejes.as_mut().filter(|_| self.c.marco_rama).map(|m| m.de_cada_situacion()).unzip();
         Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza, marco, lenta, decisor }))
+    }
+
+    /// Lo que sabe alcanza, no está practicando y casi no tiene hambre: puede buscar algo mejor.
+    fn le_sobra(&self) -> bool {
+        let r = self.ramas.as_ref().unwrap();
+        self.sabe() && !self.congelada && !r.prueba && r.practica.as_ref().is_none_or(|p| p.en_reposo()) && self.e_previa.is_some_and(|e| self.hambre(e) <= 0.05)
     }
 
     fn hambre(&self, e: f64) -> f64 {
@@ -922,6 +931,12 @@ impl Cerebro {
             let da = if da > 0.01 * gasto { da } else { 0.0 };
             if da > 3.0 * self.comun {
                 self.hubo = if bien { 1 } else { -1 };
+                if let Some(q) = self.busca.as_mut() {
+                    if q.va && !bien {
+                        self.ramas.as_mut().unwrap().anota("busca falla");
+                    }
+                    q.termina(bien);
+                }
             }
             self.t_bien += 1;
             self.t_mal += 1;
@@ -1899,6 +1914,14 @@ impl Cerebro {
             }
         }
         assert!(a < self.n_acc, "la probabilidad acumulada no llega a 1");
+        if let Some(mut q) = self.busca.take() {
+            let n = q.pruebas;
+            a = q.elige(&self.e[..self.ramas.as_ref().unwrap().ojo], a, self.le_sobra());
+            if q.pruebas > n {
+                self.ramas.as_mut().unwrap().anota("busca");
+            }
+            self.busca = Some(q);
+        }
         self.limpio = self.limpio && self.pi.iter().all(|p| self.pi[a] >= *p);
         let gl = self.gamma * self.g.lam;
         for (e, f) in self.ec.iter_mut().zip(&self.phi) {
@@ -2072,4 +2095,14 @@ fn sonda<'a>(red: &'a Red, e: &'a mut [f32], fx: &'a Funciones, eps: f64, gasto:
         *gasto += red.spikes(e);
         error_de(&e[red.forma.re(red.forma.capas())], clase, eps)
     }
+}
+
+/// Qué acto deshace a cada uno sale de los ejes del cuerpo.
+fn busca_de(c: &ConfCerebro, n_acc: usize) -> Option<crate::busca::Busca> {
+    let n = c.ramas.as_ref().filter(|r| r.busca > 0 && !c.marco_ejes.is_empty())?.busca;
+    let mut contrario: Vec<usize> = (0..n_acc).collect();
+    for [a, b] in &c.marco_ejes {
+        (contrario[*a], contrario[*b]) = (*b, *a);
+    }
+    Some(crate::busca::Busca::nueva(contrario, n))
 }

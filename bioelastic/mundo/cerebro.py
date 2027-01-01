@@ -269,6 +269,7 @@ from ..dendritas.proyeccion import ProyeccionHebbiana
 from ..dendritas.rala import CapaRala
 from ..dendritas.rate import RateNet
 from .actos import EMPUJON, Actos
+from .busca import Busca
 from .aprendiz import AprendizTresFactores, _Plastica
 from .ramas import Ramas
 from .suficiencia import Suficiencia
@@ -728,6 +729,7 @@ class CerebroTasas(AprendizTresFactores):
         self.rastro, self.camino, self._hubo = float(rastro), deque(), 0
         self._sale = False
         self._tramo, self._spk_actuar = 0.0, 0.0          # practica.py, ahorra
+        self.busca = None                                 # ¿habrá una manera mejor? (busca.py)
         self._limpio = True                               # en lo que va del intento hizo siempre lo que prefería
         self.rastro_malo = bool(rastro_malo)        # también repasa el camino que llevó a lo malo, tanto más cuanto más hacía que no le pasaba
         # media: el premio se siente contra el habitual, así mirar lejos no es sumar lo que siempre cuesta vivir
@@ -843,6 +845,10 @@ class CerebroTasas(AprendizTresFactores):
                     raise ValueError("actos: solo con marco_rama")
                 self.ejes.compara = True
                 self.ram.marco, self.ram.actos = self.ejes, Actos(n_acciones, len(self.ejes.ejes), self.ejes.n, self.ejes.lento, self.ram.tantea)
+            if self.ram.busca:
+                if self.ejes is None or not (self.consecuencia or self.rastro > 0):
+                    raise ValueError("busca: pide marco, que dice qué acto deshace a cuál, y que note las consecuencias")
+                self.busca, self._ve = Busca(n_acciones, self.ejes.contrario, self.ram.busca), np.zeros(self.ejes.n)
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta
@@ -928,6 +934,10 @@ class CerebroTasas(AprendizTresFactores):
             da = da if da > 0.01 * gasto else 0.0
             if da > 3.0 * self.comun:
                 self._hubo = 1 if bien else -1
+                if self.busca is not None:
+                    if self.busca.va and not bien:
+                        self.ram.anota("busca falla")
+                    self.busca.termina(bien)
             self.t_bien += 1
             self.t_mal += 1
             self.fallo += (float(self._hubo < 0) - self.fallo) / self.tau
@@ -1430,6 +1440,8 @@ class CerebroTasas(AprendizTresFactores):
             self.cuenta["novedad"] += self.novedad
         if self.w_des > 0 or self.w_exp > 0:
             self._conocer(xr)
+        if self.busca is not None:
+            self._ve = xr[:self.ejes.n]
         if self.ejes is not None:
             n = self.ejes.ver(xr, self._a_prev, self.plasticidad != "congelada", self.marco_rama and self.sabe)
             self.lugar = self.ejes.lugar
@@ -1668,6 +1680,12 @@ class CerebroTasas(AprendizTresFactores):
         self.cuenta["spk_aprender"] += self.k_spk * spk
         self.cuenta["syn_lectura"] += n
         self.cuenta["repasos_camino"] = self.cuenta.get("repasos_camino", 0) + 1
+
+    @property
+    def _le_sobra(self) -> bool:
+        """Lo que sabe alcanza, no está practicando y casi no tiene hambre: puede buscar algo mejor."""
+        return (self.sabe and self.plasticidad != "congelada" and not self.ram.prueba and (self.ram.practica is None or self.ram.practica.fase is None)
+                and self._E is not None and self._hambre(self._E) <= 0.05)
 
     @property
     def _ahorra(self) -> bool:
@@ -1976,6 +1994,11 @@ class CerebroTasas(AprendizTresFactores):
         pi = np.exp(z)
         pi /= pi.sum()
         a = int(np.searchsorted(np.cumsum(pi), self.rng.random() * (1 - 1e-12)))
+        if self.busca is not None:
+            n = self.busca.pruebas
+            a = self.busca.elige(self._ve, a, self._le_sobra)
+            if self.busca.pruebas > n:
+                self.ram.anota("busca")
         self.pi = pi
         self._limpio = self._limpio and bool(pi[a] >= pi.max())
         if self.pulso_por == "margen":
