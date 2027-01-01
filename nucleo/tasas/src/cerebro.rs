@@ -436,6 +436,8 @@ pub struct Cerebro {
     temp: f64,
     hubo: i8,
     pub adelante: Option<Box<crate::adelante::Adelante>>,
+    /// Solo diagnóstico: mirar adelante está apagado (0) o aprende aunque el resto de la red esté congelada (2). 1: lo de siempre.
+    pub adelante_modo: u8,
     t_bien: u64,
     /// Lo cobrado en este paso sobre lo que está en juego: lo pone el agente.
     pub bien: f64,
@@ -798,6 +800,7 @@ impl Cerebro {
             temp: 1.0,
             hubo: 0,
             adelante: ade,
+            adelante_modo: 1,
             t_bien: 0,
             bien: 0.0,
             t_mal: 0,
@@ -1510,8 +1513,8 @@ impl Cerebro {
         }
         self.v_antes = self.valor;
         self.valor = ddot(&self.wc, &self.phi);
-        let aprende = !self.congelada && !self.sabe();
-        if let Some(q) = self.adelante.as_mut() {
+        let aprende = self.adelante_modo == 2 || !self.congelada && !self.sabe();
+        if let Some(q) = self.adelante.as_mut().filter(|_| self.adelante_modo > 0) {
             let n = q.ver(&self.e[..self.sentidos.len()], self.a_prev, aprende, &self.fx);
             self.syn += n;
             self.cuenta.syn_adelante += n;
@@ -1899,7 +1902,7 @@ impl Cerebro {
             self.cuenta.necesidad_explorar += n;
             self.cuenta.sesgo_explorar += max;
         }
-        if let Some(q) = &self.adelante {
+        if let Some(q) = self.adelante.as_ref().filter(|_| self.adelante_modo > 0) {
             q.prefiere(&mut self.logit);
         }
         if let Some(a) = self.ramas.as_mut().and_then(|r| r.actos.pide()) {
@@ -1995,6 +1998,9 @@ impl Cerebro {
     /// La deja como lo que sabe ahora: despierta, sin aprender nada y sin explorar. Con ramas, lo que sabe incluye recordar.
     pub fn congelar(&mut self, para_examen: bool) {
         self.congelada = true;
+        if para_examen && self.adelante_modo == 2 {
+            self.adelante_modo = 1;
+        }
         if !para_examen {
             return;
         }

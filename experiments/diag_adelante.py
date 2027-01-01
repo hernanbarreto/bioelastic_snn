@@ -1,7 +1,7 @@
 """Mirar adelante (mundo/adelante.py) sobre el candidato (cu_ZL). Diseño: semillas 541000 a 544999; un piloto no confirma nada.
 
     python experiments/diag_adelante.py correr mundo "brazo;..." desde hasta pasos | leer mundo pasos [cuartos]
-Brazos: base; h<distancias>f<fuerza>, por ejemplo h3f30. Mundos: pacman, atrapar, pong, carro, breakout...
+Brazos: base; h<distancias>f<fuerza>, por ejemplo h3f30; con q al final, media vida sin la pieza y después todo lo demás congelado. Mundos: pacman, atrapar, pong, carro, breakout...
 """
 from __future__ import annotations
 
@@ -23,13 +23,16 @@ def brazo(b: str, mundo: str) -> dict:
     k["marco"] = k["marco"] / len(k["marco_ejes"]) if k.get("marco") else 0.0          # con más ejes no pesa más: se reparte
     if b == "base":
         return k
-    h, f = re.fullmatch(r"h(\d+)f([\d.]+)", b).groups()
+    h, f, _ = re.fullmatch(r"h(\d+)f([\d.]+)(q?)", b).groups()
     return {**k, "adelante": int(h), "adelante_fuerza": float(f)}
 
 
 def vida(m: str, b: str, s: int, T: int) -> dict:
-    r = nucleo.vida(m, s, T, cerebro=brazo(b, m), examen=10_000)
-    return {k: r[k] for k in ("episodios", "E_final", "spikes_por_paso", "sinapsis_por_paso", "ramas", "suficiencia") if k in r} | {
+    p = nucleo.pedido(m, s, T, cerebro=brazo(b, m), examen=10_000, serie=T // 10)
+    if b.endswith("q"):                     # la primera mitad de la vida sin mirar adelante; después todo lo demás congelado, y solo eso aprende
+        p["adelante_desde"] = T // 2
+    r = nucleo.vidas([p])[0]
+    return {k: r[k] for k in ("episodios", "E_final", "spikes_por_paso", "sinapsis_por_paso", "ramas", "suficiencia", "serie") if k in r} | {
         "examen": {q: r["examen"][q]["episodios"] for q in ("azar", "mejor")}, "cuenta": {k: r["cuenta"][k] for k in ("syn_adelante", "pasos_sabe")}}
 
 

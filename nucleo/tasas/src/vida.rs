@@ -47,6 +47,9 @@ pub struct ConfVida {
     /// En estudio: `Agente::golpe_corta`.
     #[serde(default)]
     pub golpe_corta: bool,
+    /// Solo diagnóstico: hasta este paso vive sin mirar adelante; desde ahí lo demás queda congelado y solo eso aprende. 0: no.
+    #[serde(default)]
+    pub adelante_desde: u64,
     /// Guarda, paso a paso, acto, spikes, sinapsis, energía y valor (para comparar con la referencia).
     #[serde(default)]
     pub registrar: bool,
@@ -210,7 +213,14 @@ fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones
     let mut desvios: Vec<Value> = Vec::new();
     let modos = std::env::var_os("BIOELASTIC_MODOS").is_some();
     let mut modo: Vec<u8> = Vec::new();
+    if c.adelante_desde > 0 {
+        ag.cerebro.adelante_modo = 0;
+    }
     for t in 1..=c.pasos {
+        if t == c.adelante_desde {
+            ag.cerebro.congelar(false);
+            ag.cerebro.adelante_modo = 2;
+        }
         if mira && hechos != cuantos(&m) {
             hechos = cuantos(&m);
             let (mut q, mut w) = (ag.para_examen(), m.clone());

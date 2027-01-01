@@ -23,7 +23,8 @@ entre 0 y 1. Lo que ve a h pasos pesa el producto de lo que saben todas las dist
 Cómo elige. Cada acto recibe lo que anuncia, en unidades de lo que está en juego (el mayor entre lo que paga un acierto y lo que cuesta un fallo),
 por `fuerza` veces lo que hoy separa al acto que más prefiere del que menos. Si los actos anuncian lo mismo, decide como siempre.
 
-Cada rama guarda lo suyo. Una rama nueva hereda lo que anunciaba la que copia, pero no cuánto le creía: se lo tiene que ganar. En reposo usa y no aprende.
+Cada rama guarda lo suyo. Una rama nueva hereda lo que anunciaba la que copia, pero no cuánto le creía: se lo tiene que ganar. En reposo usa y no
+aprende, pero sigue midiendo cuánto acierta: contar no es aprender.
 Es aprendizaje por diferencias con horizonte fijo (De Asis y otros 2020), con una salida por consecuencia, y su confianza medida.
 """
 from __future__ import annotations
@@ -98,7 +99,7 @@ class Adelante:
         z = -(self.W[on] * x[:, None]).sum(0)
         p = (1.0 / (1.0 + np.exp(z))).reshape(self.H, 2, self.A)
         n = 0
-        if self.antes is not None and aprende:
+        if self.antes is not None:
             on0, x0, p0 = self.antes
             s = 0.0
             for q in x0.tolist():
@@ -119,6 +120,8 @@ class Adelante:
                     m[0] += self.lento * (e * e - m[0])
                     m[1] += self.lento * (d * d - m[1])
                     m[2] += self.lento * d
+                    if not aprende:
+                        continue
                     c = eta * e * x0
                     c *= np.abs(c) >= self.res
                     self.W[on0, (h * 2 + k) * self.A + acto] += c

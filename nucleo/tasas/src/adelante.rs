@@ -137,7 +137,7 @@ impl Adelante {
         fx.exp(&mut self.p);
         self.p.iter_mut().for_each(|p| *p = 1.0 / (1.0 + *p));
         let mut n = 0u64;
-        if self.hay && aprende {
+        if self.hay {
             let s = self.on0.iter().fold(0.0, |s, (_, x)| s + x * x);
             let eta = self.eta * MEDIO / (MEDIO + s);
             for h in 0..self.h {
@@ -158,6 +158,9 @@ impl Adelante {
                     m[0] += self.lento * (e * e - m[0]);
                     m[1] += self.lento * (d * d - m[1]);
                     m[2] += self.lento * d;
+                    if !aprende {
+                        continue;
+                    }
                     let c = eta * e;
                     for (i, x) in &self.on0 {
                         let c = c * x;
