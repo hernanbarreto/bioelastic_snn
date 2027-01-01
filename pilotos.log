@@ -22,3 +22,7 @@
 08:45 ESPERA prueba_orden
 08:46 ESPERA adelante-tanda2
 08:51 ESPERA a5b7_actos_por_rama
+08:52 FIN invertir (0)
+08:52 CORRE grupo
+08:55 ESPERA invertir2
+08:58 ESPERA v080_pruebas1
