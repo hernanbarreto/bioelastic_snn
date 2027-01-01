@@ -1,0 +1,12 @@
+acrobot, lenta: hr_todo 71 contra hr 67 de 600: +0.7 puntos [-3.1, +4.4], solo 53 y 49, p 0.767
+acrobot, sostiene: hr_todo 579 contra hr 568 de 600: +1.8 puntos [-0.8, +4.5], solo 31 y 20, p 0.161
+acrobot, retorno: hr_todo -106.3 contra hr -106.7, mejora +0.4 [-2.8, +3.5]
+acrobot, domina: hr_todo 4944.3 contra hr 4992.0, mejora +47.8 [-156.0, +251.5]
+acrobot, lenta: desvia 53 contra hr 67 de 600: -2.3 puntos [-6.2, +1.5], solo 46 y 60, p 0.206
+acrobot, sostiene: desvia 585 contra hr 568 de 600: +2.8 puntos [+0.3, +5.3], solo 31 y 14, p 0.016
+acrobot, retorno: desvia -104.1 contra hr -106.7, mejora +2.6 [-0.7, +5.9]
+acrobot, domina: desvia 5033.7 contra hr 4992.0, mejora -41.7 [-232.9, +149.6]
+acrobot, lenta: desvia 53 contra hr_todo 71 de 600: -3.0 puntos [-6.8, +0.8], solo 43 y 61, p 0.095
+acrobot, sostiene: desvia 585 contra hr_todo 579 de 600: +1.0 puntos [-1.2, +3.2], solo 20 y 14, p 0.392
+acrobot, retorno: desvia -104.1 contra hr_todo -106.3, mejora +2.2 [-0.5, +5.0]
+acrobot, domina: desvia 5033.7 contra hr_todo 4944.3, mejora -89.4 [-308.3, +129.4]
