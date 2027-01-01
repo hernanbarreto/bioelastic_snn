@@ -8,6 +8,7 @@ Regla: DOS mediciones largas a la vez, no más. Pensar, leer y escribir no ocupa
 | Orden | Medición | Quién | Para qué |
 |---|---|---|---|
 | 10 | por qué la 0.7.0 perdió estabilidad (Acrobot, MountainCar) | a5b7 | arreglarlo en la versión que sigue |
+| 15 | el empujón al acto opuesto menos usado mientras nace (Acrobot), sobre el candidato | a0bd | que no se trabe desde el comienzo |
 | 20 | la idea central: siempre abierta contra la vigente | aa3dc | la hipótesis del proyecto |
 | 30 | dos redes en el mismo mundo, y el segundo intento temprano | a0bd | eficiencia y competencia |
 | 40 | el premio hasta las ocultas en Breakout, sobre la 0.7.0 | a7bef | el juego que no resuelve |
