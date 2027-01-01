@@ -406,6 +406,11 @@ impl Actos {
     }
 
     /// Lo que sigue es nuevo para ella.
+    /// Sabe qué esperar de sus actos, vio algún efecto desde que abrió la rama, y todavía no junta los veinte con que decide.
+    pub fn juntando(&self) -> bool {
+        self.sabe && !self.ultimos.is_empty() && self.ultimos.len() < VEINTE
+    }
+
     pub fn estrena(&mut self, mide: bool, calla: bool) {
         if mide {
             self.marca.fill(0.0);

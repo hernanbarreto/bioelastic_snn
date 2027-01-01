@@ -409,6 +409,8 @@ pub struct Ramas {
     pub actual: Option<usize>,
     pub rev_nuevo: bool,
     rev_pend: bool,
+    rev_desc: Vec<usize>,
+    rev_ajena: bool,
     pub rev_ya: bool,
     rev_f: std::collections::BTreeMap<usize, (Vec<f64>, Vec<f64>)>,
     rev_habia: Option<(usize, Vec<f64>, f64, u64)>,
@@ -562,6 +564,8 @@ impl Ramas {
             actual: None,
             rev_nuevo: false,
             rev_pend: false,
+            rev_desc: Vec::new(),
+            rev_ajena: false,
             rev_ya: false,
             rev_f: Default::default(),
             rev_habia: None,
@@ -1078,11 +1082,12 @@ impl Ramas {
             return;
         }
         self.extrana = 0;
+        self.rev_ajena = false;
         self.lineas.iter_mut().zip(x).zip(&mut self.nuevas_l).for_each(|((l, x), n)| *l |= std::mem::take(n) || *x > 0.0);
     }
 
     fn ajena(&self) -> bool {
-        self.nunca_visto && self.pide > 0 && self.extrana >= self.pide
+        self.nunca_visto && (self.rev_ajena || self.pide > 0 && self.extrana >= self.pide)
     }
 
     /// ¿Esa guardada vio alguna vez algo de lo que se ve ahora? Si no, a prueba no puede servir. Solo se pregunta si esto es de otra situación.
@@ -1144,6 +1149,14 @@ impl Ramas {
 
     fn recordar(&mut self, v: &mut Vivos, suf: &mut Suficiencia) -> usize {
         self.vio_otra = std::mem::take(&mut self.por_ver);
+        // diagnóstico: falló, y de lo que ve ahora no conoce nada. No hace falta esperar más para buscar entre lo guardado
+        if crate::rev::llave("ya") && self.nunca_visto && suf.fallo && self.extrana > 0 {
+            self.rev_ajena = true;
+            self.cerca.iter_mut().zip(&self.xn).for_each(|(c, x)| *c = *x as f64);
+            self.corta.clone_from(&self.cerca);
+            self.vio_otra = true;
+            crate::rev::mas("busca ya", 1.0);
+        }
         self.cola = if self.reconoce == Reconoce::Ver && self.salida > 0 {
             // salió de lo suyo y falló antes de poder decir de quién es lo que ve: las que se guardaron viendo otra cosa
             self.ordenar(self.r.iter().copied().filter(|&i| !self.igual_a_lo_conocido(i)).collect())
@@ -1176,7 +1189,9 @@ impl Ramas {
         self.van = 0.0;
         if self.reconoce == Reconoce::Ver {
             // las que se guardaron viendo esto; si ninguna, las que dejó `recordar`
-            let probada = |i: usize| self.vino == Some(i) || self.aguante.iter().any(|q| q.1 == i);
+            // diagnóstico (noins): lo que ya se probó y no servía mientras aprende esto no se prueba otra vez, salvo que sea a la que se parece lo que ve ahora
+            let avisada = self.aviso.map(|a| a.0);
+            let probada = |i: usize| self.vino == Some(i) || self.aguante.iter().any(|q| q.1 == i) || avisada != Some(i) && self.rev_desc.contains(&i);
             let c: Vec<usize> = self.r.iter().copied().filter(|&i| !probada(i) && self.normal(&self.cerca, i)).collect();
             self.cola = if c.is_empty() { self.cola.iter().copied().filter(|&i| !probada(i) && self.conoce(i)).collect() } else { self.entre_iguales(c) };
             if self.cola.is_empty() {
@@ -1283,7 +1298,15 @@ impl Ramas {
         let es_suya = es_suya && self.dejada == Some(mejor);
         let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor));
         self.actual = sigue.then_some(mejor);
+        self.rev_ajena = false;
         self.rev_pend = !sigue;
+        if crate::rev::llave("noins") {
+            for q in &self.aguante {
+                if !self.rev_desc.contains(&q.1) && q.1 != mejor {
+                    self.rev_desc.push(q.1);
+                }
+            }
+        }
         self.rev_nuevo = !sigue && !self.r.iter().any(|&i| self.normal(&self.cerca, i));
         let habia = self.rev_habia.take().filter(|h| sigue && vuelve && h.0 == mejor && crate::rev::llave("piso"));
         if self.mapas && !sigue {
@@ -1408,7 +1431,12 @@ impl Ramas {
         }
         // diagnóstico: mientras aprende, después de la primera búsqueda, no vuelve a buscar
         let firme = crate::rev::llave("firme") && !self.prueba && !antes && !sabe && self.historia.iter().any(|h| h.1 == "aprende");
-        let aviso = if self.contrasta && !firme { self.avisa() } else { None };
+        // diagnóstico (pac): recién abierta, mientras junta los veinte efectos que dicen qué hacen sus actos, la vista sola no la cambia
+        let junta = crate::rev::llave("pac") && self.actos.juntando();
+        let aviso = if self.contrasta && !firme && !junta { self.avisa() } else { None };
+        if sabe || self.ajena() {
+            self.rev_desc.clear();
+        }
         let ajena = !firme && self.ajena() && suf.premio > 0.0 && !self.prueba && (self.actual.is_some() || antes || self.abre >= self.cada);
         if ajena {
             self.historia.push((self.t, "nada conocido", -1));
@@ -1524,7 +1552,11 @@ impl Ramas {
             let lejos = self.salida > 0 || propio && self.contadas >= self.minimo && parecido(&self.cerca, &self.propio) < self.piso;
             self.lejos = if lejos { self.lejos + 1 } else { 0 };
             self.fuera = if matches!(self.reconoce, Reconoce::Previo | Reconoce::Ahora) && self.salio() { self.fuera + 1 } else { 0 };
-            if (self.lejos >= 2 || self.fuera >= 2) && !firme {
+            let nada = crate::rev::llave("noins") && !self.rev_desc.is_empty() && self.r.iter().all(|i| Some(*i) == self.actual || self.rev_desc.contains(i));
+            if nada && self.lejos >= 2 {
+                crate::rev::mas("no insiste", 1.0);
+            }
+            if (self.lejos >= 2 || self.fuera >= 2) && !firme && !nada {
                 let entero = suf.propio && suf.quieto && self.foto.is_some();
                 let m = if entero { self.mejor_momento(v, suf) } else { self.guardar(v, false) };
                 self.dejada = self.actual.filter(|_| !entero);
