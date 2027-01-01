@@ -6,6 +6,12 @@
   "leyenda": "Últimos 4 000 pasos: 28 llegadas, 0 fallos. Terminan sin fallos 275 de 300 vidas."
  },
  {
+  "juego": "pong",
+  "titulo": "Pong",
+  "semilla": 518810,
+  "leyenda": "Dificultad fija: 15 devoluciones, 0 fallos. Niveles 4, 8 y 12: 29 y 4. Nivel 16, el último: 7 y 6."
+ },
+ {
   "juego": "cartpole",
   "titulo": "CartPole",
   "semilla": 516000,
@@ -36,6 +42,12 @@
   "leyenda": "Atrapar, sin aviso. Al invertirse, 25 aciertos y 0 fallos; al volver, 25 y 0."
  },
  {
+  "juego": "elegir",
+  "titulo": "Elegir qué sirve",
+  "semilla": 519148,
+  "leyenda": "Vivió Atrapar y después Esquivar, que pide lo contrario. Llega a Atrapar en líneas nuevas: 13 aciertos y 17 fallos; lo domina en 198 intentos."
+ },
+ {
   "juego": "vuelta",
   "titulo": "Vuelven los tres juegos",
   "semilla": 500016,
@@ -48,9 +60,33 @@
   "leyenda": "Al cerrar cada tarea: Atrapar, 15 aciertos y 0 fallos; CartPole, 6 y 2; Pong, 12 y 0."
  },
  {
+  "juego": "reglas",
+  "titulo": "Pong con reglas cambiadas",
+  "semilla": 519271,
+  "leyenda": "Ya dominada la regla nueva, 9 devoluciones y 0 fallos; al volver a la original, 14 y 0."
+ },
+ {
   "juego": "w4",
   "titulo": "Supervivencia",
   "semilla": 511113,
   "leyenda": "30 000 pasos con reglas que cambian: energía y acierto al anticipar. Llegan al final 97.2 % de 3 000 vidas."
+ },
+ {
+  "juego": "buscar",
+  "titulo": "Buscar un blanco",
+  "semilla": 518560,
+  "leyenda": "Últimos 450 pasos: 50 aciertos, 0 fallos. Media final, 0.986."
+ },
+ {
+  "juego": "esquivar",
+  "titulo": "Esquivar",
+  "semilla": 518713,
+  "leyenda": "Últimos 450 pasos: 50 aciertos, 0 fallos. Media final, 0.999."
+ },
+ {
+  "juego": "breakout",
+  "titulo": "Breakout de MinAtar",
+  "semilla": 519368,
+  "leyenda": "No lo resuelve. Últimos 450 pasos: 39 ladrillos, 2 pelotas perdidas. Media por episodio, 7.9; el muro tiene 30."
  }
 ]

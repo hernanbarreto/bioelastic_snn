@@ -6,8 +6,6 @@ La 0.8.0 contra la 0.7.0, de a pares con la misma semilla y con semillas nuevas.
 
 La diferencia es la 0.8.0 menos la 0.7.0, con IC del 97.5 %. En negrita, el valor que gana de forma demostrada; la fila entera, donde la 0.8.0 pierde.
 
-**[falta: montana_lenta]** Esos mundos no cerraron. Cada uno se agrega con todas sus vidas.
-
 | Mundo | Medida | Pares | 0.8.0 | 0.7.0 | Diferencia |
 |---|---|---|---|---|---|
 | W4, supervivencia | mueren | 3000 | 0.028 | 0.027 | +0.000 [−0.009, 0.010] |
@@ -29,6 +27,11 @@ La diferencia es la 0.8.0 menos la 0.7.0, con IC del 97.5 %. En negrita, el valo
 | MountainCar | acierto en el último quinto | 300 | 0.9970 | 0.9959 | +0.0010 [−0.0023, 0.0043] |
 | MountainCar | examen final | 300 | 0.9773 | 0.9789 | −0.0016 [−0.0076, 0.0043] |
 | MountainCar | retorno final | 300 | −133.6 | −133.5 | −0.1 [−0.8, 0.6] |
+| MountainCar lento | pasos en dominarlo | 40 | 31 002 | 31 235 | −233 [−778, 311] |
+| MountainCar lento | terminan sin fallar | 40 | 0.775 | 0.650 | +0.125 [−0.099, 0.349] |
+| MountainCar lento | acierto en el último quinto | 40 | 0.9898 | 0.9895 | +0.0003 [−0.0115, 0.0122] |
+| MountainCar lento | examen final | 40 | 0.8510 | 0.8230 | +0.0280 [−0.0388, 0.0947] |
+| MountainCar lento | retorno final | 40 | −562.2 | −559.2 | −2.9 [−19.0, 13.1] |
 | Atrapar | pasos en dominarlo | 300 | 2 026 | 2 040 | −15 [−30, 1] |
 | Atrapar | terminan sin fallar | 300 | **0.603** | 0.003 | +0.600 [0.536, 0.664] |
 | Atrapar | acierto en el último quinto | 300 | **0.9959** | 0.9903 | +0.0056 [0.0044, 0.0068] |
