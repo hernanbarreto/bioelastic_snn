@@ -1,0 +1,208 @@
+{
+ "experimento": "la cuna: mientras nunca supo nada, de dos actos opuestos el que menos usó recibe un empujón (cuna de cerebro.py), sobre el candidato QMSAVC con despierta",
+ "cuando": "2026-12-31, antes de correr ninguna vida en estas semillas",
+ "por_que": "en Acrobot, las vidas que se traban lejos de la mejor solución empujan para un solo lado y descansan; se decide entre los pasos 2 000 y 10 000, mucho antes de que sepa nada. El empujón es la mitad del logaritmo de cuántas veces más usó un acto que su opuesto; parejos, nada; termina la primera vez que lo que sabe alcanza. No tiene ningún número elegido",
+ "brazos": {
+  "sale": "el candidato: QMSAVC y despierta",
+  "cuna": "el candidato con el empujón entre opuestos",
+  "todos": "control: el mismo empujón parejo entre los tres actos, sin mirar cuáles se oponen"
+ },
+ "lo_que_se_leyo_antes": {
+  "0.7.0, Acrobot, 120 vidas 141600 a 141719": "trabadas 14 a 1; fallos al nacer 4.4 a 2.9; pasos por llegada 128.0 a 114.5",
+  "0.7.0, las demás": "Atrapar 30, Pong 12, MountainCar 20, CartPole 30: sin diferencia demostrada, todas dominan igual",
+  "candidato, Acrobot, 47 vidas 141600 en adelante": "trabadas 3 a 0; fallos 4.4 a 3.2; pasos por llegada 109.4 a 106.6 [-9.1, +3.5]. La 0.7.0 en las mismas: 4 trabadas. El candidato casi no cambia este problema: no se cruzan",
+  "candidato, Atrapar con viento, 20 vidas 166000 a 166019": "sin diferencia demostrada: acierto final 0.987 a 0.985, sostienen 14 y 13, domina 7 147 y 7 475; no dan por sabido 3 y 6 de 20. Con las primeras 8 vidas parecía dañar y con 20 no: por eso van 200. En contra: el examen final baja 0.036 sin demostrarse"
+ },
+ "mundos": {
+  "acrobot": {
+   "semillas": [
+    470000,
+    470300
+   ],
+   "brazos": [
+    "sale",
+    "cuna",
+    "todos"
+   ],
+   "ampliacion": [
+    470300,
+    470600
+   ]
+  },
+  "atrapar_viento": {
+   "semillas": [
+    470600,
+    470800
+   ],
+   "brazos": [
+    "sale",
+    "cuna",
+    "todos"
+   ],
+   "ampliacion": [
+    470800,
+    471000
+   ]
+  },
+  "atrapar": {
+   "semillas": [
+    471000,
+    471200
+   ],
+   "brazos": [
+    "sale",
+    "cuna",
+    "todos"
+   ],
+   "ampliacion": [
+    471200,
+    471400
+   ]
+  },
+  "carro": {
+   "semillas": [
+    471400,
+    471600
+   ],
+   "brazos": [
+    "sale",
+    "cuna"
+   ],
+   "ampliacion": [
+    471600,
+    471800
+   ]
+  },
+  "montana": {
+   "semillas": [
+    471800,
+    471900
+   ],
+   "brazos": [
+    "sale",
+    "cuna"
+   ],
+   "ampliacion": [
+    471900,
+    472000
+   ]
+  },
+  "pong": {
+   "semillas": [
+    472000,
+    472200
+   ],
+   "brazos": [
+    "sale",
+    "cuna"
+   ],
+   "ampliacion": [
+    472200,
+    472400
+   ]
+  },
+  "familia": {
+   "semillas": [
+    472400,
+    472600
+   ],
+   "brazos": [
+    "sale",
+    "cuna"
+   ],
+   "ampliacion": [
+    472600,
+    472800
+   ]
+  },
+  "familia_muda": {
+   "semillas": [
+    472800,
+    473000
+   ],
+   "brazos": [
+    "sale",
+    "cuna"
+   ],
+   "ampliacion": [
+    473000,
+    473200
+   ]
+  },
+  "familia_espejo": {
+   "semillas": [
+    473200,
+    473400
+   ],
+   "brazos": [
+    "sale",
+    "cuna"
+   ],
+   "ampliacion": [
+    473400,
+    473600
+   ]
+  },
+  "secuencia": {
+   "semillas": [
+    473600,
+    473800
+   ],
+   "brazos": [
+    "sale",
+    "cuna"
+   ],
+   "ampliacion": [
+    473800,
+    474000
+   ]
+  },
+  "buscar": {
+   "semillas": [
+    474000,
+    474060
+   ],
+   "brazos": [
+    "sale",
+    "cuna"
+   ],
+   "ampliacion": [
+    474060,
+    474120
+   ]
+  },
+  "w4": {
+   "semillas": [
+    474200,
+    474300
+   ],
+   "brazos": [
+    "sale",
+    "cuna"
+   ]
+  }
+ },
+ "medidas": {
+  "trabada": "Acrobot: la mediana de pasos de sus llegadas en el último tercio de la vida pasa de 130",
+  "pasos_por_llegada": "Acrobot: todos los pasos de la vida sobre las llegadas, incluidos los intentos fallidos",
+  "alcanza": "en qué paso da por sabido por primera vez; la vida entera si nunca",
+  "sabe": "el examen congelado al terminar",
+  "final ...": "en las familias y la secuencia, el sabe_final de cada juego"
+ },
+ "principales": {
+  "trabadas": "Acrobot: cuna tiene menos que sale; prueba del signo de una cola entre los pares que difieren, p de 0.0125 o menos",
+  "vida_entera": "Acrobot: pasos_por_llegada no es peor, es decir el intervalo del 97.5 % de la diferencia no pasa de +2 % de sale; es ganancia si excluye el 0 por debajo"
+ },
+ "no_se_puede_perder": {
+  "en": "acrobot (acierto_final, sabe, retorno, fallos), atrapar, atrapar_viento, carro, montana, pong, familia, familia_muda, familia_espejo, secuencia y buscar: domina, llega, acierto_final, sabe y cada «final juego»",
+  "dano": "regla 9: pérdida demostrada al 97.5 % y además de 10 % o más, o en una proporción, que lo que falla crezca la mitad o más",
+  "perdida_chica": "una pérdida demostrada que no llega a daño se informa como pérdida y se pesa por la regla 13",
+  "duda": "si la media está del lado malo, no está demostrada y es de tamaño de daño, se corre la ampliación de ese mundo, una sola vez, y decide el conjunto"
+ },
+ "caso_dificil": "atrapar_viento: el viento corre la paleta a la izquierda un paso de cada dos y seguir a la pelota pide ir a la derecha más de cuatro veces por cada una a la izquierda. El empujón no puede impedir aprenderlo: además de lo anterior, las vidas que nunca lo dan por sabido no pueden ser más de forma demostrada (prueba del signo, 0.0125), y si son más sin demostrarse, ampliación",
+ "control": "todos se compara con sale y con cuna en Acrobot, Atrapar y Atrapar con viento. Si todos da lo mismo que cuna en los tres, saber qué actos se oponen no aporta y se informa; no decide la entrada, salvo que sea mejor que cuna en Acrobot sin dañar nada: entonces se confirma aparte",
+ "w4": "no hay actos opuestos y la pieza no existe: las 100 vidas tienen que ser idénticas. Si una difiere, no entra y se busca por qué",
+ "que_entra": "cuna entra a la versión que sigue si cumple las dos principales, w4 es idéntica y ninguna de las que no se pueden perder tiene daño. Si solo gana una principal sin dañar, se informa y lo resuelve la regla 13",
+ "miradas": "dos como mucho: la tanda y, donde haya duda, su ampliación. Ningún mundo se lee hasta que esté completo, y no se corrige ningún criterio después de leer",
+ "orden": "w4, acrobot, atrapar_viento, atrapar, y después el resto"
+}
