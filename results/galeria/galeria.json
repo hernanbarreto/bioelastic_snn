@@ -82,5 +82,11 @@
   "titulo": "Esquivar",
   "semilla": 518713,
   "leyenda": "Últimos 450 pasos: 50 aciertos, 0 fallos. Media final, 0.999."
+ },
+ {
+  "juego": "breakout",
+  "titulo": "Breakout de MinAtar",
+  "semilla": 519368,
+  "leyenda": "No lo resuelve. Últimos 450 pasos: 39 ladrillos, 2 pelotas perdidas. Media por episodio, 7.9; el muro tiene 30."
  }
 ]

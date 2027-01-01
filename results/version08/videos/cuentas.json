@@ -381,5 +381,27 @@
     0
    ]
   ]
+ },
+ "breakout": {
+  "semilla": 519368,
+  "archivo": "breakout_v080_s519368.mp4",
+  "segundos": 57.0,
+  "etapas": [
+   [
+    "Inicio",
+    2,
+    6
+   ],
+   [
+    "Aprendizaje",
+    5,
+    2
+   ],
+   [
+    "Final de la vida",
+    39,
+    2
+   ]
+  ]
  }
 }
