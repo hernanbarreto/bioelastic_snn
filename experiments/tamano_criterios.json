@@ -1,0 +1,21 @@
+{
+ "cuando": "2026-12-31, después de un piloto de una vida por caso (la primera semilla de cada juego, que no entra acá) y antes de correr las demás",
+ "pregunta": "¿Con más neuronas aprende más rápido sin tocar ningún número? ¿Las paga igual una capa que dos?",
+ "vidas": {
+  "carro": 99,
+  "acrobot": 80,
+  "montana": 80,
+  "breakout": 29
+ },
+ "semillas": "las que siguen a 141400, 141600, 142000 y 140300: ya leídas con 32-32 en la 0.7.0, sin leer con otro tamaño. Orienta: no es una confirmación",
+ "medidas": {
+  "principal": "pasos hasta dominar (Breakout: hasta 3 ladrillos de promedio en 100 intentos; la vida entera si no llega)",
+  "acompañan": "cuántas llegan, acierto final, lo que sabe congelada, ladrillos, energía por paso, sinapsis por paso y procesador por vida"
+ },
+ "intervalo": "98.75 % por remuestreo de las parejas (cuatro juegos)",
+ "escala_sin_tocar": "64-64 contra 32-32 llega antes, con el intervalo entero a favor, en dos juegos o más, sin intervalo en contra en ninguno en pasos, acierto final ni ladrillos; y 128-128 contra 64-64 sin intervalo en contra en ninguno",
+ "escala_con_el_precio": "lo mismo, pero solo se cumple en los brazos a precio parejo: lo que frena es lo que cuesta la red en el mundo y no cómo aprende",
+ "no_escala": "ninguna de las dos. Se dice desde qué tamaño empeora y qué medida se mueve primero",
+ "capas": "64 contra 32-32, y 128 contra 64-64: con las mismas neuronas, si el intervalo no deja afuera el 0 no se distingue dos de una",
+ "prediccion": "32-32 le gana a 16-16. 64-64 a precio parejo le gana a 32-32 en CartPole. 128-128 al precio de siempre empeora en MountainCar, porque gastar más deja la reserva vacía. Una capa y dos no se distinguen, salvo quizá en Breakout"
+}
