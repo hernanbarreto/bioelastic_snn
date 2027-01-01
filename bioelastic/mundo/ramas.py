@@ -170,7 +170,7 @@ class Ramas:
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
                  mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
-                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False, sin_dudas: bool = False, mide: bool = False, calla: bool = False):
+                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False, sin_dudas: bool = False, mide: bool = False, calla: bool = False, mira: bool = False, limpia: bool = False):
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -201,6 +201,13 @@ class Ramas:
         # cambiaron. Todavía no hay un antes con qué comparar. Reemplaza a sin_dudas
         # calla: lo que empieza a aprender no cree que sus actos cambiaron hasta que lo que sabe alcance: todavía no hay un antes con qué comparar
         self.mide, self.calla = bool(mide), bool(calla)
+        # mira: solo si empezó a buscar porque lo que ve es otra cosa, y no es lo normal de ninguna guardada. Si buscó porque falló en lo que conoce, lo que pudo
+        # cambiar es su cuerpo, y ahí no conviene esperar para notarlo. Jugando al revés también ve otra cosa: por eso no alcanza con mirar
+        self.por_ver = self.vio_otra = False
+        # limpia: para creer que sus actos cambiaron mira el final más largo que el cambio explica bien. Lo primero que ve en otro mundo, donde empieza en otro
+        # lugar, no lo explica ningún acto: quedaba entre lo último y no la dejaba creer en un cambio verdadero hasta veinte vistas después
+        self.limpia = bool(limpia)
+        self.mira = bool(mira)
         self.mapas, self.mios, self.puesta = bool(mapas), None, None
         self.origen, self.base = bool(origen), None     # la rama guarda el mapa con que aprendió, no el de después de notar un cambio (actos.py)
         self.cuerpo = bool(cuerpo)              # qué hace cada acto es del cuerpo de ahora, y no de cada rama (actos.py)
@@ -559,7 +566,9 @@ class Ramas:
             self.puesta, self.mios = None, [list(self.actos.mapa)]
             if self.sin_dudas:
                 self.actos.otros = []
-            self.actos.estrena(self.mide, self.calla)
+            # lo notó por lo que ve, y eso no es lo normal de ninguna guardada
+            nuevo = not self.mira or (self.vio_otra and not any(self._normal(self.cerca, r) for r in self.R))
+            self.actos.estrena(self.mide and nuevo, self.calla and nuevo)
 
     def _usar(self, r: Rama) -> None:
         """Sirvió: una vez por cada tramo que estuvo abierta, con el último paso del tramo."""
@@ -614,6 +623,7 @@ class Ramas:
 
     # ------------------------------------------------------------------ recordar
     def _recordar(self, suf) -> int:
+        self.vio_otra, self.por_ver = self.por_ver, False
         c = self.R
         if self.reconoce == "ver":              # si salió de lo suyo, las que se guardaron viendo otra cosa
             c = [r for r in self.R if not self._igual(r)] if self.salida else [r for r in self.R if self._conoce(r)] if self.vieron and self._ajena() else []
@@ -711,6 +721,7 @@ class Ramas:
 
     def _cambio(self, suf, antes: bool) -> int:
         """Lo que se ve es de otra: cambió el desafío, y no hizo falta fallar."""
+        self.por_ver = True
         n = 0
         aviso = self._avisa() if self.contrasta else None
         if aviso is not None:
