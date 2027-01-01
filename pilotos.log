@@ -127,3 +127,7 @@
 12:34 FIN invertir_repite (124)
 12:34 CORRE pongE_a
 12:34 ESPERA invertir_w4
+12:45 ESPERA grupo
+12:45 FIN pongE_a (0)
+12:45 CORRE pongE_b
+12:45 ESPERA grupo_igualdad

@@ -10,3 +10,5 @@ retencion, semilla 517467, n 300, diez de diez al volver 293 55 s [(('CartPole, 
 acrobot, semilla 517885, criterio en el paso 4 839, n 300, sin fallos al final 282 56 s [(('Inicio', 0.0), (0, 0)), (('Aprendizaje', 5.6), (1, 0)), (('Dominado', 11.1), (20, 0))] /home/claude/wt/videos08/results/version08/videos/acrobot_v080_s517885.mp4
 12:29 mountaincar
 mountaincar, semilla 517987, criterio en el paso 10 480, n 300, sin fallos al final 275 53 s [(('Inicio', 0.0), (0, 2)), (('Aprendizaje', 4.5), (1, 1)), (('Dominado', 8.9), (28, 0))] /home/claude/wt/videos08/results/version08/videos/mountaincar_v080_s517987.mp4
+12:45 atrapar
+atrapar, semilla 518307, criterio en el paso 1 935, n 300, sin fallos al final 181 54 s [(('Inicio', 0.0), (1, 4)), (('Aprendizaje', 4.5), (3, 2)), (('Dominado', 9.0), (50, 0))] /home/claude/wt/videos08/results/version08/videos/atrapar_v080_s518307.mp4
