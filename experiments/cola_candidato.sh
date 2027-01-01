@@ -7,5 +7,5 @@ guardar() { git add results/candidato; git commit -qm "Candidato: vidas de la co
 ( while sleep 1800; do guardar; done ) & g=$!
 trap 'kill $g; guardar' EXIT
 O=$(python3 -c "import json;print(','.join(json.load(open('experiments/candidato_criterios.json'))['orden']))")
-nice -n 1 python experiments/exp_candidato.py correr "${1:-$O}"
+python experiments/exp_candidato.py correr "${1:-$O}"
 echo "TERMINO"

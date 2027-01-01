@@ -182,5 +182,12 @@
  "espejo": "si queda una pérdida en el tramo de 40, se decide con la vida entera del espejo y no con ese tramo solo",
  "readme": "de estas mismas vidas salen los valores del candidato para las secciones 4.1 a 4.5. Los bancos de imágenes de la 5 no tienen actos ni energía: el examen y el mapa no actúan; se comprueba con vidas idénticas y no se miden de nuevo",
  "integracion": "antes de publicar, agent/v070-conjunta con el interruptor en esta forma tiene que dar estas mismas vidas, al menos 10 por mundo",
- "miradas": "una por mundo, con todas sus vidas. Ninguna semilla se agrega, salvo la duda de W4. Ningún criterio se corrige después de leer"
+ "miradas": "una por mundo, con todas sus vidas. Ninguna semilla se agrega, salvo la duda de W4. Ningún criterio se corrige después de leer",
+ "commit": "cada vida guarda en _commit el último commit que tocó el código; en elegir, results/candidato/corridas.log",
+ "enmienda_1": {
+  "cuando": "2027-01-01, con W4 a medio correr y sin leer, y antes de la primera vida de cualquier otro mundo",
+  "que": "el examen congelado es el que publica la 0.7.0 (examen_percibe_criterios.json): la copia no aprende pero sigue anotando qué líneas se encienden juntas. Vale para los dos brazos y para todos los mundos con examen",
+  "por_que": "la rama del candidato salió antes de esa corrección, y con la forma vieja estos números no servirían para el README. La vida no cambia: se comprobó en vidas ya leídas que las fases y los avisos son idénticos",
+  "no_cambia": "ningún criterio, mundo ni semilla. W4 no tiene examen"
+ }
 }

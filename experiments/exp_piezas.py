@@ -75,7 +75,7 @@ def leer(m: str) -> None:
 def identicas(m: str) -> None:
     """Donde la pieza no tiene qué hacer, las vidas tienen que ser las mismas. Si una difiere, se detiene."""
     v = {c: [json.loads((E.SAL / m / c / f"s{s}.json").read_text()) for s in E.semillas(m)] for c in E.B.values()}
-    a, b = v.values()
+    a, b = ([{k: w for k, w in r.items() if k != "_commit"} for r in x] for x in v.values())
     malas = [s for s, x, y in zip(E.semillas(m), a, b) if x != y]
     print(f"{m}: {len(a) - len(malas)} de {len(a)} vidas idénticas", malas[:10])
     if malas:
@@ -85,6 +85,8 @@ def identicas(m: str) -> None:
 if __name__ == "__main__":
     que, pieza = sys.argv[1:3]
     M = preparar(pieza)
+    if que in ("correr", "probar"):
+        E.firmar()                          # con qué código, y con el examen con que se publicó la 0.8.0
     if que == "probar":
         E.SAL = Path("/tmp/probar_piezas") / pieza
         E.CR["mundos"].update({m: [166000, 166002] for m in M})
