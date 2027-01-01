@@ -11,6 +11,7 @@ pon "experiments/exp_rival.py" 12
 pon "experiments/exp_marca.py" 10
 pon "experiments/diag_cuerpo.py" 5
 pon "experiments/exp_examen_sabe.py" 2
+pon "experiments/exp_candidato.py" 0          # carril A: el candidato
 pon "experiments/exp_examen_mapa.py" 0        # la versión que sigue, primero
 pon "experiments/diag_invertido.py|invp/ctl.sh" 12
 pon "experiments/exp_version07.py" 5
