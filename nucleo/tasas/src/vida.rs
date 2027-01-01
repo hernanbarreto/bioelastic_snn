@@ -536,6 +536,9 @@ pub fn correr_w4(c: ConfVidaW4, fx: Funciones) -> Result<Value, String> {
         "serie_act": serie_act, "cambios": cambios, "flujos": m.flujos, "flujos_destete": destete, "cuenta": cer.cuenta,
         "sueno": resumen_sueno(cer), "pasos_acotados": cer.acotados(),
     });
+    if let Some(q) = cer.sobre_invertir() {
+        r["invierte"] = q;
+    }
     if desvio {
         r["desvios"] = json!(desvios);
     }
