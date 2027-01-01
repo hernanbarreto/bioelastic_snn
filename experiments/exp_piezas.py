@@ -1,6 +1,6 @@
 """Confirmar piezas sobre la versión vigente: los brazos, los mundos y las semillas los dicen los criterios, y acá no se decide nada.
 
-    BIOELASTIC_NUCLEO=1 python experiments/exp_piezas.py criterios.json correr|leer|actua mundo,...
+    BIOELASTIC_NUCLEO=1 python experiments/exp_piezas.py criterios.json correr|leer|actua mundo,... [nivel]
 
 En los criterios: salida, la carpeta bajo results/; brazos, por nombre, los argumentos del cerebro ({} es la vigente); compara, los pares [con, contra]; y por mundo
 semillas, ampliacion si la hay, y brazos si no van todos. actua: con 10 semillas de diseño, en qué brazos cambia alguna vida; donde no cambia ninguna no hace falta medir.
@@ -15,11 +15,12 @@ from pathlib import Path
 
 import mundos as M  # noqa: I001  primero: prepara el entorno del núcleo antes de NumPy
 import exp_candidato as E
+import mundos_e2  # noqa: F401  los mundos propios de las piezas
 import numpy as np
 
 CR = json.loads(Path(sys.argv[1]).read_text()) if len(sys.argv) > 1 and sys.argv[1].endswith(".json") else {"brazos": {}, "mundos": {}, "salida": "nada"}
 SAL = M.X.RAIZ / "results" / CR["salida"]
-NIVEL = CR.get("nivel", 0.975)
+NIVEL = float(sys.argv[4]) if len(sys.argv) > 4 else CR.get("nivel", 0.975)
 M.CONDICIONES.update({b: dict(k) for b, k in CR["brazos"].items()})
 DISENO = range(90_200, 90_210)
 

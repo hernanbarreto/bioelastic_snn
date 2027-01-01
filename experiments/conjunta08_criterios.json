@@ -1,0 +1,581 @@
+{
+ "experimento": "Las piezas del escalón siguiente, juntas, sobre la 0.8.0",
+ "cuando": "2027-01-01, sin haber leído la puerta de pobre (pobre_criterios.json) ni la búsqueda de choques (choques_criterios.json). Está escrito como si las siete llegaran: lo que esas dos dejen afuera se saca de los brazos con una enmienda, antes de la primera vida, y nada más cambia",
+ "salida": "conjunta08",
+ "pong_con_rampa": true,
+ "nivel": 0.975,
+ "brazos": {
+  "0.8.0": {},
+  "conjunta": {
+   "marco_duda": true,
+   "marco_grupo": true,
+   "cuna": true,
+   "examen": {
+    "pobre": true,
+    "curiosa": true,
+    "despierta": false,
+    "copia": false,
+    "corta": true,
+    "solo_aprende": true
+   }
+  },
+  "sin_duda": {
+   "marco_grupo": true,
+   "cuna": true,
+   "examen": {
+    "pobre": true,
+    "curiosa": true,
+    "despierta": false,
+    "copia": false,
+    "corta": true,
+    "solo_aprende": true
+   }
+  },
+  "sin_grupo": {
+   "marco_duda": true,
+   "cuna": true,
+   "examen": {
+    "pobre": true,
+    "curiosa": true,
+    "despierta": false,
+    "copia": false,
+    "corta": true,
+    "solo_aprende": true
+   }
+  },
+  "sin_pobre": {
+   "marco_duda": true,
+   "marco_grupo": true,
+   "cuna": true,
+   "examen": {
+    "curiosa": true,
+    "despierta": false,
+    "copia": false,
+    "corta": true,
+    "solo_aprende": true
+   }
+  },
+  "sin_curiosa": {
+   "marco_duda": true,
+   "marco_grupo": true,
+   "cuna": true,
+   "examen": {
+    "pobre": true,
+    "despierta": false,
+    "copia": false,
+    "corta": true,
+    "solo_aprende": true
+   }
+  },
+  "sin_cuna": {
+   "marco_duda": true,
+   "marco_grupo": true,
+   "examen": {
+    "pobre": true,
+    "curiosa": true,
+    "despierta": false,
+    "copia": false,
+    "corta": true,
+    "solo_aprende": true
+   }
+  },
+  "sin_arreglos": {
+   "marco_duda": true,
+   "marco_grupo": true,
+   "cuna": true,
+   "examen": {
+    "pobre": true,
+    "curiosa": true,
+    "despierta": false,
+    "copia": false
+   }
+  }
+ },
+ "que_son": {
+  "conjunta": "la 0.8.0 con las siete piezas de choques_criterios.json: es la red que se publica si pasa",
+  "sin_X": "la conjunta sin esa pieza: dice si lo que gana su mundo es de ella. «menos» no lleva brazo: saca cosas, y queda si la conjunta no pierde"
+ },
+ "compara": [
+  [
+   "conjunta",
+   "0.8.0"
+  ],
+  [
+   "conjunta",
+   "sin_duda"
+  ],
+  [
+   "conjunta",
+   "sin_grupo"
+  ],
+  [
+   "conjunta",
+   "sin_pobre"
+  ],
+  [
+   "conjunta",
+   "sin_curiosa"
+  ],
+  [
+   "conjunta",
+   "sin_cuna"
+  ],
+  [
+   "conjunta",
+   "sin_arreglos"
+  ]
+ ],
+ "mundos": {
+  "w4": {
+   "semillas": [
+    600000,
+    603000
+   ],
+   "ampliacion": [
+    603000,
+    606000
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta"
+   ]
+  },
+  "familia_espejo_vuelven": {
+   "semillas": [
+    606000,
+    606300
+   ],
+   "ampliacion": [
+    606300,
+    606600
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta",
+    "sin_duda",
+    "sin_grupo"
+   ]
+  },
+  "espejo": {
+   "semillas": [
+    606600,
+    606900
+   ],
+   "ampliacion": [
+    606900,
+    607200
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta",
+    "sin_duda",
+    "sin_grupo"
+   ]
+  },
+  "pong": {
+   "semillas": [
+    607200,
+    607800
+   ],
+   "ampliacion": [
+    607800,
+    608400
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta",
+    "sin_pobre"
+   ]
+  },
+  "tras": {
+   "semillas": [
+    608400,
+    608700
+   ],
+   "ampliacion": [
+    608700,
+    609000
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta",
+    "sin_curiosa"
+   ]
+  },
+  "acrobot": {
+   "semillas": [
+    609000,
+    609300
+   ],
+   "ampliacion": [
+    609300,
+    609600
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta",
+    "sin_cuna"
+   ]
+  },
+  "viento": {
+   "semillas": [
+    609600,
+    609900
+   ],
+   "ampliacion": [
+    609900,
+    610200
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta",
+    "sin_cuna"
+   ]
+  },
+  "familia": {
+   "semillas": [
+    610200,
+    610500
+   ],
+   "ampliacion": [
+    610500,
+    610800
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta",
+    "sin_cuna"
+   ]
+  },
+  "secuencia": {
+   "semillas": [
+    610800,
+    611100
+   ],
+   "ampliacion": [
+    611100,
+    611400
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta",
+    "sin_arreglos"
+   ]
+  },
+  "elegir": {
+   "semillas": [
+    611400,
+    611600
+   ],
+   "ampliacion": [
+    611600,
+    611800
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta"
+   ]
+  },
+  "familia_espejo_viva": {
+   "semillas": [
+    611800,
+    612000
+   ],
+   "ampliacion": [
+    612000,
+    612200
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta"
+   ]
+  },
+  "familia_muda": {
+   "semillas": [
+    612200,
+    612400
+   ],
+   "ampliacion": [
+    612400,
+    612600
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta"
+   ]
+  },
+  "carro": {
+   "semillas": [
+    612600,
+    612800
+   ],
+   "ampliacion": [
+    612800,
+    613000
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta"
+   ]
+  },
+  "montana": {
+   "semillas": [
+    613000,
+    613300
+   ],
+   "ampliacion": [
+    613300,
+    613600
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta"
+   ]
+  },
+  "cambio_ciclo": {
+   "semillas": [
+    613600,
+    613750
+   ],
+   "ampliacion": [
+    613750,
+    613900
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta"
+   ]
+  },
+  "cambio_par": {
+   "semillas": [
+    613900,
+    614050
+   ],
+   "ampliacion": [
+    614050,
+    614200
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta"
+   ]
+  },
+  "alterna": {
+   "semillas": [
+    614200,
+    614300
+   ],
+   "ampliacion": [
+    614300,
+    614400
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta"
+   ]
+  },
+  "queda": {
+   "semillas": [
+    614400,
+    614500
+   ],
+   "ampliacion": [
+    614500,
+    614600
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta"
+   ]
+  },
+  "atrapar": {
+   "semillas": [
+    614600,
+    614800
+   ],
+   "ampliacion": [
+    614800,
+    615000
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta"
+   ]
+  },
+  "buscar": {
+   "semillas": [
+    615000,
+    615100
+   ],
+   "ampliacion": [
+    615100,
+    615200
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta"
+   ]
+  },
+  "esquivar": {
+   "semillas": [
+    615200,
+    615300
+   ],
+   "ampliacion": [
+    615300,
+    615400
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta"
+   ]
+  },
+  "calle": {
+   "semillas": [
+    615400,
+    615500
+   ],
+   "ampliacion": [
+    615500,
+    615600
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta"
+   ]
+  },
+  "sesion": {
+   "semillas": [
+    615600,
+    615700
+   ],
+   "ampliacion": [
+    615700,
+    615800
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta"
+   ]
+  },
+  "breakout": {
+   "semillas": [
+    615800,
+    615860
+   ],
+   "ampliacion": [
+    615860,
+    615920
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta"
+   ]
+  },
+  "quietud": {
+   "semillas": [
+    615920,
+    615960
+   ],
+   "ampliacion": [
+    615960,
+    616000
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta"
+   ]
+  },
+  "quietud_carro": {
+   "semillas": [
+    616000,
+    616040
+   ],
+   "ampliacion": [
+    616040,
+    616080
+   ],
+   "brazos": [
+    "0.8.0",
+    "conjunta"
+   ]
+  }
+ },
+ "reserva": {
+  "semillas": [
+   617000,
+   630000
+  ],
+  "para": "repetir un mundo con daño, y lo que haya que medir de la conjunta sin una pieza"
+ },
+ "principales": {
+  "duda": "familia_espejo_vuelven, «4 atrapar mudo: primeros 40»",
+  "grupo": "espejo, «caidas»",
+  "pobre": "pong, «acierto_en_la_rampa»",
+  "curiosa": "tras, «estorba»: cuánto más tarda en dominar un juego después de otro que recién nacida, en logaritmo. Cuatro juegos, doce pares; Acrobot no está en las vidas de varios juegos",
+  "cuna": "acrobot, «retorno»",
+  "se_gana": "la conjunta contra la 0.8.0, al 99 % porque son cinco"
+ },
+ "no_se_puede_perder": {
+  "w4": "3 000 pares: las muertes no son más de forma demostrada y el lado malo del intervalo del 97.5 % no pasa de 1 punto; lo mismo antes de los 10 000 pasos; la vida no muestra pérdida demostrada. Si no muere más de forma demostrada y el intervalo pasa de 1 punto: la ampliación, una sola vez, y decide el conjunto. Si no pasa, se detiene todo",
+  "pong_nuevo": "familia_espejo_viva y familia_espejo_vuelven, la primera vez: primeros 40 y pasos en dominarlo, en cada mundo y en los dos juntos",
+  "notar": "espejo, cambio_ciclo, cambio_par, alterna y las familias del espejo: primeros 40 al cambiar y al volver",
+  "sabe_final": "de cada juego por separado, en todos los mundos de más de un juego",
+  "aprender": "pasos en dominar, en todos los mundos",
+  "estabilidad": "vidas que terminan sin fallar en CartPole, MountainCar, Acrobot, Atrapar, Buscar, Esquivar, Pong y las quietudes"
+ },
+ "ya_se_cedio": {
+  "regla": "en estas la 0.8.0 ya perdió, o la cuna mostró una pérdida probable: acá frena una pérdida demostrada al 97.5 % de cualquier tamaño, aunque no llegue a daño",
+  "medidas": [
+   "pong, «E»",
+   "pong, «acierto_en_la_rampa»",
+   "acrobot, «retorno»",
+   "elegir, «esquivar', techo»: Esquivar después de otro Esquivar",
+   "w4, «anticipacion»",
+   "familia, «sabe_al_final_carro»: CartPole al final, por la cuna",
+   "viento, «sabe»: el examen con viento, por la cuna"
+  ]
+ },
+ "dano": "regla 9: una pérdida demostrada al 97.5 % que llega al 10 % del valor, o que hace crecer la mitad la parte que falla",
+ "duda": "en lo que no se puede perder y en lo que ya se cedió: si la media está del lado malo, no está demostrada y es de tamaño de daño, se corre la ampliación de ese mundo, una sola vez, y decide el conjunto",
+ "que_entra": "la conjunta entera, si pasa W4, no tiene daño en lo que no se puede perder, no pierde en lo que ya se cedió, gana al menos tres de las cinco principales y no pierde ninguna de forma demostrada",
+ "si_hay_dano": {
+  "1": "en ese mundo, y con sus mismas semillas, se corren los brazos sin_X que falten",
+  "2": "la pieza culpable es la que al sacarla mejora esa medida de forma demostrada al 99.6 %, porque son seis. Si es una sola, el candidato pasa a ser la conjunta sin ella",
+  "3": "ese candidato se corre en todos los demás mundos con las mismas semillas, W4 incluida, y el mundo del daño se repite con semillas de la reserva, contra la 0.8.0. Valen los mismos criterios, sin la principal de la pieza que salió: al menos tres de las cuatro que quedan",
+  "4": "si son dos o más, o ninguna, no se publica y se confirman por separado. No hay segunda vuelta"
+ },
+ "una_pieza_que_no_paga": "si no se gana su principal, o si la conjunta no le gana a la conjunta sin ella en ese mundo, se informa y se prueba sacarla en la versión siguiente. No se saca de esta: la red sin ella no está medida entera",
+ "donde_no_actua": "antes de correr, exp_piezas.py actua con 10 semillas de diseño: un brazo que no cambia ninguna vida en un mundo no se corre ahí y se informa como idéntico",
+ "igualdad": "antes de la primera vida: con todo apagado, 10 vidas por mundo idénticas a las publicadas de la 0.8.0; con las piezas, Python y Rust la misma vida (tests/test_piezas_e2.py). El mismo examen en todos los brazos",
+ "miradas": "una por mundo, con todas sus vidas, y la de la ampliación donde la regla la pide. Ningún criterio, mundo ni semilla cambia después de leer",
+ "reemplaza": "las etapas 2 y 3 de pobre_criterios.json y cosas_criterios.json: no se corren aparte",
+ "orden": [
+  "w4",
+  "familia_espejo_vuelven",
+  "espejo",
+  "pong",
+  "tras",
+  "acrobot",
+  "viento",
+  "familia",
+  "secuencia",
+  "elegir",
+  "familia_espejo_viva",
+  "familia_muda",
+  "carro",
+  "montana",
+  "cambio_ciclo",
+  "cambio_par",
+  "alterna",
+  "queda",
+  "atrapar",
+  "buscar",
+  "esquivar",
+  "calle",
+  "sesion",
+  "breakout",
+  "quietud",
+  "quietud_carro"
+ ]
+}
