@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La batería, por dentro</title>
+<style>
+/*ESTILO*/
+:root { --con: var(--s1); --sin: var(--s2); }
+.cifras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0 14px; } .cifras div { border-top: 4px solid var(--base); padding-top: 6px; } .cifras b { display: block; font-size: 1.25rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.15; } .cifras span { font-size: 0.8125rem; color: var(--tinta2); line-height: 1.25; display: block; }
+.dos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 12px; } .dos > div { border-top: 4px solid var(--con); padding-top: 8px; min-width: 0; } .dos > div + div { border-top-color: var(--sin); }
+.dos h3 { font-size: 0.875rem; font-weight: 400; color: var(--tinta2); margin: 0; } .dos .acto { font-size: 1.125rem; font-weight: 600; line-height: 1.2; margin: 2px 0 6px; } .dos dl { margin: 0; display: grid; gap: 4px; font-size: 0.875rem; } .dos dl div { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--linea); padding-top: 4px; } .dos dt { color: var(--tinta2); } .dos dd { margin: 0; font-variant-numeric: tabular-nums; text-align: right; } .dos dd.duele { font-weight: 600; background: color-mix(in srgb, var(--mal) 20%, transparent); padding: 0 5px; } .dos dd.gana { font-weight: 600; background: color-mix(in srgb, var(--bien) 20%, transparent); padding: 0 5px; }
+#momento { font-size: 1rem; font-weight: 600; margin: 12px 0 0; } #dice { min-height: 2.9em; margin-top: 10px; font-size: 0.9375rem; }
+#dia { cursor: pointer; margin-top: 12px; }
+.dosg { display: grid; gap: 16px; margin-top: 8px; } .dosg h3 { font-size: 0.9375rem; font-weight: 600; margin: 0 0 4px; }
+.mando input { width: 100%; min-height: 32px; accent-color: var(--a3); display: block; }
+@media (min-width: 900px) { .dosg { grid-template-columns: 1fr 1fr; } .lado { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 20px; align-items: start; } .cifras { max-width: 640px; } }
+</style>
+</head>
+<body>
+<div class="hoja">
+  <header class="cabeza"><div><h1>La batería, por dentro</h1><p class="sec" id="sub"></p></div><button id="tema" aria-label="Cambiar entre claro y oscuro">Tema</button></header>
+  <section class="bloque"><h2>Cuánta plata junta</h2><p class="sec">En dólares australianos, en dos años, con una batería que se llena en cuatro horas. La pieza que se prueba: un gasto que después vuelve no le duele al gastarlo.</p><div class="cifras" id="cifras"></div><canvas id="plata" role="img" aria-label="Dólares acumulados día por día"></canvas><div class="leyenda" id="ley0"></div></section>
+  <section class="bloque"><h2>Qué mirar</h2><ol class="lectura" id="lectura"></ol></section>
+  <section class="bloque" id="paso_"><h2>Hora por hora</h2><p class="sec">Dos días seguidos, con los precios de verdad. Tocá el gráfico para ir a una hora.</p><div class="tramos" id="ventanas"></div>
+    <div class="lado"><div><canvas id="dia" role="img" aria-label="Precio, carga, compras y ventas de las dos"></canvas><div class="leyenda" id="ley1"></div></div>
+      <div><p id="momento"></p><div class="dos" id="dos"></div><p id="dice" aria-live="polite"></p></div></div></section>
+  <section class="bloque"><h2>Qué aprendió</h2><div class="dosg"><div><h3>Qué espera de tener carga</h3><p class="sec">Cuánto mejor que vacía le parece estar, según cuánta carga tiene. El mismo precio y la misma hora; cambia solo la carga. Las dos esperan más con carga que vacías: la diferencia está en lo que sienten al comprar.</p><canvas id="vale" role="img" aria-label="Valor de la carga en las dos"></canvas></div>
+    <div><h3>A qué hora compra y vende</h3><p class="sec">En los últimos seis meses. Hacia arriba compra, hacia abajo vende.</p><canvas id="horas" role="img" aria-label="Compras y ventas por hora en las dos"></canvas></div></div><div class="leyenda" id="ley2"></div></section>
+  <details class="bloque"><summary>De dónde sale cada dato</summary><p id="fuente"></p>
+    <p>Los precios son los publicados por AEMO, el operador del mercado eléctrico australiano, en dólares australianos por MWh. La batería es simulada: 1 MW, 4 MWh, y de lo que compra devuelve el 85 %. No se gasta ni mueve el precio, así que esto no dice cuánto ganaría una de verdad.</p>
+    <p>Al decidir, la red conoce el precio hasta la media hora anterior. El de la media hora en curso se sabe después.</p>
+    <p>La pieza que se prueba: si la red gasta sabiendo que gasta, y podía no hacerlo, ese gasto no duele en el momento. Queda en espera y se compara con el próximo cobro. Si vuelve menos de la mitad de lo que gasta así, deja de creerle y vuelve a doler. «Lo que siente» está en dólares y es la plata más esa cuenta pendiente. Una media hora no da ni quita más de cierto tope: por eso con un precio de 4 036 siente unos 250.</p></details>
+</div>
+<div class="mando"><div><div class="donde"><b id="paso"></b><span id="ahora"></span></div><input type="range" id="r" min="0" max="95" value="0" aria-label="Media hora">
+  <div class="botones"><button id="ini" aria-label="Al comienzo"><svg viewBox="0 0 24 24"><path d="M4 5h3v14H4zM20 5v14L9 12z"/></svg></button><button id="atras" aria-label="Media hora atrás"><svg viewBox="0 0 24 24"><path d="M17 5v14L6 12z"/></svg></button><button id="va" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path id="iva" d="M7 4v16l13-8z"/></svg></button><button id="adel" aria-label="Media hora adelante"><svg viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg></button><button id="fin" aria-label="Al final"><svg viewBox="0 0 24 24"><path d="M17 5h3v14h-3zM4 5v14l11-7z"/></svg></button></div></div></div>
+<script>
+"use strict";
+const X = /*DATOS*/null;
+let color = {}, TR = [], q = 0, i = 0, anda = null, D = { actos: [], ramas: [], busca: [] };
+/*COMUN*/
+const W = X.tramos, NB = 96, MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"], SEM = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const M$ = v => (v < -0.5 ? "−" : "") + "$\u202f" + N(Math.abs(v)), cuando = k => { const d = new Date(W[q].cuando + "Z"); d.setUTCMinutes(d.getUTCMinutes() + 30 * k); return d; }, hora = d => `${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2, "0")}`, fecha = d => `${SEM[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]} de ${d.getUTCFullYear()}`;
+function plata() {
+  const [g, w, h] = lienzo("plata", 210), L = 46, S = [[X.reglas.hora.acumula, color.tinta2, 2], [X.sin.acumula, color.s2, 3], [X.con.acumula, color.s1, 3]], n = S[0][0].length, hi = 40000, lo = -5000, x = k => L + (w - L - 8) * k / (n - 1), y = v => 10 + (h - 36) * (hi - v) / (hi - lo); letra(g, 12); g.textBaseline = "middle";
+  for (const v of [0, 10000, 20000, 30000, 40000]) { g.strokeStyle = v ? color.linea : color.base; g.lineWidth = v ? 1 : 1.5; g.beginPath(); g.moveTo(L, y(v)); g.lineTo(w - 8, y(v)); g.stroke(); g.fillStyle = color.tinta2; g.textAlign = "right"; g.fillText(v ? v / 1000 + " mil" : "0", L - 6, y(v)); }
+  const d0 = new Date(X.desde + "Z"); g.textAlign = "center"; for (const [a, m, t] of [[1999, 6, "julio 99"], [2000, 0, "enero 00"], [2000, 6, "julio 00"]]) { const k = (Date.UTC(a, m, 1) - d0) / 864e5; g.fillStyle = color.tinta2; g.fillText(t, x(k), h - 9); g.strokeStyle = color.linea; g.lineWidth = 1; g.beginPath(); g.moveTo(x(k), y(hi)); g.lineTo(x(k), y(lo)); g.stroke(); }
+  S.forEach(([v, c, a], j) => { g.strokeStyle = c; g.lineWidth = a; g.lineJoin = "round"; g.setLineDash(j ? [] : [5, 3]); g.beginPath(); v.forEach((z, k) => g[k ? "lineTo" : "moveTo"](x(k), y(z))); g.stroke(); }); g.setLineDash([]);
+}
+const ES = z => z[2] > z[1] ? 2 : z[2] < z[1] ? 0 : 1, FI = { con: 0, sin: 1 }, geo = w => { const L = 38; return { L, x: k => L + (w - L - 4) * k / NB, b: (w - L - 4) / NB }; };
+function dia() {
+  const t = W[q], [g, w, h] = lienzo("dia", 318), { L, x, b } = geo(w), P = t.con.map(z => z[4]), tope = Math.min(150, Math.max(60, Math.ceil(Math.max(...P) / 20) * 20)), y = v => 20 + 118 * (1 - Math.max(0, Math.min(tope, v)) / tope); letra(g, 12); g.textBaseline = "middle";
+  for (const v of [0, tope / 2, tope]) { g.strokeStyle = v ? color.linea : color.base; g.lineWidth = 1; g.beginPath(); g.moveTo(L, y(v)); g.lineTo(w - 4, y(v)); g.stroke(); g.fillStyle = color.tinta2; g.textAlign = "right"; g.fillText("$" + v, L - 5, y(v)); }
+  g.strokeStyle = color.tinta; g.lineWidth = 2; g.beginPath(); P.forEach((v, k) => { g[k ? "lineTo" : "moveTo"](x(k), y(v)); g.lineTo(x(k + 1), y(v)); }); g.stroke();
+  let ult = -99; P.forEach((v, k) => { if (v > tope) { g.fillStyle = color.tinta; g.beginPath(); g.moveTo(x(k + 0.5), 11); g.lineTo(x(k + 0.5) - 5, 19); g.lineTo(x(k + 0.5) + 5, 19); g.fill(); if (v > 1000 && k - ult > 10 || v > 4000) { ult = k; letra(g, 12, 600); g.textAlign = "left"; g.fillText("$" + N(v), x(k + 1) + 6, 9); } } });
+  ["con", "sin"].forEach((n, j) => { const y0 = 158 + 70 * j, H = 40, c = j ? color.s2 : color.s1; g.fillStyle = color.celda0; g.fillRect(L, y0, w - L - 4, H); letra(g, 12); g.fillStyle = color.tinta2; g.textAlign = "right"; g.fillText("llena", L - 5, y0 + 6); g.fillText("vacía", L - 5, y0 + H - 5); g.fillStyle = c; g.globalAlpha = 0.85; t[n].forEach((z, k) => g.fillRect(x(k), y0 + H * (1 - z[2] / 8), b + 0.4, H * z[2] / 8)); g.globalAlpha = 1;
+    t[n].forEach((z, k) => { const e = ES(z); if (e === 1) return; const X_ = x(k + 0.5), s = Math.min(4, b + 0.9), Y = y0 + H + 9; g.fillStyle = e ? color.a3 : color.cambia; g.beginPath(); e ? (g.moveTo(X_, Y - 6), g.lineTo(X_ - s, Y + 3), g.lineTo(X_ + s, Y + 3)) : (g.moveTo(X_, Y + 6), g.lineTo(X_ - s, Y - 3), g.lineTo(X_ + s, Y - 3)); g.fill(); }); });
+  letra(g, 12); g.fillStyle = color.tinta2; g.textAlign = "center"; for (let k = 0; k <= NB; k += 12) { const t_ = `${(k / 2) % 24} h`; if (w > 480 || k % 24 === 0) g.fillText(t_, Math.max(L + 8, Math.min(x(k), w - 14)), h - 8); } g.strokeStyle = color.base; g.lineWidth = 1; g.beginPath(); g.moveTo(x(48), 20); g.lineTo(x(48), h - 18); g.stroke();
+  g.fillStyle = color.tinta; g.globalAlpha = 0.16; g.fillRect(x(i), 20, Math.max(b, 2), h - 40); g.globalAlpha = 1; g.fillRect(x(i + 0.5) - 0.75, 20, 1.5, h - 40);
+}
+function vale() {
+  const [g, w, h] = lienzo("vale", 190), L = 62, x = k => L + (w - L - 12) * k / 8, S = [[X.sin.espera_carga, color.s2], [X.con.espera_carga, color.s1]].map(([v, c]) => [v.map(z => z - v[0]), c]), hi = 2.5, y = v => 10 + (h - 48) * (hi - v) / hi; letra(g, 12); g.textBaseline = "middle"; for (const v of [0, 1, 2]) { g.strokeStyle = v ? color.linea : color.base; g.lineWidth = 1; g.beginPath(); g.moveTo(L, y(v)); g.lineTo(w - 6, y(v)); g.stroke(); } g.fillStyle = color.tinta2; g.textAlign = "right"; g.fillText("igual que", L - 6, y(0) - 7); g.fillText("vacía", L - 6, y(0) + 7); g.fillText("mejor", L - 6, y(2));
+  g.textAlign = "center"; [[0, "vacía"], [2, "1/4"], [4, "media"], [6, "3/4"], [8, "llena"]].forEach(([k, t]) => g.fillText(t, Math.min(x(k), w - 18), h - 14)); S.forEach(([v, c]) => { g.strokeStyle = g.fillStyle = c; g.lineWidth = 3; g.lineJoin = "round"; g.beginPath(); v.forEach((z, k) => g[k ? "lineTo" : "moveTo"](x(k), y(z))); g.stroke(); v.forEach((z, k) => { g.beginPath(); g.arc(x(k), y(z), 4, 0, 7); g.fill(); }); });
+}
+function horas() {
+  const [g, w, h] = lienzo("horas", 190), L = 4, b = (w - L - 4) / 24, m = Math.max(...X.con.compra, ...X.con.vende, ...X.sin.compra, ...X.sin.vende), y0 = (h - 22) / 2; letra(g, 12); g.textBaseline = "middle";
+  [[X.con, color.s1, 0], [X.sin, color.s2, 1]].forEach(([v, c, j]) => { g.fillStyle = c; for (let k = 0; k < 24; k++) { const a = L + k * b + 1 + j * (b - 2) / 2, n = (b - 2) / 2 - 0.5, s = (y0 - 8) / m; g.fillRect(a, y0 - 1 - v.compra[k] * s, n, v.compra[k] * s); g.fillRect(a, y0 + 1, n, v.vende[k] * s); } });
+  g.fillStyle = color.base; g.fillRect(L, y0 - 0.5, w - L - 4, 1); g.fillStyle = color.tinta2; g.textAlign = "center"; for (const k of [0, 6, 12, 18, 23]) g.fillText(k + " h", Math.max(14, Math.min(L + (k + 0.5) * b, w - 16)), h - 8); g.textAlign = "right"; g.fillText("compra", w - 6, 8); g.fillText("vende", w - 6, h - 28);
+}
+function dibujar() {
+  const t = W[q], d = cuando(i), c = $("dos"); dia(); $("momento").textContent = `${hora(d)} · el precio es $\u202f${N(t.con[i][4])}`; c.textContent = "";
+  const di = []; [["con", "Con la pieza"], ["sin", "Sin la pieza"]].forEach(([n, r]) => { const z = t[n][i], e = ES(z), s = el("div"), l = el("dl"); s.append(el("h3", r), el("div", e === 2 ? "Compra" : e === 0 ? "Vende" : "Espera", "acto")); [["Plata", e === 1 ? "—" : (z[3] > 0 ? "+" : "") + M$(z[3]), ""], ["Lo que siente", e === 1 ? "—" : Math.abs(z[5]) < 0.5 ? "nada" : (z[5] > 0 ? "+" : "") + M$(z[5]), e === 1 || Math.abs(z[5]) < 0.5 ? "" : z[5] < 0 ? "duele" : "gana"], ["Carga", z[2] === 0 ? "vacía" : z[2] === 8 ? "llena" : `${z[2]} de 8`, ""]].forEach(([a, b, k]) => { const f = el("div"); f.append(el("dt", a), el("dd", b, k)); l.append(f); }); s.append(l); c.append(s); });
+  const z = t.con[i], y = t.sin[i], e = ES(z), f = ES(y); if (e === 2) di.push(Math.abs(z[5]) < 0.5 ? "Con la pieza, comprar no duele: queda a la espera de venderla." : "Esta compra le duele: todavía no le cree a ese gasto."); if (e === 0) di.push(z[5] >= 0.5 ? "Vende por más de lo que había puesto." : z[5] <= -0.5 ? "Vende por menos de lo que había puesto: recién ahora pierde." : "Recupera justo lo que había puesto."); if (f === 2) di.push("Sin la pieza, la compra duele entera."); if (f === 0 && e !== 0) di.push("Sin la pieza, vende apenas tiene algo."); $("dice").textContent = di.join(" ");
+  $("paso").textContent = hora(d); $("ahora").textContent = fecha(d); $("r").value = i;
+}
+function ir_(k) { i = Math.max(0, Math.min(NB - 1, k)); dibujar(); }
+function ventana(k, j = 0) { q = k; [...$("ventanas").children].forEach((b, m) => b.setAttribute("aria-pressed", m === k)); ir_(j); }
+function parar() { if (anda) cancelAnimationFrame(anda); anda = null; $("iva").setAttribute("d", "M7 4v16l13-8z"); $("va").setAttribute("aria-label", "Reproducir"); }
+function andar() { if (i >= NB - 1) i = 0; $("iva").setAttribute("d", "M6 4h4v16H6zM14 4h4v16h-4z"); $("va").setAttribute("aria-label", "Pausa"); let u = null, r = 0; const f = t => { if (u != null) { r += (t - u) / 1000 * 3; if (r >= 1) { const n = Math.floor(r); r -= n; ir_(i + n); if (i >= NB - 1) return parar(); } } u = t; anda = requestAnimationFrame(f); }; anda = requestAnimationFrame(f); }
+const ley = (id, L) => L.forEach(([n, c, x]) => { const s = el("span"), l = el(x ? "b" : "i", x || null); if (x) l.style.color = `var(${c})`; else l.style.borderTop = `6px solid var(${c})`; s.append(l, n); $(id).append(s); });
+ley("ley0", [["Con la pieza", "--s1"], ["Sin la pieza", "--s2"], ["Comprar y vender a hora fija", "--tinta2"]]); ley("ley1", [["Precio", "--tinta"], ["Carga, con la pieza", "--s1"], ["Carga, sin la pieza", "--s2"], ["Compra", "--a3", "▲"], ["Vende", "--cambia", "▼"]]); ley("ley2", [["Con la pieza", "--s1"], ["Sin la pieza", "--s2"]]);
+[[X.con.total, "Con la pieza", "--s1"], [X.sin.total, "Sin la pieza", "--s2"], [X.reglas.hora.total, "A hora fija, sin red", "--tinta2"]].forEach(([v, n, c]) => { const d = el("div"); d.style.borderTopColor = `var(${c})`; d.append(el("b", M$(v)), el("span", n)); $("cifras").append(d); });
+$("sub").textContent = `Precios reales de la electricidad en Nueva Gales del Sur, Australia, de ${MESES[new Date(X.desde + "Z").getUTCMonth()]} de 1999 a diciembre de 2000. Cada media hora la red compra, espera o vende. Es una prueba de diseño: una sola vida, en los años que se usaron para armar la pieza.`;
+$("fuente").textContent = `Son dos vidas enteras de la misma red, semilla ${X.semilla}, ${N(X.pasos)} medias horas, sin la pieza y con la pieza. Cada paso se comparó con el núcleo: acto, spikes, sinapsis, energía y valor. Los días los eligió una regla: «un día común» son los dos días que ganaron más cerca de lo habitual en los últimos seis meses; «el que más ganó», los mejores de ese tramo. Los diez mejores días juntan ${pc(X.con.diez_mejores / X.con.total)} de todo lo que ganó. Mirando los últimos 28 días y planeando, sin red, se ganan $\u202f${N(X.reglas.perfil.total)}; conociendo el futuro, $\u202f${N(X.reglas.optimo.total)}. «Qué espera de tener carga» se midió con una copia que no aprende, sobre la última semana.`;
+W.forEach((v, k) => { const b = el("button", v.nombre); b.append(el("small", `${M$(v.con.reduce((a, z) => a + z[3], 0))} contra ${M$(v.sin.reduce((a, z) => a + z[3], 0))}`)); b.onclick = () => { parar(); ventana(k); }; $("ventanas").append(b); });
+(X.lectura || []).forEach(([x, k, j]) => { const l = el("li"); l.append(el("p", x.replace(/(\d) (?=\d{3})/g, "$1\u202f"))); if (k != null) { const b = el("button", "Verlo"); b.onclick = () => { parar(); ventana(k, j); $("paso_").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }; l.append(b); } $("lectura").append(l); });
+$("dia").onclick = a => { const r = $("dia").getBoundingClientRect(), { L } = geo(r.width); parar(); ir_(Math.floor((a.clientX - r.left - L) / (r.width - L - 4) * NB)); };
+$("va").onclick = () => anda ? parar() : andar(); $("atras").onclick = () => { parar(); ir_(i - 1); }; $("adel").onclick = () => { parar(); ir_(i + 1); }; $("ini").onclick = () => { parar(); ir_(0); }; $("fin").onclick = () => { parar(); ir_(1e9); }; $("r").oninput = e => { parar(); ir_(+e.target.value); };
+const oscuro = () => document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "oscuro" : matchMedia("(prefers-color-scheme: dark)").matches, todo = () => { plata(); vale(); horas(); dibujar(); }, repinta = () => { colores(); $("tema").textContent = oscuro() ? "Claro" : "Oscuro"; todo(); };
+$("tema").onclick = () => { document.documentElement.dataset.tema = oscuro() ? "claro" : "oscuro"; repinta(); }; matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repinta);
+let ancho = innerWidth; addEventListener("resize", () => { if (innerWidth !== ancho) { ancho = innerWidth; todo(); } });
+colores(); ventana(0, 36); repinta();
+</script>
+</body>
+</html>
