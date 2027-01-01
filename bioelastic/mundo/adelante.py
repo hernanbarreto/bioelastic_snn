@@ -37,7 +37,7 @@ OLVIDA = 0.98           # lo que paga un acierto: el mayor reciente
 
 
 class Adelante:
-    def __init__(self, n: int, n_actos: int, pasos: int, eta: float, lento: float, resolucion: float, fuerza: float = 3.0):
+    def __init__(self, n: int, n_actos: int, pasos: int, eta: float, lento: float, resolucion: float, fuerza: float = 30.0):
         self.n, self.A, self.H = int(n), int(n_actos), int(pasos)
         self.eta, self.lento, self.res, self.fuerza = float(eta), float(lento), float(resolucion), float(fuerza)
         self.W = np.zeros((self.n * (self.n + 1) // 2 + 1, self.H * 2 * self.A))      # par de líneas (el último, el sesgo) x (distancia, cobro o golpe, acto)

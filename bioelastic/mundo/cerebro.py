@@ -441,7 +441,7 @@ class CerebroTasas(AprendizTresFactores):
                  horizonte: float | str = "defecto", recorte: float = 5.0,
                  consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
                  rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", cuida: bool = False, reparte: bool = False, reparte_sabe: bool = False, parejo: bool = False,
-                 logro: dict | None = None, separa: bool | str = "defecto", adelante: int = 0, adelante_fuerza: float = 3.0):
+                 logro: dict | None = None, separa: bool | str = "defecto", adelante: int = 0, adelante_fuerza: float = 30.0):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
