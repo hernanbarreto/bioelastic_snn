@@ -241,3 +241,8 @@
 16:06 CORRE nopisa_familia
 16:06 FIN nopisa_familia (1)
 16:06 CORRE tren_diag
+16:12 ESPERA nopisa_cuna_a
+16:12 ESPERA nopisa_cuna_b
+16:16 FIN tren_diag (0)
+16:16 CORRE np8_familia
+16:21 ESPERA tren_diag2
