@@ -230,7 +230,7 @@ Imágenes en una sola pasada. Sin actos ni energía, de la red quedan el aprendi
 - **Escala.** Dos ocultas de 32 unidades y entradas vectoriales, no píxeles.
 - **No prevé la consecuencia de sus actos.** Anticipa el próximo símbolo, no lo que pasará varios pasos después. Breakout no lo resuelve: rompe 7.9 ± 1.2 de 30 ladrillos.
 - **Actos cambiados.** No nota la inversión de los mandos en Pong, donde ve la pelota respecto de la paleta: acierta 0.491 ± 0.054 en los primeros 40 intentos y tarda 11 770 ± 1 080 pasos en dominarlo (60 vidas). A veces cree que cambiaron cuando no cambiaron: en 40 de 200 vidas de la familia sin símbolo. Si cada acto mueve el doble, en esa etapa acierta 0.504 ± 0.023.
-- **Dificultad que sube.** En Pong, cuando la dificultad no para de subir, 175 de 200 vidas bajan de −1 de energía y 12 ya no vuelven a 0. La energía final es −2.8 ± 1.6, mediana 0.2; la reserva llena, 0.7.
+- **Dificultad que sube.** En Pong, cuando la dificultad no para de subir, 175 de 200 vidas bajan de −1 de energía y 12 ya no vuelven a 0. La energía final es −1.5 ± 0.5, mediana 0.4, en 900 vidas nuevas; la reserva llena, 0.7.
 - **Juegos que se ven iguales.** Puede saber uno y jugarlo con los actos del otro: en el examen final de Atrapar, después de su espejo, 21 de 200 vidas quedan por debajo de 0.8. Con los actos correctos, las 200 aciertan en promedio 0.990 ± 0.008.
 - **Mezcla cosas distintas.** Dos líneas de objetos distintos que nunca coinciden en pantalla pueden quedar como lugares de una misma cosa. El mapa se deforma y pierde parte de lo aprendido.
 - **Soluciones lentas.** En Acrobot, 47 de 300 vidas quedan en una solución de más de 130 pasos. Una solución que llega siempre le alcanza: no busca otra más corta.
