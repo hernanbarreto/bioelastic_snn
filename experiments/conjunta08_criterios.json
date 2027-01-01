@@ -577,5 +577,13 @@
   "breakout",
   "quietud",
   "quietud_carro"
- ]
+ ],
+ "enmienda_1": {
+  "cuando": "2027-01-01, antes de la primera vida de esta tanda y sin haber leído la búsqueda de choques. Después de leer la puerta de pobre",
+  "que_paso": "pobre falló en su objetivo original. En 900 vidas nuevas de Pong contra la 0.8.0, al 98.75 %: energía al final +0.11 [−0.68, 0.90] y aciertos en la rampa +0.003 [−0.000, 0.006]; no se demuestra ninguna. Por lo escrito tenía que quedar afuera de esta conjunta",
+  "que_cambia": "pobre va igual, con otra principal: pong, «domina», los pasos en dominar Pong. Esa principal salió de mirar ese mismo resultado: 12 132 a 10 251 pasos, −1 882 [−2 155, −1 608] al 97.5 %. Por eso aquello no cuenta como confirmación y vale solo lo que den estas semillas",
+  "si_no_la_gana": "si la conjunta no gana «domina» en Pong al 99 %, o no le gana a la conjunta sin pobre en esa medida al 97.5 %, pobre sale. Lo que se publica entonces es la conjunta sin ella, medida en todos los mundos con estas mismas semillas, W4 incluida, y con los mismos criterios: al menos tres de las cuatro principales que quedan",
+  "no_cambia": "ningún otro criterio, mundo ni semilla. Los aciertos y la energía en la rampa de Pong siguen entre lo que ya se cedió. Siguen siendo cinco principales y mínimo tres. Si en los choques pobre se estorba con otra, manda la regla de choques_criterios.json",
+  "quien_decidio": "la coordinación, contra la recomendación de quien escribió los criterios, que era dejarla afuera y confirmarla aparte"
+ }
 }
