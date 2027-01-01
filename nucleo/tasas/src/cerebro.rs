@@ -432,6 +432,8 @@ pub struct Cerebro {
     camino: std::collections::VecDeque<(Vec<f64>, usize, f64, f64)>,
     /// Lo gastado actuando desde la última consecuencia, y los spikes de percibir del último paso.
     tramo: f64,
+    /// En lo que va del intento hizo siempre lo que prefería.
+    limpio: bool,
     sale: bool,
     spk_actuar: f64,
     /// Los arreglos del camino olvidado, para no reservar en cada paso.
@@ -775,6 +777,7 @@ impl Cerebro {
             r_media: 0.0,
             camino: Default::default(),
             tramo: 0.0,
+            limpio: true,
             sale: false,
             spk_actuar: 0.0,
             sueltos: Vec::new(),
@@ -945,8 +948,10 @@ impl Cerebro {
             if let Some(q) = self.ramas.as_mut().and_then(|r| r.practica.as_mut()).filter(|q| q.ahorra) {
                 self.tramo += b + p * self.spk_actuar; // lo que gastó actuando, sin lo de aprender
                 q.cobro = (self.hubo > 0).then_some(self.tramo);
+                q.limpio = self.limpio;
                 if self.hubo != 0 {
                     self.tramo = 0.0;
+                    self.limpio = true;
                     self.sale = true;
                 }
             }
@@ -1894,6 +1899,7 @@ impl Cerebro {
             }
         }
         assert!(a < self.n_acc, "la probabilidad acumulada no llega a 1");
+        self.limpio = self.limpio && self.pi.iter().all(|p| self.pi[a] >= *p);
         let gl = self.gamma * self.g.lam;
         for (e, f) in self.ec.iter_mut().zip(&self.phi) {
             *e = *e * gl + f;

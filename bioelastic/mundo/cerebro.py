@@ -728,6 +728,7 @@ class CerebroTasas(AprendizTresFactores):
         self.rastro, self.camino, self._hubo = float(rastro), deque(), 0
         self._sale = False
         self._tramo, self._spk_actuar = 0.0, 0.0          # practica.py, ahorra
+        self._limpio = True                               # en lo que va del intento hizo siempre lo que prefería
         self.rastro_malo = bool(rastro_malo)        # también repasa el camino que llevó a lo malo, tanto más cuanto más hacía que no le pasaba
         # media: el premio se siente contra el habitual, así mirar lejos no es sumar lo que siempre cuesta vivir
         self.media, self.r_media = bool(media), 0.0
@@ -945,7 +946,8 @@ class CerebroTasas(AprendizTresFactores):
             if self._ahorra:
                 self._tramo += b + s * self._spk_actuar             # lo que gastó actuando, sin lo de aprender
                 self.ram.practica.cobro = self._tramo if self._hubo > 0 else None
-                self._tramo = 0.0 if self._hubo else self._tramo
+                self.ram.practica.limpio = self._limpio
+                self._tramo, self._limpio = (0.0, True) if self._hubo else (self._tramo, self._limpio)
                 self._sale = self._sale or self._hubo != 0
             self.comun += (da - self.comun) / self.tau
         self._spk = 0
@@ -1975,6 +1977,7 @@ class CerebroTasas(AprendizTresFactores):
         pi /= pi.sum()
         a = int(np.searchsorted(np.cumsum(pi), self.rng.random() * (1 - 1e-12)))
         self.pi = pi
+        self._limpio = self._limpio and bool(pi[a] >= pi.max())
         if self.pulso_por == "margen":
             u = 1.0 / self.n_acciones
             self.confianza += ((float(pi.max()) - u) / (1.0 - u) - self.confianza) / self.tau

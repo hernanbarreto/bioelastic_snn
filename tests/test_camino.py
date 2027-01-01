@@ -64,18 +64,23 @@ def test_la_deuda_se_nota_aunque_siga_llegando(reserva):
 
 
 def test_la_sorpresa_es_contra_lo_que_esperaba_gastar_desde_ahi():
-    """De una salida suele gastar 0.012 y de otra 0.004: gastar 0.004 desde la segunda no es sorpresa; desde la primera, sí. Y lo guardado no se toca."""
+    """De una salida gasta 0.012 haciendo lo que prefiere y de otra 0.004: gastar 0.004 desde la segunda no es sorpresa. Desde la primera sí, si hizo otra cosa. Y lo
+    guardado no se toca."""
     from bioelastic.mundo.practica import Practica
     from bioelastic.mundo.ramas import Rama
     p, o, lejos, cerca = Practica(directa=True, mejora=True, ahorra=True), Rama([np.ones(2)], np.ones(2), True, 0), np.array([1.0, 0.0]), np.array([0.0, 1.0])
 
-    def paga(c, desde):
-        p.cobro, p.salida = c, desde
+    def paga(c, desde, limpio=True):
+        p.cobro, p.salida, p.limpio = c, desde, limpio
         return p._barato(o, 65.0, 0.1, 0.1)
     for _ in range(200):
         o.descanso = 1e9                                    # todavía no: que solo aprenda cuánto suele gastar
         paga(0.012, lejos), paga(0.004, cerca)
     o.descanso = 0.0
-    assert not paga(0.004, cerca) and p.ensaya is None
+    assert not paga(0.004, cerca, False) and p.ensaya is None
+    assert not paga(0.0119, lejos) and not paga(0.004, lejos) and p.ensaya is None           # limpio: así sale, nada que aprender de eso
+    for _ in range(40):
+        o.descanso = 1e9
+        paga(0.012, lejos)
     o.descanso = 0.0
-    assert paga(0.004, lejos) and p.ensaya > 0 and (o.pesos[0] == 1).all()
+    assert paga(0.004, lejos, False) and p.ensaya > 0 and (o.pesos[0] == 1).all()

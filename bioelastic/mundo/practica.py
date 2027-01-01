@@ -35,6 +35,9 @@ cobrar le costó menos que a la original con la misma evidencia de siempre, 20 a
 menos es suerte, no la alcanza. Adoptarla no vuelve a empezar las vueltas de mejorar; si no la alcanza, vuelve la original y hace falta esperar cada vez más para otra. No se premia llegar antes: se compara lo que gastó, y solo entre las veces que cobró.
 Lo que gasta depende también de cómo empezó: en Pong una pelota que viene cerca sale barata sin que ella haga nada mejor. Por eso cada rama aprende cuánto suele gastar según lo que ve
 al empezar, y lo que se compara es cuánto se apartó de eso. Esa cuenta la aprende solo actuando con la guardada.
+Contra qué se compara (limpio). Lo que cuesta cuando en todo el intento hizo lo que prefería, desde esa salida. Con el promedio de todos los intentos, los que salían baratos eran los que
+no se equivocaron: 80 de 81 avisos eran vueltas limpias por el camino de siempre. Así que la referencia la aprenden solo los limpios, y solo puede avisar uno en que hizo otra cosa: si haciendo
+otra cosa gastó menos que haciendo lo que prefiere, hay algo mejor. La copia se prueba igual, con sus intentos limpios.
 Lo que cobra no sirve para comparar: con la reserva llena se recorta en el tope, y recupera justo lo que gastó.
 
 Lo que cuesta. Practicar sin pagar los errores no se puede en un solo mundo: los de la copia los paga la red, mientras practica y en sus
@@ -72,6 +75,7 @@ class Practica:
         self.ahorra = bool(ahorra)              # y practica cuando algo le salió más barato
         self.salida = None                      # lo que veía al empezar este tramo
         self.cobro: float | None = None         # en este paso cobró, y esto llevaba gastado actuando
+        self.limpio = True                      # y en todo el intento hizo lo que prefería
         self.ensaya: float | None = None        # que repase lo que acaba de hacer, y con cuánta energía a lo sumo
         self.por_ahorro = False                 # la vuelta empezó, o siguió, por eso
         self.gastos = [0.0, 0, 0]               # lo que gastó para cobrar en esta vuelta, cuántas veces, y cuántas menos que la mediana de la original
@@ -124,15 +128,15 @@ class Practica:
         if o.w_gasto is None:
             o.w_gasto = np.zeros(len(s))
         c = gasto - float(o.w_gasto @ s)                    # cuánto se apartó de lo que suele gastar desde ahí
-        if self.fase == "practica":
+        if self.fase == "practica" and self.limpio:
             self.gastos = [self.gastos[0] + c, self.gastos[1] + 1, self.gastos[2] + (len(o.ultimos) > 0 and c < sorted(o.ultimos)[len(o.ultimos) // 2])]
-        menos = c < -0.01 * gasto and len(o.ultimos) >= self.ventana and c < min(o.ultimos)
+        menos = not self.limpio and c < -0.01 * gasto and len(o.ultimos) >= self.ventana and c < min(o.ultimos)
         if menos and (self.por_ahorro or o.descanso <= 0):
             if not self.por_ahorro:                         # desde acá se la prueba quieta, lo que pide darse por satisfecha
                 self.quedan, self.gastos = T, [0.0, 0, 0]
             self.ensaya, self.por_ahorro = min(1.0, max(0.0, -c / o.cuesta)) * self.quedan * juego, True          # una oportunidad es lo que cuesta un fallo
             return self.fase is None
-        if self.fase is None:                               # lo que suele gastar lo dice la guardada, no la copia
+        if self.limpio and not self.por_ahorro:             # lo que cuesta hacerlo como prefiere; practicando también, no mientras prueba lo barato
             o.cuesta = gasto if o.cuesta == 0.0 else o.cuesta + 0.1 * (gasto - o.cuesta)
             o.w_gasto += 0.1 * c / (1.0 + float(s @ s)) * s
             o.ultimos = [*o.ultimos, c][-self.ventana:]

@@ -271,6 +271,8 @@ pub struct Practica {
     /// Y practica cuando algo le salió más barato. `cobro`: en este paso cobró, y esto llevaba gastado actuando. `ensaya`: que repase lo que acaba de hacer, y con cuánta energía a lo sumo.
     pub ahorra: bool,
     pub cobro: Option<f64>,
+    /// Y en todo el intento hizo lo que prefería.
+    pub limpio: bool,
     /// Lo que veía al empezar este tramo.
     pub salida: Vec<f64>,
     pub ensaya: Option<f64>,
@@ -454,6 +456,7 @@ impl Ramas {
                 ventana: c.ahorra,
                 cobro: None,
                 salida: Vec::new(),
+                limpio: true,
                 ensaya: None,
                 por_ahorro: false,
                 gastos: (0.0, 0, 0),
@@ -1344,13 +1347,13 @@ impl Practica {
         }
         // cuánto se apartó de lo que suele gastar desde ahí
         let c = gasto - ddot(&q.w_gasto, &self.salida);
-        if self.fase == Fase::Practica {
+        if self.fase == Fase::Practica && self.limpio {
             let mut o = q.ultimos.clone();
             o.sort_by(f64::total_cmp);
             let menos = o.get(o.len() / 2).is_some_and(|m| c < *m);
             self.gastos = (self.gastos.0 + c, self.gastos.1 + 1, self.gastos.2 + menos as u64);
         }
-        let menos = c < -0.01 * gasto && q.ultimos.len() >= self.ventana && q.ultimos.iter().all(|x| c < *x);
+        let menos = !self.limpio && c < -0.01 * gasto && q.ultimos.len() >= self.ventana && q.ultimos.iter().all(|x| c < *x);
         if menos && (self.por_ahorro || q.descanso <= 0.0) {
             if !self.por_ahorro {
                 // desde acá se la prueba quieta, lo que pide darse por satisfecha
@@ -1361,8 +1364,8 @@ impl Practica {
             self.por_ahorro = true;
             return self.fase == Fase::Reposo;
         }
-        if self.fase == Fase::Reposo {
-            // lo que suele gastar lo dice la guardada, no la copia
+        if self.limpio && !self.por_ahorro {
+            // lo que cuesta hacerlo como prefiere; practicando también, no mientras prueba lo barato
             q.cuesta = if q.cuesta == 0.0 { gasto } else { q.cuesta + 0.1 * (gasto - q.cuesta) };
             let k = 0.1 * c / (1.0 + ddot(&self.salida, &self.salida));
             q.w_gasto.iter_mut().zip(&self.salida).for_each(|(w, s)| *w += k * s);
