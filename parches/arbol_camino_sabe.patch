@@ -1,0 +1,51 @@
+diff --git a/nucleo/tasas/src/actos.rs b/nucleo/tasas/src/actos.rs
+index 5c87d892..64077688 100644
+--- a/nucleo/tasas/src/actos.rs
++++ b/nucleo/tasas/src/actos.rs
+@@ -17,6 +17,8 @@ type Prueba = (Vec<usize>, f64, usize, f64);
+ 
+ #[derive(Clone)]
+ pub struct Actos {
++    /// Diagnóstico: cada cambio y cada desmentida, con qué los decidió.
++    pub nota: Vec<serde_json::Value>,
+     n: usize,
+     /// Efectos que distingue: ninguno, y atrás y adelante en cada eje.
+     efectos: usize,
+@@ -79,6 +81,7 @@ impl Actos {
+         otras.sort_by_key(cambia);
+         let q = otras.len() + tantea as usize; // la última es la de que lo que hace no mueve nada
+         Self {
++            nota: Vec::new(),
+             n,
+             efectos: c,
+             lento,
+@@ -341,6 +344,8 @@ impl Actos {
+         while self.ultimos.len() > n {
+             self.aprende(); // lo de antes del cambio ya no hace falta para comparar
+         }
++        let ult: Vec<_> = self.ultimos.iter().map(|u| (u.0, u.1, u.2, u.3)).collect();
++        self.nota.push(serde_json::json!(["cambia", self.mapa, mapa, x, self.marca[q], n, ult]));
+         self.prueba = Some((std::mem::replace(&mut self.mapa, mapa), 0.0, q, x));
+         self.cambio = true;
+         self.de_nuevo();
+@@ -358,6 +363,8 @@ impl Actos {
+             if x > duda {
+                 self.marca[q] = self.marca[q].max(s); // lo de antes explica lo que ve: la engañó
+             }
++            let ult: Vec<_> = self.ultimos.iter().map(|u| (u.0, u.1, u.2, u.3)).collect();
++            self.nota.push(serde_json::json!(["deshace", self.mapa, x, duda, self.sobra(&self.mapa, self.ultimos.len()), alarma, ult]));
+             self.mapa = self.prueba.take().unwrap().0;
+             self.cambio = false;
+             self.de_nuevo();
+diff --git a/nucleo/tasas/src/desafios.rs b/nucleo/tasas/src/desafios.rs
+index 67d89d21..15928ae7 100644
+--- a/nucleo/tasas/src/desafios.rs
++++ b/nucleo/tasas/src/desafios.rs
+@@ -412,6 +412,7 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
+         if solas {
+             out["traza"] = json!(traza);
+             out["miradas"] = json!(r.miradas);
++            out["notas_actos"] = json!(r.actos.nota);
+         }
+         if r.mantiene {
+             out["mantenimiento"] = json!({"borradas": borradas, "medidas": r.medidas});

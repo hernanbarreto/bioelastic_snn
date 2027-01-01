@@ -1,0 +1,400 @@
+diff --git a/bioelastic/mundo/cerebro.py b/bioelastic/mundo/cerebro.py
+index d815bc35..89834b0e 100644
+--- a/bioelastic/mundo/cerebro.py
++++ b/bioelastic/mundo/cerebro.py
+@@ -889,7 +889,7 @@ class CerebroTasas(AprendizTresFactores):
+             b, s, y = self.precios      # lo que gastó en el paso anterior, que el mundo ya cobró
+             # la sorpresa es la de g3: el error de anticipación reciente pasó al habitual
+             self.suf.paso(E - self._E_prev, b + s * self._spk + y * self._syn,
+-                          self.error - self.error_lento > self.delta)
++                          self.error - self.error_lento > self.delta, E)
+             self.cuenta["pasos_sabe"] = self.cuenta.get("pasos_sabe", 0) + int(self.sabe)
+         else:
+             antes = None
+@@ -1865,6 +1865,8 @@ class CerebroTasas(AprendizTresFactores):
+             elif self.pulso_por == "margen":
+                 falta = 1.0 - self.confianza
+             temperatura = temperatura * (self.pulso + (1.0 - self.pulso) * falta)
++        if self.ram is not None and self.ram.practica is not None:
++            temperatura = temperatura * self.ram.practica.azar()
+         logit = self.W_a.w @ self.phi
+         if self._con_turnos():
+             self.ram.turnos.actua(self.W_a.w, self.phi, logit)
+diff --git a/bioelastic/mundo/practica.py b/bioelastic/mundo/practica.py
+index 5cac0a84..3bb772d0 100644
+--- a/bioelastic/mundo/practica.py
++++ b/bioelastic/mundo/practica.py
+@@ -28,6 +28,14 @@ Mientras mejore (mejora=True). Alcanzar no es el máximo: en Acrobot llegar siem
+ 19 000 pasos de 200 000. Acá practica también sin fallos: apenas guarda, da una vuelta, y otra mientras cada una cobre por paso más que la mejor
+ anterior. La primera que no la supera se descarta y ahí descansa. No hay margen puesto a mano: por azar un récord es cada vez más raro.
+ 
++Cobra (cobra=True; candidata). Con la reserva llena el mundo recorta cada pago a lo que la red gastó desde el anterior. Entonces lo cobrado por paso es lo gastado
++por paso, y llegar antes no se nota. Acá la vuelta se juzga por lo que esos cobros suelen pagar (suficiencia.py, cobro).
++
++Amplio y después fino (amplio = k > 1; candidata). La primera vuelta lleva k veces el azar de siempre. Cada una que mejora deja la mitad de ese azar de más. La primera
++que no mejora, o que se corta por dos fallos, lo saca del todo: falló lo que se estaba variando, así que no espera y sigue con el azar de siempre desde lo guardado.
++
++Pleno (pleno=True; candidata). Si durante una vuelta entera cada paso cobró todo lo que se puede cobrar en un paso, no hay nada que mejorar: no practica.
++
+ Lo que cuesta. Practicar sin pagar los errores no se puede en un solo mundo: los de la copia los paga la red, mientras practica y en sus
+ turnos. La cota es la vigilancia de siempre: dos fallos cercanos y la copia se va.
+ """
+@@ -48,7 +56,8 @@ def evidencia(k_o: int, n_o: float, k_c: int, n_c: float) -> float:
+ 
+ 
+ class Practica:
+-    def __init__(self, umbral: float = 20.0, directa: bool = False, mejora: bool = False):
++    def __init__(self, umbral: float = 20.0, directa: bool = False, mejora: bool = False, cobra: bool = False, amplio: float = 0.0, pleno: bool = False):
++        self.cobra, self.amplio, self.pleno = bool(cobra), float(amplio), bool(pleno)
+         self.mejora = bool(mejora)              # practica mientras mejore, aunque no falle
+         self.ingreso, self.pasos = 0.0, 0       # lo cobrado en esta vuelta
+         self.directa = bool(directa)            # sin turnos: ver arriba
+@@ -82,6 +91,14 @@ class Practica:
+         ram.anota(que)
+         return self._poner(ram, self.de.pesos)
+ 
++    def azar(self) -> float:
++        """Cuántas veces el azar de siempre lleva el acto."""
++        return 1.0 + (self.amplio - 1.0) * self.de.amplia if self.amplio > 0.0 and self.fase == "practica" else 1.0
++
++    def _a_lo_fino(self, ram, suf, que: str) -> tuple[int, bool]:
++        self.copia, self.espera, self.de.amplia = None, 0.0, 0.0
++        return self._volver(ram, suf, que), True
++
+     def cancelar(self, ram) -> None:
+         if self.fase is not None:
+             self._poner(ram, self.de.pesos)
+@@ -104,6 +121,10 @@ class Practica:
+             self.espera -= u
+             if (o.k == 0 and not (self.mejora and o.mejoraba)) or self.espera > 0 or fallo:        # sin fallos no practica, y no empieza en medio de uno
+                 return None
++            if self.pleno and suf.pleno > 1:
++                if suf.pleno * u >= T:
++                    o.mejoraba = False
++                return None
+             if self.copia is None:
+                 self.copia = [w.copy() for w in o.pesos]
+             self.fase, self.quedan, self.n, self.k = "practica", T * 2 ** o.vueltas, 0.0, 0
+@@ -115,23 +136,27 @@ class Practica:
+             self.practicado += u
+             self.pagados[0] += fallo
+             if not sabe:
++                if self.amplio > 0.0 and o.amplia > 0.0:
++                    return self._a_lo_fino(ram, suf, "descarta la copia")
+                 self.copia, self.espera = None, T * 4 ** o.vueltas
+                 o.vueltas += 1
+                 return self._volver(ram, suf, "descarta la copia"), True
+             if self.directa:
+                 self.n, self.k = self.n + u, self.k + fallo
+-                self.ingreso, self.pasos = self.ingreso + suf.ingreso, self.pasos + 1
++                self.ingreso, self.pasos = self.ingreso + (suf.cobro if self.cobra else suf.ingreso), self.pasos + 1
+             if self.quedan > 0:
+                 return 0, False
+             if self.directa:                                # siempre alcanzó: lo guardado se pone al día. Si falló alguna vez, sigue
+                 tasa = self.ingreso / self.pasos
+                 if self.mejora and o.tasa is not None and tasa <= o.tasa:
++                    if self.amplio > 0.0 and o.amplia > 0.0:
++                        return self._a_lo_fino(ram, suf, "no mejora")
+                     o.mejoraba, o.k = False, 0              # dejó de mejorar: vuelve lo guardado, y descansa hasta el próximo fallo
+                     self.espera = T * 4 ** o.vueltas
+                     o.vueltas += 1
+                     self.copia = None
+                     return self._volver(ram, suf, "no mejora"), True
+-                o.tasa, o.mejoraba = tasa, True
++                o.tasa, o.mejoraba, o.amplia = tasa, True, 0.5 * o.amplia
+                 for a, w in zip(o.pesos, ram.vivos):
+                     a[...] = w
+                 o.n, o.k, o.vueltas, self.copia, self.espera = self.n, self.k, 0, None, 0.0
+diff --git a/bioelastic/mundo/ramas.py b/bioelastic/mundo/ramas.py
+index 4c3ff151..fc6d0797 100644
+--- a/bioelastic/mundo/ramas.py
++++ b/bioelastic/mundo/ramas.py
+@@ -122,11 +122,12 @@ from .practica import Practica
+ 
+ 
+ class Rama:
+-    __slots__ = ("alcanza", "casos", "cuenta", "iguales", "k", "marcas", "mejoraba", "n", "pesos", "rango", "saltos", "tasa", "usada", "usos", "visto", "vueltas")
++    __slots__ = ("alcanza", "amplia", "casos", "cuenta", "iguales", "k", "marcas", "mejoraba", "n", "pesos", "rango", "saltos", "tasa", "usada", "usos", "visto", "vueltas")
+ 
+     def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
+         self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
+         self.tasa: float | None = None          # lo que cobró por paso la mejor vuelta de práctica
++        self.amplia = 1.0                       # cuánto le queda del azar de más con que empieza a practicar (practica.py, amplio)
+         self.mejoraba = True                    # la última vuelta todavía mejoraba
+         self.usos = [int(usada)]                # el último paso de cada vez que sirvió
+         self.n, self.k, self.vueltas = 0.0, 0, 0        # en reposo: oportunidades, fallos y prácticas sin mejorar (practica.py)
+@@ -159,7 +160,7 @@ class Ramas:
+                  practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False,
+                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
+                  contrasta: bool = False, vuelve: bool = False,
+-                 mejora: bool = False, turnos: bool = False, separa: bool = False):
++                 mejora: bool = False, turnos: bool = False, separa: bool = False, cobra: bool = False, amplio: float = 0.0, pleno: bool = False):
+         self.turnos, self.con_turnos = None, bool(turnos)         # la pone la red, que sabe dónde está el marco en el actor (turnos.py)
+         self.separa = bool(separa)              # al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa
+         if mejora and not directa:
+@@ -190,7 +191,7 @@ class Ramas:
+         self.reconoce, self.desmiente = reconoce, bool(desmiente)
+         if directa and not practica:
+             raise ValueError("directa: solo con practica")
+-        self.practica = Practica(directa=directa, mejora=mejora) if practica else None
++        self.practica = Practica(directa=directa, mejora=mejora, cobra=cobra, amplio=amplio, pleno=pleno) if practica else None
+         self.mantiene, self.igual, self.n_casos = bool(mantiene), float(igual), int(n_casos)
+         self.papelera: list | None = [] if papelera else None           # (paso, motivo, rama): solo para medir lo que se perdió
+         self.casos: deque = deque(maxlen=self.n_casos)
+diff --git a/bioelastic/mundo/suficiencia.py b/bioelastic/mundo/suficiencia.py
+index 02a2cd9c..57175e8f 100644
+--- a/bioelastic/mundo/suficiencia.py
++++ b/bioelastic/mundo/suficiencia.py
+@@ -63,6 +63,7 @@ class Suficiencia:
+         self.cerrada = False
+         self.fallo = False
+         self.ingreso = 0.0          # lo que el mundo dio o quitó en este paso, sin lo que la red gastó
++        self.cobro, self.paga, self.tope, self.pleno = 0.0, 0.0, 0.0, 0      # lo cobrado, contando lo que el tope recorta; ver paso
+         self.t = 0
+         self.fallos = 0
+         self.cambios: list[tuple[int, bool]] = []        # (paso, queda cerrada)
+@@ -82,14 +83,24 @@ class Suficiencia:
+         self.cerrada, self.fallo, self.A, self.M = bool(cerrada), False, 0.0, 0.0
+         self.cambios.append((self.t, self.cerrada))
+ 
+-    def paso(self, dE: float, gasto: float, sorpresa: bool = False) -> bool:
+-        """Un paso de vida. Devuelve si lo que sabe alcanza."""
++    def paso(self, dE: float, gasto: float, sorpresa: bool = False, E: float | None = None) -> bool:
++        """Un paso de vida. Devuelve si lo que sabe alcanza. Con E, además, lo que cobró de verdad: con la reserva llena el mundo recorta el pago a lo
++        gastado, y entonces cuenta lo que ese cobro suele pagar. pleno: pasos seguidos cobrando todo lo que se puede cobrar en uno."""
+         self.t += 1
+         self.gasto += max(self.a_g, 1.0 / self.t) * (gasto - self.gasto)
+         ingreso = self.ingreso = dE + gasto
+         tol = 0.01 * gasto          # redondeo, no un umbral: los premios y los golpes son mucho mayores
+         self.sin_cobrar += gasto
+         pierde = 0.0
++        if E is not None:
++            self.cobro = ingreso
++            if ingreso > tol:
++                if E >= self.tope:
++                    self.cobro = self.paga = max(ingreso, self.paga)
++                else:
++                    self.paga = max(ingreso, self.paga * self.memoria)
++            self.pleno = self.pleno + 1 if self.cobro > tol and self.cobro >= 0.99 * self.paga else 0
++            self.tope = max(self.tope, E)
+         if ingreso > tol:
+             self.premio = max(ingreso, self.premio * self.memoria)
+             self.sin_cobrar = 0.0
+diff --git a/nucleo/tasas/src/cerebro.rs b/nucleo/tasas/src/cerebro.rs
+index 0d7d08e6..13431182 100644
+--- a/nucleo/tasas/src/cerebro.rs
++++ b/nucleo/tasas/src/cerebro.rs
+@@ -867,7 +867,7 @@ impl Cerebro {
+         if let (Some(e), Some(antes), false) = (energia, self.e_previa, dormia) {
+             if let Some(s) = self.suf.as_mut() {
+                 let [b, p, y] = self.c.precios;
+-                s.paso(e - antes, b + p * self.spk + y * self.syn, self.error - self.error_lento > self.c.delta);
++                s.paso(e - antes, b + p * self.spk + y * self.syn, self.error - self.error_lento > self.c.delta, e);
+                 self.cuenta.pasos_sabe += self.sabe() as u8 as f64;
+                 conto = true;
+             }
+@@ -1714,6 +1714,9 @@ impl Cerebro {
+             }
+             temperatura *= self.c.pulso + (1.0 - self.c.pulso) * falta;
+         }
++        if let Some(r) = self.ramas.as_ref() {
++            temperatura *= r.azar();
++        }
+         dgemv(&self.wa, &self.phi, &mut self.logit);
+         if self.con_turnos() {
+             self.ramas.as_mut().unwrap().actua(&self.wa, &self.phi, &mut self.logit);
+diff --git a/nucleo/tasas/src/ramas.rs b/nucleo/tasas/src/ramas.rs
+index 02f15630..df0c358f 100644
+--- a/nucleo/tasas/src/ramas.rs
++++ b/nucleo/tasas/src/ramas.rs
+@@ -26,6 +26,10 @@ pub struct ConfRamas {
+     pub practica: bool,
+     pub directa: bool,
+     pub mejora: bool,
++    /// Candidatas (practica.py): juzga la vuelta por lo que los cobros suelen pagar; empieza con más azar; no practica si ya cobra todo.
++    pub cobra: bool,
++    pub amplio: f64,
++    pub pleno: bool,
+     pub desmiente: bool,
+     pub contrasta: bool,
+     pub vuelve: bool,
+@@ -54,6 +58,9 @@ impl Default for ConfRamas {
+             practica: false,
+             directa: false,
+             mejora: false,
++            cobra: false,
++            amplio: 0.0,
++            pleno: false,
+             desmiente: false,
+             contrasta: false,
+             vuelve: false,
+@@ -191,6 +198,8 @@ pub struct Rama {
+     /// Lo que cobró por paso la mejor vuelta de práctica, y si la última todavía mejoraba.
+     tasa: Option<f64>,
+     mejoraba: bool,
++    /// Cuánto le queda del azar de más con que empieza a practicar.
++    amplia: f64,
+ }
+ 
+ fn parecido(a: &[f64], b: &[f64]) -> f64 {
+@@ -240,6 +249,9 @@ pub struct Practica {
+     directa: bool,
+     /// Practica mientras mejore, aunque no falle: la vuelta se adopta si cobró más por paso que la mejor anterior.
+     mejora: bool,
++    cobra: bool,
++    amplio: f64,
++    pleno: bool,
+     ingreso: f64,
+     pasos: u64,
+     pub pagados: [i64; 2],
+@@ -401,6 +413,9 @@ impl Ramas {
+                 practicado: 0.0,
+                 directa: c.directa,
+                 mejora: c.mejora,
++                cobra: c.cobra,
++                amplio: c.amplio,
++                pleno: c.pleno,
+                 ingreso: 0.0,
+                 pasos: 0,
+                 pagados: [0, 0],
+@@ -723,6 +738,14 @@ impl Ramas {
+         self.r.is_empty()
+     }
+ 
++    /// Cuántas veces el azar de siempre lleva el acto.
++    pub fn azar(&self) -> f64 {
++        match &self.practica {
++            Some(p) if p.amplio > 0.0 && p.fase == Fase::Practica => 1.0 + (p.amplio - 1.0) * self.todas[p.de.unwrap()].amplia,
++            _ => 1.0,
++        }
++    }
++
+     pub fn practicando(&self) -> bool {
+         self.practica.as_ref().is_some_and(|p| p.fase == Fase::Practica)
+     }
+@@ -771,6 +794,7 @@ impl Ramas {
+                     marcas: Vec::new(),
+                     tasa: None,
+                     mejoraba: true,
++                    amplia: 1.0,
+                 });
+                 let i = self.todas.len() - 1;
+                 self.r.push(i);
+@@ -1194,6 +1218,13 @@ impl Practica {
+         r.n
+     }
+ 
++    /// Lo que falló o no mejoró fue lo que se variaba: lo guardado vuelve, y sigue sin esperar con el azar de siempre.
++    fn a_lo_fino(&mut self, r: &mut Ramas, v: &mut Vivos, suf: &mut Suficiencia, o: usize, que: &'static str) -> (usize, bool) {
++        (self.copia, self.espera) = (None, 0.0);
++        r.todas[o].amplia = 0.0;
++        (self.volver(r, v, suf, que), true)
++    }
++
+     /// None: sigue lo de siempre. Si no, sinapsis cambiadas y si cambió de pesos.
+     fn paso(&mut self, r: &mut Ramas, v: &mut Vivos, suf: &mut Suficiencia, antes: bool, sabe: bool) -> Option<(usize, bool)> {
+         let o = r.actual?;
+@@ -1220,6 +1251,12 @@ impl Practica {
+             if q.k == 0 && !(self.mejora && q.mejoraba) || self.espera > 0.0 || fallo > 0 {
+                 return None;
+             }
++            if self.pleno && suf.pleno > 1 {
++                if suf.pleno as f64 * u >= tt {
++                    q.mejoraba = false;
++                }
++                return None;
++            }
+             let copia = self.copia.get_or_insert_with(|| q.pesos.clone());
+             self.fase = Fase::Practica;
+             self.quedan = tt * 2f64.powi(q.vueltas);
+@@ -1234,6 +1271,9 @@ impl Practica {
+             self.practicado += u;
+             self.pagados[0] += fallo;
+             if !sabe {
++                if self.amplio > 0.0 && r.todas[o].amplia > 0.0 {
++                    return Some(self.a_lo_fino(r, v, suf, o, "descarta la copia"));
++                }
+                 self.copia = None;
+                 self.espera = tt * cuatro(r.todas[o].vueltas);
+                 r.todas[o].vueltas += 1;
+@@ -1241,7 +1281,7 @@ impl Practica {
+             }
+             if self.directa {
+                 (self.n, self.k) = (self.n + u, self.k + fallo);
+-                self.ingreso += suf.ingreso;
++                self.ingreso += if self.cobra { suf.cobro } else { suf.ingreso };
+                 self.pasos += 1;
+             }
+             if self.quedan > 0.0 {
+@@ -1252,6 +1292,9 @@ impl Practica {
+                 let q = &mut r.todas[o];
+                 let tasa = self.ingreso / self.pasos as f64;
+                 if self.mejora && q.tasa.is_some_and(|m| tasa <= m) {
++                    if self.amplio > 0.0 && q.amplia > 0.0 {
++                        return Some(self.a_lo_fino(r, v, suf, o, "no mejora"));
++                    }
+                     // dejó de mejorar: vuelve lo guardado, y descansa hasta el próximo fallo
+                     (q.mejoraba, q.k) = (false, 0);
+                     self.espera = tt * cuatro(q.vueltas);
+@@ -1260,6 +1303,7 @@ impl Practica {
+                     return Some((self.volver(r, v, suf, "no mejora"), true));
+                 }
+                 (q.tasa, q.mejoraba) = (Some(tasa), true);
++                q.amplia *= 0.5;
+                 q.pesos = v.copia();
+                 (q.n, q.k, q.vueltas) = (self.n, self.k, 0);
+                 self.copia = None;
+diff --git a/nucleo/tasas/src/suficiencia.rs b/nucleo/tasas/src/suficiencia.rs
+index 1bca6009..1ac9f156 100644
+--- a/nucleo/tasas/src/suficiencia.rs
++++ b/nucleo/tasas/src/suficiencia.rs
+@@ -36,6 +36,11 @@ pub struct Suficiencia {
+     pub fallo: bool,
+     /// Lo que el mundo dio o quitó en este paso, sin lo que la red gastó.
+     pub ingreso: f64,
++    /// Lo cobrado, contando lo que recorta la reserva llena; lo que suele pagar un cobro; la reserva llena; pasos seguidos cobrando todo.
++    pub cobro: f64,
++    paga: f64,
++    tope: f64,
++    pub pleno: u64,
+     pub t: u64,
+     pub fallos: u64,
+     /// (paso, queda cerrada).
+@@ -63,6 +68,10 @@ impl Suficiencia {
+             cerrada: false,
+             fallo: false,
+             ingreso: 0.0,
++            cobro: 0.0,
++            paga: 0.0,
++            tope: 0.0,
++            pleno: 0,
+             t: 0,
+             fallos: 0,
+             cambios: Vec::with_capacity(256),
+@@ -85,7 +94,7 @@ impl Suficiencia {
+         self.m = 0.0;
+     }
+ 
+-    pub fn paso(&mut self, de: f64, gasto: f64, sorpresa: bool) -> bool {
++    pub fn paso(&mut self, de: f64, gasto: f64, sorpresa: bool, e: f64) -> bool {
+         self.t += 1;
+         self.gasto += self.a_g.max(1.0 / self.t as f64) * (gasto - self.gasto);
+         let ingreso = de + gasto;
+@@ -93,6 +102,17 @@ impl Suficiencia {
+         let tol = 0.01 * gasto;
+         self.sin_cobrar += gasto;
+         let mut pierde = 0.0;
++        self.cobro = ingreso;
++        if ingreso > tol {
++            if e >= self.tope {
++                self.paga = ingreso.max(self.paga);
++                self.cobro = self.paga;
++            } else {
++                self.paga = ingreso.max(self.paga * self.memoria);
++            }
++        }
++        self.pleno = if self.cobro > tol && self.cobro >= 0.99 * self.paga { self.pleno + 1 } else { 0 };
++        self.tope = self.tope.max(e);
+         if ingreso > tol {
+             self.premio = ingreso.max(self.premio * self.memoria);
+             self.sin_cobrar = 0.0;

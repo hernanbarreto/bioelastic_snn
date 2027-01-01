@@ -1,0 +1,9 @@
+diff --git a/results/deuda/cola.log b/results/deuda/cola.log
+index e69de29b..74e75f98 100644
+--- a/results/deuda/cola.log
++++ b/results/deuda/cola.log
+@@ -0,0 +1,4 @@
++To https://github.com/hernanbarreto/bioelastic_snn
++ ! [remote rejected]   HEAD -> agent/deuda (cannot lock ref 'refs/heads/agent/deuda': is at 0c607267ebe683d34e1e213f45d7fba5dd5dbe18 but expected c19d85ec11e8bb57e407083bce57779ddc3b4b36)
++error: failed to push some refs to 'https://github.com/hernanbarreto/bioelastic_snn'
++LISTO deuda
