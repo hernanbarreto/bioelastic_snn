@@ -1,0 +1,65 @@
+reloj invierte  segunda mitad [73.8 71.  75.4] vida   52.0 óptimo 146 ciclos 1.16 vacía 0.04 E -10 gastos [6742, 7385, 6148] gamma [0.97, 0.97, 0.97]
+NSW   invierte  segunda mitad [70.6 56.3 49. ] vida   27.5 óptimo 150 ciclos 1.13 vacía 0.13 E -30 gastos [6521, 6728, 5668] gamma [0.99, 0.992, 0.992]
+SA    invierte  segunda mitad [118.1 117.  104.4] vida  115.2 óptimo 540 ciclos 1.29 vacía 0.30 E -0 gastos [8413, 6480, 6300] gamma [0.97, 0.97, 0.97]
+QLD   invierte  segunda mitad [161.1 227.8 195.4] vida  124.3 óptimo 449 ciclos 1.23 vacía 0.24 E 0 gastos [4895, 7555, 6805] gamma [0.984, 0.97, 0.983]
+VIC   invierte  segunda mitad [37.1 73.7 46.3] vida   26.0 óptimo 178 ciclos 0.99 vacía 0.08 E -35 gastos [5860, 5982, 4718] gamma [0.979, 0.986, 0.992]
+== atrapar, 40 pares; idénticas: 0
+   domina                      1944 a      1944   +0 ± 0
+   llega                          1 a         1   +0 ± 0
+   falla_despues            0.01029 a   0.01023   -6.09e-05 ± 0.00097
+   sostiene                   0.475 a      0.45   -0.025 ± 0.086
+   acierto_final             0.9939 a    0.9932   -0.00063 ± 0.0015
+   retorno                   0.9925 a    0.9915   -0.001 ± 0.0024
+   sabe                      0.9947 a    0.9947   +0 ± 0
+   sabe_azar                 0.9999 a    0.9997   -0.000225 ± 0.00044
+   gasto                  0.0004708 a 0.0004718   +9.92e-07 ± 5.1e-06
+   E                         0.6961 a    0.6962   +6.89e-05 ± 9.9e-05
+   gastos                         0 a         0   +0 ± 0
+   volvio                         1 a         1   +0 ± 0
+== carro, 40 pares; idénticas: 0
+   domina                 1.936e+04 a 1.934e+04   -24.6 ± 2e+03
+   llega                          1 a         1   +0 ± 0
+   falla_despues           0.007933 a   0.02116   +0.0132 ± 0.014
+   sostiene                   0.975 a       0.8   -0.175 ± 0.14   DEMOSTRADO
+   acierto_final             0.9988 a    0.9829   -0.016 ± 0.012   DEMOSTRADO
+   retorno                    468.4 a     469.1   +0.706 ± 2.1
+   sabe                           1 a    0.9963   -0.00375 ± 0.0054
+   sabe_azar                      1 a    0.9916   -0.00839 ± 0.014
+   gasto                  0.0005498 a 0.0005565   +6.64e-06 ± 2.8e-05
+   E                            0.7 a       0.7   +0 ± 0
+   gastos                         0 a         0   +0 ± 0
+   volvio                         1 a         1   +0 ± 0
+== pong, 40 pares; idénticas: 0
+   domina                 1.123e+04 a  1.19e+04   +672 ± 8.6e+02
+   llega                          1 a         1   +0 ± 0
+   falla_despues           0.002176 a  0.001927   -0.000248 ± 0.00095
+   sostiene                   0.925 a     0.975   +0.05 ± 0.098
+   acierto_final             0.9981 a    0.9996   +0.00151 ± 0.0024
+   nivel                       16.5 a     15.78   -0.725 ± 0.56   DEMOSTRADO
+   sabe                           1 a    0.9944   -0.00565 ± 0.011
+   sabe_azar                      1 a    0.9978   -0.0022 ± 0.0031
+   gasto                  0.0006876 a   0.00069   +2.45e-06 ± 8e-06
+   E                         -2.147 a    -2.387   -0.24 ± 3.8
+   gastos                         0 a         0   +0 ± 0
+   volvio                         1 a         1   +0 ± 0
+== montana, 6 pares; idénticas: 0
+   domina                 1.478e+04 a      6902   -7.88e+03 ± 5.2e+03   DEMOSTRADO
+   llega                          1 a         1   +0 ± 0
+   falla_despues            0.02141 a  0.005743   -0.0157 ± 0.034
+   sostiene                  0.8333 a    0.8333   +0 ± 0.51
+   acierto_final             0.9989 a    0.9987   -0.000159 ± 0.0036
+   retorno                   -127.4 a    -137.5   -10.2 ± 4.9   DEMOSTRADO
+   sabe                           1 a    0.9815   -0.0185 ± 0.036
+   sabe_azar                      1 a         1   +0 ± 0
+   gasto                   0.000836 a 0.0007092   -0.000127 ± 7.2e-05   DEMOSTRADO
+   E                         0.6479 a    0.6354   -0.0125 ± 0.029
+   gastos                         0 a         0   +0 ± 0
+   volvio                         1 a         1   +0 ± 0
+== w4, 100 pares; idénticas: 0
+   vida                       3e+04 a 2.973e+04   -273 ± 3.6e+02
+   anticipacion              0.9605 a    0.9604   -8.77e-05 ± 0.0024
+   reglas_nuevas             0.9057 a    0.9083   +0.00261 ± 0.0097
+   gasto                  0.0009091 a  0.000901   -8.16e-06 ± 1.6e-05
+   muere                          0 a      0.04   +0.04 ± 0.039   DEMOSTRADO
+   muere_temprano                 0 a         0   +0 ± 0
+   muere_al_destete               0 a         0   +0 ± 0
