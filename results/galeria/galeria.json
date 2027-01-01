@@ -24,6 +24,12 @@
   "leyenda": "CartPole, dos niveles de Pong y regreso sin aviso: 15 aciertos, 0 fallos. Los 10 primeros del regreso, en 300 vidas, 0.995."
  },
  {
+  "juego": "atrapar",
+  "titulo": "Atrapar",
+  "semilla": 518307,
+  "leyenda": "Últimos 450 pasos: 50 aciertos, 0 fallos. Media final, 0.996."
+ },
+ {
   "juego": "espejo",
   "titulo": "Controles que se invierten",
   "semilla": 516600,

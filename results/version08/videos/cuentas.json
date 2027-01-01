@@ -214,5 +214,27 @@
     0
    ]
   ]
+ },
+ "atrapar": {
+  "semilla": 518307,
+  "archivo": "atrapar_v080_s518307.mp4",
+  "segundos": 54.0,
+  "etapas": [
+   [
+    "Inicio",
+    1,
+    4
+   ],
+   [
+    "Aprendizaje",
+    3,
+    2
+   ],
+   [
+    "Dominado",
+    50,
+    0
+   ]
+  ]
  }
 }
