@@ -2018,7 +2018,7 @@ impl Cerebro {
         if std::mem::take(&mut self.forzar) {
             a = self.preferido();
         }
-        if let Some(mut q) = self.busca.take() {
+        if let Some(mut q) = self.busca.take().filter(|_| self.ramas.is_some()) {
             let n = q.pruebas;
             a = q.elige(&self.e[..self.ramas.as_ref().unwrap().ojo], a, self.le_sobra());
             if q.pruebas > n {
