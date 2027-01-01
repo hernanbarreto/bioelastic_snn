@@ -57,13 +57,20 @@ def dano(mundos: list[str], S) -> None:
     """La misma medida de exp_conjunta.vida, con y sin la pieza, de a pares; al lado, en cuántas vidas creyó que algo era un gasto."""
     import exp_conjunta as J
     J.brazo = lambda b: dict(K[f"inv_{b}"])
+    vida_, ult = nucleo.vida, {}
+
+    def anota(*a, **k):
+        r = vida_(*a, **k)
+        ult.update(r.get("invierte") or {"gastos": 0, "volvio": 1.0})
+        return r
+    nucleo.vida = anota
     for m in mundos:
         V = {"base": [], "invierte": []}
         for s in S:
             for b in V:
                 f = SAL / "dano" / m / b / f"s{s}.json"
                 if not f.exists():
-                    J.N.XF._guardar(f, J.vida(m, b, s))
+                    J.N.XF._guardar(f, {**J.vida(m, b, s), **({"gastos": ult["gastos"], "volvio": ult["volvio"]} if m != "w4" else {})})
                 V[b].append(json.loads(f.read_text()))
         n = len(S)
         print(f"== {m}, {n} pares; idénticas: {sum(a == b for a, b in zip(*V.values()))}", flush=True)

@@ -521,14 +521,16 @@ pub(crate) struct Invierte {
     var: f64,
     syn: f64,
     suspenso: f64,
-    /// Cuándo y cuánto.
-    gastos: std::collections::VecDeque<(i64, f64)>,
+    /// Los que esperan un cobro: cuándo, cuánto y si quedó en suspenso.
+    gastos: std::collections::VecDeque<(i64, f64, bool)>,
+    /// Qué parte de lo gastado vuelve, media de los últimos.
+    volvio: f64,
     n: u64,
 }
 
 impl Invierte {
     fn nueva(n: usize, n_acc: usize) -> Self {
-        Self { c: vec![0.0; n * n_acc], x: vec![0.0; n], hay: false, err: 0.0, med: 0.0, var: 0.0, syn: 0.0, suspenso: 0.0, gastos: Default::default(), n: 0 }
+        Self { c: vec![0.0; n * n_acc], x: vec![0.0; n], hay: false, err: 0.0, med: 0.0, var: 0.0, syn: 0.0, suspenso: 0.0, gastos: Default::default(), volvio: 1.0, n: 0 }
     }
 }
 
@@ -950,7 +952,7 @@ impl Cerebro {
     /// Lo que deja la candidata: para mirar adentro.
     pub fn sobre_invertir(&self) -> Option<serde_json::Value> {
         self.inv.as_ref().map(|q| {
-            serde_json::json!({"gastos": q.n, "esperan": q.gastos.len(), "suspenso": q.suspenso, "error": q.err, "sin_saber": q.var, "gamma": self.gamma,
+            serde_json::json!({"gastos": q.n, "esperan": q.gastos.len(), "suspenso": q.suspenso, "volvio": q.volvio, "error": q.err, "sin_saber": q.var, "gamma": self.gamma,
                 "intervalo": self.intervalo})
         })
     }
@@ -977,15 +979,20 @@ impl Cerebro {
             }
             let d = da - mio;
             if da < 0.0 && q.err < q.var && mio <= 0.5 * da && otro {
-                self.vuelve = -da;
-                q.gastos.push_back((t, -da));
-                q.suspenso += -da;
-                q.n += 1;
+                let cree = q.volvio > 0.5;
+                q.gastos.push_back((t, -da, cree));
+                if cree {
+                    self.vuelve = -da;
+                    q.suspenso += -da;
+                    q.n += 1;
+                }
             } else if !q.gastos.is_empty() && (da > 0.0 || (t - q.gastos[0].0) as f64 > self.c.tau) {
-                let parte = q.suspenso / q.gastos.len() as f64; // el gasto medio de los que esperan
-                q.gastos.pop_front();
-                self.vuelve = -parte;
-                q.suspenso = if q.gastos.is_empty() { 0.0 } else { q.suspenso - parte };
+                let (_, puso, cree) = q.gastos.pop_front().unwrap();
+                q.volvio += 0.1 * ((da.max(0.0) / puso).min(1.0) - q.volvio);
+                if cree {
+                    self.vuelve = -puso;
+                    q.suspenso = if q.gastos.iter().any(|g| g.2) { q.suspenso - puso } else { 0.0 };
+                }
             }
             if !self.congelada {
                 let k = self.c.eta * d / (1.0 + ddot(&q.x, &q.x));

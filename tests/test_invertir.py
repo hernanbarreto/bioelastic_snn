@@ -54,7 +54,7 @@ def test_la_misma_vida_en_el_nucleo(version):
     ag = juegos.AgenteCerebro(B.Interfaz, 530001, v)
     assert r["registro"] == vivir(ag, luz(), 1500)
     i = r["invierte"]
-    assert (ag.red.i_err, ag.red.i_var, ag.red.suspenso, len(ag.red.gastos)) == (i["error"], i["sin_saber"], i["suspenso"], i["esperan"])
+    assert (ag.red.i_err, ag.red.i_var, ag.red.suspenso, len(ag.red.gastos), ag.red.volvio) == (i["error"], i["sin_saber"], i["suspenso"], i["esperan"], i["volvio"])
     assert i["gastos"] == ag.red.cuenta["gastos"] > 50
     r = nucleo.vida("carro", 530002, 1500, cerebro=k, registrar=True)
     assert r["registro"] == vivir(juegos.AgenteCerebro(carro.Interfaz, 530002, v), carro.MundoCarro(carro.ConfigCarro(), 530002), 1500)
@@ -102,10 +102,19 @@ def test_cada_cobro_se_siente_contra_un_gasto():
     q = red()
     paso(q, -0.1), paso(q, -0.2, espera=(-0.2, 0.0, 0.0))
     assert q.suspenso == pytest.approx(0.3) and len(q.gastos) == 2
-    assert paso(q, 0.5, a=2) == pytest.approx(-0.15) and q.suspenso == pytest.approx(0.15)         # cobró 0.5 y siente 0.35
+    assert paso(q, 0.5, a=2) == pytest.approx(-0.1) and q.suspenso == pytest.approx(0.2)         # cobró 0.5 y siente 0.4: devuelve el más viejo
     q.cuenta["pasos"] += int(q.tau) + 1
-    assert paso(q, 0.0, a=1) == pytest.approx(-0.15) and q.suspenso == 0.0 and not q.gastos        # el que no volvió se siente entonces
+    assert paso(q, 0.0, a=1) == pytest.approx(-0.2) and q.suspenso == 0.0 and not q.gastos        # el que no volvió se siente entonces
     assert paso(q, 0.5, a=2) == 0.0
+
+
+def test_si_lo_que_gasta_no_vuelve_es_una_perdida():
+    """Caerse por un acto del que lo esperaba, y cobrar después una migaja: al principio le cree, y enseguida no."""
+    q, cree = red(), []
+    for _ in range(12):
+        cree.append(paso(q, -0.1) > 0)
+        paso(q, 0.002, a=2)
+    assert cree[0] and not any(cree[8:]) and q.suspenso == 0.0
 
 
 def test_un_gasto_no_es_un_fallo_y_vender_perdiendo_si():

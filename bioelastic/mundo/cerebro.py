@@ -743,13 +743,14 @@ class CerebroTasas(AprendizTresFactores):
         self.rastro, self.camino, self._hubo = float(rastro), deque(), 0
         # invierte (candidata; registro 6.49): un gasto no es una pérdida. Cada acto lleva lo que espera que el mundo dé o quite en el paso que viene, con lo que se
         # percibe. Si algo quita, lo esperaba del acto que eligió y había otro que no traía nada, lo pagó sabiendo y pudiendo no pagar: es un gasto, y no se siente
-        # ahora. Queda en suspenso, y el próximo cobro se siente contra el gasto medio de los que esperan: si cobró menos de lo que puso, recién ahí perdió, y cuenta
-        # como fallo. El que en tau pasos no volvió se siente entonces. Una pelota que se escapa no es un gasto: con cualquier acto de ese momento pasa algo. Solo
-        # cuenta si esos pronósticos vienen acertando más que decir siempre la media
+        # ahora. Queda en suspenso, y cada cobro se siente contra el más viejo de los que esperan: si cobró menos de lo que puso, recién ahí perdió, y cuenta como
+        # fallo. El que en tau pasos no volvió se siente entonces. Una pelota que se escapa no es un gasto: con cualquier acto de ese momento pasa algo. Pide que esos
+        # pronósticos vengan acertando más que decir siempre la media, y que lo que gastó así haya vuelto: si de los últimos volvió menos de la mitad, es una pérdida
         self.invierte, self._vuelve, self._syn_i, self._x_i = bool(invierte), 0.0, 0.0, None
         self.C_i = np.zeros((n_acciones, n_entrada)) if invierte else None
         self.i_err = self.i_med = self.i_var = self.suspenso = 0.0
-        self.gastos: deque = deque()            # los que todavía no se sintieron: cuándo y cuánto
+        self.gastos: deque = deque()            # los que esperan un cobro: cuándo, cuánto y si quedó en suspenso
+        self.volvio = 1.0                       # qué parte de lo gastado vuelve, media de los últimos
         self.rastro_malo = bool(rastro_malo)        # también repasa el camino que llevó a lo malo, tanto más cuanto más hacía que no le pasaba
         # media: el premio se siente contra el habitual, así mirar lejos no es sumar lo que siempre cuesta vivir
         self.media, self.r_media = bool(media), 0.0
@@ -929,15 +930,18 @@ class CerebroTasas(AprendizTresFactores):
             d = da - v[self._a_prev]
             if da < 0.0 and self.i_err < self.i_var and v[self._a_prev] <= 0.5 * da and any(
                     abs(q) < -0.5 * da for a, q in enumerate(v) if a != self._a_prev):
-                self._vuelve = -da
-                self.gastos.append((self.cuenta["pasos"], -da))
-                self.suspenso += -da
-                self.cuenta["gastos"] = self.cuenta.get("gastos", 0) + 1
+                cree = self.volvio > 0.5
+                self.gastos.append((self.cuenta["pasos"], -da, cree))
+                if cree:
+                    self._vuelve = -da
+                    self.suspenso += -da
+                    self.cuenta["gastos"] = self.cuenta.get("gastos", 0) + 1
             elif self.gastos and (da > 0.0 or self.cuenta["pasos"] - self.gastos[0][0] > self.tau):
-                parte = self.suspenso / len(self.gastos)          # el gasto medio de los que esperan
-                self.gastos.popleft()
-                self._vuelve = -parte
-                self.suspenso = self.suspenso - parte if self.gastos else 0.0
+                _, puso, cree = self.gastos.popleft()
+                self.volvio += 0.1 * (min(max(da, 0.0) / puso, 1.0) - self.volvio)
+                if cree:
+                    self._vuelve = -puso
+                    self.suspenso = self.suspenso - puso if any(q[2] for q in self.gastos) else 0.0
             if self.plasticidad != "congelada":
                 self.C_i[self._a_prev] += self.red.eta * d / (1.0 + float(self._x_i @ self._x_i)) * self._x_i
                 self._syn_i = float(np.count_nonzero(self._x_i))
