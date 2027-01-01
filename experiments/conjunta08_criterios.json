@@ -585,5 +585,11 @@
   "si_no_la_gana": "si la conjunta no gana «domina» en Pong al 99 %, o no le gana a la conjunta sin pobre en esa medida al 97.5 %, pobre sale. Lo que se publica entonces es la conjunta sin ella, medida en todos los mundos con estas mismas semillas, W4 incluida, y con los mismos criterios: al menos tres de las cuatro principales que quedan",
   "no_cambia": "ningún otro criterio, mundo ni semilla. Los aciertos y la energía en la rampa de Pong siguen entre lo que ya se cedió. Siguen siendo cinco principales y mínimo tres. Si en los choques pobre se estorba con otra, manda la regla de choques_criterios.json",
   "quien_decidio": "la coordinación, contra la recomendación de quien escribió los criterios, que era dejarla afuera y confirmarla aparte"
+ },
+ "enmienda_2": {
+  "cuando": "2027-01-01, antes de la primera vida. Leídos tres mundos de la búsqueda de choques (Acrobot, los tres que vuelven y familia con símbolo); esto no sale de ahí sino del diseño de duda y grupo",
+  "que": "cómo se lee sin_duda en familia_espejo_vuelven y en espejo: compara la onda por grupo con y sin la duda. En el diseño la onda sola salió peor que la 0.8.0 en los tres que vuelven (7 vidas por debajo de 0.7 contra 3), así que una pérdida de sin_duda dice que la duda hace falta con la onda, y no que la onda haga daño en la conjunta",
+  "se_mira": "viento y Breakout, donde la onda tuvo medias en contra sin demostrar. Ahí, si la conjunta muestra daño, valen los pasos de si_hay_dano",
+  "no_cambia": "ningún criterio, mundo ni semilla"
  }
 }
