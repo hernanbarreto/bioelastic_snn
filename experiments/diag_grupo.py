@@ -21,8 +21,37 @@ for b in ("base", "Z", "ZL"):
         X.CONDICIONES[f"cu_{b}{q}"] = {**X.CONDICIONES[f"cu_{b}"], **k}
 
 
+SUELTOS = {"atrapar": None, "viento": "atrapar", "montana": None, "pong": None, "carro": None, "acrobot": None, "breakout": None}
+
+
+def cambio() -> dict:
+    """Atrapar, se invierten los controles y vuelven los de siempre (exp_actos.cambio), con los intentos enteros."""
+    K, at = X.criterios(), {"juego": "atrapar", "racha": 40, "tope": 40000, "quedarse": 10000}
+    K["desafios"].update(propio=at, cambiado={**at, "tope": 20000, **V.A.CAMBIO["espejo"]})
+    K["guiones"]["cambio"] = {"fases": ["propio", "cambiado", "propio"], "examen": 4000}
+    return K
+
+
+def suelto(m: str, b: str, s: int) -> dict:
+    """Un juego solo: los intentos en orden, como una fase, y lo que sabe congelada."""
+    from bioelastic.mundo import atrapar, nucleo
+    L, j = D.V.L, SUELTOS[m] or m
+    T = 200_000 if j == "breakout" else L.JUEGOS[j][0]
+    cfg = atrapar.ConfigAtrapar(viento=2) if m == "viento" else None
+    r = nucleo.vida(j, s, T, cerebro=X.con_cuerpo(X.CONDICIONES[f"cu_{b}"], j), cfg=cfg, examen=L.EXAMEN.get(j, 8_000))
+    if j == "breakout":
+        E = [e[2] for e in r["episodios"]]
+        return {"premio, primer tercio": np.mean(E[:len(E) // 3]), "premio, último tercio": np.mean(E[-len(E) // 3:]), **{f"examen, {q}": np.mean([e[2] for e in z["episodios"]]) for q, z in r["examen"].items()}}
+    I = "".join(str(int(x)) for x in L.aciertos(j, r, r["cfg"]))
+    return {"fases": [{"nombre": m, "intentos": I}], "sabe_final": {q: {"acierto": float(np.mean(L.aciertos(j, z, r["cfg"]) or [0.0]))} for q, z in r["examen"].items()}}
+
+
 def vivir(m: str, b: str, s: int) -> dict:
-    if m in D.PROPIOS or m in (*V.GUIONES, V.VUELVE):
+    if m in SUELTOS:
+        r = suelto(m, b, s)
+    elif m == "cambio":
+        r = X.vivir_motor(m, f"cu_{b}", s, cambio())
+    elif m in D.PROPIOS or m in (*V.GUIONES, V.VUELVE):
         r = X.vivir_motor(m, f"cu_{b}", s, D.PROPIOS[m]() if m in D.PROPIOS else V.criterios(m))
     else:
         r = V.A.vida(V.CR.get("como", {}).get(m, m), f"cu_{b}", s)
@@ -53,16 +82,16 @@ def correr(m: str, S, B, segundos: float) -> bool:
     return True
 
 
-def caidas(r: dict) -> dict:
-    """De cada fase ya dominada (40 seguidos): acierto después, y cuántos bloques de 40 con menos de 34."""
+def caidas(r: dict, n: int = 40) -> dict:
+    """De cada fase ya dominada (n seguidos): acierto después, y cuántos bloques de n con menos de 85 %."""
     out = {}
     for k, f in enumerate(r["fases"]):
         I = f["intentos"]
-        d = I.find("1" * 40)
-        fin = I[d + 40:] if d >= 0 else ""
+        d = I.find("1" * n)
+        fin = I[d + n:] if d >= 0 else ""
         out[f"{k} {f['nombre']}: acierto ya dominado"] = fin.count("1") / len(fin) if fin else np.nan
-        out[f"{k} {f['nombre']}: caídas"] = sum(fin[i:i + 40].count("1") < 34 for i in range(0, len(fin) - 39, 40)) if d >= 0 else np.nan
-        out[f"{k} {f['nombre']}: intentos en dominar"] = d + 40 if d >= 0 else len(I)
+        out[f"{k} {f['nombre']}: caídas"] = sum(fin[i:i + n].count("1") < 0.85 * n for i in range(0, len(fin) - n + 1, n)) if d >= 0 else np.nan
+        out[f"{k} {f['nombre']}: intentos en dominar"] = d + n if d >= 0 else len(I)
         out[f"{k} {f['nombre']}: primeros 40"] = I[:40].count("1") / max(1, len(I[:40]))
     for n, v in r.get("sabe_final", {}).items():
         out[f"final {n}"] = v["acierto"]
@@ -72,7 +101,7 @@ def caidas(r: dict) -> dict:
 def leer(m: str, S, B) -> None:
     R = {b: datos(m, b) for b in B}
     S = [s for s in S if all(s in r for r in R.values())]
-    q = (lambda r: caidas(r)) if "fases" in next(iter(R[B[0]].values())) else (lambda r: {k: v for k, v in r.items() if isinstance(v, (int, float)) and k not in ("semilla_", "semilla", "segundos")})
+    q = (lambda r: caidas(r, 20 if m in ("montana", "pong", "carro", "acrobot") else 40)) if "fases" in next(iter(R[B[0]].values())) else (lambda r: {k: v for k, v in r.items() if isinstance(v, (int, float)) and k not in ("semilla_", "semilla", "segundos")})
     M = {b: [q(R[b][s]) for s in S] for b in B}
     print(f"\n== {m}, {len(S)} vidas por brazo; iguales a {B[0]}:", {b: sum(x == y for x, y in zip(M[B[0]], M[b])) for b in B[1:]})
     for k in M[B[0]][0]:
