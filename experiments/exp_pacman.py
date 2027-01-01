@@ -15,13 +15,23 @@ import numpy as np
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ), str(RAIZ / "experiments")]
+import diag_cuerpo  # noqa: E402,F401  primero: prepara el entorno del núcleo antes de NumPy
+import numpy as np  # noqa: E402
+
 from bioelastic.mundo import juegos, nucleo
 from bioelastic.mundo import pacman as P
 
 C = json.loads((RAIZ / "experiments" / "pacman_criterios.json").read_text())
 SAL = RAIZ / "results" / "pacman" / "j1"
 T, EXAMEN, SIN_RED = 200_000, 20_000, 20_000
-RED = {"0.7.0": {}}             # nombre: los argumentos del cerebro
+# nombre: los argumentos del cerebro. candidato y adelante: el brazo cu_ZL, sin y con la pieza (adelante_criterios.json)
+def red(nombre: str) -> dict:
+    if nombre == "0.7.0":
+        return {}
+    from diag_adelante import brazo
+    return brazo({"candidato": "base", "adelante": "h3f30"}[nombre], "pacman")
+
+
 CUENTA = ("come todo", "bolitas", "atrapado", "energia")
 
 
@@ -33,7 +43,7 @@ def medir(E: list, pasos: int) -> dict:
 
 
 def vida(nombre: str, s: int) -> dict:
-    r = nucleo.vida("pacman", s, T, cerebro=RED[nombre], examen=EXAMEN, serie=T // 20)
+    r = nucleo.vida("pacman", s, T, cerebro=red(nombre), examen=EXAMEN, serie=T // 20)
     E, n = r["episodios"], len(P.Laberinto(P.J1.mapa).bolitas)
     bien = np.array([e[2] == n for e in E], int)
     k = np.nonzero(np.convolve(bien, np.ones(100, int), "valid") >= 80)[0] if len(bien) >= 100 else []
