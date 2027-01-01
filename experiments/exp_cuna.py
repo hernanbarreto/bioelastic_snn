@@ -22,7 +22,7 @@ import numpy as np
 RAIZ, X, L = D.J.N.RAIZ, V.X, D.J.L
 F_CR = RAIZ / "experiments" / "cuna2_criterios.json"
 CR = json.loads(F_CR.read_text()) if F_CR.exists() else {}
-SALE, VIEJA = X.CONDICIONES["cu_QMSAVCD"], X.CONDICIONES["hr_todo"]
+SALE, VIEJA = X.CONDICIONES["cu_ZL"], X.CONDICIONES["hr_todo"]
 B = {"sale": SALE, "cuna": {**SALE, "cuna": True}, "vieja": VIEJA, "vieja_cuna": {**VIEJA, "cuna": True}}
 D.brazo = D.J.brazo = V.A.brazo = V.A.J.brazo = lambda b: dict(B[b])
 MALAS = ("trabada", "pasos_por_llegada", "fallos", "fallos_10000", "alcanza", "domina", "gasto", "muere", "muere_temprano", "muere_al_destete", "falla_despues")
@@ -81,12 +81,25 @@ def leer(m: str, bs: list, S, sal, parcial: bool) -> None:
                 print(f"   {'trabadas' if k == 'trabada' else 'nunca lo dan por sabido'}: {sum(x for x, _ in q)} a {sum(y for _, y in q)}; salen {n - peor}, entran {peor}; signo, una cola: menos p = {cola(peor):.2g}, más p = {cola(n - peor):.2g}")
 
 
+def juntos(sal) -> None:
+    """«sostiene» en todos los mundos a la vez: la media de las diferencias de cada mundo, todos con el mismo peso."""
+    T = {}
+    for m in CR["juntos"]["mundos"]:
+        q = CR["mundos"][m]
+        d = [[json.loads((sal / m / b / f"s{s}.json").read_text())["sostiene"] for s in range(*q["semillas"])] for b in ("sale", "cuna")]
+        T[m] = np.array(d[1]) - np.array(d[0])
+        print(f"   {m:16s} {T[m].mean():+.3f}   ganan {int((T[m] > 0).sum())}, pierden {int((T[m] < 0).sum())}")
+    u = np.mean([d.mean() for d in T.values()])
+    e = 2.24 * sum(d.var(ddof=1) / len(d) for d in T.values()) ** 0.5 / len(T)
+    print(f"== sostiene, los {len(T)} juntos: {u:+.4f} [{u - e:+.4f}, {u + e:+.4f}]")
+
+
 if __name__ == "__main__":
+    if sys.argv[1] == "juntos":
+        juntos(RAIZ / "results" / "cuna2")
+        raise SystemExit
     for m_ in sys.argv[2].split(","):
         q = CR.get("mundos", {}).get(m_, {})
-        if len(sys.argv) <= 5 and m_ in CR.get("enmienda_1", {}).get("esperan", []):
-            print(f"\n{m_}: espera al candidato fijo (enmienda 1)")
-            continue
         bs_ = sys.argv[3].split(",") if len(sys.argv) > 3 else q["brazos"]
         S_ = range(int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else range(*q["semillas"])
         if sys.argv[1] == "ampliar":                     # la segunda mirada: la tanda y su ampliación juntas

@@ -41,7 +41,8 @@
    ],
    "brazos": [
     "sale",
-    "cuna"
+    "cuna",
+    "vieja"
    ]
   },
   "atrapar_viento": {
@@ -88,12 +89,12 @@
   },
   "montana": {
    "semillas": [
-    477200,
-    477300
+    479200,
+    479400
    ],
    "ampliacion": [
-    477300,
-    477400
+    479400,
+    479600
    ],
    "brazos": [
     "sale",
@@ -199,5 +200,23 @@
  "w4": "ahora la pieza sí actúa. 3 000 pares: las muertes no son más de forma demostrada y el lado malo del intervalo del 97.5 % no pasa de 1 punto; tampoco las muertes antes de los 10 000 pasos. Con duda, 3 000 pares más, una sola vez, y decide el conjunto",
  "que_entra": "entra si cumple las dos principales, pasa w4 y ninguna de las que no se pueden perder tiene daño",
  "miradas": "dos como mucho: la tanda y, donde haya duda, su ampliación. Ningún mundo se lee hasta que esté completo, y no se corrige ningún criterio después de leer",
- "orden": "acrobot, atrapar_viento, atrapar, w4, y después el resto: si falla uno de los tres primeros, se para"
+ "orden": "acrobot, atrapar_viento, atrapar, w4, y después el resto: si falla uno de los tres primeros, se para",
+ "juntos": {
+  "mundos": [
+   "atrapar_viento",
+   "atrapar",
+   "montana",
+   "pong"
+  ],
+  "regla": "la media de las diferencias de «sostiene» de esos cuatro mundos, con el mismo peso. Si baja de forma demostrada (97.5 %), no entra, aunque ningún mundo solo lo demuestre. Acrobot queda afuera porque su ganancia taparía la pérdida; CartPole y la secuencia, porque empiezan cobrando y ahí la cuna no actúa"
+ },
+ "enmienda_1": {
+  "cuando": "2027-01-01, antes de correr ninguna vida en estas semillas",
+  "base": "«sale» es el candidato fijo, cu_ZL de agent/cand (824bba88). Los mundos que cerraron con la primera forma no se usan",
+  "que_cambia": "1) se suma la lectura junta de «sostiene»: con la primera forma bajó sin demostrarse en CartPole, Atrapar y MountainCar, y demostrado con viento. 2) MountainCar va con 200 vidas en semillas propias nuevas, porque en diseño la segunda forma también baja ahí: 33 vidas, 0.94 a 0.85 [-0.28, 0.10]. 3) Acrobot suma la 0.7.0 (vieja), para ver si la cuna devuelve el retorno que el candidato pierde ahí; es informativo y no decide",
+  "lo_que_se_leyo_ademas": {
+   "CartPole, 112 vidas ya leídas": "idénticas con y sin la segunda forma: vive de lo que hace desde el primer paso",
+   "arreglarlo en la propia exploración (que empuje menos hacia lo que ya probó en esa situación)": "Acrobot, 23 vidas: trabadas 8 a 2; con viento, 179 vidas: sostienen 0.838 a 0.777 (ganan 22, pierden 33), nunca lo dan por sabido 19 a 30. Peor en los dos que la segunda forma: no sigue"
+  }
+ }
 }
