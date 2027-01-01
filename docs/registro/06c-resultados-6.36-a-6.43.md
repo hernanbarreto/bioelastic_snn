@@ -1987,3 +1987,37 @@ En Atrapar y MountainCar (20 vidas) y en Acrobot (15) logra lo mismo que hoy. El
 - **Las que todavía se caen en CartPole con el examen anticipado** (60 vidas): 28 caídas en 14 vidas, todas por el borde; 18 practicando, 7 aprendiendo y 3 en reposo sin azar. En 11 vidas el examen no terminó aprobado aunque no fallaba: juntó antes las 65 oportunidades de la vara de siempre, y por ese camino quedaba con azar y practicando.
 - **`cierra`:** si junta eso mientras se examina, también aprobó. **Terminan sin caerse 88 %, contra 77 % sin esto y 10 % en version07** (+78 ± 12 contra version07). Quedan 7 vidas.
 - **La deriva es del azar.** Intentos que llegan a los 500 pasos, distancia al centro, mediana: 0.43 eligiendo lo que prefiere, 0.82 practicando y 0.92 aprendiendo. Se caen en el 0.5, 16 y 27 % de los intentos.
+
+### 6.47 Qué líneas son de la misma cosa
+
+**La onda pasaba de una cosa a otra y corría el mapa ya aprendido. Decidir por grupo lo evita casi siempre y baja las caídas; en diseño, con semillas ya leídas.** Interruptor `marco_grupo`, apagado: así da vidas idénticas al candidato (14 de 14, en siete mundos). Metadato: 2027-01-01, rama `agent/grupo` sobre `824bba88`, `experiments/diag_grupo.py`, crudos en `results/grupo`.
+
+- **La causa.** `juntas` separa dos líneas solo si se las vio encendidas a la vez. En Atrapar hay 20 pares de pelota y paleta que nunca pueden coincidir en la pantalla, y quedan para siempre como posibles lugares de una misma cosa. Cuando el anuncio entre ellas llega a 0.25, la onda pasa y tira de las dos.
+- **Comprobado en una vida** (161024, cambiando una sola cosa). Como estaba, 19 de los últimos 31 intentos y 24 de 40 al volver los controles. Sin ese cruce, 31 de 31 y 40 de 40. Esa prueba le dice a la red qué líneas son de cada cosa: sirve para la causa.
+- **El cruce viene antes de la caída.** 74 vidas del espejo; fases ya dominadas, sin cruces hasta un bloque de 40 intentos en que arrancan 10 o más. Candidato sin `limpia`, 56 casos: 39.4, 38.6 y, en el del cruce, 35.4 de 40; las que no cruzan, 39.7. También va al revés, pero poco: tras un bloque con 3 fallas o más arrancan a cruzar 7 de 117, y tras uno bueno 49 de 3 743.
+- **La regla.** La onda no pasa de una línea a otra si una de las dos ya se vio encendida junto con una tercera que se mueve con la otra, y ese lazo es más fuerte que el de ellas dos. No agrega sinapsis.
+
+Espejo (Atrapar, se invierten los controles y vuelven), 120 vidas. Caídas: bloques de 40 intentos con menos de 34 aciertos, por vida, después de dominar. Entre corchetes, 97.5 %; sin corregir por la cantidad de medidas.
+
+| Medida | Candidato | Con la onda por grupo | Diferencia |
+|---|---|---|---|
+| Caídas, la primera vez | 0.40 | **0.13** | −0.27 [−0.39, −0.15] |
+| Caídas, invertido | 0.25 | 0.10 | −0.15 [−0.30, 0.00] |
+| Caídas, al volver | 0.10 | 0.04 | −0.06 [−0.15, 0.04] |
+| Acierto ya dominado, la primera vez | 0.984 | **0.988** | +0.004 [0.001, 0.007] |
+| Intentos en dominar, la primera vez | 223 | 221 | −2 [−16, 12] |
+| Primeros 40 al volver | 0.991 | 0.992 | +0.001 [−0.009, 0.011] |
+| Vidas con menos de 0.7 al volver | 1 | 0 | |
+
+**Leer mal lo que hizo un acto.** Al abrir una rama, `separa` borra `juntas`. Hasta que cada par vuelve a coincidir, la red toma por movimiento de la paleta el cambio de una línea de la pelota, y anota el acto al revés. De las siete vidas de 120 en que el candidato sin `limpia` no notaba la vuelta de los controles, seis son por esto; la otra es 161024.
+
+| Qué se probó | Las seis | Lo que cuesta |
+|---|---|---|
+| `limpia`: lo que ningún acto explica no tapa un cambio | 6 | nada medido; queda en el candidato |
+| No borrar `juntas` | 6 | Pong fácil tras CartPole, 4 800 pasos más (medido aparte) |
+| Dejarlas en duda para todo (`marco_duda="todo"`) | 6 | Pong fácil tras CartPole, 90 a 125 intentos, 9 vidas |
+| En duda solo para leer el acto (`marco_duda="lee"`) | 6 | nada: 10 de 10 vidas con las mismas medidas en la secuencia |
+| Leer por quién se mueve con quién (`efecto_grupo`) | 5 | ese lazo también se desgasta cuando se borra `juntas` |
+
+- **La duda no reemplaza a `limpia`.** Sin ella, al invertirse los controles pierde 1.5 puntos en los primeros 40 (59 vidas, demostrado). Con ella, la duda casi no cambia nada. Queda apagada.
+- **Lo que no dice.** Es un solo juego y semillas de diseño, y las siete vidas se eligieron porque fallaban. Faltan los otros mundos y una confirmación con semillas nuevas.
