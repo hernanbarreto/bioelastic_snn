@@ -11,12 +11,12 @@ import time
 from pathlib import Path
 
 os.environ.update(OPENBLAS_CORETYPE="Haswell", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", BIOELASTIC_NUCLEO="1")
-import numpy as np  # noqa: E402
+import numpy as np
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ), str(RAIZ / "experiments")]
-from bioelastic.mundo import juegos, nucleo  # noqa: E402
-from bioelastic.mundo import pacman as P  # noqa: E402
+from bioelastic.mundo import juegos, nucleo
+from bioelastic.mundo import pacman as P
 
 SAL = RAIZ / "results" / "diag" / "pacman"
 CRUDO = Path("/tmp/pac_crudo")          # acto, gasto y energía de cada paso: con eso el mundo se repite igual. No va al repositorio

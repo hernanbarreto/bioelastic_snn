@@ -1,0 +1,26 @@
+{
+ "cuando": "2027-01-01, antes de correr ninguna de estas vidas. Ya vistas, para diseñar: 540000 a 544999 (piloto y diagnóstico) y 549000 a 549999 (comparadores y pruebas). No se usan acá",
+ "que_es": "J1, el laberinto chico con un perseguidor (bioelastic/mundo/pacman.py, ConfigPacman sin argumentos): comer las 9 bolitas sin que lo atrapen, en 60 pasos. El mundo queda fijo desde este commit; si cambia, las vidas no valen",
+ "red": "la 0.7.0 sin argumentos (hr_todo). Nada calibrado para este juego. El candidato que siga, con las mismas semillas, se compara de a pares contra ella",
+ "como": "python experiments/exp_pacman.py correr 0.7.0 545000 545100 | leer 0.7.0. Vidas de 200 000 pasos, una red viva, sin separar entrenamiento de uso. Después, 20 000 pasos de una copia que no aprende, con su azar y eligiendo siempre lo mejor",
+ "semillas": [545000, 545100],
+ "medidas": {
+  "come todo": "parte de los intentos del último quinto de la vida en que comió las 9 bolitas. ES LA PRINCIPAL",
+  "bolitas": "bolitas por intento, último quinto",
+  "atrapado": "parte de los intentos en que lo atrapan, último quinto",
+  "energia": "lo que cobra menos lo que le cuesta que lo atrapen, por cada 1 000 pasos, último quinto, sin contar lo que gasta en vivir",
+  "domina": "el paso en que por primera vez comió todo en 80 de 100 intentos seguidos, como Buscar; si no llega, 200 000",
+  "sin aprender": "come todo y bolitas de la copia congelada, con su azar y eligiendo lo mejor"
+ },
+ "comparadores": "azar, huye, come, regla, mira y planifica (pacman.py), 20 000 pasos cada uno en los mismos 100 mundos. Huye, come, regla y planifica ven el juego entero; mira lee solo lo que lee la red",
+ "veredicto": {
+  "aprende": "bolitas por intento, menos las del azar, de a pares: el intervalo del 97.5 % queda sobre 0",
+  "esquiva": "atrapado, menos el del programa que solo come, de a pares: el intervalo del 97.5 % queda bajo 0",
+  "juega": "come todo supera al que solo huye Y al que solo come, de a pares, cada uno con el intervalo del 97.5 % sobre 0. Los dos tienen que darse",
+  "lo domina": "juega, y además 80 % o más de las vidas llega a 80 de 100 (límite bajo del intervalo de Wilson del 95 % sobre 0.70)",
+  "si nada de esto": "se publica que no lo resuelve, con los números"
+ },
+ "lectura": "una sola vez, con las 100 vidas terminadas. Media e intervalo del 95 % por remuestreo de vidas, mediana y p10 y p90. Se informa cada medida, también las que salgan mal. No se agregan semillas ni pasos después de mirar",
+ "que_se_espera": "por el piloto, que aprenda a comer, que no esquive y que no juegue. Un resultado así no es un fracaso de la medición: es la línea de base contra la que se mide lo que venga",
+ "candidatos_que_siguen": "mismas semillas, mismos pasos, de a pares contra la 0.7.0. Mejora: la diferencia de come todo con el intervalo del 97.5 % sobre 0 y sin perder bolitas por intento. Si se prueban varias formas, se eligen antes en 540000 a 544999 y acá entra una sola"
+}

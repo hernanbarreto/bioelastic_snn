@@ -111,7 +111,7 @@ class Laberinto:
         ide = {q: i for i, q in enumerate(self.celdas)}
         self.n = len(self.celdas)
         self.va = [[ide.get((f + df, c + dc), -1) for df, dc in PASOS] for f, c in self.celdas]
-        de = lambda s: [ide[q] for q in self.celdas if mapa[q[0]][q[1]] == s]  # noqa: E731
+        de = lambda s: [ide[q] for q in self.celdas if mapa[q[0]][q[1]] == s]
         self.bolitas, self.pastillas, self.nacen, self.cuerpo = de("."), de("o"), de("P"), de("C")[0]
         self.dist = np.full((self.n, self.n), -1, int)
         for i in range(self.n):
