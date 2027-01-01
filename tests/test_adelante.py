@@ -15,7 +15,7 @@ NUCLEO = pytest.mark.skipif(os.environ.get("BIOELASTIC_NUCLEO") != "1" or os.env
 
 def _vida(monkeypatch, extra, s, T, mundo="pacman"):
     from bioelastic.mundo import atrapar
-    monkeypatch.setitem(pong.VERSIONES, "_adelante", {**pong.config_version("default"), **extra})
+    monkeypatch.setitem(pong.VERSIONES, "_adelante", dict(extra))
     m, it = (P.MundoPacman(P.J1, s), P.Interfaz()) if mundo == "pacman" else (atrapar.MundoAtrapar(atrapar.ConfigAtrapar(), s), atrapar.Interfaz)
     a = juegos.AgenteCerebro(it, s, version="_adelante")
     return a, juegos.vivir(a, m, T)

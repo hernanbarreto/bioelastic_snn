@@ -14,23 +14,16 @@ os.environ.update(OPENBLAS_CORETYPE="Haswell", OPENBLAS_NUM_THREADS="1", OMP_NUM
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ), str(RAIZ / "experiments")]
-import diag_cuerpo  # noqa: E402,F401  primero: prepara el entorno del núcleo antes de NumPy
 import numpy as np  # noqa: E402
 
 from bioelastic.mundo import juegos, nucleo
 from bioelastic.mundo import pacman as P
+from bioelastic.mundo.cerebro import DEFECTO_070
 
 C = json.loads((RAIZ / "experiments" / "pacman_criterios.json").read_text())
 SAL = RAIZ / "results" / "pacman" / "j1"
 T, EXAMEN, SIN_RED = 200_000, 20_000, 20_000
-# nombre: los argumentos del cerebro. candidato y adelante: el brazo cu_ZL, sin y con la pieza (adelante_criterios.json)
-def red(nombre: str) -> dict:
-    if nombre == "0.7.0":
-        return {}
-    from diag_adelante import brazo
-    return brazo({"candidato": "base", "adelante": "h8f30"}[nombre], "pacman")
-
-
+RED = {"0.7.0": None, "0.8.0": {}, "adelante": {"adelante": 8}}             # nombre: los argumentos del cerebro
 CUENTA = ("come todo", "bolitas", "atrapado", "energia")
 
 
@@ -41,8 +34,8 @@ def medir(E: list, pasos: int) -> dict:
     return r
 
 
-def vida(nombre: str, s: int) -> dict:
-    r = nucleo.vida("pacman", s, T, cerebro=red(nombre), examen=EXAMEN, serie=T // 20)
+def vida(k: dict, s: int) -> dict:
+    r = nucleo.vida("pacman", s, T, cerebro=k, examen=EXAMEN, serie=T // 20)
     E, n = r["episodios"], len(P.Laberinto(P.J1.mapa).bolitas)
     bien = np.array([e[2] == n for e in E], int)
     k = np.nonzero(np.convolve(bien, np.ones(100, int), "valid") >= 80)[0] if len(bien) >= 100 else []
@@ -64,7 +57,7 @@ def programas(s: int) -> dict:
 
 def correr(nombre: str, a: int, b: int) -> None:
     for s in range(a, b):
-        for d, hace in ((nombre, lambda: vida(nombre, s)), ("sin_red", lambda: programas(s))):  # noqa: B023
+        for d, hace in ((nombre, lambda: vida(RED[nombre] if RED[nombre] is not None else dict(DEFECTO_070), s)), ("sin_red", lambda: programas(s))):  # noqa: B023
             f = SAL / d / f"s{s}.json"
             if f.exists():
                 continue
