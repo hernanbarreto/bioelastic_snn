@@ -1,8 +1,8 @@
-"""Confirmación del candidato contra la 0.7.0 (experiments/candidato_criterios.json; registro 6.47).
+"""Confirmación de la 0.8.0 contra la 0.7.0 (experiments/candidato_criterios.json; registro 6.48).
 
     BIOELASTIC_NUCLEO=1 python experiments/exp_candidato.py correr|leer mundo,...
 
-Una vida por archivo, en results/candidato/<mundo>/<brazo>/; retoma. Solo se lee la tanda completa, una vez.
+Una vida por archivo, en results/version08/<mundo>/<brazo>/; retoma. Solo se lee la tanda completa, una vez.
 """
 from __future__ import annotations
 
@@ -10,17 +10,15 @@ import json
 import subprocess
 import sys
 
-import diag_cuerpo as C  # noqa: I001  primero: prepara el entorno del núcleo antes de NumPy
-import diag_memoria as D
-import exp_version07 as V
+import mundos08 as C  # noqa: I001  primero: prepara el entorno del núcleo antes de NumPy
 import numpy as np
 
-RAIZ = D.J.N.RAIZ
+RAIZ = C.J.N.RAIZ
 CR = json.loads((RAIZ / "experiments" / "candidato_criterios.json").read_text())
-SAL = RAIZ / "results" / "candidato"
-B = {"base": "cu_base", "cand": "cu_ZL"}
-K = V.X.CONDICIONES
-D.brazo = D.J.brazo = V.A.brazo = V.A.J.brazo = lambda b: dict(K[B.get(b, b)])
+SAL = RAIZ / "results" / "version08"
+B = {"base": "cu_base", "cand": "cu_ZL"}                                     # la carpeta de cada una: los nombres con que se midieron
+V, K = C.V, C.CONDICIONES
+K.update(cu_base=K["0.7.0"], cu_ZL=K["0.8.0"])
 SUELTOS = ("w4", "buscar", "esquivar", "sesion", "breakout")
 
 
@@ -30,19 +28,24 @@ def codigo() -> str:
     return g("log", "-1", "--format=%h") + ("+cambios" if g("status", "--porcelain") else "")
 
 
+def con_examen(**mas) -> None:
+    """El examen congelado, que sigue percibiendo (enmienda 1). Las vidas de guion se guardan enteras, con lo que se agregue."""
+    vive = V.X.vivir_motor
+
+    def nueva(nombre, cond, s, K=None):
+        K = K or V.X.criterios()
+        K["guiones"][nombre]["examen_anota"] = True
+        return {**vive(nombre, cond, s, K), **mas}
+    V.X.vivir_motor = nueva
+
+
 def firmar() -> None:
     """Cada vida guarda con qué código se corrió."""
     de = codigo()
-    for x in {id(z): z for z in (V.X, V.EN, D.J.N.XF)}.values():
+    for x in {id(z): z for z in (V.X, V.EN, C.J.N.XF)}.values():
         if hasattr(x, "_guardar"):
             x._guardar = lambda f, d, antes=x._guardar: antes(f, {**d, "_commit": de})
-    vive = V.X.vivir_motor                                                   # las vidas de guion las guarda enteras exp_desafios.py
-
-    def con_examen(nombre, cond, s, K=None):                                 # el examen congelado de la 0.7.0, que sigue percibiendo (enmienda 1)
-        K = K or V.X.criterios()
-        K["guiones"][nombre]["examen_anota"] = True
-        return {**vive(nombre, cond, s, K), "_commit": de}
-    V.X.vivir_motor = con_examen
+    con_examen(_commit=de)
     SAL.mkdir(parents=True, exist_ok=True)
     with (SAL / "corridas.log").open("a") as f:                              # elegir guarda de a muchas en un archivo: ahí queda solo acá
         f.write(f"{de} {' '.join(sys.argv[2:])}\n")
@@ -54,7 +57,7 @@ def semillas(m: str) -> list[int]:
 
 def suelta(m: str, b: str, s: int) -> dict:
     if m in ("w4", "buscar", "esquivar"):
-        return D.vida(m, B[b], s)
+        return C.vida(m, B[b], s)
     from bioelastic.mundo import nucleo
     k = V.X.con_cuerpo(dict(K[B[b]]), "pong" if m == "sesion" else m)
     if m == "sesion":                                                       # los primeros 20 minutos de Pong, como bancos060.py
@@ -74,7 +77,7 @@ def correr(m: str) -> None:
         for b in B:
             f = SAL / m / B[b] / f"s{s}.json"
             if not f.exists():
-                D.J.N.XF._guardar(f, suelta(m, b, s))
+                C.J.N.XF._guardar(f, suelta(m, b, s))
                 print(m, b, s, flush=True)
 
 
@@ -99,7 +102,7 @@ def leer(m: str) -> None:
         if len(x) < 3 or not x.any():
             print(f"   {k:50s} {u:.5g} igual")
             continue
-        i = D.J.N.XV.ic(x, 0.975)
+        i = C.J.N.XV.ic(x, 0.975)
         e = 0 <= min(np.nanmin(v["base"]), np.nanmin(v["cand"])) and max(np.nanmax(v["base"]), np.nanmax(v["cand"])) <= 1 and 1 - w >= 1.5 * (1 - u)
         d = [np.nanpercentile(v[b], 90 if any(q in k for q in ("domina", "pasos", "falla", "volver") if k != "volver_40") else 10) for b in B]
         print(f"   {k:50s} {u:.5g} a {w:.5g}  {x.mean():+.4g} [{i[0]:+.4g}, {i[1]:+.4g}]{'*' if i[0] * i[1] > 0 else ''}{' E' if e else ''}   décimo peor {d[0]:.4g} a {d[1]:.4g}")

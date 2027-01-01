@@ -170,7 +170,8 @@ class Ramas:
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
                  mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
-                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False, sin_dudas: bool = False, mide: bool = False, calla: bool = False, mira: bool = False, limpia: bool = False):
+                 actos: bool = False, tantea: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False,
+                 despierta: bool = False, mide: bool = False, mira: bool = False, limpia: bool = False):
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -182,8 +183,8 @@ class Ramas:
             raise ValueError("turnos: True, o nuevo")
         self.en_lo_nuevo = turnos == "nuevo"
         self.turnos, self.con_turnos = None, bool(turnos)         # la pone la red, que sabe dónde está el marco en el actor (turnos.py)
-        if (tantea or repetido or cuerpo or origen or mapas or termina) and not actos:
-            raise ValueError("tantea, repetido y cuerpo: solo con actos")
+        if (tantea or mapas or termina) and not actos:
+            raise ValueError("tantea, mapas y termina: solo con actos")
         # mapas: cada rama recuerda con qué mapas anduvo. Al abrirla sigue el que el cuerpo trae si es uno de esos, y si no el último suyo; los demás quedan
         # de sospecha, y deciden los efectos (actos.py)
         # termina: en el paso en que cobra o pierde termina un intento, y lo que se ve cambia de lugar solo. Eso no es efecto de su acto
@@ -194,13 +195,9 @@ class Ramas:
         # despierta: si va a aprender algo que no conoce, lo que sabía ya no alcanza. Sin esto entraba dándose por sabida, sin aprender y eligiendo siempre
         # lo mismo, hasta fallar dos veces
         self.despierta = bool(despierta)
-        # sin_dudas: lo que empieza a aprender no hereda las sospechas de la rama de la que se copia. Con ellas cambiaba de mapa con poca evidencia en un juego
-        # del que todavía no sabe nada, y daba vuelta lo que acababa de aprender. Notar que sus actos cambiaron, con la evidencia de siempre, sigue igual
-        self.sin_dudas = bool(sin_dudas)
         # mide: lo que empieza a aprender no hereda sospechas de mapa, y cuánto se confunde por azar se mide de nuevo ahí antes de creer que sus actos
-        # cambiaron. Todavía no hay un antes con qué comparar. Reemplaza a sin_dudas
-        # calla: lo que empieza a aprender no cree que sus actos cambiaron hasta que lo que sabe alcance: todavía no hay un antes con qué comparar
-        self.mide, self.calla = bool(mide), bool(calla)
+        # cambiaron. Todavía no hay un antes con qué comparar: daba vuelta lo que acababa de aprender
+        self.mide = bool(mide)
         # mira: solo si empezó a buscar porque lo que ve es otra cosa, y no es lo normal de ninguna guardada. Si buscó porque falló en lo que conoce, lo que pudo
         # cambiar es su cuerpo, y ahí no conviene esperar para notarlo. Jugando al revés también ve otra cosa: por eso no alcanza con mirar
         self.por_ver = self.vio_otra = False
@@ -209,9 +206,6 @@ class Ramas:
         self.limpia = bool(limpia)
         self.mira = bool(mira)
         self.mapas, self.mios, self.puesta = bool(mapas), None, None
-        self.origen, self.base = bool(origen), None     # la rama guarda el mapa con que aprendió, no el de después de notar un cambio (actos.py)
-        self.cuerpo = bool(cuerpo)              # qué hace cada acto es del cuerpo de ahora, y no de cada rama (actos.py)
-        self.repetido = bool(repetido)          # lo mismo visto otra vez dice menos (actos.py)
         self.tantea = bool(tantea)              # y si cambiaron y no hay cómo saberlo, los prueba (actos.py)
         self.con_actos, self.actos, self.marco = bool(actos), None, None       # ¿mis actos hacen lo que espero? (actos.py); los pone la red
         self.separa = bool(separa)              # al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa
@@ -267,7 +261,6 @@ class Ramas:
             raise ValueError("ramas: reconocer y elegir al azar no se combinan")
         self.nivel = 0.0                        # el de la abierta
         self.serena = False
-        self.foto: tuple | None = None          # cómo era al terminar su mejor bloque: sus pesos y lo que veía
         self.vivos = vivos                      # las sinapsis de la rama abierta: los arreglos que usa la red
         self.n = int(sum(w.size for w in vivos))
         self.maximo, self.sosten, self.minimo = int(maximo), float(sosten), int(minimo)
@@ -511,13 +504,10 @@ class Ramas:
             r.mapa, r.lenta = list(self.actos.mapa), self.marco.lenta.copy()
             if self.mapas:
                 r.mapas, self.puesta = self._suyos(), r
-            if self.origen:
-                r.mapa = list(self.base or range(len(self.actos.mapa)))
             if self.actos.firme() is not None:              # lo que está a prueba no se guarda
                 mapa, W = self.actos.firme()
                 r.pesos[-5][...] = W
-                if not self.origen:
-                    r.mapa = list(mapa)
+                r.mapa = list(mapa)
         self.historia.append((self.t, "guarda" if alcanza else "guarda a medias", len(self.R)))
         if self.mantiene:
             self._juntar()
@@ -539,11 +529,6 @@ class Ramas:
                     self.puesta.mapas = self._suyos()
                 self.puesta, self.mios = r, [list(m) for m in r.mapas]
                 self.actos.elige(self.mios)
-            elif self.cuerpo:
-                self.actos.sigue()
-            elif self.origen:
-                self.base = list(r.mapa)
-                self.actos.duda(r.mapa)
             else:
                 self.actos.abrir(r.mapa)
             self.marco.lenta[...] = r.lenta
@@ -564,11 +549,9 @@ class Ramas:
         """Lo que sigue se aprende en una copia: anduvo solo con el mapa con que empieza."""
         if self.mapas and self.actual is None:
             self.puesta, self.mios = None, [list(self.actos.mapa)]
-            if self.sin_dudas:
-                self.actos.otros = []
             # lo notó por lo que ve, y eso no es lo normal de ninguna guardada
-            nuevo = not self.mira or (self.vio_otra and not any(self._normal(self.cerca, r) for r in self.R))
-            self.actos.estrena(self.mide and nuevo, self.calla and nuevo)
+            if self.mide and (not self.mira or (self.vio_otra and not any(self._normal(self.cerca, r) for r in self.R))):
+                self.actos.estrena()
 
     def _usar(self, r: Rama) -> None:
         """Sirvió: una vez por cada tramo que estuvo abierta, con el último paso del tramo."""
@@ -734,14 +717,11 @@ class Ramas:
             self.practica.cancelar(self)
         # una rama que se abrió hace menos de lo que tarda en saber qué ve no se guarda
         if not self.prueba and (self.actual is not None or antes or self.abre >= self._cada):
-            entero = not antes and suf.propio and suf.quieto and self.foto is not None
-            if entero:
-                n += self._mejor_momento(suf)
-            elif not antes or self.actual is None:
+            if not antes or self.actual is None:
                 n += self.guardar(antes)
             self.actual.usada = self.t
             self._usar(self.actual)
-            if not antes and not entero:
+            if not antes:
                 self.dejada = self.actual
         self.anota("ve otra")
         if not self.prueba:
@@ -818,34 +798,12 @@ class Ramas:
         """El paso, con la cuenta del nivel propio de cada rama."""
         self.nivel = suf.nivel if sabe or antes else 0.0          # a medias no tiene nivel propio: a prueba, se le pide lo de siempre
         self.serena = (sabe or antes) and suf.serena
-        n, m, otra = 0, 0, False
-        if not antes and not sabe and suf.es_mejor:
-            self.foto, n = ([w.copy() for w in self.vivos], self.propio.copy()), self.n
-        if not antes and not sabe and suf.cayo and self.foto is not None:
-            n, otra = self.sostener() + self._cayo(suf), True
-        else:
-            m, otra = self._paso(suf, antes, sabe)
-        if otra:
-            self.foto = None
-            if not suf.cerrada:
-                suf.empezar()
+        # al terminar su mejor bloque paga una copia que ninguna pieza usa: así se midió la 0.8.0, y sacarlo cambia las vidas (registro 6.48)
+        n = self.n if not antes and not sabe and suf.es_mejor else 0
+        m, otra = self._paso(suf, antes, sabe)
+        if otra and not suf.cerrada:
+            suf.empezar()
         return n + m, otra
-
-    def _mejor_momento(self, suf) -> int:
-        """Guarda como completo lo que era al terminar su mejor bloque."""
-        for w, a in zip(self.vivos, self.foto[0]):
-            w[...] = a
-        self.propio, self.nivel = self.foto[1].copy(), suf.mejor
-        return self.guardar(True)
-
-    def _cayo(self, suf) -> int:
-        """Falla mucho más que en su mejor momento: cambió el desafío. Aquello se guarda como completo, y lo de ahora se aprende en otra rama."""
-        self.intento = 0
-        n = self._mejor_momento(suf)
-        self.anota("cayó")
-        self.partida = None
-        self._usar(self.actual)
-        return n + self._recordar(suf)
 
     def _paso(self, suf, antes: bool, sabe: bool) -> tuple[int, bool]:
         """Un paso, después de contar fallos. antes y sabe: si lo que sabe alcanzaba en el paso anterior y ahora. Devuelve las
@@ -903,8 +861,7 @@ class Ramas:
             self.lejos = self.lejos + 1 if lejos else 0
             self.fuera = self.fuera + 1 if self.reconoce in ("previo", "ahora") and self._salio() else 0
             if self.lejos >= 2 or self.fuera >= 2:
-                entero = suf.propio and suf.quieto and self.foto is not None
-                n += self._mejor_momento(suf) if entero else self.guardar(False)
-                self.dejada, self.partida = None if entero else self.actual, None
+                n += self.guardar(False)
+                self.dejada, self.partida = self.actual, None
                 return n + self._recordar(suf), True
         return n, False

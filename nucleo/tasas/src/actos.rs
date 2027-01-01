@@ -65,20 +65,14 @@ pub struct Actos {
     prueba: Option<Prueba>,
     /// Las coordenadas que había al hacerlo.
     pub w_antes: Vec<f64>,
-    /// La sospecha: el mapa con que venía cuando abrió una rama que aprendió con uno distinto.
-    otro: Option<Vec<usize>>,
     /// Las sospechas al abrir una rama: el mapa y cuánto mejor explica lo visto desde que abrió.
     pub otros: Vec<(Vec<usize>, f64)>,
-    /// Estrena una rama: no cree en cambios hasta que lo que sabe alcance.
-    callado: bool,
-    /// Lo mismo visto otra vez dice menos; y cuánto vale cada uno de los últimos, del más nuevo al más viejo.
-    repetido: bool,
+    /// Para creer que sus actos cambiaron mira el final más largo que el cambio explica bien.
     pub limpia: bool,
-    vale: Vec<f64>,
 }
 
 impl Actos {
-    pub fn nuevo(n: usize, ejes: usize, lineas: usize, lento: f64, tantea: bool, repetido: bool) -> Self {
+    pub fn nuevo(n: usize, ejes: usize, lineas: usize, lento: f64, tantea: bool) -> Self {
         let c = 1 + 2 * ejes;
         let mut otras: Vec<Vec<usize>> = vec![vec![]];
         for _ in 0..n {
@@ -120,12 +114,8 @@ impl Actos {
             contados: 0,
             prueba: None,
             w_antes: Vec::new(),
-            otro: None,
             otros: Vec::new(),
-            callado: false,
-            repetido,
             limpia: false,
-            vale: Vec::new(),
         }
     }
 
@@ -175,11 +165,10 @@ impl Actos {
         if self.ultimos.len() > VEINTE {
             self.aprende();
         }
-        self.valen();
         if self.prueba.is_some() {
             return self.confirma(i);
         }
-        if !self.otros.is_empty() && !self.callado && self.sospecha(acto, i) {
+        if !self.otros.is_empty() && self.sospecha(acto, i) {
             return true;
         }
         let mut s: Vec<([f64; 2], usize)> = (0..self.otras.len()).map(|q| self.explica(q)).collect();
@@ -201,7 +190,7 @@ impl Actos {
                 self.contados += 1;
             }
         }
-        if self.contados < 10 || self.callado {
+        if self.contados < 10 {
             return false;
         }
         if self.reasigna(&s[..self.otras.len()]) {
@@ -231,7 +220,6 @@ impl Actos {
             }
         }
         (self.alcanza, self.buscando) = (alcanza, buscando);
-        self.callado &= !alcanza;
         self.hace = if alcanza { 0 } else { self.hace + 1 };
         self.sabia = (self.sabia || alcanza) && self.hace <= HASTA; // más tarde ya está aprendiendo otra cosa
     }
@@ -302,22 +290,12 @@ impl Actos {
         true
     }
 
-    /// Cuánto vale cada uno de los últimos: 1, o uno sobre las veces que ya se vio lo mismo, la misma línea, el mismo acto y el mismo efecto.
-    fn valen(&mut self) {
-        self.vale.clear();
-        for (k, u) in self.ultimos.iter().rev().enumerate() {
-            let antes = if self.repetido { self.ultimos.iter().rev().take(k).filter(|w| (w.0, w.1, w.2) == (u.0, u.1, u.2)).count() } else { 0 };
-            self.vale.push(1.0 / (1 + antes) as f64);
-        }
-    }
-
     /// El final de los veinte que más dice que pasó la asignación q: cuánto mejor lo explica, cuánto peor que lo que explica lo suyo, y cuántos son.
     fn explica(&self, q: usize) -> ([f64; 2], usize) {
         let (mut x, mut mejor) = ([0.0; 2], ([0.0; 2], 0));
         for (k, (_, acto, _, peso, cada)) in self.ultimos.iter().rev().enumerate() {
             let i = Self::intencion(&self.mapa, *acto);
             let j = self.otras[q][i];
-            let peso = peso * self.vale[k];
             x = [x[0] + peso * (cada[j][0] - cada[i][0]), x[1] + peso * (cada[j][1] - cada[j][0])];
             if x[0] > mejor.0[0] && (!self.limpia || x[1] < (VEINTE as f64).ln()) {
                 mejor = (x, k + 1);
@@ -329,8 +307,7 @@ impl Actos {
     /// Cuánto mejor se explican los n últimos si cada acto puede hacer cualquier cosa, también lo mismo que otro, que con esa asignación.
     fn sobra(&self, mapa: &[usize], n: usize) -> f64 {
         let mut suma = vec![0.0; self.n * self.n];
-        for (k, (_, acto, _, peso, cada)) in (0..n).rev().zip(self.ultimos.iter().skip(self.ultimos.len() - n)) {
-            let peso = peso * self.vale[k];
+        for (_, acto, _, peso, cada) in self.ultimos.iter().skip(self.ultimos.len() - n) {
             for j in 0..self.n {
                 suma[acto * self.n + j] += peso * cada[j][0];
             }
@@ -364,8 +341,7 @@ impl Actos {
         for (b, &j) in self.otras[q].iter().enumerate() {
             mapa[j] = self.mapa[b];
         }
-        let vara = if self.otro.as_ref() == Some(&mapa) { duda } else { (VEINTE as f64 * self.total).ln().max(MARGEN * self.marca[q]) };
-        if x <= vara || raro >= duda {
+        if x <= (VEINTE as f64 * self.total).ln().max(MARGEN * self.marca[q]) || raro >= duda {
             return false;
         }
         if self.sobra(&mapa, n) > duda {
@@ -376,7 +352,6 @@ impl Actos {
         }
         self.prueba = Some((std::mem::replace(&mut self.mapa, mapa), 0.0, q, x));
         self.cambio = true;
-        self.otro = None;
         self.otros.clear();
         self.de_nuevo();
         true
@@ -386,8 +361,7 @@ impl Actos {
     fn confirma(&mut self, i: usize) -> bool {
         let (_, acto, _, peso, cada) = self.ultimos.back().unwrap();
         let (antes, x, q, s) = self.prueba.as_mut().unwrap();
-        let d = peso * (cada[Self::intencion(antes, *acto)][0] - cada[i][0]) * self.vale[0];
-        *x += if self.repetido { d.min((VEINTE as f64).ln()) } else { d }; // una sola vista no alcanza
+        *x += peso * (cada[Self::intencion(antes, *acto)][0] - cada[i][0]);
         let (x, q, s) = (*x, *q, *s);
         let (duda, alarma) = ((VEINTE as f64).ln(), (VEINTE as f64 * self.total).ln());
         if x > duda || self.sobra(&self.mapa, self.ultimos.len()) > alarma {
@@ -405,20 +379,16 @@ impl Actos {
         false
     }
 
-    /// Lo que sigue es nuevo para ella.
-    pub fn estrena(&mut self, mide: bool, calla: bool) {
-        if mide {
-            self.marca.fill(0.0);
-            self.otros.clear();
-            self.contados = 0;
-            self.de_nuevo();
-        }
-        self.callado = calla;
+    /// Lo que sigue es nuevo para ella: sin sospechas, y cuánto se confunde por azar, de nuevo.
+    pub fn estrena(&mut self) {
+        self.marca.fill(0.0);
+        self.otros.clear();
+        self.contados = 0;
+        self.de_nuevo();
     }
 
     /// Se abre una rama que anduvo con estos mapas. Si el que trae el cuerpo es uno, sigue; si no, el último suyo. Los otros quedan de sospecha.
     pub fn elige(&mut self, suyos: &[Vec<usize>]) {
-        self.callado = false;
         let trae = match self.prueba.take() {
             Some((antes, x, ..)) if x >= 0.0 => antes,
             _ => self.mapa.clone(),
@@ -452,31 +422,6 @@ impl Actos {
         self.otros.clear();
         self.de_nuevo();
         true
-    }
-
-    /// Se abre una rama que aprendió con este mapa; el que el cuerpo traía queda de sospecha.
-    pub fn duda(&mut self, mapa: &[usize]) {
-        let firme = match self.prueba.take() {
-            Some((antes, x, ..)) if x >= 0.0 => antes,
-            _ => self.mapa.clone(),
-        };
-        self.otro = Some(firme).filter(|f| f[..] != *mapa);
-        self.mapa.copy_from_slice(mapa);
-        self.tanteo = None;
-        self.ultimos.clear();
-        self.de_nuevo();
-    }
-
-    /// Se abre otra rama y el cuerpo es el mismo: el mapa queda. Un cambio a prueba se resuelve con lo visto hasta acá.
-    pub fn sigue(&mut self) {
-        if let Some((antes, x, ..)) = self.prueba.take() {
-            if x >= 0.0 {
-                self.mapa = antes;
-            }
-        }
-        self.tanteo = None;
-        self.ultimos.clear();
-        self.de_nuevo();
     }
 
     /// Se abre una rama que usaba otra asignación: lo que venía midiendo era con la otra.

@@ -1899,7 +1899,7 @@ Ninguna de las dos alcanza sola: perder en un juego más difícil es normal, y n
 - **Los fallos son sobre todo del azar al elegir** (`experiments/diag_fallos.py`). Después de dominar, una copia que elige siempre lo que prefiere habría logrado el 67 % de los intentos fallados en Atrapar y el 100 % en CartPole. Al final de la vida, 91 de 100 copias no fallan nunca en Atrapar.
 - **Con las piezas de la 0.7.0 en medición la causa es otra.** En las mismas 100 vidas siempre queda una rama que sabe Atrapar, y en 62 el examen final da menos de 0.8.
 
-**Formas probadas, en diseño y con semillas ya leídas** (`experiments/diag_memoria.py`, `results/memoria/`). No confirman nada. Familia del espejo, 40 vidas; W4, 600.
+**Formas probadas, en diseño y con semillas ya leídas** (`experiments/diag_memoria.py`, `results/memoria/`, en el commit cd5f5145). No confirman nada. Familia del espejo, 40 vidas; W4, 600.
 
 | | 0.6.0 | Copia del mejor momento | Examinarse | Examinarse con la reserva llena |
 |---|---|---|---|---|
@@ -1963,7 +1963,7 @@ CartPole baja en las dos familias sin demostrarse: es lo que hay que cuidar en l
 
 **El mismo azar, repartido: evita la caída cuando la red no aprende, y arruina lo que aprende si se usa siempre.** Repartir es que cada acto acumule la probabilidad que le tocaba y no usó, y salga el que más debe, como neuronas que integran hasta un umbral y compiten. Cada acto sale tantas veces como con la moneda, sin rachas. Diseño, semillas ya leídas, ± al 97.5 %. Metadato: 2026-12-29.
 
-*Con la red congelada* al final de la vida (`experiments/diag_sorteo.py`, rama `agent/peligro`), CartPole:
+*Con la red congelada* al final de la vida (`experiments/diag_sorteo.py`, en el commit cd5f5145), CartPole:
 
 | Cómo sortea | Intentos sin caerse, 40 vidas | Vidas sin una caída |
 |---|---|---|
@@ -2052,7 +2052,7 @@ En Atrapar y MountainCar (20 vidas) y en Acrobot (15) logra lo mismo que hoy. El
 
 - **W4, leído: pasa.** Con el mapa, 600 de 600 vidas idénticas a las del examen. Con el examen anticipado, 3 000 pares: mueren 68 contra 81 (−0.43 puntos [−1.33, 0.47]) y antes de los 10 000 pasos 8 contra 11. **Pérdida demostrada y chica:** anticipa 0.0011 menos [0.0005, 0.0016].
 
-**Lo que sigue, en diseño** (`experiments/diag_cuerpo.py`, `experiments/diag_pronto.py`, rama `agent/vieron`; semillas ya leídas, ± al 97.5 %). No está en la confirmación en marcha.
+**Lo que sigue, en diseño** (`experiments/diag_cuerpo.py`, `experiments/diag_pronto.py`, en el commit cd5f5145; semillas ya leídas, ± al 97.5 %). No está en la confirmación en marcha.
 
 - **Por qué Pong baja al volver.** La red sí lo tiene guardado, y en 25 de 60 regresos (examen anticipado) no lo prueba: a los 19 pasos nota que no conoce lo que ve, compara con lo que venía viendo, que todavía mezcla el juego anterior, y ninguna guardada llega a su parecido de siempre. Empieza de nuevo un juego que sabía.
 - **`vieron`:** si no conoce nada de lo que ve, prueba las guardadas que alguna vez vieron algo de eso, la más parecida primero.

@@ -118,11 +118,13 @@ for _b in ("v05", "v06"):
 CONDICIONES["hr"] = dict(CONDICIONES["v05_sep"], horizonte=1.0, consecuencia=True, rastro=10.0)
 CONDICIONES["hr_ubica"] = dict(CONDICIONES["hr"], marco_onda=8, averigua=12.0)
 CONDICIONES["hr_nunca"] = dict(CONDICIONES["hr_ubica"], ramas=dict(_MEJ, separa=True, turnos="nuevo", nunca_visto=True))
-# la candidata a la 0.7.0 y sus partes: notar que los actos hacen otra cosa (actos.py) sola, y junto con ubicarse y elegir
+# la 0.7.0 (hr_todo) y sus partes: notar que los actos hacen otra cosa (actos.py) sola, y junto con ubicarse y elegir
 CONDICIONES["hr_actos"] = dict(CONDICIONES["hr"], ramas=dict(CONDICIONES["hr"]["ramas"], actos=True))
 CONDICIONES["hr_todo"] = dict(CONDICIONES["hr_nunca"], ramas=dict(CONDICIONES["hr_nunca"]["ramas"], actos=True))
-for _c in ("hr_actos", "hr_todo"):                    # lo repetido vale menos (actos.py)
-    CONDICIONES[_c + "_rep"] = dict(CONDICIONES[_c], ramas=dict(CONDICIONES[_c]["ramas"], repetido=True))
+# la 0.8.0 escrita entera: encima, el examen, el azar repartido cuando no aprende, los mapas de cada rama y qué hace ante lo que no conoce (candidato_criterios.json)
+CONDICIONES["v08"] = dict(CONDICIONES["hr_todo"], reparte_sabe=True,
+                          suficiencia={"evidencia": True, **dict.fromkeys(("examina", "llena", "descansa", "mejorando", "ya", "vara", "cierra"), True)},
+                          ramas=dict(CONDICIONES["hr_todo"]["ramas"], **dict.fromkeys(("mapas", "termina", "vieron", "despierta", "mide", "mira", "limpia"), True)))
 for _c in ("hr_actos", "hr_todo"):                    # y con el tanteo, que está apagado en todas las demás
     CONDICIONES[_c.replace("hr_actos", "hr") + "_tantea"] = dict(CONDICIONES[_c], ramas=dict(CONDICIONES[_c]["ramas"], tantea=True))
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
@@ -137,7 +139,7 @@ def con_cuerpo(k: dict, mundo: str) -> dict:
     if e:
         return {**k, "marco_ejes": e}
     k = {q: v for q, v in k.items() if not q.startswith("marco") and q != "averigua"}        # y sin marco no hay con qué ver qué hace cada acto
-    return {**k, "ramas": {q: v for q, v in k["ramas"].items() if q not in ("actos", "tantea", "repetido", "cuerpo", "origen", "mapas", "termina")}} if isinstance(k.get("ramas"), dict) else k
+    return {**k, "ramas": {q: v for q, v in k["ramas"].items() if q not in ("actos", "tantea", "mapas", "termina")}} if isinstance(k.get("ramas"), dict) else k
 
 
 CONDICIONES["suf_alerta_sil"] = dict(suficiencia=dict(alerta=True), explorar=1000.0, silencio=True)

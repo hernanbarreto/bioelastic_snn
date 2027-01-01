@@ -246,7 +246,7 @@ fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones
             let otro = (0..z.len()).filter(|i| *i != pref).fold(usize::MAX, |b, i| if b == usize::MAX || z[i] > z[b] { i } else { b });
             let d = ag.cerebro.pi.clone();
             desvios.push(json!([t, a, pref, d[pref], d[otro], z[pref] - z[otro], ag.cerebro.valor, cae(None) as u8, cae(Some(otro)) as u8, cuantos(&m),
-                (ag.cerebro.error <= ag.cerebro.error_lento) as u8, ag.cerebro.v_media, (ag.cerebro.v_cuad - ag.cerebro.v_media * ag.cerebro.v_media).max(0.0).sqrt()]));
+                (ag.cerebro.error <= ag.cerebro.error_lento) as u8]));
         }
         if mira {
             let z = &ag.cerebro.logit;
@@ -303,13 +303,6 @@ fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones
     }
     if mira {
         r["fallos"] = json!(fallos);
-    }
-    if std::env::var_os("BIOELASTIC_SORTEOS").is_some() {
-        for k in [0, -1, -2, -3] {
-            let mut q = ag.clone();
-            q.cerebro.sorteo = k;
-            r["sorteos"][k.to_string()] = examinar(&q, nace(c.semilla + 500_000), false, 4 * c.examen);
-        }
     }
     for (nombre, sin_azar) in [("azar", false), ("mejor", true)] {
         if c.examen > 0 {

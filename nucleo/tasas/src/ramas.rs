@@ -34,33 +34,20 @@ pub struct ConfRamas {
     pub actos: bool,
     /// Y si cambiaron y jugando no hay cómo saberlo, los prueba a propósito.
     pub tantea: bool,
-    /// Lo mismo visto otra vez dice menos.
-    pub repetido: bool,
-    /// La rama guarda el mapa con que aprendió, no el de después de notar un cambio.
-    pub origen: bool,
     /// Cada rama recuerda con qué mapas anduvo, y al abrirla deciden los efectos.
     pub mapas: bool,
     /// En el paso en que cobra o pierde, lo que cambia de lugar no es efecto de su acto.
     pub termina: bool,
-    #[serde(default)]
+    /// Si no conoce lo que ve, prueba las guardadas que alguna vez vieron algo de eso.
     pub vieron: bool,
     /// Si va a aprender algo que no conoce, lo que sabía ya no alcanza.
-    #[serde(default)]
     pub despierta: bool,
-    /// Lo que empieza a aprender no hereda las sospechas de la rama de la que se copia.
-    #[serde(default)]
-    pub sin_dudas: bool,
-    #[serde(default)]
+    /// Lo que empieza a aprender no hereda sospechas, y mide de nuevo cuánto se confunde por azar.
     pub mide: bool,
-    #[serde(default)]
-    pub calla: bool,
-    #[serde(default)]
+    /// Solo si lo notó por lo que ve, y eso no es lo normal de ninguna guardada.
     pub mira: bool,
     /// Para creer que sus actos cambiaron mira el final más largo que el cambio explica bien.
-    #[serde(default)]
     pub limpia: bool,
-    /// Qué hace cada acto es del cuerpo de ahora, y no de cada rama.
-    pub cuerpo: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
     pub turnos: bool,
     /// Los turnos, solo si lo que ve no es lo normal de ninguna otra guardada.
@@ -95,18 +82,13 @@ impl Default for ConfRamas {
             vuelve: false,
             actos: false,
             tantea: false,
-            repetido: false,
-            origen: false,
             mapas: false,
             termina: false,
             vieron: false,
             despierta: false,
-            sin_dudas: false,
             mide: false,
-            calla: false,
             mira: false,
             limpia: false,
-            cuerpo: false,
             turnos: false,
             turnos_en_lo_nuevo: false,
             nunca_visto: false,
@@ -366,16 +348,11 @@ pub struct Ramas {
     vuelve: bool,
     /// Qué hace cada acto en la rama abierta.
     pub actos: Actos,
-    pub cuerpo: bool,
-    pub origen: bool,
-    base: Option<Vec<usize>>,
     pub mapas: bool,
     pub termina: bool,
     vieron: bool,
     despierta: bool,
-    sin_dudas: bool,
     mide: bool,
-    calla: bool,
     mira: bool,
     /// Empezó a buscar porque lo que ve es otra cosa, y no porque falló.
     por_ver: bool,
@@ -428,10 +405,9 @@ pub struct Ramas {
     dejada: Option<usize>,
     pub t: u64,
     deuda: f64,
-    /// El nivel de la abierta, y cómo era al terminar su mejor bloque: sus pesos y lo que veía.
+    /// El nivel de la abierta.
     nivel: f64,
     serena: bool,
-    foto: Option<(Pesos, Vec<f64>)>,
     pub historia: Vec<(u64, &'static str, i64)>,
     xn: Vec<f32>,
     xd: Vec<f64>,
@@ -515,17 +491,12 @@ impl Ramas {
             desmiente: c.desmiente,
             contrasta: c.contrasta,
             vuelve: c.vuelve,
-            actos: Actos::nuevo(1, 1, 0, 1.0, false, false),
-            cuerpo: c.cuerpo,
-            origen: c.origen,
-            base: None,
+            actos: Actos::nuevo(1, 1, 0, 1.0, false),
             mapas: c.mapas,
             termina: c.termina,
             vieron: c.vieron,
             despierta: c.despierta,
-            sin_dudas: c.sin_dudas,
             mide: c.mide,
-            calla: c.calla,
             mira: c.mira,
             por_ver: false,
             vio_otra: false,
@@ -571,7 +542,6 @@ impl Ramas {
             deuda: 0.0,
             nivel: 0.0,
             serena: false,
-            foto: None,
             historia: Vec::new(),
             xn: vec![0.0; lineas],
             xd: Vec::with_capacity(lineas),
@@ -930,9 +900,6 @@ impl Ramas {
             self.todas[i].mapas = self.suyos();
             self.puesta = Some(i);
         }
-        if self.origen {
-            self.todas[i].mapa = self.base.clone().unwrap_or_else(|| (0..self.actos.mapa.len()).collect());
-        }
         self.todas[i].lenta = v.lenta.as_ref().map(|l| l.to_vec()).unwrap_or_default();
         (self.todas[i].nivel, self.todas[i].serena) = (self.nivel, self.serena);
         if self.mantiene {
@@ -987,11 +954,6 @@ impl Ramas {
             self.puesta = Some(i);
             self.mios = self.todas[i].mapas.clone();
             self.actos.elige(&self.mios);
-        } else if self.cuerpo {
-            self.actos.sigue();
-        } else if self.origen {
-            self.base = Some(self.todas[i].mapa.clone());
-            self.actos.duda(&self.todas[i].mapa);
         } else {
             self.actos.abrir(&self.todas[i].mapa);
         }
@@ -1202,12 +1164,10 @@ impl Ramas {
         if self.mapas && !sigue {
             self.puesta = None;
             self.mios = vec![self.actos.mapa.clone()];
-            if self.sin_dudas {
-                self.actos.otros.clear();
-            }
             // lo notó por lo que ve, y eso no es lo normal de ninguna guardada
-            let nuevo = !self.mira || self.vio_otra && !self.r.iter().any(|&i| self.normal(&self.cerca, i));
-            self.actos.estrena(self.mide && nuevo, self.calla && nuevo);
+            if self.mide && (!self.mira || self.vio_otra && !self.r.iter().any(|&i| self.normal(&self.cerca, i))) {
+                self.actos.estrena();
+            }
         }
         if !sigue {
             self.cuentas.push([0.0; 4]);
@@ -1255,12 +1215,10 @@ impl Ramas {
         if self.mapas && !sigue {
             self.puesta = None;
             self.mios = vec![self.actos.mapa.clone()];
-            if self.sin_dudas {
-                self.actos.otros.clear();
-            }
             // lo notó por lo que ve, y eso no es lo normal de ninguna guardada
-            let nuevo = !self.mira || self.vio_otra && !self.r.iter().any(|&i| self.normal(&self.cerca, i));
-            self.actos.estrena(self.mide && nuevo, self.calla && nuevo);
+            if self.mide && (!self.mira || self.vio_otra && !self.r.iter().any(|&i| self.normal(&self.cerca, i))) {
+                self.actos.estrena();
+            }
         }
         if !sigue {
             self.cuentas.push([0.0; 4]);
@@ -1305,38 +1263,13 @@ impl Ramas {
     pub fn paso(&mut self, v: &mut Vivos, suf: &mut Suficiencia, antes: bool, sabe: bool) -> (f64, bool) {
         self.nivel = if sabe || antes { suf.nivel } else { 0.0 };
         self.serena = (sabe || antes) && suf.serena;
-        let aprende = !antes && !sabe;
-        let mut n = 0.0;
-        if aprende && suf.es_mejor {
-            self.foto = Some((v.copia(), self.propio.clone()));
-            n = self.n as f64;
-        }
-        let (m, otra) = if aprende && suf.cayo && self.foto.is_some() { (self.sostener() + self.cayo(v, suf) as f64, true) } else { self.paso_(v, suf, antes, sabe) };
-        if otra {
-            self.foto = None;
-            if !suf.cerrada {
-                suf.empezar();
-            }
+        // al terminar su mejor bloque paga una copia que ninguna pieza usa: así se midió la 0.8.0, y sacarlo cambia las vidas (registro 6.48)
+        let n = if !antes && !sabe && suf.es_mejor { self.n as f64 } else { 0.0 };
+        let (m, otra) = self.paso_(v, suf, antes, sabe);
+        if otra && !suf.cerrada {
+            suf.empezar();
         }
         (n + m, otra)
-    }
-
-    /// Guarda como completo lo que era al terminar su mejor bloque.
-    fn mejor_momento(&mut self, v: &mut Vivos, suf: &Suficiencia) -> usize {
-        let (pesos, propio) = self.foto.take().unwrap();
-        v.poner(&pesos);
-        (self.propio, self.nivel) = (propio, suf.mejor.unwrap());
-        self.guardar(v, true)
-    }
-
-    /// Falla mucho más que en su mejor momento: cambió el desafío. Aquello se guarda como completo, y lo de ahora se aprende en otra rama.
-    fn cayo(&mut self, v: &mut Vivos, suf: &mut Suficiencia) -> usize {
-        self.intento = 0;
-        let n = self.mejor_momento(v, suf);
-        self.anota("cayó");
-        self.partida = None;
-        self.usar(self.actual.unwrap());
-        n + self.recordar(v, suf)
     }
 
     /// Un paso, después de contar fallos: (sinapsis cambiadas, si se abrió otra rama).
@@ -1369,16 +1302,13 @@ impl Ramas {
             }
             // una rama que se abrió hace menos de lo que tarda en saber qué ve no es de nadie: no se guarda
             if !self.prueba && (self.actual.is_some() || antes || self.abre >= self.cada) {
-                let entero = !antes && suf.propio && suf.quieto && self.foto.is_some();
-                if entero {
-                    m += self.mejor_momento(v, suf);
-                } else if !antes || self.actual.is_none() {
+                if !antes || self.actual.is_none() {
                     m += self.guardar(v, antes);
                 }
                 let i = self.actual.unwrap();
                 self.todas[i].usada = self.t;
                 self.usar(i);
-                if !antes && !entero {
+                if !antes {
                     self.dejada = Some(i);
                 }
             }
@@ -1462,9 +1392,8 @@ impl Ramas {
             self.lejos = if lejos { self.lejos + 1 } else { 0 };
             self.fuera = if matches!(self.reconoce, Reconoce::Previo | Reconoce::Ahora) && self.salio() { self.fuera + 1 } else { 0 };
             if self.lejos >= 2 || self.fuera >= 2 {
-                let entero = suf.propio && suf.quieto && self.foto.is_some();
-                let m = if entero { self.mejor_momento(v, suf) } else { self.guardar(v, false) };
-                self.dejada = self.actual.filter(|_| !entero);
+                let m = self.guardar(v, false);
+                self.dejada = self.actual;
                 self.partida = None;
                 return (n + (m + self.recordar(v, suf)) as f64, true);
             }
