@@ -4,6 +4,7 @@ import copy
 
 import numpy as np
 import pytest
+from bases import SIN_RAMAS
 from scipy.linalg import solve_continuous_lyapunov
 
 from bioelastic.dendritas.consolidacion import Cadena
@@ -74,17 +75,18 @@ def test_cobra_cada_variable_que_cambia_y_valida_los_argumentos():
         CerebroTasas(6, 3, G, np.random.default_rng(0), consolidacion={"donde": "nada"})
 
 
-def test_una_variable_es_el_default():
-    """El 0.4.0: la consolidación no se combina con las ramas."""
+def test_una_variable_es_la_red_sin_ella():
+    """Sin ramas: la consolidación no se combina con ellas."""
     cfg = ConfigPong()
+    VERSIONES["_co0"] = SIN_RAMAS
     VERSIONES["_co1"] = {"consolidacion": {"variables": 1}}
     try:
-        a, b = AgentePong(cfg, 3, "v040"), AgentePong(cfg, 3, "_co1")
+        a, b = AgentePong(cfg, 3, "_co0"), AgentePong(cfg, 3, "_co1")
         ra, rb = jugar(a, cfg, 3, 1500), jugar(b, cfg, 3, 1500)
         assert ra["eventos"] == rb["eventos"] and ra["E_final"] == rb["E_final"]
         assert np.array_equal(a.red.W_a.w, b.red.W_a.w)
     finally:
-        del VERSIONES["_co1"]
+        del VERSIONES["_co0"], VERSIONES["_co1"]
 
 
 @pytest.mark.parametrize("donde,n", [("accion", 2), ("toda", 8)])

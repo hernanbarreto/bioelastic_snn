@@ -462,14 +462,6 @@ class Pila:
         return np.stack(out, 1)
 
 
-def estado_lateral(p):
-    """Por miembro y capa (ocultas y salida): cuánto trabaja la cota de la norma del circuito de Sanger. (fracción de sus pasos en que
-    actuó, norma mayor de una fila al final); None sin velocidad por modo."""
-    if p.modos is None:
-        return None
-    return [[[float(m.acotados[s] / max(1, m.pasos)), float(np.linalg.norm(m.H[s], axis=1).max())] for m in p.modos] for s in range(p.S)]
-
-
 def reflejar(p):
     """Cada oculta que dispara más de la mitad del tiempo se cambia por su espejo, 1 - e, sin cambiar lo que la red calcula: sus pesos de
     entrada, -W, y su sesgo, 1 - b (con ganancia 4 y umbral 2, sig(-z)); la capa que la lee, -W, y su sesgo, + W. Es el gasto que sobra solo por
@@ -488,19 +480,3 @@ def reflejar(p):
 
 def aumentar(X):
     return np.concatenate([X, np.ones((*X.shape[:-1], 1), X.dtype)], -1)
-
-
-def dimension(Z):
-    """Dimensión efectiva (razón de participación) del código Z (n, d)."""
-    Z = Z - Z.mean(0)
-    ev = np.clip(np.linalg.eigvalsh(np.cov(Z.T.astype(np.float64))), 0, None)
-    return float(ev.sum() ** 2 / ((ev ** 2).sum() + 1e-18))
-
-
-def sonda(Ztr, ytr, Zte, yte, lam=1e-2):
-    """Acierto de una lectura lineal ridge sobre el código congelado."""
-    m, s = Ztr.mean(0), Ztr.std(0) + 1e-6
-    A, B = ((Ztr - m) / s).astype(np.float64), ((Zte - m) / s).astype(np.float64)
-    T = np.eye(int(max(ytr.max(), yte.max())) + 1)[ytr]
-    W = np.linalg.solve(A.T @ A + lam * len(A) * np.eye(A.shape[1]), A.T @ (T - T.mean(0)))
-    return float(((B @ W + T.mean(0)).argmax(1) == yte).mean())

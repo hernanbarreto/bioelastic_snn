@@ -32,7 +32,7 @@ pasados otros tantos pasos sin alcanzar, ya está aprendiendo otra cosa. No vuel
 Mientras tantea no está haciendo lo que sabe: sus fallos no juzgan a la rama ni a la suficiencia, y el actor y el crítico no aprenden (cerebro.py).
 
 Límites. Sin tantear, en Pong ve la pelota respecto de la paleta, y con los mandos invertidos la paleta queda contra un extremo: casi nada se mueve, y jugando no
-hay cómo distinguir la inversión de otra cosa (diag_actos.py, sostener).
+hay cómo distinguir la inversión de otra cosa (registro 6.43).
 Si lo que cambia es lo que se premia y no lo
 que hacen los actos, no es asunto de esta pieza.
 """

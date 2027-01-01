@@ -93,23 +93,26 @@ def test_sin_marco_no_hay_turnos_y_apagadas_no_estan():
     from bioelastic.mundo.agente import Agente
     from bioelastic.mundo.cerebro import RECUERDOS
     assert not {"turnos", "separa"} & set(RECUERDOS) and Agente(semilla=0).red.ram.turnos is None
-    PG.VERSIONES["_prueba"] = X.CONDICIONES["v05_tur_sep"]
+    k = {**X.CONDICIONES["v08"], "ramas": {**X.CONDICIONES["v08"]["ramas"], "turnos": True}}
+    PG.VERSIONES["_prueba"] = k
     r = D.agente(0, "_prueba").red
     assert r.ram.turnos.desde == r.nf - 3 and r.ram.separa
-    PG.VERSIONES["_prueba"] = {k: v for k, v in X.CONDICIONES["v05_tur_sep"].items() if not k.startswith("marco")}
+    PG.VERSIONES["_prueba"] = X.con_cuerpo({**k, "marco_ejes": ()}, "w4")
     red = D.agente(0, "_prueba").red
-    assert red.ram.turnos is not None or red.ejes is None
+    assert red.ram.turnos is None and red.ejes is None
 
 
-@pytest.mark.parametrize("cond", ["v05_sep", "v05_tur_sep", "v06_mapa", "v06_nunca"])
-def test_iguales_en_el_nucleo(cond):
+@pytest.mark.parametrize("cond", ["v08", "siempre por turnos", "sin turnos", "sin mapa"])
+def test_iguales_en_el_nucleo(cond, monkeypatch):
     if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
         pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
     import exp_desafios as X
     from bioelastic.mundo import nucleo
     if nucleo.shutil.which("cargo") is None and not nucleo._SO.exists():
         pytest.skip("sin núcleo")
-    C = X.criterios()
+    C, k = X.criterios(), X.CONDICIONES["v08"]
+    for n, q in (("siempre por turnos", dict(k, ramas=dict(k["ramas"], turnos=True))), ("sin turnos", dict(k, ramas=dict(k["ramas"], turnos=False))), ("sin mapa", dict(k, marco_onda=0, averigua=0.0))):
+        monkeypatch.setitem(X.CONDICIONES, n, q)
     d = dict(juego="atrapar", mudo=True, racha=15, tope=2500, quedarse=300)
     C["desafios"].update(a=dict(d, desde=0, tope=5000), e=dict(d, desde=20, esquiva=True), t=dict(d, desde=44, esquiva=True), carro=dict(C["desafios"]["carro"], tope=2000))
     C["guiones"]["corto"] = {"fases": ["a", "e", "carro", "t"], "examen": 100}
@@ -228,7 +231,7 @@ def test_donde_no_hay_actos_opuestos_las_piezas_del_mapa_no_estan():
     import exp_desafios as X
     from bioelastic.mundo.cerebro import CerebroTasas
     from bioelastic.mundo.genoma import Genoma
-    k = {q: v for q, v in X.con_cuerpo(X.CONDICIONES["v06_mapa"], "w4").items() if q != "logro"}
+    k = X.con_cuerpo(X.CONDICIONES["v08"], "w4")
     assert not {"marco", "marco_ejes", "marco_onda", "averigua"} & set(k)
     r = CerebroTasas(10, 5, Genoma.defecto().valores(), np.random.default_rng(0), **k)
     assert r.ejes is None and r.ram is not None and r.ram.turnos is None

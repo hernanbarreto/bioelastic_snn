@@ -7,7 +7,7 @@ cerebro anticipa. Los episodios del juego se suceden dentro de una misma vida: e
 reinicia y no recibe la señal de fin de episodio, solo la energía que el mundo le cobra o le paga.
 
 `AgenteCerebro` es la misma interfaz que `pong.AgentePong`, sin piezas nuevas en el cerebro: el
-`CerebroTasas` vigente (o una versión pasada de `pong.VERSIONES`), la recompensa como reducción del
+`CerebroTasas` vigente (o la de `pong.VERSIONES` que se pida), la recompensa como reducción del
 impulso de energía (Keramati y Gutkin 2014) y la temperatura y la ganancia de la misma `Emocion`.
 
 Contrato de una interfaz de juego (módulo o clase):
@@ -25,7 +25,7 @@ import numpy as np
 
 from .cerebro import CerebroTasas, con_cuerpo
 from .genoma import Genoma
-from .pong import config_version
+from .pong import VERSIONES
 from .repaso_despierto import MemoriaReciente
 from .senales import Emocion, Homeostasis, Logro
 
@@ -41,7 +41,7 @@ class AgenteCerebro:
         self.it = interfaz
         self.rng = np.random.default_rng(semilla)
         n = interfaz.N_SENTIDOS
-        kw = con_cuerpo(config_version(version), getattr(interfaz, "OPUESTOS", ()))
+        kw = con_cuerpo(dict(VERSIONES[version]), getattr(interfaz, "OPUESTOS", ()))
         # dormida, el acto de reposo del juego (None: sin reposo, repite el último; README 6.26)
         kw.setdefault("accion_reposo", getattr(interfaz, "ACTO_REPOSO", None))
         tendencia = kw.pop("tendencia", 0.0)          # temperatura por la tendencia (README 6.23)

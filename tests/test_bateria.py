@@ -2,14 +2,13 @@
 el agente con el cerebro y el RL chico (README 6.20)."""
 from __future__ import annotations
 
-import json
 import pathlib
-import shutil
 import sys
 from dataclasses import replace
 
 import numpy as np
 import pytest
+from bases import QUIETA
 
 pytest.importorskip("minatar")
 pytest.importorskip("gymnasium")
@@ -183,12 +182,13 @@ def test_montana_bombeo_llega_y_azar_no():
 
 # ---------------------------------------------------------------------- agente y RL
 @pytest.mark.parametrize("juego", [BK, MC])
-def test_agente_cerebro_sin_piezas_nuevas(juego):
-    for v in ("default", "h3c_sin_modos", "logodds_sin_modos"):
-        ag = AgenteCerebro(juego.Interfaz, 3, v)
+def test_agente_cerebro_sin_piezas_nuevas(juego, monkeypatch):
+    for k in ({}, dict(QUIETA, salida="h3c", modos=0.0, sueno=None), dict(QUIETA, modos=0.0, sueno=None)):
+        monkeypatch.setitem(VERSIONES, "_k", k)
+        ag = AgenteCerebro(juego.Interfaz, 3, "_k")
         assert type(ag.red) is CerebroTasas
         ref = CerebroTasas(juego.N_SENTIDOS + 2, 3, ag.g, np.random.default_rng(0), semilla=3,
-                           sentidos=np.arange(juego.N_SENTIDOS), **VERSIONES[v])
+                           sentidos=np.arange(juego.N_SENTIDOS), **k)
         assert ag.red.red.sizes == ref.red.sizes and ag.red.red.salida == ref.red.salida
         assert (ag.red.vm is None) == (ref.vm is None)
         for W, Wr in zip(ag.red.red.W[1:], ref.red.W[1:]):
@@ -209,8 +209,8 @@ def test_agente_cerebro_aprende_y_paga(juego, mundo, cfg):
 
 
 def test_grabar_no_cambia_la_vida():
-    a = vivir(AgenteCerebro(BK.Interfaz, 2, "h3c_sin_modos"), BK.MundoBreakout(CB, 2), 800)
-    b = vivir(AgenteCerebro(BK.Interfaz, 2, "h3c_sin_modos"), BK.MundoBreakout(CB, 2), 800, grabar=[(100, 200)])
+    a = vivir(AgenteCerebro(BK.Interfaz, 2), BK.MundoBreakout(CB, 2), 800)
+    b = vivir(AgenteCerebro(BK.Interfaz, 2), BK.MundoBreakout(CB, 2), 800, grabar=[(100, 200)])
     assert a["episodios"] == b["episodios"] and a["E_final"] == b["E_final"]
     assert len(b["grabacion"][0]["cuadros"]) == 100 and b["grabacion"][0]["cuadros"][0][0] == 101
 
@@ -270,23 +270,6 @@ def test_media_movil_y_paso_hasta():
     assert mm[0] == 0 and mm[9] == pytest.approx(4.5) and mm[149] == pytest.approx(np.mean(range(50, 150)))
     assert paso_hasta(E, 60, 100) == E[110][1]
     assert paso_hasta(E, 1000, 100) is None
-
-
-def test_video_de_un_registro(tmp_path):
-    if shutil.which("ffmpeg") is None:
-        pytest.skip("sin ffmpeg")
-    sys.path.insert(0, str(RAIZ / "experiments"))
-    import juegos_video as JV
-    for juego, mundo, cfg, ag in (("breakout", BK.MundoBreakout, CB, BK.AgenteSeguidor()),
-                                  ("montana", MC.MundoMontana, CM, MC.AgenteBombeo())):
-        r = vivir(ag, mundo(cfg, 0), 60, grabar=[(0, 20), (20, 40)])
-        reg = {"juego": juego, "version": "seguidor" if juego == "breakout" else "bombeo", "semilla": 101,
-               "codigo": "v0.3-dev · prueba", "cfg": {}, "grabacion": r["grabacion"]}
-        json.dumps(reg)
-        rutas = JV.videos_ventanas(reg, tmp_path, juego, resumen=10)
-        assert all(p.exists() and p.stat().st_size > 1000 for p in rutas)
-        JV.video_comparar([reg, reg], str(tmp_path / f"{juego}_c.mp4"))
-        assert (tmp_path / f"{juego}_c.mp4").stat().st_size > 1000
 
 
 # ---------------------------------------------------------------------- CartPole
@@ -390,48 +373,8 @@ def test_breakout_contadores_de_maestria_y_planificadores():
     assert r["episodios"] == []
 
 
-def test_episodios_compactos_y_juicio_de_maestria(tmp_path):
+def test_episodios_compactos():
     sys.path.insert(0, str(RAIZ / "experiments"))
     import exp_bateria as XB
-    import exp_maestria as XM
     E = [[0, 12, 1.0, 12, True], [12, 40, 3.0, 28, True], [40, 240, -200.0, 200, False]]
     assert XB.episodios_de({"ep": XB.compactar(E)}) == E
-    crit = {"ventana_bloques": 2, "M1_perdidas_por_10k": 6.4, "M1_absoluto_perdidas_por_10k": 1.3,
-            "M3_ladrillos_por_golpe": 0.98}
-    b = lambda p, lad, g, mu: {"t": 0, "pasos": 10000, "perdidas": p, "ladrillos": lad, "golpes": g, "muros": mu}  # noqa: E731
-    assert XM.juzgar([b(0, 800, 810, 27)], crit) is None
-    v = XM.juzgar([b(9, 800, 810, 0), b(2, 800, 810, 27)], crit)
-    assert v["perdidas_por_10k"] == pytest.approx(5.5) and v["M1"] and not v["M1_absoluto"] and v["maestria"]
-    assert not XM.juzgar([b(9, 800, 810, 0), b(5, 800, 810, 27)], crit)["M1"]
-    assert not XM.juzgar([b(0, 700, 800, 0), b(0, 700, 800, 0)], crit)["maestria"]
-    # una vida corta del planificador cumple; la copia congelada no cambia la red
-    XM.CRITERIOS = tmp_path / "c.json"
-    XM.CRITERIOS.write_text(json.dumps({"maestria": {**crit, "max_pasos": 30000}}))
-    XM.DIR = tmp_path / "maestria"
-    XM.BLOQUE, XM.EVAL_CADA, XM.EVAL_PASOS = 5000, 10000, 1000
-    XM.correr("planificador", [101], 30000)
-    r = json.loads((XM.DIR / "planificador" / "s101.json").read_text())
-    assert r["maestria"] and r["eventos"]["muro"] < 2000 and r["pasos"] == 10000
-    ag = AgenteCerebro(BK.Interfaz, 1)
-    vivir(ag, BK.MundoBreakout(CB, 1), 300)
-    W = [w.copy() for w in ag.red.red.W[1:]]
-    XM.evaluar(ag, 1, 300)
-    assert all(np.array_equal(a, b_) for a, b_ in zip(W, ag.red.red.W[1:]))
-
-
-def test_regla_de_meseta_de_la_maestria():
-    sys.path.insert(0, str(RAIZ / "experiments"))
-    import exp_maestria as XM
-    crit = {"meseta_bloques": 50}
-    rng = np.random.default_rng(0)
-    b = lambda p, lad: {"t": 0, "pasos": 10000, "perdidas": p, "ladrillos": lad}  # noqa: E731
-    mejora = [b(300 + rng.normal(0, 5), 600) for _ in range(50)] + [b(250 + rng.normal(0, 5), 600) for _ in range(50)]
-    assert XM.meseta(mejora[:99], crit) is None
-    v = XM.meseta(mejora, crit)
-    assert not v["meseta"] and v["mejora_perdidas"][1] > 0
-    plano = [b(260 + rng.normal(0, 5), 800 + rng.normal(0, 20)) for _ in range(100)]
-    assert XM.meseta(plano, crit)["meseta"]
-    # mejora solo en ladrillos por episodio: no es meseta
-    lad = [b(260, 700) for _ in range(50)] + [b(260, 800) for _ in range(50)]
-    lad = [dict(x, perdidas=x["perdidas"] + rng.normal(0, 1)) for x in lad]
-    assert not XM.meseta(lad, crit)["meseta"]

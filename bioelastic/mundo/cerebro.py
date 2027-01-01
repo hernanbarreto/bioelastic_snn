@@ -52,7 +52,8 @@ con la tasa 0.1, sin modos). Desde la versión 0.3.0 duerme: el sueño de episod
 SUENO_DEFECTO), que gana en los tres bancos y no daña W4 ni Pong. Desde la versión 0.4.0 la vuelta del error aprende (retro=0.0), la
 red explora cuando nada de lo que pasa enseña (explorar, silencio y sustento) y la tasa es 0.1 (README 6.35 y 6.37). Desde la versión 0.5.0 es la red
 entera (README 6.41; `resolver`): guarda lo que alcanza en ramas, suelta el hábito que pierde, ubica lo que ve por el efecto de sus actos si el cuerpo
-dice cuáles se oponen, y repasa despierta en lugar de dormir. Con **DEFECTO_060 es el default 0.6.0, con **DEFECTO_050 el 0.5.0, y con **DEFECTO_040 el 0.4.0; **DEFECTO_030 el 0.3.0, y sumando sueno=None el 0.2.0, bit a bit. Es el cerebro por defecto del agente.
+dice cuáles se oponen, y repasa despierta en lugar de dormir. Después sumó el horizonte y el repaso hacia atrás (registro 6.43), el mapa y los actos (6.43), y saber que
+sabe (6.48). Con **DEFECTO_070 es el default 0.7.0, bit a bit. Es el cerebro por defecto del agente.
 
 Proyección ortogonal hebbiana (etapa 5, segunda prueba; proyeccion.py): con proyeccion = tau > 0, cada
 capa plástica tiene un circuito lateral que aprende con la regla hebbiana generalizada el subespacio de
@@ -256,7 +257,6 @@ trazas): k_temp_valencia y k_temp_activacion, k_plast_activacion, lam, eta_criti
 """
 from __future__ import annotations
 
-import math
 from collections import deque
 
 import numpy as np
@@ -265,7 +265,6 @@ from ..dendritas.modos import VelocidadPorModo
 from ..dendritas.profunda import Siguiente
 from ..dendritas.profunda import armar as armar_profundidad
 from ..dendritas.profunda import sinapsis_vivas
-from ..dendritas.proyeccion import SPK_POR_UNIDAD as SPK_LATERAL
 from ..dendritas.proyeccion import ProyeccionHebbiana
 from ..dendritas.rala import CapaRala
 from ..dendritas.rate import RateNet
@@ -311,14 +310,8 @@ DE_LO_NUEVO = {"vieron": True, "despierta": True, "mide": True, "mira": True, "l
 
 # con estos argumentos la red es la del default 0.7.0, bit a bit
 DEFECTO_070 = {"examen": False}
-# con estos argumentos la red es la del default 0.6.0, bit a bit, con un eje o ninguno. Con dos o más, además marco = 6 y marco_ejes: la 0.6.0 no repartía el peso entre los ejes
-DEFECTO_060 = {"marco_onda": 0, "averigua": 0.0, "turnos": False, "nunca_visto": False, "actos": False, **DEFECTO_070}
-# con estos argumentos la red es la del default 0.5.0, bit a bit
-DEFECTO_050 = {**DEFECTO_060, "horizonte": 0.0, "consecuencia": False, "rastro": 0.0, "separa": False}
-# lo que la versión 0.5.0 cambió (README 6.41): con estos argumentos la red es la del default 0.4.0, bit a bit; sin ramas, el sueño vuelve solo
-DEFECTO_040 = {"suficiencia": None, "ramas": 0, "soltar": 0.0, "marco": 0.0}
-# lo que la versión 0.4.0 cambió (README 6.37): con estos argumentos la red es la del default 0.3.0, bit a bit
-DEFECTO_030 = {**DEFECTO_040, "eta": 0.3, "explorar": 0.0, "silencio": False, "sustento": False, "retro": None}
+# sin la red entera, cada pieza suelta queda así; None: lo que digan las ramas
+APAGADAS = {"marco_onda": 0, "averigua": 0.0, "horizonte": 0.0, "consecuencia": False, "rastro": 0.0, **dict.fromkeys(DE_RAMAS)}
 
 
 # piezas que se pueden sacar y qué queda sin cada una (README 6.38)
@@ -406,20 +399,20 @@ def resolver(c: dict) -> dict:
               and (su == "defecto" or not su or ((su.get("goteo") or su.get("hasta_ramas")) and not su.get("reposo")))
               and (marco == "defecto" or not marco or bool(ejes)))
     examen = c.pop("examen", "defecto")
-    examen = bool(examen) and entera                # "defecto": encendido
+    examen = bool(examen and entera)                # "defecto": encendido
     if c.get("reparte_sabe", "defecto") == "defecto":
         c["reparte_sabe"] = examen
     por = {"suficiencia": ({**SUFICIENCIA, **(EXAMEN if examen else {})}, None), "ramas": (dict(RECUERDOS), 0), "sueno": (dict(REPASO_DEFECTO), SUENO_DEFECTO),
            "soltar_por": ("siempre" if c.get("soltar", "defecto") == "defecto" else "anticipo", "anticipo"), "soltar": (SOLTAR, 0.0),
-           "marco": (MARCO / len(ejes) if ejes else 0.0, 0.0)}           # con más ejes no pesa más: se reparte (marco_reparte_criterios.json)
+           "marco": (MARCO / len(ejes) if ejes else 0.0, 0.0)}           # con más ejes no pesa más: se reparte (registro 6.43)
     for k, (si, no) in por.items():
         if c.get(k, "defecto") == "defecto":
             c[k] = si if entera else no
     if c.get("marco_rama", "defecto") == "defecto":
         c["marco_rama"] = bool(entera and c["marco"] and ejes)
     piden = {"marco_onda": c["marco"], "averigua": c["marco"], "actos": c["marco_rama"]}
-    for k, no in {**DEFECTO_050, **dict.fromkeys(DE_RAMAS)}.items():
-        if k != "examen" and c.get(k, "defecto") == "defecto":
+    for k, no in APAGADAS.items():
+        if c.get(k, "defecto") == "defecto":
             c[k] = {**HORIZONTE_Y_REPASO, **MAPA_Y_ACTOS}[k] if entera and piden.get(k, True) else no
     for k in DE_RAMAS:                          # son de las ramas; None: lo que ellas digan
         v = c.pop(k)

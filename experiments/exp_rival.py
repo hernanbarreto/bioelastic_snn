@@ -12,14 +12,14 @@ import json
 import sys
 from pathlib import Path
 
-import exp_mapa as M  # noqa: I001  primero: prepara el entorno del núcleo antes de NumPy
+import mundos as M  # noqa: I001  primero: prepara el entorno del núcleo antes de NumPy
 import numpy as np
 
 from bioelastic.mundo import nucleo as N
 from bioelastic.mundo.acrobot import ConfigAcrobot
 from bioelastic.mundo.montana import ConfigMontana
 
-X, EN = M.X, M.EN
+X = M.X
 MITAD = {"montana": 100_000, "acrobot": 200_000}
 CFG = {"montana": ConfigMontana, "acrobot": ConfigAcrobot}
 MEJOR = {"montana": 98, "acrobot": 75}             # MountainCar: la media del mínimo, por programación dinámica. Acrobot: ver leer
@@ -44,13 +44,13 @@ def correr(juego: str, S, B, sal: Path, solo=tuple(CONDICIONES)) -> None:
         for b in B:
             f = lambda c: sal / juego / b / c / f"s{s}.json"  # noqa: B023, E731
             if not f("nadie").exists():
-                EN._guardar(f("nadie"), vida(juego, b, s, [(0, 0)]))
+                M.guardar(f("nadie"), vida(juego, b, s, [(0, 0)]))
             t = tarda(json.loads(f("nadie").read_text()), m)
             for c, v in CONDICIONES.items():
                 if v is None or c not in solo or f(c).exists() or not np.isfinite(t):
                     continue
                 p = MEJOR[juego] if v == "mejor" else MEJOR[juego] // 2 if v == "imposible" else max(int(round(v * t)), 1)
-                EN._guardar(f(c), vida(juego, b, s, [(0, 0), (m, p)]))
+                M.guardar(f(c), vida(juego, b, s, [(0, 0), (m, p)]))
         print(juego, s, flush=True)
 
 

@@ -4,10 +4,11 @@ import sys
 
 import numpy as np
 import pytest
+from bases import QUIETA
 
 from bioelastic.dendritas.profunda import Profundidad, Siguiente, sinapsis_vivas
 from bioelastic.mundo import Genoma
-from bioelastic.mundo.cerebro import DEFECTO_030, CerebroTasas, _RedH3c
+from bioelastic.mundo.cerebro import CerebroTasas, _RedH3c
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "experiments"))
@@ -135,7 +136,7 @@ def _vivir(c, n=600):
 def test_apagada_es_la_red_sin_la_pieza():
     a, b = _vivir(_cerebro(ocultas=(32, 32), retro=None)), _vivir(_cerebro(ocultas=(32, 32), retro=None, profundidad=None))
     assert "syn_vuelta" not in a.cuenta and a.prof is None
-    ref = CerebroTasas(12, 3, G, np.random.default_rng(0), semilla=4, **DEFECTO_030)
+    ref = CerebroTasas(12, 3, G, np.random.default_rng(0), semilla=4, **QUIETA)
     assert all((x == y).all() for x, y in zip(ref.red.Y[1:], a.red.Y[1:]))          # la vuelta sigue fija
     assert all((x == y).all() for x, y in zip(a.red.W[1:], b.red.W[1:]))
 
@@ -280,52 +281,6 @@ def test_flujos_con_tiempo():
     assert (g.X == f.X).all() and (g.y != f.y).any()           # el mismo flujo, otra consecuencia
 
 
-def test_segunda_tanda_corre_y_no_fija_a_medias(tmp_path, monkeypatch):
-    import exp_capas
-    import exp_capas2 as E2
-    for m in (exp_capas, E2):
-        monkeypatch.setattr(m, "SAL", tmp_path)
-    for q, b, nom, aj in (("tiempo", "relato", "propia", dict(eta=0.03, peso=0.1)), ("tamano", "arbol4", "p4x64", dict(eta=0.03)),
-                          ("cifar", "una", None, None)):
-        assert E2.criterios(q)["bancos"] and set(E2.CONDICIONES[q](b)) >= {x for c in E2.criterios(q)["comparaciones"] for x in (c["a"], c["contra"])}
-        if nom:
-            r = E2.correr(q, b, nom, aj, [1, 2], 200)
-            assert len(r) == 2 and all(x["finito"] and len(x["curva"]) == 20 for x in r)
-        with pytest.raises(SystemExit):
-            E2.fijar(q)
-    for b in ("arbol4", "cifras8"):                       # cada ancha tiene las sinapsis de su profunda
-        C = E2.cond_tamano(b)
-        for k in ("4x64", "6x128"):
-            n = [E2._sin(b, [c[1] for c in C[x][0]]) for x in (f"p{k}", f"ancha_{k}")]
-            assert abs(n[0] - n[1]) / n[0] < 0.02
-
-
-def test_el_piloto_elige_y_fija_un_solo_peso(tmp_path, monkeypatch):
-    import exp_capas
-    import exp_capas2 as E2
-    for m in (exp_capas, E2):
-        monkeypatch.setattr(m, "SAL", tmp_path)
-    monkeypatch.setattr(E2, "correr", lambda q, b, nom, aj, sem, n: [
-        dict(finito=True, final=0.5 - abs(np.log10(aj["eta"] / 0.1)) * 0.1 - abs(aj.get("peso", 0.1) - (0.3 if b == "ventanas" else 0.1)) * 0.1)])
-    for b in E2.criterios("tiempo")["bancos"]:
-        E2.piloto("tiempo", b)
-    E2.fijar("tiempo")
-    import json
-    A = json.loads((tmp_path / "tiempo" / "ajustes.json").read_text())
-    assert len({A[b]["propia"]["peso"] for b in A}) == 1 and "peso" not in A["relato"]["prof"]
-    assert all(0.05 < v["eta"] < 0.2 for x in A.values() for v in x.values())      # la grilla se extendió hacia afuera
-
-
-def test_cada_parte_de_la_forma_tiene_su_red_sin_ella():
-    """Regla 11: las condiciones quitan una parte por vez y dejan lo demás igual."""
-    import exp_capas as E1
-    for b in E1.BANCOS:
-        C = E1.condiciones(b)
-        assert C["prof"][0] == C["sin_columna"][0] == C["sin_vuelta"][0]
-        assert C["prof"][1] == {**C["sin_columna"][1], **C["sin_vuelta"][1]}
-        assert {x for q in E1.criterios()["comparaciones"] for x in (q["a"], q["contra"])} <= set(C)
-
-
 def test_control_de_direccion_y_tamano():
     """Cada mezcla lleva la dirección de una vuelta y la norma de la otra; las dos vueltas nacen iguales y se separan al aprender."""
     rng = np.random.default_rng(0)
@@ -349,20 +304,6 @@ def test_control_de_direccion_y_tamano():
         cos = (pide * u[dir_]).sum(1) / np.linalg.norm(pide, axis=1) / np.linalg.norm(u[dir_], axis=1)
         assert cos.min() > 0.999 and np.allclose(np.linalg.norm(pide, axis=1), np.linalg.norm(u[nor], axis=1), rtol=1e-3)
         assert (p.Y0[0] != p.Y[0]).any()
-
-
-def test_se_informa_la_estabilidad_y_el_techo():
-    import exp_capas as E1
-    r = E1.correr("arbol", E1.llenas(12, 12), dict(E1.FORMA, modos=0.3), (0.03,), [0, 1], 200)[1]
-    assert len(r["saturada"]) == len(r["constante"]) == 2 and len(r["lateral"]) == 3
-    assert E1.importa(0.935, 0.96) and not E1.importa(0.95, 0.96) and E1.importa(0.44, 0.5) and not E1.importa(0.47, 0.5)
-
-
-def test_en_el_techo_decide_la_velocidad():
-    import exp_capas as E1
-    r = lambda f, v: [dict(final=f, en_linea=v)] * 3
-    assert E1.medida_de(r(1.0, 0.8), r(0.99, 0.7), "final", 0.97) == "en_linea"
-    assert E1.medida_de(r(1.0, 0.8), r(0.76, 0.7), "final", 0.97) == "final"
 
 
 def test_los_modos_apilados_son_los_del_cerebro():
@@ -402,13 +343,3 @@ def test_el_costo_baja_la_actividad_y_apagado_no_cambia_nada():
             p.aprender(a, b)
         R.append((p.con[0].W.copy(), p.codigos(X[:, 0, 0])[2]))
     assert (R[0][0] == R[1][0]).all() and (R[2][1] < 0.8 * R[0][1]).all()
-
-
-def test_niveles_tiene_las_mismas_sinapsis():
-    import exp_capas2 as E2
-    for b in E2.criterios("niveles")["bancos"]:
-        ent, n = 4 * 2 ** int(b[-1]), []
-        for c, _ in E2.cond_niveles(b).values():
-            a = [ent, *(x[1] for x in c), 4]
-            n.append(sum(x * y for x, y in zip(a, a[1:])))
-        assert max(n) / min(n) < 1.04

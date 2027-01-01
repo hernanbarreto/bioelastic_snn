@@ -9,7 +9,7 @@ import pytest
 from bioelastic.mundo import desafios as D
 from bioelastic.mundo import nucleo
 from bioelastic.mundo.agente import Agente
-from bioelastic.mundo.cerebro import (DE_LO_NUEVO, DEFECTO_060, DEFECTO_070, DEL_MAPA, EXAMEN, HORIZONTE_Y_REPASO, MAPA_Y_ACTOS, MARCO, RECUERDOS,
+from bioelastic.mundo.cerebro import (DE_LO_NUEVO, DEFECTO_070, DEL_MAPA, EXAMEN, HORIZONTE_Y_REPASO, MAPA_Y_ACTOS, MARCO, RECUERDOS,
                                       con_cuerpo, resolver)
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
@@ -24,7 +24,7 @@ def test_es_la_red_medida_y_la_0_7_0_sigue_estando(mundo, opuestos):
     """La misma configuración que se midió, en cada cuerpo; y con DEFECTO_070, la de la 0.7.0."""
     import exp_desafios as X
     c = lambda k: nucleo.config_cerebro(con_cuerpo(k, opuestos))  # noqa: E731
-    for k, escrita in (({}, "v08"), (dict(DEFECTO_070), "hr_todo"), (dict(DEFECTO_060), "hr")):
+    for k, escrita in (({}, "v08"), (dict(DEFECTO_070), "hr_todo")):
         assert c(k) == nucleo.config_cerebro(X.con_cuerpo(X.CONDICIONES[escrita], mundo)), (escrita, mundo)
 
 
@@ -55,10 +55,10 @@ def test_con_dos_ejes_el_peso_se_reparte_y_sin_ejes_no_hay_mapa():
 
 @pytest.mark.parametrize("banco", ["smnist_mir", "pmnist_hlop", "pmnist_agem"])
 def test_en_los_bancos_de_imagenes_es_la_misma_red(banco):
-    """Sin actos ni energía nada de esto interviene: el aprendiz y sus parámetros son los de la 0.6.0, y sus valores publicados siguen valiendo."""
+    """Sin actos ni energía nada de esto interviene: el aprendiz y sus parámetros son los de la 0.7.0, y sus valores publicados siguen valiendo."""
     from examen import criterios, externo_aprendiz
     pide = lambda k: externo_aprendiz({"cerebro": k}, banco, criterios())  # noqa: E731
-    assert pide({}) is not None and pide({}) == pide(dict(DEFECTO_070)) == pide(dict(DEFECTO_060))
+    assert pide({}) is not None and pide({}) == pide(dict(DEFECTO_070))
 
 
 def _sin_nucleo():

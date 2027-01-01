@@ -5,11 +5,14 @@ import sys
 
 import numpy as np
 import pytest
+from bases import QUIETA, SIN_RAMAS
 
+from bioelastic.dendritas.tope import ACOTADO
 from bioelastic.mundo import desafios as D
 from bioelastic.mundo import juegos as J
 from bioelastic.mundo import montana as MC
-from bioelastic.mundo.pong import BASE, VERSIONES, base_anterior
+from bioelastic.mundo.cerebro import SUENO_DEFECTO
+from bioelastic.mundo.pong import VERSIONES
 from bioelastic.mundo.suficiencia import Suficiencia
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
@@ -23,22 +26,6 @@ def versiones():
     yield VERSIONES
     VERSIONES.clear()
     VERSIONES.update(antes)
-
-
-@pytest.fixture
-def default_030():
-    """Las condiciones de exp_desafios se midieron sobre ese default."""
-    base_anterior("0.3.0")
-    yield
-    BASE.clear()
-
-
-@pytest.fixture
-def default_040():
-    """El default sin recuerdos, soltar ni marco."""
-    base_anterior("0.4.0")
-    yield
-    BASE.clear()
 
 
 # ---------------------------------------------------------------- el mundo
@@ -176,18 +163,18 @@ def _jugar(ag, m, pasos, hacer=None):
             hacer()
 
 
-def test_apagada_o_abierta_es_el_default(versiones, default_040):
-    """Sobre la 0.4.0: sin la pieza no hay nada nuevo, y con la pieza siempre abierta la vida es la misma, bit a bit."""
-    versiones["abierta"] = dict(suficiencia=dict(tasa=1e-9))
+def test_apagada_o_abierta_es_la_misma_red(versiones):
+    """Sin ramas: sin la pieza no hay nada nuevo, y con la pieza siempre abierta la vida es la misma, bit a bit."""
+    versiones["apagada"], versiones["abierta"] = SIN_RAMAS, {**SIN_RAMAS, "suficiencia": dict(tasa=1e-9)}
     A = []
-    for v in ("default", "abierta"):
+    for v in ("apagada", "abierta"):
         ag, m = J.AgenteCerebro(MC.Interfaz, 5, v), MC.MundoMontana(MC.ConfigMontana(), 5)
         J.vivir(ag, m, 5500)
         ag2, m2 = D.agente(5, v), D.MundoDesafios([{"juego": "pong", "pasos": 5500}], 5)
         _jugar(ag2, m2, 5500)
         A.append([*_pesos(ag), *_pesos(ag2), np.array([m.E, m2.observar().E])])
     assert all(np.array_equal(x, y) for x, y in zip(*A))
-    assert D.agente(0, "default").red.suf is None
+    assert D.agente(0, "apagada").red.suf is None
 
 
 def test_en_reposo_nada_cambia_ni_explora_y_sigue_anticipando(versiones):
@@ -225,7 +212,6 @@ def test_el_examen_no_toca_a_la_red():
     a, b = (X.examinar(ag, {"juego": "pong"}, 3, 400) for _ in range(2))
     assert a == b and all(np.array_equal(x, y) for x, y in zip(w, _pesos(ag)))
     C = X.criterios()
-    assert set(C["semillas_medicion"]) <= set(C["guiones"])
     for n in C["guiones"]:
         assert X.guion(n, 0, C) == X.guion(n, 0, C)
 
@@ -237,18 +223,21 @@ def _en_reposo(ag, m):
     return r
 
 
+# las dos protegen solo en reposo
+EN_REPOSO = {"consolidacion": dict(variables=2, tau=1000.0, donde="accion", reposo=True), "sueno": {**SUENO_DEFECTO, "reposo": True}}
+
+
 def test_las_protecciones_piden_la_suficiencia(versiones):
-    import exp_desafios as X
-    for k in ("consolidacion", "sueno"):
-        versiones["x"] = {k: X.CONDICIONES["suf_con_sue"][k]}
+    for k, v in EN_REPOSO.items():
+        versiones["x"] = {k: v}
         with pytest.raises(ValueError, match="suficiencia"):
             D.agente(0, "x")
 
 
-def test_mientras_aprende_las_protecciones_no_cambian_nada(versiones, default_030):
-    """Abierta, la vida es la del default bit a bit: ni la cadena frena ni el sueño se sondea."""
-    import exp_desafios as X
-    versiones["x"] = dict(X.CONDICIONES["suf_con_sue"], suficiencia=dict(tasa=1e-9))
+def test_mientras_aprende_las_protecciones_no_cambian_nada(versiones):
+    """Abierta, la vida es la de la red sin ellas bit a bit: ni la cadena frena ni el sueño se sondea."""
+    versiones["sin_sueno"] = {**SIN_RAMAS, "sueno": None}
+    versiones["x"] = {**SIN_RAMAS, **EN_REPOSO, "suficiencia": dict(tasa=1e-9)}
     A = []
     for v in ("sin_sueno", "x"):
         ag = D.agente(5, v)
@@ -281,8 +270,7 @@ def test_la_cadena_guarda_en_reposo_y_acerca_lo_viejo_y_lo_nuevo(versiones):
 
 
 def test_el_sueno_solo_ocurre_en_reposo_y_no_toca_la_accion(versiones):
-    import exp_desafios as X
-    versiones["x"] = dict(X.CONDICIONES["suf_sue"], periodo_critico=0)
+    versiones["x"] = dict(suficiencia=True, sueno=EN_REPOSO["sueno"], periodo_critico=0)
     ag, m = D.agente(4, "x"), D.MundoDesafios([{"juego": "carro", "pasos": 3000}, {"juego": "pong", "pasos": 9000}], 4)
     _jugar(ag, m, 2900)
     r = _en_reposo(ag, m)
@@ -301,91 +289,12 @@ def test_el_sueno_solo_ocurre_en_reposo_y_no_toca_la_accion(versiones):
 
 
 # ---------------------------------------------------------------- la lectura
-def test_la_lectura_y_la_eleccion(tmp_path, monkeypatch, capsys):
-    """El banco entero en chico: corre, retoma, elige y lee."""
-    import exp_desafios as X
-    monkeypatch.setattr(X, "SALIDA", tmp_path)
-    C = X.criterios()
-    for d in C["desafios"].values():
-        d.update(racha=1, tope=600, quedarse=100)
-    for g in C["guiones"].values():
-        g["fases"] = [x if isinstance(x, str) else {**x, **({"pasos": 400} if "pasos" in x else {})} for x in g["fases"]]
-        g.update({k: v for k, v in (("examen", 150), ("serie", 100)) if k in g})
-        if "visitas" in g:
-            g["visitas"] = dict(g["visitas"], rondas=1, pasos=200)
-    monkeypatch.setattr(X, "criterios", lambda: C)
-    for g in ("secuencia", "calle", "quietud", "quietud_carro", "turnos"):
-        a = C["semillas_medicion"][g]["primera"][0]
-        X.correr(g, ["default"] + (["suf"] if g != "turnos" else []), range(a, a + 2), C)
-        X.correr(g, ["default"], range(a, a + 1), C)
-    p = C["piloto"]["semillas"][0]
-    for g in ("piloto_alto4", "piloto_alto6", "piloto_alto8"):
-        X.correr(g, ["default"], range(p, p + 2), C)
-    for g in ("calle", "quietud"):
-        X.correr(g, ["suf", "suf_alerta"], range(p, p + 2), C)
-    a = C["semillas_medicion"]["secuencia"]["primera"][0]
-    v = X.vivir("secuencia", "suf_ram", a, C)
-    assert "ramas" in v and set(v["sabe_final"]) == {"carro", "bajo", "alto"}
-    assert set(v["ramas_guardadas"]) == {"total", "completas", "maximo", "veces_que_aprende", "borradas"}
-    q = X.refutar(300)
-    assert q["filas"] and "juicio" in q and all(0 <= z["pasos"] <= 300 for z in q["filas"])
-    r = X.informe()
-    assert {"olvido", "injerto", "turnos_contra_secuencia"} <= set(r["mundo"]) and set(r) == {"mundo", "suf"}
-    e = X.piloto()
-    assert set(e["alto"]) == {"alto4", "alto6", "alto8", "eleccion"} and e["alerta"]["eleccion"] in ("suf", "suf_alerta")
-
-
 def test_gana_dana_y_duda():
     import exp_desafios as X
     b = np.linspace(9, 11, 20)
     r = np.random.default_rng(0).normal(0, 0.1, 20)
     assert [X.comparar(b + d + r, b)["estado"] for d in (1, -0.5, -2)] == ["gana", "no daña", "daña"]
     assert X.comparar(b - 1 + 50 * r, b)["estado"] == "duda" and X.comparar(b - 2 + r, b, -1)["estado"] == "gana"
-
-
-def test_las_elecciones_salen_de_la_regla_y_exigen_las_vidas(tmp_path, monkeypatch, capsys):
-    import json
-
-    import exp_desafios as X
-    C = X.criterios()
-    C.pop("eleccion", None)
-    monkeypatch.setattr(X, "SALIDA", tmp_path)
-    monkeypatch.setattr(X, "CRIT", tmp_path / "c.json")
-    X.CRIT.write_text(json.dumps(C))
-    with pytest.raises(SystemExit, match="faltan"):
-        X.fijar("alto")
-
-    def vida(g, c, s, fases, **k):
-        f = tmp_path / g / c / f"s{s}.json"
-        f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(json.dumps({"guion": g, "cond": c, "semilla": s, "fases": fases, **k}))
-
-    ex = lambda **k: {a: {"acierto": b, "n": 9} for a, b in k.items()}  # noqa: E731
-    F = lambda n, sabe, **k: {"nombre": n, "domina": True, "pasos": 20000, "sabe": sabe, "primeros": [1], **k}  # noqa: E731
-    for n, r in ((4, ["10", "20", "30"]), (6, ["10", "20"]), (8, ["10"])):
-        for s in range(*C["piloto"]["semillas"]):
-            vida(f"piloto_alto{n}", "default", s, [F("bajo", ex(**{f"alto{n}": 0.5})), F(f"alto{n}", ex(**{f"alto{n}": 0.9}), t_racha=dict.fromkeys(r, 1))])
-    X.fijar("alto")
-    C = X.criterios()
-    assert C["eleccion"]["alto"] == {"nivel": 6, "racha": 20} and C["desafios"]["alto"]["nivel"] == 6
-    for c, t in (("suf", 900), ("suf_alerta", 300)):
-        for s in range(*C["piloto"]["semillas"]):
-            vida("calle", c, s, [F("bajo", {}), F("cruce", {}, t0=100), F("bajo", {})], cambios=[[50, True], [100 + t, False]],
-                 politica=[{"zona": 0.1, "resto": 0.1}] * 2)
-            vida("quietud", c, s, [], serie=[{"fase": 1, "reposo": 0.99}])
-    X.fijar("pieza")
-    assert X.resolver("default,PIEZA") == ["default", "suf_alerta"]
-    for s in range(*C["semillas_medicion"]["secuencia"]["primera"]):
-        vida("secuencia", "default", s, [F("carro", ex(carro=0.9)), F("bajo", {}),
-                                         F("alto", ex(carro=0.0), injerto=ex(accion=0.8, corteza=0.1))])
-    X.fijar("proteccion")
-    assert X.resolver("PROTECCION,TAU3") == ["suf_alerta_con", "suf_alerta_con3"]
-    for c, a in (("suf_alerta_con", 0.3), ("suf_alerta_con3", 0.6)):
-        for s in range(*C["enmienda_1"]["semillas_tau"]):
-            vida("secuencia", c, s, [F(x, {}) for x in ("carro", "bajo", "alto")], sabe_final=ex(carro=a))
-    X.fijar("tau")
-    assert X.resolver("PIEZA,PROTECCION") == ["suf_alerta", "suf_alerta_con3"]
-    assert X.resolver("RAMAS,RAMAS_AZAR") == ["suf_alerta_ram", "suf_alerta_ram_azar"]
 
 
 # ---------------------------------------------------------------- recordar antes de aprender
@@ -484,27 +393,6 @@ def test_notar_al_ver_vuelve_a_lo_sabido_sin_fallar(desmiente):
     assert all(np.array_equal(a, r.pesos[0]) for a, r in zip(guardado, v.r.R))      # buscar no cambia lo guardado
 
 
-def test_notar_al_ver_se_lee_y_se_refuta_como_esta_escrito():
-    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
-    import exp_desafios as X
-    import exp_ver as V
-    C, K = V.criterios()
-    assert set(C["condiciones"]) <= set(X.CONDICIONES) and all(x in K["desafios"] for x in K["guiones"]["espejo"]["fases"])
-    r = {"fases": [{"t0": 0}, {"t0": 9000}], "ramas": [[4999, "ve otra", 0], [5000, "ve otra", 0], [6000, "recuerda", 1]]}
-    assert V.por_la_vista(r, 0) == 2 and V.por_la_vista(r, 1) == 1
-    e = lambda x: {"estado": x}  # noqa: E731
-    o = {"cambios_por_la_vista": {m: {"suf_ram_ver": {"cambian": 0.1}} for m in ("calle", "espejo", "quietud", "quietud_carro")},
-         "nivel": {"secuencia": {"suf_ram_ver": {"visitas_bajo": 0.96}}},
-         "suf_ram_ver contra suf_ram": {"calle": {"dominar_el_cruce": e("duda")}, "espejo": {"dominar_el_espejo": e("no daña")}},
-         "suf_ram_ver contra duerme": {"secuencia": {"dominar_alto": e("no daña")}},
-         "suf_ram_ver contra suf_ram_rec2": {"secuencia": {"visitas_carro": e("gana"), "visitas_bajo": e("duda"), "visitas_alto": e("duda")},
-                                             "quietud_carro": {"acierto": e("gana")}}}
-    assert not any(V.refutaciones(o, "suf_ram_ver").values())
-    o["cambios_por_la_vista"]["espejo"]["suf_ram_ver"]["cambian"] = 0.3
-    o["nivel"]["secuencia"]["suf_ram_ver"]["visitas_bajo"] = 0.93
-    assert [k for k, v in V.refutaciones(o, "suf_ram_ver").items() if v] == ["se_deja_enganar", "no_nota_antes"]
-
-
 @pytest.mark.parametrize("desmiente", [False, True])
 def test_si_se_ven_igual_la_vista_no_decide(desmiente):
     """La calle y el espejo: dos respuestas opuestas a lo mismo que se ve. Mandan los fallos."""
@@ -560,9 +448,10 @@ def test_la_memoria_tiene_tope_y_cada_rama_cuesta():
         Ramas([np.zeros(3)], 4, maximo=1)
 
 
-def test_las_ramas_en_la_red(versiones, default_030):
-    """Mientras aprende es el default; en reposo guarda; al abrir otra rama cambia toda la red y lo guardado queda igual."""
-    versiones["abierta"] = dict(suficiencia=dict(tasa=1e-9), ramas=4, sueno=None)
+def test_las_ramas_en_la_red(versiones):
+    """Mientras aprende es la red sin ramas; en reposo guarda; al abrir otra rama cambia toda la red y lo guardado queda igual."""
+    versiones["sin_sueno"] = {**QUIETA, "sueno": None}
+    versiones["abierta"] = {**QUIETA, "suficiencia": dict(tasa=1e-9), "ramas": 4, "sueno": None}
     A = []
     for v in ("sin_sueno", "abierta"):
         ag, m = D.agente(5, v), D.MundoDesafios([{"juego": "pong", "pasos": 5000}], 5)
@@ -573,7 +462,7 @@ def test_las_ramas_en_la_red(versiones, default_030):
             o = m.paso(a, ag.spikes, ag.sinapsis - (c - antes))
             antes = c
         A.append(_pesos(ag))
-    # sin cobrarle las dos medias de lo que se ve, la vida es la del default bit a bit
+    # sin cobrarle las dos medias de lo que se ve, la vida es la misma bit a bit
     assert all(np.array_equal(x, y) for x, y in zip(*A)) and ag.red.ram.R == [] and ag.red.cuenta["syn_ramas"] > 0
     versiones["x"] = dict(suficiencia=True, ramas=4, periodo_critico=0, sueno=None)
     ag, m = D.agente(2, "x"), D.MundoDesafios([{"juego": "pong", "pasos": 9000}], 2)
@@ -622,9 +511,7 @@ def test_si_cambia_lo_que_ve_lo_que_aprendia_no_se_pisa(reconoce):
     assert v.s.cerrada and [r.alcanza for r in v.r.R] == [False, True] and v.r.R[0].pesos[0][0] == pytest.approx(llego, abs=0.35)
 
 
-def test_controles_de_las_ramas(versiones, default_030):
-    """El azar no prueba ni compara, y no toca lo guardado; el grande tiene tantas sinapsis como 8 ramas."""
-    import exp_desafios as X
+def test_recordar_al_azar_no_prueba_ni_compara_y_no_toca_lo_guardado():
     v = _Vida(azar=3)
     v.pide = 2.0
     v.vivir(20000)
@@ -632,25 +519,6 @@ def test_controles_de_las_ramas(versiones, default_030):
     v.pide = -2.0
     v.vivir(20000)
     assert v.que("recuerda") >= 1 and v.que("prueba") == v.que("alcanza") == 0 and np.array_equal(g, v.r.R[0].pesos[0])
-    for c in ("grande", "suf_ram", "suf_ram_azar"):
-        versiones[c] = X.CONDICIONES[c]
-    r = D.agente(0, "suf_ram").red.ram
-    assert sum(w.size for w in X.arreglos(D.agente(0, "grande").red)) == pytest.approx(r.maximo * r.n, rel=0.01)
-    assert D.agente(0, "suf_ram_azar").red.ram.azar is not None and r.azar is None
-
-
-def test_la_refutacion_admite_mas_ramas_que_desafios():
-    """Una red congelada que se rinde puede guardar su copia a medias: esa rama no es de ningún desafío."""
-    import types
-
-    import exp_desafios as X
-    a, b, c = object(), object(), object()
-    ram = types.SimpleNamespace(R=[a, b, c], actual=c)
-    assert X.nombre_de(ram, ["carro", "bajo"]) is None
-    ram.actual = b
-    assert X.nombre_de(ram, ["carro", "bajo"]) == "bajo"
-    ram.actual = None
-    assert X.nombre_de(ram, ["carro", "bajo"]) is None
 
 
 # ---------------------------------------------------------------- reconocer por lo que ve
@@ -692,33 +560,12 @@ def test_al_recordar_no_prueba_lo_de_otra_situacion():
 
 
 def test_reconocer_viene_apagado_y_no_va_con_el_azar(versiones):
-    import exp_desafios as X
     from bioelastic.mundo.ramas import Ramas
-    for c in ("suf_ram", "suf_ram_rec"):
-        versiones[c] = X.CONDICIONES[c]
-        assert D.agente(0, c).red.ram.reconoce == ("previo" if c == "suf_ram_rec" else None)
+    for rec in (None, "previo"):
+        versiones["x"] = dict(suficiencia=True, sueno=None, ramas={"maximo": 8, **({"reconoce": rec} if rec else {})})
+        assert D.agente(0, "x").red.ram.reconoce == rec and D.agente(0, "x").red.ram.azar is None
     with pytest.raises(ValueError, match="azar"):
         Ramas([np.zeros(3)], 4, azar=1, reconoce="previo")
-
-
-def test_la_forma_de_reconocer_la_fija_el_piloto(tmp_path, monkeypatch, capsys):
-    import json
-
-    import exp_desafios as X
-    C = X.criterios()
-    C["eleccion"] = {"pieza": "suf", "ramas": "suf_ram"}
-    monkeypatch.setattr(X, "SALIDA", tmp_path)
-    monkeypatch.setattr(X, "CRIT", tmp_path / "c.json")
-    X.CRIT.write_text(json.dumps(C))
-    with pytest.raises(SystemExit, match="faltan"):
-        X.fijar("reconoce")
-    for c, a in (("suf_ram", 0.9), ("suf_ram_rec", 0.6), ("suf_ram_rec2", 0.7)):
-        for s in range(*C["enmienda_4"]["piloto"]["semillas"]):
-            f = tmp_path / "secuencia" / c / f"s{s}.json"
-            f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text(json.dumps({"semilla": s, "fases": [{"nombre": x, "acierto": a} for x in ["carro"] * 5 + ["carro", "bajo", "alto"]]}))
-    X.fijar("reconoce")
-    assert X.resolver("RAMAS,RECONOCE") == ["suf_ram", "suf_ram_rec2"]
 
 
 # ---------------------------------------------------------------- mejorar sin arruinar: practicar en una copia
@@ -868,29 +715,6 @@ def test_a_mano_ordena_por_frecuencia_y_por_lo_reciente_y_no_toca_nada():
         Ramas([np.zeros(3)], 4, orden="mano")
 
 
-def test_seguir_mejorando_se_refuta_como_esta_escrito():
-    import json
-    import subprocess
-    raiz = pathlib.Path(__file__).resolve().parents[1]
-    # en otro proceso: exp_mejora cambia los criterios y la salida de exp_ver
-    guion = """
-import sys, json; sys.path.insert(0, "experiments")
-import exp_mejora as M
-C, K = M.V.criterios()
-assert C["condiciones"][2] == M.FORMA and set(C["condiciones"]) <= set(M.X.CONDICIONES) and M.V.SALIDA.name == "mejora"
-g, n, d = {"estado": "gana"}, {"estado": "no daña"}, {"estado": "daña"}
-o = {M.FORMA + " contra duerme": {"secuencia": {"carro_tras_los_nuevos": g, "energia_de_aprender_en_visitas": g, "visitas_bajo": n, "dominar_alto": n},
-      "calle": dict.fromkeys(("dominar_el_cruce", "primeros_40_al_volver", "volver_a_dominar"), g), "quietud_carro": {"acierto": n},
-      "pong": {"nivel": n, "tasa_final": n}}, M.FORMA + " contra suf_ram_ver": {"resumen": {"gana": ["x"], "daña": []}}}
-a = M.refutaciones(o)
-o[M.FORMA + " contra duerme"]["pong"]["nivel"] = d
-o[M.FORMA + " contra suf_ram_ver"]["resumen"]["gana"] = []
-print(json.dumps([a, M.refutaciones(o)]))
-"""
-    a, b = json.loads(subprocess.run([sys.executable, "-c", guion], cwd=raiz, capture_output=True, text=True, check=True).stdout)
-    assert not any(a.values()) and b == {"pierde_lo_ganado": False, "no_arregla": True, "la_practica_sobra": True}
-
-
 def test_practica_mientras_mejora_aunque_no_falle():
     """Un mundo donde nunca se falla y se puede cobrar más: alcanzar no es el máximo (Acrobot)."""
     for mejora in (False, True):
@@ -959,27 +783,8 @@ def test_practicar_en_la_red(versiones):
     r.suf.A = r.suf.h + 1
     _jugar(ag, m, 1)
     assert r.sabe and all(np.array_equal(a, b) for a, b in zip(g, r.ram.vivos)) and r.ram.R[0].vueltas == 1
-    versiones["y"] = X.CONDICIONES["suf_ram"]
+    versiones["y"] = dict(suficiencia=True, ramas=8, sueno=None)
     assert D.agente(0, "y").red.ram.practica is None
-
-
-def test_la_lectura_de_la_practica(tmp_path, monkeypatch, capsys):
-    import exp_desafios as X
-    C = X.criterios()
-    C["eleccion"] = dict(C.get("eleccion", {}), reconoce="suf_ram_rec")
-    for g in ("quieta_larga", "quieta_larga_carro"):
-        C["desafios"][{"quieta_larga": "bajo", "quieta_larga_carro": "carro"}[g]].update(racha=1, tope=4000, quedarse=0)
-        C["guiones"][g]["fases"] = [{**f, **({"pasos": 1600} if "pasos" in f else {})} for f in C["guiones"][g]["fases"]]
-        C["guiones"][g]["serie"] = 200
-    monkeypatch.setattr(X, "SALIDA", tmp_path)
-    monkeypatch.setattr(X, "criterios", lambda: C)
-    conds = X.resolver("default,RECONOCE,PRACTICA")
-    assert conds == ["default", "suf_ram_rec", "suf_ram_rec_pra"]
-    for g, s in C["enmienda_5"]["semillas"].items():
-        X.correr(g, conds, range(s["primera"][0], s["primera"][0] + 2), C)
-    r = X.leer_practica()
-    assert set(r) == {"quieta_larga", "quieta_larga_carro"}
-    assert all(q["n"] == 2 and set(q["contra default"]) == {"mejora", "ic", "no_inferior", "gana"} and "cumple" in q for q in r.values())
 
 
 # ---------------------------------------------------------------- ramas solo en la acción, sobre el default que duerme
@@ -1008,11 +813,11 @@ def _con_dos_ramas(versiones, **kw):
     return ag, m
 
 
-def test_ramas_en_la_accion_mientras_aprende_es_el_default_que_duerme(versiones, default_040):
-    """Sobre la 0.4.0. Sin cobrar las medias de lo que se ve, la vida es la del default bit a bit, sueño incluido."""
-    versiones["abierta"] = dict(suficiencia=dict(tasa=1e-9), ramas=ACC)
+def test_ramas_en_la_accion_mientras_aprende_es_la_red_sin_ramas(versiones):
+    """Sin cobrar las medias de lo que se ve, la vida es la misma bit a bit, sueño incluido."""
+    versiones["apagada"], versiones["abierta"] = SIN_RAMAS, dict(suficiencia=dict(tasa=1e-9), ramas=ACC)
     A = []
-    for v in ("default", "abierta"):
+    for v in ("apagada", "abierta"):
         ag = D.agente(5, v)
         m = D.MundoDesafios([{"juego": "carro", "pasos": 5000}, {"juego": "pong", "pasos": 3000}], 5)
         o, antes = m.observar(), 0.0
@@ -1087,39 +892,6 @@ def test_una_rama_vieja_se_lee_igual_despues_de_dormir(versiones):
     otra = D.agente(77, "acc").red.red
     ajena.red.red.W, ajena.red.red.b = otra.W, otra.b
     assert tv < 0.1 and tv < 0.5 * 0.5 * np.abs(X.politica(ajena, V) - antes).sum(1).mean()
-
-
-def test_las_condiciones_medidas_no_duermen_y_las_nuevas_si():
-    import exp_desafios as X
-    d = {k: v.get("sueno", X.SUENO_DEFECTO) for k, v in X.CONDICIONES.items()}
-    nuevas = {k for k in d if k.startswith(("duerme", "gotea", "suf_acc")) or k.endswith("_got")}
-    assert X.CONDICIONES["duerme"] == {} and all((d[k] is None) == ("_sin" in k) for k in nuevas)
-    assert all(d[k] is None or d[k].get("reposo") for k in set(d) - nuevas if not k.startswith(("v030", "v04", "v05", "v06", "hr", "entera")))      # las escritas enteras dicen cada una lo suyo
-
-
-def test_la_lectura_de_la_convivencia(tmp_path, monkeypatch, capsys):
-    """El banco en chico, con las condiciones de la enmienda 6, y la rama leída sola sin tocar a la red."""
-    import exp_desafios as X
-    C = X.criterios()
-    C["eleccion"] = {"pieza": "suf", "ramas": "suf_ram", "reconoce": "suf_ram_rec"}
-    for d in C["desafios"].values():
-        d.update(racha=1, tope=600, quedarse=100)
-    for g in ("secuencia", "quietud", "quietud_carro"):
-        G = C["guiones"][g]
-        G["fases"] = [x if isinstance(x, str) else {**x, **({"pasos": 400} if "pasos" in x else {})} for x in G["fases"]]
-        G.update({k: v for k, v in (("examen", 150), ("serie", 100)) if k in G})
-        if "visitas" in G:
-            G["visitas"] = dict(G["visitas"], rondas=1, pasos=200)
-    monkeypatch.setattr(X, "SALIDA", tmp_path)
-    monkeypatch.setattr(X, "criterios", lambda: C)
-    conds = X.resolver("duerme,ACC,ACC_REC,RAMAS,RECONOCE,ACC_SIN")
-    assert conds == ["duerme", "suf_acc", "suf_acc_rec", "suf_ram", "suf_ram_rec", "suf_acc_sin"]
-    for g, s in C["enmienda_6"]["semillas"].items():
-        X.correr(g, conds, range(s["primera"][0], s["primera"][0] + 2), C)
-    assert VERSIONES["default"] == {}                         # el banco no cambia el default del paquete
-    r = X.leer_convivencia()
-    assert {"suf_acc contra duerme", "suf_acc contra suf_ram", "suf_acc_rec contra suf_acc", "olvido", "lectura suf_acc"} <= set(r)
-    assert "lectura" in X.cargar("secuencia", "suf_acc")[C["enmienda_6"]["semillas"]["secuencia"]["primera"][0]]
 
 
 def test_una_rama_sola_se_examina_sin_tocar_a_la_red(versiones):
@@ -1242,17 +1014,10 @@ def test_una_vida_con_mantenimiento_mide_lo_que_se_perdio(tmp_path, monkeypatch)
         d.update(racha=1, tope=600, quedarse=100)
     G = C["guiones"]["secuencia"]
     G.update(examen=150, examen_borradas=100, visitas=dict(G["visitas"], rondas=1, pasos=200))
-    v = X.vivir("secuencia", "suf_acc_man_tope", 5, C)
+    cond = dict(suficiencia=True, ramas=dict(maximo=8, donde="accion", mantiene=True, papelera=True), sueno={**SUENO_DEFECTO, "acotado": dict(ACOTADO)})
+    monkeypatch.setitem(X.CONDICIONES, "_mantiene", cond)
+    v = X.vivir("secuencia", "_mantiene", 5, C)
     assert set(v["mantenimiento"]) == {"borradas", "medidas"} and v["bytes_hipocampo"] > 0 and v["sueno"]["spk_giro"] > 0
-    assert {"suf_acc_man", "suf_ram_man", "suf_ram_rec_man", "suf_acc_rec2_man_tope", "gotea", "gotea_c", "duerme_c", "suf_acc_got"} <= set(X.CONDICIONES)
-    assert "suf_ram_man_tope" not in X.CONDICIONES
-
-
-def test_lo_que_se_pierde_al_borrar_lleva_signo_y_mira_lo_que_sabia():
-    import exp_desafios as X
-    z = lambda *p: {"acierto": {str(i): q for i, q in enumerate(p)}}  # noqa: E731
-    r = X.lo_que_se_pierde([[z([0.9, 0.7], [0.1, 0.0])], [z([0.8, 1.0]), z([1.0, 1.0])], []])
-    assert r["vidas"] == 2 and r["casos"] == 3 and r["media"] == pytest.approx(0.05) and r["pierde_mas_de_0.1"] == pytest.approx(1 / 3)
 
 
 def test_se_examina_aunque_todavia_mejore():

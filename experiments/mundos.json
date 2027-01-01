@@ -1,0 +1,39 @@
+{
+ "desafios": {
+  "carro": {"juego": "carro", "racha": 10, "tope": 50000, "quedarse": 10000},
+  "bajo": {"juego": "pong", "nivel": 0, "racha": 60, "tope": 80000, "quedarse": 10000},
+  "alto": {"juego": "pong", "nivel": 8, "racha": 40, "tope": 100000, "quedarse": 10000},
+  "cruce": {"juego": "pong", "nivel": 0, "cruce": true, "racha": 60, "tope": 80000, "quedarse": 10000},
+  "montana": {"juego": "montana", "racha": 10, "tope": 100000, "quedarse": 10000},
+  "atrapar": {"juego": "atrapar", "lado": true, "racha": 40, "tope": 40000, "quedarse": 10000},
+  "pong": {"juego": "pong", "nivel": 0, "racha": 60, "tope": 80000, "quedarse": 10000},
+  "atrapar'": {"juego": "atrapar", "lado": true, "racha": 40, "tope": 40000, "quedarse": 10000, "desde": 44},
+  "pong'": {"juego": "pong", "nivel": 0, "racha": 60, "tope": 80000, "quedarse": 10000, "desde": 44},
+  "atrapar espejo": {"juego": "atrapar", "lado": true, "racha": 40, "tope": 40000, "quedarse": 10000, "espejo": true},
+  "atrapar' espejo": {"juego": "atrapar", "lado": true, "racha": 40, "tope": 40000, "quedarse": 10000, "desde": 44, "espejo": true},
+  "atrapar mudo": {"juego": "atrapar", "lado": true, "racha": 40, "tope": 40000, "quedarse": 10000, "mudo": true},
+  "pong mudo": {"juego": "pong", "nivel": 0, "racha": 60, "tope": 80000, "quedarse": 10000, "mudo": true},
+  "carro mudo": {"juego": "carro", "racha": 10, "tope": 50000, "quedarse": 10000, "mudo": true},
+  "atrapar' mudo": {"juego": "atrapar", "lado": true, "racha": 40, "tope": 40000, "quedarse": 10000, "desde": 44, "mudo": true},
+  "pong' mudo": {"juego": "pong", "nivel": 0, "racha": 60, "tope": 80000, "quedarse": 10000, "desde": 44, "mudo": true},
+  "atrapar espejo mudo": {"juego": "atrapar", "lado": true, "racha": 40, "tope": 40000, "quedarse": 10000, "espejo": true, "mudo": true},
+  "atrapar' espejo mudo": {"juego": "atrapar", "lado": true, "racha": 40, "tope": 40000, "quedarse": 10000, "desde": 44, "espejo": true, "mudo": true},
+  "pong invertido": {"juego": "pong", "nivel": 0, "racha": 60, "tope": 80000, "quedarse": 10000, "desde": 44, "mudo": true, "actos": [2, 1, 0]},
+  "derecho": {"juego": "atrapar", "racha": 40, "tope": 40000, "quedarse": 5000},
+  "invertido": {"juego": "atrapar", "racha": 40, "tope": 40000, "quedarse": 5000, "actos": [2, 1, 0]}
+ },
+ "guiones": {
+  "secuencia": {"fases": ["carro", "bajo", "alto", "carro", "bajo"], "visitas": {"de": ["carro", "bajo", "alto"], "rondas": 4, "pasos": 3000}, "examen": 4000, "injerto": true, "examen_anota": true},
+  "calle": {"fases": ["bajo", "cruce", "bajo"], "examen": 4000, "politica": true, "examen_anota": true},
+  "quietud": {"fases": [{"de": "bajo", "quedarse": 0}, {"de": "bajo", "pasos": 200000}], "serie": 10000, "examen_anota": true},
+  "quietud_carro": {"fases": [{"de": "carro", "quedarse": 0}, {"de": "carro", "pasos": 100000}], "serie": 10000, "examen_anota": true},
+  "familia": {"fases": ["atrapar", "carro", "pong'"], "examen": 4000, "examen_anota": true},
+  "familia_muda": {"fases": ["atrapar mudo", "carro mudo", "pong' mudo"], "examen": 4000, "examen_anota": true},
+  "familia_espejo": {"fases": ["atrapar mudo", "atrapar espejo mudo", "pong' mudo"], "examen": 4000, "examen_anota": true},
+  "familia_espejo_viva": {"fases": ["atrapar mudo", "atrapar espejo mudo", "pong' mudo", "atrapar mudo", "pong' mudo"], "examen": 4000, "examen_anota": true},
+  "familia_espejo_vuelven": {"fases": ["atrapar mudo", "atrapar espejo mudo", "pong' mudo", "atrapar espejo mudo", "atrapar mudo", "pong' mudo"], "examen": 4000, "examen_anota": true},
+  "queda": {"fases": ["atrapar mudo", "atrapar espejo mudo", "pong invertido", "atrapar espejo mudo", "pong invertido"], "examen": 4000, "examen_anota": true},
+  "alterna": {"fases": ["derecho", "invertido", "derecho", "invertido", "derecho", "invertido"], "examen": 4000, "examen_anota": true}
+ },
+ "elegir": {"tope": 40000, "racha": 40, "quedarse": 10000}
+}

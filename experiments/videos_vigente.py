@@ -3,7 +3,7 @@
 Qué vida y qué tramos se ven lo dice experiments/videos_criterios.json. Las vidas se corren de nuevo y tienen que dar los números medidos.
 En pantalla: el entorno, la etapa, el paso de la vida, aciertos y fallos de la etapa, la velocidad, la semilla, la versión y la firma.
 
-    python experiments/videos_vigente.py [mountaincar pong cartpole ...]        # MEDIDAS=carpeta: de dónde salen las vidas medidas, si no es results/candidato
+    python experiments/videos_vigente.py [mountaincar pong cartpole ...]        # MEDIDAS=carpeta: de dónde salen las vidas medidas, si no es results/version08
 """
 from __future__ import annotations
 
@@ -18,19 +18,17 @@ import numpy as np  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ), str(RAIZ / "experiments")]
-import diag_cuerpo as DC  # noqa: E402
-import exp_version07 as M7  # noqa: E402
+import mundos as M  # noqa: E402
 import videos_dibujo as T  # noqa: E402
-from bioelastic.mundo import cerebro, nucleo  # noqa: E402
+from bioelastic.mundo import nucleo  # noqa: E402
 from videos_dibujo import AZUL, BLANCO, FPS, PANEL, PH, PV, PW, PX, PY, ROJO, SUAVE, VERDE  # noqa: E402
 
-XC, X = M7.A.J, M7.X
+X = M.X
 VERSION, BRAZO = "0.8.0", "cu_ZL"
-cerebro.CON_EXAMEN = "todo"           # la 0.8.0: el default del paquete con esta forma del examen
 MUNDOS = json.loads((RAIZ / "experiments" / "candidato_criterios.json").read_text())["mundos"]
-MED = Path(os.environ.get("MEDIDAS", RAIZ / "results" / "candidato"))
+MED = Path(os.environ.get("MEDIDAS", RAIZ / "results" / "version08"))
 SAL, GAL = RAIZ / "results" / "version08" / "videos", RAIZ / "results" / "galeria"
-X.CONDICIONES["vigente"] = {}          # el default del paquete, sin nada encima («default», en exp_desafios.py, es sin repaso)
+X.CONDICIONES["vigente"] = {}          # el default del paquete, sin nada encima
 LADO, ALTO = 1080, 720                          # el video, cuadrado, y el alto del panel
 ESCALA = {T.Montana: 1.0, T.Lenta: 1.0, T.Carro: 1.0, T.Pong: 1.125, T.Acrobot: 1.125, T.Atrapar: 1.09, T.Esquivar: 1.09, T.Buscar: 1.09, T.Breakout: 1.09}
 N = PV._miles
@@ -39,7 +37,7 @@ N = PV._miles
 def medidas(m: str) -> dict[int, dict]:
     """Todas las vidas de la tanda de confirmación; si falta alguna, todavía no se elige."""
     S = list(range(*MUNDOS[m]))
-    A = M7.datos(m, BRAZO, S, MED)
+    A = M.datos(m, BRAZO, S, MED)
     if len(A) < len(S):
         raise SystemExit(f"{m}: {len(A)} vidas de {len(S)}, sin cerrar")
     return A
@@ -47,9 +45,7 @@ def medidas(m: str) -> dict[int, dict]:
 
 def criterios(m: str) -> dict:
     """Los del guion, con el examen con que se midió: la copia no aprende, pero sigue anotando qué se enciende junto (candidato_criterios.json, enmienda 1)."""
-    K = DC.vuelven() if m == DC.VUELVEN else M7.criterios(m)
-    K["guiones"][m]["examen_anota"] = True
-    return K
+    return X.criterios()
 
 
 def tipica(*claves: dict[int, float]) -> int:
@@ -336,7 +332,7 @@ def espejo():
     s = tipica(v("cambio_40"), v("volver_40"), v("domina_cambio"))
     K = X.criterios()
     at = {"juego": "atrapar", "racha": 40, "tope": 40000, "quedarse": 10000}
-    K["desafios"].update(propio=at, cambiado={**at, "tope": 20000, **M7.A.CAMBIO["espejo"]})
+    K["desafios"].update(propio=at, cambiado={**at, "tope": 20000, **M.CAMBIO["espejo"]})
     K["guiones"]["cambio"] = {"fases": ["propio", "cambiado", "propio"], "examen": 4000}
 
     def comprobar(r):
@@ -350,7 +346,7 @@ def espejo():
 
 def vuelta():
     """Atrapar, el mismo juego con los controles al revés y Pong; y después vuelven los tres, con la red viva."""
-    m = DC.VUELVEN
+    m = M.VUELVEN
     K, A = criterios(m), medidas(m)
     cada = [_primeros(A, i) for i in (3, 4, 5)]
     vuelve, tres = {s: float(np.mean([c[s] for c in cada])) for s in A}, _pasos(A, K, 0, 1, 2)
@@ -372,16 +368,16 @@ def reglas():
 
 
 def elegir():
-    """La red que vivió Atrapar y después Esquivar, que se ve igual y pide lo contrario, llega a Atrapar en líneas nuevas (exp_version07.py, elegir)."""
+    """La red que vivió Atrapar y después Esquivar, que se ve igual y pide lo contrario, llega a Atrapar en líneas nuevas (mundos.py, elegir)."""
     A, final = medidas("elegir"), "AS -> atrapar'"
-    llega = {s: M7.G.medidas(r[final])["p100"] for s, r in A.items()}
+    llega = {s: M.p100(r[final]) for s, r in A.items()}
     pasos = {s: float(r[final]["pasos"]) for s, r in A.items()}
     s = tipica(llega, pasos)
-    _resumen("elegir", s, llega=llega, pasos=pasos, nueva={k: M7.G.medidas(r["nueva -> atrapar'"])["p100"] for k, r in A.items()})
+    _resumen("elegir", s, llega=llega, pasos=pasos, nueva={k: M.p100(r["nueva -> atrapar'"]) for k, r in A.items()})
     juego = lambda d: T.Esquivar if d.get("esquiva") else T.Atrapar  # noqa: E731
 
     def hacer():
-        D, L = X.D, {x["nombre"]: x for x in M7.M.llegadas(s)}
+        D, L = X.D, {x["nombre"]: x for x in M.llegadas(s)}
         ag, E, V, t0 = D.agente(s), 0.5, {}, 0
         for n in ("pasado A", "pasado AS", final):
             m = D.MundoDesafios([L[n]["desafio"]], L[n]["semilla"], "comun", E)
@@ -421,23 +417,20 @@ def _corta(j: str, entorno: str, clave: str, T_: int, actos, inicio: int, fin: i
 
 
 def esquivar():
-    import bancos060 as B
-
     def actos(s, medida):
         D = X.D
-        m, ag, C = D.MundoDesafios([B.ESQUIVAR], s), D.agente(s), []
+        m, ag, C = D.MundoDesafios([M.ESQUIVAR], s), D.agente(s), []
         o = m.observar()
         while not m.fin:
             o = m.paso(ag.paso(o), ag.spikes, ag.sinapsis)
             C.append(T.Atrapar.cuadro(m.j.m))
         I = m.fases[0]["intentos"]
-        assert B.final([x for _, x in I], [t for t, _ in I], 50_000)["acierto_final"] == medida["acierto_final"], "la vida grabada no es la medida"
+        assert M.final([x for _, x in I], [t for t, _ in I], 0)["acierto_final"] == medida["acierto_final"], "la vida grabada no es la medida"
         return C
     return _corta("esquivar", "Esquivar", "acierto_final", 50_000, actos, 45, 450)
 
 
 def buscar():
-    import bancos060 as B
     from bioelastic.mundo import buscar as BU
 
     class Mirado(BU.MundoBuscar):
@@ -450,7 +443,7 @@ def buscar():
         for a, *_ in r["registro"]:
             x = m.paso(int(a)).intento
             C.append([m.t, *(m.quedo if x >= 0 else [int(v) for v in (*m.cuerpo, *m.blanco)]), x])
-        assert B.final([x for _, x in m.intentos], [t for t, _ in m.intentos], 50_000)["acierto_final"] == medida["acierto_final"], "la vida grabada no es la medida"
+        assert M.final([x for _, x in m.intentos], [t for t, _ in m.intentos], 0)["acierto_final"] == medida["acierto_final"], "la vida grabada no es la medida"
         return C
     return _corta("buscar", "Buscar un blanco", "acierto_final", 50_000, actos, 45, 450)
 
@@ -585,7 +578,7 @@ ESCALA.update({Cinta: 1.0, Curso: 1.0})
 
 def vida_w4(s: int, medida: dict) -> dict:
     """La vida en Rust y sus actos repetidos en el mundo de Python, con la misma crianza: lo que emitió cada fuente, qué atendió y si acertó."""
-    XN, EX = XC.N.XF.XN if hasattr(XC.N.XF, "XN") else __import__("exp_necesidad"), __import__("examen")
+    XN, EX = __import__("exp_necesidad"), M.EX
     from bioelastic.mundo import Agente, Mundo, config
     from bioelastic.mundo.mundo import Salida
     d = EX.condicion_w4({"cerebro": {}}, "video_w4")

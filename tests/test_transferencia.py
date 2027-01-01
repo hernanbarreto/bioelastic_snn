@@ -1,36 +1,10 @@
-"""La prueba de transferencia (experiments/exp_transferencia.py) en chico: comparte el pasado, no toca a la red que copia y se lee."""
+"""Usar lo aprendido en otro juego: leer lo que anticipa, soltar el hábito y el marco propio, sueltos y en la red entera."""
 import pathlib
 import sys
 
 import pytest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
-
-
-@pytest.fixture
-def chico(tmp_path, monkeypatch):
-    import exp_transferencia as T
-    C = T.criterios()
-    for d in C["desafios"].values():
-        d.update(racha=2, tope=700, quedarse=min(d["quedarse"], 100))
-    C["examen"] = 90
-    monkeypatch.setattr(T, "criterios", lambda: C)
-    monkeypatch.setattr(T, "SALIDA", tmp_path)
-    return T, C
-
-
-def test_corre_repite_y_se_lee(chico, capsys):
-    T, C = chico
-    a, b = T.una("suf_acc", "comun", 3, C), T.una("suf_acc", "comun", 3, C)
-    a.pop("segundos"), b.pop("segundos")
-    assert a == b and list(a["llegadas"]) == [f"{p}->{x}" for p, x in C["llegadas"]["comun"]]
-    assert all({"sabe_al_llegar", "primeros", "pasos", "sinapsis", "dice_que_no", "llega_en_reposo"} <= set(r) for r in a["llegadas"].values())
-    s = C["semillas"]["medicion"]["primera"][0]
-    for ojo in C["llegadas"]:
-        T.correr(ojo, "duerme,suf_ram,suf_acc", s, s + 2)
-    r = T.leer()
-    assert {f"{o} {c}" for o in C["llegadas"] for c in C["condiciones"]} <= set(r) and "comun: ventaja de suf_acc menos la de suf_ram" in r
-    assert set(r["propio duerme"]) == {"n", "pong->atrapar contra nueva->atrapar", "pong->atrapar contra carro->atrapar", "carro->atrapar contra nueva->atrapar"}
 
 
 PIEZAS = [dict(lee_anticipo=6.0), dict(lee_anticipo=dict(k=6.0, azar=True)), dict(soltar=0.01),
@@ -67,14 +41,14 @@ def test_las_piezas_son_iguales_en_el_nucleo(kw):
     assert a == b
 
 
-def test_apagadas_son_la_0_4_0():
+def test_apagadas_son_la_red_sin_ellas():
     import numpy as np
     from bioelastic.mundo import desafios as D
     from bioelastic.mundo import pong as PG
-    from bioelastic.mundo.cerebro import DEFECTO_040
+    from bases import SIN_RAMAS
 
     def vida(**kw):
-        PG.VERSIONES["_prueba"] = {**DEFECTO_040, **kw}
+        PG.VERSIONES["_prueba"] = {**SIN_RAMAS, **kw}
         ag = D.agente(4, "_prueba")
         m = D.MundoDesafios([dict(juego="atrapar", pasos=600)], 4)
         o = m.observar()
@@ -207,22 +181,25 @@ def test_las_coordenadas_sorteadas_no_se_mueven():
     assert (m.W[0] == W).all() and m.S.max() > 0
 
 
-@pytest.mark.parametrize("cond", ["entera", "entera_comun"])
-def test_la_red_entera_es_igual_en_el_nucleo_con_ramas_en_uso(cond):
+@pytest.mark.parametrize("cond", ["v08", "con las coordenadas comunes a todas"])
+def test_la_red_entera_es_igual_en_el_nucleo_con_ramas_en_uso(cond, monkeypatch):
     """Recuerdos, soltar y marco juntos (README 6.41): la vida pasa por guardar, probar y aprender en una copia."""
     import json
     import os
     if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
         pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
-    import diag_transferencia as G
     import exp_desafios as X
     from bioelastic.mundo import nucleo
     if nucleo.shutil.which("cargo") is None and not nucleo._SO.exists():
         pytest.skip("sin núcleo")
     C = X.criterios()
-    C["desafios"].update({k: dict(v, quedarse=1000) for k, v in G.MUNDOS.items()})
+    for k in ("atrapar", "atrapar espejo", "carro"):
+        C["desafios"][k]["quedarse"] = 1000
     C["desafios"]["carro"]["tope"] = 2500
     C["guiones"]["corto"] = {"fases": ["atrapar", "atrapar espejo", "carro"], "examen": 100}
+    k = X.CONDICIONES["v08"]                              # notar los actos pide las coordenadas de cada rama
+    monkeypatch.setitem(X.CONDICIONES, "con las coordenadas comunes a todas",
+                        {**k, "marco_rama": False, "ramas": {q: v for q, v in k["ramas"].items() if q not in ("actos", "mapas", "termina")}})
     a, b = X.vivir("corto", cond, 3, C), X.vivir_nucleo("corto", cond, 3, C)
     for r in (a, b):
         for k in ("segundos", "motor", "codigo"):
@@ -286,7 +263,7 @@ def test_esquivar_se_ve_igual_pide_lo_contrario_y_es_igual_en_el_nucleo():
     C = X.criterios()
     C["desafios"].update({n: dict(juego="atrapar", mudo=True, racha=10, tope=1500, quedarse=200, desde=i, esquiva=e) for n, i, e in (("e", 0, True), ("a", 20, False))})
     C["guiones"]["corto"] = {"fases": ["e", "a"], "examen": 100}
-    a, b = X.vivir("corto", "entera", 3, C), X.vivir_nucleo("corto", "entera", 3, C)
+    a, b = X.vivir("corto", "v08", 3, C), X.vivir_nucleo("corto", "v08", 3, C)
     for r in (a, b):
         for k in ("segundos", "motor", "codigo"):
             r.pop(k, None)

@@ -4,7 +4,7 @@ Historia completa del proyecto: cada prueba con su criterio, su resultado y sus 
 
 **Cómo leerlo.** Cada sección conserva los números de la versión con que se midió: «default» es el de esa fecha. La numeración es la que citan los comentarios del código como «README 6.x».
 
-**Archivos.** El repositorio guarda solo los datos y los videos de la versión vigente. Los datos crudos y los videos de las anteriores, que estas páginas nombran, están en el historial de git. Hasta la 0.5.0: `git checkout ad4c9eae -- results`. La 0.6.0: `git checkout 7b73ebfc -- results`. Los demás brazos con que se comparó la 0.7.0: `git checkout 6759c6e6 -- results/version07`, y los de su examen corregido, `git checkout 9fdb18c8 -- results/examen_percibe`.
+**Archivos.** El repositorio guarda solo los datos y los videos de la versión vigente. Los datos crudos y los videos de las anteriores, que estas páginas nombran, están en el historial de git. Hasta la 0.5.0: `git checkout ad4c9eae -- results`. La 0.6.0: `git checkout 7b73ebfc -- results`. Los demás brazos con que se comparó la 0.7.0: `git checkout 6759c6e6 -- results/version07`, y los de su examen corregido, `git checkout 9fdb18c8 -- results/examen_percibe`. La 0.7.0 con sus videos: `git checkout cd5f5145 -- results`. Los guiones, los criterios y las pruebas de las versiones anteriores, que estas páginas nombran, también: `git show cd5f5145:experiments/<archivo>`.
 
 | Parte | Contenido |
 |---|---|

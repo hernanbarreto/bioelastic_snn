@@ -1,17 +1,9 @@
 """Modo de bajo consumo (candidata, línea de energía): CerebroTasas(bajo_consumo=...)."""
-import json
-import pathlib
-import sys
-
 import numpy as np
 import pytest
 
 from bioelastic.mundo import Genoma
 from bioelastic.mundo.cerebro import CerebroTasas
-
-RAIZ = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(RAIZ / "experiments"))
-import exp_bajo_consumo as B  # noqa: E402
 
 G = Genoma.defecto().valores()
 
@@ -55,10 +47,3 @@ def test_al_salir_de_la_deuda_vuelve():
 
 def test_el_control_fijo_no_mira_la_energia():
     assert _vivir(_red(bajo_consumo={"kappa": 0.7, "fijo": True}), G.E_eq).red.umbral == 0.7
-
-
-def test_condiciones_y_criterios():
-    c = json.loads(B.CRIT.read_text())
-    assert [B.cerebro(n)["bajo_consumo"]["kappa"] for n in c["calibracion"]["grilla"]] == [0.5, 1.0, 2.0]
-    assert B.cerebro("chico20") == {"ocultas": (20, 20)} and B.cerebro("default") == {}
-    assert c["medicion"]["w4"] == [4672, 4771]

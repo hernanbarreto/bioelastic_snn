@@ -4,7 +4,8 @@ import os
 import numpy as np
 import pytest
 
-from bioelastic.mundo import nucleo, pong
+from bioelastic.mundo import nucleo
+from bioelastic.mundo.cerebro import DEFECTO_070
 from bioelastic.mundo.juegos import AgenteCerebro, vivir
 from bioelastic.mundo.pong import VERSIONES, AgentePong, ConfigPong, jugar
 from bioelastic.mundo.senales import Logro
@@ -108,7 +109,7 @@ def test_apagado_es_la_red_de_siempre(motor):
     assert a == nucleo.vida("pong", 5, 3000, cerebro=dict(logro=None))["E_final"] != nucleo.vida("pong", 5, 3000, cerebro=dict(logro=dict(contra=2.0)))["E_final"]
 
 
-def test_el_examen_sin_azar_es_el_de_la_referencia(motor):
+def test_el_examen_sin_azar_es_el_de_la_referencia(motor, monkeypatch):
     """Al terminar la vida, una copia congelada juega en un mundo nuevo: con su azar y eligiendo lo mejor."""
     import pathlib
     import sys
@@ -116,9 +117,10 @@ def test_el_examen_sin_azar_es_el_de_la_referencia(motor):
     from bioelastic.mundo import carro
     sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
     from exp_desafios import congelar
-    ag = AgenteCerebro(carro.Interfaz, 3, "v050")          # con el azar de siempre: el que baja no deja diferencia que ver
+    monkeypatch.setitem(VERSIONES, "_070", {**DEFECTO_070, "actos": False})          # con azar hasta el final: la que aprobó ya elige siempre lo mejor
+    ag = AgenteCerebro(carro.Interfaz, 3, "_070")
     vivir(ag, carro.MundoCarro(carro.ConfigCarro(), 3), 6000)
-    n = nucleo.vida("carro", 3, 6000, version="v050", examen=1500)["examen"]
+    n = nucleo.vida("carro", 3, 6000, version="_070", examen=1500)["examen"]
     for x in ("azar", "mejor"):
         q = congelar(ag)
         q.E_prev, q.V_prev, q.accion, q.red._E_prev, q.red.suf = None, None, -1, None, None

@@ -10,16 +10,14 @@ import json
 import subprocess
 import sys
 
-import mundos08 as C  # noqa: I001  primero: prepara el entorno del núcleo antes de NumPy
+import mundos as M  # noqa: I001  primero: prepara el entorno del núcleo antes de NumPy
 import numpy as np
 
-RAIZ = C.J.N.RAIZ
+RAIZ = M.X.RAIZ
 CR = json.loads((RAIZ / "experiments" / "candidato_criterios.json").read_text())
 SAL = RAIZ / "results" / "version08"
 B = {"base": "cu_base", "cand": "cu_ZL"}                                     # la carpeta de cada una: los nombres con que se midieron
-V, K = C.V, C.CONDICIONES
-K.update(cu_base=K["0.7.0"], cu_ZL=K["0.8.0"])
-SUELTOS = ("w4", "buscar", "esquivar", "sesion", "breakout")
+M.CONDICIONES.update(cu_base=M.CONDICIONES["0.7.0"], cu_ZL=M.CONDICIONES["0.8.0"])
 
 
 def codigo() -> str:
@@ -28,71 +26,25 @@ def codigo() -> str:
     return g("log", "-1", "--format=%h") + ("+cambios" if g("status", "--porcelain") else "")
 
 
-def con_examen(**mas) -> None:
-    """El examen congelado, que sigue percibiendo (enmienda 1). Las vidas de guion se guardan enteras, con lo que se agregue."""
-    vive = V.X.vivir_motor
-
-    def nueva(nombre, cond, s, K=None):
-        K = K or V.X.criterios()
-        K["guiones"][nombre]["examen_anota"] = True
-        return {**vive(nombre, cond, s, K), **mas}
-    V.X.vivir_motor = nueva
-
-
 def firmar() -> None:
-    """Cada vida guarda con qué código se corrió."""
-    de = codigo()
-    for x in {id(z): z for z in (V.X, V.EN, C.J.N.XF)}.values():
-        if hasattr(x, "_guardar"):
-            x._guardar = lambda f, d, antes=x._guardar: antes(f, {**d, "_commit": de})
-    con_examen(_commit=de)
+    """Cada vida guarda con qué código se corrió. Las de elegir van de a muchas en un archivo: ahí queda solo en corridas.log."""
+    M.FIRMA["_commit"] = codigo()
     SAL.mkdir(parents=True, exist_ok=True)
-    with (SAL / "corridas.log").open("a") as f:                              # elegir guarda de a muchas en un archivo: ahí queda solo acá
-        f.write(f"{de} {' '.join(sys.argv[2:])}\n")
+    with (SAL / "corridas.log").open("a") as f:
+        f.write(f"{M.FIRMA['_commit']} {' '.join(sys.argv[2:])}\n")
 
 
 def semillas(m: str) -> list[int]:
     return list(range(*CR["mundos"][m]))
 
 
-def suelta(m: str, b: str, s: int) -> dict:
-    if m in ("w4", "buscar", "esquivar"):
-        return C.vida(m, B[b], s)
-    from bioelastic.mundo import nucleo
-    k = V.X.con_cuerpo(dict(K[B[b]]), "pong" if m == "sesion" else m)
-    if m == "sesion":                                                       # los primeros 20 minutos de Pong, como bancos060.py
-        from bioelastic.mundo.pong import metricas, recortar
-        q = metricas(recortar(nucleo.vida("pong", s, 10_000, cerebro=k), 10_000))["resto"]
-        return {"largo": q["largo_medio"], "tasa": q["tasa_golpe"], "golpes": q["golpes"], "errores": q["errores"]}
-    from exp_bateria import _criterios, metricas_vida
-    q = metricas_vida("breakout", nucleo.vida("breakout", s, 200_000, cerebro=k), _criterios())
-    return {"ladrillos": q["final"], "criterio": float(q["llega"]), "pasos": q["pasos_hasta"], "episodios": q["episodios"]}
-
-
-def correr(m: str) -> None:
-    if m not in SUELTOS:
-        C.correr(m, semillas(m), list(B.values()), SAL)
-        return
-    for s in semillas(m):
-        for b in B:
-            f = SAL / m / B[b] / f"s{s}.json"
-            if not f.exists():
-                C.J.N.XF._guardar(f, suelta(m, b, s))
-                print(m, b, s, flush=True)
-
-
 def leer(m: str) -> None:
     S = semillas(m)
-    R = {b: ({s: json.loads(f.read_text()) for s in S if (f := SAL / m / c / f"s{s}.json").exists()} if m != "elegir" else V.datos(m, c, S, SAL)) for b, c in B.items()}
+    R = {b: M.datos(m, c, S, SAL) for b, c in B.items()}
     if any(len(r) < len(S) for r in R.values()):
         raise SystemExit(f"{m}: falta completar la tanda {({b: len(r) for b, r in R.items()})}")
-    if m in SUELTOS:
-        T = {k: {b: np.array([r[s][k] for s in S], float) for b, r in R.items()} for k in R["base"][S[0]] if k != "_commit"}
-    else:
-        if m.startswith("quietud"):                                          # un solo juego, sin examen al final
-            R = {b: {s: {"sabe_final": {}, **x} for s, x in r.items()} for b, r in R.items()}
-        Q = {b: C.medidas(m, r) for b, r in R.items()}
-        T = {k: {b: np.array([Q[b][k][0][s] for s in S], float) for b in R} for k in Q["base"]}
+    Q = {b: M.medidas(m, r) for b, r in R.items()}
+    T = {k: {b: np.array([Q[b][k][0][s] for s in S], float) for b in R} for k in Q["base"]}
     igual = sum(all(np.array_equal(v["base"][i], v["cand"][i], equal_nan=True) for v in T.values()) for i in range(len(S)))
     print(f"\n== {m}, {len(S)} pares. 97.5 %; * lo excluye el 0. E: en una proporción, la parte que falla crece la mitad o más. Con todas las medidas iguales, {igual}")
     for k, v in T.items():
@@ -102,7 +54,7 @@ def leer(m: str) -> None:
         if len(x) < 3 or not x.any():
             print(f"   {k:50s} {u:.5g} igual")
             continue
-        i = C.J.N.XV.ic(x, 0.975)
+        i = M.X.ic(x)
         e = 0 <= min(np.nanmin(v["base"]), np.nanmin(v["cand"])) and max(np.nanmax(v["base"]), np.nanmax(v["cand"])) <= 1 and 1 - w >= 1.5 * (1 - u)
         d = [np.nanpercentile(v[b], 90 if any(q in k for q in ("domina", "pasos", "falla", "volver") if k != "volver_40") else 10) for b in B]
         print(f"   {k:50s} {u:.5g} a {w:.5g}  {x.mean():+.4g} [{i[0]:+.4g}, {i[1]:+.4g}]{'*' if i[0] * i[1] > 0 else ''}{' E' if e else ''}   décimo peor {d[0]:.4g} a {d[1]:.4g}")
@@ -116,4 +68,4 @@ if __name__ == "__main__":
     if sys.argv[1] == "correr":
         firmar()
     for m_ in sys.argv[2].split(","):
-        (correr if sys.argv[1] == "correr" else leer)(m_)
+        M.correr(m_, semillas(m_), list(B.values()), SAL) if sys.argv[1] == "correr" else leer(m_)

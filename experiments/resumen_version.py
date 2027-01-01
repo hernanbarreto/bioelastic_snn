@@ -55,7 +55,7 @@ def propias(m: str, R: dict) -> dict:
         F = [f["nombre"] for f in V[0]["fases"]]
         nuevas = [i for i, g in enumerate(F) if g not in F[:i]]
         if m in ("familia", "familia_muda"):                                  # ahí sus actos no cambian nunca
-            out["cree alguna vez que sus actos cambiaron"] = [E.V.cambios(m, r) > 0 for r in V]
+            out["cree alguna vez que sus actos cambiaron"] = [E.M.cambios(m, r) > 0 for r in V]
         if m == "calle":
             out["regla nueva: primeros 40"] = [float(np.mean([int(x) for x in r["fases"][1]["intentos"][:40]])) for r in V]
         if m == "secuencia":
@@ -75,15 +75,10 @@ def propias(m: str, R: dict) -> dict:
 
 def mundo(m: str, de: Path) -> dict | None:
     S, c = E.semillas(m), E.B["cand"]
-    R = E.V.datos(m, c, S, de) if m == "elegir" else {s: json.loads(f.read_text()) for s in S if (f := de / m / c / f"s{s}.json").exists()}
+    R = E.M.datos(m, c, S, de)
     if len(R) < len(S):
         return None
-    if m in E.SUELTOS:
-        T = {k: [float(R[s][k]) for s in S] for k in R[S[0]] if k != "_commit"}
-    else:
-        if m.startswith("quietud"):
-            R = {s: {"sabe_final": {}, **r} for s, r in R.items()}
-        T = {k: [float(v[0][s]) for s in S] for k, v in E.C.medidas(m, R).items()}
+    T = {k: [float(v[0][s]) for s in S] for k, v in E.M.medidas(m, R).items()}
     out = {"semillas": [S[0], S[-1] + 1], "vidas": len(S)}
     for k, x in {**propias(m, R), **T}.items():
         if len(x) and np.isfinite(np.asarray(x, float)).sum() > 2:

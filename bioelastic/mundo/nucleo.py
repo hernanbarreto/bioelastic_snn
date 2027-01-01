@@ -246,7 +246,7 @@ def pedido(mundo: str, semilla: int, pasos: int, version: str = "default", cereb
     (`sus_azar` de exp_progreso), con esa semilla para el sorteo: el sesgo de explorar aprende de un momento cualquiera de los últimos 1 000.
     examen: pasos que juega al final una copia congelada en un mundo nuevo (semilla + 500 000), con su azar y eligiendo lo mejor (`r["examen"]`)."""
     Conf, reposo = _mundo(mundo)
-    kw = _cerebro.con_cuerpo({**pong.config_version(version), **(cerebro or {})}, OPUESTOS[mundo])
+    kw = _cerebro.con_cuerpo({**pong.VERSIONES[version], **(cerebro or {})}, OPUESTOS[mundo])
     kw.setdefault("accion_reposo", reposo)
     ag = _agente(kw, semilla, genoma)
     if explorar_azar is not None:
@@ -361,7 +361,7 @@ def pedido_desafios(guion: list[dict], n_fases: int, desafios: dict[str, dict], 
 
 def _agente_comun(cerebro: dict | None, semilla: int) -> dict:
     """El agente de `desafios.agente`: el ojo y el cuerpo comunes, con el sueño del default si no se dice otro."""
-    kw = _cerebro.con_cuerpo({**pong.BASE, **(cerebro or {})}, _DESAFIOS.OPUESTOS)
+    kw = _cerebro.con_cuerpo(dict(cerebro or {}), _DESAFIOS.OPUESTOS)
     kw.setdefault("accion_reposo", 1)
     return _agente(kw, semilla)
 
@@ -376,7 +376,7 @@ def pedido_cadena(llegadas: list[dict], semilla: int, cerebro: dict | None = Non
     """Una cadena de llegadas (`exp_transferencia.una`): cada una es {"de": red de partida, "guarda": nombre o None, "desafio": el
     desafío con su `nombre`, "semilla": la del mundo}. «nueva» es la red recién nacida. Para diagnóstico, sin par en la referencia:
     "injertos": [(parte, red)], lo que se trae de otra red antes de entrar; "energia", con cuánta entra; "detalle", todos los intentos."""
-    return {**_agente_comun(cerebro, semilla), "llegadas": [{"guarda": None, **x} for x in llegadas], "bases": _bases(),
+    return {**_agente_comun(_cerebro.con_cuerpo(dict(cerebro or {}), _DESAFIOS.OPUESTOS), semilla), "llegadas": [{"guarda": None, **x} for x in llegadas], "bases": _bases(),
             "ojo_propio": ojo == "propio", "examen": int(examen)}
 
 

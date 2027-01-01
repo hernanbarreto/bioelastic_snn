@@ -29,13 +29,13 @@ def test_anotar_no_mueve_lo_aprendido():
 def test_la_vida_no_cambia_y_los_dos_motores_dan_el_mismo_examen(semilla):
     if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
         pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
-    import diag_transferencia as G
     import exp_desafios as X
     from bioelastic.mundo import nucleo
     if nucleo.shutil.which("cargo") is None and not nucleo._SO.exists():
         pytest.skip("sin núcleo")
     C = X.criterios()
-    C["desafios"].update({k: dict(v, tope=4000, quedarse=500) for k, v in G.MUNDOS.items()})
+    for k in ("atrapar", "atrapar espejo"):
+        C["desafios"][k].update(tope=4000, quedarse=500)
     g = {"fases": ["atrapar", "atrapar espejo", "atrapar"], "examen": 400}
 
     def vive(f, anota):

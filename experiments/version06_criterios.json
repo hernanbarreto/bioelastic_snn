@@ -1,9 +1,0 @@
-{
- "experimento": "La 0.6.0 contra la 0.4.0 en lo que mide memoria y uso de lo aprendido: repite con la red que se publica las tablas que la 0.5.0 tenía contra esa base",
- "fecha": "2026-12-28, antes de correr ninguna de sus vidas",
- "por_que": "el escalón 1 compara la 0.6.0 con la 0.5.0. Lo que las ramas, soltar y el marco dan contra la red sin ellos estaba medido con la 0.5.0; la 0.6.0 cambia la vida en esos mundos, así que se mide otra vez",
- "redes": {"v06": "el default, sin argumentos", "v04": "la 0.4.0 escrita entera"},
- "semillas": {"secuencia": [128000, 128100], "familia": [128100, 128200], "familia_muda": [128200, 128300], "familia_espejo": [128300, 128400], "espejo": [128400, 128500]},
- "medidas": "las mismas de maximo_criterios.json y entera_criterios.json",
- "lectura": "una vez, con cada mundo completo; intervalo del 97.5 %. Se publica lo que dé, a favor o en contra. No decide si la 0.6.0 entra: eso lo decidió el escalón 1"
-}

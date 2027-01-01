@@ -130,22 +130,6 @@ def test_default_de_pong_no_cambia_con_las_opciones_apagadas():
     assert r0["eventos"] == r1["eventos"] and r0["gasto"] == r1["gasto"]
 
 
-def test_versiones_de_la_regulacion():
-    import exp_regulacion as ER
-    assert ER.version("rga_u9_n1000") == {"compuerta_accion": {"umbral": 9, "n0": 1000}}
-    assert ER.version("rgb_3000") == {"tendencia": 3000.0}
-    assert ER.version("rgab_u4_n300_t1000") == {"compuerta_accion": {"umbral": 4, "n0": 300}, "tendencia": 1000.0}
-    assert ER.version("default") is None
-    f = {"compuerta_accion": {"umbral": 9, "n0": 1000}, "tendencia": 3000.0}
-    assert ER.version("rgab", f) == f and ER.version("rga", f) == {"compuerta_accion": f["compuerta_accion"]}
-    ER.registrar(["rgab_u4_n300_t1000"])
-    try:
-        ag = AgentePong(ConfigPong(), 0, "rgab_u4_n300_t1000")
-        assert ag.emo.tendencia == 1000.0 and ag.red.ca["n0"] == 300.0
-    finally:
-        del VERSIONES["rgab_u4_n300_t1000"]
-
-
 def test_w4_pasa_la_tendencia_al_agente_y_la_compuerta_al_cerebro():
     import exp_necesidad as EN
     d = copy.deepcopy(EN.diseno())
@@ -168,14 +152,14 @@ def test_los_bancos_no_tienen_actor_critico_ni_temperatura():
     assert "bioelastic.mundo" not in txt and "Emocion" not in txt and "CerebroTasas" not in txt
 
 
-def test_el_examen_unico_acepta_las_dos_piezas():
-    """examen.py (README 5.9) pasa el cerebro a pong.VERSIONES y a la condición de W4: la compuerta de la
-    acción llega al cerebro y la tendencia a la Emocion del agente, en Pong, en los juegos y en W4; en los
-    bancos, sin equivalente, quedan «no aplica»."""
+def test_las_dos_piezas_llegan_a_cada_mundo():
+    """La compuerta de la acción llega al cerebro y la tendencia a la Emocion del agente, en Pong, en los juegos y en W4; en los
+    bancos no tienen equivalente."""
     import examen as EX
     import exp_necesidad as EN
     c = {"nombre": "_prueba_rg", "cerebro": {"compuerta_accion": {"umbral": 9, "n0": 1000}, "tendencia": 3000.0}}
-    v = EX.registrar_version(c)
+    v = "_prueba_rg"
+    VERSIONES[v] = c["cerebro"]
     try:
         ag = AgentePong(ConfigPong(), 0, v)
         assert ag.emo.tendencia == 3000.0 and ag.red.ca["n0"] == 1000.0

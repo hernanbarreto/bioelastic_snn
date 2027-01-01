@@ -255,7 +255,7 @@ from bioelastic.mundo import Agente
 agente = Agente(semilla=0)
 ```
 
-Los resultados 4.1 a 4.5 salen de `results/version08/`, con los criterios de `experiments/candidato_criterios.json`; los bancos de imágenes, de `results/version07/bancos/` y `experiments/bancos060_criterios.json`.
+Los resultados 4.1 a 4.5 salen de `results/version08/`, con los criterios de `experiments/candidato_criterios.json`; los bancos de imágenes, de `results/version08/bancos/` y `experiments/bancos060_criterios.json`.
 
 La red está en `bioelastic/mundo/`: `cerebro.py`, `suficiencia.py` (el examen), `ramas.py`, `marco.py`, `turnos.py` y `actos.py`. El núcleo en Rust, en `nucleo/`.
 

@@ -7,9 +7,7 @@ import numpy as np
 import pytest
 
 from bioelastic.mundo.cerebro import CerebroTasas
-from bioelastic.mundo.pong import (BAJAR, N_ENTRADA, N_SENTIDOS, N_SITIOS, QUIETO, SUBIR, VERSIONES, AgenteAzar,
-                                   AgenteInterceptor, AgentePong, AgenteSeguidor, ConfigPong, MundoPong, ObsPong,
-                                   codificar, jugar, llegada, metricas, recortar, simbolo, sitio, tasa)
+from bioelastic.mundo.pong import BAJAR, N_ENTRADA, N_SENTIDOS, N_SITIOS, QUIETO, SUBIR, AgenteAzar, AgenteInterceptor, AgentePong, AgenteSeguidor, ConfigPong, MundoPong, ObsPong, codificar, jugar, llegada, metricas, recortar, simbolo, sitio, tasa
 from bioelastic.mundo.pong_rl import MLP, AgenteA2C, AgenteDQN, AgentePPO
 
 CFG = ConfigPong()
@@ -147,35 +145,24 @@ def test_metricas_por_ventana_y_recorte():
 
 
 def test_grabar_no_cambia_la_sesion():
-    a = jugar(AgentePong(CFG, 3, "h3c_sin_modos"), CFG, 3, 1500)
-    b = jugar(AgentePong(CFG, 3, "h3c_sin_modos"), CFG, 3, 1500, grabar=[(0, 100), (1000, 1200)])
+    a = jugar(AgentePong(CFG, 3), CFG, 3, 1500)
+    b = jugar(AgentePong(CFG, 3), CFG, 3, 1500, grabar=[(0, 100), (1000, 1200)])
     assert a["eventos"] == b["eventos"] and a["E_final"] == b["E_final"]
     g = b["grabacion"]
     assert len(g[0]["cuadros"]) == 100 and len(g[1]["cuadros"]) == 200
     assert g[1]["cuadros"][0][0] == 1001
 
 
-@pytest.mark.parametrize("version", list(VERSIONES))
-def test_interfaz_usa_el_cerebro_tal_como_esta(version):
-    """Pong mide la red tal como está: el cerebro es CerebroTasas con sus defaults salvo lo que define
-    cada versión pasada, 3 actos, y la corriente sensorial como sentidos."""
-    ag = AgentePong(CFG, 11, version)
+def test_interfaz_usa_el_cerebro_tal_como_esta():
+    """Pong mide la red tal como está: el cerebro es CerebroTasas con sus defaults, 3 actos, y la corriente sensorial como sentidos."""
+    ag = AgentePong(CFG, 11)
     red = ag.red
     assert type(red) is CerebroTasas
     assert red.n_acciones == 3 and len(red.sentidos) == N_SENTIDOS
-    esperado = {"default": ("logodds", True, 0.1, "completa"), "v060": ("logodds", True, 0.1, "completa"), "v050": ("logodds", True, 0.1, "completa"), "v040": ("logodds", True, 0.1, "completa"), "v030": ("logodds", True, 0.3, "completa"),
-                "sin_sueno": ("logodds", True, 0.3, "completa"),
-                "logodds_sin_modos": ("logodds", False, 0.1, "completa"),
-                "h3c_sin_modos": ("h3c", False, 0.1, "completa"), "reservorio": ("logodds", True, 0.3, "reservorio"),
-                "actor_directo": ("logodds", True, 0.3, "completa")}
-    sal, modos, eta, plast = esperado[version]
-    assert red.red.salida == sal and (red.vm is not None) == modos and red.red.eta == pytest.approx(eta)
-    assert red.plasticidad == plast and red.compuerta == "alostatica_informacion" and red.periodo_critico == 4000
-    assert red.escala_rasgos == (0.0 if version == "actor_directo" else 1.0)
-    assert (red.sn is not None) == (version in ("default", "v060", "v050", "v040", "v030"))
-    assert (red.prof is not None) == (red.w_exp > 0) == (version in ("default", "v060", "v050", "v040"))
-    assert (red.ram is not None) == (red.ejes is not None) == (red.rho > 0) == red.goteo == (version in ("default", "v060", "v050"))
-    assert (red.rastro > 0) == (red.horizonte > 0) == red.consecuencia == (version in ("default", "v060")) and ag.logro is None and red.pulso == 1.0
+    assert red.red.salida == "logodds" and red.vm is not None and red.red.eta == pytest.approx(0.1) and red.escala_rasgos == 1.0
+    assert (red.plasticidad, red.compuerta, red.periodo_critico) == ("completa", "alostatica_informacion", 4000)
+    assert red.sn is not None and red.prof is not None and red.w_exp > 0 and red.ram is not None and red.ejes is not None and red.rho > 0 and red.goteo
+    assert red.rastro > 0 and red.horizonte > 0 and red.consecuencia and ag.logro is None and red.pulso == 1.0          # los dos últimos se midieron y no entraron
     r = jugar(ag, CFG, 11, 600)
     assert r["spikes_por_paso"] > 0 and red.cuenta["eventos"] > 0
     assert len(r["eventos"]) > 0
