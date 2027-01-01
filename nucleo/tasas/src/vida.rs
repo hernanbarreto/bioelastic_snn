@@ -55,6 +55,9 @@ pub struct ConfVida {
     /// Solo diagnóstico: hasta qué paso, y en qué fracción de los pasos, el acto es el del programa que sabe jugar.
     #[serde(default)]
     pub guia: (u64, f64),
+    /// Solo diagnóstico: `Agente::plano`.
+    #[serde(default)]
+    pub plano: f64,
     /// El mundo del examen, si no es el de la vida: sin las ayudas del diagnóstico.
     #[serde(default)]
     pub examen_mundo: Option<ConfMundo>,
@@ -183,6 +186,7 @@ fn vivir<M: Ventana>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Res
 fn vivir_y_examinar<M: Ventana>(nace: impl Fn(u64) -> M, prueba: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Result<Value, String> {
     let mut m = nace(c.semilla);
     let mut ag = Agente::nuevo(&m, c.semilla, c.genes, c.cerebro, c.tendencia, fx)?.con_logro(&c.logro);
+    ag.plano = c.plano;
     if !c.actor_dado.is_empty() {
         ag.cerebro.wa.copy_from_slice(&c.actor_dado);
     }

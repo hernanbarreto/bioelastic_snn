@@ -42,7 +42,11 @@ C = {
     "nace enseñada": ({}, {}, {"nace": True}), "premio, nace enseñada": (PR, {}, {"nace": True}), "premio, ocultas enseñadas": (PR, {}, {"nace": "ocultas"}), "base, ocultas enseñadas": ({}, {}, {"nace": "ocultas"}),
     # lo que enseñado se pierde al vivir lo borra el error de anticipar en las ocultas: cuánto le llega, de 1 (hoy) a 0
     "premio, solo premio": ({**PR, "anticipa_ocultas": 0.0}, {}, {}), "premio x10, solo premio": ({"premio_ocultas": 0.3, "anticipa_ocultas": 0.0}, {}, {}),
-    "premio, anticipa 0.1": ({**PR, "anticipa_ocultas": 0.1}, {}, {}), "base, no anticipa": ({"anticipa_ocultas": 0.0}, {}, {}),
+    "premio, anticipa 0.1": ({**PR, "anticipa_ocultas": 0.1}, {}, {}), 
+    **{f"{n}, plano": (k, {}, {"plano": 24.0}) for n, k in (("base", {}), ("premio", PR), ("premio, solo premio", {**PR, "anticipa_ocultas": 0.0}))}, "premio, nace enseñada, plano": (PR, {}, {"nace": True, "plano": 24.0}),
+    # ocultas enseñadas que no se mueven y elección en cero: si sola llega alto, lo que falta es la representación; si no, aprender a elegir
+    "ocultas enseñadas quietas": ({"anticipa_ocultas": 0.0}, {}, {"nace": "ocultas"}), "base, no anticipa": ({"anticipa_ocultas": 0.0}, {}, {}),
+    "ocultas enseñadas, solo premio": ({**PR, "anticipa_ocultas": 0.0}, {}, {"nace": "ocultas"}),
     "nace enseñada, sin marco": ({"marco": 0.0}, {}, {"nace": True}), "premio, sin marco": ({**PR, "marco": 0.0}, {}, {}),
     **{f"premio, {'-'.join(map(str, n))}{b}": ({**PR, **tam(*n)}, {}, {"barato": bool(b)}) for n in ((64, 64), (128, 128), (32, 32, 32), (64, 64, 64), (128, 128, 128)) for b in ("", ", mismo precio")},
     **{f"base, {'-'.join(map(str, n))}, mismo precio": (tam(*n), {}, {"barato": True}) for n in ((128, 128), (64, 64, 64))},
@@ -77,6 +81,9 @@ def vida(c: str, s: int, T: int) -> dict:
         de_verdad = BK.ConfigBreakout(por_spike=k["precios"][1], por_sinapsis=k["precios"][2])
     p = nucleo.pedido("breakout", s, T, cerebro=k, cfg=BK.ConfigBreakout(**mundo), examen=X, serie=10_000)
     p["examen_mundo"] = {"tipo": "breakout", "cfg": {q: getattr(de_verdad, q) for q in p["mundo"]["cfg"]}}
+    if op.get("plano"):                      # el premio no depende de cuánta reserva hay: la reserva no se llena nunca
+        p["plano"] = op["plano"]
+        p["mundo"]["cfg"]["E_max"] = 1.0e9
     if "guia" in op:
         p["guia"] = [T // 2, op["guia"]]
     if op.get("nace"):

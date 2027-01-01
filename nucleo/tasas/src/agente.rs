@@ -15,6 +15,9 @@ pub struct Agente {
     logro: Option<Logro>,
     /// Elige siempre lo que más vale: solo para examinar.
     pub sin_azar: bool,
+    /// Solo diagnóstico: el premio es esto por la energía que ganó o perdió, tenga la reserva como la tenga; 0: la reducción del impulso.
+    pub plano: f64,
+    e_previa: Option<f64>,
     pub(crate) accion: i64,
     pub(crate) v_previo: Option<f64>,
     pub(crate) impulso_previo: Option<f64>,
@@ -32,6 +35,8 @@ impl Agente {
             emo: Emocion::nueva(tendencia),
             logro: None,
             sin_azar: false,
+            plano: 0.0,
+            e_previa: None,
             accion: -1,
             v_previo: None,
             impulso_previo: None,
@@ -61,6 +66,7 @@ impl Agente {
         a.accion = -1;
         a.v_previo = None;
         a.impulso_previo = None;
+        a.e_previa = None;
         a
     }
 
@@ -71,6 +77,10 @@ impl Agente {
         let dn = impulso(g, &self.fx, e, 0.0, 0.0);
         let dp = self.impulso_previo.replace(dn).unwrap_or(dn);
         let mut r = g.g_recompensa * (dp - dn).min(dp);
+        let antes = self.e_previa.replace(e).unwrap_or(e);
+        if self.plano > 0.0 {
+            r = self.plano * (e - antes);
+        }
         if let Some(l) = self.logro.as_mut() {
             r = l.paso(e, self.cerebro.actividad(), r);
             self.cerebro.bien = l.bien;
