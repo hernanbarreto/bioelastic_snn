@@ -162,6 +162,9 @@ def leer(cuenta: str = "caja") -> dict:
     if cuenta == "caja":
         mejor = max(("hora", "media"), key=lambda q: parte[q, 1].mean())
         P[f"contra la mejor regla simple ({mejor})"] = red_ - parte[mejor, 1]
+        o = lee("ELEC2", 1996, 0, "optimo")["por_dia_mitades"][1]             # una sola serie: entre semillas no hay intervalo que valga para otros datos
+        out["elec2, segunda mitad, parte del óptimo: media, menor y mayor de las semillas"] = {
+            q: [float(f([lee("ELEC2", 1996, s, q)["por_dia_mitades"][1] / o for s in (range(530_500, 530_520) if q in SORTEAN else [0])])) for f in (np.mean, min, max)] for q in quienes}
     else:
         caja = np.array([np.mean([np.mean([lee(r, a, s + k, "red", "caja")["por_dia_mitades"][1] for k in range(5)]) / lee(r, a, s, "optimo", "caja")["por_dia_mitades"][1]
                                   for r, a, s in W if a == b]) for b in anios])
