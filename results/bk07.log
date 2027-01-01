@@ -1,0 +1,150 @@
+base 430000 {'vida': 9.15, 'azar': 11.05, 'mejor': 11.19, 'desvio': 0.06, 'perdidas_mil': 6.33, 'E': -86.2} 105 s
+premio 430000 {'vida': 24.2, 'azar': 22.15, 'mejor': 25.21, 'desvio': 0.02, 'perdidas_mil': 2.67, 'E': 0.7} 126 s
+premio, guía mitad 430000 {'vida': 2.2, 'azar': 2.7, 'mejor': 2.72, 'desvio': 0.2, 'perdidas_mil': 28.67, 'E': -809.07} 157 s
+premio, paga al golpe 430000 {'vida': 28.73, 'azar': 26.78, 'mejor': 32.48, 'desvio': 0.03, 'perdidas_mil': 2.0, 'E': 0.69} 211 s
+premio, ve la caída 430000 {'vida': 50.09, 'azar': 16.58, 'mejor': 30.49, 'desvio': 0.97, 'perdidas_mil': 2.4, 'E': 0.69} 332 s
+premio, sin deuda 430000 {'vida': 2.84, 'azar': 2.85, 'mejor': 3.21, 'desvio': 0.04, 'perdidas_mil': 25.03, 'E': 0.03} 355 s
+base, sin deuda 430000 {'vida': 2.24, 'azar': 2.35, 'mejor': 2.85, 'desvio': 0.11, 'perdidas_mil': 27.7, 'E': 0.11} 182 s
+base 430001 {'vida': 15.33, 'azar': 8.6, 'mejor': 12.11, 'desvio': 0.04, 'perdidas_mil': 4.63, 'E': 0.52} 200 s
+premio 430001 {'vida': 22.45, 'azar': 6.95, 'mejor': 32.09, 'desvio': 0.02, 'perdidas_mil': 2.23, 'E': 0.66} 344 s
+enseñada 430000 {'ladrillos': 108.91304347826087, 'perdidas': 23, 'imita': 0.9965333333333334, 'imita_al_moverse': 0.99318237156075}
+premio, nace enseñada 430000 {'vida': 15.6, 'azar': 17.21, 'mejor': 17.32, 'desvio': 0.02, 'perdidas_mil': 4.87, 'E': 0.59} 397 s
+nace enseñada 430000 {'vida': 6.6, 'azar': 6.68, 'mejor': 6.49, 'desvio': 0.03, 'perdidas_mil': 13.0, 'E': 0.57} 362 s
+error[E0499]: cannot borrow `*self` as mutable more than once at a time
+    --> src/cerebro.rs:1269:13
+     |
+1254 |         let s = self.sueno.as_mut().unwrap();
+     |                 ---------- first mutable borrow occurs here
+...
+1262 |             let y = s.y[r];
+     |                     --- first borrow later used here
+...
+1269 |             self.anticipa_menos();
+     |             ^^^^ second mutable borrow occurs here
+
+For more information about this error, try `rustc --explain E0499`.
+error: could not compile `nucleo_tasas` (lib) due to 1 previous error
+Traceback (most recent call last):
+  File "/home/claude/wt/breakout07/experiments/diag_breakout07.py", line 152, in <module>
+    r = vida(c, s, T)
+  File "/home/claude/wt/breakout07/experiments/diag_breakout07.py", line 91, in vida
+    r = nucleo.vidas([p])[0]
+        ~~~~~~~~~~~~^^^^^
+  File "/home/claude/wt/breakout07/bioelastic/mundo/nucleo.py", line 271, in vidas
+    return _con_cfg(pedidos, _correr(0, pedidos, hilos, exacto))
+                             ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/wt/breakout07/bioelastic/mundo/nucleo.py", line 260, in _correr
+    R = _leer(biblioteca().tasas_vidas(tipo, d, len(d), int(hilos), _lazos(exacto)))
+              ~~~~~~~~~~^^
+  File "/home/claude/wt/breakout07/bioelastic/mundo/nucleo.py", line 136, in biblioteca
+    L = ctypes.CDLL(str(compilar()))
+                        ~~~~~~~~^^
+  File "/home/claude/wt/breakout07/bioelastic/mundo/nucleo.py", line 126, in compilar
+    subprocess.run(["nice", cargo, "build", "--release", "--quiet", "-j1"], cwd=_RAIZ, check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['nice', '/root/.cargo/bin/cargo', 'build', '--release', '--quiet', '-j1']' returned non-zero exit status 101.
+error[E0499]: cannot borrow `*self` as mutable more than once at a time
+    --> src/cerebro.rs:1269:13
+     |
+1254 |         let s = self.sueno.as_mut().unwrap();
+     |                 ---------- first mutable borrow occurs here
+...
+1262 |             let y = s.y[r];
+     |                     --- first borrow later used here
+...
+1269 |             self.anticipa_menos();
+     |             ^^^^ second mutable borrow occurs here
+
+For more information about this error, try `rustc --explain E0499`.
+error: could not compile `nucleo_tasas` (lib) due to 1 previous error
+Traceback (most recent call last):
+  File "/home/claude/wt/breakout07/experiments/diag_breakout07.py", line 152, in <module>
+    r = vida(c, s, T)
+  File "/home/claude/wt/breakout07/experiments/diag_breakout07.py", line 91, in vida
+    r = nucleo.vidas([p])[0]
+        ~~~~~~~~~~~~^^^^^
+  File "/home/claude/wt/breakout07/bioelastic/mundo/nucleo.py", line 271, in vidas
+    return _con_cfg(pedidos, _correr(0, pedidos, hilos, exacto))
+                             ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/claude/wt/breakout07/bioelastic/mundo/nucleo.py", line 260, in _correr
+    R = _leer(biblioteca().tasas_vidas(tipo, d, len(d), int(hilos), _lazos(exacto)))
+              ~~~~~~~~~~^^
+  File "/home/claude/wt/breakout07/bioelastic/mundo/nucleo.py", line 136, in biblioteca
+    L = ctypes.CDLL(str(compilar()))
+                        ~~~~~~~~^^
+  File "/home/claude/wt/breakout07/bioelastic/mundo/nucleo.py", line 126, in compilar
+    subprocess.run(["nice", cargo, "build", "--release", "--quiet", "-j1"], cwd=_RAIZ, check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['nice', '/root/.cargo/bin/cargo', 'build', '--release', '--quiet', '-j1']' returned non-zero exit status 101.
+premio, solo premio 430000 {'vida': 13.65, 'azar': 13.15, 'mejor': 13.07, 'desvio': 0.01, 'perdidas_mil': 4.4, 'E': 0.66} 37 s
+premio x10, solo premio 430000 {'vida': 8.79, 'azar': 9.45, 'mejor': 10.02, 'desvio': 0.0, 'perdidas_mil': 8.4, 'E': -75.42} 36 s
+premio, anticipa 0.1 430000 {'vida': 9.23, 'azar': 10.23, 'mejor': 10.76, 'desvio': 0.0, 'perdidas_mil': 7.87, 'E': 0.7} 39 s
+base, no anticipa 430000 {'vida': 3.08, 'azar': 3.08, 'mejor': 3.06, 'desvio': 0.02, 'perdidas_mil': 26.07, 'E': -56.52} 27 s
+premio, solo premio 430001 {'vida': 9.68, 'azar': 8.53, 'mejor': 8.43, 'desvio': 0.0, 'perdidas_mil': 9.87, 'E': 0.62} 33 s
+premio x10, solo premio 430001 {'vida': 9.43, 'azar': 8.75, 'mejor': 8.02, 'desvio': 0.0, 'perdidas_mil': 10.4, 'E': 0.69} 32 s
+premio, anticipa 0.1 430001 {'vida': 24.46, 'azar': 22.76, 'mejor': 28.85, 'desvio': 0.02, 'perdidas_mil': 2.27, 'E': 0.7} 28 s
+base, no anticipa 430001 {'vida': 7.67, 'azar': 8.39, 'mejor': 8.3, 'desvio': 0.03, 'perdidas_mil': 10.3, 'E': 0.7} 19 s
+premio 430002 {'vida': 29.07, 'azar': 67.32, 'mejor': 39.0, 'desvio': 0.02, 'perdidas_mil': 1.6, 'E': 0.69} 21 s
+premio, solo premio 430002 {'vida': 8.47, 'azar': 8.31, 'mejor': 9.42, 'desvio': 0.03, 'perdidas_mil': 9.0, 'E': 0.31} 111 s
+premio x10, solo premio 430002 {'vida': 10.02, 'azar': 10.04, 'mejor': 8.91, 'desvio': 0.0, 'perdidas_mil': 9.5, 'E': 0.69} 254 s
+premio, sin marco 430002 {'vida': 11.99, 'azar': 9.93, 'mejor': 11.01, 'desvio': 0.04, 'perdidas_mil': 5.77, 'E': 0.7} 109 s
+base, plano 430000 {'vida': 5.12, 'azar': 5.7, 'mejor': 8.73, 'desvio': 0.09, 'perdidas_mil': 9.8, 'E': -614.52} 29 s
+premio, plano 430000 {'vida': 10.84, 'azar': 9.49, 'mejor': 12.26, 'desvio': 0.06, 'perdidas_mil': 6.73, 'E': -542.09} 30 s
+premio, solo premio, plano 430000 {'vida': 8.97, 'azar': 8.04, 'mejor': 9.91, 'desvio': 0.01, 'perdidas_mil': 8.4, 'E': -13.94} 37 s
+base, plano 430001 {'vida': 3.12, 'azar': 3.94, 'mejor': 13.4, 'desvio': 0.22, 'perdidas_mil': 5.67, 'E': -1400.86} 32 s
+premio, plano 430001 {'vida': 17.45, 'azar': 16.75, 'mejor': 27.44, 'desvio': 0.05, 'perdidas_mil': 2.07, 'E': -367.14} 36 s
+premio, solo premio, plano 430001 {'vida': 11.08, 'azar': 11.29, 'mejor': 11.89, 'desvio': 0.02, 'perdidas_mil': 5.6, 'E': -444.84} 38 s
+base, plano 430002 {'vida': 5.37, 'azar': 6.06, 'mejor': 10.55, 'desvio': 0.11, 'perdidas_mil': 7.2, 'E': -627.46} 36 s
+premio, plano 430002 {'vida': 12.18, 'azar': 11.09, 'mejor': 16.84, 'desvio': 0.06, 'perdidas_mil': 4.57, 'E': -324.89} 42 s
+premio, solo premio, plano 430002 {'vida': 6.02, 'azar': 5.17, 'mejor': 9.46, 'desvio': 0.09, 'perdidas_mil': 8.47, 'E': -713.99} 28 s
+base, plano 430003 {'vida': 3.16, 'azar': 3.58, 'mejor': 8.37, 'desvio': 0.25, 'perdidas_mil': 9.63, 'E': -1150.22} 30 s
+premio, plano 430003 {'vida': 12.84, 'azar': 14.57, 'mejor': 30.98, 'desvio': 0.06, 'perdidas_mil': 1.77, 'E': -856.8} 34 s
+premio, solo premio, plano 430003 {'vida': 10.88, 'azar': 12.27, 'mejor': 8.69, 'desvio': 0.02, 'perdidas_mil': 6.77, 'E': -555.2} 37 s
+ocultas enseñadas quietas 430000 {'vida': 15.59, 'azar': 14.93, 'mejor': 37.66, 'desvio': 0.14, 'perdidas_mil': 2.03, 'E': 0.7} 286 s
+ocultas enseñadas, solo premio 430000 {'vida': 12.08, 'azar': 13.16, 'mejor': 28.48, 'desvio': 0.18, 'perdidas_mil': 2.57, 'E': 0.69} 313 s
+premio, ocultas enseñadas 430000 {'vida': 16.53, 'azar': 11.26, 'mejor': 41.72, 'desvio': 0.09, 'perdidas_mil': 1.67, 'E': 0.58} 329 s
+ocultas enseñadas quietas, sin marco 430000 {'vida': 16.53, 'azar': 14.89, 'mejor': 40.39, 'desvio': 0.11, 'perdidas_mil': 1.8, 'E': 0.7} 12 s
+ocultas enseñadas quietas, sin averiguar 430000 {'vida': 13.24, 'azar': 12.7, 'mejor': 35.13, 'desvio': 0.15, 'perdidas_mil': 2.03, 'E': 0.69} 161 s
+ocultas enseñadas quietas, sin explorar 430000 {'vida': 16.46, 'azar': 16.88, 'mejor': 53.58, 'desvio': 0.12, 'perdidas_mil': 1.5, 'E': 0.7} 172 s
+ocultas enseñadas quietas, sin soltar 430000 {'vida': 13.66, 'azar': 14.01, 'mejor': 32.49, 'desvio': 0.16, 'perdidas_mil': 2.3, 'E': 0.69} 219 s
+ocultas enseñadas quietas, sin rastro 430000 {'vida': 16.3, 'azar': 14.14, 'mejor': 31.83, 'desvio': 0.14, 'perdidas_mil': 2.53, 'E': 0.69} 206 s
+ocultas enseñadas quietas, elige x3 430000 {'vida': 23.59, 'azar': 23.64, 'mejor': 39.25, 'desvio': 0.09, 'perdidas_mil': 2.03, 'E': 0.69} 227 s
+ocultas enseñadas quietas, elige x0.3 430000 {'vida': 14.53, 'azar': 12.72, 'mejor': 31.6, 'desvio': 0.14, 'perdidas_mil': 2.4, 'E': 0.69} 163 s
+ocultas enseñadas quietas, valora x3 430000 {'vida': 15.02, 'azar': 15.68, 'mejor': 34.97, 'desvio': 0.13, 'perdidas_mil': 2.13, 'E': 0.7} 64 s
+ocultas enseñadas quietas 430004 {'vida': 12.25, 'azar': 12.4, 'mejor': 27.0, 'desvio': 0.15, 'perdidas_mil': 2.77, 'E': 0.7} 52 s
+premio, ocultas enseñadas 430004 {'vida': 14.46, 'azar': 15.84, 'mejor': 30.0, 'desvio': 0.1, 'perdidas_mil': 2.2, 'E': 0.7} 62 s
+ocultas enseñadas quietas, sin marco 430004 {'vida': 15.89, 'azar': 15.73, 'mejor': 40.37, 'desvio': 0.12, 'perdidas_mil': 1.97, 'E': 0.7} 12 s
+ocultas enseñadas quietas, sin averiguar 430004 {'vida': 13.2, 'azar': 13.52, 'mejor': 40.06, 'desvio': 0.14, 'perdidas_mil': 1.8, 'E': 0.69} 123 s
+ocultas enseñadas quietas, sin explorar 430004 {'vida': 13.32, 'azar': 13.7, 'mejor': 32.1, 'desvio': 0.13, 'perdidas_mil': 2.27, 'E': 0.7} 163 s
+ocultas enseñadas quietas, sin soltar 430004 {'vida': 10.17, 'azar': 10.96, 'mejor': 23.05, 'desvio': 0.13, 'perdidas_mil': 3.07, 'E': 0.65} 182 s
+ocultas enseñadas quietas, sin rastro 430004 {'vida': 14.55, 'azar': 16.17, 'mejor': 54.52, 'desvio': 0.14, 'perdidas_mil': 1.4, 'E': 0.69} 441 s
+ocultas enseñadas quietas, plano 430000 {'vida': 15.37, 'azar': 13.95, 'mejor': 29.48, 'desvio': 0.1, 'perdidas_mil': 2.43, 'E': 566.52} 128 s
+ocultas enseñadas quietas, plano, elige x3 430000 {'vida': 22.96, 'azar': 20.13, 'mejor': 30.99, 'desvio': 0.08, 'perdidas_mil': 2.43, 'E': 674.2} 137 s
+ocultas enseñadas quietas, elige x10 430000 {'vida': 20.33, 'azar': 21.66, 'mejor': 22.13, 'desvio': 0.04, 'perdidas_mil': 3.63, 'E': 0.69} 72 s
+ocultas enseñadas quietas, elige x3, lam 0.95 430000 {'vida': 20.5, 'azar': 18.55, 'mejor': 29.44, 'desvio': 0.1, 'perdidas_mil': 2.67, 'E': 0.68} 51 s
+ocultas enseñadas quietas, elige x3, lam 0.6 430000 {'vida': 14.18, 'azar': 12.59, 'mejor': 14.24, 'desvio': 0.09, 'perdidas_mil': 5.53, 'E': 0.7} 86 s
+ocultas enseñadas quietas, elige x3, paga al golpe 430000 {'vida': 21.03, 'azar': 20.81, 'mejor': 42.34, 'desvio': 0.11, 'perdidas_mil': 1.93, 'E': 0.69} 140 s
+ocultas enseñadas quietas, elige x3, menos azar 430000 {'vida': 8.76, 'azar': 9.81, 'mejor': 12.08, 'desvio': 0.06, 'perdidas_mil': 6.43, 'E': 0.67} 148 s
+ocultas enseñadas quietas, elige x3, valora x3 430000 {'vida': 16.68, 'azar': 16.67, 'mejor': 24.3, 'desvio': 0.12, 'perdidas_mil': 3.13, 'E': 0.7} 251 s
+ocultas enseñadas quietas, elige x3 430004 {'vida': 12.73, 'azar': 13.5, 'mejor': 23.99, 'desvio': 0.13, 'perdidas_mil': 3.17, 'E': 0.69} 252 s
+ocultas enseñadas quietas, elige x10 430004 {'vida': 32.68, 'azar': 47.53, 'mejor': 53.69, 'desvio': 0.04, 'perdidas_mil': 1.5, 'E': 0.69} 211 s
+ocultas enseñadas quietas, elige x3, lam 0.95 430004 {'vida': 24.9, 'azar': 25.14, 'mejor': 39.61, 'desvio': 0.08, 'perdidas_mil': 1.97, 'E': 0.69} 263 s
+ocultas enseñadas quietas, elige x3, lam 0.6 430004 {'vida': 9.28, 'azar': 9.56, 'mejor': 13.49, 'desvio': 0.05, 'perdidas_mil': 4.4, 'E': 0.68} 180 s
+ocultas enseñadas quietas, elige x3, paga al golpe 430004 {'vida': 9.81, 'azar': 10.17, 'mejor': 12.17, 'desvio': 0.04, 'perdidas_mil': 5.03, 'E': 0.48} 74 s
+ocultas enseñadas quietas, elige x3, menos azar 430004 {'vida': 6.63, 'azar': 6.94, 'mejor': 7.2, 'desvio': 0.02, 'perdidas_mil': 12.17, 'E': 0.69} 73 s
+premio, elige x10 430000 {'vida': 16.29, 'azar': 17.5, 'mejor': 22.14, 'desvio': 0.01, 'perdidas_mil': 3.4, 'E': 0.69} 149 s
+premio, elige x10, lam 0.95 430000 {'vida': 2.07, 'azar': 2.67, 'mejor': 2.69, 'desvio': 0.06, 'perdidas_mil': 28.93, 'E': -1482.88} 152 s
+premio, lam 0.95 430000 {'vida': 7.23, 'azar': 9.95, 'mejor': 10.93, 'desvio': 0.03, 'perdidas_mil': 7.07, 'E': -103.5} 192 s
+premio, elige x3 430000 {'vida': 19.71, 'azar': 21.1, 'mejor': 20.4, 'desvio': 0.02, 'perdidas_mil': 2.43, 'E': 0.52} 213 s
+base, elige x10 430000 {'vida': 5.69, 'azar': 13.42, 'mejor': 14.5, 'desvio': 0.02, 'perdidas_mil': 4.1, 'E': -293.78} 157 s
+base, elige x10, lam 0.95 430000 {'vida': 1.72, 'azar': 2.74, 'mejor': 2.72, 'desvio': 0.05, 'perdidas_mil': 28.63, 'E': -885.38} 146 s
+premio, elige x10 430001 {'vida': 13.0, 'azar': 16.57, 'mejor': 15.11, 'desvio': 0.01, 'perdidas_mil': 3.6, 'E': -279.83} 205 s
+premio, elige x10, lam 0.95 430001 {'vida': 1.32, 'azar': 2.92, 'mejor': 2.85, 'desvio': 0.08, 'perdidas_mil': 27.47, 'E': -1695.97} 211 s
+premio, lam 0.95 430001 {'vida': 22.02, 'azar': 17.38, 'mejor': 27.91, 'desvio': 0.02, 'perdidas_mil': 1.43, 'E': 0.69} 218 s
+premio, elige x3 430001 {'vida': 15.31, 'azar': 18.87, 'mejor': 15.51, 'desvio': 0.02, 'perdidas_mil': 5.0, 'E': 0.69} 269 s
