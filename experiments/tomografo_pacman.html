@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>El Pac-Man chico, por dentro</title>
+<style>
+/*ESTILO*/
+.tab { display: grid; gap: 14px; }
+.tab canvas.cuadro { max-width: 340px; margin: 0 auto; }
+.mapas h3, .tab h3 { font-size: 0.9375rem; font-weight: 600; margin: 0 0 2px; }
+.mapas { display: grid; gap: 14px; }
+.elige { display: grid; gap: 0; } .elige > div { display: grid; grid-template-columns: 5.4em minmax(0, 1fr) 3em; gap: 3px 8px; align-items: center; font-size: 0.875rem; padding: 5px 0; border-top: 1px solid var(--linea); }
+.elige span { grid-row: 1 / span 2; } .elige .una span { grid-row: 1; } .elige .hace span { font-weight: 600; } .elige .hace { box-shadow: inset 4px 0 0 var(--tinta); padding-left: 10px; }
+.elige i { display: block; height: 9px; background: var(--celda0); grid-column: 2; } .elige i b { display: block; height: 100%; background: var(--s2); } .elige i.con b { background: var(--s1); }
+.elige output { grid-column: 3; text-align: right; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+#dice { min-height: 4.4em; margin-top: 10px; font-size: 0.9375rem; }
+.cifras table { font-size: 0.875rem; } .cifras td + td, .cifras th + th { text-align: right; white-space: nowrap; } .cifras th { font-weight: 400; color: var(--tinta2); vertical-align: bottom; }
+.dosg { display: grid; gap: 16px; margin-top: 8px; } .dosg h3 { font-size: 0.9375rem; font-weight: 600; margin: 0 0 4px; }
+.mando input { width: 100%; min-height: 32px; accent-color: var(--a3); display: block; }
+@media (min-width: 900px) { .dosg { grid-template-columns: 1fr 1fr; } .tab { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 24px; } .mapas.par { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<div class="hoja">
+  <header class="cabeza"><div><h1>El Pac-Man chico, por dentro</h1><p class="sec" id="sub"></p></div><button id="tema" aria-label="Cambiar entre claro y oscuro">Tema</button></header>
+  <section class="bloque"><h2>Qué mirar</h2><ol class="lectura" id="lectura"></ol></section>
+  <section class="bloque" id="paso_"><h2>Un intento, paso a paso</h2><p class="sec">El cuadrado es la red. El rombo la persigue. Hay que comer las nueve bolitas.</p>
+    <div class="tramos" id="ventanas"></div>
+    <div class="tab" style="margin-top:14px">
+      <div><canvas class="cuadro" id="tablero" role="img" aria-label="El laberinto"></canvas><div class="leyenda" id="leyt" style="justify-content:center"></div><div id="dice" aria-live="polite"></div></div>
+      <div class="mapas">
+        <div class="mapas par" id="anuncios"><div><h3>Lo que teme</h3><p class="sec">Que la atrapen en esos pasos o antes, según qué haga ahora.</p><canvas id="golpe" role="img" aria-label="Probabilidad de golpe por acto y distancia"></canvas></div><div><h3>Lo que espera comer</h3><p class="sec">Una bolita en esos pasos o antes, según qué haga ahora.</p><canvas id="cobro" role="img" aria-label="Probabilidad de cobro por acto y distancia"></canvas></div></div>
+        <p class="sec" id="nomira"></p>
+        <div><h3>Cómo elige</h3><div class="leyenda" id="leye"></div><div class="elige" id="elige" style="margin-top:6px"></div></div>
+      </div>
+    </div></section>
+  <section class="bloque"><h2>Cómo aprende a jugar</h2><div class="leyenda" id="ley2"></div><div class="dosg"><div><h3>Intentos en que come todo</h3><canvas id="curva" role="img" aria-label="Parte de los intentos en que come todo"></canvas></div><div><h3>Cuánto le cree a lo que teme</h3><canvas id="sabe" role="img" aria-label="Cuánto le cree a cada distancia a lo largo de la vida"></canvas></div></div>
+    <p class="sec" style="margin-top:8px">En «Cuánto le cree» hay una línea por distancia; la gruesa es a un paso. Cada distancia se apoya en la anterior, por eso le cree menos cuanto más lejos.</p></section>
+  <section class="bloque cifras"><h2>Con el perseguidor encima</h2><p class="sec">El último quinto de la vida, cuando lo tiene a dos pasos o menos.</p><div id="cifras" style="margin-top:8px"></div><p class="sec" id="cpie" style="margin-top:8px"></p></section>
+  <details class="bloque"><summary>De dónde sale cada dato</summary><p id="fuente"></p>
+    <p>Nadie le dice qué es el perseguidor ni qué es una bolita. Cada par de cosas que ve aprende dos números por acto: si después viene un golpe de energía y si viene un cobro. A un paso lo aprende de lo que pasó. A más pasos, de lo que ella misma anuncia desde donde quedó.</p>
+    <p>A más distancia no dice «me van a atrapar», sino «me atraparían aunque después haga lo mejor que sé». Por eso puede temer poco a un acto que se acerca, si todavía hay salida.</p>
+    <p>«Sin contar lo que anuncia» es la preferencia de esta misma red, que aprendió jugando con lo que anuncia puesto. No es lo que haría la otra.</p></details>
+</div>
+<div class="mando"><div><div class="donde"><b id="paso"></b><span id="ahora"></span></div><input type="range" id="r" min="0" value="0" aria-label="Paso del intento">
+  <div class="botones"><button id="ini" aria-label="Al comienzo"><svg viewBox="0 0 24 24"><path d="M4 5h3v14H4zM20 5v14L9 12z"/></svg></button><button id="atras" aria-label="Un paso atrás"><svg viewBox="0 0 24 24"><path d="M17 5v14L6 12z"/></svg></button><button id="va" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path id="iva" d="M7 4v16l13-8z"/></svg></button><button id="adel" aria-label="Un paso adelante"><svg viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg></button><button id="fin" aria-label="Al final"><svg viewBox="0 0 24 24"><path d="M17 5h3v14h-3zM4 5v14l11-7z"/></svg></button></div></div></div>
+<script>
+"use strict";
+const X = /*DATOS*/null;
+const A = 5, H = X.distancias; let color = {}, TR = [], q = 0, i = 0, anda = null, D = { actos: X.actos, ramas: [], busca: [] };
+/*COMUN*/
+const V = [["Mirando, al final de la vida", X.con.ventanas[1], 1], ["Sin mirar, a la misma edad", X.sin.ventanas[1], 0], ["Mirando, su primer intento", X.con.ventanas[0], 1], ["Sin mirar, su primer intento", X.sin.ventanas[0], 0]];
+V.forEach(v => { if (v[1].p) v[1].p = bytes(v[1].p); });
+const DIR = [[0, 0], [0, -1], [0, 1], [-1, 0], [1, 0]], FIN = { come: "Come todo.", atrapa: "La atrapan.", tiempo: "Se acaba el tiempo." }, w_ = () => V[q][1], mira = () => V[q][2], mayor = a => a.indexOf(Math.max(...a));
+const mezcla = (a, b, t) => { const h = z => [1, 3, 5].map(j => parseInt(z.slice(j, j + 2), 16)), A_ = h(a), B = h(b); return `rgb(${A_.map((c, k) => Math.round(c + t * (B[k] - c)))})`; };
+function tablero() {
+  const p = w_().pasos[i], M = X.mapa, n = M.length, [g, w, h] = lienzo("tablero", $("tablero").clientWidth), u = (w - 8) / n, c = z => 4 + (z + 0.5) * u;
+  g.fillStyle = color.celda0; g.fillRect(0, 0, w, h); g.fillStyle = color.base; M.forEach((f, y) => [...f].forEach((z, x) => { if (z === "#") g.fillRect(4 + x * u + 2, 4 + y * u + 2, u - 4, u - 4); })); g.strokeStyle = color.base; g.lineWidth = 3; g.strokeRect(1.5, 1.5, w - 3, h - 3);
+  g.fillStyle = color.tinta; p.bol.forEach(([y, x]) => { g.beginPath(); g.arc(c(x), c(y), u * 0.11, 0, 7); g.fill(); });
+  const flecha = (a, col, hueca) => { if (!a) return; const [dy, dx] = DIR[a], x0 = c(p.yo[1]) + dx * u * 0.4, y0 = c(p.yo[0]) + dy * u * 0.4, L = u * 0.48, s = u * 0.15; g.beginPath(); g.moveTo(x0 + dx * L, y0 + dy * L); g.lineTo(x0 + dx * (L - s * 1.5) - dy * s, y0 + dy * (L - s * 1.5) + dx * s); g.lineTo(x0 + dx * (L - s * 1.5) + dy * s, y0 + dy * (L - s * 1.5) - dx * s); g.closePath(); g.fillStyle = g.strokeStyle = col; g.lineWidth = 2; hueca ? g.stroke() : g.fill(); g.beginPath(); g.setLineDash(hueca ? [3, 3] : []); g.lineWidth = hueca ? 2 : 4; g.moveTo(x0, y0); g.lineTo(x0 + dx * (L - s * 1.5), y0 + dy * (L - s * 1.5)); g.stroke(); g.setLineDash([]); };
+  const [ey, ex] = p.el, r = u * 0.37; g.fillStyle = color.mal; g.beginPath(); g.moveTo(c(ex), c(ey) - r); g.lineTo(c(ex) + r, c(ey)); g.lineTo(c(ex), c(ey) + r); g.lineTo(c(ex) - r, c(ey)); g.fill();
+  g.fillStyle = color.a2; g.fillRect(c(p.yo[1]) - u * 0.3, c(p.yo[0]) - u * 0.3, u * 0.6, u * 0.6);
+  if (p.sin && mayor(p.sin) !== p.a) flecha(mayor(p.sin), color.s2, true); flecha(p.a, color.tinta, false);
+}
+function calor(id, k, tope) {
+  const v = w_(), p = v.pasos[i], [g, w, h] = lienzo(id, 5 * 27 + 24), L = 66, cw = (w - L) / H; letra(g, 13); g.textBaseline = "middle";
+  X.actos.forEach((n, a) => { g.textAlign = "left"; letra(g, 13, a === p.a ? 600 : 400); g.fillStyle = p.pared[a] ? color.base : color.tinta; g.fillText(n, 0, a * 27 + 13); for (let d = 0; d < H; d++) { const z = v.p[((i * H + d) * 2 + k) * A + a] / 255; g.fillStyle = mezcla(color.celda0, tope, Math.pow(z, 0.7)); g.fillRect(L + d * cw + 1, a * 27 + 1, cw - 2, 25); if (cw > 29) { letra(g, 12); g.fillStyle = z > 0.45 ? color.sup : color.tinta; g.textAlign = "center"; g.fillText(Math.round(100 * z), L + (d + 0.5) * cw, a * 27 + 14); } } });
+  letra(g, 12); g.fillStyle = color.tinta2; g.textAlign = "center"; for (let d = 0; d < H; d++) g.fillText(d + 1, L + (d + 0.5) * cw, 5 * 27 + 11); g.textAlign = "left"; g.fillText("pasos", 0, 5 * 27 + 11);
+}
+function dibujar() {
+  const v = w_(), p = v.pasos[i], m = mira(), c = $("elige"); tablero(); $("anuncios").hidden = !m; $("nomira").hidden = !!m; $("leye").hidden = !m; if (m) { calor("golpe", 1, color.mal); calor("cobro", 0, color.a3); }
+  c.textContent = ""; X.actos.forEach((n, a) => { const f = el("div", null, (a === p.a ? "hace" : "") + (m ? "" : " una")), b = (x, k) => { const t = el("i", null, k), z = el("b"); z.style.width = 100 * x + "%"; t.append(z); f.append(t, el("output", pc(x))); }; f.append(el("span", n + (p.pared[a] ? " (pared)" : ""))); if (m) b(p.sin[a], ""); b(p.pi[a], m ? "con" : ""); c.append(f); });
+  const d = $("dice"), L = [], D0 = p.dist[0]; d.textContent = ""; L.push(D0 <= 0 ? "" : `El perseguidor está a ${D0} ${D0 === 1 ? "paso" : "pasos"}.`);
+  if (m) { const x = mayor(p.sin), y = mayor(p.pi), t = a => v.p[(i * H * 2 + 1) * A + a] / 255; if (x !== y) L.push(`Sin mirar adelante prefería ${x ? "ir " + (x < 3 ? "a la " : "") + X.actos[x] : "quedarse quieta"}. Al mirar, prefiere ${y ? "ir " + (y < 3 ? "a la " : "") + X.actos[y] : "quedarse quieta"}.`); if (t(x) > 0.3) L.push(`Ahí le anuncia golpe ya mismo: ${pc(t(x))}.`); }
+  if (i === v.pasos.length - 1) L.push(FIN[v.fin] + ` Comió ${v.comio} de 9.`); d.append(el("p", L.join(" ")));
+  $("paso").textContent = `Paso ${i + 1} de ${v.pasos.length}`; $("ahora").textContent = `Intento ${N(v.n)} de su vida`; $("r").value = i;
+}
+function curva() {
+  const [g, w, h] = lienzo("curva", 180), L = 40, x = t => L + (w - L - 8) * t / X.pasos, y = p => h - 24 - (h - 36) * p; letra(g, 12); g.textBaseline = "middle"; for (const p of [0, 0.5, 1]) { g.strokeStyle = p ? color.linea : color.base; g.beginPath(); g.moveTo(L, y(p)); g.lineTo(w - 8, y(p)); g.stroke(); g.fillStyle = color.tinta2; g.textAlign = "right"; g.fillText(pc(p), L - 5, y(p)); } eje(g, w, h, x);
+  [[X.sin, color.s2], [X.con, color.s1]].forEach(([v, c]) => { g.strokeStyle = c; g.lineWidth = 3; g.lineJoin = "round"; g.beginPath(); v.curva.forEach((p, k) => g[k ? "lineTo" : "moveTo"](x((k + 0.5) * X.pasos / 20), y(p))); g.stroke(); });
+}
+const eje = (g, w, h, x) => { g.textAlign = "center"; g.fillStyle = color.tinta2; for (const t of [0, 25000, 50000]) g.fillText(N(t) + (t === 50000 ? " pasos" : ""), Math.min(x(t), w - 38), h - 9); };
+function sabe() {
+  const [g, w, h] = lienzo("sabe", 180), L = 40, x = t => L + (w - L - 8) * t / X.pasos, y = p => h - 24 - (h - 36) * p, S = X.con.sabe; letra(g, 12); g.textBaseline = "middle"; for (const p of [0, 0.5, 1]) { g.strokeStyle = p ? color.linea : color.base; g.beginPath(); g.moveTo(L, y(p)); g.lineTo(w - 8, y(p)); g.stroke(); g.fillStyle = color.tinta2; g.textAlign = "right"; g.fillText(pc(p), L - 5, y(p)); } eje(g, w, h, x);
+  for (let d = H - 1; d >= 0; d--) { g.strokeStyle = mezcla(color.a4, color.a1, d / (H - 1)); g.lineWidth = d ? 1.75 : 3; g.beginPath(); S.forEach((f, k) => g[k ? "lineTo" : "moveTo"](x(f[0]), y(f[1 + d]))); g.stroke(); }
+}
+function ir_(k) { i = Math.max(0, Math.min(w_().pasos.length - 1, k)); dibujar(); }
+function ventana(k, j = 0) { q = k; $("r").max = w_().pasos.length - 1; [...$("ventanas").children].forEach((b, m) => b.setAttribute("aria-pressed", m === k)); ir_(j); }
+function parar() { if (anda) cancelAnimationFrame(anda); anda = null; $("iva").setAttribute("d", "M7 4v16l13-8z"); $("va").setAttribute("aria-label", "Reproducir"); }
+function andar() { if (i >= w_().pasos.length - 1) i = 0; $("iva").setAttribute("d", "M6 4h4v16H6zM14 4h4v16h-4z"); $("va").setAttribute("aria-label", "Pausa"); let u = null, r = 0; const f = t => { if (u != null) { r += (t - u) / 1000 * 2.5; if (r >= 1) { const n = Math.floor(r); r -= n; ir_(i + n); if (i >= w_().pasos.length - 1) return parar(); } } u = t; anda = requestAnimationFrame(f); }; anda = requestAnimationFrame(f); }
+const ley = (id, L) => L.forEach(([n, c, x]) => { const s = el("span"), l = el(x ? "b" : "i", x || null); if (x) l.style.color = `var(${c})`; else l.style.borderTop = `8px solid var(${c})`; s.append(l, n); $(id).append(s); });
+ley("leyt", [["lo que hace", "--tinta", "➜"], ["lo que prefería sin mirar", "--s2", "⇢"]]); ley("leye", [["Sin contar lo que anuncia", "--s2"], ["Contándolo", "--s1"]]); ley("ley2", [["Sin mirar adelante", "--s2"], ["Mirando", "--s1"]]);
+$("nomira").textContent = "Esta vida no anuncia nada por acto. Solo tiene lo que prefiere.";
+$("sub").textContent = `Semilla ${X.semilla}, ${N(X.pasos)} pasos. La misma red, el candidato a la próxima versión, sin mirar adelante y mirando ocho pasos. Las dos vidas grabadas son idénticas a las medidas.`;
+$("fuente").textContent = `Son dos vidas enteras y reales, de diseño: la pieza todavía no está confirmada. Cada paso se comparó con el núcleo: acto, spikes, sinapsis, energía y valor. «Mirando, al final» es el primer intento después del paso 40 000 que come todo y en el que mirar le cambió el acto con el perseguidor a dos pasos o menos: está elegido para ver cómo actúa, no para mostrar cuánto gana. El de la otra es el primero que empieza después del paso 40 000.`.replace(/(\d) (?=\d{3})/g, "$1\u202f");
+{ const t = el("table"), r = el("tr"), a = X.sin.cuenta, b = X.con.cuenta; ["", "Sin mirar", "Mirando"].forEach(x => r.append(el("th", x))); t.append(r); [["No se aleja", a["no se aleja"], b["no se aleja"]], ["Intentos en que come todo", a.come, b.come], ["Intentos en que la atrapan", a.atrapa, b.atrapa]].forEach(([n, x, y]) => { const f = el("tr"); f.append(el("td", n), el("td", pc(x)), el("td", pc(y))); t.append(f); }); $("cifras").append(t); $("cpie").textContent = `Mirar le cambia el acto preferido en ${pc(b.cambia)} de esos momentos. Por lo que aprendió sin mirar, su preferencia no la alejaba en ${pc(b["no se alejaba"])}; contando lo que anuncia, en ${pc(b["no se aleja, prefiere"])}.`; }
+V.forEach(([n, v], k) => { const b = el("button", n); b.append(el("small", FIN[v.fin])); b.onclick = () => { parar(); ventana(k); }; $("ventanas").append(b); });
+(X.lectura || []).forEach(([x, k, j]) => { const l = el("li"); l.append(el("p", x.replace(/(\d) (?=\d{3})/g, "$1\u202f").replace(/ %/g, "\u00a0%"))); if (k != null) { const b = el("button", "Verlo"); b.onclick = () => { parar(); ventana(k, j); $("paso_").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }; l.append(b); } $("lectura").append(l); });
+$("va").onclick = () => anda ? parar() : andar(); $("atras").onclick = () => { parar(); ir_(i - 1); }; $("adel").onclick = () => { parar(); ir_(i + 1); }; $("ini").onclick = () => { parar(); ir_(0); }; $("fin").onclick = () => { parar(); ir_(1e9); }; $("r").oninput = e => { parar(); ir_(+e.target.value); };
+const oscuro = () => document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "oscuro" : matchMedia("(prefers-color-scheme: dark)").matches, todo = () => { curva(); sabe(); dibujar(); }, repinta = () => { colores(); $("tema").textContent = oscuro() ? "Claro" : "Oscuro"; todo(); };
+$("tema").onclick = () => { document.documentElement.dataset.tema = oscuro() ? "claro" : "oscuro"; repinta(); }; matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repinta);
+let ancho = innerWidth; addEventListener("resize", () => { if (innerWidth !== ancho) { ancho = innerWidth; todo(); } });
+colores(); ventana(0, X.paso); repinta();
+</script>
+</body>
+</html>
