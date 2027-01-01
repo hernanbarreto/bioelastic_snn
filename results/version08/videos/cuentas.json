@@ -138,5 +138,103 @@
     0
    ]
   ]
+ },
+ "retencion": {
+  "semilla": 517467,
+  "archivo": "retencion_v080_s517467.mp4",
+  "segundos": 55.0,
+  "etapas": [
+   [
+    "CartPole, inicio",
+    0,
+    13
+   ],
+   [
+    "CartPole, dominado",
+    5,
+    0
+   ],
+   [
+    "Pong",
+    4,
+    0
+   ],
+   [
+    "Pong, nivel 8",
+    10,
+    0
+   ],
+   [
+    "Regreso a CartPole",
+    15,
+    0
+   ]
+  ]
+ },
+ "acrobot": {
+  "semilla": 517885,
+  "archivo": "acrobot_v080_s517885.mp4",
+  "segundos": 55.6,
+  "etapas": [
+   [
+    "Inicio",
+    0,
+    0
+   ],
+   [
+    "Aprendizaje",
+    1,
+    0
+   ],
+   [
+    "Dominado",
+    20,
+    0
+   ]
+  ]
+ },
+ "mountaincar": {
+  "semilla": 517987,
+  "archivo": "mountaincar_v080_s517987.mp4",
+  "segundos": 53.4,
+  "etapas": [
+   [
+    "Inicio",
+    0,
+    2
+   ],
+   [
+    "Aprendizaje",
+    1,
+    1
+   ],
+   [
+    "Dominado",
+    28,
+    0
+   ]
+  ]
+ },
+ "atrapar": {
+  "semilla": 518307,
+  "archivo": "atrapar_v080_s518307.mp4",
+  "segundos": 54.0,
+  "etapas": [
+   [
+    "Inicio",
+    1,
+    4
+   ],
+   [
+    "Aprendizaje",
+    3,
+    2
+   ],
+   [
+    "Dominado",
+    50,
+    0
+   ]
+  ]
  }
 }
