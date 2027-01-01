@@ -42,6 +42,12 @@
   "leyenda": "Atrapar, sin aviso. Al invertirse, 25 aciertos y 0 fallos; al volver, 25 y 0."
  },
  {
+  "juego": "elegir",
+  "titulo": "Elegir qué sirve",
+  "semilla": 519148,
+  "leyenda": "Vivió Atrapar y después Esquivar, que pide lo contrario. Llega a Atrapar en líneas nuevas: 13 aciertos y 17 fallos; lo domina en 198 intentos."
+ },
+ {
   "juego": "vuelta",
   "titulo": "Vuelven los tres juegos",
   "semilla": 500016,

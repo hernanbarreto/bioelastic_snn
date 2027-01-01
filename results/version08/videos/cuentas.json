@@ -322,5 +322,32 @@
     6
    ]
   ]
+ },
+ "elegir": {
+  "semilla": 519148,
+  "archivo": "elegir_v080_s519148.mp4",
+  "segundos": 58.5,
+  "etapas": [
+   [
+    "Atrapar, dominado",
+    10,
+    0
+   ],
+   [
+    "Esquivar, dominado",
+    10,
+    0
+   ],
+   [
+    "Atrapar, líneas nuevas",
+    13,
+    17
+   ],
+   [
+    "Líneas nuevas, dominado",
+    15,
+    0
+   ]
+  ]
  }
 }
