@@ -176,3 +176,25 @@
 14:11 CORRE adelante-w4
 14:16 ESPERA invierte08
 14:20 ESPERA adelante-w4b
+14:22 ESPERA cuna_porque
+14:22 FIN adelante-w4 (0)
+14:22 CORRE adelante-brk
+14:23 CORRE grupo
+14:23 ESPERA tren_ajuste
+14:24 ESPERA tren_red
+14:25 ESPERA adelante-w4
+14:31 ESPERA a5b7_corredor_busca
+14:35 FIN grupo (0)
+14:35 CORRE grupo_igualdad
+14:35 FIN grupo_igualdad (1)
+14:35 ESPERA grupo
+14:35 CORRE a5b7_examen_siete
+14:37 FIN a5b7_examen_siete (0)
+14:37 CORRE cuna_historias
+14:39 ESPERA a5b7_no_rama_vacia
+14:48 ESPERA grupo_igualdad
+14:55 FIN cuna_historias (0)
+14:55 CORRE invierte08
+14:55 ESPERA e2_igual1
+14:55 ESPERA e2_igual2
+14:55 ESPERA e2_igual3
