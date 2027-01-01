@@ -271,3 +271,5 @@
 17:20 FIN a5b7_corredor_busca (0)
 17:20 CORRE a5b7_nuevo_asentado
 17:21 ESPERA tren_sacude
+17:24 ESPERA w4_muertes1
+17:24 ESPERA w4_muertes2
