@@ -143,3 +143,16 @@
 13:21 FIN pongE_d (0)
 13:21 ADELANTADO pongE listo
 13:21 CORRE a5b7_con_duda
+13:25 ESPERA cuna_traza
+13:33 FIN a5b7_con_duda (0)
+13:33 CORRE v080_ver3
+13:37 FIN v080_ver3 (0)
+13:37 ESPERA v080_video
+13:37 CORRE v080_ver4
+13:48 ESPERA cuna_traza
+13:48 CORRE cuna_traza
+13:49 ESPERA v080_ver4
+13:49 ESPERA v080_ver5
+13:49 ESPERA v080_video
+13:49 ESPERA invertir_w4
+13:49 ESPERA a5b7_corredor
