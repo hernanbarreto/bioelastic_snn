@@ -1,11 +1,12 @@
-"""La cuna: mientras nunca supo nada, de dos actos opuestos el que menos usó recibe un empujón (cuna de cerebro.py), sobre el candidato (QMSAVC y despierta).
+"""La cuna (cuna de cerebro.py), segunda forma: al nacer y mientras vive a pérdida, la red empuja hacia los actos que menos usó; sobre el candidato que sigue.
 
     BIOELASTIC_NUCLEO=1 python experiments/exp_cuna.py correr|leer|ampliar|conjunto mundo,... [brazo,...] [desde hasta] [carpeta]
 
-Brazos: sale (el candidato), cuna (con el empujón), todos (el control: empuja parejo los tres actos), vieja y vieja_cuna (la 0.7.0 sin y con el empujón).
+Brazos: sale (el candidato), cuna (con ella), vieja y vieja_cuna (la 0.7.0 sin y con ella). La primera forma empujaba hasta la primera vez que lo que sabía
+alcanzaba, entre actos opuestos o entre todos: destrababa Acrobot y dañaba Atrapar con viento (commit 71247d5c, cuna_criterios.json; registro 6.45).
 Mundos: los de diag_memoria.py; acrobot, con lo que le costó cada llegada en la vida entera; atrapar_viento, el caso difícil: el viento corre la paleta a
-la izquierda un paso de cada dos, y hay que ir a la derecha muchas más veces que a la izquierda; w4, donde no hay actos opuestos y nada cambia.
-Una vida por archivo; retoma. Sin semillas ni carpeta, lo preinscripto en cuna_criterios.json, y se lee solo completo.
+la izquierda un paso de cada dos, y hay que ir a la derecha muchas más veces que a la izquierda; w4.
+Una vida por archivo; retoma. Sin semillas ni carpeta, lo preinscripto en cuna2_criterios.json, y se lee solo completo.
 """
 from __future__ import annotations
 
@@ -19,10 +20,10 @@ import exp_version07 as V
 import numpy as np
 
 RAIZ, X, L = D.J.N.RAIZ, V.X, D.J.L
-F_CR = RAIZ / "experiments" / "cuna_criterios.json"
+F_CR = RAIZ / "experiments" / "cuna2_criterios.json"
 CR = json.loads(F_CR.read_text()) if F_CR.exists() else {}
 SALE, VIEJA = X.CONDICIONES["cu_QMSAVCD"], X.CONDICIONES["hr_todo"]
-B = {"sale": SALE, "cuna": {**SALE, "cuna": "opuestos"}, "todos": {**SALE, "cuna": "todos"}, "vieja": VIEJA, "vieja_cuna": {**VIEJA, "cuna": "opuestos"}}
+B = {"sale": SALE, "cuna": {**SALE, "cuna": True}, "vieja": VIEJA, "vieja_cuna": {**VIEJA, "cuna": True}}
 D.brazo = D.J.brazo = V.A.brazo = V.A.J.brazo = lambda b: dict(B[b])
 MALAS = ("trabada", "pasos_por_llegada", "fallos", "fallos_10000", "alcanza", "domina", "gasto", "muere", "muere_temprano", "muere_al_destete", "falla_despues")
 
@@ -62,7 +63,7 @@ def leer(m: str, bs: list, S, sal, parcial: bool) -> None:
         raise SystemExit(f"{m}: falta completar la tanda {({b: len(r) for b, r in R.items()})}")
     S = [s for s in S if all(s in r for r in R.values())]
     print(f"\n== {m}, {len(S)} vidas por brazo; {bs[0]} es la base. Entre corchetes, 97.5 %; * excluye el 0; E: lo que falla crece la mitad o más")
-    for a0, b in [(bs[0], b) for b in bs[1:]] + [(b, "cuna") for b in bs if b == "todos"]:
+    for a0, b in [(bs[0], b) for b in bs[1:]]:
         print(f"-- {b} contra {a0}: {sum(R[b][s] == R[a0][s] for s in S)} vidas idénticas")
         for k in R[b][S[0]]:
             v, w = (np.array([R[q][s].get(k, np.nan) for s in S], float) for q in (a0, b))
@@ -89,9 +90,9 @@ if __name__ == "__main__":
         bs_ = sys.argv[3].split(",") if len(sys.argv) > 3 else q["brazos"]
         S_ = range(int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else range(*q["semillas"])
         if sys.argv[1] == "ampliar":                     # la segunda mirada: la tanda y su ampliación juntas
-            correr(m_, q["brazos"], range(*q["ampliacion"]), RAIZ / "results" / "cuna")
+            correr(m_, q["brazos"], range(*q["ampliacion"]), RAIZ / "results" / "cuna2")
             continue
         if sys.argv[1] == "conjunto":
             S_ = [*S_, *range(*q["ampliacion"])]
-        sal_ = C.Path(sys.argv[6]) if len(sys.argv) > 6 else RAIZ / "results" / "cuna"
+        sal_ = C.Path(sys.argv[6]) if len(sys.argv) > 6 else RAIZ / "results" / "cuna2"
         correr(m_, bs_, S_, sal_) if sys.argv[1] == "correr" else leer(m_, bs_, S_, sal_, len(sys.argv) > 6)

@@ -107,8 +107,8 @@ pub struct ConfCerebro {
     pub marco_onda: usize,
     /// Cuánto empuja a hacer lo que todavía no sabe a dónde lleva (marco.rs, averiguar).
     pub averigua: f64,
-    /// Mientras nunca supo nada, empuja al acto que menos usó: de cada par de «opuestos», o entre «todos» (el control). Vacío: nada.
-    pub cuna: String,
+    /// Al nacer, y mientras vive a pérdida, empuja a los actos que menos usó.
+    pub cuna: bool,
     /// Control: coordenadas sorteadas al nacer, que no aprenden.
     #[serde(default)]
     pub marco_azar: bool,
@@ -485,6 +485,8 @@ pub struct Cerebro {
     debe: Vec<f64>,
     /// Cuántas veces hizo cada acto en su vida.
     usos: Vec<f64>,
+    /// El balance de los últimos tau pasos, mientras dura la cuna.
+    vive: f64,
     pub(crate) pi: Vec<f64>,
 }
 
@@ -829,6 +831,7 @@ impl Cerebro {
             va: 0,
             debe: vec![0.0; n_acc],
             usos: vec![0.0; n_acc],
+            vive: 0.0,
             pi: vec![0.0; n_acc],
             red,
             g,
@@ -1802,18 +1805,16 @@ impl Cerebro {
 
     /// El empujón de la cuna (`cuna` de cerebro.py).
     fn mecer(&mut self) {
-        let q = |n: f64| (n + 1.0).ln();
-        if self.c.cuna == "todos" {
-            let media = self.usos.iter().fold(0.0, |s, n| s + q(*n)) / self.n_acc as f64;
-            for (l, n) in self.logit.iter_mut().zip(&self.usos) {
-                *l += media - q(*n);
-            }
+        self.vive += (self.balance - self.vive) / self.c.tau;
+        if self.vive > 0.0 {
+            self.c.cuna = false; // ya vive de lo que hace
             return;
         }
-        for &[a, b] in &self.c.marco_ejes {
-            let d = 0.5 * (q(self.usos[a]) - q(self.usos[b]));
-            self.logit[a] -= d;
-            self.logit[b] += d;
+        let falta = (-self.c.tau * self.balance / self.g.E_eq).clamp(0.0, 1.0);
+        let q = |n: f64| (n + 1.0).ln();
+        let media = self.usos.iter().fold(0.0, |s, n| s + q(*n)) / self.n_acc as f64;
+        for (l, n) in self.logit.iter_mut().zip(&self.usos) {
+            *l += (media - q(*n)) * falta;
         }
     }
 
@@ -1870,7 +1871,7 @@ impl Cerebro {
         if let Some(m) = self.ejes.as_ref().filter(|m| m.averigua > 0.0) {
             m.averiguar(&mut self.logit);
         }
-        if !self.c.cuna.is_empty() && self.suf.as_ref().is_some_and(|s| s.cambios.is_empty()) {
+        if self.c.cuna && self.suf.as_ref().is_some_and(|s| s.cambios.is_empty()) {
             self.mecer();
         }
         if self.expl.is_some() {

@@ -1,4 +1,4 @@
-"""La cuna (cuna de cerebro.py): mientras nunca supo nada, de dos actos opuestos el que menos usó recibe un empujón. Apagada no hay nada; en Rust, lo mismo que en Python."""
+"""La cuna (cuna de cerebro.py): al nacer y mientras vive a pérdida, empuja hacia los actos que menos usó. Apagada no hay nada; en Rust, lo mismo que en Python."""
 import math
 import sys
 from pathlib import Path
@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
-def _candidato(juego: str, cuna: str = "") -> dict:
+def _candidato(juego: str, cuna: bool = False) -> dict:
     """hr_todo con las piezas del candidato que publica diag_cuerpo.py (QMSAVC y despierta), escritas acá para no prender nada en el entorno."""
     import exp_desafios as X
     k = X.CONDICIONES["hr_todo"]
@@ -19,50 +19,57 @@ def _candidato(juego: str, cuna: str = "") -> dict:
     return X.con_cuerpo({**k, "cuna": cuna} if cuna else k, juego)
 
 
-def _cerebro(cuna: str):
+def _cerebro():
     from bioelastic.mundo import atrapar, juegos, pong
-    pong.VERSIONES["_cuna"] = {**pong.VERSIONES["default"], **_candidato("atrapar", cuna)}
+    pong.VERSIONES["_cuna"] = {**pong.VERSIONES["default"], **_candidato("atrapar", True)}
     try:
         return juegos.AgenteCerebro(atrapar.Interfaz(), 3, "_cuna").red
     finally:
         del pong.VERSIONES["_cuna"]
 
 
-def test_empuja_al_opuesto_menos_usado_y_parejos_nada():
-    c, z = _cerebro("opuestos"), np.zeros(3)
-    c.usos[:] = (5.0, 90.0, 5.0)                            # quieta casi siempre, pero parejos entre ellos
+def test_empuja_a_lo_menos_usado_por_lo_que_le_falta():
+    c, z = _cerebro(), np.zeros(3)
+    c.usos[:], c.balance = (9.0, 99.0, 9.0), -1.0           # pierde mucho: la falta es entera
     c._mecer(z)
-    assert z.tolist() == [0.0, 0.0, 0.0]
-    c.usos[:] = (99.0, 0.0, 9.0)
+    assert z.sum() == pytest.approx(0.0) and z[0] == z[2] == pytest.approx(math.log(10.0) / 3) and z[1] < 0.0
+    c.balance, z = -0.5 * c.g.E_eq / c.tau, np.zeros(3)      # pierde la mitad: empuja la mitad
     c._mecer(z)
-    assert z[1] == 0.0 and z[2] == -z[0] == pytest.approx(0.5 * math.log(10.0))
-
-
-def test_el_control_empuja_los_tres():
-    c, z = _cerebro("todos"), np.zeros(3)
-    c.usos[:] = (9.0, 99.0, 9.0)
+    assert z[0] == pytest.approx(math.log(10.0) / 6)
+    c.usos[:], z = (7.0, 7.0, 7.0), np.zeros(3)
     c._mecer(z)
-    assert z.sum() == pytest.approx(0.0) and z[0] == z[2] > 0.0 > z[1]
+    assert np.allclose(z, 0.0)
 
 
-def test_lo_que_pide_y_donde_no_hay_opuestos_no_existe():
-    import exp_desafios as X
-    assert "cuna" not in X.con_cuerpo({**X.CONDICIONES["hr_todo"], "cuna": "opuestos"}, "w4")
-    for mal in ({"cuna": "opuestos", "suficiencia": None, "ramas": 0}, {"cuna": "otra"}):
-        from bioelastic.mundo.cerebro import CerebroTasas
-        from bioelastic.mundo.genoma import Genoma
-        with pytest.raises(ValueError):
-            CerebroTasas(4, 3, Genoma.defecto(), np.random.default_rng(0), **mal)
+def test_termina_para_siempre_cuando_vive_de_lo_que_hace():
+    c, z = _cerebro(), np.zeros(3)
+    c.usos[:], c.balance = (0.0, 50.0, 0.0), 0.01
+    c._mecer(z)
+    assert not c.cuna and z.tolist() == [0.0, 0.0, 0.0]
 
 
-@pytest.mark.parametrize("juego, semilla, cuna, viento, pasos", (("acrobot", 21, "opuestos", 0, 3000), ("acrobot", 21, "todos", 0, 2000), ("atrapar", 166013, "opuestos", 2, 6000), ("atrapar", 21, "", 2, 2000)))
+def test_pide_la_suficiencia():
+    from bioelastic.mundo.cerebro import CerebroTasas
+    from bioelastic.mundo.genoma import Genoma
+    with pytest.raises(ValueError):
+        CerebroTasas(4, 3, Genoma.defecto(), np.random.default_rng(0), cuna=True, suficiencia=None, ramas=0)
+
+
+@pytest.mark.parametrize("juego, semilla, cuna, viento, pasos", (("acrobot", 21, True, 0, 4000), ("atrapar", 166013, True, 2, 7000), ("atrapar", 21, False, 2, 2000)))
 def test_igual_en_el_nucleo(juego, semilla, cuna, viento, pasos):
     P = pytest.importorskip("test_nucleo_tasas")
     from bioelastic.mundo import atrapar
     red, _, r = P._comparar(juego, semilla, pasos, _candidato(juego, cuna), atrapar.ConfigAtrapar(viento=viento) if viento else None)
     assert red.usos.sum() == pasos
-    if pasos == 6000:
-        assert r["suficiencia"]["cambios"], "la vida tiene que pasar por el final de la cuna"
+    if pasos == 7000:
+        assert not red.cuna, "la vida tiene que pasar por el final de la cuna"
+
+
+def test_igual_en_varios_juegos_seguidos(monkeypatch):
+    P, V = pytest.importorskip("test_nucleo_tasas"), pytest.importorskip("test_version07")
+    X, C = V._corto()
+    monkeypatch.setitem(X.CONDICIONES, "_cuna", _candidato("atrapar", True))
+    assert P.nucleo and V._vida(X.vivir("corto", "_cuna", 5, C)) == V._vida(X.vivir_nucleo("corto", "_cuna", 5, C))
 
 
 def test_el_viento_corre_la_paleta_un_paso_de_cada_dos():
