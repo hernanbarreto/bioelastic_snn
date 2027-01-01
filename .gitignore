@@ -23,3 +23,4 @@ results/juegos/*/maestria/*/*.pkl
 results/juegos/*/videos/calibracion/
 results/juegos/*/videos/registros/piloto_*
 results/galeria/.hecho_*
+results/version08/videos/registros/
