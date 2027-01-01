@@ -1,30 +1,70 @@
-{"L":[],"N":{"borra juntas por rama":3.0,"en examen":682.0},"s":380000}
-{"L":[],"N":{"borra juntas por practica":3.0,"borra juntas por rama":11.0,"en examen":9054.0,"practicas":2.0},"s":380001}
-{"L":[],"N":{"borra juntas por practica":2.0,"borra juntas por rama":3.0,"en examen":9762.0,"practicas":2.0},"s":380002}
-{"L":[],"N":{"borra juntas por rama":18.0,"en examen":12660.0},"s":380003}
-{"L":[],"N":{"borra juntas por practica":2.0,"borra juntas por rama":6.0,"en examen":6975.0,"practicas":1.0},"s":380004}
-{"L":[],"N":{"borra juntas por rama":4.0,"en examen":3907.0},"s":380005}
-{"L":[],"N":{"borra juntas por practica":2.0,"borra juntas por rama":5.0,"en examen":8460.0,"practicas":2.0},"s":380006}
-{"L":[],"N":{"borra juntas por practica":2.0,"borra juntas por rama":4.0,"en examen":522.0,"practicas":2.0},"s":380007}
-{"L":[],"N":{"borra juntas por practica":2.0,"borra juntas por rama":5.0,"en examen":9548.0,"practicas":2.0},"s":380008}
-{"L":[],"N":{"borra juntas por rama":10.0,"en examen":8231.0},"s":380009}
-{"L":[],"N":{"borra juntas por practica":2.0,"borra juntas por rama":9.0,"en examen":5615.0,"practicas":2.0},"s":380010}
-{"L":[],"N":{"borra juntas por practica":2.0,"borra juntas por rama":5.0,"en examen":14452.0,"practicas":2.0},"s":380011}
-{"L":[],"N":{"borra juntas por practica":1.0,"borra juntas por rama":8.0,"en examen":8017.0,"practicas":1.0},"s":380012}
-{"L":[],"N":{"borra juntas por practica":2.0,"borra juntas por rama":7.0,"en examen":2124.0,"practicas":2.0},"s":380013}
-{"L":[],"N":{"borra juntas por practica":2.0,"borra juntas por rama":13.0,"en examen":8849.0,"practicas":2.0},"s":380014}
-{"L":[],"N":{"borra juntas por practica":7.0,"borra juntas por rama":3.0,"en examen":626.0,"esperas perdidas":2.0,"practica antes de su espera":1.0,"practicas":4.0},"s":380015}
-{"L":[],"N":{"borra juntas por practica":2.0,"borra juntas por rama":3.0,"en examen":528.0,"practicas":1.0},"s":380016}
-{"L":[],"N":{"borra juntas por practica":6.0,"borra juntas por rama":3.0,"en examen":9439.0,"esperas perdidas":1.0,"practica antes de su espera":1.0,"practicas":4.0},"s":380017}
-{"L":[],"N":{"abre en pleno examen":1.0,"borra juntas por practica":2.0,"borra juntas por rama":7.0,"en examen":10620.0,"examen sobre una serena":8203.0,"practicas":1.0},"s":380018}
-{"L":[],"N":{"borra juntas por rama":30.0,"en examen":9384.0},"s":380019}
-{"L":[],"N":{"borra juntas por practica":2.0,"borra juntas por rama":5.0,"en examen":13333.0,"practicas":1.0},"s":380020}
-{"L":[],"N":{"borra juntas por practica":3.0,"borra juntas por rama":7.0,"en examen":11749.0,"esperas perdidas":1.0,"practica antes de su espera":1.0,"practicas":2.0},"s":380021}
-{"L":[],"N":{"borra juntas por practica":1.0,"borra juntas por rama":12.0,"en examen":10267.0,"practicas":1.0},"s":380022}
-{"L":[],"N":{"borra juntas por practica":2.0,"borra juntas por rama":3.0,"en examen":9483.0,"practicas":2.0},"s":380023}
-{"L":[],"N":{"borra juntas por rama":5.0,"en examen":2981.0},"s":380024}
-{"L":[],"N":{"borra juntas por rama":5.0,"en examen":18693.0},"s":380025}
-{"L":[],"N":{"borra juntas por rama":3.0,"en examen":5343.0},"s":380026}
-{"L":[],"N":{"borra juntas por rama":5.0,"en examen":6734.0},"s":380027}
-{"L":[],"N":{"borra juntas por rama":14.0,"en examen":14741.0},"s":380028}
-{"L":[],"N":{"borra juntas por practica":2.0,"borra juntas por rama":5.0,"en examen":2472.0,"practicas":2.0},"s":380029}
+{"L":["nueva 21981 cobrado 0.688 desconocido 0.877"],"N":{"borra juntas por rama":3.0,"en examen":2053.0},"s":380032}
+{"L":["nueva 22446 cobrado 0.527 desconocido 0.870"],"N":{"abre en pleno examen":1.0,"borra juntas por practica":2.0,"borra juntas por rama":5.0,"en examen":3593.0,"examen sobre una que no es serena":96.0,"practicas":2.0},"s":380045}
+{"L":["nueva 22332 cobrado 0.688 desconocido 0.869"],"N":{"borra juntas por rama":5.0,"en examen":235.0},"s":380073}
+{"L":["nueva 22899 cobrado 0.688 desconocido 0.880","nueva 39079 cobrado 0.590 desconocido 0.793","nueva 67191 cobrado 0.508 desconocido 0.778"],"N":{"borra juntas por practica":1.0,"borra juntas por rama":16.0,"en examen":15396.0,"practicas":1.0},"s":380087}
+{"L":["nueva 22885 cobrado 0.616 desconocido 0.867"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":5.0,"en examen":14431.0,"practicas":2.0},"s":380030}
+{"L":["nueva 22620 cobrado 0.688 desconocido 0.874"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":3.0,"en examen":494.0,"practicas":2.0},"s":380031}
+{"L":["nueva 23745 cobrado 0.688 desconocido 0.869"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":3.0,"en examen":3457.0,"practicas":2.0},"s":380033}
+{"L":["nueva 22247 cobrado 0.602 desconocido 0.864"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":5.0,"en examen":6526.0,"practicas":2.0},"s":380034}
+{"L":["nueva 23680 cobrado 0.592 desconocido 0.865"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":5.0,"en examen":2674.0,"practicas":2.0},"s":380035}
+{"L":["nueva 22473 cobrado 0.527 desconocido 0.875"],"N":{"abre en pleno examen":2.0,"borra juntas por practica":2.0,"borra juntas por rama":5.0,"en examen":27879.0,"examen sobre una que no es serena":15006.0,"practicas":2.0},"s":380036}
+{"L":["nueva 22962 cobrado 0.688 desconocido 0.872"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":3.0,"en examen":8359.0,"practicas":2.0},"s":380037}
+{"L":["nueva 22035 cobrado 0.688 desconocido 0.878"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":3.0,"en examen":8973.0,"practicas":2.0},"s":380038}
+{"L":["nueva 23184 cobrado 0.499 desconocido 0.868"],"N":{"borra juntas por rama":7.0,"en examen":1665.0},"s":380039}
+{"L":["nueva 22410 cobrado 0.521 desconocido 0.877"],"N":{"borra juntas por rama":4.0,"en examen":548.0},"s":380040}
+{"L":["nueva 23097 cobrado 0.688 desconocido 0.877"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":3.0,"en examen":9745.0,"practicas":2.0},"s":380041}
+{"L":["nueva 22539 cobrado 0.688 desconocido 0.877"],"N":{"borra juntas por practica":5.0,"borra juntas por rama":3.0,"en examen":9430.0,"practicas":4.0},"s":380042}
+{"L":["nueva 21901 cobrado 0.643 desconocido 0.871"],"N":{"abre en pleno examen":1.0,"borra juntas por rama":5.0,"en examen":23059.0,"examen sobre una que no es serena":154.0},"s":380043}
+{"L":["nueva 23188 cobrado 0.487 desconocido 0.866"],"N":{"abre en pleno examen":1.0,"borra juntas por rama":6.0,"en examen":5123.0,"examen sobre una que no es serena":235.0},"s":380044}
+{"L":["nueva 22467 cobrado 0.688 desconocido 0.880"],"N":{"borra juntas por rama":3.0,"en examen":20557.0},"s":380046}
+{"L":["nueva 22232 cobrado 0.513 desconocido 0.867"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":5.0,"en examen":11732.0,"practicas":1.0},"s":380047}
+{"L":["nueva 22764 cobrado 0.688 desconocido 0.875","nueva 41457 cobrado 0.589 desconocido 0.784","nueva 52537 cobrado 0.377 desconocido 0.778"],"N":{"borra juntas por practica":3.0,"borra juntas por rama":10.0,"en examen":4807.0,"practicas":3.0},"s":380048}
+{"L":["nueva 22991 cobrado 0.492 desconocido 0.868"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":5.0,"en examen":11277.0,"practicas":2.0},"s":380049}
+{"L":["nueva 22053 cobrado 0.688 desconocido 0.874","nueva 22482 cobrado 0.653 desconocido 0.864","nueva 54378 cobrado 0.483 desconocido 0.774"],"N":{"abre en pleno examen":3.0,"borra juntas por practica":2.0,"borra juntas por rama":10.0,"en examen":9336.0,"examen sobre una que no es serena":15434.0,"practicas":2.0},"s":380050}
+{"L":["nueva 22494 cobrado 0.688 desconocido 0.875","nueva 59233 cobrado 0.625 desconocido 0.785"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":6.0,"en examen":15397.0,"practicas":2.0},"s":380051}
+{"L":["nueva 24013 cobrado 0.560 desconocido 0.857","nueva 28208 cobrado 0.470 desconocido 0.814"],"N":{"borra juntas por rama":7.0,"en examen":2432.0},"s":380052}
+{"L":["nueva 22332 cobrado 0.688 desconocido 0.868"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":3.0,"en examen":3182.0,"practicas":2.0},"s":380053}
+{"L":["nueva 22539 cobrado 0.688 desconocido 0.868"],"N":{"borra juntas por rama":6.0,"en examen":1468.0},"s":380054}
+{"L":["nueva 23898 cobrado 0.649 desconocido 0.865"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":5.0,"en examen":10350.0,"practicas":2.0},"s":380055}
+{"L":["nueva 23374 cobrado 0.574 desconocido 0.866","nueva 26989 cobrado 0.481 desconocido 0.825"],"N":{"abre en pleno examen":3.0,"borra juntas por rama":11.0,"en examen":3209.0,"examen sobre una que no es serena":25602.0},"s":380056}
+{"L":["nueva 24061 cobrado 0.651 desconocido 0.861"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":4.0,"en examen":2272.0,"practicas":2.0},"s":380057}
+{"L":["nueva 22242 cobrado 0.688 desconocido 0.879","nueva 48571 cobrado 0.358 desconocido 0.794"],"N":{"abre en pleno examen":1.0,"borra juntas por practica":4.0,"borra juntas por rama":9.0,"en examen":17893.0,"esperas perdidas":1.0,"examen sobre una que no es serena":15211.0,"practicas":3.0},"s":380058}
+{"L":["nueva 22809 cobrado 0.531 desconocido 0.872"],"N":{"borra juntas por rama":7.0,"en examen":23317.0},"s":380059}
+{"L":["nueva 23196 cobrado 0.689 desconocido 0.876"],"N":{"borra juntas por rama":3.0,"en examen":6081.0},"s":380060}
+{"L":["nueva 22509 cobrado 0.506 desconocido 0.870"],"N":{"abre en pleno examen":10.0,"borra juntas por practica":1.0,"borra juntas por rama":16.0,"en examen":13800.0,"examen sobre una que no es serena":16070.0,"practicas":1.0},"s":380061}
+{"L":["nueva 23034 cobrado 0.688 desconocido 0.877"],"N":{"borra juntas por rama":5.0,"en examen":9363.0},"s":380062}
+{"L":["nueva 22053 cobrado 0.688 desconocido 0.878"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":3.0,"en examen":9734.0,"practicas":2.0},"s":380063}
+{"L":["nueva 22071 cobrado 0.608 desconocido 0.866"],"N":{"borra juntas por rama":7.0,"en examen":2223.0},"s":380064}
+{"L":["nueva 23552 cobrado 0.511 desconocido 0.869"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":14.0,"en examen":8742.0,"practicas":2.0},"s":380065}
+{"L":["nueva 22008 cobrado 0.688 desconocido 0.880"],"N":{"borra juntas por practica":3.0,"borra juntas por rama":3.0,"en examen":9503.0,"practicas":2.0},"s":380066}
+{"L":["nueva 22463 cobrado 0.641 desconocido 0.864"],"N":{"borra juntas por rama":8.0,"en examen":24756.0},"s":380067}
+{"L":["nueva 24487 cobrado 0.497 desconocido 0.865"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":9.0,"en examen":8732.0,"practicas":2.0},"s":380068}
+{"L":["nueva 22896 cobrado 0.503 desconocido 0.871"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":6.0,"en examen":6473.0,"practicas":2.0},"s":380069}
+{"L":["nueva 22232 cobrado 0.585 desconocido 0.865"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":38.0,"en examen":8695.0,"practicas":2.0},"s":380070}
+{"L":["nueva 22341 cobrado 0.688 desconocido 0.878"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":7.0,"en examen":15960.0,"practicas":2.0},"s":380071}
+{"L":["nueva 23506 cobrado 0.649 desconocido 0.857"],"N":{"borra juntas por rama":16.0,"en examen":783.0},"s":380072}
+{"L":["nueva 22422 cobrado 0.688 desconocido 0.876"],"N":{"borra juntas por rama":3.0,"en examen":1340.0},"s":380074}
+{"L":["nueva 24276 cobrado 0.688 desconocido 0.873","nueva 40567 cobrado 0.634 desconocido 0.787"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":4.0,"en examen":579.0,"practicas":2.0},"s":380075}
+{"L":["nueva 23012 cobrado 0.489 desconocido 0.870"],"N":{"abre en pleno examen":1.0,"borra juntas por rama":7.0,"en examen":9220.0,"examen sobre una que no es serena":221.0},"s":380076}
+{"L":["nueva 22062 cobrado 0.688 desconocido 0.879"],"N":{"borra juntas por rama":3.0,"en examen":9907.0},"s":380077}
+{"L":["nueva 22926 cobrado 0.688 desconocido 0.870"],"N":{"borra juntas por practica":7.0,"borra juntas por rama":3.0,"en examen":781.0,"esperas perdidas":2.0,"practica antes de su espera":1.0,"practicas":4.0},"s":380078}
+{"L":["nueva 23651 cobrado 0.538 desconocido 0.870"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":7.0,"en examen":10494.0,"practicas":2.0},"s":380079}
+{"L":["nueva 22060 cobrado 0.529 desconocido 0.873"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":6.0,"en examen":15112.0,"practicas":2.0},"s":380080}
+{"L":["nueva 22080 cobrado 0.688 desconocido 0.873"],"N":{"borra juntas por practica":3.0,"borra juntas por rama":5.0,"en examen":3992.0,"esperas perdidas":1.0,"practica antes de su espera":1.0,"practicas":2.0},"s":380081}
+{"L":["nueva 21855 cobrado 0.688 desconocido 0.878"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":3.0,"en examen":11262.0,"practicas":1.0},"s":380082}
+{"L":["nueva 24627 cobrado 0.688 desconocido 0.868"],"N":{"borra juntas por rama":3.0,"en examen":8787.0},"s":380083}
+{"L":["nueva 21864 cobrado 0.688 desconocido 0.874"],"N":{"borra juntas por rama":5.0,"en examen":8739.0},"s":380084}
+{"L":["nueva 22404 cobrado 0.688 desconocido 0.877","nueva 37831 cobrado 0.589 desconocido 0.792"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":6.0,"en examen":20720.0,"practicas":2.0},"s":380085}
+{"L":["nueva 22278 cobrado 0.688 desconocido 0.878"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":3.0,"en examen":10494.0,"practicas":2.0},"s":380086}
+{"L":["nueva 22464 cobrado 0.524 desconocido 0.869"],"N":{"borra juntas por rama":5.0,"en examen":4860.0},"s":380088}
+{"L":["nueva 22101 cobrado 0.651 desconocido 0.863"],"N":{"abre en pleno examen":2.0,"borra juntas por practica":2.0,"borra juntas por rama":8.0,"en examen":4595.0,"examen sobre una que no es serena":16058.0,"practicas":1.0},"s":380089}
+{"L":["nueva 22431 cobrado 0.688 desconocido 0.870"],"N":{"borra juntas por practica":3.0,"borra juntas por rama":3.0,"en examen":3405.0,"esperas perdidas":1.0,"practica antes de su espera":1.0,"practicas":2.0},"s":380090}
+{"L":["nueva 22656 cobrado 0.688 desconocido 0.871"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":5.0,"en examen":7324.0,"practicas":2.0},"s":380091}
+{"L":["nueva 22490 cobrado 0.495 desconocido 0.869","nueva 48291 cobrado 0.588 desconocido 0.780"],"N":{"abre en pleno examen":1.0,"borra juntas por practica":2.0,"borra juntas por rama":15.0,"en examen":5931.0,"examen sobre una que no es serena":10.0,"practicas":2.0},"s":380092}
+{"L":["nueva 21902 cobrado 0.520 desconocido 0.869","nueva 23105 cobrado 0.000 desconocido 0.844","nueva 61467 cobrado 0.372 desconocido 0.760","nueva 66581 cobrado 0.455 desconocido 0.742"],"N":{"abre en pleno examen":21.0,"borra juntas por practica":1.0,"borra juntas por rama":32.0,"en examen":14922.0,"examen sobre una que no es serena":12257.0,"practicas":1.0},"s":380093}
+{"L":["nueva 22485 cobrado 0.688 desconocido 0.871"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":3.0,"en examen":1773.0,"practicas":2.0},"s":380094}
+{"L":["nueva 22764 cobrado 0.688 desconocido 0.875"],"N":{"borra juntas por rama":3.0,"en examen":10073.0},"s":380095}
+{"L":["nueva 22574 cobrado 0.648 desconocido 0.865"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":5.0,"en examen":10790.0,"practicas":2.0},"s":380096}
+{"L":["nueva 23349 cobrado 0.688 desconocido 0.874"],"N":{"borra juntas por practica":2.0,"borra juntas por rama":3.0,"en examen":6513.0,"practicas":2.0},"s":380097}
+{"L":["nueva 21990 cobrado 0.688 desconocido 0.875","nueva 59603 cobrado 0.454 desconocido 0.772"],"N":{"borra juntas por practica":1.0,"borra juntas por rama":6.0,"en examen":10039.0,"practicas":1.0},"s":380098}
+{"L":["nueva 22389 cobrado 0.604 desconocido 0.864","nueva 53302 cobrado 0.254 desconocido 0.776"],"N":{"abre en pleno examen":1.0,"borra juntas por practica":2.0,"borra juntas por rama":19.0,"en examen":7445.0,"examen sobre una que no es serena":15567.0,"practicas":2.0},"s":380099}
