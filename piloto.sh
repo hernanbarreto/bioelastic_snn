@@ -1,6 +1,7 @@
 #!/bin/bash
+# Si tu turno no está en turnos_c, mirá turnos_c/.espera: adelantar_c.sh deja pasar a otro y después devuelve todos. NO relances.
 # Carril C: un piloto por vez en toda la máquina, a buena velocidad y por orden de llegada. Uso: piloto.sh NOMBRE comando...   (tandas de 10 a 15 minutos; corta a los 20)
-N=$1; shift; D=/home/claude/control/turnos_c; mkdir -p $D; F=$D/$(date +%s%N)-$$; echo $$ > $F; trap 'rm -f $F' EXIT
+N=$1; shift; D=/home/claude/control/turnos_c; mkdir -p $D; F=$D/$(date +%s%N)-$$; mkdir -p $D/.espera; echo $$ > $D/.espera/t$$ && mv $D/.espera/t$$ $F; trap 'rm -f $F' EXIT
 exec 7>/tmp/piloto.lock
 echo "$(date -u +%H:%M) ESPERA $N" >> /home/claude/control/pilotos.log
 while :; do

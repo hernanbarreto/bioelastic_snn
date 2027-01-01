@@ -20,6 +20,6 @@ Regla: DOS mediciones largas a la vez, no más. Pensar, leer y escribir no ocupa
 | 70 | redes externas en varios juegos | aa3dc | |
 | 80 | MNIST permutado de 17 tareas | a7bef | |
 
-**Carril C, pilotos (desde 2027-01-01 08:35 UTC):** UNO POR VEZ EN TODA LA MÁQUINA, con `/home/claude/control/piloto.sh NOMBRE comando` (espera su turno, corre rápido, corta a los 20 minutos; dividir en tandas de 10 a 15). Nada de pilotos por fuera. Videos y páginas: nice 15, fuera del carril. El tamaño (carril B) cede.
+**Carril C, pilotos (desde 2027-01-01 08:35 UTC):** UNO POR VEZ EN TODA LA MÁQUINA, con `/home/claude/control/piloto.sh NOMBRE comando` (espera su turno, corre rápido, corta a los 20 minutos; dividir en tandas de 10 a 15). Nada de pilotos por fuera. Si falta tu turno en turnos_c, está en turnos_c/.espera (adelantar_c.sh deja pasar a otro y devuelve todos): no relances. Videos y páginas: nice 15, fuera del carril. El tamaño (carril B) cede.
 **Pruebas (pytest):** acá solo el archivo que se toca; la batería completa, en GitHub.
 **Páginas del tomógrafo:** nice 15.
