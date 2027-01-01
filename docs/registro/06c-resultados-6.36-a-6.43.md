@@ -2159,12 +2159,17 @@ No borrar queda descartado: en la secuencia, 30 vidas, Pong fácil después de C
 | Mandos que se dan vuelta cinco veces | 100 | primeros 10 al volver cada uno | 0.957 | **0.984** | +0.028 [0.010, 0.045] |
 | Mandos que se dan vuelta cinco veces | 100 | primeros 40 al volver cada uno | 0.974 | 0.986 | +0.013 [−0.003, 0.029] |
 | Mandos que se dan vuelta cinco veces | 100 | examen final, mandos derechos | 0.938 | **0.992** | +0.054 [0.012, 0.096] |
+| El cuerpo queda invertido | 100 | primeros 40 al invertirse | 0.963 | **0.984** | +0.021 [0.008, 0.035] |
+| El cuerpo queda invertido | 100 | Pong nuevo, primeros 40 | 0.845 | 0.866 | +0.021 [−0.011, 0.053] |
+| El cuerpo queda invertido | 100 | pasos en dominar Pong | 8 038 | 8 337 | +299 [−954, 1 551] |
+| El cuerpo queda invertido | 100 | examen final: Atrapar | 0.763 | **0.926** | +0.163 [0.077, 0.249] |
+| El cuerpo queda invertido | 100 | examen final: Atrapar invertido | 0.978 | **0.995** | +0.017 [0.001, 0.033] |
 
 **Lo que empeora.** En W4 anticipa 0.0013 menos, y las muertes tempranas pasan de 8 a 17 sin que alcance para demostrarlo: 13 son las mismas que tenía QMSAVC y 4 cambian por `vara`. Al volver los tres, el décimo peor examen final de Atrapar baja de 0.60 a 0.48 aunque la media no cambia.
 
 **Las vidas que no notan el cambio.** Por debajo de 0.7 en los primeros 40, sumando los tres cambios de actos, 550 vidas: al cambiar, 8 con la 0.7.0 y 1 con la 0.8.0; al volver, 11 y 2. Con los mandos que se dan vuelta cinco veces cambia de mapa 10.7 veces por vida, contra 6.5 de la 0.7.0: también cree en cambios que no hubo, y se corrige.
 
-**Lo que falta leer:** el cuerpo que queda invertido, secuencia, Acrobot, MountainCar, Atrapar, Buscar, Esquivar, Pong, elegir, cruce, Breakout y quietudes. En Acrobot se declaró antes de medir una pérdida esperada de 2 a 4 % del retorno.
+**Lo que falta leer:** secuencia, Acrobot, MountainCar, Atrapar, Buscar, Esquivar, Pong, elegir, cruce, Breakout y quietudes. En Acrobot se declaró antes de medir una pérdida esperada de 2 a 4 % del retorno.
 
 **El código.** La red confirmada es el default, y `examen=False` (`DEFECTO_070`) devuelve la 0.7.0. Se sacaron las formas descartadas de 6.44 a 6.47; las vidas no cambian (`experiments/verificar_version.py` las corre de nuevo y las compara enteras con las medidas). Sus guiones están en el commit cd5f5145.
 
