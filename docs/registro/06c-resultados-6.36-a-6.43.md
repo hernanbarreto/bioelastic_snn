@@ -2065,3 +2065,53 @@ En Atrapar y MountainCar (20 vidas) y en Acrobot (15) logra lo mismo que hoy. El
 - **Las que todavía se caen en CartPole con el examen anticipado** (60 vidas): 28 caídas en 14 vidas, todas por el borde; 18 practicando, 7 aprendiendo y 3 en reposo sin azar. En 11 vidas el examen no terminó aprobado aunque no fallaba: juntó antes las 65 oportunidades de la vara de siempre, y por ese camino quedaba con azar y practicando.
 - **`cierra`:** si junta eso mientras se examina, también aprobó. **Terminan sin caerse 88 %, contra 77 % sin esto y 10 % en version07** (+78 ± 12 contra version07). Quedan 7 vidas.
 - **La deriva es del azar.** Intentos que llegan a los 500 pasos, distancia al centro, mediana: 0.43 eligiendo lo que prefiere, 0.82 practicando y 0.92 aprendiendo. Se caen en el 0.5, 16 y 27 % de los intentos.
+
+### 6.47 Del examen al candidato: qué se confirmó, qué dañó y qué lo arregla
+
+**QMSAVC (tres piezas, mapa, examen anticipado, `vieron` y `cierra`) se descartó con semillas nuevas** (`experiments/examen_mapa_criterios.json`; contra la 0.7.0, IC del 97.5 %).
+
+| Mundo, 200 pares | Medida | 0.7.0 | QMSAVC | Diferencia |
+|---|---|---|---|---|
+| CartPole | terminan sin caerse | 13 % | **90.5 %** | +77.5 puntos [70.8, 84.2] |
+| Vuelven los tres | Atrapar, primeros 40 | 0.811 | **0.927** | +0.117 [0.068, 0.165] |
+| Orden original | Atrapar después de Pong, primeros 40 | 0.529 | **0.874** | +0.345 [0.282, 0.407] |
+| Orden original | **Pong nuevo, primeros 40** | **0.835** | 0.798 | **−0.037 [−0.064, −0.010], daño por lo escrito** |
+| Familia sin símbolo | **pasos en dominar los tres** | **27 260** | 33 815 | **+6 555 [3 836, 9 275], daño** |
+| Familia con símbolo | **pasos en dominar los tres** | **17 970** | 19 540 | **+1 568 [502, 2 634]** |
+| Acrobot | **retorno** | **−106.8** | −109.1 | **−2.3 [−3.8, −0.9]** |
+
+W4, 3 000 pares: mueren 78 contra 97; anticipa 0.0012 menos [0.0006, 0.0017].
+
+**Las causas y sus arreglos.** Diseño en semillas ya leídas, ± al 97.5 % contra la 0.7.0.
+
+- **Entraba a un juego nuevo dándose por sabida.** Hasta fallar dos veces no aprendía ni probaba. `despierta`: si va a aprender algo que no conoce, deja de darse por sabida. Sola no recupera los primeros 40.
+- **Creía que sus actos habían cambiado en un juego del que no sabía nada.** Unas 3 veces por vida contra 0.8, y cada vez daba vuelta lo recién aprendido. `mide`: en un juego que notó por lo que ve, mide de nuevo cuánto se confunde por azar. Pong nuevo, 200 vidas, unos 29 intentos: de −0.040 ± 0.028 a +0.025 ± 0.024.
+- **Aprobaba el examen antes de saber.** El examen pide fallar mucho menos que en el último bloque, y al empezar ese bloque es muy malo. `vara`: mientras mejora, aprueba solo con 65 oportunidades sin fallar. Familia sin símbolo, 100 vidas: de +2 550 ± 2 500 pasos a −2 600 ± 2 600. Los exámenes que no aprueba cuestan 37 y 33 pasos por juego: no eran la causa.
+- **No notaba un cambio verdadero.** Lo que ningún acto explica tapaba la evidencia hasta veinte vistas después. `limpia`: mira el final más largo que el cambio explica bien. Espejo, 120 vidas, primeros 40 al volver: de 0.935, con 7 vidas por debajo de 0.7, a 0.991 con 1; la 0.7.0, 0.988 con 0.
+
+**La raíz de lo último.** Al abrir una rama, `separa` borra qué líneas son de cosas distintas, y hasta volver a verlo toma por movimiento de la paleta el de la pelota, con el signo cambiado.
+
+| | Espejo, al volver | Contra `limpia` |
+|---|---|---|
+| `limpia` | 0.991 | |
+| no borrar | 0.984 | −0.0073 ± 0.0042 |
+| no anotar lo que no sabe de qué es | 0.981 | −0.0102 ± 0.0057 |
+
+No borrar queda descartado: en la secuencia, 30 vidas, Pong fácil después de CartPole tarda 4 800 pasos más (± 2 700). Para eso se había puesto `separa`.
+
+**No aportan y no entran:** `calla` (no creer en cambios hasta saber; da lo mismo que `mide`), `repetido` (9 vidas de 120 por debajo de 0.7), `junta` (abrir una rama no borra lo que vio hacer a sus actos; igual con y sin ella).
+
+**El candidato** es `cu_ZL`, y se confirma en `experiments/candidato_criterios.json`. En diseño, filas repetidas con la forma final:
+
+| Mundo | n | Medida | 0.7.0 | Candidato |
+|---|---|---|---|---|
+| CartPole | 60 | terminan sin caerse | 10 % | **92 %** (+82 ± 11) |
+| Familia sin símbolo | 100 | pasos en dominar los tres | 26 730 | **24 180** (−2 550 ± 2 500) |
+| Familia sin símbolo | 100 | CartPole al final | 0.709 | **0.941** (+0.233 ± 0.079) |
+| Familia con símbolo | 100 | pasos en dominar los tres | 18 270 | 17 630 (−640 ± 1 200) |
+| Vuelven los tres | 100 | examen final: Atrapar, espejo, Pong | 0.828, 0.583, 0.988 | **0.934, 0.972**, 0.996 |
+| Orden original | 100 | Atrapar después de Pong, primeros 40 | 0.515 | **0.859** (+0.344 ± 0.091) |
+| Espejo | 120 | primeros 40 al cambiar | 0.969 | **0.990** (+0.021 ± 0.011) |
+| Ciclo | 80 | primeros 40 al cambiar | 0.967 | **0.992** (+0.026 ± 0.016) |
+| Dos permutados | 80 | primeros 40 al volver | 0.936 | **0.993** (+0.057 ± 0.045) |
+| **Acrobot** | 30 | **retorno** | **−102.9** | −106.5 (**−3.7 ± 1.7**) |
