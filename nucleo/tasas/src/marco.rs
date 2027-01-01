@@ -97,6 +97,12 @@ impl Ejes {
         })
     }
 
+    /// Las parejas que tiene, atrás y adelante de cada eje.
+    pub fn que_parejas(&self) -> Vec<[usize; 2]> {
+        let k = self.contrario.len();
+        (0..self.d).filter_map(|e| Some([(0..k).find(|a| self.m[a * self.d + e] < 0.0)?, (0..k).find(|a| self.m[a * self.d + e] > 0.0)?])).collect()
+    }
+
     /// Lo que cada rama guarda si las coordenadas no son comunes (marco_rama). `s` y `juntas` son de todas.
     pub fn de_cada_situacion(&mut self) -> ([&mut [f64]; 5], &mut [f64]) {
         ([&mut self.w, &mut self.visto, &mut self.ajeno, &mut self.cambia, &mut self.obedece], &mut self.lenta)

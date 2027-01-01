@@ -417,6 +417,7 @@ pub struct Cerebro {
     aparte: (f64, u64, f64, f64),
     pub con_otra: bool,
     cuna: u32,
+    usos: Vec<f64>,
     /// Mientras nace, la segunda siente su propia cuenta: lo que gastó y lo que ganó ella. La reserva de verdad la cuida la primera.
     pub deuda_otra: Option<(f64, f64)>,
     pub gamma: f64,
@@ -769,6 +770,7 @@ impl Cerebro {
             aparte: (0.0, 0, g.gamma, 0.0),
             con_otra: false,
             cuna: std::env::var("CUNA").ok().and_then(|x| x.parse().ok()).unwrap_or(0),
+            usos: vec![0.0; n_acc],
             deuda_otra: None,
             t_cobro: 0,
             intervalo: 0.0,
@@ -1858,6 +1860,15 @@ impl Cerebro {
                 self.logit[q] = f64::NEG_INFINITY;
             }
         }
+        // o esto (CUNA=2): de dos actos opuestos, el que menos usó recibe un empujón, la razón entre las veces de cada uno. Parejos, no hace nada
+        let nace = self.cuna == 2 && self.suf.as_ref().is_some_and(|s| s.cambios.is_empty());
+        if nace {
+            for [a, b] in self.ejes.as_ref().map_or(Vec::new(), |m| m.que_parejas()) {
+                let d = 0.5 * ((self.usos[a] + 1.0) / (self.usos[b] + 1.0)).ln();
+                self.logit[a] -= d;
+                self.logit[b] += d;
+            }
+        }
         let t = temperatura.max(1e-3);
         for (z, l) in self.pi.iter_mut().zip(&self.logit) {
             *z = l / t;
@@ -1886,6 +1897,7 @@ impl Cerebro {
             }
         }
         assert!(a < self.n_acc, "la probabilidad acumulada no llega a 1");
+        self.usos[a] += 1.0;
         let gl = self.gamma * self.g.lam;
         for (e, f) in self.ec.iter_mut().zip(&self.phi) {
             *e = *e * gl + f;
