@@ -9545,3 +9545,198 @@ breakout cand 519360
 breakout base 519361
 breakout cand 519361
 breakout base 519362
+breakout cand 519362
+breakout base 519363
+breakout cand 519363
+breakout base 519364
+breakout cand 519364
+breakout base 519365
+breakout cand 519365
+breakout base 519366
+breakout cand 519366
+breakout base 519367
+breakout cand 519367
+breakout base 519368
+breakout cand 519368
+breakout base 519369
+breakout cand 519369
+breakout base 519370
+breakout cand 519370
+breakout base 519371
+breakout cand 519371
+breakout base 519372
+breakout cand 519372
+breakout base 519373
+breakout cand 519373
+breakout base 519374
+breakout cand 519374
+breakout base 519375
+breakout cand 519375
+breakout base 519376
+breakout cand 519376
+breakout base 519377
+breakout cand 519377
+breakout base 519378
+breakout cand 519378
+breakout base 519379
+breakout cand 519379
+quietud cu_base 519380 [('bajo', 15795, True, 0.861), ('bajo', 200000, False, 1.0)] 1.6 s
+quietud cu_ZL 519380 [('bajo', 15795, True, 0.861), ('bajo', 200000, False, 1.0)] 1.5 s
+quietud cu_base 519381 [('bajo', 16378, True, 0.876), ('bajo', 200000, False, 1.0)] 1.6 s
+quietud cu_ZL 519381 [('bajo', 16378, True, 0.876), ('bajo', 200000, False, 1.0)] 1.5 s
+quietud cu_base 519382 [('bajo', 11206, True, 0.814), ('bajo', 200000, False, 1.0)] 1.6 s
+quietud cu_ZL 519382 [('bajo', 11206, True, 0.814), ('bajo', 200000, False, 1.0)] 1.4 s
+quietud cu_base 519383 [('bajo', 13735, True, 0.871), ('bajo', 200000, False, 1.0)] 1.8 s
+quietud cu_ZL 519383 [('bajo', 12018, True, 0.864), ('bajo', 200000, False, 1.0)] 1.5 s
+quietud cu_base 519384 [('bajo', 9687, True, 0.783), ('bajo', 200000, False, 1.0)] 1.4 s
+quietud cu_ZL 519384 [('bajo', 9687, True, 0.783), ('bajo', 200000, False, 1.0)] 1.4 s
+quietud cu_base 519385 [('bajo', 10649, True, 0.827), ('bajo', 200000, False, 1.0)] 1.7 s
+quietud cu_ZL 519385 [('bajo', 10649, True, 0.827), ('bajo', 200000, False, 1.0)] 1.8 s
+quietud cu_base 519386 [('bajo', 16600, True, 0.916), ('bajo', 200000, False, 0.991)] 2.3 s
+quietud cu_ZL 519386 [('bajo', 16600, True, 0.916), ('bajo', 200000, False, 1.0)] 1.6 s
+quietud cu_base 519387 [('bajo', 8846, True, 0.802), ('bajo', 200000, False, 0.99)] 2.3 s
+quietud cu_ZL 519387 [('bajo', 8846, True, 0.802), ('bajo', 200000, False, 0.996)] 1.8 s
+quietud cu_base 519388 [('bajo', 14331, True, 0.835), ('bajo', 200000, False, 0.995)] 1.9 s
+quietud cu_ZL 519388 [('bajo', 12205, True, 0.818), ('bajo', 200000, False, 1.0)] 1.6 s
+quietud cu_base 519389 [('bajo', 14078, True, 0.774), ('bajo', 200000, False, 1.0)] 1.7 s
+quietud cu_ZL 519389 [('bajo', 14078, True, 0.774), ('bajo', 200000, False, 1.0)] 1.7 s
+quietud cu_base 519390 [('bajo', 13970, True, 0.807), ('bajo', 200000, False, 0.999)] 1.5 s
+quietud cu_ZL 519390 [('bajo', 13970, True, 0.807), ('bajo', 200000, False, 0.999)] 1.7 s
+quietud cu_base 519391 [('bajo', 15348, True, 0.85), ('bajo', 200000, False, 0.999)] 1.7 s
+quietud cu_ZL 519391 [('bajo', 15348, True, 0.85), ('bajo', 200000, False, 0.996)] 2.1 s
+quietud cu_base 519392 [('bajo', 11435, True, 0.817), ('bajo', 200000, False, 0.997)] 1.8 s
+quietud cu_ZL 519392 [('bajo', 11435, True, 0.817), ('bajo', 200000, False, 1.0)] 1.4 s
+quietud cu_base 519393 [('bajo', 15253, True, 0.925), ('bajo', 200000, False, 0.993)] 2.1 s
+quietud cu_ZL 519393 [('bajo', 15253, True, 0.925), ('bajo', 200000, False, 1.0)] 1.5 s
+quietud cu_base 519394 [('bajo', 7823, True, 0.805), ('bajo', 200000, False, 0.998)] 1.8 s
+quietud cu_ZL 519394 [('bajo', 7823, True, 0.805), ('bajo', 200000, False, 1.0)] 1.6 s
+quietud cu_base 519395 [('bajo', 18737, True, 0.896), ('bajo', 200000, False, 1.0)] 1.7 s
+quietud cu_ZL 519395 [('bajo', 18737, True, 0.896), ('bajo', 200000, False, 1.0)] 1.6 s
+quietud cu_base 519396 [('bajo', 8618, True, 0.794), ('bajo', 200000, False, 1.0)] 1.8 s
+quietud cu_ZL 519396 [('bajo', 8618, True, 0.794), ('bajo', 200000, False, 1.0)] 1.5 s
+quietud cu_base 519397 [('bajo', 19362, True, 0.89), ('bajo', 200000, False, 1.0)] 1.8 s
+quietud cu_ZL 519397 [('bajo', 19362, True, 0.89), ('bajo', 200000, False, 1.0)] 1.6 s
+quietud cu_base 519398 [('bajo', 7238, True, 0.857), ('bajo', 200000, False, 1.0)] 1.7 s
+quietud cu_ZL 519398 [('bajo', 7238, True, 0.857), ('bajo', 200000, False, 1.0)] 1.4 s
+quietud cu_base 519399 [('bajo', 8622, True, 0.818), ('bajo', 200000, False, 0.997)] 1.5 s
+quietud cu_ZL 519399 [('bajo', 8622, True, 0.818), ('bajo', 200000, False, 1.0)] 1.4 s
+quietud cu_base 519400 [('bajo', 8686, True, 0.851), ('bajo', 200000, False, 0.998)] 1.7 s
+quietud cu_ZL 519400 [('bajo', 8686, True, 0.851), ('bajo', 200000, False, 1.0)] 1.5 s
+quietud cu_base 519401 [('bajo', 10990, True, 0.845), ('bajo', 200000, False, 1.0)] 1.4 s
+quietud cu_ZL 519401 [('bajo', 10990, True, 0.845), ('bajo', 200000, False, 1.0)] 1.7 s
+quietud cu_base 519402 [('bajo', 13702, True, 0.789), ('bajo', 200000, False, 1.0)] 1.7 s
+quietud cu_ZL 519402 [('bajo', 13702, True, 0.789), ('bajo', 200000, False, 1.0)] 1.6 s
+quietud cu_base 519403 [('bajo', 11342, True, 0.817), ('bajo', 200000, False, 1.0)] 1.5 s
+quietud cu_ZL 519403 [('bajo', 11342, True, 0.817), ('bajo', 200000, False, 1.0)] 1.6 s
+quietud cu_base 519404 [('bajo', 11066, True, 0.815), ('bajo', 200000, False, 1.0)] 1.8 s
+quietud cu_ZL 519404 [('bajo', 11066, True, 0.815), ('bajo', 200000, False, 1.0)] 1.9 s
+quietud cu_base 519405 [('bajo', 6447, True, 0.892), ('bajo', 200000, False, 0.999)] 2.1 s
+quietud cu_ZL 519405 [('bajo', 6447, True, 0.892), ('bajo', 200000, False, 1.0)] 1.4 s
+quietud cu_base 519406 [('bajo', 10974, True, 0.826), ('bajo', 200000, False, 0.997)] 2.0 s
+quietud cu_ZL 519406 [('bajo', 10974, True, 0.826), ('bajo', 200000, False, 1.0)] 2.4 s
+quietud cu_base 519407 [('bajo', 13081, True, 0.706), ('bajo', 200000, False, 1.0)] 1.5 s
+quietud cu_ZL 519407 [('bajo', 13081, True, 0.706), ('bajo', 200000, False, 1.0)] 1.6 s
+quietud cu_base 519408 [('bajo', 16079, True, 0.893), ('bajo', 200000, False, 0.991)] 3.3 s
+quietud cu_ZL 519408 [('bajo', 10909, True, 0.854), ('bajo', 200000, False, 1.0)] 2.2 s
+quietud cu_base 519409 [('bajo', 7354, True, 0.856), ('bajo', 200000, False, 1.0)] 1.6 s
+quietud cu_ZL 519409 [('bajo', 7354, True, 0.856), ('bajo', 200000, False, 1.0)] 1.4 s
+quietud cu_base 519410 [('bajo', 10540, True, 0.789), ('bajo', 200000, False, 0.995)] 1.9 s
+quietud cu_ZL 519410 [('bajo', 10540, True, 0.789), ('bajo', 200000, False, 0.998)] 1.7 s
+quietud cu_base 519411 [('bajo', 8903, True, 0.771), ('bajo', 200000, False, 1.0)] 1.5 s
+quietud cu_ZL 519411 [('bajo', 8903, True, 0.771), ('bajo', 200000, False, 1.0)] 1.4 s
+quietud cu_base 519412 [('bajo', 15055, True, 0.863), ('bajo', 200000, False, 1.0)] 1.4 s
+quietud cu_ZL 519412 [('bajo', 15055, True, 0.863), ('bajo', 200000, False, 1.0)] 1.5 s
+quietud cu_base 519413 [('bajo', 10722, True, 0.769), ('bajo', 200000, False, 1.0)] 1.7 s
+quietud cu_ZL 519413 [('bajo', 10722, True, 0.769), ('bajo', 200000, False, 1.0)] 1.5 s
+quietud cu_base 519414 [('bajo', 17174, True, 0.863), ('bajo', 200000, False, 1.0)] 1.8 s
+quietud cu_ZL 519414 [('bajo', 16182, True, 0.865), ('bajo', 200000, False, 1.0)] 1.9 s
+quietud cu_base 519415 [('bajo', 10007, True, 0.792), ('bajo', 200000, False, 1.0)] 1.5 s
+quietud cu_ZL 519415 [('bajo', 10007, True, 0.792), ('bajo', 200000, False, 1.0)] 1.6 s
+quietud cu_base 519416 [('bajo', 10213, True, 0.862), ('bajo', 200000, False, 0.999)] 1.6 s
+quietud cu_ZL 519416 [('bajo', 10213, True, 0.862), ('bajo', 200000, False, 1.0)] 1.5 s
+quietud cu_base 519417 [('bajo', 11578, True, 0.78), ('bajo', 200000, False, 0.996)] 2.4 s
+quietud cu_ZL 519417 [('bajo', 11578, True, 0.78), ('bajo', 200000, False, 0.99)] 1.9 s
+quietud cu_base 519418 [('bajo', 14014, True, 0.879), ('bajo', 200000, False, 0.997)] 2.1 s
+quietud cu_ZL 519418 [('bajo', 14014, True, 0.879), ('bajo', 200000, False, 1.0)] 1.7 s
+quietud cu_base 519419 [('bajo', 11379, True, 0.869), ('bajo', 200000, False, 0.994)] 1.7 s
+quietud cu_ZL 519419 [('bajo', 8027, True, 0.837), ('bajo', 200000, False, 1.0)] 1.1 s
+quietud_carro cu_base 519420 [('carro', 6030, True, 0.323), ('carro', 100000, False, 0.974)] 2.7 s
+quietud_carro cu_ZL 519420 [('carro', 6030, True, 0.323), ('carro', 100000, False, 0.988)] 2.3 s
+quietud_carro cu_base 519421 [('carro', 5165, True, 0.219), ('carro', 100000, False, 0.994)] 2.9 s
+quietud_carro cu_ZL 519421 [('carro', 5165, True, 0.219), ('carro', 100000, False, 1.0)] 2.3 s
+quietud_carro cu_base 519422 [('carro', 5880, True, 0.317), ('carro', 100000, False, 0.998)] 2.7 s
+quietud_carro cu_ZL 519422 [('carro', 5880, True, 0.317), ('carro', 100000, False, 0.998)] 2.3 s
+quietud_carro cu_base 519423 [('carro', 4087, True, 0.218), ('carro', 100000, False, 0.97)] 3.4 s
+quietud_carro cu_ZL 519423 [('carro', 4087, True, 0.218), ('carro', 100000, False, 0.996)] 2.3 s
+quietud_carro cu_base 519424 [('carro', 4351, True, 0.149), ('carro', 100000, False, 0.986)] 3.0 s
+quietud_carro cu_ZL 519424 [('carro', 4351, True, 0.149), ('carro', 100000, False, 1.0)] 2.3 s
+quietud_carro cu_base 519425 [('carro', 6106, True, 0.345), ('carro', 100000, False, 0.974)] 2.6 s
+quietud_carro cu_ZL 519425 [('carro', 6106, True, 0.345), ('carro', 100000, False, 0.998)] 2.2 s
+quietud_carro cu_base 519426 [('carro', 9039, True, 0.323), ('carro', 100000, False, 0.986)] 3.1 s
+quietud_carro cu_ZL 519426 [('carro', 9642, True, 0.344), ('carro', 100000, False, 0.994)] 2.5 s
+quietud_carro cu_base 519427 [('carro', 4155, True, 0.218), ('carro', 100000, False, 0.998)] 2.2 s
+quietud_carro cu_ZL 519427 [('carro', 4155, True, 0.218), ('carro', 100000, False, 1.0)] 2.3 s
+quietud_carro cu_base 519428 [('carro', 3519, True, 0.233), ('carro', 100000, False, 0.988)] 3.2 s
+quietud_carro cu_ZL 519428 [('carro', 3519, True, 0.233), ('carro', 100000, False, 0.998)] 2.2 s
+quietud_carro cu_base 519429 [('carro', 4175, True, 0.179), ('carro', 100000, False, 0.998)] 2.6 s
+quietud_carro cu_ZL 519429 [('carro', 4175, True, 0.179), ('carro', 100000, False, 1.0)] 2.9 s
+quietud_carro cu_base 519430 [('carro', 7770, True, 0.342), ('carro', 100000, False, 0.996)] 2.5 s
+quietud_carro cu_ZL 519430 [('carro', 7770, True, 0.342), ('carro', 100000, False, 0.998)] 2.3 s
+quietud_carro cu_base 519431 [('carro', 5495, True, 0.271), ('carro', 100000, False, 0.996)] 2.6 s
+quietud_carro cu_ZL 519431 [('carro', 5495, True, 0.271), ('carro', 100000, False, 0.998)] 1.9 s
+quietud_carro cu_base 519432 [('carro', 11044, True, 0.402), ('carro', 100000, False, 1.0)] 3.8 s
+quietud_carro cu_ZL 519432 [('carro', 11044, True, 0.402), ('carro', 100000, False, 1.0)] 3.1 s
+quietud_carro cu_base 519433 [('carro', 7876, True, 0.371), ('carro', 100000, False, 0.992)] 3.1 s
+quietud_carro cu_ZL 519433 [('carro', 7876, True, 0.371), ('carro', 100000, False, 0.996)] 2.4 s
+quietud_carro cu_base 519434 [('carro', 5502, True, 0.194), ('carro', 100000, False, 0.988)] 2.8 s
+quietud_carro cu_ZL 519434 [('carro', 5502, True, 0.194), ('carro', 100000, False, 0.996)] 2.5 s
+quietud_carro cu_base 519435 [('carro', 5166, True, 0.263), ('carro', 100000, False, 0.992)] 3.3 s
+quietud_carro cu_ZL 519435 [('carro', 5166, True, 0.263), ('carro', 100000, False, 0.998)] 2.1 s
+quietud_carro cu_base 519436 [('carro', 5060, True, 0.242), ('carro', 100000, False, 0.99)] 2.5 s
+quietud_carro cu_ZL 519436 [('carro', 5060, True, 0.242), ('carro', 100000, False, 0.998)] 2.2 s
+quietud_carro cu_base 519437 [('carro', 6152, True, 0.186), ('carro', 100000, False, 0.986)] 4.3 s
+quietud_carro cu_ZL 519437 [('carro', 6152, True, 0.186), ('carro', 100000, False, 0.996)] 2.9 s
+quietud_carro cu_base 519438 [('carro', 5566, True, 0.25), ('carro', 100000, False, 0.996)] 2.6 s
+quietud_carro cu_ZL 519438 [('carro', 5566, True, 0.25), ('carro', 100000, False, 0.996)] 3.5 s
+quietud_carro cu_base 519439 [('carro', 10216, True, 0.379), ('carro', 100000, False, 0.998)] 4.0 s
+quietud_carro cu_ZL 519439 [('carro', 10216, True, 0.379), ('carro', 100000, False, 1.0)] 3.2 s
+quietud_carro cu_base 519440 [('carro', 5333, True, 0.288), ('carro', 100000, False, 0.97)] 2.8 s
+quietud_carro cu_ZL 519440 [('carro', 5333, True, 0.288), ('carro', 100000, False, 1.0)] 2.1 s
+quietud_carro cu_base 519441 [('carro', 4718, True, 0.278), ('carro', 100000, False, 0.99)] 3.1 s
+quietud_carro cu_ZL 519441 [('carro', 4718, True, 0.278), ('carro', 100000, False, 0.996)] 2.0 s
+quietud_carro cu_base 519442 [('carro', 5988, True, 0.273), ('carro', 100000, False, 0.994)] 2.8 s
+quietud_carro cu_ZL 519442 [('carro', 5988, True, 0.273), ('carro', 100000, False, 0.998)] 2.1 s
+quietud_carro cu_base 519443 [('carro', 5523, True, 0.2), ('carro', 100000, False, 0.998)] 2.2 s
+quietud_carro cu_ZL 519443 [('carro', 5523, True, 0.2), ('carro', 100000, False, 0.998)] 2.2 s
+quietud_carro cu_base 519444 [('carro', 5297, True, 0.219), ('carro', 100000, False, 0.99)] 3.2 s
+quietud_carro cu_ZL 519444 [('carro', 5297, True, 0.219), ('carro', 100000, False, 1.0)] 3.1 s
+quietud_carro cu_base 519445 [('carro', 5845, True, 0.29), ('carro', 100000, False, 0.996)] 2.8 s
+quietud_carro cu_ZL 519445 [('carro', 5845, True, 0.29), ('carro', 100000, False, 1.0)] 2.5 s
+quietud_carro cu_base 519446 [('carro', 9378, True, 0.289), ('carro', 100000, False, 0.978)] 3.3 s
+quietud_carro cu_ZL 519446 [('carro', 9378, True, 0.289), ('carro', 100000, False, 0.982)] 2.4 s
+quietud_carro cu_base 519447 [('carro', 11030, True, 0.477), ('carro', 100000, False, 1.0)] 2.3 s
+quietud_carro cu_ZL 519447 [('carro', 9098, True, 0.421), ('carro', 100000, False, 1.0)] 2.4 s
+quietud_carro cu_base 519448 [('carro', 5299, True, 0.21), ('carro', 100000, False, 0.996)] 2.6 s
+quietud_carro cu_ZL 519448 [('carro', 5299, True, 0.21), ('carro', 100000, False, 1.0)] 2.0 s
+quietud_carro cu_base 519449 [('carro', 4950, True, 0.302), ('carro', 100000, False, 0.99)] 2.5 s
+quietud_carro cu_ZL 519449 [('carro', 4950, True, 0.302), ('carro', 100000, False, 0.994)] 2.2 s
+quietud_carro cu_base 519450 [('carro', 6829, True, 0.253), ('carro', 100000, False, 1.0)] 2.3 s
+quietud_carro cu_ZL 519450 [('carro', 6829, True, 0.253), ('carro', 100000, False, 1.0)] 2.6 s
+quietud_carro cu_base 519451 [('carro', 6310, True, 0.356), ('carro', 100000, False, 0.992)] 3.4 s
+quietud_carro cu_ZL 519451 [('carro', 6310, True, 0.356), ('carro', 100000, False, 0.998)] 2.1 s
+quietud_carro cu_base 519452 [('carro', 4283, True, 0.211), ('carro', 100000, False, 0.99)] 2.4 s
+quietud_carro cu_ZL 519452 [('carro', 4283, True, 0.211), ('carro', 100000, False, 0.994)] 2.3 s
+quietud_carro cu_base 519453 [('carro', 8286, True, 0.275), ('carro', 100000, False, 0.994)] 2.9 s
+quietud_carro cu_ZL 519453 [('carro', 8286, True, 0.275), ('carro', 100000, False, 0.996)] 2.8 s
+quietud_carro cu_base 519454 [('carro', 5968, True, 0.333), ('carro', 100000, False, 0.99)] 2.8 s
+quietud_carro cu_ZL 519454 [('carro', 5968, True, 0.333), ('carro', 100000, False, 1.0)] 2.1 s
+quietud_carro cu_base 519455 [('carro', 4727, True, 0.232), ('carro', 100000, False, 0.986)] 2.7 s
+quietud_carro cu_ZL 519455 [('carro', 4727, True, 0.232), ('carro', 100000, False, 0.992)] 2.2 s
+quietud_carro cu_base 519456 [('carro', 5280, True, 0.286), ('carro', 100000, False, 0.996)] 2.5 s
+quietud_carro cu_ZL 519456 [('carro', 5280, True, 0.286), ('carro', 100000, False, 0.996)] 2.3 s
+quietud_carro cu_base 519457 [('carro', 8333, True, 0.39), ('carro', 100000, False, 0.998)] 2.4 s
+quietud_carro cu_ZL 519457 [('carro', 8333, True, 0.39), ('carro', 100000, False, 1.0)] 2.5 s
+quietud_carro cu_base 519458 [('carro', 8502, True, 0.342), ('carro', 100000, False, 0.994)] 2.7 s
+quietud_carro cu_ZL 519458 [('carro', 8502, True, 0.342), ('carro', 100000, False, 0.998)] 2.2 s
+quietud_carro cu_base 519459 [('carro', 5531, True, 0.2), ('carro', 100000, False, 0.99)] 2.8 s
+quietud_carro cu_ZL 519459 [('carro', 5531, True, 0.2), ('carro', 100000, False, 0.998)] 2.1 s
