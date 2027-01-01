@@ -47,6 +47,11 @@ pub trait Mundo {
     fn episodios(&self) -> &[Episodio] {
         &[]
     }
+    /// Solo diagnóstico: a cuántas columnas va a caer, cuántas veces más se mueve la paleta antes, y por acto si pierde, si rompe y qué se vería después.
+    #[allow(clippy::type_complexity)]
+    fn si_hiciera(&self) -> Option<(i32, i32, Vec<(bool, bool, Vec<f64>)>)> {
+        None
+    }
     /// Solo diagnóstico: el acto que haría ahora un programa que sabe jugar, si el mundo lo tiene.
     fn maestro(&self) -> Option<usize> {
         None

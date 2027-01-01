@@ -63,6 +63,13 @@ C = {
     # Con las ocultas enseñadas: si así llega, lo que falla es la señal; si no, la regla. Desde cero: lo que esa señal rinde con las ocultas que se forma sola
     **{f"{n}, {q}": (k, {}, {**o, "senal": s}) for n, kb, o in (("ocultas enseñadas quietas", {"anticipa_ocultas": 0.0}, {"nace": "ocultas"}), ("base", {}, {}), ("premio", PR, {}))
        for q, s, k in (("acierto como premio", 1, kb), ("acierto como error", 2, kb), ("acierto como error, lam 0", 2, {**kb, "genes": {"lam": 0.0}}))},
+    # sin marco, para que lo que espera el crítico dependa solo de lo que se ve. Hasta dónde mira, y comparar los tres actos con el paso siguiente que calcula el juego:
+    # lo mejor que podría dar compararlos con el mapa propio
+    **{f"ocultas enseñadas quietas, sin marco, {n}": ({"anticipa_ocultas": 0.0, "marco": 0.0, **k}, {}, {"nace": "ocultas", **o}) for n, k, o in (
+        ("mira 10", {"horizonte": 0.0, "genes": {"gamma": 0.9}}, {}), ("mira 5", {"horizonte": 0.0, "genes": {"gamma": 0.8}}, {}), ("mira 33", {"horizonte": 0.0}, {}),
+        ("compara", {}, {"compara": (10.0, False)}), ("compara y suma", {}, {"compara": (10.0, True)}),
+        ("mira 10, compara", {"horizonte": 0.0, "genes": {"gamma": 0.9}}, {"compara": (10.0, False)}), ("mira 10, compara y suma", {"horizonte": 0.0, "genes": {"gamma": 0.9}}, {"compara": (10.0, True)}),
+        ("mira 10, elige x3", {"horizonte": 0.0, "genes": {"gamma": 0.9, "eta_actor": 0.06}}, {}), ("elige x10", {"genes": {"eta_actor": 0.2}}, {}), ("mira 10, elige x10", {"horizonte": 0.0, "genes": {"gamma": 0.9, "eta_actor": 0.2}}, {}))},
     "nace enseñada, sin marco": ({"marco": 0.0}, {}, {"nace": True}), "premio, sin marco": ({**PR, "marco": 0.0}, {}, {}),
     **{f"premio, {'-'.join(map(str, n))}{b}": ({**PR, **tam(*n)}, {}, {"barato": bool(b)}) for n in ((64, 64), (128, 128), (32, 32, 32), (64, 64, 64), (128, 128, 128)) for b in ("", ", mismo precio")},
     **{f"base, {'-'.join(map(str, n))}, mismo precio": (tam(*n), {}, {"barato": True}) for n in ((128, 128), (64, 64, 64))},
@@ -86,7 +93,7 @@ def ensenada(s: int) -> dict:
     return json.loads(f.read_text())
 
 
-def vida(c: str, s: int, T: int) -> dict:
+def vida(c: str, s: int, T: int, decisiones=None) -> dict:
     k, mundo, op = C[c]
     k, X = dict(k), 30_000
     de_verdad = BK.ConfigBreakout(ve_caida=bool(op.get("ve")))
@@ -100,6 +107,10 @@ def vida(c: str, s: int, T: int) -> dict:
     if op.get("plano"):                      # el premio no depende de cuánta reserva hay: la reserva no se llena nunca
         p["plano"] = op["plano"]
         p["mundo"]["cfg"]["E_max"] = 1.0e9
+    if decisiones:
+        p["decisiones"], p["entradas"] = list(decisiones), True
+    if op.get("compara"):
+        p["compara"] = list(op["compara"])
     if op.get("senal"):
         p["senal"] = op["senal"]
     if "guia" in op:
@@ -119,7 +130,7 @@ def vida(c: str, s: int, T: int) -> dict:
     # la curva: ladrillos por episodio en cada décimo de la vida; perdidas por cada mil pasos, que no se dispara con unas pocas partidas largas
     return {"vida": m([e for e in r["episodios"] if e[1] > 0.8 * T]), **{q: por(r["examen"][q]) for q in ("mejor", "azar")}, "desvio": r["desvio"],
             "perdidas_mil": 1000 * len(r["examen"]["mejor"]["episodios"]) / X, "curva": [m([e for e in r["episodios"] if i * T / 10 < e[1] <= (i + 1) * T / 10]) for i in range(10)],
-            "E": r["E_final"], "sin_energia": r["t_sin_energia"], "E_curva": [v[2] for v in r["serie"]]}
+            "E": r["E_final"], "sin_energia": r["t_sin_energia"], "E_curva": [v[2] for v in r["serie"]], **({q: r[q] for q in ("decisiones", "entradas")} if decisiones else {})}
 
 
 def ruta(c: str, T: int):

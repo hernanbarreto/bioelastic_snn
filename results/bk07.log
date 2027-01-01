@@ -159,3 +159,5 @@ ocultas enseñadas quietas, acierto como error, lam 0 430008 {'vida': 64.45, 'az
 ocultas enseñadas quietas, acierto como premio 430008 {'vida': 82.65, 'azar': 31.5, 'mejor': 85.89, 'desvio': 0.0, 'perdidas_mil': 0.93, 'E': 0.69} 280 s
 ocultas enseñadas quietas, acierto como error 430008 {'vida': 58.02, 'azar': 54.56, 'mejor': 85.59, 'desvio': 0.01, 'perdidas_mil': 0.97, 'E': 0.7} 257 s
 ocultas enseñadas quietas 430012 {'vida': 14.34, 'azar': 15.42, 'mejor': 48.73, 'desvio': 0.15, 'perdidas_mil': 1.5, 'E': 0.7} 288 s
+ocultas enseñadas quietas, acierto como error, lam 0 430012 {'vida': 57.45, 'azar': 60.65, 'mejor': 75.12, 'desvio': 0.01, 'perdidas_mil': 1.1, 'E': 0.69} 254 s
+ocultas enseñadas quietas, acierto como premio 430012 {'vida': 94.17, 'azar': 49.96, 'mejor': 103.96, 'desvio': 0.0, 'perdidas_mil': 0.8, 'E': 0.69} 328 s

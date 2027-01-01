@@ -21,6 +21,10 @@ pub struct Agente {
     /// Solo diagnóstico: le dicen si el acto anterior era el correcto. 1: eso es el premio; 2: es el error con que aprende a elegir, sin pasar por el crítico.
     pub senal: u8,
     pub acerto: Option<bool>,
+    /// El error del crítico en el último paso, antes de recortarlo, y el premio que sintió.
+    pub delta: f64,
+    pub premio: f64,
+    pub hambre: f64,
     pub(crate) accion: i64,
     pub(crate) v_previo: Option<f64>,
     pub(crate) impulso_previo: Option<f64>,
@@ -42,6 +46,9 @@ impl Agente {
             e_previa: None,
             senal: 0,
             acerto: None,
+            delta: 0.0,
+            premio: 0.0,
+            hambre: 0.0,
             accion: -1,
             v_previo: None,
             impulso_previo: None,
@@ -54,6 +61,10 @@ impl Agente {
     pub fn con_logro(mut self, c: &Option<ConfLogro>) -> Self {
         self.logro = c.as_ref().map(|c| Logro::nuevo(c, self.cerebro.precios()));
         self
+    }
+
+    pub fn entrada(&self) -> &[f64] {
+        &self.x
     }
 
     /// La entrada del último paso, con la copia del acto que se acaba de elegir.
@@ -102,6 +113,7 @@ impl Agente {
         self.x.fill(0.0);
         m.codificar(self.accion, &mut self.x[..n - 2]);
         self.x[n - 2] = hambre;
+        self.hambre = hambre;
         self.x[n - 1] = 1.0;
         let v = self.cerebro.percibir(&self.x);
         if let Some(antes) = self.v_previo {
@@ -109,6 +121,7 @@ impl Agente {
                 (2, Some(x)) => x,
                 _ => r + self.cerebro.gamma * v - antes,
             };
+            (self.delta, self.premio) = (delta, r);
             self.cerebro.aprender(delta, self.emo.ganancia(g));
         }
         self.v_previo = Some(v);

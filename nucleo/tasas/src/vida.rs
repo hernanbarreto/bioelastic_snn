@@ -55,6 +55,15 @@ pub struct ConfVida {
     /// Solo diagnóstico: hasta qué paso, y en qué fracción de los pasos, el acto es el del programa que sabe jugar.
     #[serde(default)]
     pub guia: (u64, f64),
+    /// Solo diagnóstico: los pasos, desde y hasta, en que se anota cada decisión con lo que el crítico esperaría de cada acto.
+    #[serde(default)]
+    pub decisiones: (u64, u64),
+    #[serde(default)]
+    pub entradas: bool,
+    /// Solo diagnóstico: compara los tres actos con el paso siguiente que calcula el juego y lo que el crítico espera de cada uno: cuánto pesa (0, no), y si
+    /// se suma al error del crítico.
+    #[serde(default)]
+    pub compara: (f64, bool),
     /// Solo diagnóstico: `Agente::senal`.
     #[serde(default)]
     pub senal: u8,
@@ -206,13 +215,43 @@ fn vivir_y_examinar<M: Ventana>(nace: impl Fn(u64) -> M, prueba: impl Fn(u64) ->
     let mut serie = Vec::new();
     let mut registro: Vec<(usize, f64, f64, f64, f64)> = Vec::with_capacity(if c.registrar { c.pasos as usize } else { 0 });
     let mut sin_energia = None;
+    let mut decisiones: Vec<Vec<f64>> = Vec::new();
+    let mut compara = None;
+    let mut entradas: Vec<Vec<Vec<(usize, f32)>>> = Vec::new();
     for t in 1..=c.pasos {
+        let anota = t >= c.decisiones.0 && t < c.decisiones.1;
+        let si = if anota || c.compara.0 > 0.0 { m.si_hiciera() } else { None };
         if t <= c.guia.0 && azar.uniforme01() < c.guia.1 {
             ag.cerebro.forzado = m.maestro();
         }
+        ag.cerebro.error_actor = compara.take();
         let correcto = if c.senal > 0 { m.maestro() } else { None };
         let (a, s, y) = ag.paso(&mut m);
         ag.acerto = correcto.map(|q| q == a);
+        if let (true, Some((_, _, actos))) = (c.compara.0 > 0.0, &si) {
+            let mut v: Vec<f64> = actos.iter().map(|(_, _, x)| ag.cerebro.valor_si(&[&x[..], &[ag.hambre, 1.0]].concat()).unwrap_or(0.0)).collect();
+            let peor = v.iter().copied().fold(f64::INFINITY, f64::min);
+            // perder ahí mismo vale lo peor de los tres menos lo que duele perder
+            v.iter_mut().zip(actos).filter(|q| q.1 .0).for_each(|q| *q.0 = peor - 1.0);
+            let media: f64 = v.iter().zip(&ag.cerebro.pi).map(|(v, p)| v * p).sum();
+            compara = Some((c.compara.0 * (v[a] - media), c.compara.1));
+        }
+        if let Some((dist, falta, actos)) = si.filter(|_| anota) {
+            let mut fila = vec![t as f64, a as f64, dist as f64, falta as f64, ag.delta, ag.premio, ag.cerebro.gamma, ag.cerebro.valor];
+            fila.extend(&ag.cerebro.pi);
+            // lo que ve ahora y lo que vería tras cada acto: dónde y cuánto, sin los ceros
+            let junta = |x: &[f64]| x.iter().enumerate().filter(|q| *q.1 != 0.0).map(|(i, v)| (i, *v as f32)).collect::<Vec<_>>();
+            let mut vistas = vec![junta(ag.entrada())];
+            for (fin, rompe, mut x) in actos {
+                x.extend([ag.hambre, 1.0]);
+                vistas.push(junta(&x));
+                fila.extend([ag.cerebro.valor_si(&x).unwrap_or(f64::NAN), fin as u8 as f64, rompe as u8 as f64]);
+            }
+            decisiones.push(fila);
+            if c.entradas {
+                entradas.push(vistas);
+            }
+        }
         spk += s;
         syn += y;
         vs += s;
@@ -237,6 +276,10 @@ fn vivir_y_examinar<M: Ventana>(nace: impl Fn(u64) -> M, prueba: impl Fn(u64) ->
         }
     }
     let mut r = resumir(&m, &ag, spk, syn, serie, sin_energia, c.estado);
+    if !decisiones.is_empty() {
+        r["decisiones"] = json!(decisiones);
+        r["entradas"] = json!(entradas);
+    }
     if c.examen > 0 {
         r["desvio"] = json!(otros as f64 / cuantos.max(1) as f64);
     }

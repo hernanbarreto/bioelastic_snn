@@ -169,6 +169,11 @@ impl Breakout {
 
     /// Dónde va a caer, con los ladrillos por columna y pegados arriba (`breakout.columna_llegada`).
     fn caida(&self) -> i32 {
+        self.caida_y_falta().0
+    }
+
+    /// Dónde va a caer, y cuántas veces más se mueve la paleta antes de que llegue.
+    fn caida_y_falta(&self) -> (i32, i32) {
         let mut muro = [[false; N]; N];
         for k in 0..N {
             for fila in muro.iter_mut().skip(1).take(self.muro.iter().filter(|f| f[k]).count()) {
@@ -176,9 +181,9 @@ impl Breakout {
             }
         }
         let (mut x, mut y, mut d, mut toco) = (self.x, self.y, self.direccion_vista() as usize, false);
-        for _ in 0..400 {
+        for falta in 1..400 {
             if y == 8 && d >= 2 {
-                return x;
+                return (x, falta);
             }
             let (mut nx, mut ny, mut toca) = (x + if d == 0 || d == 3 { -1 } else { 1 }, y + if d < 2 { -1 } else { 1 }, false);
             if !(0..=9).contains(&nx) {
@@ -197,12 +202,12 @@ impl Breakout {
                     d = ESPEJO_Y[d] as usize;
                 }
             } else if ny == 9 {
-                return x;
+                return (x, falta);
             }
             toco &= toca;
             (x, y) = (nx, ny);
         }
-        x
+        (x, 400)
     }
 
     fn desplazamiento(&self) -> (i32, i32) {
@@ -286,6 +291,18 @@ impl Mundo for Breakout {
     }
     fn episodios(&self) -> &[Episodio] {
         &self.episodios
+    }
+    fn si_hiciera(&self) -> Option<(i32, i32, Vec<(bool, bool, Vec<f64>)>)> {
+        let (caida, falta) = self.caida_y_falta();
+        let v = (0..3).map(|a| {
+            let mut m = Self { c: self.c.clone(), rng: self.rng.clone(), episodios: Vec::new(), ..*self };
+            let (r, fin) = m.mover(a);
+            m.nuevo = fin;
+            let mut x = vec![0.0; self.n_sentidos()];
+            m.codificar(a as i64, &mut x);
+            (fin, r > 0.0, x)
+        });
+        Some((caida - self.paleta, falta, v.collect()))
     }
     fn maestro(&self) -> Option<usize> {
         Some((1 + (self.caida() - self.paleta).signum()) as usize)

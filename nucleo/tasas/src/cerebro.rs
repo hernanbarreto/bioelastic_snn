@@ -392,6 +392,8 @@ pub struct Cerebro {
     pub ea: Vec<f64>,
     /// Solo diagnóstico: el acto que va a hacer en este paso, elija lo que elija; aprende de él como propio.
     pub forzado: Option<usize>,
+    /// Solo diagnóstico: con qué error aprende a elegir, si no es el del crítico: (cuánto, si se suma al del crítico o va en su lugar).
+    pub error_actor: Option<(f64, bool)>,
     /// La etiqueta de cada sinapsis de las ocultas, y al final las de sus sesgos: qué cambio habría acercado el acto elegido.
     pub eo: Vec<f64>,
     /// Los pesos de salida del nacimiento, para el control de lee_anticipo; vacío sin él.
@@ -740,6 +742,7 @@ impl Cerebro {
             wa: vec![0.0; n_acc * nf],
             ea: vec![0.0; n_acc * nf],
             forzado: None,
+            error_actor: None,
             eo: vec![0.0; if c.premio_ocultas > 0.0 { red.w.len() + red.b.len() } else { 0 }],
             salida0: if c.lee_anticipo.k > 0.0 && c.lee_anticipo.azar { red.w[red.forma.rw(capas)].to_vec() } else { Vec::new() },
             gana: 0.0,
@@ -1617,6 +1620,22 @@ impl Cerebro {
         self.cuenta.syn_lectura += n;
     }
 
+    /// Solo diagnóstico: cuánto espera el crítico si viera x, sin tocar nada. Sin marco, que depende de lo que se vio antes.
+    pub fn valor_si(&self, x: &[f64]) -> Option<f64> {
+        if self.ejes.is_some() || self.marco.is_some() || self.c.lee_anticipo.k > 0.0 {
+            return None;
+        }
+        let mut e = vec![0f32; self.e.len()];
+        for (v, i) in e.iter_mut().zip(&self.sentidos) {
+            *v = (x[*i] as f32).clamp(0.0, 1.0);
+        }
+        self.red.propagar(&mut e, &self.fx);
+        let norma = ddot(x, x).sqrt() + 1e-9;
+        let mut phi: Vec<f64> = x.iter().map(|v| 3.0 * (v / norma)).collect();
+        phi.extend(e[self.red.forma.e[1]..].iter().take(self.nf - x.len()).map(|v| self.c.escala_rasgos * *v as f64));
+        Some(ddot(&self.wc, &phi))
+    }
+
     pub fn aprender(&mut self, delta: f64, ganancia: f64) {
         if self.tanteando() {
             self.olvidar_camino();
@@ -1692,7 +1711,8 @@ impl Cerebro {
             self.syn += n as f64;
             self.cuenta.syn_explorar += n as f64;
         }
-        if delta == 0.0 {
+        let otro = self.error_actor.take();
+        if delta == 0.0 && otro.is_none() {
             return;
         }
         let mut norma = 1.0 + ddot(&self.phi, &self.phi);
@@ -1701,7 +1721,8 @@ impl Cerebro {
         }
         let k = ganancia * delta / norma;
         if !self.congelada {
-            let mut n = aplicar(&mut self.wc, &self.ec, g.eta_critico * k, res) + aplicar(&mut self.wa, &self.ea, g.eta_actor * k, res);
+            let ka = otro.map_or(k, |(x, suma)| ganancia * (x + if suma { delta } else { 0.0 }).clamp(-self.c.recorte, self.c.recorte) / norma);
+            let mut n = aplicar(&mut self.wc, &self.ec, g.eta_critico * k, res) + aplicar(&mut self.wa, &self.ea, g.eta_actor * ka, res);
             if self.c.soltar > 0.0 && self.ramas.as_ref().is_none_or(|r| r.suelta()) {
                 let f = if self.pierde > self.gana { (self.pierde - self.gana) / (self.pierde + self.gana) } else { 0.0 };
                 let a = match self.c.soltar_por.as_str() {
