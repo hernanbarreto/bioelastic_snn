@@ -51,7 +51,7 @@ flowchart LR
 
 **Compuerta.** La plasticidad está abierta durante un período crítico de 4 000 pasos [5]. Después ocurre con probabilidad N = max(N<sub>E</sub>, N<sub>I</sub>): el hambre presente o prevista, y el error de anticipación.
 
-**Suficiencia y ramas.** La red cuenta fallos a partir de lo que gana y pierde de energía. Si lo que sabe alcanza, guarda la rama abierta y deja de cambiarla. Si deja de alcanzar, prueba primero las ramas guardadas; si ninguna sirve, aprende en una copia. Mientras practicar mejore su resultado, sigue practicando.
+**Suficiencia y ramas.** La red cuenta fallos a partir de lo que gana y pierde de energía. Si lo que sabe alcanza, guarda la rama abierta; después solo el repaso ajusta la copia en uso. Si deja de alcanzar, prueba primero las ramas guardadas; si ninguna sirve, aprende en una copia. Mientras practicar mejore su resultado, sigue practicando.
 
 **Soltar.** Un hábito que pierde más de lo que cobra se debilita, lo que permite aprender la conducta contraria.
 
