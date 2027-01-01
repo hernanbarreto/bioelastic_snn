@@ -57,5 +57,86 @@
     0
    ]
   ]
+ },
+ "w4": {
+  "semilla": 511113,
+  "archivo": "w4_v080_s511113.mp4",
+  "segundos": 56.0,
+  "etapas": [
+   [
+    "Primeros pasos",
+    11,
+    49
+   ],
+   [
+    "Vida completa",
+    25760,
+    1025
+   ],
+   [
+    "Final de la vida",
+    97,
+    3
+   ]
+  ]
+ },
+ "vuelta": {
+  "semilla": 500016,
+  "archivo": "vuelta_v080_s500016.mp4",
+  "segundos": 80.0,
+  "etapas": [
+   [
+    "Atrapar, dominado",
+    9,
+    1
+   ],
+   [
+    "Controles al revés, dominado",
+    9,
+    1
+   ],
+   [
+    "Pong, dominado",
+    5,
+    0
+   ],
+   [
+    "Vuelven los controles al revés",
+    20,
+    0
+   ],
+   [
+    "Vuelve Atrapar",
+    19,
+    1
+   ],
+   [
+    "Vuelve Pong",
+    12,
+    1
+   ]
+  ]
+ },
+ "espejo": {
+  "semilla": 516600,
+  "archivo": "espejo_v080_s516600.mp4",
+  "segundos": 54.0,
+  "etapas": [
+   [
+    "Dominado",
+    10,
+    0
+   ],
+   [
+    "Controles invertidos",
+    25,
+    0
+   ],
+   [
+    "Controles de vuelta",
+    25,
+    0
+   ]
+  ]
  }
 }
