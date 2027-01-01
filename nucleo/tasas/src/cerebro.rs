@@ -156,6 +156,9 @@ pub struct ConfCerebro {
     pub adelante: usize,
     #[serde(default)]
     pub adelante_fuerza: f64,
+    /// Lo que está en estudio de la pieza, separado por comas.
+    #[serde(default)]
+    pub adelante_como: String,
     /// El mismo azar, sin rachas: hace el acto que más debe (candidata).
     #[serde(default)]
     pub reparte: bool,
@@ -709,7 +712,7 @@ impl Cerebro {
             wx: vec![0.0; n_acc * nf],
             b: vec![0.0; n_acc],
         });
-        let ade = (c.adelante > 0).then(|| Box::new(crate::adelante::Adelante::nuevo(ns, n_acc, c.adelante, c.eta, 1.0 / c.tau_lento, c.resolucion, c.adelante_fuerza)));
+        let ade = (c.adelante > 0).then(|| Box::new(crate::adelante::Adelante::nuevo(ns, n_acc, c.adelante, c.eta, 1.0 / c.tau_lento, c.resolucion, c.adelante_fuerza, &c.adelante_como, c.semilla)));
         if ade.is_some() && (c.ramas.is_none() || ramas_accion) {
             return Err("adelante pide ramas en toda la red, que es donde guarda lo que anuncia".into());
         }
@@ -880,7 +883,7 @@ impl Cerebro {
             gasto: 0.0,
         };
         let (marco, lenta) = self.ejes.as_mut().filter(|_| self.c.marco_rama).map(|m| m.de_cada_situacion()).unzip();
-        Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza, marco, lenta, adelante: self.adelante.as_mut().map(|a| { let a = &mut **a; [&mut a.w[..], &mut a.medias[..]] }), decisor }))
+        Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza, marco, lenta, adelante: self.adelante.as_mut().map(|a| { let a = &mut **a; [&mut a.w[..], &mut a.medias[..], &mut a.juego[..]] }), decisor }))
     }
 
     fn hambre(&self, e: f64) -> f64 {
@@ -1003,6 +1006,9 @@ impl Cerebro {
         if self.ramas.is_some() {
             if conto && self.cuenta.pasos > self.c.periodo_critico {
                 let vigila = self.vigila();
+                if let Some(q) = self.adelante.as_mut() {
+                    q.anota_juego();
+                }
                 let (r, s, mut v) = self.con_ramas().unwrap();
                 let (n, otra) = r.paso(&mut v, s.unwrap(), vigilaba, vigila);
                 let decidir = v.decisor.gasto;
@@ -1019,6 +1025,7 @@ impl Cerebro {
                     self.olvidar_camino();
                     let nueva = self.ramas.as_ref().unwrap().nueva();
                     if let Some(q) = self.adelante.as_mut() {
+                        q.lee_juego();
                         q.olvidar();
                         if nueva {
                             q.desconfiar();

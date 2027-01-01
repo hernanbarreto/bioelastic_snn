@@ -128,7 +128,7 @@ pub struct Vivos<'a> {
     pub marco: Option<[&'a mut [f64]; 5]>,
     pub lenta: Option<&'a mut [f64]>,
     /// Lo que anuncia y cuánto le cree (adelante.rs).
-    pub adelante: Option<[&'a mut [f64]; 2]>,
+    pub adelante: Option<[&'a mut [f64]; 3]>,
     pub decisor: Decisor<'a>,
 }
 

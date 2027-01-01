@@ -1,5 +1,6 @@
 //! Mirar adelante (`mundo/adelante.py`): qué le va a pasar si hace cada acto, a uno, dos y tres pasos, aprendido de lo que le pasó, y cuánto le cree.
 
+use crate::azar::Azar;
 use crate::mate::Funciones;
 
 /// Con cuántas sinapsis encendidas cada una aprende la mitad.
@@ -16,6 +17,11 @@ pub struct Adelante {
     lento: f64,
     res: f64,
     pub fuerza: f64,
+    /// Lo que está en estudio: (propio, sortea, crece, precisa, norma).
+    como: [bool; 5],
+    azar: Azar,
+    /// Lo que paga un acierto y lo que cuesta un fallo, si es de cada rama.
+    pub juego: Vec<f64>,
     /// Par de líneas (el último, el sesgo) x (distancia, cobro o golpe, acto).
     pub w: Vec<f64>,
     /// Distancia x (cobro, golpe) x (error, error de no saber, lo habitual).
@@ -33,7 +39,7 @@ pub struct Adelante {
 }
 
 impl Adelante {
-    pub fn nuevo(n: usize, na: usize, h: usize, eta: f64, lento: f64, res: f64, fuerza: f64) -> Self {
+    pub fn nuevo(n: usize, na: usize, h: usize, eta: f64, lento: f64, res: f64, fuerza: f64, como: &str, semilla: u64) -> Self {
         let k = 2 * h * na;
         let pares = n * (n + 1) / 2;
         let mut w = vec![0.0; (pares + 1) * k];
@@ -46,6 +52,9 @@ impl Adelante {
             lento,
             res,
             fuerza,
+            como: ["propio", "sortea", "crece", "precisa", "norma"].map(|q| como.split(',').any(|c| c == q)),
+            azar: Azar::nuevo(&[semilla, 5757]),
+            juego: vec![0.0; 2],
             w,
             l: Vec::with_capacity(n),
             medias: vec![0.0; 6 * h],
@@ -101,6 +110,18 @@ impl Adelante {
         }
     }
 
+    /// Lo que está en juego es de la rama abierta: antes de cambiar se guarda acá, y después se lee.
+    pub fn anota_juego(&mut self) {
+        if self.como[0] {
+            (self.juego[0], self.juego[1]) = (self.paga, self.cuesta);
+        }
+    }
+    pub fn lee_juego(&mut self) {
+        if self.como[0] {
+            (self.paga, self.cuesta) = (self.juego[0], self.juego[1]);
+        }
+    }
+
     pub fn sabe(&self) -> Vec<f64> {
         let mut s = vec![0.0; 2 * self.h];
         for k in 0..2 {
@@ -139,8 +160,16 @@ impl Adelante {
         let mut n = 0u64;
         if self.hay {
             let s = self.on0.iter().fold(0.0, |s, (_, x)| s + x * x);
-            let eta = self.eta * MEDIO / (MEDIO + s);
+            let medio = if self.como[4] { self.on0.iter().filter(|q| q.0 < self.n * (self.n + 1) / 2).count() as f64 } else { MEDIO };
+            let medio = if self.como[4] { (2.0 * medio).sqrt() } else { medio };
+            let eta = self.eta * medio / (medio + s);
+            let sabe = self.sabe();
+            let suerte = if self.como[1] && aprende { self.azar.uniforme01() } else { 0.0 };
             for h in 0..self.h {
+                // la distancia que sigue empieza a aprender cuando a la anterior ya se le puede creer
+                if self.como[2] && h > 0 && sabe[h * 2 - 2].max(sabe[h * 2 - 1]) <= 0.0 {
+                    break;
+                }
                 let y = if h == 0 {
                     [(self.pasa > 0) as u8 as f64, (self.pasa < 0) as u8 as f64]
                 } else if self.pasa < 0 {
@@ -161,7 +190,13 @@ impl Adelante {
                     if !aprende {
                         continue;
                     }
-                    let c = eta * e;
+                    let c = if !self.como[1] {
+                        eta * e
+                    } else if suerte < e.abs() {
+                        eta * e.signum()           // aprende tantas veces como se equivoca, y siempre lo mismo
+                    } else {
+                        continue;
+                    };
                     for (i, x) in &self.on0 {
                         let c = c * x;
                         if c.abs() >= self.res {
@@ -184,7 +219,14 @@ impl Adelante {
         }
         let s = self.sabe();
         let (min, max) = logit.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(a, b), l| (a.min(*l), b.max(*l)));
-        let f = self.fuerza * (max - min) / juego;
+        let fuerza = if self.como[3] {
+            // cuánto se equivoca, en lo que está en juego: con eso se compara lo que separa a los actos
+            let v: f64 = self.medias.chunks_exact(6).map(|m| (self.paga / juego).powi(2) * m[0] + (self.cuesta / juego).powi(2) * m[3]).sum::<f64>() / self.h as f64;
+            1.0 / v.max(self.res)
+        } else {
+            self.fuerza
+        };
+        let f = fuerza * (max - min) / juego;
         for (a, l) in logit.iter_mut().enumerate() {
             let mut u = 0.0;
             for (k, v) in [self.paga, -self.cuesta].into_iter().enumerate() {
