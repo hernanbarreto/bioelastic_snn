@@ -995,10 +995,9 @@ impl Cerebro {
                     self.sueno = None;
                     self.pendientes = 0;
                 }
-                if otra {
-                    self.olvidar_camino();
-                    let p = self.ramas.as_ref().and_then(|r| r.historia.last()).map_or("", |x| x.1);
-                    if p == "aprende" && self.ramas.as_ref().unwrap().actual.is_none() {
+                let p = self.ramas.as_ref().and_then(|r| r.historia.last()).map_or("", |x| x.1);
+                let tarde = crate::rev::llave("tarde") || crate::rev::llave("tarde3");
+                if if tarde { self.ramas.as_ref().unwrap().rev_ya } else { otra && p == "aprende" && self.ramas.as_ref().unwrap().actual.is_none() } {
                         let u = self.expl.as_ref().map_or(0.0, |q| q.u.iter().sum::<f64>() / q.u.len() as f64);
                         crate::rev::nota(format!("nueva {} cobrado {:.3} desconocido {:.3}", self.cuenta.pasos, self.cobrado, u));
                         if crate::rev::llave("sus") {
@@ -1053,6 +1052,8 @@ impl Cerebro {
                             });
                         }
                     }
+                if otra {
+                    self.olvidar_camino();
                     let p = matches!(p, "practica" | "descarta la copia" | "no mejora");
                     crate::rev::mas(if p { "borra juntas por practica" } else { "borra juntas por rama" }, 1.0);
                     if !(p && crate::rev::llave("jun")) && !crate::rev::llave("raiz") {

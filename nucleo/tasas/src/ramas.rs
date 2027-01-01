@@ -408,6 +408,8 @@ pub struct Ramas {
     pub r: Vec<usize>,
     pub actual: Option<usize>,
     pub rev_nuevo: bool,
+    rev_pend: bool,
+    pub rev_ya: bool,
     rev_f: std::collections::BTreeMap<usize, (Vec<f64>, Vec<f64>)>,
     rev_habia: Option<(usize, Vec<f64>, f64, u64)>,
     /// Con cada rama abierta, cuánto le pasa lo malo y lo peor que le fue; y cuál es la de la abierta. Una copia nueva empieza de cero.
@@ -559,6 +561,8 @@ impl Ramas {
             r: Vec::new(),
             actual: None,
             rev_nuevo: false,
+            rev_pend: false,
+            rev_ya: false,
             rev_f: Default::default(),
             rev_habia: None,
             cuentas: vec![[0.0; 4]],
@@ -1279,6 +1283,7 @@ impl Ramas {
         let es_suya = es_suya && self.dejada == Some(mejor);
         let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor));
         self.actual = sigue.then_some(mejor);
+        self.rev_pend = !sigue;
         self.rev_nuevo = !sigue && !self.r.iter().any(|&i| self.normal(&self.cerca, i));
         let habia = self.rev_habia.take().filter(|h| sigue && vuelve && h.0 == mejor && crate::rev::llave("piso"));
         if self.mapas && !sigue {
@@ -1386,6 +1391,17 @@ impl Ramas {
 
     /// Un paso, después de contar fallos: (sinapsis cambiadas, si se abrió otra rama).
     fn paso_(&mut self, v: &mut Vivos, suf: &mut Suficiencia, antes: bool, sabe: bool) -> (f64, bool) {
+        // diagnóstico: recién cuando la vista se asentó decide si es algo que no conoce
+        self.rev_ya = false;
+        if self.rev_pend && (self.prueba || self.actual.is_some()) {
+            self.rev_pend = false;
+        }
+        let tarda = if crate::rev::llave("tarde3") { 3 } else { 1 } * self.cada;
+        if self.rev_pend && self.abre >= tarda {
+            self.rev_pend = false;
+            self.rev_ya = !self.r.iter().any(|&i| self.normal(&self.cerca, i));
+            self.rev_nuevo = self.rev_ya;
+        }
         let n = self.sostener();
         if suf.fallo {
             self.intento = 0;
