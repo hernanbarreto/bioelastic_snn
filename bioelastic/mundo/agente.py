@@ -281,7 +281,12 @@ class Agente:
         s = self._senales(o, k, prev_s, sim)
         if self.predice:
             x = self._entrada(o, s, k, np.zeros(4))
-            self.red.mira_gasto(x, o.intero.E)
+            if self.red.invierte:
+                it, antes = o.intero, self.red.suspenso
+                E0 = it.E if self.red._E_prev is None else self.red._E_prev
+                self.red.mira_gasto(x, it.E)
+                D = lambda E: self.homeo.D(E, it.ocupacion, it.C)  # noqa: E731
+                s.r_total += self.g.g_recompensa * ((D(E0 + antes) - D(it.E + self.red.suspenso)) - (D(E0) - D(it.E)))     # lo gastado que va a volver todavía no duele
             self.red.resultado(sim, k == self._k_prev, s.hambre, E=o.intero.E)
             self.x = x
             V = self.red.percibir(x, o.contexto)

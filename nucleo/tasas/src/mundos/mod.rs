@@ -47,10 +47,6 @@ pub trait Mundo {
     /// El símbolo que llega con la observación de ahora, si hay; se pide una vez por paso y antes de `codificar`.
     fn simbolo(&mut self) -> Option<usize>;
     fn energia(&self) -> f64;
-    /// La energía de la que sale el premio y la que juzga los fallos: la misma, salvo en un diagnóstico (bateria.rs).
-    fn energias(&self) -> (f64, f64) {
-        (self.energia(), self.energia())
-    }
     fn paso(&mut self, accion: usize, spikes: f64, sinapsis: f64);
     fn t(&self) -> u64;
     fn gasto(&self) -> f64;

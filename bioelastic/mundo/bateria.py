@@ -139,7 +139,7 @@ def vista(c: Cinta, i: int, n: int) -> np.ndarray:
 class MundoBateria:
     def __init__(self, cta: Cinta, desde: int, cfg: ConfigBateria | None = None):
         self.c, self.cfg, self.i0, self.i = cta, cfg or ConfigBateria(), int(desde), int(desde)
-        if self.cfg.cuenta not in ("caja", "margen", "premio", "fallos"):       # los dos últimos, solo en el núcleo: la caja, y una sola parte de la red ve el margen
+        if self.cfg.cuenta not in ("caja", "margen"):
             raise ValueError("cuenta: caja o margen")
         self.t, self.E, self.gasto, self.carga, self.costo = 0, float(self.cfg.E0), 0.0, 0, 0.0
         self.dinero: list[float] = []

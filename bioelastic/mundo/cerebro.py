@@ -439,7 +439,7 @@ class CerebroTasas(AprendizTresFactores):
                  soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto", marco_onda: int = 0, averigua: float = 0.0,
                  horizonte: float | str = "defecto", recorte: float = 5.0,
                  consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
-                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", cuida: bool = False, invierte: str | None = None, rastro_sigue: bool = False, suspende: bool = False, reparte: bool = False, reparte_sabe: bool = False, parejo: bool = False,
+                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", cuida: bool = False, invierte: bool = False, reparte: bool = False, reparte_sabe: bool = False, parejo: bool = False,
                  logro: dict | None = None, separa: bool | str = "defecto"):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
@@ -741,17 +741,15 @@ class CerebroTasas(AprendizTresFactores):
         self.pulso_por, self.fallo, self.fallo_max, self.confianza = pulso_por, 0.0, 0.0, 0.0
         self.rastro_lam = float(rastro_lam)     # 1: todo el camino responde por el final; menos: más, el paso en que el valor cambió
         self.rastro, self.camino, self._hubo = float(rastro), deque(), 0
-        self.rastro_sigue = bool(rastro_sigue)      # (candidata) una consecuencia no corta el camino: lo de antes sigue respondiendo por lo que venga después
-        # invierte (candidata): un gasto que trae más de lo que cuesta no es una pérdida. Una predicción aparte lleva cuánto va a cobrar desde lo que percibe, sin
-        # contar lo que pierde («cobros»), o contándolo («neto», la comparación). Si al perder algo lo que espera cobrar sube por lo menos eso, para la cuenta de
-        # fallos, el hábito que se suelta y el horizonte no pasó nada. Solo si esa predicción viene acertando más que decir siempre la media: si no sabe, es pérdida
-        if invierte not in (None, "cobros", "neto"):
-            raise ValueError("invierte: None, cobros o neto")
-        if suspende:
-            raise NotImplementedError("suspende: por ahora solo en el núcleo")
-        self.invierte, self._vuelve, self._syn_i, self._N, self._x_i = invierte, 0.0, 0.0, 0.0, None
-        self.w_i, self.e_i = np.zeros(n_entrada), np.zeros(n_entrada)
-        self.i_err = self.i_med = self.i_var = 0.0
+        # invierte (candidata; registro 6.49): un gasto no es una pérdida. Cada acto lleva lo que espera que el mundo dé o quite en el paso que viene, con lo que se
+        # percibe. Si algo quita, lo esperaba del acto que eligió y había otro que no traía nada, lo pagó sabiendo y pudiendo no pagar: es un gasto, y no se siente
+        # ahora. Queda en suspenso, y el próximo cobro se siente contra el gasto medio de los que esperan: si cobró menos de lo que puso, recién ahí perdió, y cuenta
+        # como fallo. El que en tau pasos no volvió se siente entonces. Una pelota que se escapa no es un gasto: con cualquier acto de ese momento pasa algo. Solo
+        # cuenta si esos pronósticos vienen acertando más que decir siempre la media
+        self.invierte, self._vuelve, self._syn_i, self._x_i = bool(invierte), 0.0, 0.0, None
+        self.C_i = np.zeros((n_acciones, n_entrada)) if invierte else None
+        self.i_err = self.i_med = self.i_var = self.suspenso = 0.0
+        self.gastos: deque = deque()            # los que todavía no se sintieron: cuándo y cuánto
         self.rastro_malo = bool(rastro_malo)        # también repasa el camino que llevó a lo malo, tanto más cuanto más hacía que no le pasaba
         # media: el premio se siente contra el habitual, así mirar lejos no es sumar lo que siempre cuesta vivir
         self.media, self.r_media = bool(media), 0.0
@@ -918,36 +916,37 @@ class CerebroTasas(AprendizTresFactores):
         self._valido_ant = bool(valido) and hubo
 
     def mira_gasto(self, x: np.ndarray, E: float) -> None:
-        """Antes de juzgar lo que acaba de pasar: cuánto espera cobrar desde lo que ahora percibe, y si lo que perdió vuelve (invierte)."""
-        if self.invierte is None:
+        """Antes de sentir y de juzgar lo que acaba de pasar: ¿fue un gasto? ¿Lo que cobró devuelve uno? (invierte)"""
+        if not self.invierte:
             return
         self._vuelve = self._syn_i = 0.0
-        N = float(self.w_i @ x)
         if self._x_i is not None and self._E_prev is not None and not self._tanteando:
             b, s, y = self.precios
             gasto = b + s * self._spk + y * self._syn
             da = E - self._E_prev + gasto
             da = da if abs(da) > 0.01 * gasto else 0.0
-            cobro = max(da, 0.0) if self.invierte == "cobros" else da
-            sube = self.gamma * N - self._N
-            d = cobro + sube
-            if da < 0.0 and self.i_err < self.i_var:
-                self.cuenta["gastos_con_juicio"] = self.cuenta.get("gastos_con_juicio", 0) + 1
-                if sube >= -da:
-                    self._vuelve = -da
-                    self.cuenta["gastos_que_vuelven"] = self.cuenta.get("gastos_que_vuelven", 0) + 1
+            v = [float(c @ self._x_i) for c in self.C_i]
+            d = da - v[self._a_prev]
+            if da < 0.0 and self.i_err < self.i_var and v[self._a_prev] <= 0.5 * da and any(
+                    abs(q) < -0.5 * da for a, q in enumerate(v) if a != self._a_prev):
+                self._vuelve = -da
+                self.gastos.append((self.cuenta["pasos"], -da))
+                self.suspenso += -da
+                self.cuenta["gastos"] = self.cuenta.get("gastos", 0) + 1
+            elif self.gastos and (da > 0.0 or self.cuenta["pasos"] - self.gastos[0][0] > self.tau):
+                parte = self.suspenso / len(self.gastos)          # el gasto medio de los que esperan
+                self.gastos.popleft()
+                self._vuelve = -parte
+                self.suspenso = self.suspenso - parte if self.gastos else 0.0
+            if self.plasticidad != "congelada":
+                self.C_i[self._a_prev] += self.red.eta * d / (1.0 + float(self._x_i @ self._x_i)) * self._x_i
+                self._syn_i = float(np.count_nonzero(self._x_i))
             a = 1.0 / self.tau
             self.i_err += a * (d * d - self.i_err)
-            self.i_med += a * (cobro - self.i_med)
-            e = cobro - self.i_med
+            self.i_med += a * (da - self.i_med)
+            e = da - self.i_med
             self.i_var += a * (e * e - self.i_var)
-            if not self.sabe and self.plasticidad != "congelada":
-                dw = self.g.eta_critico * d / (1.0 + float(self._x_i @ self._x_i)) * self.e_i
-                m = np.abs(dw) >= self.resolucion * 1e-3          # en energía y no en impulso: los pesos son mucho más chicos
-                self.w_i += dw * m
-                self._syn_i = float(m.sum())
-        self.e_i = self.gamma * self.g.lam * self.e_i + x
-        self._N, self._x_i = N, x.copy()
+        self._x_i = x.copy()
 
     def _resultado(self, simbolo: int, valido: bool, necesidad: float, E: float | None = None) -> None:
         # con ramas, lo que pasó mientras dormía no juzga a la rama abierta: no decidió ella, y el gasto fue del sueño
@@ -1828,7 +1827,7 @@ class CerebroTasas(AprendizTresFactores):
                 mal = self.rastro_malo and self._hubo < 0 and r < 0.0 and delta / r > 0.5
                 if (f > 0.5 and self._hubo > 0 or mal) and self.raro > 0.05 and self.plasticidad != "congelada":
                     self._repasar_camino(ganancia)
-                if self._hubo and not self.rastro_sigue:            # lo de antes de una consecuencia no es el camino a la que sigue
+                if self._hubo:            # lo de antes de una consecuencia no es el camino a la que sigue
                     self.camino.clear()
             return
         self._aprender(delta, ganancia)

@@ -68,7 +68,6 @@ impl Agente {
     pub fn paso(&mut self, m: &mut impl Mundo) -> (usize, f64, f64) {
         let g = &self.g;
         let e = m.energia();
-        let (premia, juzga) = m.energias();
         let hambre = (2.0 * (g.E_eq - e) / g.E_eq).clamp(0.0, 1.0);
         let s = m.simbolo();
         let n = self.x.len();
@@ -76,8 +75,8 @@ impl Agente {
         m.codificar(self.accion, &mut self.x[..n - 2]);
         self.x[n - 2] = hambre;
         self.x[n - 1] = 1.0;
-        self.cerebro.mira(&self.x, juzga);
-        let dn = impulso(g, &self.fx, premia + self.cerebro.en_suspenso(), 0.0, 0.0);
+        self.cerebro.mira(&self.x, e);
+        let dn = impulso(g, &self.fx, e + self.cerebro.en_suspenso(), 0.0, 0.0);
         let dp = self.impulso_previo.replace(dn).unwrap_or(dn);
         let mut r = g.g_recompensa * (dp - dn).min(dp);
         if let Some(l) = self.logro.as_mut() {
@@ -85,7 +84,7 @@ impl Agente {
             self.cerebro.bien = l.bien;
         }
         self.emo.paso(g, &self.fx, r, r.abs());
-        self.cerebro.resultado(s.unwrap_or(0), s.is_some(), hambre, Some(juzga));
+        self.cerebro.resultado(s.unwrap_or(0), s.is_some(), hambre, Some(e));
         let v = self.cerebro.percibir(&self.x);
         if let Some(antes) = self.v_previo {
             self.cerebro.aprender(r + self.cerebro.gamma * v - antes, self.emo.ganancia(g));

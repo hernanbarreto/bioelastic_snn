@@ -517,9 +517,15 @@ impl AgenteW4 {
         let (simbolo, previo) = (m.simbolo[k], m.previo[k]);
         let mut ctx = [0.0; 2];
         ctx[m.contexto] = 1.0;
-        let s = self.senales(m, k, simbolo, previo, &ctx);
+        let mut s = self.senales(m, k, simbolo, previo, &ctx);
         self.entrada(m, &s, k, simbolo, previo, &ctx);
+        let (antes, e0) = (self.cerebro.en_suspenso(), self.cerebro.e_previa.unwrap_or(m.v.e));
         self.cerebro.mira(&self.x, m.v.e);
+        let ahora = self.cerebro.en_suspenso();
+        if antes != 0.0 || ahora != 0.0 {
+            let d = |e: f64| impulso(&self.g, &self.fx, e, 0.0, m.v.c);
+            s.r_total += self.g.g_recompensa * ((d(e0 + antes) - d(m.v.e + ahora)) - (d(e0) - d(m.v.e))); // lo gastado que va a volver todavía no duele
+        }
         self.cerebro.resultado(simbolo, self.k_previa == Some(k), s.hambre, Some(m.v.e));
         let v = self.cerebro.percibir(&self.x);
         self.pred = self.cerebro.pred;
