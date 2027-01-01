@@ -63,7 +63,7 @@ def test_los_comparadores_se_ordenan():
     r = {n: P.resumen(m.episodios, m.total) for n, q in (("azar", None), *P.PROGRAMAS.items()) for m in [_jugar(q, P.J1, 3, 1500)]}
     assert r["planifica"]["come todo"] > 0.95 and r["mira"]["come todo"] > 0.9
     assert max(r[n]["come todo"] for n in ("azar", "huye", "come")) < 0.3 and r["azar"]["bolitas"] < 1.0
-    assert r["huye"]["atrapado"] < 0.1 < 0.7 < r["come"]["atrapado"]
+    assert r["huye"]["atrapado"] < 0.1 and r["come"]["atrapado"] > 0.7
 
 
 @pytest.mark.skipif(os.environ.get("BIOELASTIC_NUCLEO") != "1" or os.environ.get("OPENBLAS_CORETYPE") != "Haswell", reason="pide el núcleo")

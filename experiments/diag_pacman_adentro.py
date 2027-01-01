@@ -8,7 +8,7 @@ from __future__ import annotations
 import json
 import sys
 
-import diag_pacman as D          # fija el entorno antes de importar NumPy  # noqa: I001
+import diag_pacman as D  # fija el entorno antes de importar NumPy
 import numpy as np
 from scipy.stats import rankdata
 
