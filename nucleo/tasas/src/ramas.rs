@@ -413,6 +413,7 @@ pub struct Ramas {
     pub actual: Option<usize>,
     pub rev_nuevo: bool,
     rev_pend: bool,
+    rev_vieja: Vec<f64>,
     pub no_aprende: bool,
     rev_mapas: Vec<Vec<usize>>,
     rev_bien: f64,
@@ -571,6 +572,7 @@ impl Ramas {
             actual: None,
             rev_nuevo: false,
             rev_pend: false,
+            rev_vieja: Vec::new(),
             no_aprende: false,
             rev_mapas: Vec::new(),
             rev_bien: 0.0,
@@ -1327,6 +1329,7 @@ impl Ramas {
     fn a_aprender(&mut self, v: &mut Vivos) -> usize {
         // diagnóstico (cria): lo que ve es lo que venía viendo con la que acaba de fallar: no es otra cosa
         let piso = self.r.iter().filter_map(|&i| self.todas[i].rango).fold(1.0, f64::min);
+        self.rev_vieja.clone_from(&self.propio);
         let misma_ = crate::rev::llave("cria") && parecido(&self.cerca, &self.propio) >= piso;
         // la que venía aprendiendo es de esto si lo que ve es lo suyo, o si se ve igual que una probada de la que sí lo es
         let suya = |d: usize| {
@@ -1478,7 +1481,9 @@ impl Ramas {
         let tarda = if crate::rev::llave("tarde3") { 3 } else { 1 } * self.cada;
         if self.rev_pend && self.abre >= tarda {
             self.rev_pend = false;
-            self.rev_ya = !self.r.iter().any(|&i| self.normal(&self.cerca, i));
+            let piso = self.r.iter().filter_map(|&i| self.todas[i].rango).fold(1.0, f64::min);
+            let igual = crate::rev::llave("vieja") && parecido(&self.cerca, &self.rev_vieja) >= piso;       // lo mismo que venía viendo con la que falló
+            self.rev_ya = !igual && !self.r.iter().any(|&i| self.normal(&self.cerca, i));
             self.rev_nuevo = self.rev_ya;
         }
         let n = self.sostener();
