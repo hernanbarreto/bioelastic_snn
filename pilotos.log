@@ -87,3 +87,14 @@
 10:46 FIN grupo_vuelta2 (0)
 10:46 CORRE grupo_vuelta1
 10:47 ESPERA grupo_traza2
+10:51 FIN grupo_vuelta1 (0)
+10:51 CORRE v080_ver1
+10:53 FIN v080_ver1 (0)
+10:53 ESPERA v080_ver2
+10:53 CORRE a5b7_mueve_vuelta
+10:58 FIN a5b7_mueve_vuelta (1)
+10:58 CORRE grupo
+11:04 ESPERA invertir_repite
+11:10 FIN grupo (0)
+11:10 CORRE a5b7_no_insiste
+11:10 ESPERA grupo
