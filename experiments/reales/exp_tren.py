@@ -1,7 +1,7 @@
 """Conducir un metro simulado (bioelastic/mundo/tren.py). Simulación con física pública: no apta para uso real.
 
     python experiments/reales/exp_tren.py ajustar [viaje|freno]              # los números del control clásico, con las semillas 533000 a 533005
-    python experiments/reales/exp_tren.py correr TAREA QUIEN[,..] A-B PASOS  # red (sin argumentos), ac, azar, clasico, fisico; una vida por archivo; retoma
+    python experiments/reales/exp_tren.py correr TAREA QUIEN[,..] A-B PASOS  # red (sin argumentos), invierte (en agent/tren-invierte), ac, azar, clasico, fisico; una vida por archivo; retoma
     python experiments/reales/exp_tren.py tabla TAREA
     python experiments/reales/exp_tren.py medicion | leer                    # tren_criterios.json; retoma
 
@@ -69,8 +69,8 @@ def ajustar(tarea: str) -> None:
 
 def vida(tarea: str, quien: str, s: int, pasos: int) -> dict:
     t0, m = time.process_time(), T.MundoTren(T.ConfigTren(tarea=tarea), s)
-    if quien == "red":                       # en el núcleo: la misma vida bit a bit (tests/test_tren.py)
-        r = nucleo.vidas([nucleo.pedido_tren(s, pasos, m.cfg, registrar=True)])[0]
+    if quien in ("red", "invierte"):         # en el núcleo: la misma vida bit a bit (tests/test_tren.py)
+        r = nucleo.vidas([nucleo.pedido_tren(s, pasos, m.cfg, cerebro={"invierte": True} if quien == "invierte" else None, registrar=True)])[0]
         m.viajes, m.episodios, m.E = T.del_nucleo(r), r["episodios"], r["E_final"]
     else:
         T.vivir(QUIENES[quien](m, s, tarea), m, pasos)
@@ -79,13 +79,13 @@ def vida(tarea: str, quien: str, s: int, pasos: int) -> dict:
     out = {"tarea": tarea, "quien": quien, "semilla": s, "pasos": pasos, "final": T.medir([v for v in m.viajes if v["entero"] or tarea == "freno"], int(0.8 * pasos)), "paga_final": float(np.mean([e[2] for e in m.episodios if e[1] > 0.8 * pasos] or [0.0])),
            "curva": [float(np.mean(E[i:i + n])) for i in range(0, len(E), n)], "E_final": m.E, "viajes": [[v["t"], v["tramo"], int(v["llueve"]), int(v["paro"]), round(v["error"], 3), v["atraso"]] for v in m.viajes][-400:],
            "cpu_s": round(time.process_time() - t0, 1)}
-    if quien == "red":
+    if quien in ("red", "invierte"):
         que = {}
         for h in r.get("ramas", []):
             que[h[1]] = que.get(h[1], 0) + 1
         R = np.array([x[:5] for x in r["registro"]], float)[int(0.8 * pasos):]
         out["adentro"] = {"ramas": que, "reposo": r["cuenta"]["pasos_sabe"] / pasos, "fallos": r["suficiencia"]["fallos"], "gasta_por_paso": r["gasto"] / pasos, "actos": np.bincount(R[:, 0].astype(int), minlength=3).tolist(),
-                          "valor": [float(x) for x in np.percentile(R[:, 4], (10, 50, 90))]}
+                          "valor": [float(x) for x in np.percentile(R[:, 4], (10, 50, 90))], "gastos": (r.get("invierte") or {}).get("gastos")}
     return out
 
 
