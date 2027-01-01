@@ -399,10 +399,14 @@ def resolver(c: dict) -> dict:
               and (su == "defecto" or not su or ((su.get("goteo") or su.get("hasta_ramas")) and not su.get("reposo")))
               and (marco == "defecto" or not marco or bool(ejes)))
     examen = c.pop("examen", "defecto")
-    examen = bool(examen and entera)                # "defecto": encendido
+    cambia = dict(examen) if isinstance(examen, dict) else {}          # un diccionario cambia solo esas piezas: {"pobre": True}, {"despierta": False}
+    if raras := set(cambia) - {"pobre", *EXAMEN, *DEL_MAPA, *DE_LO_NUEVO}:
+        raise ValueError(f"examen no conoce {sorted(raras)}")
+    de = lambda D, *mas: {**D, **{k: bool(v) for k, v in cambia.items() if k in D or k in mas}}  # noqa: E731
+    examen = bool((examen or isinstance(examen, dict)) and entera)     # "defecto": encendido
     if c.get("reparte_sabe", "defecto") == "defecto":
         c["reparte_sabe"] = examen
-    por = {"suficiencia": ({**SUFICIENCIA, **(EXAMEN if examen else {})}, None), "ramas": (dict(RECUERDOS), 0), "sueno": (dict(REPASO_DEFECTO), SUENO_DEFECTO),
+    por = {"suficiencia": ({**SUFICIENCIA, **(de(EXAMEN, "pobre") if examen else {})}, None), "ramas": (dict(RECUERDOS), 0), "sueno": (dict(REPASO_DEFECTO), SUENO_DEFECTO),
            "soltar_por": ("siempre" if c.get("soltar", "defecto") == "defecto" else "anticipo", "anticipo"), "soltar": (SOLTAR, 0.0),
            "marco": (MARCO / len(ejes) if ejes else 0.0, 0.0)}           # con más ejes no pesa más: se reparte (registro 6.43)
     for k, (si, no) in por.items():
@@ -419,9 +423,9 @@ def resolver(c: dict) -> dict:
         if v is not None and isinstance(c["ramas"], dict):
             c["ramas"] = {q: w for q, w in c["ramas"].items() if q != k} | ({k: v} if v else {})
     if examen and isinstance(c["ramas"], dict) and c["ramas"].get("actos"):
-        c["ramas"] = {**c["ramas"], **DEL_MAPA}
+        c["ramas"] = {**c["ramas"], **de(DEL_MAPA)}
     if examen and isinstance(c["ramas"], dict) and c["ramas"].get("nunca_visto"):
-        c["ramas"] = {**c["ramas"], **DE_LO_NUEVO}
+        c["ramas"] = {**c["ramas"], **de(DE_LO_NUEVO)}
     c["logro"] = dict(c["logro"]) if c.get("logro") else None
     return c
 
@@ -460,7 +464,7 @@ class CerebroTasas(AprendizTresFactores):
                  consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
                  rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", 
                  reparte_sabe: bool | str = "defecto", logro: dict | None = None, separa: bool | str = "defecto", turnos: bool | str = "defecto",
-                 nunca_visto: bool | str = "defecto", actos: bool | str = "defecto", examen: bool | str = "defecto"):
+                 nunca_visto: bool | str = "defecto", actos: bool | str = "defecto", examen: bool | dict | str = "defecto"):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
