@@ -48,4 +48,8 @@ pub trait Mundo {
     fn episodios(&self) -> &[Episodio] {
         &[]
     }
+    /// Solo diagnóstico: qué actos son buenos ahora, según un programa que sabe jugar.
+    fn maestro(&self) -> Option<Vec<bool>> {
+        None
+    }
 }

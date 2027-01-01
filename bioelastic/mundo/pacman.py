@@ -509,7 +509,15 @@ class Mira(_Programa):
         return int(np.argmax(v))
 
 
-PROGRAMAS = {"huye": Huye, "come": Come, "planifica": Planifica, "mira": Mira}
+class Regla(_Programa):
+    """Una regla de un solo paso con el juego entero a la vista: no quedar a menos de 3 del que persigue y, si no, ir a la bolita más cercana."""
+
+    def paso(self, o) -> int:
+        D = self.L.dist
+        return self._mejor(lambda q: -100 * max(3 - min(D[q, p] for p in self.m.donde), 0) - min(D[q, b] for b in self.m.bolitas))
+
+
+PROGRAMAS = {"huye": Huye, "come": Come, "planifica": Planifica, "mira": Mira, "regla": Regla}
 
 
 def resumen(episodios: list, total: int) -> dict:

@@ -19,14 +19,19 @@ from bioelastic.mundo import juegos, nucleo  # noqa: E402
 from bioelastic.mundo import pacman as P  # noqa: E402
 
 SAL = RAIZ / "results" / "diag" / "pacman"
+CRUDO = Path("/tmp/pac_crudo")          # acto, gasto y energía de cada paso: con eso el mundo se repite igual. No va al repositorio
 T0 = 200_000
 # condición: (cerebro, mundo)
-C = {"base": ({}, {}), "sin marco": ({"marco": 0.0}, {}), "sin averiguar": ({"averigua": 0.0}, {})}
+C = {"base": ({}, {}), "sin marco": ({"marco": 0.0}, {}), "sin averiguar": ({"averigua": 0.0}, {}),
+     # una causa por vez: ¿le alcanza con comer y morir?, ¿la muerte es barata?, ¿sabría elegir si en cada paso le dijeran si el acto era bueno?
+     "cobrar siempre premia": ({"logro": {"piso": 1.0}}, {}), "muerte cara": ({}, {"costo_atrapado": 0.5}),
+     "acierto como premio": ({}, {}, {"senal": 1}), "acierto como error": ({}, {}, {"senal": 2})}
 
 
 def vida(c: str, s: int, T: int, registro: bool = False) -> dict:
-    k, mu = C[c]
-    r = nucleo.vidas([nucleo.pedido("pacman", s, T, cerebro=dict(k), cfg=P.ConfigPacman(**mu), examen=10_000, serie=T // 10, registrar=registro, estado=registro)])[0]
+    k, mu, *op = C[c]
+    p = {**nucleo.pedido("pacman", s, T, cerebro=dict(k), cfg=P.ConfigPacman(**mu), examen=10_000, serie=T // 10, registrar=registro, estado=registro), **(op[0] if op else {})}
+    r = nucleo.vidas([p])[0]
     n = len(P.Laberinto(P.J1.mapa).bolitas)
     E = r["episodios"]
     out = {"curva": [P.resumen([e for e in E if i * T / 10 < e[1] <= (i + 1) * T / 10], n) for i in range(10)], "final": P.resumen([e for e in E if e[1] > 0.8 * T], n),
@@ -48,7 +53,12 @@ def correr(conds: list[str], a: int, b: int, T: int) -> None:
             if f.exists():
                 continue
             t0, c0 = time.time(), time.process_time()
-            r = vida(c, s, T)
+            r = vida(c, s, T, registro=True)
+            q = r.pop("crudo")
+            CRUDO.mkdir(exist_ok=True)
+            R = np.array(q["registro"])
+            np.savez_compressed(CRUDO / f"{c.replace(' ', '-')}_{T // 1000}k_{s}.npz", a=R[:, 0].astype(np.int8), s=R[:, 1:3], E=R[:, 3], V=R[:, 4].astype(np.float32),
+                                **{k: np.array(q["estado"][k], np.float32) for k in ("W_a", "w_c")}, red=json.dumps({k: q["estado"][k] for k in ("W", "b")}))
             f.parent.mkdir(parents=True, exist_ok=True)
             f.write_text(json.dumps(r))
             print(c, s, {q: {k: round(r[q][k], 3) for k in ("come todo", "bolitas", "atrapado", "largo")} for q in ("final", "azar", "mejor")}, "curva", [round(x["bolitas"], 2) for x in r["curva"]],

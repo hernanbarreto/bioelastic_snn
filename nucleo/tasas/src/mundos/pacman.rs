@@ -379,4 +379,17 @@ impl Mundo for Pacman {
     fn episodios(&self) -> &[Episodio] {
         &self.episodios
     }
+    /// `Regla` de pacman.py: no quedar a menos de 3 del que persigue, y si no, ir a la bolita más cercana.
+    fn maestro(&self) -> Option<Vec<bool>> {
+        let v = self.va[self.cuerpo].map(|q| {
+            if q == PARED {
+                return i64::MIN;
+            }
+            let otro = self.p.iter().map(|p| self.dist[q][p.donde]).min().unwrap_or(9) as i64;
+            let bolita = (0..self.celdas.len()).filter(|b| self.quedan[0][*b]).map(|b| self.dist[q][b]).min().unwrap_or(0) as i64;
+            -100 * (3 - otro).max(0) - bolita
+        });
+        let m = *v.iter().max().unwrap();
+        Some(v.iter().map(|x| *x == m).collect())
+    }
 }
