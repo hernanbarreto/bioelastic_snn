@@ -95,7 +95,7 @@ def test_la_red_vive_ahi_sin_nada_especial():
     assert len(x) == T.N_SENTIDOS and x[:T.N_OJO].sum() == pytest.approx(8.0) and x.min() >= 0.0 and x.max() <= 1.0
 
 
-@pytest.mark.parametrize("tarea, pasos", [("freno", 1500), ("viaje", 1500)])
+@pytest.mark.parametrize("tarea, pasos", [("freno", 1500), ("viaje", 1500), ("tramo", 1500)])
 def test_la_misma_vida_en_el_nucleo(tarea, pasos):
     from bioelastic.mundo import nucleo
     try:

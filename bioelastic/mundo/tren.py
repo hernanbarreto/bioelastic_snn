@@ -20,10 +20,14 @@ marca y a qué velocidad va, cuánto tendría que frenar para parar ahí (v^2 / 
 atraso lleva, en qué tramo está y si patina.
 
 La medida es la del oficio, por viaje: error de parada en centímetros (30 es lo que piden las puertas de andén), atraso en segundos, energía en kWh, la mayor
-aceleración y el tirón al detenerse, que es cuánto venía frenando cuando se paró.
+aceleración, cuánto sacude (lo que cambia la aceleración, en m/s3, de media) y el tirón al detenerse, que es cuánto venía frenando cuando se paró.
 
 El pago. El viaje cuesta la energía que gasta mientras la gasta. Al parar paga según cuán cerca quedó y cuán a horario, menos el tirón. Pasarse más de 5 metros o
-no llegar en vez y media el horario termina el viaje y cuesta. tarea="freno" es solo la parada: empieza a velocidad de crucero cerca de la estación, sin horario.
+no llegar en vez y media el horario termina el viaje y cuesta.
+
+Tres tareas. "freno" es solo la parada: empieza a velocidad de crucero cerca de la estación, sin horario. "viaje" es de estación a estación. "tramo" es como se
+practica en un simulador: dos de cada diez salidas son desde la estación, y las demás, desde cualquier lugar del recorrido, a la hora y a la velocidad que dice
+el horario; los viajes enteros se cuentan aparte.
 """
 from __future__ import annotations
 
@@ -51,7 +55,7 @@ TRAMOS = ((700.0, ((0, 0), (200, 15), (450, 0))), (1100.0, ((0, 0), (300, -25), 
 class ConfigTren:
     tarea: str = "viaje"
     lluvia: tuple = (0.03, 0.06)        # por viaje, la probabilidad de que empiece y de que termine
-    pago: float = 0.4                   # el viaje perfecto; en «freno», la tercera parte, que dura la tercera parte
+    pago: float = 0.4                   # el viaje perfecto; en «freno», la mitad, que dura la mitad. Con eso el control clásico paga lo que gasta la red al aprender
     falla: float = 0.1
     kwh: float = 0.002
     tiron: float = 0.05                 # por cada m/s2 de freno al detenerse, desde 0.3
@@ -127,7 +131,7 @@ def nota(error: float, atraso: float, tiron: float, c: ConfigTren) -> float:
     """Lo que paga una parada a menos de 5 metros."""
     cerca = math.exp(-max(0.0, abs(error) - MARCA))
     hora = 1.0 if c.tarea == "freno" else 1.0 - 0.5 * min(1.0, max(0.0, abs(atraso) - 5.0) / 20.0)
-    return c.pago * (1.0 if c.tarea == "viaje" else 1 / 3) * cerca * hora - c.tiron * max(0.0, tiron - 0.3)
+    return c.pago * (0.5 if c.tarea == "freno" else 1.0) * cerca * hora - c.tiron * max(0.0, tiron - 0.3)
 
 
 def a_que_hora(h, x: float) -> float:
@@ -181,8 +185,8 @@ class Obs(NamedTuple):
 class MundoTren:
     def __init__(self, cfg: ConfigTren | None = None, semilla: int = 0, horario=None):
         self.cfg, self.rng = cfg or ConfigTren(), np.random.default_rng([semilla, 7447])
-        if self.cfg.tarea not in ("viaje", "freno"):
-            raise ValueError("tarea: viaje o freno")
+        if self.cfg.tarea not in ("viaje", "freno", "tramo"):
+            raise ValueError("tarea: viaje, freno o tramo")
         self.horario = horario or HORARIO
         self.t, self.E, self.gasto = 0, float(self.cfg.E0), 0.0
         self.viajes: list[dict] = []
@@ -198,13 +202,20 @@ class MundoTren:
         self.llueve = bool(r.random() >= c.lluvia[1]) if self.llueve else bool(r.random() < c.lluvia[0])
         self.mu = float(r.uniform(*MOJADO)) if self.llueve else SECO
         self.masa = TARA + float(np.clip(self.masa - TARA + r.normal(0.0, 0.25) * GENTE, 0.0, GENTE))
-        self.k, self.mayor, self.r_ep = 0, 0.0, 0.0
+        self.k, self.k0, self.mayor, self.sacude, self.r_ep, self.entero = 0, 0, 0.0, 0.0, 0.0, c.tarea != "freno"
         self.largo = TRAMOS[self.tramo][0]
         self.s = Estado(0.0, 0.0, 0.0, 0, 0.0, False, 0.0)
         if c.tarea == "freno":
             v = float(r.uniform(10.0, 18.0))
             # con el riel más resbaladizo, 0.05, todavía alcanza
             self.s = self.s._replace(x=self.largo - v * v / (2 * 0.4) - float(r.uniform(10.0, 40.0)), v=v)
+        elif c.tarea == "tramo" and r.random() >= 0.2:
+            h = self.horario[self.tramo]
+            x = float(r.uniform(0.0, self.largo - 1.0))
+            i = min(max(int(np.searchsorted(h[0], x)), 1), len(h[0]) - 1)
+            v = float((h[0][i] - h[0][i - 1]) / (h[1][i] - h[1][i - 1]))
+            self.s, self.entero = self.s._replace(x=x, v=v), False
+            self.k = self.k0 = int(a_que_hora(h, x) / DT)
 
     def atraso(self) -> float:
         """Contra el horario, que dice a qué hora se pasa por cada lugar."""
@@ -227,24 +238,25 @@ class MundoTren:
         c, J, venia = self.cfg, self.s.julios, self.s
         self.s, mayor = avanzar(self.s, min(max(self.s.punto + int(a) - 1, -TOPE), TOPE), self.tramo, self.masa, self.mu)
         self.k += 1
-        self.mayor = max(self.mayor, mayor)
+        self.mayor, self.sacude = max(self.mayor, mayor), self.sacude + abs(self.s.a - venia.a)
         r, falta = -c.kwh * (self.s.julios - J) / 3.6e6, self.largo - self.s.x
         paro = self.s.v == 0.0 and venia.v > 0.0 and abs(falta) <= LEJOS
         mal = falta < -LEJOS or self.k * DT > 1.5 * self.horario[self.tramo][1][-1]
         fin, antes = paro or mal, None
         if fin:
-            tarde = self.k * DT - self.horario[self.tramo][1][-1] if c.tarea == "viaje" else 0.0
+            tarde = self.k * DT - self.horario[self.tramo][1][-1] if c.tarea != "freno" else 0.0
             tiron = -self.s.a if paro else 0.0
             r += nota(falta, tarde, tiron, c) if paro and not mal else -c.falla
             self.viajes.append({"t": self.t + 1, "tramo": self.tramo, "llueve": self.llueve, "mu": self.mu, "masa": self.masa, "paro": bool(paro and not mal), "error": falta, "atraso": tarde,
-                                "kwh": self.s.julios / 3.6e6, "mayor": self.mayor, "tiron": tiron, "pasos": self.k})
+                                "kwh": self.s.julios / 3.6e6, "mayor": self.mayor, "tiron": tiron, "pasos": self.k - self.k0,
+                                "sacude": self.sacude / ((self.k - self.k0) * DT), "entero": self.entero})
         g = c.basal + c.por_spike * spikes + c.por_sinapsis * sinapsis
         self.gasto += g
         self.E = float(min(self.E - g + r, c.E_max))
         self.t += 1
         self.r_ep += r
         if fin:
-            self.episodios.append([self.t - self.k, self.t, self.r_ep, self.k, True])
+            self.episodios.append([self.t - self.k + self.k0, self.t, self.r_ep, self.k - self.k0, True])
             antes = self._mirar(r, False, True)
             self._salir()
         self._obs = self._mirar(r, fin, fin, antes)
@@ -352,7 +364,7 @@ class Fisico:
 
     def _planear(self) -> list[int]:
         m = self.m
-        if m.cfg.tarea == "viaje":
+        if m.cfg.tarea != "freno":
             V, K = np.arange(11.0, 22.5, 1.0), (0.35, 0.5, 0.65, 0.8, 2.0)
         else:
             V, K = (20.0,), (2.0,)
@@ -426,11 +438,11 @@ def medir(viajes: list[dict], desde: int = 0) -> dict:
     e, t = 100 * np.abs(q("error")), q("atraso")
     return {"viajes": len(V), "llega": len(P) / len(V), "en_la_marca": float((e <= 100 * MARCA).sum() / len(V)), "error_cm_mediana": float(np.median(e)), "error_cm_p90": float(np.percentile(e, 90)),
             "atraso_s_medio": float(t.mean()), "a_horario": float((np.abs(t) <= 5).sum() / len(V)), "kwh": float(q("kwh").mean()), "aceleracion_max": float(q("mayor").mean()),
-            "tiron_al_parar": float(q("tiron").mean()),
+            "sacude": float(q("sacude").mean()), "tiron_al_parar": float(q("tiron").mean()),
             **{f"en_la_marca_{n}": float(np.mean([abs(v["error"]) <= MARCA and v["paro"] for v in U])) if (U := [v for v in V if v["llueve"] == b]) else None for n, b in (("seco", False), ("lluvia", True))}}
 
 
-VIAJE = ("t", "tramo", "llueve", "mu", "masa", "paro", "error", "atraso", "kwh", "mayor", "tiron", "pasos")
+VIAJE = ("t", "tramo", "llueve", "mu", "masa", "paro", "error", "atraso", "kwh", "mayor", "tiron", "pasos", "sacude", "entero")
 
 
 def del_nucleo(r: dict) -> list[dict]:

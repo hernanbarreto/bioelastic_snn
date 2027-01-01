@@ -61,14 +61,18 @@ struct Estado {
     julios: f64,
 }
 
-/// Un viaje: paso, tramo, lluvia, adherencia, masa, paró, error, atraso, kWh, mayor aceleración, tirón y pasos.
-type Viaje = (u64, usize, bool, f64, f64, bool, f64, f64, f64, f64, f64, u64);
+/// Un viaje: paso, tramo, lluvia, adherencia, masa, paró, error, atraso, kWh, mayor aceleración, tirón, pasos, cuánto sacude y si fue entero.
+type Viaje = (u64, usize, bool, f64, f64, bool, f64, f64, f64, f64, f64, u64, f64, bool);
 
 #[derive(Clone)]
 pub struct Tren {
     eco: Economia,
     rng: Azar,
     viaje: bool,
+    practica: bool,
+    entero: bool,
+    k0: u64,
+    sacude: f64,
     s: Estado,
     tramo: usize,
     llueve: bool,
@@ -91,6 +95,11 @@ fn busca(c: &[f64], x: f64) -> usize {
     c.partition_point(|v| *v < x)
 }
 
+fn a_que_hora(x: &[f64], t: &[f64], va: f64) -> f64 {
+    let k = busca(x, va);
+    if k == 0 || k == x.len() { t[k.min(t.len() - 1)] } else { t[k - 1] + (va - x[k - 1]) / (x[k] - x[k - 1]) * (t[k] - t[k - 1]) }
+}
+
 fn sitios(x: f64, c: &[f64], out: &mut [f64]) {
     let k = busca(c, x);
     if k == 0 || k == c.len() {
@@ -107,7 +116,11 @@ impl Tren {
         let mut m = Self {
             eco: Economia { basal: c.basal, por_spike: c.por_spike, por_sinapsis: c.por_sinapsis, e_max: c.e_max },
             rng: Azar::nuevo(&[semilla, 7447]),
-            viaje: c.tarea == "viaje",
+            viaje: c.tarea != "freno",
+            practica: c.tarea == "tramo",
+            entero: true,
+            k0: 0,
+            sacude: 0.0,
             s: Estado { x: 0.0, v: 0.0, f: 0.0, punto: 0, a: 0.0, patina: false, julios: 0.0 },
             tramo: c.tramos.len() - 1,
             llueve: false,
@@ -137,6 +150,9 @@ impl Tren {
         self.mu = if self.llueve { r.uniforme(c.mojado[0], c.mojado[1]) } else { c.seco };
         self.masa = c.tara + (self.masa - c.tara + (0.0 + 0.25 * r.normal()) * c.gente).max(0.0).min(c.gente);
         self.k = 0;
+        self.k0 = 0;
+        self.sacude = 0.0;
+        self.entero = self.viaje;
         self.mayor = 0.0;
         self.r_ep = 0.0;
         self.largo = c.tramos[self.tramo].0;
@@ -145,6 +161,15 @@ impl Tren {
             let v = r.uniforme(10.0, 18.0);
             self.s.x = self.largo - v * v / (2.0 * 0.4) - r.uniforme(10.0, 40.0);
             self.s.v = v;
+        } else if self.practica && r.uniforme01() >= 0.2 {
+            let (xs, ts) = &c.horario[self.tramo];
+            let x = r.uniforme(0.0, self.largo - 1.0);
+            let i = busca(xs, x).max(1).min(xs.len() - 1);
+            self.s.v = (xs[i] - xs[i - 1]) / (ts[i] - ts[i - 1]);
+            self.s.x = x;
+            self.entero = false;
+            self.k = (a_que_hora(xs, ts, x) / c.dt) as u64;
+            self.k0 = self.k;
         }
     }
 
@@ -214,7 +239,7 @@ impl Tren {
         let c = &self.c;
         let cerca = (-(error.abs() - c.marca).max(0.0)).exp();
         let hora = if self.viaje { 1.0 - 0.5 * ((atraso.abs() - 5.0).max(0.0) / 20.0).min(1.0) } else { 1.0 };
-        c.pago * if self.viaje { 1.0 } else { 1.0 / 3.0 } * cerca * hora - c.tiron * (tiron - 0.3).max(0.0)
+        c.pago * if self.viaje { 1.0 } else { 0.5 } * cerca * hora - c.tiron * (tiron - 0.3).max(0.0)
     }
 
     fn atraso(&self) -> f64 {
@@ -222,9 +247,7 @@ impl Tren {
             return 0.0;
         }
         let (x, t) = &self.c.horario[self.tramo];
-        let k = busca(x, self.s.x);
-        let hora = if k == 0 || k == x.len() { t[k.min(t.len() - 1)] } else { t[k - 1] + (self.s.x - x[k - 1]) / (x[k] - x[k - 1]) * (t[k] - t[k - 1]) };
-        self.k as f64 * self.c.dt - hora
+        self.k as f64 * self.c.dt - a_que_hora(x, t, self.s.x)
     }
 
     fn hay(&self) -> f64 {
@@ -271,10 +294,11 @@ impl Mundo for Tren {
         self.e
     }
     fn paso(&mut self, acto: usize, spikes: f64, sinapsis: f64) {
-        let (julios, venia) = (self.s.julios, self.s.v);
+        let (julios, venia, traia) = (self.s.julios, self.s.v, self.s.a);
         let mayor = self.avanzar((self.s.punto + acto as i64 - 1).max(-self.c.tope).min(self.c.tope));
         self.k += 1;
         self.mayor = self.mayor.max(mayor);
+        self.sacude += (self.s.a - traia).abs();
         let falta = self.largo - self.s.x;
         let mut r = -self.c.kwh * (self.s.julios - julios) / 3.6e6;
         let paro = self.s.v == 0.0 && venia > 0.0 && falta.abs() <= self.c.lejos;
@@ -286,7 +310,7 @@ impl Mundo for Tren {
             let tarde = if self.viaje { hora - fin_horario } else { 0.0 };
             let tiron = if paro { -self.s.a } else { 0.0 };
             r += if paro && !mal { self.nota(falta, tarde, tiron) } else { -self.c.falla };
-            self.viajes.push((self.t + 1, self.tramo, self.llueve, self.mu, self.masa, paro && !mal, falta, tarde, self.s.julios / 3.6e6, self.mayor, tiron, self.k));
+            self.viajes.push((self.t + 1, self.tramo, self.llueve, self.mu, self.masa, paro && !mal, falta, tarde, self.s.julios / 3.6e6, self.mayor, tiron, self.k - self.k0, self.sacude / ((self.k - self.k0) as f64 * self.c.dt), self.entero));
         }
         let g = self.eco.gasto(spikes, sinapsis);
         self.gasto += g;
@@ -294,7 +318,7 @@ impl Mundo for Tren {
         self.t += 1;
         self.r_ep += r;
         if fin {
-            self.episodios.push((self.t - self.k, self.t, self.r_ep, self.k, true));
+            self.episodios.push((self.t - self.k + self.k0, self.t, self.r_ep, self.k - self.k0, true));
             self.salir();
         }
         self.nuevo = fin;
