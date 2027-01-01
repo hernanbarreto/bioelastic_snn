@@ -13,6 +13,7 @@ pub struct Conf {
     pub falla: f64,
     pub kwh: f64,
     pub tiron: f64,
+    pub sacude: f64,
     #[serde(rename = "E0")]
     pub e0: f64,
     #[serde(rename = "E_max")]
@@ -300,7 +301,8 @@ impl Mundo for Tren {
         self.mayor = self.mayor.max(mayor);
         self.sacude += (self.s.a - traia).abs();
         let falta = self.largo - self.s.x;
-        let mut r = -self.c.kwh * (self.s.julios - julios) / 3.6e6;
+        let cambio = self.s.a - traia;
+        let mut r = -self.c.kwh * (self.s.julios - julios) / 3.6e6 - self.c.sacude * (cambio * cambio);
         let paro = self.s.v == 0.0 && venia > 0.0 && falta.abs() <= self.c.lejos;
         let fin_horario = *self.c.horario[self.tramo].1.last().unwrap();
         let hora = self.k as f64 * self.c.dt;

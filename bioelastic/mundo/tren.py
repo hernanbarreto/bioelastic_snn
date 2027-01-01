@@ -22,7 +22,9 @@ atraso lleva, en qué tramo está y si patina.
 La medida es la del oficio, por viaje: error de parada en centímetros (30 es lo que piden las puertas de andén), atraso en segundos, energía en kWh, la mayor
 aceleración, cuánto sacude (lo que cambia la aceleración, en m/s3, de media) y el tirón al detenerse, que es cuánto venía frenando cuando se paró.
 
-El pago. El viaje cuesta la energía que gasta mientras la gasta. Al parar paga según cuán cerca quedó y cuán a horario, menos el tirón. Pasarse más de 5 metros o
+El pago. El viaje cuesta la energía que gasta mientras la gasta, y lo que sacude a los pasajeros mientras los sacude: el cuadrado de lo que cambia la aceleración
+en cada paso, que sumado es la medida usual de suavidad (la integral del tirón al cuadrado; Flash y Hogan 1985). Mover la palanca un punto en cada paso durante
+todo el viaje cuesta alrededor de la cuarta parte de lo que paga. Cuánto vale eso contra un minuto de atraso es una elección, no un dato. Al parar paga según cuán cerca quedó y cuán a horario, menos el tirón. Pasarse más de 5 metros o
 no llegar en vez y media el horario termina el viaje y cuesta.
 
 Tres tareas. "freno" es solo la parada: empieza a velocidad de crucero cerca de la estación, sin horario. "viaje" es de estación a estación. "tramo" es como se
@@ -59,6 +61,7 @@ class ConfigTren:
     falla: float = 0.1
     kwh: float = 0.002
     tiron: float = 0.05                 # por cada m/s2 de freno al detenerse, desde 0.3
+    sacude: float = 0.01                # por el cuadrado de lo que cambia la aceleración, en cada paso
     E0: float = 0.5
     E_max: float = 0.7
     basal: float = 0.0004
@@ -239,7 +242,7 @@ class MundoTren:
         self.s, mayor = avanzar(self.s, min(max(self.s.punto + int(a) - 1, -TOPE), TOPE), self.tramo, self.masa, self.mu)
         self.k += 1
         self.mayor, self.sacude = max(self.mayor, mayor), self.sacude + abs(self.s.a - venia.a)
-        r, falta = -c.kwh * (self.s.julios - J) / 3.6e6, self.largo - self.s.x
+        r, falta = -c.kwh * (self.s.julios - J) / 3.6e6 - c.sacude * (self.s.a - venia.a) ** 2, self.largo - self.s.x
         paro = self.s.v == 0.0 and venia.v > 0.0 and abs(falta) <= LEJOS
         mal = falta < -LEJOS or self.k * DT > 1.5 * self.horario[self.tramo][1][-1]
         fin, antes = paro or mal, None
@@ -288,6 +291,7 @@ class Ajuste:
     kp: float = 1.0
     margen: float = 0.0         # a cuántos metros antes de la marca apunta
     afloja: float = 0.5         # desde qué velocidad suelta el freno para no dar el tirón
+    quieta: float = 0.5         # cuántos puntos tiene que errarle la palanca para moverla
     crucero: tuple = (15.0, 18.0, 16.0, 19.0, 18.0)
 
 
@@ -311,9 +315,11 @@ class Clasico:
         return -q.b + q.kp * (ref - v)
 
     def paso(self, o: Obs, libre: bool = False) -> int:
-        a = self.pide(o.falta, o.v, o.tramo, libre)
-        meta = min(max(round(a * TOPE), -TOPE), TOPE)
-        return 1 + (meta > o.punto) - (meta < o.punto)
+        return self.mueve(self.pide(o.falta, o.v, o.tramo, libre), o.punto)
+
+    def mueve(self, a: float, punto: int) -> int:
+        d = min(max(a * TOPE, -TOPE), TOPE) - punto
+        return 1 + (d > self.q.quieta) - (d < -self.q.quieta)
 
 
 class Fisico:
@@ -325,73 +331,65 @@ class Fisico:
     def __init__(self, m: MundoTren, ancho: int = 60):
         self.m, self.ancho, self.plan = m, ancho, []
 
-    def _vale(self, actos, s, k, mayor=0.0):
-        """Sigue actos desde s; devuelve (pago, estado) si termina, o None."""
-        m, c, J = self.m, self.m.cfg, s.julios
-        for a in actos:
-            s, _ = avanzar(s, min(max(s.punto + a - 1, -TOPE), TOPE), m.tramo, m.masa, m.mu)
-            k += 1
-            falta = m.largo - s.x
-            if s.v == 0.0 and abs(falta) <= LEJOS:
-                tarde = k * DT - m.horario[m.tramo][1][-1]
-                return nota(falta, tarde, -s.a, c) - c.kwh * (s.julios - J) / 3.6e6
-            if falta < -LEJOS:
-                return -c.falla
-        return None
+    def _seguir(self, s: Estado, a: int) -> tuple[Estado, float]:
+        """Un paso en la copia, y lo que cuesta."""
+        m, c = self.m, self.m.cfg
+        n, _ = avanzar(s, min(max(s.punto + a - 1, -TOPE), TOPE), m.tramo, m.masa, m.mu)
+        return n, -c.kwh * (n.julios - s.julios) / 3.6e6 - c.sacude * (n.a - s.a) ** 2
+
+    def _llega(self, s: Estado, k: int) -> float:
+        m = self.m
+        return nota(m.largo - s.x, k * DT - m.horario[m.tramo][1][-1], -s.a, m.cfg)
 
     def _con(self, q: Ajuste, corta: float) -> tuple[float, list[int], int]:
         """Un viaje entero del clásico con esos números y dejándolo rodar desde `corta`. Devuelve lo que paga, los actos y desde cuál conviene buscar."""
-        m, s, k, ctl, A, fino = self.m, self.m.s, self.m.k, Clasico(q), [], 0
-        J = s.julios
+        m, s, k, ctl, A, fino, r = self.m, self.m.s, self.m.k, Clasico(q), [], 0, 0.0
         while True:
             falta = m.largo - s.x
             a = ctl.pide(falta, s.v, m.tramo, False)
-            if s.x > corta:
-                a = min(a, 0.0)
-            meta = min(max(round(a * TOPE), -TOPE), TOPE)
-            A.append(1 + (meta > s.punto) - (meta < s.punto))
+            A.append(ctl.mueve(min(a, 0.0) if s.x > corta else a, s.punto))
             if s.v > 3.5 or falta > 20:
                 fino = len(A)
-            s, _ = avanzar(s, min(max(s.punto + A[-1] - 1, -TOPE), TOPE), m.tramo, m.masa, m.mu)
-            k += 1
-            falta = m.largo - s.x
+            s, p = self._seguir(s, A[-1])
+            k, r, falta = k + 1, r + p, m.largo - s.x
             if s.v == 0.0 and A[-1] <= 1 and len(A) > 4:
-                e = abs(falta)
-                v = nota(min(e, LEJOS), k * DT - m.horario[m.tramo][1][-1], -s.a, m.cfg) if e <= LEJOS else -m.cfg.falla - 0.01 * e
-                return v - m.cfg.kwh * (s.julios - J) / 3.6e6, A, fino
+                return r + (self._llega(s, k) if abs(falta) <= LEJOS else -m.cfg.falla - 0.01 * abs(falta)), A, fino
             if falta < -LEJOS or len(A) > 800:
                 return -m.cfg.falla - 1.0, A, fino
 
     def _planear(self) -> list[int]:
         m = self.m
-        if m.cfg.tarea != "freno":
-            V, K = np.arange(11.0, 22.5, 1.0), (0.35, 0.5, 0.65, 0.8, 2.0)
-        else:
-            V, K = (20.0,), (2.0,)
+        V, K = (np.arange(11.0, 22.5, 1.0), (0.35, 0.5, 0.65, 0.8, 2.0)) if m.cfg.tarea != "freno" else ((20.0,), (2.0,))
         frena = (0.4, 0.55, 0.7, 0.8) if m.mu > 0.1 else tuple(x for x in (0.3, 0.4, 0.55, 0.7) if x < 0.9 * m.mu * G)
-        mejor = max((self._con(Ajuste(b, 1.5, 0.0, 0.5, (float(v),) * len(TRAMOS)), k * m.largo) for v in V for k in K for b in frena), key=lambda z: z[0])
-        _, A, fino = mejor
+        _, A, fino = max((self._con(Ajuste(b, 1.0, 0.0, 0.5, q, (float(v),) * len(TRAMOS)), k * m.largo) for v in V for k in K for b in frena for q in (0.5, 1.0)), key=lambda z: z[0])
         # el final, exacto: desde 3.5 m/s busca entre las secuencias, quedándose con las que mejor encaminadas van
-        s, k = m.s, m.k
+        s, k, r = m.s, m.k, 0.0
         for a in A[:fino]:
-            s, _ = avanzar(s, min(max(s.punto + a - 1, -TOPE), TOPE), m.tramo, m.masa, m.mu)
+            s, _ = self._seguir(s, a)
             k += 1
-        haz, listo = [(s, [])], [(self._vale(A[fino:], s, k) or -9.0, A[fino:])]
+        s1 = s
+        for n, a in enumerate(A[fino:]):
+            s1, p = self._seguir(s1, a)
+            r += p
+        listo = [(r + (self._llega(s1, k + len(A) - fino) if s1.v == 0.0 and abs(m.largo - s1.x) <= LEJOS else -9.0), A[fino:])]
+        haz, frenar = [(s, [], 0.0)], lambda v: min(0.35, 0.1 + 0.15 * v)
         for j in range(40):
             otro = {}
-            for s0, B in haz:
+            for s0, B, r0 in haz:
                 for a in (0, 1, 2):
-                    p = min(max(s0.punto + a - 1, -TOPE), 1)
-                    s1, _ = avanzar(s0, p, m.tramo, m.masa, m.mu)
+                    if s0.punto + a - 1 > 1 or s0.punto + a - 1 < -TOPE:
+                        continue
+                    s1, p = self._seguir(s0, a)
                     falta = m.largo - s1.x
                     if s1.v == 0.0:
                         if abs(falta) <= LEJOS:
-                            listo.append((nota(falta, (k + j + 1) * DT - m.horario[m.tramo][1][-1], -s1.a, m.cfg) - m.cfg.kwh * (s1.julios - s.julios) / 3.6e6, [*B, p - s0.punto + 1]))
+                            listo.append((r0 + p + self._llega(s1, k + j + 1), [*B, a]))
                     elif falta > -1.0:
-                        otro[round(s1.x, 2), round(s1.v, 2), p] = (s1, [*B, p - s0.punto + 1])
-            # encaminada: lo que tiene que frenar es parecido a lo que frena, y es poco
-            clave = lambda z: abs(z[0].v ** 2 / (2 * max(m.largo - z[0].x, 0.02)) - min(0.35, 0.1 + 0.15 * z[0].v)) + 0.3 * abs(z[0].f + min(0.35, 0.1 + 0.15 * z[0].v))  # noqa: E731
-            haz = sorted(otro.values(), key=clave)[:self.ancho]
+                        c = (round(s1.x, 2), round(s1.v, 2), s1.punto)
+                        if c not in otro or r0 + p > otro[c][2]:
+                            otro[c] = (s1, [*B, a], r0 + p)
+            # encaminada: lo que tiene que frenar es parecido a lo que frena, y es poco; y no gastó de más
+            haz = sorted(otro.values(), key=lambda z: abs(z[0].v ** 2 / (2 * max(m.largo - z[0].x, 0.02)) - frenar(z[0].v)) + 0.3 * abs(z[0].f + frenar(z[0].v)) - 2 * z[2])[:self.ancho]
             if not haz:
                 break
         return A[:fino] + max(listo, key=lambda z: z[0])[1]
@@ -407,10 +405,9 @@ def _horario(holgura: float = 1.10) -> list[tuple[np.ndarray, np.ndarray]]:
     """A qué hora pasa por cada lugar un tren con media carga, riel seco y a fondo, con 10 % de holgura: el horario lo escribe alguien que conoce el tren."""
     out = []
     for k, (largo, _) in enumerate(TRAMOS):
-        s, ctl, X, T = Estado(0.0, 0.0, 0.0, 0, 0.0, False, 0.0), Clasico(Ajuste(0.8, 1.5, 0.0, 0.5, (V_MAX - 0.5,) * len(TRAMOS))), [0.0], [0.0]
+        s, ctl, X, T = Estado(0.0, 0.0, 0.0, 0, 0.0, False, 0.0), Clasico(Ajuste(0.8, 1.5, 0.0, 0.5, 0.5, (V_MAX - 0.5,) * len(TRAMOS))), [0.0], [0.0]
         while not (s.v == 0.0 and len(X) > 4):
-            meta = min(max(round(ctl.pide(largo - s.x, s.v, k, False) * TOPE), -TOPE), TOPE)
-            s, _ = avanzar(s, s.punto + (meta > s.punto) - (meta < s.punto), k, TARA + 0.5 * GENTE, SECO)
+            s, _ = avanzar(s, s.punto + ctl.mueve(ctl.pide(largo - s.x, s.v, k, False), s.punto) - 1, k, TARA + 0.5 * GENTE, SECO)
             X.append(s.x)
             T.append(T[-1] + DT)
         X[-1] = max(X[-1], largo)

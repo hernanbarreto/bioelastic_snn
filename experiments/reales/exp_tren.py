@@ -43,7 +43,7 @@ def ajustar(tarea: str) -> None:
     def paga(q):
         E = [e[2] for s in range(533_000, 533_006) for e in T.vivir(T.Clasico(q), T.MundoTren(T.ConfigTren(tarea=tarea), s), 5_000).episodios]
         return float(np.mean(E))
-    prueba = {"b": np.arange(0.3, 0.95, 0.05), "kp": (0.3, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0), "margen": (-0.2, -0.1, 0.0, 0.1, 0.2, 0.3, 0.5), "afloja": (0.0, 0.25, 0.4, 0.5, 0.75, 1.0)}
+    prueba = {"b": np.arange(0.3, 0.95, 0.05), "kp": (0.3, 0.5, 0.75, 1.0, 1.5, 2.0, 3.0), "margen": (-0.2, -0.1, 0.0, 0.1, 0.2, 0.3, 0.5), "afloja": (0.0, 0.25, 0.4, 0.5, 0.75, 1.0), "quieta": (0.5, 0.75, 1.0, 1.25, 1.5, 2.0)}
     q, mejor = T.Ajuste(), -9.0
     for vuelta in range(3):
         antes = mejor

@@ -19,6 +19,7 @@ CASOS = {"red": ({}, {}),
          "energia_gratis": (dict(kwh=0.0), {}),                                      # traccionar no cuesta: no hay un golpe en cada paso
          "invierte": ({}, dict(invierte=True)),                                      # solo en agent/invierte08
          "sin_nervios": ({}, dict(genes={"k_temp_valencia": 0.0})),                  # el azar no sube cuando le va mal
+         "sacudir_gratis": (dict(sacude=0.0), {}),                                   # el pago de antes
          "seco": (dict(lluvia=(0.0, 1.0)), {})}
 
 

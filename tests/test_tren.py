@@ -77,6 +77,15 @@ def test_el_viaje_se_mide_y_se_paga():
     assert quieto.viajes and not any(v["paro"] for v in quieto.viajes)      # no salir cuesta: se corta a la vez y media del horario
 
 
+def test_sacudir_cuesta():
+    m, n = (T.MundoTren(T.ConfigTren(sacude=c, kwh=0.0), 1) for c in (0.01, 0.0))
+    for a in (2, 2, 0, 1, 2):
+        antes = m.s.a
+        x, y = m.paso(a), n.paso(a)
+        assert x.r_juego == pytest.approx(y.r_juego - 0.01 * (m.s.a - antes) ** 2)
+    assert sum(1 for _ in m.viajes) == 0
+
+
 def test_el_que_conoce_la_fisica_le_gana_al_clasico():
     for tarea, n in (("freno", 800), ("viaje", 900)):
         R = []
