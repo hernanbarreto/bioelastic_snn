@@ -14,8 +14,6 @@
 .par .barra { grid-template-columns: minmax(0, 5.2em) minmax(0, 1fr) 2.9em; gap: 6px; }
 .par .dice { font-size: 0.875rem; min-height: 2.8em; }
 .dosg { display: grid; gap: 16px; margin-top: 12px; } .dosg h3 { font-size: 0.9375rem; font-weight: 600; margin: 0 0 4px; }
-.cuando { margin-top: 8px; } .cuando td + td, .cuando th + th { text-align: right; } .cuando th { font-weight: 400; color: var(--tinta2); vertical-align: bottom; } .cuando table { font-size: 0.875rem; }
-.cuando tr.mal td { font-weight: 600; background: color-mix(in srgb, var(--mal) 18%, transparent); }
 .mando input { width: 100%; min-height: 32px; accent-color: var(--a3); display: block; }
 @media (max-width: 519px) { .par { gap: 8px; } .par > section { padding: 10px; } }
 @media (min-width: 900px) { .dosg { grid-template-columns: 1fr 1fr; } }
@@ -44,9 +42,10 @@
   </div>
   <p class="sec" style="margin:8px 0 12px">Abajo de cada una: la altura de la punta, con la raya a la que hay que llegar, y una tira con el acto de cada paso.</p>
 
-  <section class="bloque" id="cajacuando"><h2>Cuándo hace falta la cuna</h2><p class="sec" id="ctexto"></p><div class="cuando" id="cuando"></div><p class="sec" id="cpie" style="margin-top:8px"></p></section>
+  <section class="bloque"><h2>En 300 vidas nuevas</h2><p class="sec">Cada punto es una semilla, vivida dos veces: sin la cuna y con ella. La mediana de lo que tarda en llegar, en el último tercio de la vida. Debajo de la diagonal, la cuna ayudó.</p>
+    <div class="leyenda" id="ley4"></div><canvas id="nuevas" role="img" aria-label="Pasos en llegar sin y con la cuna, en 300 vidas" style="margin-top:8px"></canvas><p class="sec" id="npie" style="margin-top:8px"></p></section>
   <details class="bloque"><summary>De dónde sale cada dato</summary><p id="fuente"></p>
-    <p>La cuna es un empujón mientras la red nunca supo nada: de dos actos opuestos, el que menos usó recibe un poco de ventaja, tanto mayor cuanto más despareja venga la cuenta. Deja de actuar la primera vez que da por sabido lo que sabe.</p></details>
+    <p>La cuna es un empujón hacia los actos que la red menos usó. Actúa solo mientras vive a pérdida: cuanto más energía pierde, más empuja. Termina para siempre cuando en promedio ya gana, o la primera vez que da por sabido lo que sabe. Hubo una primera forma, que empujaba entre actos opuestos hasta dar por sabido: destrababa Acrobot, pero dañaba otro juego, y se dejó.</p></details>
 </div>
 <div class="mando"><div><div class="donde"><b id="paso"></b><span id="ahora"></span></div><input type="range" id="r" min="0" value="0" aria-label="Paso del tramo">
   <div class="botones"><button id="ini" aria-label="Al comienzo"><svg viewBox="0 0 24 24"><path d="M4 5h3v14H4zM20 5v14L9 12z"/></svg></button><button id="atras" aria-label="Un paso atrás"><svg viewBox="0 0 24 24"><path d="M17 5v14L6 12z"/></svg></button><button id="va" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path id="iva" d="M7 4v16l13-8z"/></svg></button><button id="adel" aria-label="Un paso adelante"><svg viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg></button><button id="fin" aria-label="Al final"><svg viewBox="0 0 24 24"><path d="M17 5h3v14h-3zM4 5v14l11-7z"/></svg></button></div></div></div>
@@ -63,17 +62,19 @@ function usos() {
     const [g, w, h] = lienzo("u" + m, 170), L = 34, x = t => L + (w - L - 6) * t / MAXU, y = p => h - 24 - (h - 40) * p, n = v.uso.length, c = AC(), S = v.uso.map((u, k) => { const a = v.uso.slice(Math.max(0, k - 1), k + 2); return [0, 1, 2].map(j => a.reduce((s, z) => s + z[j], 0) / a.length); });
     let base = S.map(() => 0); [0, 1, 2].forEach(j => { const t = S.map((u, k) => base[k] + u[j]); g.fillStyle = c[j]; g.beginPath(); t.forEach((p, k) => g[k ? "lineTo" : "moveTo"](x((k + 0.5) * C250), y(p))); for (let k = n - 1; k >= 0; k--) g.lineTo(x((k + 0.5) * C250), y(base[k])); g.closePath(); g.fill(); g.strokeStyle = color.sup; g.lineWidth = 1.5; g.stroke(); base = t; });
     letra(g, 12); g.textBaseline = "middle"; g.fillStyle = color.tinta2; g.textAlign = "right"; for (const p of [0, 0.5, 1]) g.fillText(100 * p + (p === 1 ? "%" : ""), L - 5, y(p)); g.textAlign = "center"; for (const t of [0, 5000, 10000, 15000, 20000]) g.fillText(N(t), Math.min(x(t), w - 20), h - 10);
-    [[v.primera, "llega"], [v.cierra, "se conforma"]].forEach(([t, n], k) => { if (t == null || t > MAXU) return; g.strokeStyle = color.tinta; g.lineWidth = 1.5; g.setLineDash(k ? [4, 3] : []); g.beginPath(); g.moveTo(x(t), y(1) - 4); g.lineTo(x(t), y(0)); g.stroke(); g.setLineDash([]); letra(g, 12, 600); g.fillStyle = color.tinta; g.textAlign = k ? "right" : "left"; g.fillText(k ? (m ? "da por sabido" : "se conforma") : "llega", x(t) + (k ? 2 : -2), 6); });
+    [[v.primera, "llega"], [v.cierra, "se conforma"]].forEach(([t, n], k) => { if (t == null || t > MAXU) return; g.strokeStyle = color.tinta; g.lineWidth = 1.5; g.setLineDash(k ? [4, 3] : []); g.beginPath(); g.moveTo(x(t), y(1) - 4); g.lineTo(x(t), y(0)); g.stroke(); g.setLineDash([]); letra(g, 12, 600); g.fillStyle = color.tinta; g.textAlign = k || v.cierra > MAXU ? "left" : "right"; g.fillText(k ? "da por sabido" : "llega", x(t) + (g.textAlign === "left" ? 4 : -4), 6); });
   });
-  $("upie").textContent = `Raya llena: la primera vez que llega. Raya cortada: da por sabido lo que sabe y deja de aprender. Al final de la vida, sin la cuna usa ${V[0].final.map((u, k) => `${pc(u)} ${X.actos[k]}`).join(", ")}; con la cuna, ${V[1].final.map((u, k) => `${pc(u)} ${X.actos[k]}`).join(", ")}.`;
+  $("upie").textContent = `Raya llena: la primera vez que llega. Raya cortada: da por sabido lo que sabe y deja de aprender. Al final de la vida, sin la cuna usa ${V[0].final.map((u, k) => `${u < 0.01 ? "menos de 1\u00a0%" : pc(u)} ${X.actos[k]}`).join(", ")}; con la cuna, ${V[1].final.map((u, k) => `${u < 0.01 ? "menos de 1\u00a0%" : pc(u)} ${X.actos[k]}`).join(", ")}.`;
 }
-const QC = () => [[1, "Las ganas de explorar", color.cambia, 2.5], [0, "Lo que aprendió", color.a3, 2.5], [3, "La cuna", color.s1, 2.5]];
+const QC = () => [[1, "Las ganas de explorar", color.cambia, 2.5], [0, "Lo que aprendió", color.a3, 2.5], [2, "La cuna", color.s1, 2.5]];
+const QT = Math.ceil(Math.max(1, ...V.flatMap(v => v.quien.flat()))) + 1, QB = Math.floor(Math.min(-1, ...V.flatMap(v => v.quien.flat()))) - 0.5;
 function quien() {
   V.forEach((v, m) => {
-    const [g, w, h] = lienzo("q" + m, 180), L = 34, x = t => L + (w - L - 6) * t / 8000, y = p => 12 + (h - 40) * (4 - p) / 10.5, S = X.quien[m]; letra(g, 12); g.textBaseline = "middle"; g.strokeStyle = color.linea; g.lineWidth = 1; g.fillStyle = color.tinta2; g.textAlign = "right";
-    for (const p of [-6, -3, 0, 3]) { g.strokeStyle = p ? color.linea : color.base; g.beginPath(); g.moveTo(L, y(p)); g.lineTo(w - 6, y(p)); g.stroke(); g.fillText(p < 0 ? "−" + -p : p, L - 5, y(p)); } g.textAlign = "center"; for (const t of [0, 2000, 4000, 6000, 8000]) g.fillText(N(t), Math.min(x(t), w - 18), h - 10);
-    QC().forEach(([k, , c, a]) => { if (k === 3 && !m) return; g.strokeStyle = c; g.lineWidth = a; g.lineJoin = "round"; g.beginPath(); S.forEach((f, j) => g[j ? "lineTo" : "moveTo"](x((j + 0.5) * 250), y(f[k]))); g.stroke(); });
-    g.strokeStyle = color.tinta; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x(v.primera), y(4)); g.lineTo(x(v.primera), y(-6.5)); g.stroke(); letra(g, 12, 600); g.fillStyle = color.tinta; g.textAlign = "left"; g.fillText("llega", x(v.primera) + 5, 10);
+    const [g, w, h] = lienzo("q" + m, 180), L = 34, x = t => L + (w - L - 6) * t / 8000, y = p => 12 + (h - 40) * (QT - p) / (QT - QB), S = v.quien; letra(g, 12); g.textBaseline = "middle"; g.strokeStyle = color.linea; g.lineWidth = 1; g.fillStyle = color.tinta2; g.textAlign = "right";
+    for (let p = Math.ceil(QB / 3) * 3; p < QT; p += 3) { g.strokeStyle = p ? color.linea : color.base; g.beginPath(); g.moveTo(L, y(p)); g.lineTo(w - 6, y(p)); g.stroke(); g.fillText(p < 0 ? "−" + -p : p, L - 5, y(p)); } g.textAlign = "center"; for (const t of [0, 2000, 4000, 6000, 8000]) g.fillText(N(t), Math.min(x(t), w - 18), h - 10);
+    QC().forEach(([k, , c, a]) => { if (k === 2 && !m) return; g.strokeStyle = c; g.lineWidth = a; g.lineJoin = "round"; g.beginPath(); S.forEach((f, j) => g[j ? "lineTo" : "moveTo"](x((j + 0.5) * 250), y(f[k]))); g.stroke(); });
+    g.strokeStyle = color.tinta; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x(v.primera), y(QT)); g.lineTo(x(v.primera), y(QB)); g.stroke(); letra(g, 12, 600); g.fillStyle = color.tinta; g.textAlign = "left"; g.fillText("llega", x(v.primera) + 5, 10);
+    if (v.sale != null && v.sale < 8000) { g.setLineDash([4, 3]); g.beginPath(); g.moveTo(x(v.sale), y(QT)); g.lineTo(x(v.sale), y(QB)); g.stroke(); g.setLineDash([]); g.textAlign = v.sale > v.primera ? "left" : "right"; g.fillText("termina la cuna", x(v.sale) + (v.sale > v.primera ? 5 : -5), h - 32); }
   });
 }
 function largos() {
@@ -97,22 +98,29 @@ function ir_(k) { i = Math.max(0, Math.min(largo() - 1, k)); dibujar(); }
 function ventana(k, j = 0) { q = k; $("r").max = largo() - 1; [...$("ventanas").children].forEach((b, m) => b.setAttribute("aria-pressed", m === k)); ir_(j); }
 function parar() { if (anda) cancelAnimationFrame(anda); anda = null; $("iva").setAttribute("d", "M7 4v16l13-8z"); $("va").setAttribute("aria-label", "Reproducir"); }
 function andar() { if (i >= largo() - 1) i = 0; $("iva").setAttribute("d", "M6 4h4v16H6zM14 4h4v16h-4z"); $("va").setAttribute("aria-label", "Pausa"); let u = null, r = 0; const f = t => { if (u != null) { r += (t - u) / 1000 * 15; if (r >= 1) { const n = Math.floor(r); r -= n; ir_(i + n); if (i >= largo() - 1) return parar(); } } u = t; anda = requestAnimationFrame(f); }; anda = requestAnimationFrame(f); }
-function cuando() {
-  const C = X.cuando; if (!C) { $("cajacuando").hidden = true; return; } $("ctexto").textContent = C.texto; const t = el("table"), r = el("tr"); ["La cuna empuja", "Izquierda", "Quieta", "Derecha", "Pasos en llegar"].forEach(x => r.append(el("th", x))); t.append(r);
-  C.filas.forEach(f => { const x = el("tr", null, f.traba ? "mal" : ""); x.append(el("td", f.nombre)); f.uso.forEach(u => x.append(el("td", pc(u)))); x.append(el("td", N(f.mediana))); t.append(x); }); $("cuando").append(t); $("cpie").textContent = C.pie;
+function nuevas() {
+  const M = X.nuevas, w0 = $("nuevas").parentElement.clientWidth, [g, w, h] = lienzo("nuevas", Math.min(w0, 420)), a = 80, b = 225, L = 50, lado = Math.min(w - L - 8, h - 50), x = p => L + lado * (p - a) / (b - a), y = p => 8 + lado * (b - p) / (b - a); letra(g, 12); g.textBaseline = "middle";
+  for (const p of [100, 150, 200]) { g.strokeStyle = color.linea; g.lineWidth = 1; g.beginPath(); g.moveTo(x(a), y(p)); g.lineTo(x(b), y(p)); g.moveTo(x(p), y(a)); g.lineTo(x(p), y(b)); g.stroke(); g.fillStyle = color.tinta2; g.textAlign = "right"; g.fillText(p, L - 6, y(p)); g.textAlign = "center"; g.fillText(p, Math.min(x(p), L + lado - 8), y(a) + 14); }
+  g.strokeStyle = color.base; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x(a), y(a)); g.lineTo(x(b), y(b)); g.stroke(); g.textAlign = "left"; g.fillText("sin la cuna →", L, y(a) + 32); g.save(); g.translate(9, y(a)); g.rotate(-Math.PI / 2); g.fillText("con la cuna →", 0, 0); g.restore();
+  g.strokeStyle = color.tinta2; g.lineWidth = 1; g.beginPath(); g.moveTo(x(130), y(a)); g.lineTo(x(130), y(b)); g.moveTo(x(a), y(130)); g.lineTo(x(b), y(130)); g.stroke();
+  const T = p => Math.max(a, Math.min(b, p)); M.mediana[0].forEach((m, k) => { const t = M.traba[0][k], u = M.traba[1][k]; g.fillStyle = color[CL(t, u)]; g.globalAlpha = t || u ? 0.9 : 0.45; g.beginPath(); g.arc(x(T(m)), y(T(M.mediana[1][k])), t || u ? 3.5 : 2.5, 0, 7); g.fill(); }); g.globalAlpha = 1;
+  const k = X.semilla - M.desde; if (k >= 0 && k < 300) { g.strokeStyle = color.tinta; g.lineWidth = 2; g.beginPath(); g.arc(x(M.mediana[0][k]), y(M.mediana[1][k]), 7, 0, 7); g.stroke(); }
 }
+const CL = (t, u) => t && !u ? "s1" : u ? "s2" : "tinta2";
 $("sub").textContent = `Acrobot, semilla ${X.semilla}. La misma red, el candidato a la próxima versión, sin la cuna y con la cuna. Las dos vidas grabadas son idénticas a las medidas.`;
 $("fuente").textContent = `Son dos vidas enteras y reales, de ${N(X.pasos)} pasos. Cada paso se comparó con el núcleo: acto, spikes, sinapsis, energía y valor.`;
 X.actos.forEach((n, k) => { const s = el("span"), l = el("i"); l.style.borderTop = `10px solid var(${["--cambia", "--base", "--a3"][k]})`; s.append(l, n); $("ley").append(s); });
 X.nombres.forEach((n, k) => { const s = el("span"), l = el("i"); l.style.borderColor = `var(${k ? "--vb" : "--va"})`; s.append(l, n); $("ley2").append(s); });
 [["Las ganas de explorar", "--cambia"], ["Lo que aprendió", "--a3"], ["La cuna", "--s1"]].forEach(([n, c]) => { const s = el("span"), l = el("i"); l.style.borderColor = `var(${c})`; s.append(l, n); $("ley3").append(s); });
+[["Se trababa y ya no", "--s1"], ["Queda trabada con la cuna", "--s2"], ["No se traba", "--tinta2"]].forEach(([n, c]) => { const s = el("span"), l = el("i"); l.style.borderTop = `10px solid var(${c})`; s.append(l, n); $("ley4").append(s); });
+{ const [t, u] = X.nuevas.traba, n = f => t.filter((_, k) => f(t[k], u[k])).length; $("npie").textContent = `Trabada: tarda más de 130 pasos (las dos rayas finas). Sin la cuna se traban ${n(a => a)} de 300; con la cuna, ${n((a, b) => b)}: ${n((a, b) => a && !b)} se destraban, ${n((a, b) => a && b)} sigue y ${n((a, b) => !a && b)} se traban que antes no. Contando la vida entera, cada llegada cuesta ${String(X.nuevas.por_llegada[1]).replace(".", ",")} pasos en vez de ${String(X.nuevas.por_llegada[0]).replace(".", ",")}. El círculo es la vida de esta página.`; }
 NV.forEach((n, k) => { const b = el("button", n); b.onclick = () => { parar(); ventana(k); }; $("ventanas").append(b); });
 (X.lectura || []).forEach(([x, k]) => { const l = el("li"); l.append(el("p", x.replace(/(\d) (?=\d{3})/g, "$1\u202f").replace(/ %/g, "\u00a0%"))); if (k != null) { const b = el("button", "Verlo"); b.onclick = () => { parar(); ventana(k); $("paso_").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }; l.append(b); } $("lectura").append(l); });
 $("va").onclick = () => anda ? parar() : andar(); $("atras").onclick = () => { parar(); ir_(i - 1); }; $("adel").onclick = () => { parar(); ir_(i + 1); }; $("ini").onclick = () => { parar(); ir_(0); }; $("fin").onclick = () => { parar(); ir_(1e9); }; $("r").oninput = e => { parar(); ir_(+e.target.value); };
-const oscuro = () => document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "oscuro" : matchMedia("(prefers-color-scheme: dark)").matches, repinta = () => { colores(); $("tema").textContent = oscuro() ? "Claro" : "Oscuro"; usos(); quien(); largos(); dibujar(); };
+const oscuro = () => document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "oscuro" : matchMedia("(prefers-color-scheme: dark)").matches, repinta = () => { colores(); $("tema").textContent = oscuro() ? "Claro" : "Oscuro"; usos(); quien(); largos(); nuevas(); dibujar(); };
 $("tema").onclick = () => { document.documentElement.dataset.tema = oscuro() ? "claro" : "oscuro"; repinta(); }; matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repinta);
-let ancho = innerWidth; addEventListener("resize", () => { if (innerWidth !== ancho) { ancho = innerWidth; usos(); quien(); largos(); dibujar(); } });
-colores(); cuando(); ventana(NV.length - 1); repinta();
+let ancho = innerWidth; addEventListener("resize", () => { if (innerWidth !== ancho) { ancho = innerWidth; usos(); quien(); largos(); nuevas(); dibujar(); } });
+colores(); ventana(NV.length - 1); repinta();
 </script>
 </body>
 </html>

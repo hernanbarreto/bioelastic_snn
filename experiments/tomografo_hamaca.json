@@ -1,0 +1,7 @@
+[
+ ["Al nacer, las dos redes se encaprichan con empujar a la derecha. No lo aprendieron: viene de las ganas de explorar, que al principio apuntan para un lado al azar. Sin la cuna, entre los pasos 250 y 3000 empuja a la derecha más del 97 % del tiempo.", 0],
+ ["La cuna tira para el otro lado, hacia lo que menos usó. A los 1000 pasos la red ya reparte sus empujones, y llega por primera vez en el paso 1458. Sin la cuna, recién en el 3957.", 1],
+ ["Lo que queda grabado es cómo llegó. Sin la cuna llegó empujando casi siempre a la derecha, y eso aprendió: alterna derecha y quieta, y al final usa la izquierda el 0,4 % del tiempo. Con la cuna aprendió a empujar para los dos lados, como se empuja una hamaca: 91 pasos en vez de 157.", 2],
+ ["La cuna se va sola. Cuanto menos energía pierde la red, menos empuja, y en el paso 8592 termina para siempre, porque la red ya vive de lo que hace. Da por sabido lo que sabe mucho después, en el 24 294.", null],
+ ["No lo arregla siempre. En 300 vidas nuevas las trabadas bajan de 49 a 11: una sigue trabada y diez se traban recién con la cuna.", null]
+]
