@@ -148,3 +148,14 @@ premio, elige x10 430001 {'vida': 13.0, 'azar': 16.57, 'mejor': 15.11, 'desvio':
 premio, elige x10, lam 0.95 430001 {'vida': 1.32, 'azar': 2.92, 'mejor': 2.85, 'desvio': 0.08, 'perdidas_mil': 27.47, 'E': -1695.97} 211 s
 premio, lam 0.95 430001 {'vida': 22.02, 'azar': 17.38, 'mejor': 27.91, 'desvio': 0.02, 'perdidas_mil': 1.43, 'E': 0.69} 218 s
 premio, elige x3 430001 {'vida': 15.31, 'azar': 18.87, 'mejor': 15.51, 'desvio': 0.02, 'perdidas_mil': 5.0, 'E': 0.69} 269 s
+ocultas enseñadas quietas, acierto como error, lam 0 430000 {'vida': 50.86, 'azar': 55.8, 'mejor': 119.94, 'desvio': 0.01, 'perdidas_mil': 0.6, 'E': 0.69} 192 s
+ocultas enseñadas quietas, acierto como premio 430000 {'vida': 96.4, 'azar': 50.9, 'mejor': 95.31, 'desvio': 0.0, 'perdidas_mil': 0.87, 'E': 0.7} 247 s
+ocultas enseñadas quietas, acierto como error 430000 {'vida': 62.16, 'azar': 47.86, 'mejor': 114.45, 'desvio': 0.01, 'perdidas_mil': 0.67, 'E': 0.7} 281 s
+ocultas enseñadas quietas, acierto como error, lam 0 430004 {'vida': 66.19, 'azar': 46.81, 'mejor': 76.61, 'desvio': 0.01, 'perdidas_mil': 1.03, 'E': 0.69} 3700 s
+ocultas enseñadas quietas, acierto como premio 430004 {'vida': 91.72, 'azar': 45.02, 'mejor': 81.1, 'desvio': 0.0, 'perdidas_mil': 1.0, 'E': 0.7} 207 s
+ocultas enseñadas quietas, acierto como error 430004 {'vida': 74.47, 'azar': 64.89, 'mejor': 86.28, 'desvio': 0.01, 'perdidas_mil': 0.97, 'E': 0.69} 269 s
+ocultas enseñadas quietas 430008 {'vida': 14.64, 'azar': 14.99, 'mejor': 38.66, 'desvio': 0.13, 'perdidas_mil': 1.93, 'E': 0.68} 318 s
+ocultas enseñadas quietas, acierto como error, lam 0 430008 {'vida': 64.45, 'azar': 83.4, 'mejor': 81.0, 'desvio': 0.01, 'perdidas_mil': 0.93, 'E': 0.69} 367 s
+ocultas enseñadas quietas, acierto como premio 430008 {'vida': 82.65, 'azar': 31.5, 'mejor': 85.89, 'desvio': 0.0, 'perdidas_mil': 0.93, 'E': 0.69} 280 s
+ocultas enseñadas quietas, acierto como error 430008 {'vida': 58.02, 'azar': 54.56, 'mejor': 85.59, 'desvio': 0.01, 'perdidas_mil': 0.97, 'E': 0.7} 257 s
+ocultas enseñadas quietas 430012 {'vida': 14.34, 'azar': 15.42, 'mejor': 48.73, 'desvio': 0.15, 'perdidas_mil': 1.5, 'E': 0.7} 288 s
