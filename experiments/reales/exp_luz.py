@@ -5,7 +5,7 @@
     python experiments/reales/exp_luz.py leer [caja|margen]                                                     # y su lectura
     python experiments/reales/exp_luz.py tabla CARPETA                                                          # lo que haya, sin veredicto
 
-QUIEN: red (la 0.7.0 sin argumentos), esperar, hora, media, perfil, azar, tablaq, ac y optimo. Los que no sortean nada se corren una sola vez por ventana.
+QUIEN: red (la vigente, sin argumentos; con LUZ_BRAZO=cu_ZL, ese brazo de experiments/diag_cuerpo.py, que queda en la carpeta red_cu_ZL), esperar, hora, media, perfil, azar, tablaq, ac y optimo. Los que no sortean nada se corren una sola vez por ventana.
 Resultados: results/reales/luz[_margen]/<quien>/<region>_<año>_s<semilla>.json
 """
 from __future__ import annotations
@@ -42,9 +42,20 @@ def mundo(region: str, anio: int, cuenta: str = "caja") -> B.MundoBateria:
     return B.MundoBateria(c, i, B.ConfigBateria(cuenta=cuenta))
 
 
+BRAZO = os.environ.get("LUZ_BRAZO")
+
+
+def cerebro() -> dict | None:
+    if not BRAZO:
+        return None
+    sys.path.insert(0, str(RAIZ / "experiments"))
+    import diag_cuerpo
+    return dict(diag_cuerpo.V.X.CONDICIONES[BRAZO])
+
+
 def red(m: B.MundoBateria, region: str, anio: int, s: int, cuenta: str) -> tuple[B.MundoBateria, dict]:
-    """La 0.7.0 sin argumentos, en el núcleo: la misma vida que la de Python bit a bit (tests/test_bateria.py)."""
-    r = nucleo.vidas([nucleo.pedido_bateria(m, s, registrar=True)])[0]
+    """La red sin argumentos, o el brazo pedido, en el núcleo: la misma vida que la de Python bit a bit (tests/test_bateria.py)."""
+    r = nucleo.vidas([nucleo.pedido_bateria(m, s, cerebro=cerebro(), registrar=True)])[0]
     return B.repetir(mundo(region, anio, cuenta), r["actos"]), r
 
 
@@ -96,7 +107,7 @@ def vida(region: str, anio: int, s: int, quien: str, cuenta: str = "caja") -> di
 
 
 def archivo(region, anio, s, quien, cuenta) -> Path:
-    return SAL / ("luz" if cuenta == "caja" else "luz_" + cuenta) / quien / f"{region}_{anio}_s{s if quien in SORTEAN else 0}.json"
+    return SAL / ("luz" if cuenta == "caja" else "luz_" + cuenta) / (f"red_{BRAZO}" if quien == "red" and BRAZO else quien) / f"{region}_{anio}_s{s if quien in SORTEAN else 0}.json"
 
 
 def correr(regiones, anios, semillas, quienes, cuenta="caja") -> None:
@@ -170,7 +181,7 @@ def leer(cuenta: str = "caja") -> dict:
                                   for r, a, s in W if a == b]) for b in anios])
         P = {"diagnóstico: margen menos caja": red_ - caja}
     out["preguntas"] = {k: {"dif": ic(d), "pares_de_anios_a_favor": int((d > 0).sum()), "demostrado": "sí" if ic(d)[1] > 0 else "al revés" if ic(d)[2] < 0 else "no"} for k, d in P.items()}
-    (SAL / f"lectura_luz_{cuenta}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    (SAL / f"lectura_luz_{cuenta}{'_' + BRAZO if BRAZO else ''}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     for k, v in out.items():
         print(k)
         for q, x in v.items():
