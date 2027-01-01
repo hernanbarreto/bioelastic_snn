@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Qué representa cada neurona</title>
+<style>
+/*ESTILO*/
+body { padding-bottom: 32px; }
+.cortes { overflow-x: auto; margin-top: 10px; } .cortes table { font-size: 0.9375rem; } .cortes td, .cortes th { padding: 7px 8px; } .cortes td + td, .cortes th + th { text-align: right; width: 13.5%; } .cortes th { font-weight: 400; color: var(--tinta2); font-size: 0.8125rem; vertical-align: bottom; }
+.cortes td.pierde { background: color-mix(in srgb, var(--mal) 22%, transparent); font-weight: 600; } .cortes small { display: block; color: var(--tinta2); font-size: 0.75rem; font-weight: 400; }
+.planos { display: grid; gap: 16px; margin-top: 12px; } .planos h3, .det h3 { font-size: 0.9375rem; font-weight: 600; margin: 0 0 4px; } .planos canvas, .det canvas { max-width: 340px; }
+.grupo { border-top: 1px solid var(--linea); padding: 12px 0; } .grupo > p { margin-bottom: 8px; font-size: 0.9375rem; }
+.minis { display: grid; grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 8px; }
+.minis button { min-height: 0; padding: 4px; border-radius: 2px; border-color: var(--linea); font-size: 0.75rem; line-height: 1.2; color: var(--tinta2); } .minis button.pesa { border-color: var(--mal); box-shadow: 0 0 0 1px var(--mal); }
+.minis button[aria-pressed="true"] { background: var(--tinta); color: var(--sup); } .minis canvas { width: 100%; aspect-ratio: 1; image-rendering: pixelated; margin-bottom: 3px; }
+.det { position: sticky; bottom: 0; background: var(--sup); border: 1px solid var(--base); padding: 12px; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; z-index: 4; } .det.dos { grid-template-columns: 110px 110px minmax(0, 1fr); } .det p { font-size: 0.875rem; margin-bottom: 4px; }
+@media (max-width: 519px) { .cortes table { font-size: 0.8125rem; table-layout: fixed; } .cortes th { font-size: 0.6875rem; } .cortes td, .cortes th { padding: 6px 3px; } .cortes td:first-child, .cortes th:first-child { width: 27%; } .cortes small { font-size: 0.6875rem; } .det.dos { grid-template-columns: 1fr 1fr; } .det.dos > div:last-child { grid-column: 1 / -1; } }
+@media (min-width: 900px) { .planos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>
+</head>
+<body>
+<div class="hoja">
+  <header class="cabeza"><div><h1>Qué representa cada neurona</h1><p class="sec">Versión 0.7.0, con la red congelada al final de la vida y eligiendo siempre lo que prefiere.</p></div><button id="tema" aria-label="Cambiar entre claro y oscuro">Tema</button></header>
+
+  <section class="bloque"><h2>Qué parte sostiene cada juego</h2>
+    <p>La acción lee tres cosas: la entrada tal como llega, las 64 neuronas ocultas y el marco propio, que dice de qué lado queda lo que importa. Se tapa una por vez y se vuelve a jugar.</p>
+    <div class="cortes" id="cortes" tabindex="0" role="group" aria-label="Cuánto conserva cada juego al tapar cada parte"></div>
+    <p class="sec" style="margin-top:8px" id="cpie"></p></section>
+
+  <section class="bloque" id="cajacapas" hidden><h2>¿Hace falta la segunda capa?</h2><p class="sec" id="ktexto"></p><div class="cortes" id="kcapas"></div><p class="sec" id="kpie" style="margin-top:8px"></p></section>
+
+  <section class="bloque"><h2>Neurona por neurona</h2><p class="sec" id="intro"></p><div class="tramos" id="juegos"></div>
+    <div class="planos" id="planos"></div><p class="sec" id="ppie" style="margin-top:10px"></p></section>
+
+  <section class="bloque"><h2>Las que hacen lo mismo, juntas</h2>
+    <p class="sec" id="gtexto"></p><div id="grupos"></div></section>
+  <section class="det" id="det" aria-live="polite" hidden></section>
+  <details class="bloque" style="margin-top:12px"><summary>De dónde sale cada dato</summary><p id="fuente"></p>
+    <p>El campo de cada neurona es su respuesta exacta en una grilla de 28 por 28 situaciones, no un promedio de lo vivido: incluye situaciones por las que nunca pasa. Con CartPole se fijan en cero las otras dos variables.</p>
+    <p>Apagar una neurona la pone en cero para la acción y para la capa que la lee. Es la comprobación: que responda a algo no dice que sirva. Los grupos juntan las que tienen campos con correlación de 0.75 o más.</p></details>
+</div>
+<script>
+"use strict";
+const X = /*DATOS*/null;
+let color = {}, TR = [], q = 0, i = 0, D = { actos: [], ramas: [], busca: [] }; const A = 3;
+/*COMUN*/
+let jg = 0, sel = null; const J = X.juegos.map(j => ({ ...j, planos: j.planos.map(p => ({ ...p, H: bytes(p.H), D: leer(p.D, Float32Array) })) }));
+const nom = (j, k) => k < j.capas[0] ? `1.${k + 1}` : `2.${k - j.capas[0] + 1}`, largo = (j, k) => k < j.capas[0] ? `Oculta 1, neurona ${k + 1}` : `Oculta 2, neurona ${k - j.capas[0] + 1}`;
+const daño = (j, v) => j.mejor * (j.base - v) / j.base, pesa = (j, v) => daño(j, v) > 0.1, f1 = v => v >= 20 ? N(v) : v.toFixed(2);
+const hex = h => [1, 3, 5].map(k => parseInt(h.slice(k, k + 2), 16));
+function pinta(c, n, f) { c.width = c.height = n; const g = c.getContext("2d"), m = g.createImageData(n, n); for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const r = f((n - 1 - y) * n + x), o = 4 * (y * n + x); m.data[o] = r[0]; m.data[o + 1] = r[1]; m.data[o + 2] = r[2]; m.data[o + 3] = 255; } g.putImageData(m, 0, 0); }
+function mapa(id, P, f, camino) {                 // un mapa con sus ejes
+  const c = $(id), w = c.clientWidth, [g] = lienzo(id, w + 34), n = J[jg].n, t = document.createElement("canvas"); pinta(t, n, f); g.imageSmoothingEnabled = false; g.drawImage(t, 0, 0, w, w);
+  const Xp = v => (v - P.ex[0]) / (P.ex[1] - P.ex[0]) * w, Yp = v => w - (v - P.ey[0]) / (P.ey[1] - P.ey[0]) * w;
+  if (camino) { g.save(); g.beginPath(); g.rect(0, 0, w, w); g.clip(); g.strokeStyle = color.tinta; g.lineWidth = 1.5; g.beginPath(); camino.forEach(([e, x, y], k) => g[k && camino[k - 1][0] === e ? "lineTo" : "moveTo"](Xp(x), Yp(y))); g.stroke(); g.restore(); }
+  g.fillStyle = color.tinta2; letra(g, 11.5); g.textBaseline = "middle"; const chico = w < 170; if (!chico) { g.textAlign = "left"; g.fillText(P.ax[0], 0, w + 9); g.textAlign = "right"; g.fillText(P.ax[1], w, w + 9); } g.textAlign = "center"; g.fillText(chico ? P.x : `${P.x}; hacia arriba, ${P.y}`, w / 2, w + (chico ? 9 : 25));
+}
+function cortes() {
+  const t = el("table"), r = el("tr"); ["", "Entera", "Sin marco propio", "Sin las ocultas", "Sin oculta 1", "Sin oculta 2", "Sin la entrada"].forEach(x => r.append(el("th", x))); t.append(r);
+  X.cortes.forEach(c => { const f = el("tr"), a = el("td", c.juego); a.append(el("small", c.que === "acierto" ? "acierto, %" : c.que)); f.append(a); [0, 4, 3, 1, 2, 5].forEach(k => { const v = c.valor[k]; f.append(el("td", c.que === "acierto" ? N(100 * v) : v >= 20 ? N(v) : v.toFixed(1), c.conserva[k] < 0.85 ? "pierde" : "")); }); t.append(f); }); $("cortes").append(t);
+  $("cpie").textContent = `Resaltado: pierde más de 15 %. Son ${X.cortes.map(c => `${c.n} de ${c.juego}`).join(", ")}, con semillas distintas; dice qué usa la red y no cuánto rinde. En Atrapar y Buscar, no saber nada es acertar cerca de 20 %.`;
+}
+function juego(k) {
+  jg = k; sel = null; const j = J[k]; $("det").hidden = true; [...$("juegos").children].forEach((b, m) => b.setAttribute("aria-pressed", m === k));
+  const c = $("planos"); c.textContent = ""; ["Lo que decide", "Lo que empuja la entrada directa", "Lo que empujan las ocultas"].forEach((n, m) => { const d = el("div"), l = el("canvas"); l.id = "p" + m; l.setAttribute("role", "img"); l.setAttribute("aria-label", n); d.append(el("h3", n), l); c.append(d); });
+  $("ppie").textContent = `Azul: empuja hacia ${j.actos[j.contra[0]]}. Naranja: hacia ${j.actos[j.contra[1]]}. Más intenso, más fuerte. La línea es el camino de tres intentos. El primer mapa es la suma exacta de los otros dos.`;
+  const vivas = j.viva.filter(Boolean).length, solas = j.sin.filter((v, m) => j.viva[m] && pesa(j, v)).length;
+  $("gtexto").textContent = `${vivas} de las ${j.viva.length} cambian su respuesta según la situación, en ${juntas_(j)} grupos de dos o más. Entera, la red hace ${f1(j.base)} ${j.unidad}. Con borde rojo, las que apagadas de a una le cuestan más de 10 %: ${solas === 0 ? "ninguna" : solas}. Tocá una para verla grande.`;
+  const G = $("grupos"); G.textContent = "";
+  const solas_ = j.grupos.filter(g => g.neuronas.length === 1), rango = solas_.map(g => g.sin).sort((a, b) => a - b), juntas = j.grupos.filter(g => g.neuronas.length > 1); if (solas_.length) juntas.push({ neuronas: solas_.map(g => g.neuronas[0]), solas: true });
+  juntas.forEach((g, m) => { const d = el("div", null, "grupo"), p = el("p"); if (g.solas) p.append(el("strong", `${g.neuronas.length} que no se parecen a ninguna otra`), `. Apagadas de a una: entre ${f1(rango[0])} y ${f1(rango[rango.length - 1])} ${j.unidad}.`); else p.append(el("strong", `${g.neuronas.length} neuronas`), `. Sin ninguna de ellas: ${f1(g.sin)} ${j.unidad}${pesa(j, g.sin) ? "." : ", casi igual."}`); d.append(p);
+    const u = el("div", null, "minis"); g.neuronas.forEach(n => { const b = el("button", null, pesa(j, j.sin[n]) ? "pesa" : ""), l = el("canvas"); b.append(l, nom(j, n)); b.setAttribute("aria-label", largo(j, n)); b.dataset.n = n; b.onclick = () => ver(n); u.append(b); }); d.append(u); G.append(d); });
+  dibuja();
+}
+function juntas_(j) { return j.grupos.filter(g => g.neuronas.length > 1).length; }
+function campo(j, p, n) { const H = j.planos[p].H, m = j.n * j.n; return z => color.rampa[H[n * m + z]]; }
+function dibuja() {
+  const j = J[jg], P = j.planos[0], m = j.n * j.n, a = hex(color.a3), b = hex(color.cambia), z0 = hex(color.celda0); let M = 1e-9; for (let k = 0; k < 3 * m; k++) M = Math.max(M, Math.abs(P.D[k]));
+  [2, 0, 1].forEach((d, k) => mapa("p" + k, P, z => { const v = P.D[d * m + z] / M, s = Math.sqrt(Math.abs(v)), q = v > 0 ? a : b; return z0.map((c, t) => c + s * (q[t] - c)); }, j.camino));
+  document.querySelectorAll(".minis button").forEach(x => pinta(x.firstChild, j.n, campo(j, 0, +x.dataset.n))); if (sel != null) ver(sel, true);
+}
+function donde(j, n) {                            // en qué situaciones responde más
+  return j.planos.map((P, p) => { const H = P.H, m = j.n * j.n; let s = 0, sx = 0, sy = 0, mx = 0, mn = 255; for (let z = 0; z < m; z++) { const v = H[n * m + z]; mx = Math.max(mx, v); mn = Math.min(mn, v); } if (mx - mn < 13) return null; for (let z = 0; z < m; z++) { const v = H[n * m + z]; if (v < (mx + mn) / 2) continue; s++; sx += z % j.n; sy += Math.floor(z / j.n); } const t = (v, A, eje) => { const u = v / s / (j.n - 1); return u < 0.36 ? `${eje}: ${A[0]}` : u > 0.64 ? `${eje}: ${A[1]}` : null; }; return [t(sx, P.ax, P.x), t(sy, P.ay, P.y)].filter(Boolean).join("; ") || `${P.x} y ${P.y} por el medio, o repartida`; }).filter(Boolean);
+}
+function ver(n, mismo) {
+  const j = J[jg], d = $("det"); if (sel === n && !mismo) { sel = null; d.hidden = true; } else sel = n;
+  document.querySelectorAll(".minis button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.n === sel)); if (sel == null) return;
+  d.hidden = false; d.className = "det" + (j.planos.length > 1 ? " dos" : ""); d.textContent = ""; j.planos.forEach((_, p) => { const l = el("canvas"), u = el("div"); l.id = "d" + p; u.append(l); d.append(u); });
+  const t = el("div"), w = j.empuja[n]; t.append(el("h3", largo(j, n)), el("p", `Responde más con ${donde(j, n).join(". Y con ")}.`), el("p", Math.abs(w) < 0.02 ? "Casi no empuja la acción de forma directa." : `Activa, empuja hacia ${j.actos[j.contra[w > 0 ? 0 : 1]]}: ${Math.abs(w).toFixed(2)}.`), el("p", `Apagada ella sola: ${f1(j.sin[n])} ${j.unidad}; entera, ${f1(j.base)}.`)); d.append(t);
+  j.planos.forEach((P, p) => mapa("d" + p, P, campo(j, p, n), p ? null : j.camino));
+}
+cortes(); $("intro").textContent = "Dos juegos que se sostienen con las ocultas. Cada cuadrado es una situación del juego."; $("fuente").textContent = `Son vidas reales de la 0.7.0, rehechas y comparadas paso a paso con el núcleo: ${J.map(j => `${j.nombre}, semilla ${j.semilla}, ${N(j.pasos)} pasos`).join("; ")}. Es una vida por juego.`;
+J.forEach((j, k) => { const b = el("button", j.nombre); b.onclick = () => juego(k); $("juegos").append(b); });
+const oscuro = () => document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "oscuro" : matchMedia("(prefers-color-scheme: dark)").matches, repinta = () => { colores(); $("tema").textContent = oscuro() ? "Claro" : "Oscuro"; dibuja(); };
+$("tema").onclick = () => { document.documentElement.dataset.tema = oscuro() ? "claro" : "oscuro"; repinta(); }; matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repinta);
+let ancho = innerWidth; addEventListener("resize", () => { if (innerWidth !== ancho) { ancho = innerWidth; dibuja(); } });
+colores(); juego(0); repinta();
+</script>
+</body>
+</html>

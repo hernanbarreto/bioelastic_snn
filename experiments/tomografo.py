@@ -474,7 +474,7 @@ class VidaSuelta:
         self.j, self.semilla, self.pasos = juego, semilla, pasos
         X.PG.VERSIONES["suelta"] = cerebro or {}
         mod = __import__(f"bioelastic.mundo.{juego}", fromlist=["x"])
-        Conf, Mundo = {"carro": ("ConfigCarro", "MundoCarro"), "breakout": ("ConfigBreakout", "MundoBreakout")}[juego]
+        Conf, Mundo = {"carro": ("ConfigCarro", "MundoCarro"), "breakout": ("ConfigBreakout", "MundoBreakout"), "montana": ("ConfigMontana", "MundoMontana")}[juego]
         self.it, self.m = mod.Interfaz(), getattr(mod, Mundo)(getattr(mod, Conf)(), semilla)
         self.actos = {2: ["izquierda", "derecha"], 3: LADO3}[self.it.N_ACTOS]
         self.version = "suelta" if cerebro else "default"
