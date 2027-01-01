@@ -23,6 +23,14 @@ quieta ante lo que no sabía dónde estaba, y quieta no lo ubicaba nunca. Acá n
 todavía no sabe a dónde lleva, ida y vuelta, recibe un empujón averigua / (1 + veces que ya lo hizo ahí). Termina al saberlo, y si no hay nada que
 saber, como contra una pared, se gasta. Lo que ya conoce no cambia. Las veces son de todas las ramas, como S.
 
+Qué líneas son de la misma cosa, por grupo (apagado; en estudio). `juntas` lo mira de a pares, y hay pares de cosas distintas que nunca pueden coincidir:
+en Atrapar, 20 entre la pelota y la paleta. Con el tiempo la onda pasaba de una a la otra y corría el mapa ya aprendido. El lazo entre dos líneas es
+cuánto se anuncian, ida y vuelta, con el acto que más.
+  marco_grupo   la onda no pasa de v a q si una de las dos ya se vio encendida junto con otra línea que se mueve con la otra, y ese lazo es más fuerte
+                que el de ellas dos.
+  efecto_grupo  de lo que se apagó, lo que se movió es lo que tiene lazo con la línea que se encendió, si algo lo tiene. Así se lee bien lo que
+                hicieron los actos aunque `juntas` recién empiece, como al abrir una rama.
+
 Cada cosa es del eje al que más obedece, y en cada eje manda la más ajena de las suyas. El cuerpo obedece y no es ajeno; el eco de otra línea tampoco es
 ajeno; lo que se mueve en otro eje no es de este. Elegir por el producto de las dos no sirve: en Pong la pelota se mueve más sola que por el acto, y
 ganaba el cuerpo. El actor y el crítico leen, por eje, de qué lado está, con tres rasgos pesados por cuánto
@@ -37,7 +45,7 @@ PASO = 0.25         # lo menos que se tiene que anunciar un paso, ida y vuelta, 
 
 
 class MarcoPropio:
-    def __init__(self, n: int, n_actos: int, ejes, eta: float = 0.3, lento: float = 0.001, resolucion: float = 1e-6, sorteadas=None, onda: int = 0, averigua: float = 0.0):
+    def __init__(self, n: int, n_actos: int, ejes, eta: float = 0.3, lento: float = 0.001, resolucion: float = 1e-6, sorteadas=None, onda: int = 0, averigua: float = 0.0, grupo: bool = False, efecto: bool = False):
         self.n, self.eta, self.lento, self.res = int(n), float(eta), float(lento), float(resolucion)
         self.ejes = [(int(a), int(b)) for a, b in ejes]
         if any(not (0 <= x < n_actos) for e in self.ejes for x in e):
@@ -49,7 +57,7 @@ class MarcoPropio:
         self.contrario = list(range(n_actos))
         for a, b in self.ejes:
             self.contrario[a], self.contrario[b] = b, a
-        self.onda = int(onda)
+        self.onda, self.grupo, self.efecto = int(onda), bool(grupo), bool(efecto)
         if self.onda < 0:
             raise ValueError("onda: hasta cuántas líneas, 0 o más")
         self.fija = sorteadas is not None        # el control: las coordenadas quedan como nacieron
@@ -65,6 +73,20 @@ class MarcoPropio:
         self.lugar = np.zeros(3 * D)
         # ¿mis actos hacen lo que espero? (actos.py). Las coordenadas de siempre siguen a W despacio, para que un cambio no se borre solo
         self.compara, self.lenta, self.efectos = False, np.zeros((D, n)), []
+
+    def lazo(self, v: int, q: int) -> float:
+        """Cuánto se anuncian una a la otra, ida y vuelta, con el acto que más."""
+        return max((min(float(self.S[a, v, q]), float(self.S[b, q, v])) for a, b in enumerate(self.contrario) if a != b), default=0.0)
+
+    def otra_cosa(self, v: int, q: int) -> bool:
+        """Una de las dos se vio encendida junto con otra línea que se mueve con la otra, más atada que ellas dos."""
+        x = self.lazo(v, q)
+        for b in np.flatnonzero(self.juntas[v] != self.juntas[q]):
+            if b != v and b != q:
+                y = self.lazo(v if self.juntas[b, q] else q, int(b))
+                if y >= PASO and y > x:
+                    return True
+        return False
 
     def _comparar(self, z: np.ndarray, on: np.ndarray) -> None:
         """Qué hizo lo último en cada eje con la línea que más obedece ahí: (dónde estaba, 0 si no la movió, 1 + 2 e atrás en el eje e, 2 + 2 e
@@ -86,6 +108,10 @@ class MarcoPropio:
                 continue
             movio = [(int(v), float(self.lenta[e, q] - self.lenta[e, v])) for v in np.flatnonzero(self.antes & ~z & ~self.juntas[q])]
             movio = [m for m in movio if m[1] != 0.0]
+            if self.efecto and movio:           # si algo de lo que se apagó se mueve con ella, es eso
+                atadas = [self.lazo(v, q) for v, _ in movio]
+                if max(atadas) >= PASO:
+                    movio = [movio[atadas.index(max(atadas))]]
             if movio:                           # de lo que se apagó, lo que más cerca estaba
                 v, d = min(movio, key=lambda m: abs(m[1]))
                 self.efectos.append((v, 1 + 2 * e + (d > 0.0), peso))
@@ -129,6 +155,10 @@ class MarcoPropio:
                 p = np.minimum(self.S[a, v], self.S[self.contrario[a], :, v])
                 p[self.juntas[v]] = 0.0
                 p[v] = 0.0
+                if self.grupo:
+                    for j in np.flatnonzero(p >= PASO):
+                        if self.otra_cosa(v, int(j)):
+                            p[j] = 0.0
                 i = int(np.argmax(p))
                 if p[i] < PASO:
                     break
