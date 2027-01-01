@@ -107,7 +107,7 @@ function nuevas() {
   const k = X.semilla - M.desde; if (k >= 0 && k < 300) { g.strokeStyle = color.tinta; g.lineWidth = 2; g.beginPath(); g.arc(x(M.mediana[0][k]), y(M.mediana[1][k]), 7, 0, 7); g.stroke(); }
 }
 const CL = (t, u) => t && !u ? "s1" : u ? "s2" : "tinta2";
-$("sub").textContent = `Acrobot, semilla ${X.semilla}. La misma red, el candidato a la próxima versión, sin la cuna y con la cuna. Las dos vidas grabadas son idénticas a las medidas.`;
+$("sub").textContent = `Acrobot, semilla ${X.semilla}. La misma red, la 0.8.0, sin la cuna y con la cuna. La cuna todavía no está en ninguna versión publicada. Las dos vidas grabadas son idénticas a las medidas.`;
 $("fuente").textContent = `Son dos vidas enteras y reales, de ${N(X.pasos)} pasos. Cada paso se comparó con el núcleo: acto, spikes, sinapsis, energía y valor.`;
 X.actos.forEach((n, k) => { const s = el("span"), l = el("i"); l.style.borderTop = `10px solid var(${["--cambia", "--base", "--a3"][k]})`; s.append(l, n); $("ley").append(s); });
 X.nombres.forEach((n, k) => { const s = el("span"), l = el("i"); l.style.borderColor = `var(${k ? "--vb" : "--va"})`; s.append(l, n); $("ley2").append(s); });
