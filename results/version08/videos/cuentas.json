@@ -1,0 +1,61 @@
+{
+ "cartpole": {
+  "semilla": 516000,
+  "archivo": "cartpole_v080_s516000.mp4",
+  "segundos": 46.0,
+  "etapas": [
+   [
+    "Inicio",
+    0,
+    11
+   ],
+   [
+    "Aprendizaje",
+    0,
+    0
+   ],
+   [
+    "Dominado",
+    8,
+    0
+   ]
+  ]
+ },
+ "familias": {
+  "semilla": 516284,
+  "archivo": "familias_v080_s516284.mp4",
+  "segundos": 54.0,
+  "etapas": [
+   [
+    "Atrapar, inicio",
+    0,
+    3
+   ],
+   [
+    "Atrapar, dominado",
+    15,
+    0
+   ],
+   [
+    "CartPole, inicio",
+    0,
+    11
+   ],
+   [
+    "CartPole, dominado",
+    6,
+    2
+   ],
+   [
+    "Pong, inicio",
+    1,
+    1
+   ],
+   [
+    "Pong, dominado",
+    12,
+    0
+   ]
+  ]
+ }
+}

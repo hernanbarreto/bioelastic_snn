@@ -1,12 +1,12 @@
 {
- "que_es": "Cómo se eligen las vidas y los tramos de los videos de la 0.7.0 (figura 1 del README)",
- "fecha": "2026-12-29, antes de calcular ninguna mediana ni elegir ninguna semilla de la 0.7.0, y antes de mirar ningún cuadro",
- "regla": "la vida más cercana a la mediana de la medida del video, entre todas las de la tanda de confirmación, brazo hr_todo. A igual distancia, la más cercana a la mediana del desempate; si siguen iguales, la de número menor. No se cambia después de mirar, tampoco si la vida sale mejor o peor que la media: la leyenda da el valor de todas",
+ "que_es": "Cómo se eligen las vidas y los tramos de los videos de la 0.8.0 (figura 1 del README)",
+ "fecha": "2027-01-01, antes de calcular ninguna mediana ni elegir ninguna semilla de la 0.8.0, y antes de mirar ningún cuadro",
+ "regla": "la vida más cercana a la mediana de la medida del video, entre todas las de la confirmación (candidato_criterios.json), brazo cu_ZL. A igual distancia, la más cercana a la mediana del desempate; si siguen iguales, la de número menor. No se cambia después de mirar, tampoco si la vida sale mejor o peor que la media: la leyenda da el valor de todas",
  "tramos": "pasos seguidos, sin cortes ni placas, con los fallos que haya. La última etapa se llama Dominado solo si esa vida alcanza el criterio del juego; si no, Final de la vida",
- "control": "la vida se corre otra vez y tiene que dar los números medidos, en W4 y en las secuencias intento por intento; si no, no hay video. Las medidas son las del brazo hr_todo y los videos se graban con la red por defecto: que coincidan comprueba también que son la misma",
+ "control": "la vida se corre otra vez y tiene que dar los números medidos, en W4 y en las secuencias intento por intento; si no, no hay video. Las medidas son las del brazo cu_ZL y los videos se graban con examen='todo': que coincidan comprueba también que son la misma red",
  "videos": {
   "mountaincar": {
-   "de": "results/version07/montana",
+   "de": "results/candidato/montana",
    "medida": "acierto en el último quinto de la vida",
    "desempate": "pasos hasta el criterio",
    "velocidad": "×3",
@@ -26,7 +26,7 @@
    ]
   },
   "pong": {
-   "de": "results/version07/pong",
+   "de": "results/candidato/pong",
    "medida": "nivel que alcanza con dificultad creciente",
    "desempate": "pasos hasta el criterio",
    "velocidad": "×2",
@@ -54,7 +54,7 @@
    ]
   },
   "cartpole": {
-   "de": "results/version07/carro",
+   "de": "results/candidato/carro",
    "medida": "acierto en el último quinto de la vida",
    "desempate": "pasos hasta el criterio",
    "velocidad": "×2",
@@ -74,7 +74,7 @@
    ]
   },
   "acrobot": {
-   "de": "results/version07/acrobot",
+   "de": "results/candidato/acrobot",
    "medida": "retorno medio de los últimos 100 episodios",
    "desempate": "pasos hasta el criterio",
    "velocidad": "×3",
@@ -94,7 +94,7 @@
    ]
   },
   "retencion": {
-   "de": "results/version07/secuencia",
+   "de": "results/candidato/secuencia",
    "medida": "lo que sabe de CartPole, congelada, después de los dos Pong",
    "desempate": "pasos en dominar los cinco desafíos",
    "velocidad": "×2",
@@ -122,7 +122,7 @@
    ]
   },
   "atrapar": {
-   "de": "results/version07/atrapar",
+   "de": "results/candidato/atrapar",
    "medida": "acierto en el último quinto de la vida",
    "desempate": "pasos hasta el criterio",
    "velocidad": "10 pasos por segundo",
@@ -142,7 +142,7 @@
    ]
   },
   "familias": {
-   "de": "results/version07/familia_muda",
+   "de": "results/candidato/familia_muda",
    "medida": "pasos en dominar los tres juegos",
    "desempate": "pasos en dominar el tercero",
    "velocidad": "Atrapar, 10 pasos por segundo; los otros, ×2",
@@ -174,7 +174,7 @@
    ]
   },
   "espejo": {
-   "de": "results/version07/cambio_espejo",
+   "de": "results/candidato/cambio_espejo",
    "medida": "acierto en los primeros 40 intentos después de que los controles se inviertan",
    "desempate": "acierto en los primeros 40 al volver, y después pasos en dominar el juego invertido",
    "velocidad": "10 pasos por segundo",
@@ -194,7 +194,7 @@
    ]
   },
   "elegir": {
-   "de": "results/version07/elegir",
+   "de": "results/candidato/elegir",
    "vida": "la que vivió Atrapar, después Esquivar, que se ve igual y pide lo contrario, y llega a Atrapar en líneas nuevas",
    "medida": "acierto en los primeros 100 intentos del juego nuevo",
    "desempate": "pasos en dominarlo",
@@ -219,9 +219,9 @@
    ]
   },
   "vuelta": {
-   "de": "results/version07/familia_espejo_vuelve",
-   "medida": "acierto en los primeros 40 intentos al volver a Atrapar con la red viva",
-   "desempate": "acierto en los primeros 40 la primera vez, y después pasos en dominar los tres juegos",
+   "de": "results/candidato/familia_espejo_vuelven",
+   "medida": "acierto en los primeros 40 intentos al volver, media de los tres juegos",
+   "desempate": "pasos en dominar los tres la primera vez",
    "velocidad": "Atrapar, 10 pasos por segundo; Pong, ×2",
    "tramos": [
     [
@@ -229,7 +229,7 @@
      "los últimos 90"
     ],
     [
-     "Su contrario, dominado",
+     "Controles al revés, dominado",
      "los últimos 90"
     ],
     [
@@ -237,13 +237,22 @@
      "los últimos 360"
     ],
     [
-     "Regreso a Atrapar",
-     "los primeros 360"
+     "Vuelven los controles al revés",
+     "los primeros 180"
+    ],
+    [
+     "Vuelve Atrapar",
+     "los primeros 180"
+    ],
+    [
+     "Vuelve Pong",
+     "los primeros 1 200"
     ]
-   ]
+   ],
+   "vida": "Atrapar, el mismo juego con los controles al revés y Pong, y después vuelven los tres, con la red viva y sin aviso"
   },
   "reglas": {
-   "de": "results/version07/calle",
+   "de": "results/candidato/calle",
    "medida": "pasos en dominar Pong con las reglas cambiadas",
    "desempate": "pasos en volver a dominar el original",
    "velocidad": "×2",
@@ -271,7 +280,7 @@
    ]
   },
   "w4": {
-   "de": "results/version07/w4_largo",
+   "de": "results/candidato/w4",
    "medida": "acierto al anticipar",
    "desempate": "acierto con reglas nunca vistas",
    "velocidad": "10 pasos por segundo en los extremos y 750 en la vida completa",
@@ -291,7 +300,7 @@
    ]
   },
   "breakout": {
-   "de": "results/version07/bancos/breakout",
+   "de": "results/candidato/breakout",
    "medida": "ladrillos por episodio, media de los últimos 100",
    "desempate": "pasos hasta el criterio",
    "velocidad": "10 pasos por segundo",
@@ -311,7 +320,7 @@
    ]
   },
   "buscar": {
-   "de": "results/version07/bancos/buscar",
+   "de": "results/candidato/buscar",
    "medida": "acierto en el último quinto de la vida",
    "desempate": "pasos hasta el criterio",
    "velocidad": "10 pasos por segundo",
@@ -331,7 +340,7 @@
    ]
   },
   "esquivar": {
-   "de": "results/version07/bancos/esquivar",
+   "de": "results/candidato/esquivar",
    "medida": "acierto en el último quinto de la vida",
    "desempate": "pasos hasta el criterio",
    "velocidad": "10 pasos por segundo",
@@ -351,5 +360,7 @@
    ]
   }
  },
- "cambio_de_nombre": "2026-12-31: «controles» pasa a llamarse «espejo», y sale MountainCar lento, que no se mide con la 0.7.0. Ninguna regla ni ningún tramo cambia"
+ "cambio_de_nombre": "Contra los videos de la 0.7.0 cambia uno, «vuelta»: antes volvía solo Atrapar; ahora vuelven los tres juegos. Los otros catorce tienen las mismas medidas y los mismos tramos",
+ "cuando": "cada video se graba cuando su mundo tiene todas las vidas de la confirmación; si falta una, todavía no se elige",
+ "leyendas": "las arma el programa: aciertos y fallos contados en los tramos que se ven, y la medida de todas las vidas"
 }
