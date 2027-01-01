@@ -2144,10 +2144,13 @@ No borrar queda descartado: en la secuencia, 30 vidas, Pong fácil después de C
 | Familia sin símbolo | 200 | pasos en dominar los tres | 27 507 | **24 921** | −2 586 [−4 333, −838] |
 | Familia sin símbolo | 200 | CartPole al final | 0.726 | **0.936** | +0.210 [0.156, 0.264] |
 | Familia sin símbolo | 200 | Atrapar y Pong al final | 0.969 y 0.985 | **0.982** y **0.994** | +0.013 [0.000, 0.026] y +0.010 [0.002, 0.017] |
+| Familia con símbolo | 200 | pasos en dominar los tres | 17 149 | 17 801 | +652 [−233, 1 538] |
+| Familia con símbolo | 200 | acierto al final, los tres juegos | 0.977 | **0.987** | +0.010 [0.001, 0.019] |
+| Familia con símbolo | 200 | CartPole al final | 0.975 | **0.994** | +0.019 [0.003, 0.035] |
 
 **Lo que empeora.** En W4 anticipa 0.0013 menos, y las muertes tempranas pasan de 8 a 17 sin que alcance para demostrarlo: 13 son las mismas que tenía QMSAVC y 4 cambian por `vara`. Al volver los tres, el décimo peor examen final de Atrapar baja de 0.60 a 0.48 aunque la media no cambia.
 
-**Lo que falta leer:** familia con símbolo, cambios de actos, secuencia, Acrobot, MountainCar, Atrapar, Buscar, Esquivar, Pong, elegir, cruce, Breakout y quietudes. En Acrobot se declaró antes de medir una pérdida esperada de 2 a 4 % del retorno.
+**Lo que falta leer:** cambios de actos, secuencia, Acrobot, MountainCar, Atrapar, Buscar, Esquivar, Pong, elegir, cruce, Breakout y quietudes. En Acrobot se declaró antes de medir una pérdida esperada de 2 a 4 % del retorno.
 
 **El código.** La red confirmada es el default, y `examen=False` (`DEFECTO_070`) devuelve la 0.7.0. Se sacaron las formas descartadas de 6.44 a 6.47; las vidas no cambian (`experiments/verificar_version.py` las corre de nuevo y las compara enteras con las medidas). Sus guiones están en el commit cd5f5145.
 
