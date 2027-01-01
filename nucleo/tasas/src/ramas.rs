@@ -48,6 +48,8 @@ pub struct ConfRamas {
     pub mira: bool,
     /// Para creer que sus actos cambiaron mira el final más largo que el cambio explica bien.
     pub limpia: bool,
+    /// Una a medias solo se sigue cambiando si lo que se ve es lo normal de ella; si no, lo nuevo va en una copia.
+    pub no_pisa: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
     pub turnos: bool,
     /// Los turnos, solo si lo que ve no es lo normal de ninguna otra guardada.
@@ -89,6 +91,7 @@ impl Default for ConfRamas {
             mide: false,
             mira: false,
             limpia: false,
+            no_pisa: false,
             turnos: false,
             turnos_en_lo_nuevo: false,
             nunca_visto: false,
@@ -344,6 +347,7 @@ pub struct Ramas {
     /// Los fallos corrigen a la vista: anota las que se ven igual y le pide más.
     desmiente: bool,
     contrasta: bool,
+    no_pisa: bool,
     /// Si buscó mientras aprendía y ninguna sirvió, sigue desde lo último que aprendió, salvo que una a medias sea de esto.
     vuelve: bool,
     /// Qué hace cada acto en la rama abierta.
@@ -490,6 +494,7 @@ impl Ramas {
             vanas: 0,
             desmiente: c.desmiente,
             contrasta: c.contrasta,
+            no_pisa: c.no_pisa,
             vuelve: c.vuelve,
             actos: Actos::nuevo(1, 1, 0, 1.0, false),
             mapas: c.mapas,
@@ -1195,6 +1200,8 @@ impl Ramas {
         // una completa que falló acá no es la de esto: no hay por qué empezar de ella. Una a medias, fallando y todo, sí
         let ajena = self.aguante.iter().any(|q| !self.todas[q.1].alcanza && self.normal(&self.cerca, q.1));
         let es_suya = self.dejada.is_some_and(|d| suya(d) || mas(d));
+        // que se parezca más que la que estaba a prueba no la hace suya: puede no ser de ninguna de las dos
+        let sobre_ella = if self.no_pisa { self.dejada.is_some_and(suya) } else { es_suya };
         let mejor = self.dejada.filter(|_| es_suya || self.vuelve && !ajena || self.aguante.is_empty()).or_else(|| {
             let mut m: Option<(f64, usize)> = None;
             for q in &self.aguante {
@@ -1209,7 +1216,7 @@ impl Ramas {
         // se volvió a la que se había dejado, y lo que se ve es lo suyo: la vista se había equivocado
         let vuelve = self.dejada == Some(mejor) && (self.contrasta || self.desmiente && self.normal(&self.cerca, mejor));
         self.vanas = if vuelve && !self.contrasta { self.vanas + 1 } else { 0 };
-        let es_suya = es_suya && self.dejada == Some(mejor);
+        let es_suya = sobre_ella && self.dejada == Some(mejor);
         let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor));
         self.actual = sigue.then_some(mejor);
         if self.mapas && !sigue {

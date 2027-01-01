@@ -171,7 +171,7 @@ class Ramas:
                  contrasta: bool = False, vuelve: bool = False,
                  mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
                  actos: bool = False, tantea: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False,
-                 despierta: bool = False, mide: bool = False, mira: bool = False, limpia: bool = False):
+                 despierta: bool = False, mide: bool = False, mira: bool = False, limpia: bool = False, no_pisa: bool = False):
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -204,6 +204,9 @@ class Ramas:
         # limpia: para creer que sus actos cambiaron mira el final más largo que el cambio explica bien. Lo primero que ve en otro mundo, donde empieza en otro
         # lugar, no lo explica ningún acto: quedaba entre lo último y no la dejaba creer en un cambio verdadero hasta veinte vistas después
         self.limpia = bool(limpia)
+        # no_pisa (candidata, apagada): una a medias solo se sigue cambiando si lo que ve ahora es lo normal de ella. Que se parezca más que la que estaba a
+        # prueba no alcanza: puede no ser de ninguna de las dos, y un juego a medio saber se perdía entero debajo del siguiente
+        self.no_pisa = bool(no_pisa)
         self.mira = bool(mira)
         self.mapas, self.mios, self.puesta = bool(mapas), None, None
         self.tantea = bool(tantea)              # y si cambiaron y no hay cómo saberlo, los prueba (actos.py)
@@ -681,7 +684,8 @@ class Ramas:
         vuelve = mejor is d and (self.contrasta or (self.desmiente and self._normal(self.cerca, d)))       # y lo que se ve es lo suyo: la vista se había equivocado
         self.vanas = self.vanas + 1 if vuelve and not self.contrasta else 0
         n = self._abrir(mejor)
-        sigue = not mejor.alcanza and ((es_suya and mejor is d) or self._normal(self.cerca, mejor))
+        sobre_ella = es_suya and not (self.no_pisa and not (self._normal(self.cerca, d) or (self.desmiente and any(self._se_ven_igual(d, q) for q in de))))
+        sigue = not mejor.alcanza and ((sobre_ella and mejor is d) or self._normal(self.cerca, mejor))
         self.actual, self.dejada = mejor if sigue else None, None
         self._es_nueva()
         if not sigue:
