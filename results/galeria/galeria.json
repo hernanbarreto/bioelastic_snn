@@ -6,6 +6,12 @@
   "leyenda": "Últimos 4 000 pasos: 28 llegadas, 0 fallos. Terminan sin fallos 275 de 300 vidas."
  },
  {
+  "juego": "pong",
+  "titulo": "Pong",
+  "semilla": 518810,
+  "leyenda": "Dificultad fija: 15 devoluciones, 0 fallos. Niveles 4, 8 y 12: 29 y 4. Nivel 16, el último: 7 y 6."
+ },
+ {
   "juego": "cartpole",
   "titulo": "CartPole",
   "semilla": 516000,
