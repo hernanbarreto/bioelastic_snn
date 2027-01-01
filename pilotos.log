@@ -198,3 +198,11 @@
 14:55 ESPERA e2_igual1
 14:55 ESPERA e2_igual2
 14:55 ESPERA e2_igual3
+15:00 FIN invierte08 (0)
+15:00 CORRE cuna_porque
+15:08 FIN cuna_porque (0)
+15:08 CORRE tren_ajuste
+15:11 ESPERA nopisa_familia
+15:11 ESPERA nopisa_igual
+15:11 ESPERA nopisa_w4
+15:11 ESPERA nopisa_muda
