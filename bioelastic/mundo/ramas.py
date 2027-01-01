@@ -171,7 +171,12 @@ class Ramas:
                  contrasta: bool = False, vuelve: bool = False,
                  mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
                  actos: bool = False, tantea: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False,
-                 despierta: bool = False, mide: bool = False, mira: bool = False, limpia: bool = False):
+                 despierta: bool = False, mide: bool = False, mira: bool = False, limpia: bool = False, curiosa: bool = False,
+                 copia: bool = True):
+        # curiosa: lo que empieza a aprender sin que se vea como ninguna guardada es todo desconocido otra vez. La curiosidad era una sola para toda la vida y
+        # solo bajaba: al segundo juego llegaba gastada
+        self.curiosa, self.estreno = bool(curiosa), False
+        self.copia = bool(copia)            # copia=False: no paga la copia de su mejor bloque, que ninguna pieza usa (registro 6.48)
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -646,6 +651,7 @@ class Ramas:
             r = self.actual = self.cola.pop(0)
             self.prueba = True
             suf.cerrada, suf.A, suf.M = True, 0.0, 0.0
+            suf.cortar()
             suf.nivel, suf.lleva, suf.serena = max(suf.piso_nivel, r.nivel), 0, r.serena
             suf.cambios.append((suf.t, True))
             self.historia.append((self.t, "prueba", next(i for i, q in enumerate(self.R) if q is r)))
@@ -683,6 +689,7 @@ class Ramas:
         n = self._abrir(mejor)
         sigue = not mejor.alcanza and ((es_suya and mejor is d) or self._normal(self.cerca, mejor))
         self.actual, self.dejada = mejor if sigue else None, None
+        self.estreno = not sigue and not any(self._normal(self.cerca, r) for r in self.R)
         self._es_nueva()
         if not sigue:
             self.cuenta = [0.0, 0.0, 0.0, 0.0]
@@ -799,7 +806,8 @@ class Ramas:
         self.nivel = suf.nivel if sabe or antes else 0.0          # a medias no tiene nivel propio: a prueba, se le pide lo de siempre
         self.serena = (sabe or antes) and suf.serena
         # al terminar su mejor bloque paga una copia que ninguna pieza usa: así se midió la 0.8.0, y sacarlo cambia las vidas (registro 6.48)
-        n = self.n if not antes and not sabe and suf.es_mejor else 0
+        self.estreno = False
+        n = self.n if self.copia and not antes and not sabe and suf.es_mejor else 0
         m, otra = self._paso(suf, antes, sabe)
         if otra and not suf.cerrada:
             suf.empezar()

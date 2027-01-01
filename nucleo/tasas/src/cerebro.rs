@@ -112,6 +112,8 @@ pub struct ConfCerebro {
     pub marco_duda: bool,
     /// Cuánto empuja a hacer lo que todavía no sabe a dónde lleva (marco.rs, averiguar).
     pub averigua: f64,
+    /// Al nacer, y mientras vive a pérdida, empuja a los actos que menos usó.
+    pub cuna: bool,
     /// Control: coordenadas sorteadas al nacer, que no aprenden.
     #[serde(default)]
     pub marco_azar: bool,
@@ -468,6 +470,10 @@ pub struct Cerebro {
     /// Diagnóstico: en el próximo acto hace lo que prefiere, con el azar ya sorteado.
     pub forzar: bool,
     debe: Vec<f64>,
+    /// Cuántas veces hizo cada acto en su vida.
+    usos: Vec<f64>,
+    /// El balance de los últimos tau pasos, mientras dura la cuna.
+    vive: f64,
     pub(crate) pi: Vec<f64>,
 }
 
@@ -805,6 +811,8 @@ impl Cerebro {
             falta: 1.0,
             forzar: false,
             debe: vec![0.0; n_acc],
+            usos: vec![0.0; n_acc],
+            vive: 0.0,
             pi: vec![0.0; n_acc],
             red,
             g,
@@ -969,6 +977,11 @@ impl Cerebro {
                     // desde la primera rama guardada, lo que hay que conservar está en las ramas: el sueño deja de hacer falta
                     self.sueno = None;
                     self.pendientes = 0;
+                }
+                if self.c.ramas.as_ref().is_some_and(|c| c.curiosa) && self.ramas.as_ref().unwrap().estreno {
+                    if let Some(q) = self.expl.as_mut() {
+                        q.u.fill(1.0);
+                    }
                 }
                 if otra {
                     self.olvidar_camino();
@@ -1197,6 +1210,9 @@ impl Cerebro {
 
     /// Repasar sin dormir: con la alarma encendida, cada paso vivido repasa además unos episodios, con lo que sobra de energía.
     fn gotear(&mut self, energia: Option<f64>) {
+        if self.sueno.as_ref().is_some_and(|s| s.c.solo_aprende) && self.sabe() {
+            return;
+        }
         let hambre = energia.map_or(0.0, |e| self.hambre(e));
         let s = self.sueno.as_ref().unwrap();
         let m = (s.c.repasos_por_paso as f64 * (1.0 - hambre / s.c.reserva).max(0.0)) as i64;
@@ -1773,6 +1789,21 @@ impl Cerebro {
         self.sueltos.extend(self.camino.drain(..).map(|q| q.0));
     }
 
+    /// El empujón de la cuna (`cuna` de cerebro.py).
+    fn mecer(&mut self) {
+        self.vive += (self.balance - self.vive) / self.c.tau;
+        if self.vive > 0.0 {
+            self.c.cuna = false; // ya vive de lo que hace
+            return;
+        }
+        let falta = (-self.c.tau * self.balance / self.g.E_eq).clamp(0.0, 1.0);
+        let q = |n: f64| (n + 1.0).ln();
+        let media = self.usos.iter().fold(0.0, |s, n| s + q(*n)) / self.n_acc as f64;
+        for (l, n) in self.logit.iter_mut().zip(&self.usos) {
+            *l += (media - q(*n)) * falta;
+        }
+    }
+
     pub fn preferido(&self) -> usize {
         let z = &self.logit;
         (0..z.len()).fold(0, |b, i| if z[i] > z[b] { i } else { b })
@@ -1817,6 +1848,9 @@ impl Cerebro {
         }
         if let Some(m) = self.ejes.as_ref().filter(|m| m.averigua > 0.0) {
             m.averiguar(&mut self.logit);
+        }
+        if self.c.cuna && self.suf.as_ref().is_some_and(|s| s.cambios.is_empty()) {
+            self.mecer();
         }
         if self.expl.is_some() {
             let n = self.necesidad_explorar();
@@ -1901,6 +1935,7 @@ impl Cerebro {
             self.ec[ocultas].fill(0.0);
         }
         self.a_prev = a;
+        self.usos[a] += 1.0;
         if self.c.rastro > 0.0 {
             self.temp = temperatura.max(1e-3);
             let w = if self.c.rastro_siempre { 1.0 } else { self.n_exp };

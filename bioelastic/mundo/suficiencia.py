@@ -53,7 +53,9 @@ dejó de mejorar.
              sin haber dominado el juego y dejaba de aprender. Ahí aprueba solo si junta, sin azar, lo que pide la vara de siempre;
   cierra     juntar eso durante el examen es aprobar: queda sin azar, y no como la que cerró jugando con azar;
   pobre      (apagada) se examina también sin la reserva llena si en este bloque falló menos que en todos los de antes, o si en el de ahora ya falla mucho menos:
-             si lo que cuesta es el azar, esperar a tener de sobra para dejarlo es no dejarlo nunca.
+             si lo que cuesta es el azar, esperar a tener de sobra para dejarlo es no dejarlo nunca;
+  corta      (apagada) si en pleno examen abre una rama guardada, el examen termina ahí: era de lo que aprendía. Sin esto la guardada, aunque nunca hubiera
+             aprobado, jugaba sin azar hasta volver a aprender: 10 de 45 vidas de la secuencia.
 """
 from __future__ import annotations
 
@@ -66,7 +68,8 @@ class Suficiencia:
     def __init__(self, tasa: float = 0.05, razon: float = 10.0, alfa: float = 0.05, sequia: float = 2.0,
                  tau_gasto: float = 1000.0, alerta: bool = False, evidencia: bool = False,
                  examina: bool = False, llena: bool = False, descansa: bool = False, mejorando: bool = False, ya: bool = False, cierra: bool = False,
-                 vara: bool = False, pobre: bool = False):
+                 vara: bool = False, pobre: bool = False, corta: bool = False):
+        self.corta = bool(corta)
         self.pobre = bool(pobre)
         self.vara, self.temprano = bool(vara), False
         self.cierra = bool(cierra)
@@ -168,8 +171,13 @@ class Suficiencia:
             self.b_k, self.b_n, self.b_E, self.ult_n = 0, 0.0, None, 0.0
         return False
 
+    def cortar(self) -> None:
+        """Se abre otra rama: el examen de la que aprendía no sigue en ella."""
+        self.examen = self.examen and not self.corta
+
     def poner(self, cerrada: bool) -> None:
         self.cerrada, self.fallo, self.A, self.M = bool(cerrada), False, 0.0, 0.0
+        self.cortar()
         self.cambios.append((self.t, self.cerrada))
 
     def paso(self, dE: float, gasto: float, sorpresa: bool = False, E: float = 0.0) -> bool:

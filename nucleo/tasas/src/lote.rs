@@ -407,7 +407,7 @@ fn configurar(m: &impl EnLote, c: &ConfVida, cual: i64) -> Result<Conf, String> 
         ocultas: _, eta: _, amp: _, resolucion: _, semilla: _, escala_rasgos: _, tau: _, kappa: _, tau_balance: _, tau_error: _, eps_pred: _, theta: _,
         delta: _, tau_lento: _, periodo_critico: _, modos: _, accion_reposo: _, explorar: _, tau_explorar: _, silencio: _, sustento: _, profundidad: _,
         // solo cuentan con una pieza que se rechaza
-        p_azar: _, precios: _, tau_soltar: _, eta_marco: _, marco_azar: _, soltar_por: _, marco_por: _, marco_ejes: _, marco_rama: _, marco_onda: _, averigua: _, marco_grupo: _, marco_duda: _,
+        p_azar: _, precios: _, tau_soltar: _, eta_marco: _, marco_azar: _, soltar_por: _, marco_por: _, marco_ejes: _, marco_rama: _, marco_onda: _, averigua: _, marco_grupo: _, marco_duda: _, cuna: _,
         // se miran acá o arriba
         plasticidad: _, compuerta: _, salida: _, sueno, suficiencia, ramas, sin, explorar_azar, lee_anticipo, soltar, marco, horizonte, recorte, consecuencia: _, suerte, rastro, media, rastro_malo: _, rastro_siempre: _, rastro_lam: _, pulso, reparte_sabe, pulso_por: _,
     } = k;
@@ -425,7 +425,7 @@ fn configurar(m: &impl EnLote, c: &ConfVida, cual: i64) -> Result<Conf, String> 
             repasos_por_paso: _, theta_on: _, theta_off: _, n_max: _, n_min: _, theta_ctx: _, semilla_giro: _,
             // `chequeo` es del sueño que no es seguro; `reserva`, del goteo; `k` y `memoria`, del generativo, que el cerebro ya rechaza
             chequeo: _, reserva: _, k: _, memoria: _,
-            seguro: _, goteo: _, reposo: _, cobra_hipocampo: _, prioridad: _, separacion: _, indice: _, n_dg: _, hasta_ramas: _,
+            seguro: _, goteo: _, solo_aprende: _, reposo: _, cobra_hipocampo: _, prioridad: _, separacion: _, indice: _, n_dg: _, hasta_ramas: _,
         } = s;
         no(!s.seguro || s.goteo || s.reposo || s.cobra_hipocampo || !s.prioridad || !s.separacion || !s.indice || s.n_dg % 16 != 0, "ese sueño")?;
     }
@@ -841,6 +841,7 @@ pub fn correr_lote(motor: Motor, c: Vec<ConfVida>, hilos: usize, solo_bytes: boo
         ConfMundo::Montana(q) if q.lentitud != 1 => Err("MountainCar lento no está en el lote".into()),
         ConfMundo::Montana(_) => con!(Montana, |q, s| montana::Montana::nueva(q, s, fx)),
         ConfMundo::Acrobot(_) => con!(Acrobot, |q, s| acrobot::Acrobot::nuevo(q, s, fx)),
+        ConfMundo::Atrapar(q) if q.viento != 0 => Err("Atrapar con viento no está en el lote".into()),
         ConfMundo::Atrapar(_) => con!(Atrapar, |q, s| atrapar::Atrapar::nuevo(q, s)),
         ConfMundo::Pong(_) => con!(Pong, |q, s| PongAnotado { m: pong::Pong::nuevo(q, s, fx), golpes: 0, errores: 0 }),
     }?;

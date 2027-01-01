@@ -257,6 +257,7 @@ trazas): k_temp_valencia y k_temp_activacion, k_plast_activacion, lam, eta_criti
 """
 from __future__ import annotations
 
+import math
 from collections import deque
 
 import numpy as np
@@ -400,13 +401,14 @@ def resolver(c: dict) -> dict:
               and (marco == "defecto" or not marco or bool(ejes)))
     examen = c.pop("examen", "defecto")
     cambia = dict(examen) if isinstance(examen, dict) else {}          # un diccionario cambia solo esas piezas: {"pobre": True}, {"despierta": False}
-    if raras := set(cambia) - {"pobre", *EXAMEN, *DEL_MAPA, *DE_LO_NUEVO}:
+    # las apagadas: pobre y corta son del examen; curiosa y copia, de las ramas; solo_aprende, del repaso
+    if raras := set(cambia) - {"pobre", "corta", "curiosa", "copia", "solo_aprende", *EXAMEN, *DEL_MAPA, *DE_LO_NUEVO}:
         raise ValueError(f"examen no conoce {sorted(raras)}")
     de = lambda D, *mas: {**D, **{k: bool(v) for k, v in cambia.items() if k in D or k in mas}}  # noqa: E731
     examen = bool((examen or isinstance(examen, dict)) and entera)     # "defecto": encendido
     if c.get("reparte_sabe", "defecto") == "defecto":
         c["reparte_sabe"] = examen
-    por = {"suficiencia": ({**SUFICIENCIA, **(de(EXAMEN, "pobre") if examen else {})}, None), "ramas": (dict(RECUERDOS), 0), "sueno": (dict(REPASO_DEFECTO), SUENO_DEFECTO),
+    por = {"suficiencia": ({**SUFICIENCIA, **(de(EXAMEN, "pobre", "corta") if examen else {})}, None), "ramas": (dict(RECUERDOS), 0), "sueno": (dict(REPASO_DEFECTO), SUENO_DEFECTO),
            "soltar_por": ("siempre" if c.get("soltar", "defecto") == "defecto" else "anticipo", "anticipo"), "soltar": (SOLTAR, 0.0),
            "marco": (MARCO / len(ejes) if ejes else 0.0, 0.0)}           # con más ejes no pesa más: se reparte (registro 6.43)
     for k, (si, no) in por.items():
@@ -426,6 +428,10 @@ def resolver(c: dict) -> dict:
         c["ramas"] = {**c["ramas"], **de(DEL_MAPA)}
     if examen and isinstance(c["ramas"], dict) and c["ramas"].get("nunca_visto"):
         c["ramas"] = {**c["ramas"], **de(DE_LO_NUEVO)}
+    if examen and isinstance(c["ramas"], dict):
+        c["ramas"] = {**c["ramas"], **de({}, "curiosa", "copia")}
+    if examen and isinstance(c["sueno"], dict) and c["sueno"].get("goteo"):
+        c["sueno"] = {**c["sueno"], **de({}, "solo_aprende")}
     c["logro"] = dict(c["logro"]) if c.get("logro") else None
     return c
 
@@ -459,7 +465,7 @@ class CerebroTasas(AprendizTresFactores):
                  ramas: int | dict | str = "defecto", profundidad: dict | None = None,
                  retro: float | None = 0.0, sin=(), lee_anticipo: float | dict = 0.0, soltar: float | str = "defecto", tau_soltar: float = 500.0,
                  marco: float | str = "defecto", eta_marco: float = 0.3, marco_azar: bool = False,
-                 soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto", marco_onda: int | str = "defecto", averigua: float | str = "defecto", marco_grupo: bool = False, marco_duda: bool = False,
+                 soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto", marco_onda: int | str = "defecto", averigua: float | str = "defecto", marco_grupo: bool = False, marco_duda: bool = False, cuna: bool = False,
                  horizonte: float | str = "defecto", recorte: float = 5.0,
                  consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
                  rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", 
@@ -653,6 +659,9 @@ class CerebroTasas(AprendizTresFactores):
             self.cobra_hipocampo = bool(su.get("cobra_hipocampo", False))
             # repasar sin dormir (candidata): la misma alarma, sin bloque
             self.goteo = bool(su.get("goteo", False))
+            self.solo_aprende = bool(su.get("solo_aprende", False))
+            if self.solo_aprende and not self.goteo:
+                raise ValueError("solo_aprende: solo con goteo")
             self.reserva = float(su.get("reserva", 0.05))
             if self.goteo and (not self.seguro or su.get("reposo") or not 0.0 < self.reserva <= 1.0):
                 raise ValueError("goteo pide el sueño por necesidad y seguro, no va con el sueño solo en reposo, y la reserva está en (0, 1]")
@@ -680,6 +689,13 @@ class CerebroTasas(AprendizTresFactores):
                                     np.random.default_rng([semilla, 6390]).standard_normal(len(marco_ejes) * nm) if marco_azar else None, marco_onda, averigua, marco_grupo, marco_duda)
         elif marco_onda or averigua or marco_grupo or marco_duda:
             raise ValueError("marco_onda, averigua, marco_grupo y marco_duda piden marco_ejes")
+        # Cuna (candidata): nace viviendo a pérdida, y ahí repetir un acto porque salió primero es un vicio que después queda en el actor. Hasta que
+        # empieza a vivir de lo que hace, empuja hacia los actos que menos usó: el logaritmo de cuántas veces más usó los otros, por cuánto le falta
+        # (la misma falta de explorar, clip(-tau b / E_eq, 0, 1)). Parejos, nada. Termina para siempre cuando el balance de los últimos tau pasos es
+        # una ganancia, o la primera vez que lo que sabe alcanza. Ningún número nuevo
+        if cuna and not suficiencia:
+            raise ValueError("cuna: pide la suficiencia")
+        self.cuna, self.usos, self.vive = bool(cuna), np.zeros(n_acciones), 0.0
         if self.k_marco < 0 or (self.k_marco > 0 and ((n_acciones != 3 and self.ejes is None) or repaso)):
             raise ValueError("marco pide tres actos y no se combina todavía con el repaso despierto")
         if self.k_marco > 0 and ramas and (self.ejes is None or (isinstance(ramas, dict) and ramas.get("mantiene"))):
@@ -986,6 +1002,8 @@ class CerebroTasas(AprendizTresFactores):
                 self.sn = self.hip = self.rest = None
                 self._alarma = self.goteo = self.sueno_reposo = False
                 self.pendientes = 0
+            if self.ram.curiosa and self.ram.estreno and self.w_exp > 0:
+                self.u_des[...] = 1.0
             if otra:                    # las trazas eran de los pesos de la otra rama
                 self.camino.clear()
                 self._separar()
@@ -1240,7 +1258,11 @@ class CerebroTasas(AprendizTresFactores):
         """Repasar sin dormir: con la alarma del olvido encendida, cada paso vivido repasa además unos episodios, hasta que la revisión da
         por reparado lo que la encendió. Los mismos repasos por paso, la misma revisión y el mismo tope que el sueño, sin dejar de percibir
         ni de actuar. Paga solo lo que sobra: repasos_por_paso con la reserva llena, y nada si el hambre llega a `reserva`.
+        solo_aprende: lo que ya sabe, en reposo o a prueba, no se repasa: juega con lo guardado tal cual. Sin eso, en 16 de 80 vidas de CartPole la corteza con que
+        jugaba se alejaba hasta un 20 % de la guardada.
         En 60 vidas de diseño, con 0.25 repasaba 2.6 veces lo que el sueño y acertaba 0.09 menos en las visitas a CartPole; con 0.05 no se nota."""
+        if self.solo_aprende and self.sabe:
+            return
         hambre = 0.0 if E is None else self._hambre(E)
         vig = self.sn.vig
         m = min(int(self.repasos_por_paso * max(0.0, 1.0 - hambre / self.reserva)), vig.max_repasos - self._repasos_alarma)
@@ -1703,6 +1725,20 @@ class CerebroTasas(AprendizTresFactores):
             n_exp = 0.0
         return n_exp
 
+    def _mecer(self, logit: np.ndarray) -> None:
+        """El empujón de la cuna (ver cuna en __init__)."""
+        self.vive += (self.balance - self.vive) / self.tau
+        if self.vive > 0.0:
+            self.cuna = False               # ya vive de lo que hace
+            return
+        falta = min(max(-self.tau * self.balance / self.g.E_eq, 0.0), 1.0)
+        q, media = [math.log(n + 1.0) for n in self.usos.tolist()], 0.0
+        for x in q:                         # sum() compensa desde Python 3.12, y el núcleo no
+            media += x
+        media /= len(q)
+        for a, x in enumerate(q):
+            logit[a] += (media - x) * falta
+
     def _sesgo_explorar(self) -> np.ndarray:
         n_exp = self._n_exp = self._necesidad_explorar()
         b = n_exp * (self.W_x @ self.phi)
@@ -1958,6 +1994,8 @@ class CerebroTasas(AprendizTresFactores):
         logit = logit + sesgo
         if self.ejes is not None and self.ejes.averigua:
             self.ejes.averiguar(logit)
+        if self.cuna and not self.suf.cambios:
+            self._mecer(logit)
         if self.w_exp > 0:
             logit = logit + self._sesgo_explorar()
         pide = self.ram.actos.pide() if self.ram is not None and self.ram.actos is not None else None
@@ -1992,6 +2030,7 @@ class CerebroTasas(AprendizTresFactores):
         if "rasgos_critico" in self.sin:
             self.w_c.eleg[:, self.n_entrada:self.n_rasgos] = 0.0
         self._a_prev = a
+        self.usos[a] += 1.0
         if self.rastro > 0:
             self._temp = max(temperatura, 1e-3)
             self.camino.append([self.phi.copy(), a, 0.0, 1.0 if self.rastro_siempre else self._n_exp])

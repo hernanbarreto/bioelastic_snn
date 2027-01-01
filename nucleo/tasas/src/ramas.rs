@@ -48,6 +48,10 @@ pub struct ConfRamas {
     pub mira: bool,
     /// Para creer que sus actos cambiaron mira el final más largo que el cambio explica bien.
     pub limpia: bool,
+    /// Lo que empieza a aprender sin que se vea como ninguna guardada es todo desconocido otra vez.
+    pub curiosa: bool,
+    /// Paga, al terminar su mejor bloque, una copia que ninguna pieza usa (registro 6.48).
+    pub copia: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
     pub turnos: bool,
     /// Los turnos, solo si lo que ve no es lo normal de ninguna otra guardada.
@@ -89,6 +93,8 @@ impl Default for ConfRamas {
             mide: false,
             mira: false,
             limpia: false,
+            curiosa: false,
+            copia: true,
             turnos: false,
             turnos_en_lo_nuevo: false,
             nunca_visto: false,
@@ -348,6 +354,7 @@ pub struct Ramas {
     vuelve: bool,
     /// Qué hace cada acto en la rama abierta.
     pub actos: Actos,
+    pub copia: bool,
     pub mapas: bool,
     pub termina: bool,
     vieron: bool,
@@ -380,6 +387,8 @@ pub struct Ramas {
     pub todas: Vec<Rama>,
     pub r: Vec<usize>,
     pub actual: Option<usize>,
+    /// En este paso empezó a aprender algo que no se ve como ninguna guardada.
+    pub estreno: bool,
     /// Con cada rama abierta, cuánto le pasa lo malo y lo peor que le fue; y cuál es la de la abierta. Una copia nueva empieza de cero.
     pub cuentas: Vec<[f64; 4]>,
     pub cuenta: usize,
@@ -493,6 +502,7 @@ impl Ramas {
             vuelve: c.vuelve,
             actos: Actos::nuevo(1, 1, 0, 1.0, false),
             mapas: c.mapas,
+            copia: c.copia,
             termina: c.termina,
             vieron: c.vieron,
             despierta: c.despierta,
@@ -518,6 +528,7 @@ impl Ramas {
             todas: Vec::new(),
             r: Vec::new(),
             actual: None,
+            estreno: false,
             cuentas: vec![[0.0; 4]],
             cuenta: 0,
             prueba: false,
@@ -1143,6 +1154,7 @@ impl Ramas {
             self.actual = Some(i);
             self.prueba = true;
             suf.poner_cerrada();
+            suf.cortar();
             (suf.nivel, suf.lleva, suf.serena) = (suf.piso_nivel.max(self.todas[i].nivel), 0, self.todas[i].serena);
             suf.cambios.push((suf.t, true));
             self.anota("prueba");
@@ -1212,6 +1224,7 @@ impl Ramas {
         let es_suya = es_suya && self.dejada == Some(mejor);
         let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor));
         self.actual = sigue.then_some(mejor);
+        self.estreno = !sigue && !self.r.iter().any(|&i| self.normal(&self.cerca, i));
         if self.mapas && !sigue {
             self.puesta = None;
             self.mios = vec![self.actos.mapa.clone()];
@@ -1261,10 +1274,11 @@ impl Ramas {
 
     /// El paso, con la cuenta del nivel propio de cada rama.
     pub fn paso(&mut self, v: &mut Vivos, suf: &mut Suficiencia, antes: bool, sabe: bool) -> (f64, bool) {
+        self.estreno = false;
         self.nivel = if sabe || antes { suf.nivel } else { 0.0 };
         self.serena = (sabe || antes) && suf.serena;
         // al terminar su mejor bloque paga una copia que ninguna pieza usa: así se midió la 0.8.0, y sacarlo cambia las vidas (registro 6.48)
-        let n = if !antes && !sabe && suf.es_mejor { self.n as f64 } else { 0.0 };
+        let n = if self.copia && !antes && !sabe && suf.es_mejor { self.n as f64 } else { 0.0 };
         let (m, otra) = self.paso_(v, suf, antes, sabe);
         if otra && !suf.cerrada {
             suf.empezar();

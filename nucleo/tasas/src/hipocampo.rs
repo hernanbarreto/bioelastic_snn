@@ -36,6 +36,8 @@ pub struct ConfSueno {
     pub reposo: bool,
     /// Repasar sin dormir, mientras el hambre no llegue a `reserva`.
     pub goteo: bool,
+    /// El goteo no toca lo que ya sabe, en reposo o a prueba.
+    pub solo_aprende: bool,
     pub hasta_ramas: bool,
     pub reserva: f64,
     /// El giro dentado y guardar un episodio se pagan.
@@ -72,6 +74,7 @@ impl Default for ConfSueno {
             indice: true,
             reposo: false,
             goteo: false,
+            solo_aprende: false,
             hasta_ramas: false,
             reserva: 0.05,
             cobra_hipocampo: false,

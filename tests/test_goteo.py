@@ -133,3 +133,23 @@ def test_opciones_malas(versiones):
     for s in ({**GOTA, "reserva": 0.0}, {**GOTA, "reposo": True}, {**GOTA, "seguro": False}):
         with pytest.raises(ValueError):
             _red(versiones, s, suficiencia=True)
+
+
+@pytest.mark.parametrize("solo", [False, True])
+def test_lo_que_ya_sabe_no_se_repasa(versiones, solo):
+    """En reposo y con la alarma encendida. Con solo_aprende juega con la corteza guardada tal cual; sin él, se aleja de ella. Cuando vuelve a aprender, repasa."""
+    ag, m = _red(versiones, {**GOTA, "theta_on": 9.0, "solo_aprende": solo}, suficiencia=True, ramas={"maximo": 8, "reconoce": "ver"})
+    _jugar(ag, m, 4200, 0.7)
+    r = ag.red
+    r.suf.premio = max(r.suf.premio, 0.1)
+    r.ram.guardar(True)
+    r.suf.poner(True)
+    assert r.sabe
+    antes, n = [w.copy() for w in r.red.W[1:]], r.cuenta["repasos"]
+    _alarma(r, 10 ** 6)
+    _jugar(ag, m, 20, 0.7)
+    assert r.sabe and (r.cuenta["repasos"] == n) is solo
+    assert all(np.array_equal(a, b) for a, b in zip(antes, r.red.W[1:])) is solo
+    r.suf.poner(False)
+    _jugar(ag, m, 5, 0.7)
+    assert r.cuenta["repasos"] > n
