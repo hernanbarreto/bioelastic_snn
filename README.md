@@ -6,13 +6,13 @@
 
 BioElastic es una red neuronal bioinspirada que aprende mientras actúa, muestra por muestra, durante toda su vida, con reglas de plasticidad locales y sin retropropagación global. No distingue entre entrenamiento y uso. La plasticidad se abre cuando lo que sabe no alcanza y se cierra cuando alcanza. Para saberlo se examina a sí misma, y lo aprendido queda guardado en ramas que lo nuevo no modifica.
 
-Sostiene CartPole una vez aprendido: 89.5 % [84, 93] de las vidas no se cae ni una vez en el último quinto. Conserva lo aprendido sin aviso de cambio: en una vida con cinco desafíos sucesivos acierta **[falta: secuencia]** en el primer juego después de aprender otros. También lo conserva cuando dos juegos se ven iguales y piden lo contrario: 176 de 200 vidas terminan sabiendo los dos. Si sus actos pasan a tener otro efecto lo nota: acierta **[falta: cambio_espejo]** en los primeros 40 intentos después de que se inviertan. En un mundo con reglas que cambian y energía limitada, sobrevive el 97.2 % [96.6, 97.8] de 3 000 vidas.
+Sostiene CartPole una vez aprendido: 89.5 % [84, 93] de las vidas no se cae ni una vez en el último quinto. Conserva lo aprendido sin aviso de cambio: en una vida con cinco desafíos sucesivos acierta 0.9998 ± 0.0003 en el primer juego después de aprender otros. También lo conserva cuando dos juegos se ven iguales y piden lo contrario: 176 de 200 vidas terminan sabiendo los dos. Si sus actos pasan a tener otro efecto lo nota: acierta 0.991 ± 0.005 en los primeros 40 intentos después de que se inviertan. En un mundo con reglas que cambian y energía limitada, sobrevive el 97.2 % [96.6, 97.8] de 3 000 vidas.
 
 La red es chica, dos capas ocultas de 32 unidades. No resuelve Breakout: no prevé la consecuencia de sus actos varios pasos adelante. No se midió con imágenes naturales, voz ni lenguaje.
 
 ## 1. Problema
 
-Las redes entrenadas por retropropagación olvidan al aprender tareas en secuencia, y aprenden en una fase separada del uso. El objetivo es una red que aprenda online, de su propia experiencia y con información local a cada sinapsis; conserve lo aprendido sin avisos de cambio de tarea; use lo que sabe en problemas que no vio; y aprenda solo cuando lo necesita.
+Las redes entrenadas por retropropagación olvidan al aprender tareas en secuencia, y aprenden en una fase separada del uso. El objetivo es una red que aprenda online, de su experiencia y con información local a cada sinapsis; conserve lo aprendido sin avisos de cambio; use lo que sabe en problemas nuevos; y aprenda solo cuando lo necesita.
 
 **Hipótesis central.** El riesgo para un agente no es dejar de aprender, sino que lo que sabe deje de alcanzar. La plasticidad debe depender de esa insuficiencia, y no estar siempre activa.
 
@@ -83,7 +83,7 @@ flowchart LR
 | Actos cambiados | Atrapar, Atrapar con los actos cambiados, y Atrapar otra vez |
 | Elegir | Un juego en líneas nuevas, después de vivir uno que ayuda, uno que estorba o los dos |
 | Pong, dificultad creciente | La pelota acelera y la paleta se achica, niveles 0 a 30 |
-| Pong con cruce | Con la pelota muy por encima de la paleta, subir y bajar quedan cambiados |
+| Pong con cruce | Con la pelota muy arriba de la paleta, subir y bajar se cambian |
 | CartPole, Acrobot y MountainCar | La dinámica y el retorno de Gym |
 | Atrapar, Esquivar | Interceptar un objeto que cae; terminar a dos columnas o más de él |
 | Buscar | Alcanzar en 9 pasos un blanco que se mueve, en una grilla de 5 × 5 |
@@ -98,7 +98,7 @@ flowchart LR
 - *Examen final:* acierto de una copia congelada al terminar la vida: busca entre sus ramas y no cambia ningún peso. En las vidas de un juego elige siempre lo que prefiere; en las de varios, juega como en la vida.
 - *Retorno:* el del entorno, medio de los últimos 100 intentos.
 
-**Estadística.** Medias con intervalo de confianza del 95 %; proporciones con el intervalo de Wilson del 95 %. *n* es el número de vidas independientes.
+**Estadística.** Medias con intervalo de confianza del 95 %; proporciones con el de Wilson. *n* es el número de vidas independientes.
 
 ## 4. Resultados
 
@@ -109,44 +109,44 @@ Todos los valores son de la versión 0.8.0.
 | Entorno | n | Alcanzan el dominio | Pasos hasta el dominio | Retorno final |
 |---|---|---|---|---|
 | CartPole, máximo 500 | 200 | 99.5 % [97, 100] | 18 940 [13 210, 27 740] | 468.3 ± 1.2 |
-| Acrobot | **[falta: acrobot]** | **[falta: acrobot]** | **[falta: acrobot]** | **[falta: acrobot]** |
-| MountainCar | **[falta: montana]** | **[falta: montana]** | **[falta: montana]** | **[falta: montana]** |
+| Acrobot | 300 | 100 % [99, 100] | 4 700 [3 260, 7 080] | −112.1 ± 2.8 |
+| MountainCar | 300 | 100 % [99, 100] | 10 440 [5 490, 22 540] | −133.6 ± 1.2 |
 
 | Juego | n | Alcanzan el dominio | Pasos hasta el dominio |
 |---|---|---|---|
-| Atrapar | **[falta: atrapar]** | **[falta: atrapar]** | **[falta: atrapar]** |
-| Esquivar | **[falta: esquivar]** | **[falta: esquivar]** | **[falta: esquivar]** |
-| Buscar | **[falta: buscar]** | **[falta: buscar]** | **[falta: buscar]** |
-| Pong, dificultad fija | **[falta: pong]** | **[falta: pong]** | **[falta: pong]** |
-| Pong con cruce, la regla nueva | **[falta: calle]** | **[falta: calle]** | **[falta: calle]** |
+| Atrapar | 300 | 100 % [99, 100] | 1 940 [1 530, 2 610] |
+| Esquivar | 100 | 100 % [96, 100] | 1 340 [840, 3 350] |
+| Buscar | 100 | 100 % [96, 100] | 5 190 [4 260, 7 270] |
+| Pong, dificultad fija | 200 | 100 % [98, 100] | 11 390 [8 000, 16 320] |
+| Pong con cruce, la regla nueva | 100 | 100 % [96, 100] | 5 450 [4 820, 6 440] |
 
-- **Largo de la vida:** 200 000 pasos en Acrobot, 100 000 en MountainCar y 50 000 en los demás. Pong sigue 100 000 pasos más con dificultad creciente, hasta el nivel **[falta: pong]** de 30.
-- **Pong, primeros 20 minutos** (**[falta: sesion]** vidas). Acierta **[falta: sesion]** entre los minutos 5 y 20, con **[falta: sesion]** golpes por pelota perdida.
-- **Pong con cruce.** En los primeros 40 intentos acierta **[falta: calle]** con la regla nueva y **[falta: calle]** al volver a la original.
-- **Breakout de MinAtar** (**[falta: breakout]** vidas de 200 000 pasos). Rompe **[falta: breakout]** ladrillos por episodio al final de la vida, de los 30 del muro. Pasan de 3 por episodio, el umbral fijado antes, **[falta: breakout]** vidas. Con actos al azar, 0.38.
+- **Largo de la vida:** 200 000 pasos en Acrobot, 100 000 en MountainCar y 50 000 en los demás. Pong sigue 100 000 pasos más con dificultad creciente, hasta el nivel 16.1 ± 0.2 de 30.
+- **Pong, primeros 20 minutos** (100 vidas). Acierta 0.921 ± 0.014 entre los minutos 5 y 20, con 24.4 ± 4.8 golpes por pelota perdida.
+- **Pong con cruce.** En los primeros 40 intentos acierta 0.985 ± 0.009 con la regla nueva y 1.000 ± 0.001 al volver a la original.
+- **Breakout de MinAtar** (30 vidas de 200 000 pasos). Rompe 7.9 ± 1.2 ladrillos por episodio al final de la vida, de los 30 del muro. Pasan de 3 por episodio, el umbral fijado antes, 29 de 30 vidas. Al azar, 0.38.
 
 ### 4.2 Sostener lo aprendido
 
 | Juego | n | Terminan la vida sin fallar | Acierto en el último quinto | Examen final | Vidas con examen perfecto |
 |---|---|---|---|---|---|
 | CartPole | 200 | **89.5 % [84, 93]** | 0.9874 ± 0.0063 | 0.9995 ± 0.0010 | 199 de 200 |
-| Acrobot | **[falta: acrobot]** | **[falta: acrobot]** | **[falta: acrobot]** | **[falta: acrobot]** | **[falta: acrobot]** |
-| MountainCar | **[falta: montana]** | **[falta: montana]** | **[falta: montana]** | **[falta: montana]** | **[falta: montana]** |
-| Atrapar | **[falta: atrapar]** | **[falta: atrapar]** | **[falta: atrapar]** | **[falta: atrapar]** | **[falta: atrapar]** |
-| Pong, dificultad fija | **[falta: pong]** | **[falta: pong]** | **[falta: pong]** | **[falta: pong]** | **[falta: pong]** |
-| Esquivar | **[falta: esquivar]** | **[falta: esquivar]** | **[falta: esquivar]** | — | — |
-| Buscar | **[falta: buscar]** | **[falta: buscar]** | **[falta: buscar]** | — | — |
+| Acrobot | 300 | **94 % [91, 96]** | 0.9997 ± 0.0002 | 0.9749 ± 0.0111 | 258 de 300 |
+| MountainCar | 300 | **91.7 % [88, 94]** | 0.9970 ± 0.0027 | 0.9773 ± 0.0106 | 265 de 300 |
+| Atrapar | 300 | **60.3 % [55, 66]** | 0.9959 ± 0.0008 | 0.9857 ± 0.0079 | 286 de 300 |
+| Pong, dificultad fija | 200 | **95.5 % [92, 98]** | 0.9992 ± 0.0006 | 0.9986 ± 0.0013 | 195 de 200 |
+| Esquivar | 100 | **95 % [89, 98]** | 0.9993 ± 0.0006 | — | — |
+| Buscar | 100 | **80 % [71, 87]** | 0.9862 ± 0.0060 | — | — |
 
 | Ya dominado, sin cambios | n | Acierto | Vidas sin ningún fallo en la segunda mitad |
 |---|---|---|---|
-| Pong, 200 000 pasos más | **[falta: quietud]** | **[falta: quietud]** | **[falta: quietud]** |
-| CartPole, 100 000 pasos más, 200 por intento | **[falta: quietud_carro]** | **[falta: quietud_carro]** | **[falta: quietud_carro]** |
+| Pong, 200 000 pasos más | 40 | 0.9994 ± 0.0006 | 40 de 40 |
+| CartPole, 100 000 pasos más, 200 por intento | 40 | 0.9972 ± 0.0011 | 39 de 40 |
 
 ### 4.3 Conservar lo aprendido
 
-**Secuencia de cinco desafíos** (**[falta: secuencia]** vidas). La dominan **[falta: secuencia]**, en **[falta: secuencia]** pasos. Después de aprender los dos Pong, y sin volver a practicarlo, acierta **[falta: secuencia]** en CartPole.
+**Secuencia de cinco desafíos** (300 vidas). La domina el 100 % [99, 100], en 38 180 [29 040, 60 690] pasos. Después de aprender los dos Pong, y sin volver a practicarlo, acierta 0.9998 ± 0.0003 en CartPole.
 
-**Juegos opuestos.** Atrapar, su espejo y Pong, y después vuelven con la red viva, en dos órdenes de 200 vidas cada uno. Dominan los tres juegos 200 de 200 y 200 de 200.
+**Juegos opuestos.** Atrapar, su espejo y Pong, y después vuelven con la red viva, en dos órdenes de 200 vidas cada uno. Dominan los tres 200 de 200 y 200 de 200.
 
 | Cómo vuelven | Juego | Primeros 40, la primera vez | Al volver | Examen final |
 |---|---|---|---|---|
@@ -159,11 +159,11 @@ Todos los valores son de la versión 0.8.0.
 
 Terminan con 0.8 o más en los dos opuestos 176 de 200 vidas, y 183 de 200 en el segundo orden.
 
-**Examen final de cada juego en las vidas con varios:**
+**Examen final de cada juego**, en las vidas con varios:
 
 | Mundo | Primer juego | Segundo juego | Tercer juego |
 |---|---|---|---|
-| Secuencia | CartPole, **[falta: secuencia]** | Pong fácil, **[falta: secuencia]** | Pong difícil, **[falta: secuencia]** |
+| Secuencia | CartPole, 0.999 ± 0.001 | Pong fácil, 0.9997 ± 0.0004 | Pong difícil, 0.861 ± 0.007 |
 | Familia con un símbolo común | Atrapar, 0.986 ± 0.005 | CartPole, 0.994 ± 0.010 | Pong, 0.980 ± 0.012 |
 | Familia sin símbolo común | Atrapar, 0.982 ± 0.005 | CartPole, 0.936 ± 0.028 | Pong, 0.994 ± 0.003 |
 
@@ -174,22 +174,22 @@ Terminan con 0.8 o más en los dos opuestos 176 de 200 vidas, y 183 de 200 en el
 | Con un símbolo común | 200 | 100 % [98, 100] | 17 800 ± 540 |
 | Sin símbolo común | 200 | 100 % [98, 100] | 24 920 ± 1 050 |
 
-**Elegir qué experiencia sirve.** Acierto en los primeros 100 intentos de un juego nuevo, en líneas nuevas, según lo que vivió antes. **[falta: elegir]** vidas.
+**Elegir qué experiencia sirve.** Acierto en los primeros 100 intentos de un juego nuevo, en líneas nuevas, según lo que vivió antes. 200 vidas.
 
 | Juego nuevo | Nada: recién nacida | Uno que ayuda | El que ayuda y, último, el que estorba | Solo el que estorba |
 |---|---|---|---|---|
-| Atrapar | **[falta: elegir]** | **[falta: elegir]** | **[falta: elegir]** | **[falta: elegir]** |
-| Esquivar | **[falta: elegir]** | **[falta: elegir]** | **[falta: elegir]** | **[falta: elegir]** |
-| Pong | **[falta: elegir]** | **[falta: elegir]** | **[falta: elegir]** | **[falta: elegir]** |
+| Atrapar | 0.424 ± 0.011 | 0.586 ± 0.020 | 0.582 ± 0.023 | 0.411 ± 0.011 |
+| Esquivar | 0.788 ± 0.005 | 0.901 ± 0.004 | 0.845 ± 0.009 | 0.623 ± 0.010 |
+| Pong | 0.782 ± 0.011 | 0.932 ± 0.007 | 0.851 ± 0.019 | 0.645 ± 0.014 |
 
 **Los actos cambian de efecto**, sin aviso y sin que nada se vea distinto, y después vuelven a ser los de antes.
 
 | Atrapar, con sus actos | n | Primeros 40, la primera vez | Al cambiar | Al volver | Pasos en dominar el cambiado |
 |---|---|---|---|---|---|
-| Invertidos | **[falta: cambio_espejo]** | **[falta: cambio_espejo]** | **[falta: cambio_espejo]** | **[falta: cambio_espejo]** | **[falta: cambio_espejo]** |
-| Rotados, los tres | **[falta: cambio_ciclo]** | **[falta: cambio_ciclo]** | **[falta: cambio_ciclo]** | **[falta: cambio_ciclo]** | **[falta: cambio_ciclo]** |
-| Permutados, dos | **[falta: cambio_par]** | **[falta: cambio_par]** | **[falta: cambio_par]** | **[falta: cambio_par]** | **[falta: cambio_par]** |
-| Invertidos y derechos, tres veces | **[falta: alterna]** | **[falta: alterna]** | **[falta: alterna]** | **[falta: alterna]** | — |
+| Invertidos | 200 | 0.238 ± 0.011 | 0.991 ± 0.005 | 0.993 ± 0.005 | 420 ± 30 |
+| Rotados, los tres | 150 | 0.239 ± 0.014 | 0.990 ± 0.003 | 0.996 ± 0.002 | 440 ± 40 |
+| Permutados, dos | 200 | 0.226 ± 0.010 | 0.991 ± 0.004 | 0.994 ± 0.005 | 440 ± 30 |
+| Invertidos y derechos, tres veces | 100 | 0.239 ± 0.016 | 0.987 ± 0.004 | 0.986 ± 0.008 | — |
 
 ### 4.5 Supervivencia
 
@@ -199,17 +199,21 @@ Mundo W4, 3 000 vidas de hasta 30 000 pasos.
 |---|---|---|---|
 | 97.2 % [96.6, 97.8] | 29 660 ± 90 | 0.9607 ± 0.0004 | 0.902 ± 0.002 |
 
-| [![CartPole](results/galeria/vigente_cartpole.gif)](results/version08/videos/cartpole_v080_s516000.mp4) | [![Tres juegos en una vida](results/galeria/vigente_familias.gif)](results/version08/videos/familias_v080_s516284.mp4) |  |
+| [![MountainCar](results/galeria/vigente_mountaincar.gif)](results/version08/videos/mountaincar_v080_s517987.mp4) | [![CartPole](results/galeria/vigente_cartpole.gif)](results/version08/videos/cartpole_v080_s516000.mp4) | [![Acrobot](results/galeria/vigente_acrobot.gif)](results/version08/videos/acrobot_v080_s517885.mp4) |
 |---|---|---|
-| **CartPole.** Últimos 4 000 pasos: 8 episodios completos, 0 caídas. Terminan sin caerse 179 de 200 vidas. | **Tres juegos en una vida.** Al cerrar cada tarea: Atrapar, 15 aciertos y 0 fallos; CartPole, 6 y 2; Pong, 12 y 0. |  |
+| **MountainCar.** Últimos 4 000 pasos: 28 llegadas, 0 fallos. Terminan sin fallos 275 de 300 vidas. | **CartPole.** Últimos 4 000 pasos: 8 episodios completos, 0 caídas. Terminan sin caerse 179 de 200 vidas. | **Acrobot.** Últimos 2 000 pasos: 20 aciertos, 0 fallos. |
+| [![Retención](results/galeria/vigente_retencion.gif)](results/version08/videos/retencion_v080_s517467.mp4) | [![Atrapar](results/galeria/vigente_atrapar.gif)](results/version08/videos/atrapar_v080_s518307.mp4) | [![Controles que se invierten](results/galeria/vigente_espejo.gif)](results/version08/videos/espejo_v080_s516600.mp4) |
+| **Retención.** CartPole, dos niveles de Pong y regreso sin aviso: 15 aciertos, 0 fallos. Los 10 primeros del regreso, en 300 vidas, 0.995. | **Atrapar.** Últimos 450 pasos: 50 aciertos, 0 fallos. Media final, 0.996. | **Controles que se invierten.** Atrapar, sin aviso. Al invertirse, 25 aciertos y 0 fallos; al volver, 25 y 0. |
+| [![Vuelven los tres juegos](results/galeria/vigente_vuelta.gif)](results/version08/videos/vuelta_v080_s500016.mp4) | [![Tres juegos en una vida](results/galeria/vigente_familias.gif)](results/version08/videos/familias_v080_s516284.mp4) | [![Supervivencia](results/galeria/vigente_w4.gif)](results/version08/videos/w4_v080_s511113.mp4) |
+| **Vuelven los tres juegos.** Aprendió Atrapar, el mismo juego con los controles al revés y Pong; vuelven los tres, sin aviso: 20 aciertos y 0 fallos, 19 y 1, 12 y 1. En 200 vidas, los primeros 40 de cada uno: 0.969, 0.928 y 0.965. | **Tres juegos en una vida.** Al cerrar cada tarea: Atrapar, 15 aciertos y 0 fallos; CartPole, 6 y 2; Pong, 12 y 0. | **Supervivencia.** 30 000 pasos con reglas que cambian: energía y acierto al anticipar. Llegan al final 97.2 % de 3 000 vidas. |
 
-**[falta: videos: mountaincar, pong, acrobot, retencion, atrapar, espejo, elegir, vuelta, reglas, w4, buscar, esquivar, breakout]**
+**[falta: videos: pong, elegir, reglas, buscar, esquivar, breakout]**
 
 **Figura 1.** Cada imagen enlaza al video. La vida se elige con una regla escrita antes.
 
 ## 5. Bancos públicos de aprendizaje continuo
 
-Clasificación de imágenes en una sola pasada. Sin actos ni energía, de la red queda el aprendizaje, con el repaso en la vigilia. No se calibra la tasa. Elegir la clase al azar da 0.10.
+Imágenes en una sola pasada. Sin actos ni energía, de la red quedan el aprendizaje y el repaso. No se calibra la tasa. Al azar, 0.10.
 
 | Banco | n | Medida | Valor |
 |---|---|---|---|
@@ -221,24 +225,25 @@ Clasificación de imágenes en una sola pasada. Sin actos ni energía, de la red
 
 ## 6. Limitaciones
 
-- **Escala.** Dos ocultas de 32 unidades y entradas vectoriales, no píxeles. No hay evidencia sobre imágenes naturales, voz ni lenguaje.
-- **No prevé la consecuencia de sus actos.** Anticipa el próximo símbolo, no lo que pasará varios pasos después según lo que haga. Breakout no lo resuelve: rompe **[falta: breakout]** de 30 ladrillos.
-- **Actos cambiados.** No nota la inversión de los mandos en Pong, donde ve la pelota respecto de la paleta: acierta **[falta: pong_espejo]** en los primeros 40 intentos y tarda **[falta: pong_espejo]** pasos en dominarlo (**[falta: pong_espejo]** vidas). A veces cree que cambiaron cuando no cambiaron: en 40 de 200 vidas de la familia sin símbolo. Si cada acto mueve el doble, en esa etapa acierta **[falta: cambio_doble]**.
-- **Juegos que se ven iguales.** Puede saber un juego y jugarlo con los actos del otro: en el examen final de Atrapar, después de su espejo, 21 de 200 vidas quedan por debajo de 0.8. Con los actos correctos, las 200 copias aciertan en promedio 0.990 ± 0.008.
-- **Mezcla cosas distintas.** Dos líneas de objetos distintos que nunca coinciden en pantalla pueden quedar ubicadas como lugares de una misma cosa. El mapa se deforma y pierde parte de lo aprendido.
-- **Soluciones lentas.** En Acrobot, **[falta: acrobot]** vidas quedan en una solución de más de 130 pasos. Una solución que llega siempre le alcanza: no busca otra más corta.
-- **Lo aprendido también puede estorbar.** Si todo lo que vivió la perjudica, no lo descarta: en Esquivar acierta **[falta: elegir]** y recién nacida **[falta: elegir]**.
+- **Escala.** Dos ocultas de 32 unidades y entradas vectoriales, no píxeles.
+- **No prevé la consecuencia de sus actos.** Anticipa el próximo símbolo, no lo que pasará varios pasos después. Breakout no lo resuelve: rompe 7.9 ± 1.2 de 30 ladrillos.
+- **Actos cambiados.** No nota la inversión de los mandos en Pong, donde ve la pelota respecto de la paleta: acierta 0.491 ± 0.054 en los primeros 40 intentos y tarda 11 770 ± 1 080 pasos en dominarlo (60 vidas). A veces cree que cambiaron cuando no cambiaron: en 40 de 200 vidas de la familia sin símbolo. Si cada acto mueve el doble, en esa etapa acierta 0.504 ± 0.023.
+- **Dificultad que sube.** En Pong, cuando la dificultad no para de subir, 175 de 200 vidas bajan de −1 de energía y 12 ya no vuelven a 0. La energía final es −2.8 ± 1.6, mediana 0.2; la reserva llena, 0.7.
+- **Juegos que se ven iguales.** Puede saber uno y jugarlo con los actos del otro: en el examen final de Atrapar, después de su espejo, 21 de 200 vidas quedan por debajo de 0.8. Con los actos correctos, las 200 aciertan en promedio 0.990 ± 0.008.
+- **Mezcla cosas distintas.** Dos líneas de objetos distintos que nunca coinciden en pantalla pueden quedar como lugares de una misma cosa. El mapa se deforma y pierde parte de lo aprendido.
+- **Soluciones lentas.** En Acrobot, 47 de 300 vidas quedan en una solución de más de 130 pasos. Una solución que llega siempre le alcanza: no busca otra más corta.
+- **Lo aprendido ayuda en parte, y a veces estorba.** De un juego a otro igual dibujado en otras líneas pasa una parte: en los primeros 100 intentos de Esquivar acierta 0.901 ± 0.004, y recién nacida 0.788 ± 0.005. Si todo lo que vivió la perjudica, no lo descarta: 0.623 ± 0.010. Un juego distinto puede frenarla: en una medición de diseño, 12 semillas, domina MountainCar en 10 500 pasos recién nacida y en 21 000 a 48 100 después de otro juego. En 20 pares de juegos tarda 1.76 veces lo que recién nacida, media geométrica.
 - **Cuerpo.** La interfaz informa qué actos se oponen. La red no lo aprende.
 - **Localidad.** Es de la regla, no del error: el de salida llega a las ocultas por una vía propia, sin gradiente global.
-- **Transferencia.** Los juegos de cada familia son parecidos. Entre dominios distintos no está medida.
 - **Estadística.** Los intervalos son por medida, sin corrección global. No hay replicación independiente.
 
 ## 7. Trabajo en curso
 
 - Mirar adelante: comparar los actos por la consecuencia que la red misma predice.
-- No quedar en una solución lenta, y buscar otra mejor cuando ya resuelve.
+- No quedar en una solución lenta, y buscar otra mejor.
 - Notar el cambio de mandos donde solo ve distancias, y separar mejor los objetos.
-- Que lo aprendido en un problema ayude en otro distinto. Aprender qué actos se oponen.
+- Que lo aprendido en un problema ayude en otro distinto, y no lo frene.
+- Sostener la energía cuando la dificultad sube. Aprender qué actos se oponen.
 - Escala mayor, entradas de imagen y problemas con datos reales.
 
 ## 8. Reproducción
