@@ -27,7 +27,7 @@ SALIDA = RAIZ / "results" / "desafios"
 # la 0.7.0 y la 0.8.0 escritas enteras: no cambian si cambia el default (registro 6.43 y 6.48)
 CONDICIONES = {"hr_todo": dict(
     eta=0.1, retro=0.0, explorar=1000.0, silencio=True, sustento=True, sueno={**SUENO_DEFECTO, "goteo": True}, suficiencia={"evidencia": True},
-    ramas=dict(maximo=8, reconoce="ver", practica=True, directa=True, contrasta=True, vuelve=True, mejora=True, separa=True, turnos="nuevo", nunca_visto=True, actos=True),
+    ramas=dict(maximo=8, reconoce="ver", practica=True, directa=True, contrasta=True, vuelve=True, mejora=True, insiste=True, separa=True, turnos="nuevo", nunca_visto=True, actos=True),
     soltar=0.01, soltar_por="siempre", marco=6.0, marco_ejes=((0, 2),), marco_rama=True, marco_onda=8, averigua=12.0, horizonte=1.0, consecuencia=True, rastro=10.0)}
 CONDICIONES["v08"] = dict(CONDICIONES["hr_todo"], reparte_sabe=True,
                           suficiencia={"evidencia": True, **dict.fromkeys(("examina", "llena", "descansa", "mejorando", "ya", "vara", "cierra"), True)},
