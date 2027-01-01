@@ -467,8 +467,8 @@ crítico, marco, suficiencia, ramas, hipocampo, mundo) sigue en Rust y en la CPU
 cuentas de matrices, que pone `cpu.cpp` con lazos y `placa.cu` con cuBLAS y núcleos propios. Todo va en 32 bits. Metadato: 2026-12-31. Se pide con `nucleo.con_motor(pedido)`. Lleva la red vigente; lo que no lleva
 (anticipar lo que viene, el olvido de los pesos, sacarle piezas a la corteza) da un error.
 
-*Fidelidad.* No es bit a bit: coincide salvo el redondeo. En CartPole, 1 500 pasos con los mismos actos y, en 9 de 12 vidas, pesos que difieren en unas 2 millonésimas; 20 000 pasos con 460 repasos y los mismos actos. Con otro procesador o compilador puede cambiar un acto, y desde ahí la vida: los tests comparan solo el comienzo. En 3 de 12 vidas, todas
-con tres ocultas, la diferencia llegó a entre 5 y 60 cienmilésimas: el mismo motor compilado en 64 bits (`-DGR_64`) se separa otro tanto en la que se probó, así que es la vida la que agranda el redondeo. Falta la equivalencia en distribución, con muchas vidas enteras.
+*Fidelidad.* No es bit a bit: coincide salvo el redondeo. En CartPole, 1 500 pasos con los mismos actos y, en 8 de 12 vidas, pesos que difieren en unas 2 millonésimas; 20 000 pasos con 460 repasos y los mismos actos. Con otro procesador o compilador puede cambiar un acto, y desde ahí la vida: los tests comparan solo el comienzo. En las otras 4, todas
+con tres ocultas, la diferencia llegó a entre 3 y 60 cienmilésimas: el mismo motor compilado en 64 bits (`-DGR_64`) se separa otro tanto en la que se probó, así que es la vida la que agranda el redondeo. Falta la equivalencia en distribución, con muchas vidas enteras.
 
 *Velocidad.* µs de CPU por paso de CartPole, red entera, un hilo, una corrida por tamaño con la máquina ocupada:
 
