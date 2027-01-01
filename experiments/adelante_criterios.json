@@ -1,7 +1,7 @@
 {
  "cuando": "2027-01-01, antes de correr ninguna de estas vidas. Ya vistas, para diseñar: 541000 a 544999",
- "que_es": "mirar adelante (bioelastic/mundo/adelante.py): adelante = 3, adelante_fuerza = 30, sobre el candidato cu_ZL (agent/cand 824bba88), contra el candidato solo, de a pares. Si el candidato que se publica es otro, la pieza se vuelve a comprobar sobre ese y estos criterios valen igual",
- "como": "J1: python experiments/exp_pacman.py correr candidato 545000 545100, correr adelante 545000 545100 y leer adelante candidato. Los demás: python experiments/diag_adelante_dano.py correr atrapar,carro,pong desde hasta 30",
+ "que_es": "mirar adelante (bioelastic/mundo/adelante.py): adelante = 8, adelante_fuerza = 30, sobre el candidato cu_ZL (agent/cand 824bba88), contra el candidato solo, de a pares. Si el candidato que se publica es otro, la pieza se vuelve a comprobar sobre ese y estos criterios valen igual",
+ "como": "J1: python experiments/exp_pacman.py correr candidato 545000 545100, correr adelante 545000 545100 y leer adelante candidato. Los demás: python experiments/diag_adelante_dano.py correr atrapar,carro,pong desde hasta 8:30. Breakout: python experiments/diag_adelante.py correr breakout \"base;h8f30\" 546600 546660 200000",
  "semillas": {
   "J1": [
    545000,
@@ -18,11 +18,16 @@
   "pong": [
    546400,
    546600
+  ],
+  "breakout": [
+   546600,
+   546660
   ]
  },
- "falta_reservar": "Breakout, MountainCar, Acrobot, familias, espejo y W4 van con la versión que la lleve, con las semillas que se reserven para esa confirmación. Sin ellos no entra a ninguna versión",
+ "falta_reservar": "MountainCar, Acrobot, familias, espejo y W4 van con la versión que la lleve, con las semillas que se reserven para esa confirmación. Sin ellos no entra a ninguna versión",
  "gana": "J1, último quinto: come todo, la diferencia con el intervalo del 97.5 % sobre 0, y sin pérdida demostrada en bolitas por intento. Además se informa si juega y si lo domina, con los umbrales de pacman_criterios.json",
- "no_dania": "Atrapar, CartPole y Pong: ninguna pérdida demostrada al 97.5 % en pasos hasta dominar, sostiene ni acierto final. Y que no sea solo falta de datos: en «sostiene», el lado malo del intervalo no pasa de 0.10",
+ "no_dania": "Atrapar, CartPole y Pong: ninguna pérdida demostrada al 97.5 % en pasos hasta dominar, sostiene ni acierto final. Breakout: ninguna en ladrillos por episodio, último quinto. Y que no sea solo falta de datos: en «sostiene», el lado malo del intervalo no pasa de 0.10",
  "se_informa": "lo que gasta en sinapsis, cuánto le cree a cada distancia, cuántas veces abre y cierra ramas, y la copia que no aprende, con su azar y eligiendo lo mejor",
- "lectura": "una sola vez, con todas las vidas. No se agregan semillas ni se cambia la fuerza ni la cantidad de pasos después de mirar"
+ "lectura": "una sola vez, con todas las vidas. No se agregan semillas ni se cambia la fuerza ni la cantidad de pasos después de mirar",
+ "enmienda": "2027-01-01, antes de correr ninguna vida: de 3 a 8 pasos. En diseño, 3 pasos con esta fuerza baja Breakout (3 pares, 9.2 a 6.1 ladrillos): ve tan cerca que pisa lo que la red sabe de más lejos. Con 8 no baja (6 pares) y J1 mejora. Entra Breakout a lo que no puede dañar"
 }

@@ -1,6 +1,6 @@
 """¿Mirar adelante daña Atrapar, Pong o CartPole? Pares contra el candidato (cu_ZL), con las medidas de exp_version07. Diseño: semillas 542000 a 544999.
 
-    python experiments/diag_adelante_dano.py correr|leer mundo,... desde hasta [fuerza,...]
+    python experiments/diag_adelante_dano.py correr|leer mundo,... desde hasta [fuerza o distancias:fuerza,...]
 """
 from __future__ import annotations
 
@@ -14,8 +14,9 @@ SAL = C.SAL.parent / "diag" / "adelante_dano"
 
 
 def brazos(F: list[str]) -> list[str]:
-    for f in F:
-        K[f"cu_A{f}"] = {**K["cu_ZL"], "adelante": 3, "adelante_fuerza": float(f)}
+    for f in F:                             # fuerza, o distancias:fuerza
+        h, _, q = f.rpartition(":")
+        K[f"cu_A{f}"] = {**K["cu_ZL"], "adelante": int(h or 3), "adelante_fuerza": float(q)}
     return ["cu_ZL", *(f"cu_A{f}" for f in F)]
 
 

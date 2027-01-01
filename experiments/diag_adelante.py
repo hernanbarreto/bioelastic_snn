@@ -1,7 +1,7 @@
 """Mirar adelante (mundo/adelante.py) sobre el candidato (cu_ZL). Diseño: semillas 541000 a 544999; un piloto no confirma nada.
 
     python experiments/diag_adelante.py correr mundo "brazo;..." desde hasta pasos | leer mundo pasos [cuartos]
-Brazos: base; h<distancias>f<fuerza>, por ejemplo h3f30; con q al final, media vida sin la pieza y después todo lo demás congelado. Mundos: pacman, atrapar, pong, carro, breakout...
+Brazos: base; h<distancias>f<fuerza>, por ejemplo h3f30; con q al final, media vida sin la pieza y después todo lo demás congelado. Mundos: pacman (J1), pacman2 (J2), atrapar, pong, carro, breakout...
 """
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ def brazo(b: str, mundo: str) -> dict:
 
 
 def vida(m: str, b: str, s: int, T: int) -> dict:
-    p = nucleo.pedido(m, s, T, cerebro=brazo(b, m), examen=10_000, serie=T // 10)
+    p = nucleo.pedido(m.rstrip("2"), s, T, cerebro=brazo(b, m.rstrip("2")), examen=10_000, serie=T // 10, **({"cfg": P.J2} if m == "pacman2" else {}))
     if b.endswith("q"):                     # la primera mitad de la vida sin mirar adelante; después todo lo demás congelado, y solo eso aprende
         p["adelante_desde"] = T // 2
     r = nucleo.vidas([p])[0]
@@ -37,8 +37,8 @@ def vida(m: str, b: str, s: int, T: int) -> dict:
 
 
 def bien(m: str, E: list) -> dict:
-    if m == "pacman":
-        return P.resumen(E, 9)
+    if m in ("pacman", "pacman2"):
+        return P.resumen(E, 9 if m == "pacman" else 74)
     return {"intentos": len(E), "retorno": float(np.mean([e[2] for e in E])) if E else float("nan"), "largo": float(np.mean([e[3] for e in E])) if E else float("nan")}
 
 
@@ -54,7 +54,7 @@ def correr(m: str, brazos: list[str], a: int, z: int, T: int) -> None:
             d = {"curva": [bien(m, [e for e in r["episodios"] if i * T / 10 < e[1] <= (i + 1) * T / 10]) for i in range(10)], "final": bien(m, [e for e in r["episodios"] if e[1] > 0.8 * T]),
                  **{q: bien(m, r["examen"][q]) for q in ("azar", "mejor")}, **{k: r.get(k) for k in ("E_final", "spikes_por_paso", "sinapsis_por_paso", "ramas", "suficiencia", "cuenta")}}
             f.write_text(json.dumps(d))
-            q = "come todo" if m == "pacman" else "retorno"
+            q = {"pacman": "come todo", "pacman2": "bolitas"}.get(m, "retorno")
             print(m, b, s, {k: {x: round(v, 3) for x, v in d[k].items()} for k in ("final", "azar", "mejor")}, "curva", [round(x[q], 2) for x in d["curva"]],
                   f"sabe {r['cuenta']['pasos_sabe'] / T:.2f}, sinapsis {r['sinapsis_por_paso']:.0f}, {time.process_time() - c0:.0f} s", flush=True)
 

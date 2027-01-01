@@ -28,7 +28,7 @@ def red(nombre: str) -> dict:
     if nombre == "0.7.0":
         return {}
     from diag_adelante import brazo
-    return brazo({"candidato": "base", "adelante": "h3f30"}[nombre], "pacman")
+    return brazo({"candidato": "base", "adelante": "h8f30"}[nombre], "pacman")
 
 
 CUENTA = ("come todo", "bolitas", "atrapado", "energia")
