@@ -97,7 +97,7 @@ def test_guarda_abre_y_clona():
 def test_una_vida_con_ramas_y_examen():
     """Una vida que guarda una red a medias y vuelve a ella. El examen vive en una copia y no toca la red viva."""
     P = (nucleo.con_motor(nucleo.pedido("acrobot", s, 7000, estado=True)) for s in range(1, 40))      # cuál lo hace depende del redondeo de cada máquina
-    p, sin = next((p, r) for p in P if "recuerda" in [h[1] for h in (r := _vida(p))["ramas"]])
+    p, sin = next((p, r) for p, r in ((p, _vida(p)) for p in P) if "recuerda" in [h[1] for h in r["ramas"]])
     con = _vida({**p, "examen": 500})
     assert sin["estado"] == con["estado"] and sin["episodios"] == con["episodios"]
 
