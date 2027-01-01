@@ -15,12 +15,12 @@ import time
 from dataclasses import asdict, replace
 from pathlib import Path
 
-os.environ.update(OPENBLAS_CORETYPE="Haswell", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1")
+os.environ.update(OPENBLAS_CORETYPE="Haswell", OPENBLAS_NUM_THREADS="1", OMP_NUM_THREADS="1", BIOELASTIC_NUCLEO="1")
 import numpy as np  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
-from bioelastic.mundo import juegos  # noqa: E402
+from bioelastic.mundo import juegos, nucleo  # noqa: E402
 from bioelastic.mundo import tren as T  # noqa: E402
 from bioelastic.mundo.rl_juegos import AgenteACLambda  # noqa: E402
 
@@ -33,7 +33,7 @@ def ajuste(tarea: str) -> T.Ajuste:
     return T.Ajuste(**{**q, "crucero": tuple(q["crucero"])})
 
 
-QUIENES = {"red": lambda m, s, t: juegos.AgenteCerebro(T.Interfaz, s), "ac": lambda m, s, t: AgenteACLambda(T.Interfaz, s), "azar": lambda m, s, t: juegos.AgenteAzar(3, s),
+QUIENES = {"ac": lambda m, s, t: AgenteACLambda(T.Interfaz, s), "azar": lambda m, s, t: juegos.AgenteAzar(3, s),
            "clasico": lambda m, s, t: T.Clasico(ajuste(t)), "fisico": lambda m, s, t: T.Fisico(m)}
 
 
@@ -68,20 +68,23 @@ def ajustar(tarea: str) -> None:
 
 def vida(tarea: str, quien: str, s: int, pasos: int) -> dict:
     t0, m = time.process_time(), T.MundoTren(T.ConfigTren(tarea=tarea), s)
-    ag = QUIENES[quien](m, s, tarea)
-    T.vivir(ag, m, pasos)
+    if quien == "red":                       # en el núcleo: la misma vida bit a bit (tests/test_tren.py)
+        r = nucleo.vidas([nucleo.pedido_tren(s, pasos, m.cfg, registrar=True)])[0]
+        m.viajes, m.episodios, m.E = T.del_nucleo(r), r["episodios"], r["E_final"]
+    else:
+        T.vivir(QUIENES[quien](m, s, tarea), m, pasos)
     E = [e[2] for e in m.episodios]
     n = max(len(E) // 10, 1)
     out = {"tarea": tarea, "quien": quien, "semilla": s, "pasos": pasos, "final": T.medir(m.viajes, int(0.8 * pasos)), "paga_final": float(np.mean([e[2] for e in m.episodios if e[1] > 0.8 * pasos] or [0.0])),
            "curva": [float(np.mean(E[i:i + n])) for i in range(0, len(E), n)], "E_final": m.E, "viajes": [[v["t"], v["tramo"], int(v["llueve"]), int(v["paro"]), round(v["error"], 3), v["atraso"]] for v in m.viajes][-400:],
            "cpu_s": round(time.process_time() - t0, 1)}
     if quien == "red":
-        r = ag.red
         que = {}
-        for h in r.ram.historia if r.ram else []:
+        for h in r.get("ramas", []):
             que[h[1]] = que.get(h[1], 0) + 1
-        out["adentro"] = {"ramas": que, "reposo": r.cuenta.get("pasos_sabe", 0) / pasos, "fallos": r.suf.fallos if r.suf else None, "gamma": float(r.gamma), "anticipa": 1.0 - r.error,
-                          "mapa": list(map(int, r.ram.actos.mapa)) if r.ram and r.ram.actos else None}
+        R = np.array([x[:5] for x in r["registro"]], float)[int(0.8 * pasos):]
+        out["adentro"] = {"ramas": que, "reposo": r["cuenta"]["pasos_sabe"] / pasos, "fallos": r["suficiencia"]["fallos"], "gasta_por_paso": r["gasto"] / pasos, "actos": np.bincount(R[:, 0].astype(int), minlength=3).tolist(),
+                          "valor": [float(x) for x in np.percentile(R[:, 4], (10, 50, 90))]}
     return out
 
 

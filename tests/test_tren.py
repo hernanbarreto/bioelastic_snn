@@ -93,3 +93,23 @@ def test_la_red_vive_ahi_sin_nada_especial():
     assert m.t == 150 and m.episodios and ag.red.ejes is not None
     x = T.Interfaz.codificar(m.observar(), 2)
     assert len(x) == T.N_SENTIDOS and x[:T.N_OJO].sum() == pytest.approx(8.0) and x.min() >= 0.0 and x.max() <= 1.0
+
+
+@pytest.mark.parametrize("tarea, pasos", [("freno", 1500), ("viaje", 1500)])
+def test_la_misma_vida_en_el_nucleo(tarea, pasos):
+    from bioelastic.mundo import nucleo
+    try:
+        nucleo.verificar()
+    except nucleo.OrdenDistinto:
+        pytest.skip("este proceso suma en otro orden")
+    c = T.ConfigTren(tarea=tarea, lluvia=(0.5, 0.3))
+    r = nucleo.vidas([nucleo.pedido_tren(531001, pasos, c, registrar=True)])[0]
+    m, ag, reg = T.MundoTren(c, 531001), juegos.AgenteCerebro(T.Interfaz, 531001), []
+    o = m.observar()
+    for _ in range(pasos):
+        a = ag.paso(o)
+        s, y = float(ag.spikes), float(ag.sinapsis)
+        o = m.paso(a, s, y)
+        reg.append([a, s, y, o.E, ag.V_prev])
+    assert r["registro"] == reg
+    assert T.del_nucleo(r) == m.viajes and len(m.viajes) > 5

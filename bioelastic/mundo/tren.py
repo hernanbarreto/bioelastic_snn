@@ -130,6 +130,13 @@ def nota(error: float, atraso: float, tiron: float, c: ConfigTren) -> float:
     return c.pago * (1.0 if c.tarea == "viaje" else 1 / 3) * cerca * hora - c.tiron * max(0.0, tiron - 0.3)
 
 
+def a_que_hora(h, x: float) -> float:
+    k = int(np.searchsorted(h[0], x))
+    if k == 0 or k == len(h[0]):
+        return float(h[1][min(k, len(h[1]) - 1)])
+    return float(h[1][k - 1] + (x - h[0][k - 1]) / (h[0][k] - h[0][k - 1]) * (h[1][k] - h[1][k - 1]))
+
+
 # ---------------------------------------------------------------------- lo que se ve
 def _sitios(x: float, c: np.ndarray) -> np.ndarray:
     """Un código de población: los dos sitios vecinos se reparten la actividad."""
@@ -203,8 +210,7 @@ class MundoTren:
         """Contra el horario, que dice a qué hora se pasa por cada lugar."""
         if self.cfg.tarea == "freno":
             return 0.0
-        h = self.horario[self.tramo]
-        return self.k * DT - float(np.interp(self.s.x, h[0], h[1]))
+        return self.k * DT - a_que_hora(self.horario[self.tramo], self.s.x)
 
     def _mirar(self, r: float, nuevo: bool, fin: bool, antes=None) -> Obs:
         s, falta, tarde = self.s, self.largo - self.s.x, self.atraso()
@@ -422,3 +428,11 @@ def medir(viajes: list[dict], desde: int = 0) -> dict:
             "atraso_s_medio": float(t.mean()), "a_horario": float((np.abs(t) <= 5).sum() / len(V)), "kwh": float(q("kwh").mean()), "aceleracion_max": float(q("mayor").mean()),
             "tiron_al_parar": float(q("tiron").mean()),
             **{f"en_la_marca_{n}": float(np.mean([abs(v["error"]) <= MARCA and v["paro"] for v in U])) if (U := [v for v in V if v["llueve"] == b]) else None for n, b in (("seco", False), ("lluvia", True))}}
+
+
+VIAJE = ("t", "tramo", "llueve", "mu", "masa", "paro", "error", "atraso", "kwh", "mayor", "tiron", "pasos")
+
+
+def del_nucleo(r: dict) -> list[dict]:
+    """Los viajes de una vida que corrió en el núcleo, como los de `MundoTren.viajes`."""
+    return [dict(zip(VIAJE, v)) for v in r["viajes"]]
