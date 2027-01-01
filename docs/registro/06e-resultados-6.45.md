@@ -68,7 +68,7 @@ Cuánto descansa no las distingue al nacer y sí después: AUC 0.42 en los prime
 | Acierto final | 0.991 | 0.983 | −0.008 [−0.013, −0.002] |
 | Atrapar, 200: sostienen | 0.875 | 0.815 | −0.060 [−0.140, 0.019] |
 
-El viento pide ir a la derecha más de cuatro veces por cada una a la izquierda. **Hay daño por el criterio escrito, y esta forma no entra.** En Pong, CartPole y la secuencia (200 cada uno) no hay diferencia demostrada. El control que empuja todos los actos da lo mismo en Acrobot (50 a 7) y en el viento (0.64): saber cuáles se oponen no es lo que ayuda.
+El viento pide ir a la derecha más de cuatro veces por cada una a la izquierda. **Hay daño por el criterio escrito, y esta forma no entra.** En Pong, CartPole, la secuencia (200 cada uno), MountainCar (100) y Buscar (60) no hay diferencia demostrada; en MountainCar sostienen 0.94 a 0.89 (−0.05 [−0.14, 0.04]). El control que empuja todos los actos da lo mismo en Acrobot (50 a 7) y en el viento (0.64): saber cuáles se oponen no es lo que ayuda.
 
 - **De dónde viene el daño.** El actor aprende compensando el empujón. Examinarse sin él mientras dura empeora (sostienen 0.40 de 60 vidas), y dejarlo para siempre no cura (0.68). En Acrobot alcanza con los primeros 3 000 pasos.
 - **La cuna, segunda forma** (apagada; Python y Rust iguales). Empuja por cuánto le falta a la red para vivir de lo que hace, y termina para siempre cuando el balance de los últimos tau pasos es una ganancia. No pide saber qué actos se oponen.
