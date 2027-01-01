@@ -59,6 +59,9 @@ pub struct ConfRamas {
     /// Para creer que sus actos cambiaron mira el final más largo que el cambio explica bien.
     #[serde(default)]
     pub limpia: bool,
+    /// Lo que empieza a aprender sin que se vea como ninguna guardada es todo desconocido otra vez.
+    #[serde(default)]
+    pub curiosa: bool,
     /// Qué hace cada acto es del cuerpo de ahora, y no de cada rama.
     pub cuerpo: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
@@ -106,6 +109,7 @@ impl Default for ConfRamas {
             calla: false,
             mira: false,
             limpia: false,
+            curiosa: false,
             cuerpo: false,
             turnos: false,
             turnos_en_lo_nuevo: false,
@@ -403,6 +407,8 @@ pub struct Ramas {
     pub todas: Vec<Rama>,
     pub r: Vec<usize>,
     pub actual: Option<usize>,
+    /// En este paso empezó a aprender algo que no se ve como ninguna guardada.
+    pub estreno: bool,
     /// Con cada rama abierta, cuánto le pasa lo malo y lo peor que le fue; y cuál es la de la abierta. Una copia nueva empieza de cero.
     pub cuentas: Vec<[f64; 4]>,
     pub cuenta: usize,
@@ -547,6 +553,7 @@ impl Ramas {
             todas: Vec::new(),
             r: Vec::new(),
             actual: None,
+            estreno: false,
             cuentas: vec![[0.0; 4]],
             cuenta: 0,
             prueba: false,
@@ -1253,6 +1260,7 @@ impl Ramas {
         let es_suya = es_suya && self.dejada == Some(mejor);
         let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor));
         self.actual = sigue.then_some(mejor);
+        self.estreno = !sigue && !self.r.iter().any(|&i| self.normal(&self.cerca, i));
         if self.mapas && !sigue {
             self.puesta = None;
             self.mios = vec![self.actos.mapa.clone()];
@@ -1304,6 +1312,7 @@ impl Ramas {
 
     /// El paso, con la cuenta del nivel propio de cada rama.
     pub fn paso(&mut self, v: &mut Vivos, suf: &mut Suficiencia, antes: bool, sabe: bool) -> (f64, bool) {
+        self.estreno = false;
         self.nivel = if sabe || antes { suf.nivel } else { 0.0 };
         self.serena = (sabe || antes) && suf.serena;
         let aprende = !antes && !sabe;

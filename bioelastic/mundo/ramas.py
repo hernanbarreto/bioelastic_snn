@@ -170,7 +170,10 @@ class Ramas:
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
                  mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
-                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False, sin_dudas: bool = False, mide: bool = False, calla: bool = False, mira: bool = False, limpia: bool = False):
+                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False, sin_dudas: bool = False, mide: bool = False, calla: bool = False, mira: bool = False, limpia: bool = False, curiosa: bool = False):
+        # curiosa: lo que empieza a aprender sin que se vea como ninguna guardada es todo desconocido otra vez. La curiosidad era una sola para toda la vida y
+        # solo bajaba: al segundo juego llegaba gastada
+        self.curiosa, self.estreno = bool(curiosa), False
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -701,6 +704,7 @@ class Ramas:
         n = self._abrir(mejor)
         sigue = not mejor.alcanza and ((es_suya and mejor is d) or self._normal(self.cerca, mejor))
         self.actual, self.dejada = mejor if sigue else None, None
+        self.estreno = not sigue and not any(self._normal(self.cerca, r) for r in self.R)
         self._es_nueva()
         if not sigue:
             self.cuenta = [0.0, 0.0, 0.0, 0.0]
@@ -819,7 +823,7 @@ class Ramas:
         """El paso, con la cuenta del nivel propio de cada rama."""
         self.nivel = suf.nivel if sabe or antes else 0.0          # a medias no tiene nivel propio: a prueba, se le pide lo de siempre
         self.serena = (sabe or antes) and suf.serena
-        n, m, otra = 0, 0, False
+        n, m, otra, self.estreno = 0, 0, False, False
         if not antes and not sabe and suf.es_mejor:
             self.foto, n = ([w.copy() for w in self.vivos], self.propio.copy()), self.n
         if not antes and not sabe and suf.cayo and self.foto is not None:

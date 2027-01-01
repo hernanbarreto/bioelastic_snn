@@ -993,6 +993,11 @@ impl Cerebro {
                     self.sueno = None;
                     self.pendientes = 0;
                 }
+                if self.c.ramas.as_ref().is_some_and(|c| c.curiosa) && self.ramas.as_ref().unwrap().estreno {
+                    if let Some(q) = self.expl.as_mut() {
+                        q.u.fill(1.0);
+                    }
+                }
                 if otra {
                     self.olvidar_camino();
                     self.separa();

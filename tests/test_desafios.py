@@ -1296,3 +1296,47 @@ def test_el_examen_no_sigue_en_la_rama_que_abre(corta):
     ram._cambio(suf, False)
     assert ram.prueba and ram.actual is ram.R[0] and suf.cerrada and not suf.serena
     assert suf.examen is not corta
+
+
+@pytest.mark.parametrize("curiosa", [False, True])
+def test_lo_que_no_se_ve_como_nada_guardado_es_todo_desconocido(curiosa):
+    """Empieza a aprender una copia porque no reconoce lo que ve: estrena. Si se ve como una guardada, no."""
+    from bioelastic.mundo.ramas import Ramas
+    from bioelastic.mundo.suficiencia import Suficiencia
+    for ve, estrena in ((np.array([0, 0, 0, 1.0]), True), (np.array([1.0, 0, 0, 0]), False)):
+        ram, suf = Ramas([np.ones((2, 2))], 4, practica=True, directa=True, reconoce="ver", contrasta=True, curiosa=curiosa), Suficiencia()
+        ram.propio = ram.cerca = np.array([1.0, 0, 0, 0])
+        ram.guardar(True)
+        ram.R[0].rango, ram.cerca, suf.fallo = 0.9, ve, True
+        ram._recordar(suf)
+        assert ram.actual is None and ram.estreno is estrena
+
+
+def test_la_curiosidad_vuelve_al_estrenar(versiones):
+    """Lo que queda por conocer solo baja mientras vive en lo mismo. Con curiosa=True vuelve entero cuando empieza otra cosa."""
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
+    import exp_desafios as X
+    from bioelastic.mundo.ramas import Ramas
+    for curiosa in (False, True):
+        versiones["r"] = dict(X.CONDICIONES["hr_todo"], ramas=dict(X.CONDICIONES["hr_todo"]["ramas"], curiosa=curiosa))
+        ag, m = D.agente(5, "r"), D.MundoDesafios([{"juego": "pong", "pasos": 90000}], 5)
+
+        def jugar(n):
+            for _ in range(n):
+                a = ag.paso(m.observar())
+                m.paso(a, ag.spikes, ag.sinapsis)
+        jugar(4300)
+        r, real = ag.red, Ramas.paso
+        antes = r.u_des.copy()
+        assert antes.min() < 0.9
+
+        def estrena(self, suf, a, s):
+            n, _ = real(self, suf, a, s)
+            self.estreno = True
+            return n, True
+        try:
+            Ramas.paso = estrena
+            jugar(1)
+        finally:
+            Ramas.paso = real
+        assert bool(r.u_des.min() > 0.97) is curiosa

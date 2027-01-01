@@ -974,6 +974,8 @@ class CerebroTasas(AprendizTresFactores):
                 self.sn = self.hip = self.rest = None
                 self._alarma = self.goteo = self.sueno_reposo = False
                 self.pendientes = 0
+            if self.ram.curiosa and self.ram.estreno and self.w_exp > 0:
+                self.u_des[...] = 1.0
             if otra:                    # las trazas eran de los pesos de la otra rama
                 self.camino.clear()
                 self._separar()
