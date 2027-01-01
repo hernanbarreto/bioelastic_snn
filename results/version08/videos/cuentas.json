@@ -349,5 +349,37 @@
     0
    ]
   ]
+ },
+ "reglas": {
+  "semilla": 519271,
+  "archivo": "reglas_v080_s519271.mp4",
+  "segundos": 50.0,
+  "etapas": [
+   [
+    "Pong, dominado",
+    5,
+    0
+   ],
+   [
+    "Reglas nuevas, inicio",
+    3,
+    0
+   ],
+   [
+    "Reglas nuevas, dominado",
+    9,
+    0
+   ],
+   [
+    "Regreso, inicio",
+    6,
+    0
+   ],
+   [
+    "Regreso, dominado",
+    8,
+    0
+   ]
+  ]
  }
 }
