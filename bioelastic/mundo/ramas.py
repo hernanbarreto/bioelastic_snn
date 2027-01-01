@@ -172,7 +172,7 @@ class Ramas:
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
                  mejora: bool = False, ahorra: bool | int = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
-                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False, sin_dudas: bool = False, mide: bool = False, calla: bool = False, mira: bool = False, limpia: bool = False, busca: int = 0, busca_veces: int = 20):
+                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False, sin_dudas: bool = False, mide: bool = False, calla: bool = False, mira: bool = False, limpia: bool = False, busca: int = 0, busca_veces: int = 20, mueve: bool = False):
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -216,6 +216,9 @@ class Ramas:
         self.repetido = bool(repetido)          # lo mismo visto otra vez dice menos (actos.py)
         self.busca_veces = int(busca_veces)     # desde cuántas veces conoce un lugar o un acto (busca.py); se mueve solo para medir
         self.busca = int(busca)                 # cuántos intentos tiene que haber vivido por cada fallo que arriesga buscando algo mejor (busca.py); 0: no busca
+        if mueve and (not actos or tantea or calla):
+            raise ValueError("mueve: solo con actos, sin tantear y sin callar")
+        self.mueve = bool(mueve)                # y solo opina lo que movió algo (actos.py)
         self.tantea = bool(tantea)              # y si cambiaron y no hay cómo saberlo, los prueba (actos.py)
         self.con_actos, self.actos, self.marco = bool(actos), None, None       # ¿mis actos hacen lo que espero? (actos.py); los pone la red
         self.separa = bool(separa)              # al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa

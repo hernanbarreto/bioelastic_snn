@@ -163,7 +163,7 @@ def test_interfaz_usa_el_cerebro_tal_como_esta(version):
     red = ag.red
     assert type(red) is CerebroTasas
     assert red.n_acciones == 3 and len(red.sentidos) == N_SENTIDOS
-    esperado = {"default": ("logodds", True, 0.1, "completa"), "v050": ("logodds", True, 0.1, "completa"), "v040": ("logodds", True, 0.1, "completa"), "v030": ("logodds", True, 0.3, "completa"),
+    esperado = {"default": ("logodds", True, 0.1, "completa"), "v060": ("logodds", True, 0.1, "completa"), "v050": ("logodds", True, 0.1, "completa"), "v040": ("logodds", True, 0.1, "completa"), "v030": ("logodds", True, 0.3, "completa"),
                 "sin_sueno": ("logodds", True, 0.3, "completa"),
                 "logodds_sin_modos": ("logodds", False, 0.1, "completa"),
                 "h3c_sin_modos": ("h3c", False, 0.1, "completa"), "reservorio": ("logodds", True, 0.3, "reservorio"),
@@ -172,10 +172,10 @@ def test_interfaz_usa_el_cerebro_tal_como_esta(version):
     assert red.red.salida == sal and (red.vm is not None) == modos and red.red.eta == pytest.approx(eta)
     assert red.plasticidad == plast and red.compuerta == "alostatica_informacion" and red.periodo_critico == 4000
     assert red.escala_rasgos == (0.0 if version == "actor_directo" else 1.0)
-    assert (red.sn is not None) == (version in ("default", "v050", "v040", "v030"))
-    assert (red.prof is not None) == (red.w_exp > 0) == (version in ("default", "v050", "v040"))
-    assert (red.ram is not None) == (red.ejes is not None) == (red.rho > 0) == red.goteo == (version in ("default", "v050"))
-    assert (red.rastro > 0) == (red.horizonte > 0) == red.consecuencia == (version == "default") and ag.logro is None and red.pulso == 1.0
+    assert (red.sn is not None) == (version in ("default", "v060", "v050", "v040", "v030"))
+    assert (red.prof is not None) == (red.w_exp > 0) == (version in ("default", "v060", "v050", "v040"))
+    assert (red.ram is not None) == (red.ejes is not None) == (red.rho > 0) == red.goteo == (version in ("default", "v060", "v050"))
+    assert (red.rastro > 0) == (red.horizonte > 0) == red.consecuencia == (version in ("default", "v060")) and ag.logro is None and red.pulso == 1.0
     r = jugar(ag, CFG, 11, 600)
     assert r["spikes_por_paso"] > 0 and red.cuenta["eventos"] > 0
     assert len(r["eventos"]) > 0

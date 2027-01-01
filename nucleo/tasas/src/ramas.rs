@@ -40,6 +40,8 @@ pub struct ConfRamas {
     pub actos: bool,
     /// Y si cambiaron y jugando no hay cómo saberlo, los prueba a propósito.
     pub tantea: bool,
+    /// Solo opina lo que movió algo.
+    pub mueve: bool,
     /// Lo mismo visto otra vez dice menos.
     pub repetido: bool,
     /// La rama guarda el mapa con que aprendió, no el de después de notar un cambio.
@@ -104,6 +106,7 @@ impl Default for ConfRamas {
             vuelve: false,
             actos: false,
             tantea: false,
+            mueve: false,
             repetido: false,
             origen: false,
             mapas: false,
@@ -473,6 +476,9 @@ pub struct Ramas {
 
 impl Ramas {
     pub fn nuevas(c: &ConfRamas, n: usize, lineas: usize, semilla: u64) -> Result<Self, String> {
+        if c.mueve && (!c.actos || c.tantea || c.calla) {
+            return Err("mueve: solo con actos, sin tantear y sin callar".into());
+        }
         let reconoce = match c.reconoce.as_deref() {
             None => Reconoce::No,
             Some("previo") => Reconoce::Previo,
@@ -549,7 +555,7 @@ impl Ramas {
             desmiente: c.desmiente,
             contrasta: c.contrasta,
             vuelve: c.vuelve,
-            actos: Actos::nuevo(1, 1, 0, 1.0, false, false),
+            actos: Actos::nuevo(1, 1, 0, 1.0, false, false, false),
             cuerpo: c.cuerpo,
             origen: c.origen,
             base: None,

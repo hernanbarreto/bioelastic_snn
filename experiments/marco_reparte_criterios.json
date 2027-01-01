@@ -1,0 +1,39 @@
+{
+ "pregunta": "¿Repartir el peso del marco entre los ejes (6 / cantidad de ejes) mejora buscar sin perder lo que transfiere?",
+ "fecha": "2026-12-29, antes de correr ninguna semilla desde la 151600",
+ "por_que": "el peso 6 se fijó en juegos de un eje. Con dos, los rasgos del marco pesan el doble, se llevan casi todo el paso del actor y las líneas que dicen el lugar exacto casi no aprenden: alineada en un eje y lejos en el otro, la copia se queda quieta (58 % de los fallos)",
+ "de_donde_sale": "diseño, semillas 151500 a 151599: viviendo 0.789 a 0.879, eligiendo lo mejor 0.862 a 0.959, primeros 200 en otras líneas 0.159 a 0.210",
+ "se_probo_y_no": {
+  "tasa del marco más baja": "no arregla",
+  "que cada línea conocida pese menos": "arregla buscar y pierde la transferencia: familia sin símbolo, de 28 800 a 79 000 pasos",
+  "que ceda solo al decidir, o como segundo decisor": "pierde la transferencia",
+  "norma aparte para el marco": "mejora viviendo, no la copia"
+ },
+ "brazos": {
+  "base": "la 0.6.0",
+  "marco 3": "lo mismo con 6 / 2"
+ },
+ "mundos": {
+  "buscar": "50 000 pasos",
+  "llega": "30 000 pasos y después la misma escena en otras líneas, 6 000"
+ },
+ "semillas": [
+  151600,
+  151800
+ ],
+ "entra_si": [
+  "en buscar, viviendo y eligiendo lo mejor: el intervalo pareado del 97.5 % entero a favor en las dos",
+  "en llega, los primeros 200 intentos en las líneas nuevas: no es peor; el intervalo del 97.5 % no baja de -0.016, el 10 % de la base"
+ ],
+ "lo_demas": "con un eje o ninguno el peso es el mismo: los juegos sueltos, la secuencia, las familias, la calle y W4 tienen que dar vidas idénticas bit a bit, y se comprueba con una prueba, no con estadística",
+ "lectura": "una vez, con las 200",
+ "codigo_de_la_medicion": "rama agent/breakout, commit 9b01947f, experiments/diag_credito.py; las vidas, en results/version06/marco/reparte.json",
+ "resultado": {
+  "leido": "2026-12-29, una vez, 200 pares; intervalos del 97.5 %",
+  "buscar, viviendo": "0.794 a 0.881, +0.087 [0.071, 0.103]",
+  "buscar, eligiendo lo mejor": "0.864 a 0.957, +0.093 [0.054, 0.132]",
+  "llega, primeros 200": "0.145 a 0.216, +0.071 [0.056, 0.087]",
+  "llega, los 200 siguientes": "0.153 a 0.331, +0.177 [0.143, 0.211]",
+  "veredicto": "cumple las dos condiciones"
+ }
+}

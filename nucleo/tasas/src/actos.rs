@@ -30,6 +30,11 @@ pub struct Actos {
     pub cambio: bool,
     /// Si sus actos cambiaron y jugando no hay cómo saberlo, los prueba a propósito.
     tantea: bool,
+    /// Lo que no movió nada se aprende y no elige: se compara hacia dónde, dado que se movió.
+    solo: bool,
+    /// La que cuenta solo lo que se movió: propone, y esta confirma. Y si el cambio a prueba lo propuso ella.
+    otra: Option<Box<Actos>>,
+    propuso: bool,
     /// Lo que sabe alcanza; alcanzaba, y no se tanteó desde entonces; está probando una rama.
     alcanza: bool,
     sabia: bool,
@@ -52,6 +57,10 @@ pub struct Actos {
     vistos: Vec<f64>,
     /// Los veinte últimos, que todavía no aprendió: más atrás estaría comparando con lo que aprendió del cambio.
     ultimos: VecDeque<Paso>,
+    /// Con `mueve`: desde lo último que se movió, por acto y por intención, cuánto peor que siempre explica lo quieto; y lo quieto anterior a cada
+    /// uno de los últimos.
+    quieta: Vec<f64>,
+    quietas: VecDeque<Vec<f64>>,
     total: f64,
     /// Cuánto le sirvió saber qué acto hacía para anticipar lo que vio, en logaritmos. Antes de eso no espera nada de ellos.
     sirve: f64,
@@ -78,7 +87,7 @@ pub struct Actos {
 }
 
 impl Actos {
-    pub fn nuevo(n: usize, ejes: usize, lineas: usize, lento: f64, tantea: bool, repetido: bool) -> Self {
+    pub fn nuevo(n: usize, ejes: usize, lineas: usize, lento: f64, tantea: bool, repetido: bool, mueve: bool) -> Self {
         let c = 1 + 2 * ejes;
         let mut otras: Vec<Vec<usize>> = vec![vec![]];
         for _ in 0..n {
@@ -96,6 +105,13 @@ impl Actos {
             hizo: 0,
             cambio: false,
             tantea,
+            solo: false,
+            otra: mueve.then(|| {
+                let mut o = Self::nuevo(n, ejes, lineas, lento, false, false, false);
+                o.solo = true;
+                Box::new(o)
+            }),
+            propuso: false,
             alcanza: false,
             sabia: false,
             conocia: vec![false; lineas],
@@ -110,6 +126,8 @@ impl Actos {
             f: vec![0.0; (1 + lineas) * n * c],
             vistos: vec![0.0; (1 + lineas) * n],
             ultimos: VecDeque::new(),
+            quieta: vec![0.0; n * n],
+            quietas: VecDeque::new(),
             total: 0.0,
             sirve: 0.0,
             sabe: false,
@@ -157,12 +175,60 @@ impl Actos {
 
     /// El acto, estando en la línea v, tuvo el efecto c; peso: cuánto se conoce la línea. Devuelve si cambió qué acto se hace para alguna.
     pub fn vive(&mut self, v: usize, acto: usize, c: usize, peso: f64) -> bool {
+        let Some(mut o) = self.otra.take() else { return self.vive_una(v, acto, c, peso) };
+        let r = self.con_otra(&mut o, v, acto, c, peso);
+        self.otra = Some(o);
+        r
+    }
+
+    fn con_otra(&mut self, o: &mut Actos, v: usize, acto: usize, c: usize, peso: f64) -> bool {
+        o.abrir(&self.mapa); // si se abrió otra rama
+        let (era, i) = (self.prueba.as_ref().map(|p| p.3), Self::intencion(&self.mapa, acto));
+        if self.vive_una(v, acto, c, peso) {
+            if let (false, true, Some(s)) = (self.cambio, self.propuso, era) {
+                o.marca.iter_mut().for_each(|m| *m = m.max(s)); // la engañó: que no lo proponga otra vez con tan poco
+            }
+            self.propuso = false;
+            return true;
+        }
+        if era.is_some() {
+            o.cuenta(v, i, c); // mientras se prueba un cambio, la otra aprende y no opina
+            return false;
+        }
+        if !o.vive_una(v, acto, c, peso) {
+            return false;
+        }
+        self.prueba = o.prueba.take();
+        self.mapa.copy_from_slice(&o.mapa);
+        (self.cambio, self.propuso, self.otro) = (true, true, None);
+        self.otros.clear();
+        self.de_nuevo();
+        true
+    }
+
+    fn vive_una(&mut self, v: usize, acto: usize, c: usize, peso: f64) -> bool {
         let i = Self::intencion(&self.mapa, acto);
         if self.tanteo.is_some() {
             return self.tantear(v, i, c, peso);
         }
-        let cada: Vec<[f64; 2]> =
+        let mut cada: Vec<[f64; 2]> =
             (0..self.n).map(|j| [self.p(v, j, c).ln(), (0..self.efectos).map(|x| self.p(v, j, x)).fold(0.0, |s, p| s + p * p.ln())]).collect();
+        if self.solo {
+            if c == 0 {
+                // no movió nada: se aprende, no dice qué acto fue, y sí si esto es lo de siempre
+                for (j, x) in cada.iter().enumerate() {
+                    self.quieta[acto * self.n + j] += peso * (x[1] - x[0]);
+                }
+                self.cuenta(v, i, c);
+                return false;
+            }
+            for (j, x) in cada.iter_mut().enumerate() {
+                // hacia dónde, dado que se movió; lo segundo menos lo primero sigue siendo lo de todo
+                let dado = (self.p(v, j, c) / (1.0 - self.p(v, j, 0))).ln();
+                *x = [dado, dado + (x[1] - x[0])];
+            }
+            self.quietas.push_back(std::mem::replace(&mut self.quieta, vec![0.0; self.n * self.n]));
+        }
         if !self.sabe {
             let media = cada.iter().fold(0.0, |s, x| s + x[0].exp());
             self.sirve = (self.sirve + peso * (cada[i][0] - (media / self.n as f64).ln())).max(0.0);
@@ -287,6 +353,8 @@ impl Actos {
         self.tanteo = None;
         self.quieto = 0.0;
         self.ultimos.clear();
+        self.quietas.clear();
+        self.quieta.fill(0.0);
         self.de_nuevo();
         if !gana || q == 0 {
             // nada había cambiado, o no hay cómo saberlo
@@ -319,6 +387,11 @@ impl Actos {
             let j = self.otras[q][i];
             let peso = peso * self.vale[k];
             x = [x[0] + peso * (cada[j][0] - cada[i][0]), x[1] + peso * (cada[j][1] - cada[j][0])];
+            if self.solo {
+                for (h, z) in self.quietas[self.quietas.len() - 1 - k].chunks_exact(self.n).enumerate() {
+                    x[1] += z[self.otras[q][Self::intencion(&self.mapa, h)]];
+                }
+            }
             if x[0] > mejor.0[0] && (!self.limpia || x[1] < (VEINTE as f64).ln()) {
                 mejor = (x, k + 1);
             }
@@ -343,8 +416,15 @@ impl Actos {
 
     fn aprende(&mut self) {
         let (v, acto, c, _, _) = self.ultimos.pop_front().unwrap();
+        if self.solo {
+            self.quietas.pop_front();
+        }
         let i = Self::intencion(&self.mapa, acto);
         self.total += 1.0;
+        self.cuenta(v, i, c);
+    }
+
+    fn cuenta(&mut self, v: usize, i: usize, c: usize) {
         for q in [i, (1 + v) * self.n + i] {
             self.vistos[q] += 1.0;
             let r = self.lento.max(1.0 / self.vistos[q]);
@@ -414,6 +494,9 @@ impl Actos {
             self.de_nuevo();
         }
         self.callado = calla;
+        if let Some(o) = self.otra.as_mut() {
+            o.estrena(mide, false);
+        }
     }
 
     /// Se abre una rama que anduvo con estos mapas. Si el que trae el cuerpo es uno, sigue; si no, el último suyo. Los otros quedan de sospecha.
@@ -427,6 +510,8 @@ impl Actos {
         self.otros = suyos.iter().chain([&trae]).filter(|m| **m != self.mapa).map(|m| (m.clone(), 0.0)).collect();
         self.tanteo = None;
         self.ultimos.clear();
+        self.quietas.clear();
+        self.quieta.fill(0.0);
         self.de_nuevo();
     }
 
@@ -464,6 +549,8 @@ impl Actos {
         self.mapa.copy_from_slice(mapa);
         self.tanteo = None;
         self.ultimos.clear();
+        self.quietas.clear();
+        self.quieta.fill(0.0);
         self.de_nuevo();
     }
 
@@ -476,6 +563,8 @@ impl Actos {
         }
         self.tanteo = None;
         self.ultimos.clear();
+        self.quietas.clear();
+        self.quieta.fill(0.0);
         self.de_nuevo();
     }
 
@@ -486,6 +575,8 @@ impl Actos {
             self.prueba = None;
             self.tanteo = None;
             self.ultimos.clear();
+            self.quietas.clear();
+            self.quieta.fill(0.0);
             self.de_nuevo();
         }
     }

@@ -1,9 +1,9 @@
 """Los videos de la figura 1 del README: la versión vigente, en acción continua, sin láminas ni pausas. Un programa para todos.
 
-Qué vida y qué tramos se ven lo dice experiments/videos_criterios.json . Las vidas se corren de nuevo y tienen que dar los números medidos.
+Qué vida y qué tramos se ven lo dice experiments/videos_criterios.json. Las vidas se corren de nuevo y tienen que dar los números medidos.
 En pantalla: el entorno, la etapa, el paso de la vida, aciertos y fallos de la etapa, la velocidad, la semilla, la versión y la firma.
 
-    python experiments/videos_vigente.py [mountaincar pong cartpole ...]
+    python experiments/videos_vigente.py [mountaincar pong cartpole ...]        # MEDIDAS=carpeta: de dónde salen las vidas medidas, si no es results/version07
 """
 from __future__ import annotations
 
@@ -18,25 +18,32 @@ import numpy as np  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ), str(RAIZ / "experiments")]
-import exp_conjunta as XC  # noqa: E402
-import exp_desafios as X  # noqa: E402
+import exp_version07 as M7  # noqa: E402
 import videos_dibujo as T  # noqa: E402
 from bioelastic.mundo import nucleo  # noqa: E402
 from videos_dibujo import AZUL, BLANCO, FPS, PANEL, PH, PV, PW, PX, PY, ROJO, SUAVE, VERDE  # noqa: E402
 
-VERSION = "0.6.0"
-ESC, V06 = RAIZ / "results" / "conjunta" / "escalon1", RAIZ / "results" / "version06" / "secuencia"
-SAL, GAL = RAIZ / "results" / "version06" / "videos", RAIZ / "results" / "galeria"
-X.CONDICIONES["v060"] = {}          # el default del paquete, sin nada encima («default», en exp_desafios.py, es sin repaso)
-JUEGO_DE = {"carro": T.Carro, "bajo": T.Pong, "alto": T.Pong}
+XC, X = M7.A.J, M7.X
+VERSION, BRAZO = "0.7.0", "hr_todo"
+MED = Path(os.environ.get("MEDIDAS", RAIZ / "results" / "version07"))
+SAL, GAL = RAIZ / "results" / "version07" / "videos", RAIZ / "results" / "galeria"
+X.CONDICIONES["vigente"] = {}          # el default del paquete, sin nada encima («default», en exp_desafios.py, es sin repaso)
 LADO, ALTO = 1080, 720                          # el video, cuadrado, y el alto del panel
 ESCALA = {T.Montana: 1.0, T.Lenta: 1.0, T.Carro: 1.0, T.Pong: 1.125, T.Acrobot: 1.125, T.Atrapar: 1.09, T.Esquivar: 1.09, T.Buscar: 1.09, T.Breakout: 1.09}
 N = PV._miles
 
 
-
-def medidas(d: Path) -> dict[int, dict]:
-    return {int(f.stem[1:]): json.loads(f.read_text()) for f in d.glob("s*.json")}
+def medidas(m: str) -> dict[int, dict]:
+    """Todas las vidas de la tanda de confirmación; si falta alguna, todavía no se elige."""
+    if m.startswith("bancos/"):
+        S = range(*json.loads((RAIZ / "experiments" / "bancos060_criterios.json").read_text())["mundos"][m[7:]]["semillas"])
+        A = {s: json.loads(f.read_text()) for s in S if (f := MED / m / f"s{s}.json").exists()}
+    else:
+        S = M7.semillas(m)
+        A = M7.datos(m, BRAZO, S, MED)
+    if len(A) < len(S):
+        raise SystemExit(f"{m}: {len(A)} vidas de {len(S)}, sin cerrar")
+    return A
 
 
 def tipica(*claves: dict[int, float]) -> int:
@@ -90,48 +97,6 @@ def grabar(j: str, cerebro: dict, s: int, medida: dict) -> tuple[list, list, obj
     if mal:
         raise SystemExit(f"{j}, semilla {s}: la vida grabada no es la medida: {mal}")
     return C, I, m
-
-
-def pasos_en_dominar(r: dict) -> float:
-    C = X.criterios()
-    return sum(X.hasta_dominar(f, C) for f in r["fases"][:5])
-
-
-def vivir_grabando(cond: str, s: int, medida: dict) -> list:
-    """La vida entera en la referencia (Python), mirando cada paso; tiene que ser la medida, intento por intento."""
-    D, vidas = X.D, []
-
-    class Mirado(D.MundoDesafios):
-        def __init__(self, *a, **k):
-            super().__init__(*a, **k)
-            self.visto = []
-            vidas.append(self)
-
-        def paso(self, a, *q):
-            j, n = self.j, len(self.fases) - 1
-            o = super().paso(a, *q)
-            if self is vidas[0]:
-                if isinstance(j, D._Pong):
-                    c = [j.m.t, int(j.o.bola), j.o.bx, j.o.by, j.o.py, int(j.o.golpe), int(j.o.error), j.o.E, 0, j.m.pal]
-                else:
-                    c = j.m.cuadro()
-                self.visto.append((n, int(o.intento), c))
-            return o
-
-    de_siempre, D.MundoDesafios = D.MundoDesafios, Mirado
-    try:
-        r = json.loads(json.dumps(X.vivir("secuencia", cond, s), default=float))
-    finally:
-        D.MundoDesafios = de_siempre
-    for a, b in zip(r["fases"], medida["fases"], strict=True):
-        mal = [k for k in ("nombre", "t0", "t1", "domina", "intentos", "E", "sabe") if a.get(k) != b.get(k)]
-        assert not mal, (cond, a["nombre"], mal)
-    assert r["sabe_final"] == medida["sabe_final"], cond
-    V, out = vidas[0].visto, []
-    for _, fase, donde, n in TRAMOS:
-        P = [x[1:] for x in V if x[0] == fase]
-        out.append(P[-n:] if donde == "fin" else P[:n])
-    return out
 
 
 def gif(mp4: Path, salida: Path, desde: float, dura: float = 6, ancho: int = 300) -> None:
@@ -226,7 +191,7 @@ class Video:
 
 def suelto(j: str, entorno: str, nombre: str, carpeta: str, clave: str, vel: int, tramos) -> tuple[Path, float]:
     """tramos(domina, cambios de nivel) -> [(etapa, desde, hasta)]."""
-    A, J = medidas(ESC / carpeta / "hr"), T.JUEGOS[j]
+    A, J = medidas(carpeta), T.JUEGOS[j]
     s = tipica({k: r[clave] for k, r in A.items()}, {k: r["domina"] for k, r in A.items()})
 
     def hacer():
@@ -234,7 +199,7 @@ def suelto(j: str, entorno: str, nombre: str, carpeta: str, clave: str, vel: int
         V, Q = [(-1 if (x := J.fin(c)) is None else x, c) for c in C], tramos(int(A[s]["domina"]), [list(x) for x in getattr(m, "cambios", [])])
         return {"semilla": s, "codigo": codigo(), "tramos": [[e if A[s]["llega"] or e != "Dominado" else "Final de la vida", a, V[a:b]] for e, a, b in Q]}
     reg = guardado(SAL / "registros" / f"{nombre}_accion_s{s}.json", hacer)
-    v = Video(SAL / f"{nombre}_v060_s{s}.mp4", entorno, s, J.pasos)
+    v = Video(SAL / f"{nombre}_v070_s{s}.mp4", entorno, s, J.pasos)
     cuenta = [v.tramo(J, e, V, a, vel) for e, a, V in reg["tramos"]]
     print({k: A[s][k] for k in A[s]}, flush=True)
     f = v.cerrar(f"{nombre}, semilla {s}, criterio en el paso {N(A[s]['domina'])}, n {len(A)}, sin fallos al final {int(sum(r['sostiene'] for r in A.values()))}", cuenta)
@@ -256,7 +221,7 @@ def pong():
         return [("Inicio", 0, 300), ("Aprendizaje", d // 2, d // 2 + 300), ("Dominado", 48_500, 50_000),
                 *((f"Dificultad creciente, nivel {n}", max(empieza[n], empieza[n + 1] - 400), empieza[n + 1]) for n in (4, 8, 12) if n + 1 in empieza),
                 (f"Dificultad creciente, nivel {fin}", 149_600, 150_000)]
-    return suelto("pong", "Pong", "pong_dificultad", "pong", "nivel", 2, tramos)
+    return suelto("pong", "Pong", "pong", "pong", "nivel", 2, tramos)
 
 
 def cartpole():
@@ -265,28 +230,6 @@ def cartpole():
 
 def atrapar():
     return suelto("atrapar", "Atrapar", "atrapar", "atrapar", "acierto_final", 1, lambda d, _: [("Inicio", 0, 45), ("Aprendizaje", d // 2, d // 2 + 45), ("Dominado", 49_550, 50_000)])
-
-
-def mountaincar_lento():
-    return suelto("montana_lenta", "MountainCar lento", "mountaincar_lento", "montana_lenta", "acierto_final", 3,
-                  lambda d, _: [("Inicio", 0, 1600), ("Aprendizaje", d // 2, d // 2 + 1600), ("Dominado", 384_000, 400_000)])
-
-
-TRAMOS = [("CartPole, inicio", 0, "inicio", 300), ("CartPole, dominado", 0, "fin", 1000), ("Pong", 1, "fin", 360), ("Pong, nivel 8", 2, "fin", 360), ("Regreso a CartPole", 3, "inicio", 3000)]
-
-
-def retencion():
-    A = medidas(V06 / "v06")
-    s = tipica({k: r["fases"][2]["sabe"]["carro"]["acierto"] for k, r in A.items()}, {k: pasos_en_dominar(r) for k, r in A.items()})
-    r = A[s]
-    reg = guardado(SAL / "registros" / f"retencion_accion_s{s}.json", lambda: {"semilla": s, "codigo": codigo(), "vida": vivir_grabando("v060", s, r)})
-    v, cuenta = Video(SAL / f"retencion_v060_s{s}.mp4", "Tareas sucesivas", s, r["pasos"]), []
-    for (e, fase, donde, _), V in zip(TRAMOS, reg["vida"]):
-        f = r["fases"][fase]
-        cuenta.append(v.tramo(JUEGO_DE[f["nombre"]], e, V, f["t0"] if donde == "inicio" else f["t1"] - len(V), 2))
-    diez = [sum(map(int, q["fases"][3]["intentos"][:10])) for q in A.values()]
-    f = v.cerrar(f"retencion, semilla {s}, n {len(A)}, diez de diez {sum(d == 10 for d in diez)}, media de los primeros diez {sum(diez) / len(diez):.2f}", cuenta)
-    return f, v.marcas[-1][1]
 
 
 def _vida(que: str, guion: str, K: dict, s: int, comprobar) -> dict:
@@ -312,7 +255,7 @@ def _vida(que: str, guion: str, K: dict, s: int, comprobar) -> dict:
 
     de_siempre, D.MundoDesafios = D.MundoDesafios, Mirado
     try:
-        r = json.loads(json.dumps(X.vivir(guion, "v060", s, K), default=float))
+        r = json.loads(json.dumps(X.vivir(guion, "vigente", s, K), default=float))
     finally:
         D.MundoDesafios = de_siempre
     comprobar(r)
@@ -320,64 +263,136 @@ def _vida(que: str, guion: str, K: dict, s: int, comprobar) -> dict:
             "visto": [[x[1:] for x in vidas[0].visto if x[0] == i] for i in range(len(r["fases"]))]}
 
 
-def tareas(que: str, entorno: str, guion: str, K: dict, s: int, comprobar, tramos, leyenda: str) -> tuple[Path, float]:
-    """tramos: [(etapa, tarea, "inicio" o "fin", pasos)], como los fija videos_criterios.json (enmienda 4)."""
+def tareas(que: str, entorno: str, guion: str, K: dict, s: int, comprobar, tramos, leyenda: str, desde: int, antes: float = 0) -> tuple[Path, float]:
+    """tramos: [(etapa, tarea, "inicio" o "fin", pasos)], como los fija videos_criterios.json."""
     def hacer():
         r = _vida(que, guion, K, s, comprobar)
         V = r.pop("visto")
         return {**r, "tramos": [[e, (r["fases"][i]["t0"] if d == "inicio" else r["fases"][i]["t1"] - n), V[i][:n] if d == "inicio" else V[i][-n:]] for e, i, d, n in tramos]}
     reg = guardado(SAL / "registros" / f"{que}_accion_s{s}.json", hacer)
-    v, juego = Video(SAL / f"{que}_v060_s{s}.mp4", entorno, s, reg["pasos"]), lambda i: {"atrapar": T.Atrapar, "carro": T.Carro, "pong": T.Pong}[K["desafios"][reg["fases"][i]["nombre"]]["juego"]]
+    v, juego = Video(SAL / f"{que}_v070_s{s}.mp4", entorno, s, reg["pasos"]), lambda i: {"atrapar": T.Atrapar, "carro": T.Carro, "pong": T.Pong}[K["desafios"][reg["fases"][i]["nombre"]]["juego"]]
     cuenta = [v.tramo(juego(i), e, V, a, 2) for (e, a, V), (_, i, _, _) in zip(reg["tramos"], tramos)]
-    return v.cerrar(f"{que}, semilla {s}, {leyenda}", cuenta), next(t for (e, t), (_, _, d, _) in zip(v.marcas, tramos) if d == "fin")
+    return v.cerrar(f"{que}, semilla {s}, {leyenda}", cuenta), v.marcas[desde][1] + antes
 
 
-def _igual(m: str, s: int, medida: dict, K: dict):
-    """Las cuentas de exp_conjunta con esta vida tienen que ser las guardadas."""
+def _igual(medida: dict):
+    """Que la vida grabada sea la medida: cada tarea, intento por intento, y lo que sabe al final."""
     def comprobar(r):
-        d = [float(X.hasta_dominar(f, K)) for f in r["fases"]]
-        h = {"domina": sum(d), "tercero": d[2]} if m.startswith("familia") else {"domina": d[1], "volver": d[2]}
-        assert all(h[k] == medida[k] for k in h), (m, s, h, medida)
+        for a, b in zip(r["fases"], medida["fases"], strict=True):
+            mal = [k for k in ("nombre", "t0", "t1", "domina", "intentos", "E", "sabe") if a.get(k) != b.get(k)]
+            assert not mal, (a["nombre"], mal)
+        assert r["sabe_final"] == medida["sabe_final"]
     return comprobar
 
 
+def _pasos(A: dict, K: dict, *cuales: int) -> dict:
+    """Pasos en dominar esas tareas, sumados, por vida."""
+    return {s: float(sum(X.hasta_dominar(r["fases"][i], K) for i in cuales)) for s, r in A.items()}
+
+
+def _primeros(A: dict, i: int, n: int = 40) -> dict:
+    return {s: float(np.mean([int(x) for x in r["fases"][i]["intentos"][:n]])) for s, r in A.items()}
+
+
+def _resumen(que: str, s: int, **k):
+    print(que, s, {n: {"esta": v[s], "mediana": float(np.median(list(v.values()))), "media": round(float(np.mean(list(v.values()))), 4)} for n, v in k.items()}, flush=True)
+
+
+def retencion():
+    K, A = M7.criterios("secuencia"), medidas("secuencia")
+    sabe, pasos = {k: r["fases"][2]["sabe"]["carro"]["acierto"] for k, r in A.items()}, _pasos(A, K, 0, 1, 2, 3, 4)
+    s = tipica(sabe, pasos)
+    diez = _primeros(A, 3, 10)
+    _resumen("retencion", s, sabe=sabe, pasos=pasos, diez=diez)
+    return tareas("retencion", "Tareas sucesivas", "secuencia", K, s, _igual(A[s]),
+                  [("CartPole, inicio", 0, "inicio", 300), ("CartPole, dominado", 0, "fin", 1000), ("Pong", 1, "fin", 360), ("Pong, nivel 8", 2, "fin", 360), ("Regreso a CartPole", 3, "inicio", 3000)],
+                  f"n {len(A)}, diez de diez al volver {sum(x == 1 for x in diez.values())}", 4)
+
+
 def familias():
-    K, A = XC.guiones("familia_muda"), medidas(ESC / "familia_muda" / "hr")
-    s = tipica({k: r["domina"] for k, r in A.items()}, {k: r["tercero"] for k, r in A.items()})
-    print("familias", s, A[s], flush=True)
-    return tareas("familias", "Tres juegos en una vida", "familia_muda", K, s, _igual("familia_muda", s, A[s], K),
+    K, A = M7.criterios("familia_muda"), medidas("familia_muda")
+    todos, tercero = _pasos(A, K, 0, 1, 2), _pasos(A, K, 2)
+    s = tipica(todos, tercero)
+    _resumen("familias", s, todos=todos, tercero=tercero)
+    return tareas("familias", "Tres juegos en una vida", "familia_muda", K, s, _igual(A[s]),
                   [("Atrapar, inicio", 0, "inicio", 30), ("Atrapar, dominado", 0, "fin", 130), ("CartPole, inicio", 1, "inicio", 300), ("CartPole, dominado", 1, "fin", 1600), ("Pong, inicio", 2, "inicio", 180),
-                   ("Pong, dominado", 2, "fin", 960)], f"n {len(A)}, dominan los tres {int(sum(r['llega'] for r in A.values()))}")
+                   ("Pong, dominado", 2, "fin", 960)], f"n {len(A)}, dominan los tres {sum(all(f['domina'] for f in r['fases']) for r in A.values())}", 1)
 
 
 def espejo():
-    K = XC.XE.criterios("espejo")[1]
-    A = medidas(RAIZ / "results" / "version06" / "espejo" / "v06")
-    paso = {k: [float(X.hasta_dominar(f, K)) for f in r["fases"]] for k, r in A.items()}
-    s = tipica({k: d[1] for k, d in paso.items()}, {k: sum(d) for k, d in paso.items()})
+    """Atrapar, el mismo juego con izquierda y derecha invertidas, y otra vez Atrapar, sin aviso (exp_actos.cambio)."""
+    A = medidas("cambio_espejo")
+    v = lambda k: {s: r[k] for s, r in A.items()}  # noqa: E731
+    s = tipica(v("cambio_40"), v("volver_40"), v("domina_cambio"))
+    K = X.criterios()
+    at = {"juego": "atrapar", "racha": 40, "tope": 40000, "quedarse": 10000}
+    K["desafios"].update(propio=at, cambiado={**at, "tope": 20000, **M7.A.CAMBIO["espejo"]})
+    K["guiones"]["cambio"] = {"fases": ["propio", "cambiado", "propio"], "examen": 4000}
 
     def comprobar(r):
-        for a, b in zip(r["fases"], A[s]["fases"], strict=True):
-            mal = [k for k in ("nombre", "t0", "t1", "domina", "intentos", "E") if a.get(k) != b.get(k)]
-            assert not mal, (a["nombre"], mal)
-    print("espejo", s, paso[s], "medianas", [sorted(d[i] for d in paso.values())[50] for i in range(3)], flush=True)
-    return tareas("espejo", "Atrapar y su contrario", "espejo", K, s, comprobar,
-                  [("Atrapar, dominado", 0, "fin", 120), ("Controles invertidos, inicio", 1, "inicio", 90), ("Controles invertidos, dominado", 1, "fin", 150), ("Regreso, inicio", 2, "inicio", 90),
-                   ("Regreso, dominado", 2, "fin", 120)], f"n {len(A)}, dominan los tres {sum(all(f['domina'] for f in r['fases']) for r in A.values())}")
+        P, m = r["fases"], A[s]
+        d = dict(zip(("primera_40", "cambio_40", "volver_40"), [float(np.mean([int(x) for x in p["intentos"][:40]])) for p in P]))
+        d.update(domina_cambio=float(X.hasta_dominar(P[1], K)), volver=float(X.hasta_dominar(P[2], K)), **{"sabe_" + k: x["acierto"] for k, x in r["sabe_final"].items()})
+        assert all(d[k] == m[k] for k in d), (d, m)
+    _resumen("espejo", s, primera=v("primera_40"), cambio=v("cambio_40"), volver=v("volver_40"), domina=v("domina_cambio"))
+    return tareas("espejo", "Atrapar", "cambio", K, s, comprobar, [("Dominado", 0, "fin", 90), ("Controles invertidos", 1, "inicio", 225), ("Controles de vuelta", 2, "inicio", 225)], f"n {len(A)}", 1, -2)
+
+
+def vuelta():
+    """Atrapar, su contrario, Pong y otra vez Atrapar, con la red viva."""
+    m = M7.VUELVE
+    K, A = M7.criterios(m), medidas(m)
+    vuelve, primera, tres = _primeros(A, 3), _primeros(A, 0), _pasos(A, K, 0, 1, 2)
+    s = tipica(vuelve, primera, tres)
+    _resumen("vuelta", s, vuelve=vuelve, primera=primera, tres=tres)
+    return tareas("vuelta", "Volver a Atrapar", m, K, s, _igual(A[s]), [("Atrapar, dominado", 0, "fin", 90), ("Su contrario, dominado", 1, "fin", 90), ("Pong, dominado", 2, "fin", 360), ("Regreso a Atrapar", 3, "inicio", 360)],
+                  f"n {len(A)}, vuelven con 0.8 o más {sum(x >= 0.8 for x in vuelve.values())}", 3, -2)
 
 
 def reglas():
-    K, A = XC.guiones("calle"), medidas(ESC / "calle" / "hr")
-    s = tipica({k: r["domina"] for k, r in A.items()}, {k: r["volver"] for k, r in A.items()})
-    print("calle", s, A[s], flush=True)
-    return tareas("reglas", "Pong con reglas cambiadas", "calle", K, s, _igual("calle", s, A[s], K),
+    K, A = M7.criterios("calle"), medidas("calle")
+    cruce, vuelve, diez = _pasos(A, K, 1), _pasos(A, K, 2), _primeros(A, 2)
+    s = tipica(cruce, vuelve)
+    _resumen("reglas", s, cruce=cruce, vuelve=vuelve, primeros_al_volver=diez)
+    return tareas("reglas", "Pong con reglas cambiadas", "calle", K, s, _igual(A[s]),
                   [("Pong, dominado", 0, "fin", 600), ("Reglas nuevas, inicio", 1, "inicio", 300), ("Reglas nuevas, dominado", 1, "fin", 900), ("Regreso, inicio", 2, "inicio", 600),
-                   ("Regreso, dominado", 2, "fin", 600)], f"n {len(A)}, llegan {int(sum(r['llega'] for r in A.values()))}, primeros al volver {sum(r['primeros'] for r in A.values()) / len(A):.3f}")
+                   ("Regreso, dominado", 2, "fin", 600)], f"n {len(A)}, dominan la regla nueva {sum(r['fases'][1]['domina'] for r in A.values())}", 2)
+
+
+def elegir():
+    """La red que vivió Atrapar y después Esquivar, que se ve igual y pide lo contrario, llega a Atrapar en líneas nuevas (exp_version07.py, elegir)."""
+    A, final = medidas("elegir"), "AS -> atrapar'"
+    llega = {s: M7.G.medidas(r[final])["p100"] for s, r in A.items()}
+    pasos = {s: float(r[final]["pasos"]) for s, r in A.items()}
+    s = tipica(llega, pasos)
+    _resumen("elegir", s, llega=llega, pasos=pasos, nueva={k: M7.G.medidas(r["nueva -> atrapar'"])["p100"] for k, r in A.items()})
+    juego = lambda d: T.Esquivar if d.get("esquiva") else T.Atrapar  # noqa: E731
+
+    def hacer():
+        D, L = X.D, {x["nombre"]: x for x in M7.M.llegadas(s)}
+        ag, E, V, t0 = D.agente(s), 0.5, {}, 0
+        for n in ("pasado A", "pasado AS", final):
+            m = D.MundoDesafios([L[n]["desafio"]], L[n]["semilla"], "comun", E)
+            o, C = m.observar(), []
+            while not m.fin:
+                o = m.paso(ag.paso(o), ag.spikes, ag.sinapsis)
+                I = m.fases[0]["intentos"]
+                C.append([I[-1][1] if I and I[-1][0] == m.t else -1, T.Atrapar.cuadro(m.j.m)])
+            E, r = o.E, A[s][n]
+            assert "".join(str(x) for _, x in m.fases[0]["intentos"]) == r["intentos"] and E == r["E"], (n, "la vida grabada no es la medida")
+            V[n], t0 = (t0, C), t0 + len(C)
+        q = lambda n, a, b: [n == "pasado AS", V[n][0] + (a if a >= 0 else len(V[n][1]) + a), V[n][1][a:b]]  # noqa: E731
+        return {"semilla": s, "codigo": codigo(), "pasos": t0, "tramos": [["Atrapar, dominado", *q("pasado A", -90, None)], ["Esquivar, dominado", *q("pasado AS", -90, None)],
+                                                                          ["Atrapar, líneas nuevas", *q(final, 0, 270)], ["Líneas nuevas, dominado", *q(final, -135, None)]]}
+    reg = guardado(SAL / "registros" / f"elegir_accion_s{s}.json", hacer)
+    v = Video(SAL / f"elegir_v070_s{s}.mp4", "Elegir qué sirve", s, reg["pasos"])
+    cuenta = [v.tramo(juego({"esquiva": x}), e, V, a, 1) for e, x, a, V in reg["tramos"]]
+    return v.cerrar(f"elegir, semilla {s}, n {len(A)}", cuenta), v.marcas[2][1] - 2
 
 
 def _corta(j: str, entorno: str, clave: str, T_: int, actos, inicio: int, fin: int, cuentas=("Aciertos", "Fallos"), cierre: str = "") -> tuple[Path, float]:
     """Los juegos medidos en bancos060.py. actos(s, medida) -> los cuadros de la vida entera, comprobada contra lo medido."""
-    A, J = medidas(RAIZ / "results" / "version06" / "bancos" / j), {"esquivar": T.Esquivar, "buscar": T.Buscar, "breakout": T.Breakout}[j]
+    A, J = medidas(f"bancos/{j}"), {"esquivar": T.Esquivar, "buscar": T.Buscar, "breakout": T.Breakout}[j]
     s = tipica({k: r[clave] for k, r in A.items()}, {k: r["pasos"] for k, r in A.items()})
     m = A[s]
     print(j, s, m, flush=True)
@@ -387,7 +402,7 @@ def _corta(j: str, entorno: str, clave: str, T_: int, actos, inicio: int, fin: i
         V = [(-1 if (x := J.fin(c)) is None else x, c) for c in C]
         return {"semilla": s, "codigo": codigo(), "tramos": [["Inicio", 0, V[:inicio]], ["Aprendizaje", d, V[d:d + inicio]], ["Dominado" if m["criterio"] else "Final de la vida", T_ - fin, V[-fin:]]]}
     reg = guardado(SAL / "registros" / f"{j}_accion_s{s}.json", hacer)
-    v = Video(SAL / f"{j}_v060_s{s}.mp4", entorno, s, T_)
+    v = Video(SAL / f"{j}_v070_s{s}.mp4", entorno, s, T_)
     v.cuentas = cuentas
     cuenta = [v.tramo(J, cierre or e if a == T_ - fin else e, V, a, 1) for e, a, V in reg["tramos"]]
     return v.cerrar(f"{j}, semilla {s}, n {len(A)}, llegan al criterio {sum(r['criterio'] for r in A.values())}", cuenta), v.marcas[-1][1]
@@ -441,7 +456,7 @@ def breakout():
             C.append(c)
         assert abs(sum(e[2] for e in m.episodios[-100:]) / 100 - medida["ladrillos"]) < 1e-9, "la vida grabada no es la medida"
         return C
-    return _corta("breakout", "Breakout de MinAtar", "ladrillos", 200_000, actos, 60, 450, ("Ladrillos", "Pelotas perdidas"), "Final de la vida")          # enmienda 6
+    return _corta("breakout", "Breakout de MinAtar", "ladrillos", 200_000, actos, 60, 450, ("Ladrillos", "Pelotas perdidas"), "Final de la vida")
 
 
 class Figuras:
@@ -591,12 +606,12 @@ def vida_w4(s: int, medida: dict) -> dict:
 
 
 def w4():
-    A = medidas(ESC / "w4" / "hr")
+    A = medidas("w4_largo")
     s = tipica({k: r["anticipacion"] for k, r in A.items()}, {k: r["reglas_nuevas"] if r["reglas_nuevas"] == r["reglas_nuevas"] else float("inf") for k, r in A.items()})
     print("w4", s, A[s], flush=True)
     reg = guardado(SAL / "registros" / f"w4_s{s}.json", lambda: vida_w4(s, A[s]))
     C, total, cuenta = reg["pasos"], len(reg["pasos"]), []
-    v = Video(SAL / f"w4_v060_s{s}.mp4", "Supervivencia", s, total)
+    v = Video(SAL / f"w4_v070_s{s}.mp4", "Supervivencia", s, total)
     Figuras.p = v.p
 
     def paso_a_paso(etapa, a, b):
@@ -627,7 +642,7 @@ def w4():
     return v.cerrar(f"w4, semilla {s}, n {len(A)}, llegan al final {sum(q >= 30_000 for q in x)}, cambios {len(reg['cambios'])}, nuevas {sum(q for _, q in reg['cambios'])}", cuenta), v.marcas[1][1] + 32
 
 
-VIDEOS = {q.__name__: q for q in (mountaincar, pong, cartpole, acrobot, retencion, atrapar, mountaincar_lento, familias, espejo, reglas, w4, breakout, buscar, esquivar)}
+VIDEOS = {q.__name__: q for q in (mountaincar, pong, cartpole, acrobot, retencion, atrapar, familias, espejo, elegir, vuelta, reglas, w4, breakout, buscar, esquivar)}
 
 if __name__ == "__main__":
     for q in sys.argv[1:] or VIDEOS:

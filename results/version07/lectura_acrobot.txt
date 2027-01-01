@@ -1,0 +1,55 @@
+## acrobot: hr_todo contra hr, vidas idénticas 0 de 300
+## trabadas: hr_todo 38, hr 22; se traban 33 y se destraban 17, p 0.033
+## acrobot: hr_todo contra hr_nunca, vidas idénticas 300 de 300
+## trabadas: hr_todo 38, hr_nunca 38; se traban 0 y se destraban 0, p 1.000
+## acrobot: hr_todo contra hr_actos, vidas idénticas 0 de 300
+## trabadas: hr_todo 38, hr_actos 22; se traban 33 y se destraban 17, p 0.033
+## acrobot: hr_ubica contra hr, vidas idénticas 0 de 300
+## trabadas: hr_ubica 38, hr 22; se traban 33 y se destraban 17, p 0.033
+## acrobot: hr_nunca contra hr_ubica, vidas idénticas 300 de 300
+## trabadas: hr_nunca 38, hr_ubica 38; se traban 0 y se destraban 0, p 1.000
+## acrobot: hr_nunca contra hr, vidas idénticas 0 de 300
+## trabadas: hr_nunca 38, hr 22; se traban 33 y se destraban 17, p 0.033
+## acrobot: hr_actos contra hr, vidas idénticas 300 de 300
+## trabadas: hr_actos 22, hr 22; se traban 0 y se destraban 0, p 1.000
+## acrobot
+  domina: hr_todo contra hr        n300 4800 contra 4868  mejora 67.84 [-180.7, 316.3] no daña
+  llega: hr_todo contra hr         n300 1 contra 1  mejora 0 [0, 0] duda
+  falla_despues: hr_todo contra hr n300 0.0004676 contra 0.0003572  mejora -0.0001103 [-0.0003547, 0.000134] duda
+  sostiene: hr_todo contra hr      n300 0.9433 contra 0.9633  mejora -0.02 [-0.05826, 0.01826] duda
+  acierto_final: hr_todo contra hr n300 0.9997 contra 0.9998  mejora -0.0001769 [-0.0004337, 7.99e-05] duda
+  retorno: hr_todo contra hr       n300 -107.5 contra -103.8  mejora -3.681 [-7.855, 0.4929] no daña
+  sabe: hr_todo contra hr          n300 0.9692 contra 0.96  mejora 0.009198 [-0.01466, 0.03306] no daña
+  sabe_azar: hr_todo contra hr     n300 0.9999 contra 0.9999  mejora 0 [-0.0003546, 0.0003546] duda
+  gasto: hr_todo contra hr         n300 0.0006069 contra 0.0005986  mejora -8.304e-06 [-1.75e-05, 8.943e-07] no daña
+  E: hr_todo contra hr             n300 0.6514 contra 0.6538  mejora -0.002342 [-0.008956, 0.004272] no daña
+  domina: hr_todo contra hr_actos  n300 4800 contra 4868  mejora 67.84 [-180.7, 316.3] no daña
+  llega: hr_todo contra hr_actos   n300 1 contra 1  mejora 0 [0, 0] duda
+  falla_despues: hr_todo contra hr_actos n300 0.0004676 contra 0.0003572  mejora -0.0001103 [-0.0003547, 0.000134] duda
+  sostiene: hr_todo contra hr_actos n300 0.9433 contra 0.9633  mejora -0.02 [-0.05826, 0.01826] duda
+  acierto_final: hr_todo contra hr_actos n300 0.9997 contra 0.9998  mejora -0.0001769 [-0.0004337, 7.99e-05] duda
+  retorno: hr_todo contra hr_actos n300 -107.5 contra -103.8  mejora -3.681 [-7.855, 0.4929] no daña
+  sabe: hr_todo contra hr_actos    n300 0.9692 contra 0.96  mejora 0.009198 [-0.01466, 0.03306] no daña
+  sabe_azar: hr_todo contra hr_actos n300 0.9999 contra 0.9999  mejora 0 [-0.0003546, 0.0003546] duda
+  gasto: hr_todo contra hr_actos   n300 0.0006069 contra 0.0005986  mejora -8.304e-06 [-1.75e-05, 8.943e-07] no daña
+  E: hr_todo contra hr_actos       n300 0.6514 contra 0.6538  mejora -0.002342 [-0.008956, 0.004272] no daña
+  domina: hr_ubica contra hr       n300 4800 contra 4868  mejora 67.84 [-180.7, 316.3] no daña
+  llega: hr_ubica contra hr        n300 1 contra 1  mejora 0 [0, 0] duda
+  falla_despues: hr_ubica contra hr n300 0.0004676 contra 0.0003572  mejora -0.0001103 [-0.0003547, 0.000134] duda
+  sostiene: hr_ubica contra hr     n300 0.9433 contra 0.9633  mejora -0.02 [-0.05826, 0.01826] duda
+  acierto_final: hr_ubica contra hr n300 0.9997 contra 0.9998  mejora -0.0001769 [-0.0004337, 7.99e-05] duda
+  retorno: hr_ubica contra hr      n300 -107.5 contra -103.8  mejora -3.681 [-7.855, 0.4929] no daña
+  sabe: hr_ubica contra hr         n300 0.9692 contra 0.96  mejora 0.009198 [-0.01466, 0.03306] no daña
+  sabe_azar: hr_ubica contra hr    n300 0.9999 contra 0.9999  mejora 0 [-0.0003546, 0.0003546] duda
+  gasto: hr_ubica contra hr        n300 0.0006069 contra 0.0005986  mejora -8.304e-06 [-1.75e-05, 8.943e-07] no daña
+  E: hr_ubica contra hr            n300 0.6514 contra 0.6538  mejora -0.002342 [-0.008956, 0.004272] no daña
+  domina: hr_nunca contra hr       n300 4800 contra 4868  mejora 67.84 [-180.7, 316.3] no daña
+  llega: hr_nunca contra hr        n300 1 contra 1  mejora 0 [0, 0] duda
+  falla_despues: hr_nunca contra hr n300 0.0004676 contra 0.0003572  mejora -0.0001103 [-0.0003547, 0.000134] duda
+  sostiene: hr_nunca contra hr     n300 0.9433 contra 0.9633  mejora -0.02 [-0.05826, 0.01826] duda
+  acierto_final: hr_nunca contra hr n300 0.9997 contra 0.9998  mejora -0.0001769 [-0.0004337, 7.99e-05] duda
+  retorno: hr_nunca contra hr      n300 -107.5 contra -103.8  mejora -3.681 [-7.855, 0.4929] no daña
+  sabe: hr_nunca contra hr         n300 0.9692 contra 0.96  mejora 0.009198 [-0.01466, 0.03306] no daña
+  sabe_azar: hr_nunca contra hr    n300 0.9999 contra 0.9999  mejora 0 [-0.0003546, 0.0003546] duda
+  gasto: hr_nunca contra hr        n300 0.0006069 contra 0.0005986  mejora -8.304e-06 [-1.75e-05, 8.943e-07] no daña
+  E: hr_nunca contra hr            n300 0.6514 contra 0.6538  mejora -0.002342 [-0.008956, 0.004272] no daña

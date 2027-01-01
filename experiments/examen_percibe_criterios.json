@@ -1,0 +1,18 @@
+{
+ "cuando": "2026-12-29, antes de correr ninguna vida con este examen en las semillas de abajo. Los exámenes de siempre de esas mismas semillas ya están leídos y publicados en el registro 6.43",
+ "que": "el examen de lo que sabe, corregido. La copia congelada no aprende, pero sigue anotando qué líneas del ojo se encienden juntas (examen_anota)",
+ "por_que": "desde la 0.6.0, al abrir una rama el marco olvida qué líneas se encendieron juntas y vuelve a anotarlas. La copia congelada abre ramas mientras busca, olvida y no vuelve a anotar, así que confunde el lugar de cada cosa: algo que a la red viva no le pasa. Anotar qué se ve a la vez es percibir y no cambia ningún peso",
+ "se_sabe": "en 40 semillas ya leídas de la familia del espejo, medidas aparte: Atrapar al final de las piezas juntas pasa de 0.509 a 0.778 y el de la 0.6.0 no cambia; el espejo, Pong y la secuencia no cambian. Y al probar el código, 12 semillas de diseño de la familia del espejo, 128300 a 128311: en la 0.6.0 no cambia ningún examen; en las juntas, Atrapar sube en 2 vidas (0.22 a 0.97 y 0.55 a 0.94) y baja en 1 (0.90 a 0.68). La corrección favorece entonces a la 0.7.0, y por eso se publican siempre las dos medidas",
+ "no_cambia": "la red viva. La opción existe solo en la copia que se examina. Cada vida se compara entera con la guardada, menos los exámenes: si una sola difiere en algo, se detiene",
+ "brazos": ["hr", "hr_todo"],
+ "mundos": ["familia", "familia_muda", "familia_espejo", "familia_espejo_vuelve", "secuencia"],
+ "semillas": "las mismas de version07_criterios.json, la primera tanda de cada mundo; todas",
+ "medidas": ["lo que sabe de cada juego al terminar la vida, por juego", "vidas con menos de 0.5 y con 0.8 o más en cada juego", "familia del espejo y la vuelta: vidas que saben los dos opuestos, 0.8 o más", "la vuelta: el examen al cerrar la tercera fase, y su correlación con volver_40"],
+ "estadistica": "pares de la misma semilla, IC del 97.5 %; juntas menos la 0.6.0 con el examen corregido, y corregido menos el de siempre dentro de cada brazo",
+ "se_decide": {
+  "readme": "lleva los valores del examen corregido, y dice que la copia sigue anotando. El registro lleva los dos",
+  "pong_en_la_vuelta": "con el examen de siempre pierde: 0.985 a 0.912, 23 de 200 vidas con menos de 0.5 contra 0. Si con el corregido el intervalo de la diferencia sigue entero por debajo de 0, la limitación queda, con el número corregido. Si no, se quita del README y en el registro queda dicho que la pérdida era del examen, con los dos números",
+  "otra_perdida": "cualquier pérdida demostrada que aparezca con el examen corregido se publica igual"
+ },
+ "miradas": "una, con los cinco mundos completos. No hay ampliación"
+}

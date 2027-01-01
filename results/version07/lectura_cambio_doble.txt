@@ -1,0 +1,47 @@
+## cambio_doble: hr_todo contra hr, vidas idénticas 0 de 60
+## cambia de actos 0.80 veces por vida, en 22 de 60
+## cambio_doble: hr_todo contra hr_actos, vidas idénticas 0 de 60
+## cambia de actos 0.80 veces por vida, en 22 de 60
+## cambio_doble: hr_actos contra hr, vidas idénticas 47 de 60
+## cambia de actos 0.63 veces por vida, en 16 de 60
+## cambio_doble
+  primera_40: hr_todo contra hr    n60 0.2488 contra 0.2179  mejora 0.03083 [0.001349, 0.06032] gana
+  cambio_40: hr_todo contra hr     n60 0.585 contra 0.575  mejora 0.01 [0.0008112, 0.01919] gana
+  cambio_final: hr_todo contra hr  n60 0.4705 contra 0.5129  mejora -0.04242 [-0.07316, -0.01167] duda
+  domina_cambio: hr_todo contra hr n60 2e+04 contra 2e+04  mejora 0 [0, 0] no daña
+  volver_40: hr_todo contra hr     n60 0.6996 contra 0.7742  mejora -0.07458 [-0.1408, -0.008349] duda
+  volver: hr_todo contra hr        n60 1047 contra 911  mejora -135.6 [-422.9, 151.7] duda
+  sabe_cambiado: hr_todo contra hr n60 0.5631 contra 0.53  mejora 0.03315 [0.006285, 0.06001] gana
+  sabe_propio: hr_todo contra hr   n60 0.9895 contra 0.9767  mejora 0.0128 [-0.01398, 0.03958] duda
+  primera_40: hr_todo contra hr, solo donde cambió n22 0.275 contra 0.2068  mejora 0.06818 [0.01243, 0.1239] gana
+  cambio_40: hr_todo contra hr, solo donde cambió n22 0.5602 contra 0.5625  mejora -0.002273 [-0.01477, 0.01023] no daña
+  cambio_final: hr_todo contra hr, solo donde cambió n22 0.4793 contra 0.5177  mejora -0.03841 [-0.09404, 0.01723] duda
+  domina_cambio: hr_todo contra hr, solo donde cambió n22 2e+04 contra 2e+04  mejora 0 [0, 0] no daña
+  volver_40: hr_todo contra hr, solo donde cambió n22 0.725 contra 0.825  mejora -0.1 [-0.2181, 0.01805] duda
+  volver: hr_todo contra hr, solo donde cambió n22 861.1 contra 750.3  mejora -110.9 [-456, 234.3] duda
+  sabe_cambiado: hr_todo contra hr, solo donde cambió n22 0.5501 contra 0.5318  mejora 0.01822 [-0.0208, 0.05724] no daña
+  sabe_propio: hr_todo contra hr, solo donde cambió n22 0.9791 contra 0.9777  mejora 0.001433 [-0.04973, 0.05259] duda
+  primera_40: hr_todo contra hr_actos n60 0.2488 contra 0.2179  mejora 0.03083 [0.001349, 0.06032] gana
+  cambio_40: hr_todo contra hr_actos n60 0.585 contra 0.575  mejora 0.01 [0.0008112, 0.01919] gana
+  cambio_final: hr_todo contra hr_actos n60 0.4705 contra 0.5124  mejora -0.04192 [-0.07288, -0.01096] duda
+  domina_cambio: hr_todo contra hr_actos n60 2e+04 contra 2e+04  mejora 0 [0, 0] no daña
+  volver_40: hr_todo contra hr_actos n60 0.6996 contra 0.7379  mejora -0.03833 [-0.1146, 0.03794] duda
+  volver: hr_todo contra hr_actos  n60 1047 contra 942.1  mejora -104.4 [-393.7, 184.9] duda
+  sabe_cambiado: hr_todo contra hr_actos n60 0.5631 contra 0.5208  mejora 0.04234 [0.01239, 0.07229] gana
+  sabe_propio: hr_todo contra hr_actos n60 0.9895 contra 0.9799  mejora 0.00961 [-0.01603, 0.03525] duda
+  primera_40: hr_actos contra hr   n60 0.2179 contra 0.2179  mejora 0 [0, 0] no daña
+  cambio_40: hr_actos contra hr    n60 0.575 contra 0.575  mejora 0 [0, 0] no daña
+  cambio_final: hr_actos contra hr n60 0.5124 contra 0.5129  mejora -0.0005 [-0.007537, 0.006537] no daña
+  domina_cambio: hr_actos contra hr n60 2e+04 contra 2e+04  mejora 0 [0, 0] no daña
+  volver_40: hr_actos contra hr    n60 0.7379 contra 0.7742  mejora -0.03625 [-0.07411, 0.001612] no daña
+  volver: hr_actos contra hr       n60 942.1 contra 911  mejora -31.2 [-179.5, 117.1] duda
+  sabe_cambiado: hr_actos contra hr n60 0.5208 contra 0.53  mejora -0.009197 [-0.0277, 0.00931] no daña
+  sabe_propio: hr_actos contra hr  n60 0.9799 contra 0.9767  mejora 0.003191 [-0.005011, 0.01139] no daña
+  primera_40: hr_actos contra hr, solo donde cambió n16 0.2406 contra 0.2406  mejora 0 [0, 0] no daña
+  cambio_40: hr_actos contra hr, solo donde cambió n16 0.5672 contra 0.5672  mejora 0 [0, 0] no daña
+  cambio_final: hr_actos contra hr, solo donde cambió n16 0.5169 contra 0.5188  mejora -0.001875 [-0.03111, 0.02736] no daña
+  domina_cambio: hr_actos contra hr, solo donde cambió n16 2e+04 contra 2e+04  mejora 0 [0, 0] no daña
+  volver_40: hr_actos contra hr, solo donde cambió n16 0.6625 contra 0.7984  mejora -0.1359 [-0.2744, 0.00255] duda
+  volver: hr_actos contra hr, solo donde cambió n16 1067 contra 950.1  mejora -117 [-730.2, 496.2] duda
+  sabe_cambiado: hr_actos contra hr, solo donde cambió n16 0.5228 contra 0.5576  mejora -0.03477 [-0.1093, 0.03973] duda
+  sabe_propio: hr_actos contra hr, solo donde cambió n16 0.9845 contra 0.9726  mejora 0.01197 [-0.02149, 0.04542] duda

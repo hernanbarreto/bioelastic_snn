@@ -1,99 +1,47 @@
 {
- "que_es": "Cómo se eligen las vidas de los videos de la 0.6.0 (figura 1 del README)",
- "fecha": "2026-12-28, antes de calcular ninguna mediana ni ninguna semilla, de correr ninguna vida y de mirar ningún cuadro. No se cambia después",
- "regla": "la vida de la 0.6.0 más cercana a la mediana de la medida del video. A igual distancia, la más cercana a la mediana de los pasos hasta dominar; si siguen iguales, la de número menor. La red de comparación vive esa misma semilla y sale lo que salga",
+ "que_es": "Cómo se eligen las vidas y los tramos de los videos de la 0.7.0 (figura 1 del README)",
+ "fecha": "2026-12-29, antes de calcular ninguna mediana ni elegir ninguna semilla de la 0.7.0, y antes de mirar ningún cuadro",
+ "regla": "la vida más cercana a la mediana de la medida del video, entre todas las de la tanda de confirmación, brazo hr_todo. A igual distancia, la más cercana a la mediana del desempate; si siguen iguales, la de número menor. No se cambia después de mirar, tampoco si la vida sale mejor o peor que la media: la leyenda da el valor de todas",
+ "tramos": "pasos seguidos, sin cortes ni placas, con los fallos que haya. La última etapa se llama Dominado solo si esa vida alcanza el criterio del juego; si no, Final de la vida",
+ "control": "la vida se corre otra vez y tiene que dar los números medidos, en W4 y en las secuencias intento por intento; si no, no hay video. Las medidas son las del brazo hr_todo y los videos se graban con la red por defecto: que coincidan comprueba también que son la misma",
  "videos": {
-  "montana": {
-   "de": "results/conjunta/escalon1/montana, hr (la 0.6.0) y v05 (la 0.5.0), 100 vidas",
-   "medida": "acierto_final: la fracción de intentos logrados en el último quinto de la vida",
-   "desempate": "domina: pasos hasta la primera racha de 10",
-   "se_ve": "las dos redes a la vez y con los mismos pasos: los primeros 600 y los últimos 2000 de la vida",
-   "proporcion_a_la_vista": "cuántas de las 100 vidas terminan llegando siempre, en cada red"
-  },
-  "no_olvidar": {
-   "de": "results/version06/secuencia, v06 (la 0.6.0) y v04 (la 0.4.0), 100 vidas",
-   "medida": "lo que sabe de CartPole después de los otros juegos (fase 3, copia congelada)",
-   "desempate": "pasos en dominar los cinco desafíos",
-   "se_ve": "las dos redes a la vez: lo último que hacen en cada juego nuevo (800 pasos en CartPole, 300 en cada Pong) y los primeros 2000 pasos al volver a CartPole",
-   "proporcion_a_la_vista": "en cuántas de las 100 vidas salen todos los primeros 10 intentos al volver, en cada red"
-  },
-  "pong": {
-   "de": "results/conjunta/escalon1/pong, hr (la 0.6.0), 200 vidas",
-   "medida": "nivel: el que alcanza en el mundo que evoluciona",
-   "desempate": "domina: pasos hasta la primera racha de 60, con la dificultad fija",
-   "se_ve": "los primeros 8 intentos, los últimos 10 con la dificultad fija y el intento con que sube cada nivel",
-   "proporcion_a_la_vista": "el nivel medio de las 200 vidas, y en cuántas termina sin fallar con la dificultad fija"
-  }
- },
- "control": "la vida grabada tiene que dar los mismos números que la medida, en las dos redes; si no, no hay video",
- "enmienda_1": {
-  "cuando": "2026-12-28, después de ver el video de MountainCar con los tramos de arriba y antes de mirar qué pasa en el tramo nuevo",
-  "que_cambia": "solo los tramos de MountainCar: los primeros 600 pasos y los 2000 que siguen al paso 20 000, un quinto de la vida. Sale el tramo final. La vida, 126350, y la regla que la eligió no cambian",
-  "por_que": "la vida elegida es una de las 8 de 100 en que la 0.5.0 también termina llegando siempre: en los últimos 2000 pasos las dos llegan en todos los intentos, 16 de 16 y 14 de 14, y lo que las separa ahí no se ve. En esa vida la 0.6.0 lo domina a los 9 350 pasos y la 0.5.0 a los 69 962",
-  "se_dice": "el cierre dice a los cuántos pasos lo dominó cada una, que la 0.5.0 también lo aprendió en esta vida, y en cuántas de las 100 termina llegando siempre cada una. Lo que pase en el tramo sale igual, también si la 0.6.0 falla"
- },
- "enmienda_2": {
-  "cuando": "2026-12-28, después de ver los videos comparativos",
-  "que_cambia": "los videos del README muestran solo la versión vigente, sin otra red al lado, con texto científico. Las vidas son las mismas, elegidas con la misma regla: MountainCar 126350, secuencia 128074 y Pong 126585. Los comparativos quedan para el registro",
-  "montana": "tres tramos: los primeros 600 pasos, los 2000 que siguen al 20 000 y los últimos 2000. El último ya se había visto en la primera versión: 16 aciertos de 16",
-  "no_olvidar": "los mismos cuatro tramos, solo la 0.6.0",
-  "pong": "los mismos intentos, con otro texto",
-  "proporciones": "se informan sobre todas las vidas de la prueba, también cuando la que se ve sale mejor o peor"
- },
- "enmienda_3": {
-  "cuando": "2026-12-28, antes de mirar ninguno de estos tramos, salvo los últimos 2000 pasos de MountainCar y los primeros 2000 del regreso a CartPole, ya vistos",
-  "que_cambia": "los videos no llevan láminas ni pausas: acción continua, etapas cortas al principio y la mayor parte ya dominado. Las vidas ya elegidas no cambian. Se suma Acrobot. Cada tramo es de pasos seguidos y sale lo que haya, también los fallos",
-  "montana": {
-   "velocidad": 3,
+  "mountaincar": {
+   "de": "results/version07/montana",
+   "medida": "acierto en el último quinto de la vida",
+   "desempate": "pasos hasta el criterio",
+   "velocidad": "×3",
    "tramos": [
     [
      "Inicio",
-     "pasos 0 a 400"
+     "los primeros 400"
     ],
     [
      "Aprendizaje",
-     "400 pasos desde la mitad de los que tarda en alcanzar el criterio"
+     "400 desde la mitad de los que tarda en alcanzar el criterio"
     ],
     [
      "Dominado",
-     "los últimos 4000 de la vida"
-    ]
-   ]
-  },
-  "acrobot": {
-   "de": "results/conjunta/escalon1/acrobot, hr, 100 vidas",
-   "medida": "retorno: la media de los últimos 100 episodios",
-   "desempate": "domina",
-   "velocidad": 3,
-   "tramos": [
-    [
-     "Inicio",
-     "pasos 0 a 250"
-    ],
-    [
-     "Aprendizaje",
-     "250 pasos desde la mitad de los que tarda en alcanzar el criterio"
-    ],
-    [
-     "Dominado",
-     "los últimos 2000 de la vida"
+     "los últimos 4 000"
     ]
    ]
   },
   "pong": {
-   "velocidad": 2,
+   "de": "results/version07/pong",
+   "medida": "nivel que alcanza con dificultad creciente",
+   "desempate": "pasos hasta el criterio",
+   "velocidad": "×2",
    "tramos": [
     [
      "Inicio",
-     "pasos 0 a 300"
+     "los primeros 300"
     ],
     [
      "Aprendizaje",
-     "300 pasos desde la mitad de los que tarda en alcanzar el criterio"
+     "300 desde la mitad de los que tarda en alcanzar el criterio"
     ],
     [
-     "Dominado, dificultad fija",
-     "los 1500 anteriores al 50 000"
+     "Dominado",
+     "los 1 500 anteriores al 50 000, con dificultad fija"
     ],
     [
      "Dificultad creciente, niveles 4, 8 y 12",
@@ -101,12 +49,55 @@
     ],
     [
      "Dificultad creciente, nivel final",
-     "los últimos 400 de la vida"
+     "los últimos 400"
     ]
    ]
   },
-  "no_olvidar": {
-   "velocidad": 2,
+  "cartpole": {
+   "de": "results/version07/carro",
+   "medida": "acierto en el último quinto de la vida",
+   "desempate": "pasos hasta el criterio",
+   "velocidad": "×2",
+   "tramos": [
+    [
+     "Inicio",
+     "los primeros 300"
+    ],
+    [
+     "Aprendizaje",
+     "300 desde la mitad de los que tarda en alcanzar el criterio"
+    ],
+    [
+     "Dominado",
+     "los últimos 4 000"
+    ]
+   ]
+  },
+  "acrobot": {
+   "de": "results/version07/acrobot",
+   "medida": "retorno medio de los últimos 100 episodios",
+   "desempate": "pasos hasta el criterio",
+   "velocidad": "×3",
+   "tramos": [
+    [
+     "Inicio",
+     "los primeros 250"
+    ],
+    [
+     "Aprendizaje",
+     "250 desde la mitad de los que tarda en alcanzar el criterio"
+    ],
+    [
+     "Dominado",
+     "los últimos 2 000"
+    ]
+   ]
+  },
+  "retencion": {
+   "de": "results/version07/secuencia",
+   "medida": "lo que sabe de CartPole, congelada, después de los dos Pong",
+   "desempate": "pasos en dominar los cinco desafíos",
+   "velocidad": "×2",
    "tramos": [
     [
      "CartPole, inicio",
@@ -114,7 +105,7 @@
     ],
     [
      "CartPole, dominado",
-     "los últimos 1000 de la tarea 1"
+     "los últimos 1 000 de la tarea 1"
     ],
     [
      "Pong",
@@ -126,44 +117,19 @@
     ],
     [
      "Regreso a CartPole",
-     "los primeros 3000 de la tarea 4"
-    ]
-   ]
-  }
- },
- "enmienda_4": {
-  "cuando": "2026-12-28, antes de elegir y de mirar ninguna de estas vidas",
-  "que_agrega": "los demás juegos, con la misma regla: la vida más cercana a la mediana de la medida, después la más cercana a la mediana del desempate, después la semilla menor. Tramos de pasos seguidos, con los fallos que haya",
-  "rotulo": "la última etapa se llama Dominado si esa vida alcanza el criterio, y Final de la vida si no",
-  "carro": {
-   "de": "results/conjunta/escalon1/carro, hr, 100 vidas",
-   "medida": "acierto_final",
-   "desempate": "domina",
-   "velocidad": "×2",
-   "tramos": [
-    [
-     "Inicio",
-     "pasos 0 a 300"
-    ],
-    [
-     "Aprendizaje",
-     "300 desde la mitad de los que tarda en alcanzar el criterio"
-    ],
-    [
-     "Dominado",
-     "los últimos 4000"
+     "los primeros 3 000 de la tarea 4"
     ]
    ]
   },
   "atrapar": {
-   "de": "results/conjunta/escalon1/atrapar, hr, 100 vidas",
-   "medida": "acierto_final",
-   "desempate": "domina",
+   "de": "results/version07/atrapar",
+   "medida": "acierto en el último quinto de la vida",
+   "desempate": "pasos hasta el criterio",
    "velocidad": "10 pasos por segundo",
    "tramos": [
     [
      "Inicio",
-     "pasos 0 a 45"
+     "los primeros 45"
     ],
     [
      "Aprendizaje",
@@ -175,30 +141,10 @@
     ]
    ]
   },
-  "montana_lenta": {
-   "de": "results/conjunta/escalon1/montana_lenta, hr, 40 vidas",
-   "medida": "acierto_final",
-   "desempate": "domina",
-   "velocidad": "×3",
-   "tramos": [
-    [
-     "Inicio",
-     "pasos 0 a 1600"
-    ],
-    [
-     "Aprendizaje",
-     "1600 desde la mitad de los que tarda en alcanzar el criterio"
-    ],
-    [
-     "Dominado",
-     "los últimos 16 000"
-    ]
-   ]
-  },
   "familias": {
-   "de": "results/conjunta/escalon1/familia_muda, hr, 200 vidas",
-   "medida": "domina: pasos en dominar los tres",
-   "desempate": "tercero",
+   "de": "results/version07/familia_muda",
+   "medida": "pasos en dominar los tres juegos",
+   "desempate": "pasos en dominar el tercero",
    "velocidad": "Atrapar, 10 pasos por segundo; los otros, ×2",
    "tramos": [
     [
@@ -215,7 +161,7 @@
     ],
     [
      "CartPole, dominado",
-     "los últimos 1600"
+     "los últimos 1 600"
     ],
     [
      "Pong, inicio",
@@ -228,37 +174,78 @@
    ]
   },
   "espejo": {
-   "de": "results/version06/espejo, v06, 100 vidas",
-   "medida": "pasos en dominar el contrario",
-   "desempate": "pasos en dominar los tres",
+   "de": "results/version07/cambio_espejo",
+   "medida": "acierto en los primeros 40 intentos después de que los controles se inviertan",
+   "desempate": "acierto en los primeros 40 al volver, y después pasos en dominar el juego invertido",
    "velocidad": "10 pasos por segundo",
    "tramos": [
     [
      "Atrapar, dominado",
-     "los últimos 120"
+     "los últimos 90"
     ],
     [
-     "Controles invertidos, inicio",
-     "los primeros 90"
+     "Controles invertidos",
+     "los primeros 225, desde el paso en que cambian"
     ],
     [
-     "Controles invertidos, dominado",
-     "los últimos 150"
-    ],
-    [
-     "Regreso, inicio",
-     "los primeros 90"
-    ],
-    [
-     "Regreso, dominado",
-     "los últimos 120"
+     "Controles de vuelta",
+     "los primeros 225, desde el paso en que vuelven"
     ]
    ]
   },
-  "calle": {
-   "de": "results/conjunta/escalon1/calle, hr, 100 vidas",
-   "medida": "domina: pasos en dominar Pong con las reglas cambiadas",
-   "desempate": "volver",
+  "elegir": {
+   "de": "results/version07/elegir",
+   "vida": "la que vivió Atrapar, después Esquivar, que se ve igual y pide lo contrario, y llega a Atrapar en líneas nuevas",
+   "medida": "acierto en los primeros 100 intentos del juego nuevo",
+   "desempate": "pasos en dominarlo",
+   "velocidad": "10 pasos por segundo",
+   "tramos": [
+    [
+     "Atrapar, dominado",
+     "los últimos 90"
+    ],
+    [
+     "Esquivar, dominado",
+     "los últimos 90"
+    ],
+    [
+     "Atrapar, líneas nuevas",
+     "los primeros 270"
+    ],
+    [
+     "Atrapar, líneas nuevas, dominado",
+     "los últimos 135"
+    ]
+   ]
+  },
+  "vuelta": {
+   "de": "results/version07/familia_espejo_vuelve",
+   "medida": "acierto en los primeros 40 intentos al volver a Atrapar con la red viva",
+   "desempate": "acierto en los primeros 40 la primera vez, y después pasos en dominar los tres juegos",
+   "velocidad": "Atrapar, 10 pasos por segundo; Pong, ×2",
+   "tramos": [
+    [
+     "Atrapar, dominado",
+     "los últimos 90"
+    ],
+    [
+     "Su contrario, dominado",
+     "los últimos 90"
+    ],
+    [
+     "Pong, dominado",
+     "los últimos 360"
+    ],
+    [
+     "Regreso a Atrapar",
+     "los primeros 360"
+    ]
+   ]
+  },
+  "reglas": {
+   "de": "results/version07/calle",
+   "medida": "pasos en dominar Pong con las reglas cambiadas",
+   "desempate": "pasos en volver a dominar el original",
    "velocidad": "×2",
    "tramos": [
     [
@@ -282,64 +269,60 @@
      "los últimos 600"
     ]
    ]
-  }
- },
- "enmienda_5": {
-  "cuando": "2026-12-28, antes de correr las vidas de Breakout, buscar y esquivar, y antes de elegir y de mirar la de W4",
-  "rotulo": "igual que en la enmienda 4: Dominado solo si esa vida alcanza el criterio; si no, Final de la vida. En Breakout se cuentan ladrillos rotos y pelotas perdidas",
-  "esquivar": {
-   "de": "bancos060_criterios.json, esquivar, 100 vidas",
-   "medida": "acierto en el último quinto",
-   "desempate": "pasos hasta el criterio",
-   "velocidad": "10 pasos por segundo",
-   "tramos": [
-    [
-     "Inicio",
-     "pasos 0 a 45"
-    ],
-    [
-     "Aprendizaje",
-     "45 desde la mitad de los que tarda en alcanzar el criterio, o desde la mitad de la vida si no lo alcanza"
-    ],
-    [
-     "Dominado",
-     "los últimos 450"
-    ]
-   ]
   },
-  "buscar": {
-   "de": "bancos060_criterios.json, buscar, 100 vidas",
-   "medida": "acierto en el último quinto",
-   "desempate": "pasos hasta el criterio",
-   "velocidad": "10 pasos por segundo",
+  "w4": {
+   "de": "results/version07/w4_largo",
+   "medida": "acierto al anticipar",
+   "desempate": "acierto con reglas nunca vistas",
+   "velocidad": "10 pasos por segundo en los extremos y 750 en la vida completa",
    "tramos": [
     [
-     "Inicio",
-     "pasos 0 a 45"
+     "Primeros pasos",
+     "los primeros 60"
     ],
     [
-     "Aprendizaje",
-     "45 desde la mitad de los que tarda en alcanzar el criterio, o desde la mitad de la vida si no lo alcanza"
+     "Vida completa",
+     "todos: energía, acierto de las últimas 200 anticipaciones, estación y cada cambio de reglas"
     ],
     [
-     "Dominado",
-     "los últimos 450"
+     "Final de la vida",
+     "los últimos 100"
     ]
    ]
   },
   "breakout": {
-   "de": "bancos060_criterios.json, breakout, 30 vidas",
+   "de": "results/version07/bancos/breakout",
    "medida": "ladrillos por episodio, media de los últimos 100",
    "desempate": "pasos hasta el criterio",
    "velocidad": "10 pasos por segundo",
    "tramos": [
     [
      "Inicio",
-     "pasos 0 a 60"
+     "los primeros 60"
     ],
     [
      "Aprendizaje",
-     "60 desde la mitad de los que tarda en alcanzar el criterio, o desde la mitad de la vida si no lo alcanza"
+     "60 desde la mitad de los que tarda en alcanzar el criterio"
+    ],
+    [
+     "Final de la vida",
+     "los últimos 450. No se llama Dominado: el criterio son 3 ladrillos de 30"
+    ]
+   ]
+  },
+  "buscar": {
+   "de": "results/version07/bancos/buscar",
+   "medida": "acierto en el último quinto de la vida",
+   "desempate": "pasos hasta el criterio",
+   "velocidad": "10 pasos por segundo",
+   "tramos": [
+    [
+     "Inicio",
+     "los primeros 45"
+    ],
+    [
+     "Aprendizaje",
+     "45 desde la mitad de los que tarda en alcanzar el criterio"
     ],
     [
      "Dominado",
@@ -347,30 +330,26 @@
     ]
    ]
   },
-  "w4": {
-   "de": "results/conjunta/escalon1/w4, hr, 6000 vidas",
-   "medida": "anticipacion",
-   "desempate": "reglas_nuevas",
-   "se_cuenta": "anticipar bien o mal el próximo símbolo de la fuente que atiende, cuando esa fuente sigue una regla",
+  "esquivar": {
+   "de": "results/version07/bancos/esquivar",
+   "medida": "acierto en el último quinto de la vida",
+   "desempate": "pasos hasta el criterio",
+   "velocidad": "10 pasos por segundo",
    "tramos": [
     [
-     "Primeros pasos",
-     "0 a 60, a 10 por segundo"
+     "Inicio",
+     "los primeros 45"
     ],
     [
-     "Vida completa",
-     "los 30 000, a 750 por segundo: energía, acierto de las últimas 200 anticipaciones, estación y cada cambio de reglas, marcado como nuevo o como regreso"
+     "Aprendizaje",
+     "45 desde la mitad de los que tarda en alcanzar el criterio"
     ],
     [
-     "Final de la vida",
-     "los últimos 100, a 10 por segundo"
+     "Dominado",
+     "los últimos 450"
     ]
    ]
   }
  },
- "enmienda_6": {
-  "cuando": "2026-12-29, después de medir y de mirar el video",
-  "que_cambia": "en Breakout la última etapa se rotula Final de la vida. La vida y los tramos son los mismos",
-  "por_que": "las 30 vidas pasan el criterio de 3 ladrillos por episodio, pero la media es 8.6 de los 30 del muro: Dominado afirma más de lo medido"
- }
+ "cambio_de_nombre": "2026-12-31: «controles» pasa a llamarse «espejo», y sale MountainCar lento, que no se mide con la 0.7.0. Ninguna regla ni ningún tramo cambia"
 }

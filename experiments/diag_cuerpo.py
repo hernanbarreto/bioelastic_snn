@@ -50,6 +50,8 @@ V.X.CONDICIONES.update(
     cu_noci=con_s("cu_ZL", cierra=False), cu_nods=con_s("cu_ZL", descansa=False), cu_noll=con_s("cu_ZL", llena=False), cu_nova=con_s("cu_ZL", vara=False), cu_nome=con_s("cu_ZL", mejorando=False),
     cu_noya=con_s("cu_ZL", ya=False), cu_nore={**V.X.CONDICIONES["cu_ZL"], "reparte_sabe": False})
 V.X.CONDICIONES.update(cu_ZR=con_r("cu_Z", repetido=True), cu_ZRm=con_r("cu_Z", repetido=True, mide=False, mira=False), cu_ZRt=con_r("cu_Z", repetido=True, termina=False))      # una sola vista no deshace un cambio
+# las tres piezas que esperaban al candidato: notar el cambio por lo que se movió, avisar si algo le sale más barato, y buscar algo mejor donde ya sabe
+V.X.CONDICIONES.update(cu_ZLm=con_r("cu_ZL", mueve=True), cu_ZLa=con_r("cu_ZL", ahorra=True), cu_ZLb=con_r("cu_ZL", ahorra=True, busca=1000), cu_ZLmb=con_r("cu_ZL", mueve=True, ahorra=True, busca=1000))
 VIVA = "familia_espejo_viva"                             # la familia del espejo, y al final vuelven Atrapar y Pong con la red viva
 SAL = Path(V.X.RAIZ) / "results" / "cuerpo"
 ALTERNA = "alterna"                                    # dos cuerpos que se turnan: Atrapar derecho e invertido, tres veces cada uno

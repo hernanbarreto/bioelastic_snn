@@ -59,6 +59,8 @@ def correr(m: str, S, B, sal: Path = SALIDA) -> None:
         X.SALIDA = sal
         X.correr(m, B, S, criterios(m))
     else:
+        if m == "un_eje":                                               # dos ejes: el peso del marco se reparte
+            A.brazo = A.J.brazo = lambda c: {**X.CONDICIONES[c], "marco": X.CONDICIONES[c]["marco"] / 2}
         for s in S:
             for c in B:
                 f = sal / m / c / f"s{s}.json"
@@ -93,7 +95,9 @@ def medidas(m: str, V: dict) -> dict:
         e = lambda r, j: float(r["fases"][2]["sabe"][j]["acierto"])  # noqa: E731
         una = {"volver_40": lambda r: n(r, 3, 40), "volver_10": lambda r: n(r, 3, 10), "primera_40": lambda r: n(r, 0, 40), "vuelve_sabiendo": lambda r: float(n(r, 3, 40) >= 0.8),
                "volver_menos_primera": lambda r: n(r, 3, 40) - n(r, 0, 40), "examen_atrapar": lambda r: e(r, "atrapar mudo"), "examen_espejo": lambda r: e(r, "atrapar espejo mudo")}
-        return {k: ({s: g(r) for s, r in V.items()}, 1, k != "volver_menos_primera") for k, g in una.items()}
+        out = {k: ({s: g(r) for s, r in V.items()}, 1, k != "volver_menos_primera") for k, g in una.items()}
+        # lo que sabe de cada juego al terminar la vida, como en los demás guiones: la primera lectura no lo traía
+        return {**out, **{f"sabe_al_final_{n}": ({s: r["sabe_final"][n]["acierto"] for s, r in V.items()}, 1, True) for n in next(iter(V.values()))["sabe_final"]}}
     if m in GUIONES:
         out = T.medidas(m, V, EN.criterios(m)[1])
         if m == "calle" or m.startswith("quietud"):
@@ -103,7 +107,7 @@ def medidas(m: str, V: dict) -> dict:
             D = {s: L.medir_desafios("desafios", r) for s, r in V.items()}
             out.update({k: ({s: d[k] for s, d in D.items()}, g, p) for k, g, p in (("domina", -1, False), ("visitas", 1, True), ("sostiene", 1, True))})
         # cada juego por separado: el promedio tapa el que se olvidó
-        out.update({f"sabe_al_final_{n}": ({s: r["sabe_final"][n]["acierto"] for s, r in V.items()}, 1, True) for n in next(iter(V.values()))["sabe_final"]})
+        out.update({f"sabe_al_final_{n}": ({s: r["sabe_final"][n]["acierto"] for s, r in V.items()}, 1, True) for n in next(iter(V.values())).get("sabe_final", ())})                # las quietudes no llevan examen
         return out
     ks = [k for k, v in next(iter(V.values())).items() if k not in ("cambios", "tanteos") and isinstance(v, (int, float))]
     return {k: ({s: float(r[k]) for s, r in V.items()}, -1 if k in MENOS else 1, k in PROPORCION or k.startswith("sabe_")) for k in ks}

@@ -326,7 +326,8 @@
   "seis_mil": [
    150000,
    156000
-  ]
+  ],
+  "reserva_de_semillas": "2026-12-29: 150000 a 155999 no se usan: las 100 vidas de w4 salieron idénticas en los cinco brazos. Si hiciera falta, se saltean 153000 a 153999, que se corrieron en otra línea"
  },
  "decide": {
   "regla": "regla 13: el balance de la vida entera contra hr. Una pérdida demostrada en cualquier otro mundo se informa con su tamaño y se pesa contra lo que gana; no deja afuera por sí sola",
@@ -444,6 +445,12 @@
   "que": "la 0.7.0 reparte el peso del marco entre los ejes: 6 sobre la cantidad de ejes, en lugar de 6 en cada uno (agent/marco-ejes, confirmado aparte con 200 pares). un_eje tiene dos ejes y se corre con el peso repartido en todos los brazos",
   "los_demas": "tienen un solo eje: 6 / 1 es lo de antes, y no cambian. Se comprueba con vidas idénticas antes de correr un_eje",
   "sigue_igual": "semillas, brazos, medidas y regla",
-  "espera": true
+  "espera": false,
+  "como": "los brazos están escritos enteros, con marco = 6; en un_eje se les pone marco = 6 / 2 = 3 a los tres (exp_version07.py, un_eje). Es lo que hace el default nuevo (agent/marco-ejes, 1244c4f7), que solo cambia ese valor: con un eje es 6 / 1 y los demás mundos no cambian"
+ },
+ "orden_nuevo": {
+  "cuando": "2026-12-29, con w4, elegir, los permutados, las tres familias, la secuencia y pong ya leídos, acrobot corriendo sin leer, y ninguna vida de w4_largo ni de la vuelta corrida",
+  "que": "w4_largo corre ya, en paralelo. Después de acrobot van la vuelta a Atrapar y la ampliación de cambio_par, y recién ahí los demás mundos en el orden de antes",
+  "por_que": "W4 es lo único que frena solo, y conviene saberlo primero. Cambia el orden y no lo que se mide: semillas, brazos, medidas y reglas son las mismas"
  }
 }

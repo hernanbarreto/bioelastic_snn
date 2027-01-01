@@ -52,7 +52,7 @@ con la tasa 0.1, sin modos). Desde la versión 0.3.0 duerme: el sueño de episod
 SUENO_DEFECTO), que gana en los tres bancos y no daña W4 ni Pong. Desde la versión 0.4.0 la vuelta del error aprende (retro=0.0), la
 red explora cuando nada de lo que pasa enseña (explorar, silencio y sustento) y la tasa es 0.1 (README 6.35 y 6.37). Desde la versión 0.5.0 es la red
 entera (README 6.41; `resolver`): guarda lo que alcanza en ramas, suelta el hábito que pierde, ubica lo que ve por el efecto de sus actos si el cuerpo
-dice cuáles se oponen, y repasa despierta en lugar de dormir. Con **DEFECTO_050 es el default 0.5.0, y con **DEFECTO_040 el 0.4.0; **DEFECTO_030 el 0.3.0, y sumando sueno=None el 0.2.0, bit a bit. Es el cerebro por defecto del agente.
+dice cuáles se oponen, y repasa despierta en lugar de dormir. Con **DEFECTO_060 es el default 0.6.0, con **DEFECTO_050 el 0.5.0, y con **DEFECTO_040 el 0.4.0; **DEFECTO_030 el 0.3.0, y sumando sueno=None el 0.2.0, bit a bit. Es el cerebro por defecto del agente.
 
 Proyección ortogonal hebbiana (etapa 5, segunda prueba; proyeccion.py): con proyeccion = tau > 0, cada
 capa plástica tiene un circuito lateral que aprende con la regla hebbiana generalizada el subespacio de
@@ -298,8 +298,26 @@ REPASO_DEFECTO = {**SUENO_DEFECTO, "goteo": True}
 AUREA = 0.6180339887498949       # la parte áurea: ver parejo
 HORIZONTE_Y_REPASO = {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0, "separa": True}
 
+# lo que la 0.7.0 le suma (registro 6.43): el mapa, que es la onda que acomoda el marco, averiguar a dónde lleva cada acto, probar por turnos en lo que no reconoce y notar lo que
+# nunca vio; y notar que los actos hacen otra cosa. Las tres primeras piden marco, y la última, un marco por rama: donde el cuerpo no dice qué actos se oponen no existen
+MAPA_Y_ACTOS = {"marco_onda": 8, "averigua": 12.0, "turnos": "nuevo", "nunca_visto": True, "actos": True}
+DE_RAMAS = ("separa", "turnos", "nunca_visto", "actos")
+
+# examinarse antes de darse por sabida, repartir el azar cuando ya sabe y descansar después de aprobar (registro 6.44 y 6.45). El interruptor del default es CON_EXAMEN; en una red
+# suelta, examen=True (las tres piezas), "solo" (nada más que examinarse con la reserva llena) o False
+# "mapa": las tres piezas y, si el cuerpo tiene actos opuestos, que cada rama recuerde con qué mapas anduvo y que el final de un intento no se lea como
+# efecto de un acto (registro 6.46). "antes": además se examina aunque todavía mejore y sin esperar los 10 fallos del bloque. "todo": además, juntar sin fallar
+# lo que pide la vara de siempre durante el examen es aprobar, y si no conoce nada de lo que ve prueba las ramas que alguna vez lo vieron
+_TRES = {"examina": True, "llena": True, "descansa": True}
+EXAMEN = {True: _TRES, "solo": {"examina": True, "llena": True}, "mapa": _TRES, "antes": {**_TRES, "mejorando": True, "ya": True},
+          "todo": {**_TRES, "mejorando": True, "ya": True, "cierra": True}, False: {}}
+DEL_MAPA = {"mapas": True, "termina": True}
+CON_EXAMEN = False
+
+# con estos argumentos la red es la del default 0.6.0, bit a bit, con un eje o ninguno. Con dos o más, además marco = 6 y marco_ejes: la 0.6.0 no repartía el peso entre los ejes
+DEFECTO_060 = {"marco_onda": 0, "averigua": 0.0, "turnos": False, "nunca_visto": False, "actos": False, "examen": False}
 # con estos argumentos la red es la del default 0.5.0, bit a bit
-DEFECTO_050 = {"horizonte": 0.0, "consecuencia": False, "rastro": 0.0, "separa": False}
+DEFECTO_050 = {**DEFECTO_060, "horizonte": 0.0, "consecuencia": False, "rastro": 0.0, "separa": False}
 # lo que la versión 0.5.0 cambió (README 6.41): con estos argumentos la red es la del default 0.4.0, bit a bit; sin ramas, el sueño vuelve solo
 DEFECTO_040 = {"suficiencia": None, "ramas": 0, "soltar": 0.0, "marco": 0.0}
 # lo que la versión 0.4.0 cambió (README 6.37): con estos argumentos la red es la del default 0.3.0, bit a bit
@@ -380,7 +398,7 @@ SIN_RECUERDOS = ("consolidacion", "repaso", "lee_anticipo", "proyeccion", "rala"
 
 def resolver(c: dict) -> dict:
     """Los argumentos con cada "defecto" resuelto. La red entera (README 6.41) va junta: suficiencia, ramas, repaso repartido, soltar y marco se
-    encienden si no se dijo nada de la suficiencia ni de las ramas y las demás piezas lo permiten, y con ellas lo de la 0.6.0 (6.43). Quien pide una sola, o una pieza con la que no se
+    encienden si no se dijo nada de la suficiencia ni de las ramas y las demás piezas lo permiten, y con ellas lo de la 0.6.0 y la 0.7.0 (6.43). Quien pide una sola, o una pieza con la que no se
     combinan, tiene la red de siempre: lo que falta queda apagado y duerme. El marco, además, pide que el cuerpo diga qué actos se oponen."""
     c = dict(c)
     sin, su = c.get("sin", ()), c.get("sueno", "defecto")
@@ -390,20 +408,30 @@ def resolver(c: dict) -> dict:
               and "reactivacion" not in sin and not any(c.get(k) for k in SIN_RECUERDOS)
               and (su == "defecto" or not su or ((su.get("goteo") or su.get("hasta_ramas")) and not su.get("reposo")))
               and (marco == "defecto" or not marco or bool(ejes)))
-    por = {"suficiencia": (dict(SUFICIENCIA), None), "ramas": (dict(RECUERDOS), 0), "sueno": (dict(REPASO_DEFECTO), SUENO_DEFECTO),
+    examen = c.pop("examen", "defecto")
+    examen = (CON_EXAMEN if examen == "defecto" else examen) if entera else False
+    if c.get("reparte_sabe", "defecto") == "defecto":
+        c["reparte_sabe"] = examen not in ("solo", False)
+    por = {"suficiencia": ({**SUFICIENCIA, **EXAMEN[examen]}, None), "ramas": (dict(RECUERDOS), 0), "sueno": (dict(REPASO_DEFECTO), SUENO_DEFECTO),
            "soltar_por": ("siempre" if c.get("soltar", "defecto") == "defecto" else "anticipo", "anticipo"), "soltar": (SOLTAR, 0.0),
-           "marco": (MARCO if ejes else 0.0, 0.0)}
+           "marco": (MARCO / len(ejes) if ejes else 0.0, 0.0)}           # con más ejes no pesa más: se reparte (marco_reparte_criterios.json)
     for k, (si, no) in por.items():
         if c.get(k, "defecto") == "defecto":
             c[k] = si if entera else no
     if c.get("marco_rama", "defecto") == "defecto":
         c["marco_rama"] = bool(entera and c["marco"] and ejes)
-    for k, no in {**DEFECTO_050, "separa": None}.items():
-        if c.get(k, "defecto") == "defecto":
-            c[k] = HORIZONTE_Y_REPASO[k] if entera else no
-    separa = c.pop("separa")                    # es de las ramas; None: lo que ellas digan
-    if separa is not None and isinstance(c["ramas"], dict):
-        c["ramas"] = {k: v for k, v in c["ramas"].items() if k != "separa"} | ({"separa": True} if separa else {})
+    piden = {"marco_onda": c["marco"], "averigua": c["marco"], "actos": c["marco_rama"]}
+    for k, no in {**DEFECTO_050, **dict.fromkeys(DE_RAMAS)}.items():
+        if k != "examen" and c.get(k, "defecto") == "defecto":
+            c[k] = {**HORIZONTE_Y_REPASO, **MAPA_Y_ACTOS}[k] if entera and piden.get(k, True) else no
+    for k in DE_RAMAS:                          # son de las ramas; None: lo que ellas digan
+        v = c.pop(k)
+        if v is not None and isinstance(c["ramas"], dict):
+            c["ramas"] = {q: w for q, w in c["ramas"].items() if q != k} | ({k: v} if v else {})
+    if examen in ("mapa", "antes", "todo") and isinstance(c["ramas"], dict) and c["ramas"].get("actos"):
+        c["ramas"] = {**c["ramas"], **DEL_MAPA}
+    if examen == "todo" and isinstance(c["ramas"], dict) and c["ramas"].get("nunca_visto"):
+        c["ramas"] = {**c["ramas"], "vieron": True}
     c["logro"] = dict(c["logro"]) if c.get("logro") else None
     return c
 
@@ -437,11 +465,12 @@ class CerebroTasas(AprendizTresFactores):
                  ramas: int | dict | str = "defecto", profundidad: dict | None = None,
                  retro: float | None = 0.0, sin=(), lee_anticipo: float | dict = 0.0, soltar: float | str = "defecto", tau_soltar: float = 500.0,
                  marco: float | str = "defecto", eta_marco: float = 0.3, marco_azar: bool = False,
-                 soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto", marco_onda: int = 0, averigua: float = 0.0,
+                 soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto", marco_onda: int | str = "defecto", averigua: float | str = "defecto",
                  horizonte: float | str = "defecto", recorte: float = 5.0,
                  consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
-                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", cuida: bool = False, reparte: bool = False, reparte_sabe: bool = False, parejo: bool = False,
-                 logro: dict | None = None, separa: bool | str = "defecto"):
+                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", cuida: bool = False, reparte: bool = False,
+                 reparte_sabe: bool | str = "defecto", parejo: bool = False, logro: dict | None = None, separa: bool | str = "defecto", turnos: bool | str = "defecto",
+                 nunca_visto: bool | str = "defecto", actos: bool | str = "defecto", examen: bool | str = "defecto"):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -450,10 +479,12 @@ class CerebroTasas(AprendizTresFactores):
                           lee_anticipo=lee_anticipo, proyeccion=proyeccion, rala=rala, tercer_factor=tercer_factor, prospectiva=prospectiva,
                           curiosidad=curiosidad, desconocido=desconocido, bajo_consumo=bajo_consumo, compuerta_accion=compuerta_accion, soltar=soltar,
                           soltar_por=soltar_por, marco=marco, marco_ejes=marco_ejes, marco_rama=marco_rama, horizonte=horizonte,
-                          consecuencia=consecuencia, rastro=rastro, logro=logro, separa=separa))
+                          consecuencia=consecuencia, rastro=rastro, logro=logro, separa=separa, marco_onda=marco_onda, averigua=averigua,
+                          turnos=turnos, nunca_visto=nunca_visto, actos=actos, examen=examen, reparte_sabe=reparte_sabe))
+        reparte_sabe = c["reparte_sabe"]
         suficiencia, ramas, sueno, soltar, soltar_por, marco, marco_rama = (
             c[k] for k in ("suficiencia", "ramas", "sueno", "soltar", "soltar_por", "marco", "marco_rama"))
-        horizonte, consecuencia, rastro = (c[k] for k in ("horizonte", "consecuencia", "rastro"))
+        horizonte, consecuencia, rastro, marco_onda, averigua = (c[k] for k in ("horizonte", "consecuencia", "rastro", "marco_onda", "averigua"))
         self.logro = c["logro"]                 # el premio por el resultado: lo calcula el agente, que es quien premia (senales.Logro)
         self.sin = frozenset((sin,) if isinstance(sin, str) else sin)
         if self.sin - set(SACABLES):
@@ -860,7 +891,7 @@ class CerebroTasas(AprendizTresFactores):
                 if not self.marco_rama:
                     raise ValueError("actos: solo con marco_rama")
                 self.ejes.compara = True
-                self.ram.marco, self.ram.actos = self.ejes, Actos(n_acciones, len(self.ejes.ejes), self.ejes.n, self.ejes.lento, self.ram.tantea, self.ram.repetido)
+                self.ram.marco, self.ram.actos = self.ejes, Actos(n_acciones, len(self.ejes.ejes), self.ejes.n, self.ejes.lento, self.ram.tantea, self.ram.repetido, self.ram.mueve)
                 self.ram.actos.limpia = self.ram.limpia
             if self.ram.busca:
                 if self.ejes is None or not (self.consecuencia or self.rastro > 0):

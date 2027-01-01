@@ -1,0 +1,68 @@
+## cambio_par: hr_todo contra hr, vidas idénticas 0 de 200
+## cambia de actos 2.63 veces por vida, en 200 de 200
+## cambio_par: hr_todo contra hr_nunca, vidas idénticas 0 de 200
+## cambia de actos 2.63 veces por vida, en 200 de 200
+## cambio_par: hr_todo contra hr_actos, vidas idénticas 0 de 200
+## cambia de actos 2.63 veces por vida, en 200 de 200
+## cambio_par: hr_ubica contra hr, vidas idénticas 0 de 200
+## cambio_par: hr_nunca contra hr_ubica, vidas idénticas 0 de 200
+## cambio_par: hr_nunca contra hr, vidas idénticas 0 de 200
+## cambio_par: hr_actos contra hr, vidas idénticas 0 de 200
+## cambia de actos 2.50 veces por vida, en 200 de 200
+## cambio_par
+  primera_40: hr_todo contra hr    n200 0.2429 contra 0.2065  mejora 0.03638 [0.02252, 0.05023] gana
+  cambio_40: hr_todo contra hr     n200 0.9574 contra 0.1936  mejora 0.7638 [0.7421, 0.7854] gana
+  cambio_final: hr_todo contra hr  n200 0.9821 contra 0.9613  mejora 0.02078 [0.01543, 0.02612] gana
+  domina_cambio: hr_todo contra hr n200 574.7 contra 6096  mejora 5522 [5268, 5775] gana
+  volver_40: hr_todo contra hr     n200 0.9524 contra 0.4473  mejora 0.5051 [0.4688, 0.5414] gana
+  volver: hr_todo contra hr        n200 503.6 contra 3245  mejora 2741 [2454, 3028] gana
+  sabe_cambiado: hr_todo contra hr n200 0.9701 contra 0.4707  mejora 0.4993 [0.4581, 0.5406] gana
+  sabe_propio: hr_todo contra hr   n200 0.9821 contra 0.9008  mejora 0.08133 [0.05739, 0.1053] gana
+  primera_40: hr_todo contra hr_nunca n200 0.2429 contra 0.2429  mejora 0 [0, 0] no daña
+  cambio_40: hr_todo contra hr_nunca n200 0.9574 contra 0.2129  mejora 0.7445 [0.72, 0.769] gana
+  cambio_final: hr_todo contra hr_nunca n200 0.9821 contra 0.9578  mejora 0.02428 [0.01411, 0.03444] gana
+  domina_cambio: hr_todo contra hr_nunca n200 574.7 contra 3565  mejora 2991 [2725, 3256] gana
+  volver_40: hr_todo contra hr_nunca n200 0.9524 contra 0.6518  mejora 0.3006 [0.2602, 0.3411] gana
+  volver: hr_todo contra hr_nunca  n200 503.6 contra 1548  mejora 1044 [845.1, 1244] gana
+  sabe_cambiado: hr_todo contra hr_nunca n200 0.9701 contra 0.5908  mejora 0.3792 [0.3279, 0.4306] gana
+  sabe_propio: hr_todo contra hr_nunca n200 0.9821 contra 0.9758  mejora 0.006363 [-0.005144, 0.01787] no daña
+  primera_40: hr_todo contra hr_actos n200 0.2429 contra 0.2065  mejora 0.03638 [0.02252, 0.05023] gana
+  cambio_40: hr_todo contra hr_actos n200 0.9574 contra 0.9372  mejora 0.02012 [-0.0009507, 0.0412] no daña
+  cambio_final: hr_todo contra hr_actos n200 0.9821 contra 0.9618  mejora 0.02035 [0.01557, 0.02513] gana
+  domina_cambio: hr_todo contra hr_actos n200 574.7 contra 958.5  mejora 383.8 [194.3, 573.3] gana
+  volver_40: hr_todo contra hr_actos n200 0.9524 contra 0.9445  mejora 0.007875 [-0.01786, 0.03361] no daña
+  volver: hr_todo contra hr_actos  n200 503.6 contra 801.5  mejora 297.9 [22.39, 573.3] gana
+  sabe_cambiado: hr_todo contra hr_actos n200 0.9701 contra 0.9441  mejora 0.02599 [-0.005172, 0.05715] no daña
+  sabe_propio: hr_todo contra hr_actos n200 0.9821 contra 0.9668  mejora 0.01535 [0.00326, 0.02744] gana
+  primera_40: hr_ubica contra hr   n200 0.2429 contra 0.2065  mejora 0.03638 [0.02252, 0.05023] gana
+  cambio_40: hr_ubica contra hr    n200 0.2181 contra 0.1936  mejora 0.0245 [0.00148, 0.04752] gana
+  cambio_final: hr_ubica contra hr n200 0.9567 contra 0.9613  mejora -0.004675 [-0.01396, 0.004615] no daña
+  domina_cambio: hr_ubica contra hr n200 3965 contra 6096  mejora 2131 [1810, 2452] gana
+  volver_40: hr_ubica contra hr    n200 0.6146 contra 0.4473  mejora 0.1674 [0.1197, 0.215] gana
+  volver: hr_ubica contra hr       n200 1926 contra 3245  mejora 1319 [962.6, 1676] gana
+  sabe_cambiado: hr_ubica contra hr n200 0.4739 contra 0.4707  mejora 0.003164 [-0.04961, 0.05594] duda
+  sabe_propio: hr_ubica contra hr  n200 0.9805 contra 0.9008  mejora 0.07967 [0.05721, 0.1021] gana
+  primera_40: hr_nunca contra hr_ubica n200 0.2429 contra 0.2429  mejora 0 [0, 0] no daña
+  cambio_40: hr_nunca contra hr_ubica n200 0.2129 contra 0.2181  mejora -0.00525 [-0.01374, 0.003237] no daña
+  cambio_final: hr_nunca contra hr_ubica n200 0.9578 contra 0.9567  mejora 0.001175 [-0.01025, 0.0126] no daña
+  domina_cambio: hr_nunca contra hr_ubica n200 3565 contra 3965  mejora 400 [68.7, 731.3] gana
+  volver_40: hr_nunca contra hr_ubica n200 0.6518 contra 0.6146  mejora 0.03712 [-0.004202, 0.07845] no daña
+  volver: hr_nunca contra hr_ubica n200 1548 contra 1926  mejora 377.6 [138, 617.1] gana
+  sabe_cambiado: hr_nunca contra hr_ubica n200 0.5908 contra 0.4739  mejora 0.1169 [0.06123, 0.1726] gana
+  sabe_propio: hr_nunca contra hr_ubica n200 0.9758 contra 0.9805  mejora -0.004707 [-0.0139, 0.004489] duda
+  primera_40: hr_nunca contra hr   n200 0.2429 contra 0.2065  mejora 0.03638 [0.02252, 0.05023] gana
+  cambio_40: hr_nunca contra hr    n200 0.2129 contra 0.1936  mejora 0.01925 [-0.003451, 0.04195] no daña
+  cambio_final: hr_nunca contra hr n200 0.9578 contra 0.9613  mejora -0.0035 [-0.01418, 0.00718] no daña
+  domina_cambio: hr_nunca contra hr n200 3565 contra 6096  mejora 2531 [2196, 2866] gana
+  volver_40: hr_nunca contra hr    n200 0.6518 contra 0.4473  mejora 0.2045 [0.1555, 0.2535] gana
+  volver: hr_nunca contra hr       n200 1548 contra 3245  mejora 1697 [1355, 2038] gana
+  sabe_cambiado: hr_nunca contra hr n200 0.5908 contra 0.4707  mejora 0.1201 [0.0615, 0.1787] gana
+  sabe_propio: hr_nunca contra hr  n200 0.9758 contra 0.9008  mejora 0.07497 [0.05088, 0.09905] gana
+  primera_40: hr_actos contra hr   n200 0.2065 contra 0.2065  mejora 0 [0, 0] no daña
+  cambio_40: hr_actos contra hr    n200 0.9372 contra 0.1936  mejora 0.7436 [0.7224, 0.7649] gana
+  cambio_final: hr_actos contra hr n200 0.9618 contra 0.9613  mejora 0.000425 [-0.005537, 0.006387] no daña
+  domina_cambio: hr_actos contra hr n200 958.5 contra 6096  mejora 5138 [4854, 5421] gana
+  volver_40: hr_actos contra hr    n200 0.9445 contra 0.4473  mejora 0.4972 [0.4623, 0.5322] gana
+  volver: hr_actos contra hr       n200 801.5 contra 3245  mejora 2443 [2048, 2838] gana
+  sabe_cambiado: hr_actos contra hr n200 0.9441 contra 0.4707  mejora 0.4733 [0.427, 0.5197] gana
+  sabe_propio: hr_actos contra hr  n200 0.9668 contra 0.9008  mejora 0.06598 [0.04165, 0.09031] gana

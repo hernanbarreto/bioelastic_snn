@@ -37,7 +37,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from .cerebro import DEFECTO_030, DEFECTO_040, DEFECTO_050, CerebroTasas, con_cuerpo
+from .cerebro import DEFECTO_030, DEFECTO_040, DEFECTO_050, DEFECTO_060, CerebroTasas, con_cuerpo
 from .genoma import Genoma
 from .repaso_despierto import MemoriaReciente
 from .senales import Emocion, Homeostasis, Logro
@@ -276,9 +276,11 @@ def codificar(o: ObsPong, cfg: ConfigPong, previo: np.ndarray, accion_previa: in
 VERSIONES = {
     # el default vigente (README 4.1): salida en log-odds, velocidad por modo 0.3, tasa 0.1, período crítico de
     # 4 000 pasos, compuerta g3, vuelta que aprende, exploración corregida, recuerdos con repaso repartido, soltar y marco propio,
-    # horizonte que sale de su experiencia y repaso hacia atrás
+    # horizonte que sale de su experiencia y repaso hacia atrás, el mapa y notar que los actos hacen otra cosa
     "default": {},
-    # el default 0.5.0: el mismo, sin las dos últimas y con el marco que no vuelve a separar
+    # el default 0.6.0: el mismo, sin las dos últimas
+    "v060": dict(DEFECTO_060),
+    # el default 0.5.0: el 0.6.0 sin horizonte ni repaso hacia atrás, y con el marco que no vuelve a separar
     "v050": dict(DEFECTO_050),
     # el default 0.4.0: el mismo, sin recuerdos, soltar ni marco, y durmiendo
     "v040": dict(DEFECTO_040),
@@ -305,9 +307,9 @@ BASE: dict = {}
 def base_anterior(paquete: str = "0.2.0") -> None:
     """Para los experimentos medidos contra un default anterior: en este proceso, «default» y las versiones que parten de él
     vuelven a ser las de ese paquete. Se llama solo al correr el experimento, no al importarlo."""
-    if paquete not in ("0.2.0", "0.3.0", "0.4.0", "0.5.0"):
+    if paquete not in ("0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0"):
         raise ValueError(f"no hay un default {paquete!r}")
-    BASE.update({"0.5.0": DEFECTO_050, "0.4.0": DEFECTO_040}.get(paquete, DEFECTO_030), **({"sueno": None} if paquete == "0.2.0" else {}))
+    BASE.update({"0.6.0": DEFECTO_060, "0.5.0": DEFECTO_050, "0.4.0": DEFECTO_040}.get(paquete, DEFECTO_030), **({"sueno": None} if paquete == "0.2.0" else {}))
 
 
 def config_version(version: str) -> dict:

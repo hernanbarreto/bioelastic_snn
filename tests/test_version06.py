@@ -1,4 +1,4 @@
-"""El default 0.6.0 (registro 6.43): la red entera con un horizonte que sale de su experiencia y el repaso hacia atrás. El 0.5.0 se reproduce con DEFECTO_050."""
+"""El default 0.6.0, con DEFECTO_060 (registro 6.43): la red entera con un horizonte que sale de su experiencia y el repaso hacia atrás. El 0.5.0 se reproduce con DEFECTO_050."""
 import pathlib
 import sys
 
@@ -9,7 +9,7 @@ from bioelastic.mundo import desafios as D
 from bioelastic.mundo import nucleo
 from bioelastic.mundo import pong as P
 from bioelastic.mundo.agente import Agente
-from bioelastic.mundo.cerebro import DEFECTO_030, DEFECTO_040, DEFECTO_050, HORIZONTE_Y_REPASO, RECUERDOS, con_cuerpo, resolver
+from bioelastic.mundo.cerebro import DEFECTO_030, DEFECTO_040, DEFECTO_050, DEFECTO_060, HORIZONTE_Y_REPASO, RECUERDOS, con_cuerpo, resolver
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
 CUERPOS = (("juegos", ((0, 2),)), ("carro", ((0, 1),)), ("w4", ()))
@@ -22,7 +22,7 @@ def test_es_la_red_medida_y_la_0_5_0_sigue_estando(mundo, opuestos):
     import exp_conjunta as J
     import exp_desafios as X
     c = lambda k: nucleo.config_cerebro(con_cuerpo(k, opuestos))  # noqa: E731
-    for k, escrita in (({}, J.brazo("hr")), (dict(DEFECTO_050), X.CONDICIONES["v05"])):
+    for k, escrita in ((dict(DEFECTO_060), J.brazo("hr")), (dict(DEFECTO_050), X.CONDICIONES["v05"])):
         assert c(k) == nucleo.config_cerebro(X.con_cuerpo(escrita, mundo))
     for base in (DEFECTO_040, DEFECTO_030):
         r = c(dict(base))
@@ -30,10 +30,11 @@ def test_es_la_red_medida_y_la_0_5_0_sigue_estando(mundo, opuestos):
 
 
 def test_va_junta_y_cada_pieza_se_apaga_sola():
-    on = resolver({})
+    on = resolver(DEFECTO_060)
     assert on["ramas"] == {**RECUERDOS, "separa": True} and on["logro"] is None and {k: on[k] for k in NUEVAS} == {k: HORIZONTE_Y_REPASO[k] for k in NUEVAS}
-    for k, no in DEFECTO_050.items():
-        r = resolver({k: no})
+    for k in HORIZONTE_Y_REPASO:
+        no = DEFECTO_050[k]
+        r = resolver({**DEFECTO_060, k: no})
         assert ("separa" not in r["ramas"]) if k == "separa" else r[k] == no
         assert {q: r[q] for q in NUEVAS if q != k} == {q: on[q] for q in NUEVAS if q != k}
     for pide in (dict(ramas=0), dict(suficiencia=True), dict(ramas=dict(RECUERDOS), suficiencia=True, sueno=None), dict(plasticidad="reservorio")):

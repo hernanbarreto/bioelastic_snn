@@ -726,7 +726,7 @@ impl Cerebro {
                 if r.actos {
                     let Some(m) = ejes.as_mut().filter(|_| c.marco_rama) else { return Err("actos: solo con marco_rama".into()) };
                     m.compara = true;
-                    q.actos = crate::actos::Actos::nuevo(n_acc, c.marco_ejes.len(), ns - n_acc, m.lento, r.tantea, r.repetido);
+                    q.actos = crate::actos::Actos::nuevo(n_acc, c.marco_ejes.len(), ns - n_acc, m.lento, r.tantea, r.repetido, r.mueve);
                     q.actos.limpia = r.limpia;
                 }
                 Some(q)
@@ -2089,6 +2089,13 @@ impl Cerebro {
         s.cerrada = true;
         s.a = 0.0;
         self.e_vale = false;
+    }
+
+    /// La copia de un examen sigue anotando qué líneas se encienden juntas (marco.rs, `anota`).
+    pub fn anotar_juntas(&mut self) {
+        if let Some(m) = self.ejes.as_mut() {
+            m.anota = true;
+        }
     }
 
     /// La rama i sola, sin las demás.
