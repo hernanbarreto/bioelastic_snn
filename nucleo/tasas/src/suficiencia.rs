@@ -38,11 +38,13 @@ pub struct ConfSuficiencia {
     pub pobre: bool,
     #[serde(default)]
     pub vara: bool,
+    #[serde(default)]
+    pub corta: bool,
 }
 
 impl Default for ConfSuficiencia {
     fn default() -> Self {
-        Self { tasa: 0.05, razon: 10.0, alfa: 0.05, sequia: 2.0, tau_gasto: 1000.0, alerta: false, propio: false, cae: false, perdona: false, examina: false, cobra: false, azarosa: false, llena: false, descansa: false, mejorando: false, ya: false, cierra: false, pobre: false, vara: false }
+        Self { tasa: 0.05, razon: 10.0, alfa: 0.05, sequia: 2.0, tau_gasto: 1000.0, alerta: false, propio: false, cae: false, perdona: false, examina: false, cobra: false, azarosa: false, llena: false, descansa: false, mejorando: false, ya: false, cierra: false, pobre: false, vara: false, corta: false }
     }
 }
 
@@ -67,6 +69,8 @@ pub struct Suficiencia {
     pobre: bool,
     /// Si todavía mejora, el examen se aprueba solo con lo que pide la vara de siempre.
     vara: bool,
+    /// Al abrir una guardada en pleno examen, el examen termina ahí.
+    corta: bool,
     temprano: bool,
     /// El nivel más bajo de sus bloques, también viviendo a pérdida.
     mas_bajo: f64,
@@ -139,6 +143,7 @@ impl Suficiencia {
             cierra: c.cierra,
             pobre: c.pobre,
             vara: c.vara,
+            corta: c.corta,
             temprano: false,
             mas_bajo: f64::INFINITY,
             ult_n: 0.0,
@@ -270,6 +275,11 @@ impl Suficiencia {
             (self.b_k, self.b_n, self.b_e, self.ult_n) = (0, 0.0, None, 0.0);
         }
         false
+    }
+
+    /// Se abre otra rama: el examen de la que aprendía no sigue en ella.
+    pub fn cortar(&mut self) {
+        self.examen &= !self.corta;
     }
 
     /// En reposo, con la vigilancia desde cero.

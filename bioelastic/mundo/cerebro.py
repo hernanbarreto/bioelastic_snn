@@ -636,6 +636,9 @@ class CerebroTasas(AprendizTresFactores):
             self.cobra_hipocampo = bool(su.get("cobra_hipocampo", False))
             # repasar sin dormir (candidata): la misma alarma, sin bloque
             self.goteo = bool(su.get("goteo", False))
+            self.solo_aprende = bool(su.get("solo_aprende", False))
+            if self.solo_aprende and not self.goteo:
+                raise ValueError("solo_aprende: solo con goteo")
             self.reserva = float(su.get("reserva", 0.05))
             if self.goteo and (not self.seguro or su.get("reposo") or not 0.0 < self.reserva <= 1.0):
                 raise ValueError("goteo pide el sueño por necesidad y seguro, no va con el sueño solo en reposo, y la reserva está en (0, 1]")
@@ -1225,7 +1228,11 @@ class CerebroTasas(AprendizTresFactores):
         """Repasar sin dormir: con la alarma del olvido encendida, cada paso vivido repasa además unos episodios, hasta que la revisión da
         por reparado lo que la encendió. Los mismos repasos por paso, la misma revisión y el mismo tope que el sueño, sin dejar de percibir
         ni de actuar. Paga solo lo que sobra: repasos_por_paso con la reserva llena, y nada si el hambre llega a `reserva`.
+        solo_aprende: lo que ya sabe, en reposo o a prueba, no se repasa: juega con lo guardado tal cual. Sin eso, en 16 de 80 vidas de CartPole la corteza con que
+        jugaba se alejaba hasta un 20 % de la guardada.
         En 60 vidas de diseño, con 0.25 repasaba 2.6 veces lo que el sueño y acertaba 0.09 menos en las visitas a CartPole; con 0.05 no se nota."""
+        if self.solo_aprende and self.sabe:
+            return
         hambre = 0.0 if E is None else self._hambre(E)
         vig = self.sn.vig
         m = min(int(self.repasos_por_paso * max(0.0, 1.0 - hambre / self.reserva)), vig.max_repasos - self._repasos_alarma)

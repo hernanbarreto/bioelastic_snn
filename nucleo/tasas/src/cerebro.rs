@@ -1220,6 +1220,9 @@ impl Cerebro {
 
     /// Repasar sin dormir: con la alarma encendida, cada paso vivido repasa además unos episodios, con lo que sobra de energía.
     fn gotear(&mut self, energia: Option<f64>) {
+        if self.sueno.as_ref().is_some_and(|s| s.c.solo_aprende) && self.sabe() {
+            return;
+        }
         let hambre = energia.map_or(0.0, |e| self.hambre(e));
         let s = self.sueno.as_ref().unwrap();
         let m = (s.c.repasos_por_paso as f64 * (1.0 - hambre / s.c.reserva).max(0.0)) as i64;
@@ -1984,6 +1987,7 @@ impl Cerebro {
         let s = s.unwrap();
         s.cerrada = true;
         s.a = 0.0;
+        s.cortar();
         self.e_vale = false;
     }
 

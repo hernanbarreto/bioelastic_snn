@@ -61,6 +61,8 @@ bloques de 10 fallos (la razón), y el nivel de un bloque son sus fallos por opo
            deuda es un motivo para probar sin él. Si así no falla mucho menos, se corta como siempre, y espera el doble;
   vara     si todavía mejora, fallar mucho menos que en su último bloque no alcanza para aprobar: recién empieza, y ese bloque era malo. Se daba por sabida sin
            haber dominado el juego y dejaba de aprender. Ahí aprueba solo si junta, sin azar, lo que pide la vara de siempre (con cierra);
+  corta    si en pleno examen abre una rama guardada, el examen termina ahí: era de lo que aprendía. Sin esto la guardada, aunque nunca hubiera aprobado, jugaba
+           sin azar hasta volver a aprender: 10 de 45 vidas de la secuencia;
   azarosa  pasa el examen y guarda, pero en reposo sigue actuando con el azar de siempre;
   perdona  un fallo en un intento con algún acto distinto del que prefería no cuenta: no dice que no sepa.
 """
@@ -74,7 +76,8 @@ from .practica import evidencia
 class Suficiencia:
     def __init__(self, tasa: float = 0.05, razon: float = 10.0, alfa: float = 0.05, sequia: float = 2.0,
                  tau_gasto: float = 1000.0, alerta: bool = False, evidencia: bool = False,
-                 propio: bool = False, cae: bool = False, perdona: bool = False, examina: bool = False, cobra: bool = False, azarosa: bool = False, llena: bool = False, descansa: bool = False, mejorando: bool = False, ya: bool = False, cierra: bool = False, pobre: bool = False, vara: bool = False):
+                 propio: bool = False, cae: bool = False, perdona: bool = False, examina: bool = False, cobra: bool = False, azarosa: bool = False, llena: bool = False, descansa: bool = False, mejorando: bool = False, ya: bool = False, cierra: bool = False, pobre: bool = False, vara: bool = False, corta: bool = False):
+        self.corta = bool(corta)
         self.vara, self.temprano = bool(vara), False
         self.pobre = bool(pobre)
         self.cierra = bool(cierra)
@@ -183,8 +186,13 @@ class Suficiencia:
             self.b_k, self.b_n, self.b_E, self.ult_n = 0, 0.0, None, 0.0
         return False
 
+    def cortar(self) -> None:
+        """Se abre otra rama: el examen de la que aprendía no sigue en ella."""
+        self.examen = self.examen and not self.corta
+
     def poner(self, cerrada: bool) -> None:
         self.cerrada, self.fallo, self.A, self.M = bool(cerrada), False, 0.0, 0.0
+        self.cortar()
         self.cambios.append((self.t, self.cerrada))
 
     def paso(self, dE: float, gasto: float, sorpresa: bool = False, E: float = 0.0, desobedecio: bool = False) -> bool:

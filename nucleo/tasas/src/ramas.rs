@@ -1181,6 +1181,7 @@ impl Ramas {
             self.actual = Some(i);
             self.prueba = true;
             suf.poner_cerrada();
+            suf.cortar();
             (suf.nivel, suf.lleva, suf.serena) = (suf.piso_nivel.max(self.todas[i].nivel), 0, self.todas[i].serena);
             suf.cambios.push((suf.t, true));
             self.anota("prueba");

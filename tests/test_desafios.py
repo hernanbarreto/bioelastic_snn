@@ -1277,3 +1277,22 @@ def test_sin_actos_opuestos_no_quedan_piezas_del_mapa():
     import exp_desafios as X
     r = X.con_cuerpo({"marco": 6.0, "marco_ejes": (), "ramas": {"maximo": 8, "actos": True, "mapas": True, "termina": True}}, "w4")
     assert r == {"ramas": {"maximo": 8}}
+
+
+@pytest.mark.parametrize("corta", [False, True])
+def test_el_examen_no_sigue_en_la_rama_que_abre(corta):
+    """Ve otro juego en pleno examen y abre la rama que lo sabe, que nunca aprobó uno. Con corta=True juega como siempre; sin él, sin azar hasta volver a aprender."""
+    from bioelastic.mundo.ramas import Ramas
+    from bioelastic.mundo.suficiencia import Suficiencia
+    w, a, b = [np.ones((2, 2))], np.array([1.0, 0, 0, 0]), np.array([0, 0, 0, 1.0])
+    ram, suf = Ramas(w, 4, practica=True, directa=True, reconoce="ver", contrasta=True), Suficiencia(examina=True, corta=corta)
+    ram.propio = ram.cerca = a.copy()
+    ram.guardar(True)
+    ram.R[0].rango = 0.9
+    ram.actual, suf.premio = None, 1.0                  # aprende otra cosa, y se examina
+    ram.propio, suf.examen, suf.cerrada = b.copy(), True, False
+    ram.cerca = ram.corta = a.copy()                    # y vuelve a ver lo de la guardada
+    ram.abre = 1000
+    ram._cambio(suf, False)
+    assert ram.prueba and ram.actual is ram.R[0] and suf.cerrada and not suf.serena
+    assert suf.examen is not corta

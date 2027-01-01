@@ -244,6 +244,7 @@ def examinar(ag, d: dict, semilla: int, pasos: int, ojo: str = "comun", cobro: f
         if not q.red.sabe:
             q.red.ram.guardar(False)
         q.red.suf.cerrada, q.red.suf.A, q.red.ram.prueba = True, 0.0, False
+        q.red.suf.cortar()
     q.red.pendientes, q.red._alarma, q.red.w_exp = 0, False, 0.0          # despierta y sin explorar: solo lo que sabe
     m = D.MundoDesafios([dict({k: v for k, v in d.items() if k not in ("racha", "tope", "pasos")}, pasos=pasos)],
                         semilla + 500_000, ojo)
