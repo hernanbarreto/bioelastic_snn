@@ -67,6 +67,9 @@ pub struct ConfVida {
     /// Desde qué paso compara.
     #[serde(default)]
     pub compara_desde: u64,
+    /// En estudio: el crítico aparte que compara los actos: unidades, los dos pasos, hasta dónde mira y cuántas transiciones repasa por paso.
+    #[serde(default)]
+    pub aparte: Option<(usize, f64, f64, f64, usize)>,
     /// En estudio: la capa propia del crítico: unidades, y el paso de su lectura y de sus ocultas.
     #[serde(default)]
     pub capa_critico: Option<(usize, f64, f64)>,
@@ -208,6 +211,9 @@ fn vivir_y_examinar<M: Ventana>(nace: impl Fn(u64) -> M, prueba: impl Fn(u64) ->
     let mut m = nace(c.semilla);
     let mut ag = Agente::nuevo(&m, c.semilla, c.genes, c.cerebro, c.tendencia, fx)?.con_logro(&c.logro);
     (ag.plano, ag.senal) = (c.plano, c.senal);
+    if let Some((n, a, b, g, k)) = c.aparte {
+        ag.aparte = Some(crate::critico::CriticoAparte::nuevo(m.n_sentidos() + 2, n, (a, b), g, k, c.semilla));
+    }
     if let Some((n, a, b)) = c.capa_critico {
         ag.capa = Some(crate::critico::CapaCritico::nueva(m.n_sentidos() + 2, n, (a, b), c.semilla));
     }
@@ -248,6 +254,9 @@ fn vivir_y_examinar<M: Ventana>(nace: impl Fn(u64) -> M, prueba: impl Fn(u64) ->
         if let (true, Some((d, f, actos))) = (c.compara.0 > 0.0 && t > c.compara_desde, &si) {
             let mut v: Vec<f64> = actos.iter().map(|(_, _, x)| {
                 let x = [&x[..], &[ag.hambre, 1.0]].concat();
+                if let Some(q) = &ag.aparte {
+                    return q.valor(&x);
+                }
                 ag.cerebro.valor_si(&x).unwrap_or(0.0) + ag.capa.as_ref().map_or(0.0, |q| q.valor(&x))
             }).collect();
             let peor = v.iter().copied().fold(f64::INFINITY, f64::min);
@@ -266,7 +275,8 @@ fn vivir_y_examinar<M: Ventana>(nace: impl Fn(u64) -> M, prueba: impl Fn(u64) ->
             for (b, (fin, rompe, mut x)) in actos.into_iter().enumerate() {
                 x.extend([ag.hambre, 1.0]);
                 vistas.push(junta(&x));
-                fila.extend([ag.cerebro.valor_si(&x).unwrap_or(f64::NAN) + de_tabla(&ag, dist, falta, b) + ag.capa.as_ref().map_or(0.0, |q| q.valor(&x)), fin as u8 as f64, rompe as u8 as f64]);
+                let v = ag.aparte.as_ref().map(|q| q.valor(&x)).unwrap_or_else(|| ag.cerebro.valor_si(&x).unwrap_or(f64::NAN) + de_tabla(&ag, dist, falta, b) + ag.capa.as_ref().map_or(0.0, |q| q.valor(&x)));
+                fila.extend([v, fin as u8 as f64, rompe as u8 as f64]);
             }
             decisiones.push(fila);
             if c.entradas {

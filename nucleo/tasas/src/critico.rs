@@ -83,6 +83,59 @@ impl CapaCritico {
     }
 }
 
+/// En estudio: el mismo crítico de una capa, pero aparte: valora solo, con su propio horizonte, y repasa transiciones guardadas mientras vive.
+#[derive(Clone)]
+pub struct CriticoAparte {
+    capa: CapaCritico,
+    gamma: f64,
+    repasos: usize,
+    guarda: Vec<(Vec<f64>, f64, Vec<f64>)>,
+    sigue: usize,
+    azar: Azar,
+    antes: Option<Vec<f64>>,
+}
+
+const GUARDA: usize = 20_000;
+
+impl CriticoAparte {
+    pub fn nuevo(ent: usize, n: usize, eta: (f64, f64), gamma: f64, repasos: usize, semilla: u64) -> Self {
+        Self { capa: CapaCritico::nueva(ent, n, eta, semilla), gamma, repasos, guarda: Vec::new(), sigue: 0, azar: Azar::nuevo(&[semilla, 9174]), antes: None }
+    }
+    pub fn valor(&self, x: &[f64]) -> f64 {
+        self.capa.valor(x)
+    }
+    /// Llegó x con el premio r: guarda la transición y repasa unas cuantas, al azar entre las últimas.
+    pub fn paso(&mut self, x: &[f64], r: f64) {
+        let x = normal(x);
+        if let Some(a) = self.antes.replace(x.clone()) {
+            if self.guarda.len() < GUARDA {
+                self.guarda.push((a, r, x));
+            } else {
+                self.guarda[self.sigue] = (a, r, x);
+            }
+            self.sigue = (self.sigue + 1) % GUARDA;
+        }
+        if self.guarda.len() < 100 {
+            return;
+        }
+        let q = &mut self.capa;
+        let m = q.x.len();
+        let mut h = vec![0.0; q.n];
+        for _ in 0..self.repasos {
+            let (x, r, y) = &self.guarda[self.azar.entero(self.guarda.len())];
+            let v = q.activar(y, &mut h);
+            let d = (r + self.gamma * v - q.activar(x, &mut h)).clamp(-5.0, 5.0);
+            let (kx, kh) = (q.eta.1 * d / 10.0, q.eta.0 * d / (1.0 + h.iter().map(|v| v * v).sum::<f64>()));
+            for i in 0..q.n {
+                let g = kx * q.sale[i] * h[i] * (1.0 - h[i]);
+                q.w[i * m..(i + 1) * m].iter_mut().zip(x).for_each(|(w, x)| *w += g * x);
+                q.b[i] += g;
+                q.sale[i] += kh * h[i];
+            }
+        }
+    }
+}
+
 fn normal(x: &[f64]) -> Vec<f64> {
     let n = x.iter().map(|v| v * v).sum::<f64>().sqrt() + 1e-9;
     x.iter().map(|v| 3.0 * v / n).collect()

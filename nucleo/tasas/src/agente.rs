@@ -30,6 +30,7 @@ pub struct Agente {
     huella: Vec<f64>,
     /// En estudio: la capa propia del crítico.
     pub capa: Option<crate::critico::CapaCritico>,
+    pub aparte: Option<crate::critico::CriticoAparte>,
     pub(crate) accion: i64,
     pub(crate) v_previo: Option<f64>,
     pub(crate) impulso_previo: Option<f64>,
@@ -57,6 +58,7 @@ impl Agente {
             tabla: Vec::new(),
             huella: Vec::new(),
             capa: None,
+            aparte: None,
             accion: -1,
             v_previo: None,
             impulso_previo: None,
@@ -128,6 +130,9 @@ impl Agente {
         v += lugar.map_or(0.0, |i| self.tabla[i]);
         let x = &self.x;
         v += self.capa.as_mut().map_or(0.0, |q| q.ver(x));
+        if let Some(q) = self.aparte.as_mut().filter(|_| !self.cerebro.congelada_()) {
+            q.paso(&self.x, r);
+        }
         if let Some(antes) = self.v_previo {
             let delta = match (self.senal, bien) {
                 (2, Some(x)) => x,
