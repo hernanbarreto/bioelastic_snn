@@ -73,6 +73,7 @@ pub struct Actos {
     callado: bool,
     /// Lo mismo visto otra vez dice menos; y cuánto vale cada uno de los últimos, del más nuevo al más viejo.
     repetido: bool,
+    pub limpia: bool,
     vale: Vec<f64>,
 }
 
@@ -123,6 +124,7 @@ impl Actos {
             otros: Vec::new(),
             callado: false,
             repetido,
+            limpia: false,
             vale: Vec::new(),
         }
     }
@@ -317,7 +319,7 @@ impl Actos {
             let j = self.otras[q][i];
             let peso = peso * self.vale[k];
             x = [x[0] + peso * (cada[j][0] - cada[i][0]), x[1] + peso * (cada[j][1] - cada[j][0])];
-            if x[0] > mejor.0[0] {
+            if x[0] > mejor.0[0] && (!self.limpia || x[1] < (VEINTE as f64).ln()) {
                 mejor = (x, k + 1);
             }
         }

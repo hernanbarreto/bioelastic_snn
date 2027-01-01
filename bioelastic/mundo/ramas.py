@@ -170,7 +170,7 @@ class Ramas:
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
                  mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
-                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False, sin_dudas: bool = False, mide: bool = False, calla: bool = False, mira: bool = False):
+                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False, sin_dudas: bool = False, mide: bool = False, calla: bool = False, mira: bool = False, limpia: bool = False):
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -204,6 +204,9 @@ class Ramas:
         # mira: solo si empezó a buscar porque lo que ve es otra cosa, y no es lo normal de ninguna guardada. Si buscó porque falló en lo que conoce, lo que pudo
         # cambiar es su cuerpo, y ahí no conviene esperar para notarlo. Jugando al revés también ve otra cosa: por eso no alcanza con mirar
         self.por_ver = self.vio_otra = False
+        # limpia: para creer que sus actos cambiaron mira el final más largo que el cambio explica bien. Lo primero que ve en otro mundo, donde empieza en otro
+        # lugar, no lo explica ningún acto: quedaba entre lo último y no la dejaba creer en un cambio verdadero hasta veinte vistas después
+        self.limpia = bool(limpia)
         self.mira = bool(mira)
         self.mapas, self.mios, self.puesta = bool(mapas), None, None
         self.origen, self.base = bool(origen), None     # la rama guarda el mapa con que aprendió, no el de después de notar un cambio (actos.py)

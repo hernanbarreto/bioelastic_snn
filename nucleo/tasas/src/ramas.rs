@@ -56,6 +56,9 @@ pub struct ConfRamas {
     pub calla: bool,
     #[serde(default)]
     pub mira: bool,
+    /// Para creer que sus actos cambiaron mira el final más largo que el cambio explica bien.
+    #[serde(default)]
+    pub limpia: bool,
     /// Qué hace cada acto es del cuerpo de ahora, y no de cada rama.
     pub cuerpo: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
@@ -102,6 +105,7 @@ impl Default for ConfRamas {
             mide: false,
             calla: false,
             mira: false,
+            limpia: false,
             cuerpo: false,
             turnos: false,
             turnos_en_lo_nuevo: false,

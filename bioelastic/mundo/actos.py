@@ -74,6 +74,7 @@ class Actos:
         self.marca, self.tramo, self.tramos, self.k, self.contados = [0.0] * q, [0.0] * q, deque(), 0, 0
         self.prueba: list | None = None                     # cómo estaba, cuánto mejor se explica lo de después si nada cambió, cuál, y con cuánto
         self.W_antes: np.ndarray | None = None
+        self.limpia = False                                 # ver ramas.limpia
         self.callado = False                                # estrena una rama: no cree en cambios hasta que lo que sabe alcance
         self.otros: list = []                               # las sospechas al abrir una rama: [mapa, cuánto mejor explica lo visto desde que abrió]
         self.otro: list | None = None                       # la sospecha: el mapa con que venía cuando abrió una rama que aprendió con uno distinto
@@ -236,7 +237,7 @@ class Actos:
             j = self.otras[q][i]
             peso = peso * self.vale[k]
             a, b = a + peso * (cada[j][0] - cada[i][0]), b + peso * (cada[j][1] - cada[j][0])
-            if a > mejor[0]:
+            if a > mejor[0] and (not self.limpia or b < log(VEINTE)):
                 mejor = (a, b, k + 1)
         return mejor
 
