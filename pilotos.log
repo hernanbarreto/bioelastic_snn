@@ -253,3 +253,14 @@
 16:45 ESPERA np8_dice
 16:53 FIN np8_muda (0)
 16:53 CORRE np8_actos
+17:02 FIN np8_actos (0)
+17:02 CORRE np8_vuelven
+17:02 ESPERA reexamen_mira
+17:02 ESPERA e2_igual4
+17:05 ESPERA w4_porque
+17:08 FIN np8_vuelven (0)
+17:08 CORRE np8_w4
+17:11 FIN np8_w4 (0)
+17:11 CORRE np8_nueve
+17:12 FIN np8_nueve (0)
+17:12 CORRE adelante-fina
