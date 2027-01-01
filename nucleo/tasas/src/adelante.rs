@@ -17,8 +17,8 @@ pub struct Adelante {
     lento: f64,
     res: f64,
     pub fuerza: f64,
-    /// Lo que está en estudio: (propio, sortea, crece, precisa, norma).
-    como: [bool; 5],
+    /// Lo que está en estudio: (propio, sortea, crece, precisa, norma, fija, importa, medida).
+    como: [bool; 8],
     azar: Azar,
     /// Lo que paga un acierto y lo que cuesta un fallo, si es de cada rama.
     pub juego: Vec<f64>,
@@ -27,6 +27,9 @@ pub struct Adelante {
     /// Distancia x (cobro, golpe) x (error, error de no saber, lo habitual).
     pub medias: Vec<f64>,
     pasa: i8,
+    /// Cuánto cobró y cuánto le pegaron, de 0 a 1 de lo que está en juego.
+    cuanto: [f64; 2],
+    mayor: f64,
     pub paga: f64,
     pub cuesta: f64,
     tope: f64,
@@ -52,13 +55,15 @@ impl Adelante {
             lento,
             res,
             fuerza,
-            como: ["propio", "sortea", "crece", "precisa", "norma"].map(|q| como.split(',').any(|c| c == q)),
+            como: ["propio", "sortea", "crece", "precisa", "norma", "fija", "importa", "medida"].map(|q| como.split(',').any(|c| c == q)),
             azar: Azar::nuevo(&[semilla, 5757]),
             juego: vec![0.0; 2],
             w,
             l: Vec::with_capacity(n),
             medias: vec![0.0; 6 * h],
             pasa: 0,
+            cuanto: [0.0; 2],
+            mayor: 0.0,
             paga: 0.0,
             cuesta: 0.0,
             tope: f64::NEG_INFINITY,
@@ -96,6 +101,7 @@ impl Adelante {
     /// Qué le hizo el mundo en este paso, leído en su energía y su gasto, y cuánto paga un acierto y cuesta un fallo.
     pub fn siente(&mut self, e: Option<f64>, antes: Option<f64>, gasto: f64) {
         self.pasa = 0;
+        self.cuanto = [0.0; 2];
         let Some(e) = e else { return };
         let lleno = e >= self.tope;
         self.tope = self.tope.max(e);
@@ -108,17 +114,25 @@ impl Adelante {
             self.pasa = -1;
             self.cuesta = if self.cuesta == 0.0 { -da } else { self.cuesta + 0.1 * (-da - self.cuesta) };
         }
+        if self.como[7] {
+            let v = if self.pasa > 0 && lleno { self.paga } else { da.abs() };
+            if self.pasa != 0 {
+                self.mayor = v.max(self.mayor * (1.0 - self.lento));
+                self.cuanto[(self.pasa < 0) as usize] = v / self.mayor;
+            }
+        }
     }
 
     /// Lo que está en juego es de la rama abierta: antes de cambiar se guarda acá, y después se lee.
     pub fn anota_juego(&mut self) {
         if self.como[0] {
-            (self.juego[0], self.juego[1]) = (self.paga, self.cuesta);
+            (self.juego[0], self.juego[1]) = (self.paga, if self.como[7] { self.mayor } else { self.cuesta });
         }
     }
     pub fn lee_juego(&mut self) {
         if self.como[0] {
-            (self.paga, self.cuesta) = (self.juego[0], self.juego[1]);
+            self.paga = self.juego[0];
+            *if self.como[7] { &mut self.mayor } else { &mut self.cuesta } = self.juego[1];
         }
     }
 
@@ -170,7 +184,16 @@ impl Adelante {
                 if self.como[2] && h > 0 && sabe[h * 2 - 2].max(sabe[h * 2 - 1]) <= 0.0 {
                     break;
                 }
-                let y = if h == 0 {
+                let y = if self.como[7] {
+                    let [c, g] = self.cuanto;
+                    if h == 0 {
+                        [c, g]
+                    } else {
+                        let (pc, pg) = self.p[(h - 1) * 2 * na..h * 2 * na].split_at(na);
+                        let b = (0..na).fold(0, |b, a| if pc[a] - pg[a] > pc[b] - pg[b] { a } else { b });
+                        [c + (1.0 - c) * (1.0 - g) * pc[b], g + (1.0 - g) * pg[b]]
+                    }
+                } else if h == 0 {
                     [(self.pasa > 0) as u8 as f64, (self.pasa < 0) as u8 as f64]
                 } else if self.pasa < 0 {
                     [0.0, 1.0]
@@ -213,7 +236,8 @@ impl Adelante {
 
     /// Suma a cada acto lo que anuncia, tanto como le cree.
     pub fn prefiere(&self, logit: &mut [f64]) {
-        let juego = self.paga.max(self.cuesta);
+        let (paga, cuesta) = if self.como[7] { (1.0, 1.0) } else { (self.paga, self.cuesta) };
+        let juego = if self.como[7] && self.mayor == 0.0 { 0.0 } else { paga.max(cuesta) };
         if !self.hay || juego <= 0.0 {
             return;
         }
@@ -226,10 +250,11 @@ impl Adelante {
         } else {
             self.fuerza
         };
-        let f = fuerza * (max - min) / juego;
-        for (a, l) in logit.iter_mut().enumerate() {
+        let f = if self.como[5] { fuerza } else { fuerza * (max - min) } / juego;
+        let mut us = vec![0.0; self.na];
+        for (a, u_) in us.iter_mut().enumerate() {
             let mut u = 0.0;
-            for (k, v) in [self.paga, -self.cuesta].into_iter().enumerate() {
+            for (k, v) in [paga, -cuesta].into_iter().enumerate() {
                 let mut ant = 0.0;
                 for h in 0..self.h {
                     let q = self.p[(h * 2 + k) * self.na + a];
@@ -237,6 +262,15 @@ impl Adelante {
                     ant = q;
                 }
             }
+            *u_ = u;
+        }
+        if self.como[6] {
+            // solo lo que importa: lo que separa a dos actos menos que lo que suele errar a un paso no los separa
+            let e: f64 = (paga * paga * self.medias[0] + cuesta * cuesta * self.medias[3]).sqrt();
+            let m = us.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+            us.iter_mut().for_each(|u| *u = (*u - m + e).min(0.0));
+        }
+        for (l, u) in logit.iter_mut().zip(&us) {
             *l += f * u;
         }
     }
