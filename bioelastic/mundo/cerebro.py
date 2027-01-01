@@ -415,7 +415,8 @@ def resolver(c: dict) -> dict:
         if c.get(k, "defecto") == "defecto":
             c[k] = {**HORIZONTE_Y_REPASO, **MAPA_Y_ACTOS}[k] if entera and piden.get(k, True) else no
     for k in ("marco_grupo", "marco_duda"):     # son del marco: sin actos opuestos no hay qué decidir
-        c[k] = bool(c.get(k)) and bool(c["marco"] and ejes)
+        if k in c:
+            c[k] = bool(c[k] and c["marco"] and ejes)
     for k in DE_RAMAS:                          # son de las ramas; None: lo que ellas digan
         v = c.pop(k)
         if v is not None and isinstance(c["ramas"], dict):

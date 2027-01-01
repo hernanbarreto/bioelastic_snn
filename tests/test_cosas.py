@@ -67,7 +67,7 @@ def test_sin_actos_opuestos_no_hay_que_decidir():
     for cuerpo, hay in ((((0, 2),), True), ((), False)):
         r = resolver(con_cuerpo({"marco_grupo": True, "marco_duda": True}, cuerpo))
         assert (r["marco_grupo"], r["marco_duda"]) == (hay, hay)
-    assert not resolver(con_cuerpo({}, ((0, 2),)))["marco_grupo"]
+    assert "marco_grupo" not in resolver(con_cuerpo({}, ((0, 2),)))            # sin pedirlas, la configuración es la de antes
 
 
 @pytest.mark.parametrize("piezas", [{"marco_grupo": True}, {"marco_duda": True}, {"marco_grupo": True, "marco_duda": True}])
