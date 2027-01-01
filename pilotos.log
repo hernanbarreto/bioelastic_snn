@@ -274,3 +274,13 @@
 17:24 ESPERA w4_muertes1
 17:24 ESPERA w4_muertes2
 17:31 ESPERA a5b7_sin_curiosidad
+17:32 FIN a5b7_nuevo_asentado (124)
+17:32 CORRE a5b7_igual08
+17:35 FIN a5b7_igual08 (0)
+17:35 CORRE a5b7_lo_suyo
+17:41 ESPERA a5b7_asentado_resto
+17:45 ESPERA mira-w4
+17:47 FIN a5b7_lo_suyo (0)
+17:47 CORRE nopisa_cuna_a
+17:48 ESPERA mira-luz
+17:48 ESPERA a5b7_insiste_publicada
