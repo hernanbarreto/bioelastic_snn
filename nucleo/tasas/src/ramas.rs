@@ -413,6 +413,7 @@ pub struct Ramas {
     pub actual: Option<usize>,
     pub rev_nuevo: bool,
     rev_pend: bool,
+    pub no_aprende: bool,
     rev_mapas: Vec<Vec<usize>>,
     rev_bien: f64,
     rev_desc: Vec<usize>,
@@ -570,6 +571,7 @@ impl Ramas {
             actual: None,
             rev_nuevo: false,
             rev_pend: false,
+            no_aprende: false,
             rev_mapas: Vec::new(),
             rev_bien: 0.0,
             rev_desc: Vec::new(),
@@ -1229,6 +1231,22 @@ impl Ramas {
             let probada = |i: usize| self.vino == Some(i) || self.aguante.iter().any(|q| q.1 == i) || avisada != Some(i) && self.rev_desc.contains(&i);
             let c: Vec<usize> = self.r.iter().copied().filter(|&i| !probada(i) && self.normal(&self.cerca, i)).collect();
             self.cola = if c.is_empty() { self.cola.iter().copied().filter(|&i| !probada(i) && self.conoce(i)).collect() } else { self.entre_iguales(c) };
+            if self.cola.is_empty() && self.aguante.is_empty() && !self.no_aprende && crate::rev::llave("viva") {
+                // falló y no reconoce a ninguna: antes de una copia, las que alguna vez vieron algo de lo que ve ahora
+                let ve = |i: usize| self.xn[..self.ojo].iter().zip(&self.todas[i].visto).any(|(x, v)| *x > 0.0 && *v > 0.0);
+                self.cola = self.ordenar(self.r.iter().copied().filter(|&i| !probada_(self.vino, i) && Some(i) != self.actual && ve(i)).collect());
+                crate::rev::mas("prueba las que vieron algo", self.cola.len() as f64);
+            }
+            if self.cola.is_empty() && self.no_aprende && crate::rev::llave("otra") {
+                // no puede aprender: una copia nueva no le sirve. Vuelve a las guardadas, primero la que más aguantó, y al final la que acaba de fallar
+                let van = |i: usize| self.aguante.iter().rev().find(|q| q.1 == i).map_or(f64::INFINITY, |q| q.0);
+                let ultima = self.aguante.last().map(|q| q.1).or(self.vino).or(self.actual);
+                let mut c: Vec<usize> = self.ordenar(self.r.clone());
+                c.sort_by(|&a, &b| (Some(a) == ultima).cmp(&(Some(b) == ultima)).then(van(b).total_cmp(&van(a))));
+                self.cola = c;
+                self.aguante.clear();
+                self.vino = None;
+            }
             if self.cola.is_empty() {
                 let n = self.a_aprender(v);
                 if self.despierta && suf.cerrada {
@@ -1307,6 +1325,9 @@ impl Ramas {
     /// Notar al ver: ninguna de las que vieron esto alcanza. Si estaba aprendiendo, sigue desde ahí y no pierde lo que llevaba, salvo que lo
     /// que ve no sea lo suyo y haya probado otras; si no, desde la que más aguantó. En la misma rama si es suya la situación y estaba a medias; si no, en una copia.
     fn a_aprender(&mut self, v: &mut Vivos) -> usize {
+        // diagnóstico (cria): lo que ve es lo que venía viendo con la que acaba de fallar: no es otra cosa
+        let piso = self.r.iter().filter_map(|&i| self.todas[i].rango).fold(1.0, f64::min);
+        let misma_ = crate::rev::llave("cria") && parecido(&self.cerca, &self.propio) >= piso;
         // la que venía aprendiendo es de esto si lo que ve es lo suyo, o si se ve igual que una probada de la que sí lo es
         let suya = |d: usize| {
             self.normal(&self.cerca, d) || self.desmiente && self.aguante.iter().any(|q| self.normal(&self.cerca, q.1) && self.se_ven_igual(d, q.1))
@@ -1342,7 +1363,7 @@ impl Ramas {
                 }
             }
         }
-        self.rev_nuevo = !sigue && !self.r.iter().any(|&i| self.normal(&self.cerca, i));
+        self.rev_nuevo = !sigue && !misma_ && !self.r.iter().any(|&i| self.normal(&self.cerca, i));
         let habia = self.rev_habia.take().filter(|h| sigue && vuelve && h.0 == mejor && crate::rev::llave("piso"));
         if self.mapas && !sigue {
             self.puesta = None;
@@ -1788,4 +1809,8 @@ impl Practica {
         }
         Some((0, false))
     }
+}
+
+fn probada_(vino: Option<usize>, i: usize) -> bool {
+    vino == Some(i)
 }

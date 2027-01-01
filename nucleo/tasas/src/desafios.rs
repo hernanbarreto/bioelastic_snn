@@ -96,14 +96,24 @@ fn media(aciertos: usize, n: usize) -> f64 {
 /// Una copia congelada de la red juega un desafío: (acierto, intentos). Mide lo que sabe.
 #[allow(clippy::too_many_arguments)]
 fn examinar(ag: &Agente, d: &Desafio, pasos: u64, b: &Bases, semilla: u64, propio: bool, cobro: f64, fx: Funciones) -> Result<(f64, usize), String> {
+    let nombre = d.nombre.clone();
     let d = Desafio { racha: None, tope: None, pasos: Some(pasos), ..d.clone() };
     let mut q = ag.para_examen();
     let mut m = Desafios::nuevo(vec![d], b.clone(), semilla + 500_000, propio, 0.5, fx)?;
+    let h0 = q.cerebro.ramas.as_ref().map_or((0, 0), |r| (r.historia.len(), r.t));
+    let empieza = q.cerebro.ramas.as_ref().map(|r| (r.actual, r.actos.mapa.clone()));
     while !m.fin {
         let (a, s, y) = q.paso(&mut m);
         m.paso(a, s * cobro, y * cobro);
     }
     let i = &m.fases[0].intentos;
+    if let (Ok(f), Some(r)) = (std::env::var("REV_EXAMEN"), q.cerebro.ramas.as_ref()) {
+        use std::io::Write;
+        let h: Vec<_> = r.historia[h0.0..].iter().map(|x| (x.0 - h0.1, x.1, x.2)).collect();
+        let tira: String = i.iter().map(|x| if x.1 == 1 { '1' } else { '0' }).collect();
+        let l = serde_json::json!({"s": semilla, "juego": m.fases.len(), "desafio": nombre, "t": h0.1, "empieza": empieza, "alcanza": r.r.iter().map(|&j| (j, r.todas[j].alcanza)).collect::<Vec<_>>(), "termina": (r.actual, &r.actos.mapa), "h": h, "tira": tira, "ac": media(aciertos(i), i.len())});
+        writeln!(std::fs::OpenOptions::new().create(true).append(true).open(f).unwrap(), "{l}").unwrap();
+    }
     Ok((media(aciertos(i), i.len()), i.len()))
 }
 

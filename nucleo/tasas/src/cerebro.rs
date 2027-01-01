@@ -2071,6 +2071,7 @@ impl Cerebro {
             r.guardar(&mut v, false);
         }
         r.prueba = false;
+        r.no_aprende = true;
         let s = s.unwrap();
         s.cerrada = true;
         s.a = 0.0;
