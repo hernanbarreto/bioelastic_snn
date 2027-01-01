@@ -445,7 +445,28 @@ mostró un daño claro, pero tampoco quedó demostrado que sea equivalente: es u
 para la placa. Aparte, el giro de las vidas sueltas pasó a registros de 512 bits: las vidas son las mismas y, contra la versión anterior turnándose, cuestan de 1.2 a 1.3 veces menos, salvo
 en MountainCar, donde da igual. La tabla de velocidad contra Python es de antes de ese cambio.
 
-*Lo que todavía no corre por lotes.* El lote lo rechaza con un error. El tamaño es una estimación, a partir de lo que ocupa cada pieza en Rust.
+*Hasta dónde llega, y por qué no sigue.* **El lote queda en la 0.4.0.** Lo que vino después (suficiencia, ramas, `soltar`, marco, horizonte, rastro y repaso despierto) lo rechaza con un error,
+y no se va a portar. Metadato: 2026-12-31. Hay dos preguntas distintas, y el lote no es el mejor camino para ninguna:
+
+- **Muchas vidas de redes chicas.** En CPU no gana (tabla de arriba). En una placa, la cota de más abajo equivale a entre 50 y 120 hilos de CPU, y lo real será menos: las piezas nuevas son
+  decisiones y listas distintas en cada vida, que es lo que peor lleva una placa. Una máquina con muchos núcleos corre la red vigente con el código que ya existe.
+- **Una red grande.** Cada hilo de la placa lleva una vida entera, así que una red de miles de unidades correría en un solo hilo. Hace falta repartir una red entre los hilos: es otro motor.
+
+*Cuánto cuesta crecer, en CPU.* µs de CPU por paso de CartPole, un hilo, dos ocultas iguales, `exacto=False`, una corrida por tamaño con la máquina ocupada. «Sola»: sin modos, sueño, ramas ni suficiencia.
+
+| Unidades por capa | 32 | 64 | 128 | 256 | 512 | 960 |
+|---|---|---|---|---|---|---|
+| 0.7.0 entera | 15 | 24 | 68 | 270 | sin medir | sin medir |
+| Sola | 2 | 6 | 46 | 206 | 953 | 2 211 |
+
+En una placa, cada operación tiene un costo fijo de lanzamiento, de [unos 5 µs](https://forums.developer.nvidia.com/t/cuda-graphs-impact/189554) a
+[cerca de 3](https://forums.developer.nvidia.com/t/too-much-time-for-kernel-launch-latency/233645/3). Con 20 a 30 operaciones por paso, el piso es de 100 a 200 µs con cualquier tamaño: la cuenta da empate con un hilo de
+CPU entre 256 y 512 unidades por capa. Es un cálculo; falta medirlo.
+
+El núcleo admite capas de cualquier tamaño. Hasta 319 entradas en el producto de matrices, 2 047 en 64 bits y 4 095 en 32, da lo mismo que NumPy bit a bit; más allá, OpenBLAS parte la cuenta en bloques y la diferencia es
+de redondeo (test con dos ocultas de 600). Los modos son un cuarto de la entrada de cada capa, y su cuenta crece con el cubo del tamaño; `modos_tope` les pone un máximo, apagado en la red vigente.
+
+*Lo que no corre por lotes.* El lote lo rechaza con un error. El tamaño es una estimación, a partir de lo que ocupa cada pieza en Rust.
 
 | Pieza | Qué falta | Tamaño estimado | Costo por vida en la placa |
 |---|---|---|---|
@@ -456,7 +477,7 @@ en MountainCar, donde da igual. La tabla de velocidad contra Python es de antes 
 | Vida de desafíos | el guion, el ojo común y que cada vida esté en un juego distinto, porque pasan de fase a destiempo. Los exámenes pueden seguir en Rust si una vida se puede sacar a mitad de camino | 400 líneas, y lo de retomar; con ramas, también lo suyo | los hilos de un grupo se separan mientras juegan juegos distintos |
 | W4 | el mundo y el agente enteros: ínsula, Pavlov, reflejos, apuesta y crianza | 900 líneas | las vidas terminan en momentos distintos: hay que reponer las que mueren o desperdiciar su lugar |
 
-Conviene ese orden. W4 es la más cara y la que más vidas pide en las mediciones. Los bancos de capas y los externos no son vidas: necesitan su propio motor.
+Los bancos de capas y los externos no son vidas: necesitan su propio motor.
 
 **La placa, cuando esté.** `python experiments/medir_lote.py --motor placa` compila con `nvcc`, comprueba en cada juego que las vidas sean iguales a las de CPU, se detiene si no lo son y mide
 pasos por segundo según la cantidad de vidas, en 64 y en 32 bits, con giro propio y común. `--cerebro` cambia la configuración. Con `--motor cpu` corre el mismo recorrido como ensayo.

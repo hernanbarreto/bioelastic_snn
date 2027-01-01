@@ -18,6 +18,9 @@ La diferencia es la 0.7.0 menos la 0.6.0, con IC del 97.5 %. En negrita, el valo
 | Actos permutados | primeros 40 al cambiar | 200 | **0.957** | 0.194 | +0.764 [0.742, 0.785] |
 | Actos permutados | primeros 40 al volver | 200 | **0.952** | 0.447 | +0.505 [0.469, 0.541] |
 | Actos permutados | pasos en dominar el cambiado | 200 | **575** | 6 096 | −5 522 [−5 775, −5 268] |
+| **Cada acto mueve el doble** | **acierto al final de esa fase** | 60 | 0.471 | **0.513** | **−0.042 [−0.073, −0.012]** |
+| **Cada acto mueve el doble** | **primeros 40 al volver** | 60 | 0.700 | **0.774** | **−0.075 [−0.141, −0.008]** |
+| Pong con los mandos invertidos | pasos en dominarlo | 60 | **11 519** | 16 256 | −4 737 [−6 104, −3 369] |
 | Atrapar, su espejo, Pong y Atrapar | primeros 40 al volver | 200 | **0.595** | 0.265 | +0.330 [0.273, 0.387] |
 | **Atrapar, su espejo, Pong y Atrapar** | **sabe Pong al terminar la vida, examen de siempre** | 200 | 0.912 | **0.985** | **−0.073 [−0.108, −0.037]** |
 | Familia, con símbolo | pasos en dominar los tres | 200 | **17 189** | 19 240 | −2 050 [−2 898, −1 203] |
@@ -59,7 +62,8 @@ La diferencia es la 0.7.0 menos la 0.6.0, con IC del 97.5 %. En negrita, el valo
 - **Pong después de volver a Atrapar.** Con el examen corregido, 0.985 → 0.911 (−0.074 [−0.109, −0.038]); 22 de 200 vidas quedan por debajo de 0.5, contra ninguna.
 - **El tercer juego de la familia sin símbolo** tarda más. El total de los tres empata.
 - **La primera vez que domina CartPole en la secuencia** tarda más. El total de los cinco empata.
-- **Sin demostrar, y para el mismo lado:** terminan sin fallos 84 contra 92 de 100 vidas en MountainCar y 94.3 % contra 96.3 % en Acrobot, donde quedan en una solución lenta 38 contra 22 de 300 (p 0.033).
+- **Cuando cada acto mueve el doble** acierta menos, durante y al volver. Ninguna de las dos versiones domina ese cambio.
+- **Sin demostrar, y para el mismo lado:** terminan sin fallos 84 contra 92 de 100 vidas en MountainCar y 94.3 % contra 96.3 % en Acrobot, donde quedan en una solución lenta 38 contra 22 de 300 (p 0.033). En Pong ya dominado y sin cambios, 23 contra 27 de 40. **Con semillas nuevas no se repitió en ninguno de los dos que se volvieron a medir:** en MountainCar, 300 pares, terminan sin fallos 265 contra 268 (−1.0 punto [−6.8, 4.8]); en Acrobot, 600 pares, quedan en la solución lenta 71 contra 67 (+0.7 puntos [−3.1, 4.4]).
 
 ## Por qué entra
 

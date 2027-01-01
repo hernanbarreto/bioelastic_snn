@@ -17,5 +17,25 @@
  "escala_con_el_precio": "lo mismo, pero solo se cumple en los brazos a precio parejo: lo que frena es lo que cuesta la red en el mundo y no cómo aprende",
  "no_escala": "ninguna de las dos. Se dice desde qué tamaño empeora y qué medida se mueve primero",
  "capas": "64 contra 32-32, y 128 contra 64-64: con las mismas neuronas, si el intervalo no deja afuera el 0 no se distingue dos de una",
- "prediccion": "32-32 le gana a 16-16. 64-64 a precio parejo le gana a 32-32 en CartPole. 128-128 al precio de siempre empeora en MountainCar, porque gastar más deja la reserva vacía. Una capa y dos no se distinguen, salvo quizá en Breakout"
+ "prediccion": "32-32 le gana a 16-16. 64-64 a precio parejo le gana a 32-32 en CartPole. 128-128 al precio de siempre empeora en MountainCar, porque gastar más deja la reserva vacía. Una capa y dos no se distinguen, salvo quizá en Breakout",
+ "enmienda_1": {
+  "cuando": "2026-12-31, antes de correr ninguna vida de la curva, sin contar el piloto",
+  "por_que": "el núcleo ya admite capas de cualquier tamaño y los modos tienen un tope optativo",
+  "vidas": {
+   "carro": 30,
+   "acrobot": 30,
+   "montana": 30,
+   "breakout": 15
+  },
+  "vistazo": {
+   "carro": 6,
+   "acrobot": 6,
+   "montana": 6,
+   "breakout": 3
+  },
+  "pregunta": "¿Sigue creciendo hasta 256, y qué número hay que retocar? ¿Con una cantidad fija de modos (9, los que tiene una oculta de 32; o 32) aprende igual que con un cuarto de la entrada?",
+  "modos_iguales": "9 modos contra los de siempre, a precio parejo, en 128-128 y en 256-256: en pasos hasta dominar, el intervalo del 98.75 % no muestra daño en ningún juego y la media empeora menos del 10 %. Con 30 vidas el intervalo es ancho: si no alcanza, se dice «no se sabe»",
+  "512": "un vistazo de 3 a 6 vidas: no decide nada",
+  "lo_demas": "igual que antes; la primera tanda no cambia"
+ }
 }

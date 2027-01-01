@@ -27,6 +27,8 @@ la plasticidad: x_hat tiene la forma de x - M^T M x con ganancias continuas en l
 """
 from __future__ import annotations
 
+import sys
+
 import numpy as np
 from scipy.linalg import solve_triangular
 
@@ -37,12 +39,13 @@ class VelocidadPorModo:
     """Los circuitos laterales de las capas plásticas de una red (sizes) y su traza precondicionada."""
 
     def __init__(self, sizes, capas, eps: float, semilla: int, alfa: float = 0.5, lote_hebb: int = 64,
-                 fraccion: float = 0.25, tau_media: float = 2000.0, dtype=np.float32):
+                 fraccion: float = 0.25, tau_media: float = 2000.0, dtype=np.float32, tope: int = 0):
         rng = np.random.default_rng(semilla + 9001)
         self.capas = list(capas)
         self.eps = float(eps)
         self.a = 1.0 / float(tau_media)
-        self.circ = {l: CircuitoLateral(sizes[l - 1] + 1, int(np.ceil((sizes[l - 1] + 1) * fraccion)), 1.0, rng,
+        # tope > 0: a lo sumo esas neuronas laterales por capa; sin tope crecen con la entrada y la cuenta, con el cubo
+        self.circ = {l: CircuitoLateral(sizes[l - 1] + 1, min(int(np.ceil((sizes[l - 1] + 1) * fraccion)), tope or sys.maxsize), 1.0, rng,
                                         alfa=alfa, lote_hebb=lote_hebb, dtype=dtype) for l in self.capas}
         self.spk_sin_observar = 0.0                   # spikes laterales de las trazas sin observar
         self.lam = {l: None for l in self.capas}      # media móvil de y_i^2 (salidas desinfladas)

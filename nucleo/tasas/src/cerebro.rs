@@ -73,6 +73,9 @@ pub struct ConfCerebro {
     pub periodo_critico: i64,
     pub salida: String,
     pub modos: f64,
+    /// A lo sumo cuántas neuronas laterales por capa; 0, un cuarto de la entrada, sin tope.
+    #[serde(default)]
+    pub modos_tope: usize,
     pub sueno: Option<ConfSueno>,
     pub accion_reposo: Option<usize>,
     pub explorar: f64,
@@ -591,7 +594,7 @@ impl Cerebro {
         if c.modos > 0.0 {
             let mut r = Azar::semilla(c.semilla + 9001);
             for (l, lugar) in circuitos.iter_mut().enumerate().skip(desde_capa) {
-                let x = Circuito::nuevo(tam[l - 1] + 1, &mut r);
+                let x = Circuito::nuevo(tam[l - 1] + 1, c.modos_tope, &mut r);
                 let fuera = (l == 1 && hay("modos_1")) || (l == 2 && hay("modos_2")) || (l == capas && hay("modos_salida"));
                 if !fuera {
                     *lugar = Some(x);

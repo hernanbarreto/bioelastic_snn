@@ -237,7 +237,7 @@ Clasificación de imágenes en una sola pasada. En estos bancos no hay actos: de
 - **Estabilidad.** CartPole se sostiene sin fallos en 11.5 % [8, 17] de las vidas y Atrapar en 0 % [0, 1]; Esquivar y Buscar, en ninguna. En Acrobot, 38 de 300 vidas quedan en una solución lenta (4.1).
 - **Volver a una tarea que se ve igual a otra.** Si en el medio aprendió otra cosa, muchas veces abre lo que sabía con los actos de la otra: acierta 0.595 ± 0.043 al volver a Atrapar después de su espejo y de Pong (4.4). Volver también puede costar otro juego: después de esa vuelta, Pong queda en 0.911 ± 0.030 en el examen final, con 22 de 200 vidas por debajo de 0.5.
 - **Selección de la experiencia.** Elige cuando tiene de dónde elegir. Si todo lo que vivió la perjudica, no lo descarta: en Esquivar acierta 0.606 ± 0.010 y recién nacida 0.777 ± 0.004.
-- **Actos cambiados.** No nota la inversión de los mandos en Pong, donde ve la pelota respecto de la paleta. A veces cree que cambiaron cuando no cambiaron: en 43 de 200 vidas de la familia sin símbolo.
+- **Actos cambiados.** No nota la inversión de los mandos en Pong, donde ve la pelota respecto de la paleta. A veces cree que cambiaron cuando no cambiaron: en 43 de 200 vidas de la familia sin símbolo. Si cada acto mueve el doble, ninguna de 60 vidas lo domina.
 - **Eficiencia.** Una solución que llega siempre le alcanza: no busca otra más corta.
 - **Conocimiento del cuerpo.** La interfaz informa qué actos se oponen. La red no lo aprende.
 - **Localidad.** Es de la regla, no del error: el error de salida llega a las ocultas por una vía propia. No se calcula un gradiente global.

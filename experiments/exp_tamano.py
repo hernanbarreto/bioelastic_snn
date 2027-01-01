@@ -19,8 +19,11 @@ from exp_bateria import _criterios, metricas_vida
 X, J, L = V.X, V.A.J, V.L
 F = X.RAIZ / "experiments" / "tamano_criterios.json"
 SAL = X.RAIZ / "results" / "tamano"
-TAM = {"16-16": (16, 16), "32-32": (32, 32), "64-64": (64, 64), "128-128": (128, 128), "64": (64,), "128": (128,)}
-BRAZOS = [*TAM, "64-64 a precio parejo", "128-128 a precio parejo"]
+TAM = {"16-16": (16, 16), "32-32": (32, 32), "64-64": (64, 64), "128-128": (128, 128), "64": (64,), "128": (128,), "256-256": (256, 256), "512-512": (512, 512)}
+PRIMERA = ["16-16", "32-32", "64-64", "128-128", "64", "128", "64-64 a precio parejo", "128-128 a precio parejo"]
+GRANDES = ["256-256", "256-256 a precio parejo", "128-128 a precio parejo, 9 modos", "256-256 a precio parejo, 9 modos", "256-256 a precio parejo, 32 modos"]      # enmienda 1
+VISTAZO = ["512-512 a precio parejo", "512-512 a precio parejo, 9 modos", "512-512"]
+BRAZOS = [*PRIMERA, *GRANDES, *VISTAZO]
 JUEGOS = {"carro": 141400, "acrobot": 141600, "montana": 142000, "breakout": 140300}      # la primera semilla de las ya leídas
 
 
@@ -28,6 +31,8 @@ def una(m: str, b: str, s: int) -> dict:
     from bioelastic.mundo import nucleo
     n = TAM[b.split()[0]]
     k = {**X.con_cuerpo(dict(X.CONDICIONES["hr_todo"]), m), "ocultas": n} if m != "breakout" else {"ocultas": n}
+    if "modos" in b:
+        k["modos_tope"] = int(b.split(", ")[1].split()[0])
     visto, antes = {}, nucleo.vida
 
     def vida(*a, **q):
@@ -55,10 +60,10 @@ def una(m: str, b: str, s: int) -> dict:
     return {**out, **visto}
 
 
-def correr(S: dict, sal) -> None:
+def correr(S: dict, sal, brazos=tuple(PRIMERA)) -> None:
     for i in range(max(map(len, S.values()))):
         for m, ss in S.items():
-            for b in BRAZOS if i < len(ss) else ():
+            for b in brazos if i < len(ss) else ():
                 f = sal / m / b.replace(" ", "_") / f"s{ss[i]}.json"
                 if not f.exists():
                     f.parent.mkdir(parents=True, exist_ok=True)
@@ -72,7 +77,7 @@ def leer(S: dict, sal) -> dict:
     for m, ss in S.items():
         R = {b: {s: json.loads(f.read_text()) for s in ss if (f := sal / m / b.replace(" ", "_") / f"s{s}.json").exists()} for b in BRAZOS}
         ks = ("domina", "llega", "ladrillos", "sabe", "sabe_azar") if m == "breakout" else ("domina", "llega", "acierto_final", "sostiene", "sabe", "retorno")
-        for b, a in [(b, "32-32") for b in BRAZOS] + [("128", "64-64"), ("128-128", "64-64")]:
+        for b, a in [(b, "32-32") for b in BRAZOS] + [("128", "64-64"), ("128-128", "64-64"), ("256-256", "128-128"), ("256-256 a precio parejo", "128-128 a precio parejo"), ("128-128 a precio parejo, 9 modos", "128-128 a precio parejo"), ("256-256 a precio parejo, 9 modos", "256-256 a precio parejo"), ("256-256 a precio parejo, 32 modos", "256-256 a precio parejo"), ("512-512 a precio parejo, 9 modos", "512-512 a precio parejo")]:
             C = [s for s in R[b] if s in R[a]]
             if not C:
                 continue
@@ -96,5 +101,9 @@ if __name__ == "__main__":
         correr(S, SAL / "piloto")
         leer(S, SAL / "piloto")
     else:
-        S = {m: list(range(JUEGOS[m] + 1, JUEGOS[m] + 1 + n)) for m, n in json.loads(F.read_text())["vidas"].items()}
-        correr(S, SAL) if sys.argv[1] == "correr" else (SAL / "lectura.json").write_text(json.dumps(leer(S, SAL), ensure_ascii=False, indent=1))
+        Q = json.loads(F.read_text())
+        de = lambda V: {m: list(range(JUEGOS[m] + 1, JUEGOS[m] + 1 + n)) for m, n in V.items()}  # noqa: E731
+        S = de(Q["vidas"])
+        {"correr": lambda: correr(S, SAL), "grandes": lambda: correr(de(Q["enmienda_1"]["vidas"]), SAL, GRANDES), "vistazo": lambda: correr(de(Q["enmienda_1"]["vistazo"]), SAL, VISTAZO)}.get(sys.argv[1], lambda: None)()
+        if sys.argv[1] == "leer":
+            (SAL / "lectura.json").write_text(json.dumps(leer(S, SAL), ensure_ascii=False, indent=1))

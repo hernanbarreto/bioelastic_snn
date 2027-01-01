@@ -76,7 +76,7 @@ def test_en_32_bits_vive(base):
 
 def test_lo_que_no_esta_da_un_error_claro():
     motor = nucleo.motor(*PLACA)
-    piezas = [{"suficiencia": True}, {"soltar": 0.1}, {"marco": 1.0}, {"lee_anticipo": 1.0}, {"sin": ("prevista",)}, {"compuerta": "siempre"}, {"premio_ocultas": 0.03}, {"anticipa_ocultas": 0.0}]
+    piezas = [{"suficiencia": True}, {"soltar": 0.1}, {"marco": 1.0}, {"lee_anticipo": 1.0}, {"sin": ("prevista",)}, {"compuerta": "siempre"}, {"modos_tope": 4}, {"premio_ocultas": 0.03}, {"anticipa_ocultas": 0.0}]
     for pieza in piezas:
         if all(k in nucleo._DEFECTO for k in pieza):
             with pytest.raises(RuntimeError, match="no está en el lote"):
