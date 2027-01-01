@@ -8,7 +8,7 @@ use crate::agente::Agente;
 use crate::agente_w4::{AgenteW4, GenesW4, Preparacion};
 use crate::cerebro::{mayor, Cerebro, ConfCerebro, Genes};
 use crate::mate::Funciones;
-use crate::mundos::{acrobot, atrapar, breakout, buscar, carro, montana, pong, w4, Mundo};
+use crate::mundos::{acrobot, atrapar, bateria, breakout, buscar, carro, montana, pong, w4, Mundo};
 
 #[derive(Clone, Debug, serde::Deserialize)]
 #[serde(tag = "tipo", content = "cfg", rename_all = "lowercase")]
@@ -20,6 +20,7 @@ pub enum ConfMundo {
     Atrapar(atrapar::Conf),
     Breakout(breakout::Conf),
     Buscar(buscar::Conf),
+    Bateria(bateria::Conf),
 }
 
 #[derive(Clone, Debug, serde::Deserialize)]
@@ -105,6 +106,11 @@ impl Ventana for acrobot::Acrobot {}
 impl Ventana for atrapar::Atrapar {}
 impl Ventana for breakout::Breakout {}
 impl Ventana for buscar::Buscar {}
+impl Ventana for bateria::Bateria {
+    fn agregar(&self, r: &mut Value) {
+        r["actos"] = json!(self.actos);
+    }
+}
 
 pub(crate) struct PongAnotado {
     pub m: pong::Pong,
@@ -253,6 +259,7 @@ pub fn correr(c: ConfVida, fx: Funciones) -> Result<Value, String> {
         ConfMundo::Atrapar(k) => vivir(|s| atrapar::Atrapar::nuevo(k.clone(), s), c, fx),
         ConfMundo::Breakout(k) => vivir(|s| breakout::Breakout::nuevo(k.clone(), s), c, fx),
         ConfMundo::Buscar(k) => vivir(|s| buscar::Buscar::nuevo(k.clone(), s), c, fx),
+        ConfMundo::Bateria(k) => vivir(|_| bateria::Bateria::nueva(k.clone()), c, fx),
     }
 }
 

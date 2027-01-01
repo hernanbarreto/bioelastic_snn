@@ -255,6 +255,21 @@ def pedido(mundo: str, semilla: int, pasos: int, version: str = "default", cereb
             "registrar": bool(registrar), "estado": bool(estado)}
 
 
+def pedido_bateria(m, semilla: int, pasos: int | None = None, version: str = "default", cerebro: dict | None = None, **k) -> dict:
+    """La vida de `juegos.AgenteCerebro` en una `bateria.MundoBateria` recién hecha. Los actos vuelven en `r["actos"]`; la plata se cuenta
+    repitiéndolos en el mundo de Python (`bateria.repetir`)."""
+    from . import bateria as B
+    MUNDOS.setdefault("bateria", (B.ConfigBateria, B.ESPERA))
+    OPUESTOS.setdefault("bateria", B.Interfaz.OPUESTOS)
+    n = m.quedan if pasos is None else min(int(pasos), m.quedan)
+    p = pedido("bateria", semilla, n, version, cerebro, cfg=m.cfg, **k)
+    c, i = m.c, slice(m.i, m.i + n)
+    p["mundo"]["cfg"].update(vista=B.vista(c, m.i, min(n + 1, m.quedan)).tolist(), simbolo=B.cuarto(c.puesto[m.i:m.i + min(n + 1, m.quedan)]).tolist(),
+                             precio=c.precio[i].tolist(), habitual=c.habitual[i].tolist(), desde_carga=int(B.DESDE[4]), n_ojo=B.N_OJO, niveles=B.NIVELES,
+                             mwh=B.MWH, dia=B.DIA)
+    return p
+
+
 def _correr(tipo: int, pedidos: list[dict], hilos: int, exacto: bool) -> list[dict]:
     d = json.dumps(pedidos, default=_numeros).encode()
     R = _leer(biblioteca().tasas_vidas(tipo, d, len(d), int(hilos), _lazos(exacto)))

@@ -112,3 +112,24 @@ def test_la_red_vive_ahi_sin_nada_especial():
     assert m.t == 120 and len(m.episodios) == 2 and ag.red.ejes is not None and set(m.actos) <= {0, 1, 2}
     x = B.Interfaz.codificar(m.observar(), 2)
     assert len(x) == B.N_SENTIDOS and x[:B.N_OJO].sum() == 6 and x[-1] == 1.0
+
+
+@pytest.mark.parametrize("cuenta", ["caja", "margen"])
+def test_la_misma_vida_en_el_nucleo(cuenta):
+    from bioelastic.mundo import nucleo
+    try:
+        nucleo.verificar()
+    except nucleo.OrdenDistinto:
+        pytest.skip("este proceso suma en otro orden")
+    r = nucleo.vidas([nucleo.pedido_bateria(mundo(cuenta=cuenta), 530001, registrar=True)])[0]
+    m, ag, reg = mundo(cuenta=cuenta), juegos.AgenteCerebro(B.Interfaz, 530001), []
+    o = m.observar()
+    while m.quedan:
+        a = ag.paso(o)
+        s, y = float(ag.spikes), float(ag.sinapsis)
+        o = m.paso(a, s, y)
+        reg.append([a, s, y, o.E, ag.V_prev])
+    assert r["registro"] == reg
+    assert np.allclose([e[2] for e in r["episodios"]], [e[2] for e in m.episodios])         # el sum de Python compensa el redondeo
+    q = B.repetir(mundo(cuenta=cuenta), r["actos"])
+    assert q.dinero == m.dinero and q.cargas == m.cargas

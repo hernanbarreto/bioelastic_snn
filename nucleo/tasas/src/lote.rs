@@ -836,7 +836,7 @@ pub fn correr_lote(motor: Motor, c: Vec<ConfVida>, hilos: usize, solo_bytes: boo
         return Err("en un lote todas las vidas son del mismo mundo".into());
     }
     let r = match primero {
-        ConfMundo::Breakout(_) | ConfMundo::Buscar(_) => Err("Breakout y buscar no están en el lote".into()),
+        ConfMundo::Breakout(_) | ConfMundo::Buscar(_) | ConfMundo::Bateria(_) => Err("Breakout, buscar y la batería no están en el lote".into()),
         ConfMundo::Carro(_) => con!(Carro, |q, s| carro::Carro::nuevo(q, s, fx)),
         ConfMundo::Montana(q) if q.lentitud != 1 => Err("MountainCar lento no está en el lote".into()),
         ConfMundo::Montana(_) => con!(Montana, |q, s| montana::Montana::nueva(q, s, fx)),
