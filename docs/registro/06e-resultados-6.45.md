@@ -79,7 +79,13 @@ El viento pide ir a la derecha más de cuatro veces por cada una a la izquierda.
 | Atrapar con viento, 200: sostienen | 0.830 | 0.825 |
 | Examen final | 0.996 | 0.984 |
 | Atrapar, 200: sostienen | 0.875 | 0.880 |
+| MountainCar, 33: sostienen | 0.94 | 0.85, −0.09 [−0.28, 0.10] |
+| CartPole, 112 | | idénticas: vive de lo que hace desde el primer paso |
 | W4, 300: mueren | 6 | 9, +1.0 punto [−1.9, 3.9] |
+
+«Sostienen» bajó con la primera forma en cuatro de seis mundos. Juntos sin el viento no se demuestra: −0.008 [−0.038, 0.022]. La confirmación suma esa lectura conjunta.
+
+**Arreglarlo dentro de la propia exploración no alcanza.** En una vida trabada el vicio nace en las preferencias de explorar, antes de cobrar nunca. Que esas preferencias bajen hacia lo que ya se probó en la misma situación deja trabadas 2 de las 8 de 23 vidas de Acrobot. Con viento, en 179 vidas, sostienen 0.838 a 0.777 y nunca lo dan por sabido 19 a 30. Es peor que la segunda forma en los dos.
 
 Se eligió entre diez formas mirando estas mismas vidas, así que no es evidencia. La confirmación tiene criterios escritos antes (`experiments/cuna2_criterios.json`).
 
