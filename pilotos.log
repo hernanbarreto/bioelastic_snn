@@ -109,3 +109,8 @@
 11:36 ESPERA a5b7_corredor
 11:44 FIN adelante-rompe5 (0)
 11:44 CORRE adelante-rompe6
+11:55 FIN adelante-rompe6 (0)
+11:55 CORRE adelante-rompe7
+11:55 ESPERA adelante-sortea
+12:07 ESPERA adelante-medida
+12:09 ESPERA pong_energia
