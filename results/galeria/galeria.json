@@ -6,6 +6,12 @@
   "leyenda": "Últimos 4 000 pasos: 8 episodios completos, 0 caídas. Terminan sin caerse 179 de 200 vidas."
  },
  {
+  "juego": "acrobot",
+  "titulo": "Acrobot",
+  "semilla": 517885,
+  "leyenda": "Últimos 2 000 pasos: 20 aciertos, 0 fallos."
+ },
+ {
   "juego": "retencion",
   "titulo": "Retención",
   "semilla": 517467,

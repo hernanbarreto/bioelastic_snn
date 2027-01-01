@@ -170,5 +170,27 @@
     0
    ]
   ]
+ },
+ "acrobot": {
+  "semilla": 517885,
+  "archivo": "acrobot_v080_s517885.mp4",
+  "segundos": 55.6,
+  "etapas": [
+   [
+    "Inicio",
+    0,
+    0
+   ],
+   [
+    "Aprendizaje",
+    1,
+    0
+   ],
+   [
+    "Dominado",
+    20,
+    0
+   ]
+  ]
  }
 }
