@@ -206,3 +206,15 @@
 15:11 ESPERA nopisa_igual
 15:11 ESPERA nopisa_w4
 15:11 ESPERA nopisa_muda
+15:18 FIN tren_ajuste (0)
+15:18 CORRE tren_red
+15:19 FIN tren_red (0)
+15:19 CORRE adelante-w4
+15:21 ESPERA tren_diag
+15:23 ESPERA np8_familia
+15:23 ESPERA np8_secuencia
+15:23 ESPERA np8_muda
+15:24 ESPERA np8_actos
+15:24 ESPERA np8_vuelven
+15:24 ESPERA np8_w4
+15:24 ESPERA np8_nueve
