@@ -614,9 +614,14 @@
  },
  "resultado_w4": {
   "cuando": "2027-01-01",
-  "que": "no pasa: mueren 74 y 110 de 3 000, +1.2 puntos [0.2, 2.2] al 97.5 %; anticipación −0.0015 [−0.0021, −0.0009]. Se detiene: ningún otro mundo se corre con esta red",
-  "que_sigue": "el paso 1 de si_hay_dano, con tres brazos: la conjunta sin pobre, sin cuna y sin curiosa, en las mismas semillas. Es exploración: dice cuál y cuánto. La red que salga de ahí empieza de nuevo por W4, con semillas de la reserva",
-  "antes_de_leerlo": "con 3 000 pares el intervalo es de ± 1.3 puntos al 99.6 %: una sola culpable de los 1.2 se encontraría menos de la mitad de las veces, así que no demostrar ninguna no dice que ninguna sea",
-  "no_cambia": "los criterios de arriba"
+  "que": "no pasa: mueren 74 y 110 de 3 000, +1.2 puntos [0.2, 2.2] al 97.5 %; anticipación −0.0015 [−0.0021, −0.0009]"
+ },
+ "enmienda_4": {
+  "cuando": "2027-01-01, después de leer W4",
+  "que": "la conjunta de siete queda rechazada, sin segunda lectura y sin medirla en ningún otro mundo. No se corre el paso 1 de si_hay_dano, la conjunta sin cada pieza en las mismas semillas",
+  "es_un_apartamiento": "sí: saltea un paso escrito. Lleva al final más estricto de esa regla, el de cuando no se encuentra una sola culpable: no se publica y las piezas se confirman por separado",
+  "por_que": "con 3 000 pares el intervalo al 99.6 % es de ± 1.26 puntos: una sola culpable de los 1.2 se encontraría menos de la mitad de las veces, y costaría doce mil vidas",
+  "lo_que_se_empezo": "68 vidas de la conjunta sin pobre, antes de esta decisión. No se leyeron y no se guardan",
+  "que_sigue": "duda y grupo, con cosas_criterios.json; y las otras cinco, primero en W4, con semillas de la reserva y criterios aparte"
  }
 }
