@@ -47,8 +47,6 @@ def test_los_criterios():
     assert len(K["piezas"]) == 7 and set(K["orden"]) == set(K["mundos"]) and all((b - a) % 8 == 0 for m in K["mundos"].values() for a, b in [m["semillas"]])
 
 
-def test_sin_actos_opuestos_duda_y_grupo_no_estan():
+def test_los_nombres():
     import exp_choques as C
-    import exp_desafios as X
-    k = {"marco_duda": True, "marco_grupo": True, "cuna": True}
-    assert X.con_cuerpo(k, "w4") == {"cuna": True} and X.con_cuerpo(k, "atrapar") == k and C.nombre((1, 0)) == "10"
+    assert C.nombre((1, 0)) == "10" and C.argumentos((0,) * 7) == {}

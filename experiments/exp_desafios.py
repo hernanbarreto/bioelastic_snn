@@ -38,8 +38,8 @@ _OPUESTOS = {"carro": ((0, 1),), "w4": ()}
 
 def con_cuerpo(k: dict, mundo: str) -> dict:
     """Los argumentos del cerebro con los actos opuestos del cuerpo de ese mundo. Sin actos opuestos no hay marco."""
-    if not k.get("marco"):                      # la vigente, suelta: el marco lo pone el cuerpo. Estas dos lo piden, y donde no hay no actúan
-        return {q: v for q, v in k.items() if _OPUESTOS.get(mundo, True) or q not in ("marco_duda", "marco_grupo")}
+    if not k.get("marco"):
+        return dict(k)
     e = _OPUESTOS.get(mundo, k["marco_ejes"])
     if e:
         return {**k, "marco_ejes": e}

@@ -62,6 +62,14 @@ def test_lo_viejo_se_suelta_cuando_no_explica():
     assert not m.viejas[5, 0] and m.viejas[5, 1]
 
 
+def test_sin_actos_opuestos_no_hay_que_decidir():
+    from bioelastic.mundo.cerebro import con_cuerpo, resolver
+    for cuerpo, hay in ((((0, 2),), True), ((), False)):
+        r = resolver(con_cuerpo({"marco_grupo": True, "marco_duda": True}, cuerpo))
+        assert (r["marco_grupo"], r["marco_duda"]) == (hay, hay)
+    assert "marco_grupo" not in resolver(con_cuerpo({}, ((0, 2),)))            # sin pedirlas, la configuración es la de antes
+
+
 @pytest.mark.parametrize("piezas", [{"marco_grupo": True}, {"marco_duda": True}, {"marco_grupo": True, "marco_duda": True}])
 def test_iguales_en_el_nucleo(piezas):
     if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
