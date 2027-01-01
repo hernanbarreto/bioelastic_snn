@@ -236,5 +236,172 @@
     0
    ]
   ]
+ },
+ "buscar": {
+  "semilla": 518560,
+  "archivo": "buscar_v080_s518560.mp4",
+  "segundos": 54.0,
+  "etapas": [
+   [
+    "Inicio",
+    0,
+    5
+   ],
+   [
+    "Aprendizaje",
+    3,
+    2
+   ],
+   [
+    "Dominado",
+    50,
+    0
+   ]
+  ]
+ },
+ "esquivar": {
+  "semilla": 518713,
+  "archivo": "esquivar_v080_s518713.mp4",
+  "segundos": 54.0,
+  "etapas": [
+   [
+    "Inicio",
+    3,
+    2
+   ],
+   [
+    "Aprendizaje",
+    5,
+    0
+   ],
+   [
+    "Dominado",
+    50,
+    0
+   ]
+  ]
+ },
+ "pong": {
+  "semilla": 518810,
+  "archivo": "pong_v080_s518810.mp4",
+  "segundos": 61.7,
+  "etapas": [
+   [
+    "Inicio",
+    1,
+    3
+   ],
+   [
+    "Aprendizaje",
+    3,
+    0
+   ],
+   [
+    "Dominado",
+    15,
+    0
+   ],
+   [
+    "Dificultad creciente, nivel 4",
+    8,
+    0
+   ],
+   [
+    "Dificultad creciente, nivel 8",
+    11,
+    1
+   ],
+   [
+    "Dificultad creciente, nivel 12",
+    10,
+    3
+   ],
+   [
+    "Dificultad creciente, nivel 16",
+    7,
+    6
+   ]
+  ]
+ },
+ "elegir": {
+  "semilla": 519148,
+  "archivo": "elegir_v080_s519148.mp4",
+  "segundos": 58.5,
+  "etapas": [
+   [
+    "Atrapar, dominado",
+    10,
+    0
+   ],
+   [
+    "Esquivar, dominado",
+    10,
+    0
+   ],
+   [
+    "Atrapar, líneas nuevas",
+    13,
+    17
+   ],
+   [
+    "Líneas nuevas, dominado",
+    15,
+    0
+   ]
+  ]
+ },
+ "reglas": {
+  "semilla": 519271,
+  "archivo": "reglas_v080_s519271.mp4",
+  "segundos": 50.0,
+  "etapas": [
+   [
+    "Pong, dominado",
+    5,
+    0
+   ],
+   [
+    "Reglas nuevas, inicio",
+    3,
+    0
+   ],
+   [
+    "Reglas nuevas, dominado",
+    9,
+    0
+   ],
+   [
+    "Regreso, inicio",
+    6,
+    0
+   ],
+   [
+    "Regreso, dominado",
+    8,
+    0
+   ]
+  ]
+ },
+ "breakout": {
+  "semilla": 519368,
+  "archivo": "breakout_v080_s519368.mp4",
+  "segundos": 57.0,
+  "etapas": [
+   [
+    "Inicio",
+    2,
+    6
+   ],
+   [
+    "Aprendizaje",
+    5,
+    2
+   ],
+   [
+    "Final de la vida",
+    39,
+    2
+   ]
+  ]
  }
 }
