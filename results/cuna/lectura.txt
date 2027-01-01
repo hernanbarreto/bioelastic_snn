@@ -1,0 +1,203 @@
+01:52 TURNO cuna
+
+== w4, 100 vidas por brazo; sale es la base. Entre corchetes, 97.5 %; * excluye el 0; E: lo que falla crece la mitad o más
+-- cuna contra sale: 100 vidas idénticas
+
+== acrobot, 300 vidas por brazo; sale es la base. Entre corchetes, 97.5 %; * excluye el 0; E: lo que falla crece la mitad o más
+-- cuna contra sale: 0 vidas idénticas
+   domina                             4935.7 a 3980.8  -954.8 [-1159, -750.2]*
+   falla_despues                      0.00069384 a 0.00010689  -0.000587 [-0.0008581, -0.0003158]*
+   sostiene                           0.92667 a 0.98333  +0.05667 [+0.01979, +0.09354]*
+   acierto_final                      0.9996 a 0.99993  +0.0003321 [+6.968e-05, +0.0005946]*
+   alcanza                            17812 a 16212  -1600 [-2374, -826.5]*
+   gasto                              0.0010069 a 0.00099159  -1.535e-05 [-2.31e-05, -7.594e-06]*
+   sabe                               0.95562 a 0.9755  +0.01988 [-0.002586, +0.04234]
+   usa_0                              0.45056 a 0.48391  +0.03335 [+0.01155, +0.05514]*
+   usa_1                              0.09273 a 0.036001  -0.05673 [-0.0791, -0.03436]*
+   usa_2                              0.45671 a 0.48009  +0.02338 [+0.001232, +0.04553]*
+   trabada                            0.16667 a 0.016667  -0.15 [-0.2012, -0.09885]*
+   mediana                            107.69 a 99.218  -8.472 [-12.24, -4.699]*
+   pasos_por_llegada                  117.67 a 106.31  -11.36 [-15.72, -6.998]*
+   fallos                             4.9033 a 2.97  -1.933 [-2.377, -1.49]*
+   fallos_10000                       4.1767 a 2.8467  -1.33 [-1.667, -0.9931]*
+   retorno                            -113.04 a -104.29  +8.746 [+4.831, +12.66]*
+   trabadas: 50 a 5; salen 49, entran 4; signo, una cola: menos p = 3.5e-11, más p = 1
+   nunca lo dan por sabido: 0 a 0; salen 0, entran 0; signo, una cola: menos p = 1, más p = 1
+-- todos contra sale: 0 vidas idénticas
+   domina                             4935.7 a 3770.9  -1165 [-1354, -975.5]*
+   falla_despues                      0.00069384 a 0.00013261  -0.0005612 [-0.0008618, -0.0002607]*
+   sostiene                           0.92667 a 0.98  +0.05333 [+0.01561, +0.09105]*
+   acierto_final                      0.9996 a 0.99993  +0.0003249 [+5.868e-05, +0.0005912]*
+   alcanza                            17812 a 15612  -2201 [-2912, -1489]*
+   gasto                              0.0010069 a 0.00099087  -1.606e-05 [-2.408e-05, -8.045e-06]*
+   sabe                               0.95562 a 0.9787  +0.02307 [+0.002327, +0.04382]*
+   usa_0                              0.45056 a 0.48685  +0.03629 [+0.01581, +0.05678]*
+   usa_1                              0.09273 a 0.042842  -0.04989 [-0.0717, -0.02808]*
+   usa_2                              0.45671 a 0.47031  +0.0136 [-0.006713, +0.03391]
+   trabada                            0.16667 a 0.023333  -0.1433 [-0.1937, -0.09297]*
+   mediana                            107.69 a 99.842  -7.848 [-11.62, -4.078]*
+   pasos_por_llegada                  117.67 a 107.22  -10.45 [-14.82, -6.076]*
+   fallos                             4.9033 a 2.3933  -2.51 [-2.972, -2.048]*
+   fallos_10000                       4.1767 a 2.2433  -1.933 [-2.245, -1.621]*
+   retorno                            -113.04 a -104.98  +8.06 [+4.176, +11.94]*
+   trabadas: 50 a 7; salen 47, entran 4; signo, una cola: menos p = 1.2e-10, más p = 1
+   nunca lo dan por sabido: 0 a 0; salen 0, entran 0; signo, una cola: menos p = 1, más p = 1
+-- cuna contra todos: 0 vidas idénticas
+   domina                             3770.9 a 3980.8  +210 [+51.97, +368]*
+   falla_despues                      0.00013261 a 0.00010689  -2.572e-05 [-0.0001684, +0.000117]
+   sostiene                           0.98 a 0.98333  +0.003333 [-0.01923, +0.02589]
+   acierto_final                      0.99993 a 0.99993  +7.194e-06 [-9.124e-05, +0.0001056]
+   alcanza                            15612 a 16212  +600.3 [+137.3, +1063]*
+   gasto                              0.00099087 a 0.00099159  +7.168e-07 [-6.031e-06, +7.465e-06]
+   sabe                               0.9787 a 0.9755  -0.003195 [-0.01919, +0.0128]
+   usa_0                              0.48685 a 0.48391  -0.002944 [-0.01673, +0.01084]
+   usa_1                              0.042842 a 0.036001  -0.006841 [-0.02032, +0.006635]
+   usa_2                              0.47031 a 0.48009  +0.009785 [-0.00638, +0.02595]
+   trabada                            0.023333 a 0.016667  -0.006667 [-0.03271, +0.01937]
+   mediana                            99.842 a 99.218  -0.6233 [-2.504, +1.258]
+   pasos_por_llegada                  107.22 a 106.31  -0.9103 [-2.904, +1.083]
+   fallos                             2.3933 a 2.97  +0.5767 [+0.2778, +0.8756]*
+   fallos_10000                       2.2433 a 2.8467  +0.6033 [+0.3541, +0.8526]*
+   retorno                            -104.98 a -104.29  +0.6862 [-1.256, +2.629]
+   trabadas: 7 a 5; salen 7, entran 5; signo, una cola: menos p = 0.39, más p = 0.81
+   nunca lo dan por sabido: 0 a 0; salen 0, entran 0; signo, una cola: menos p = 1, más p = 1
+
+== atrapar_viento, 200 vidas por brazo; sale es la base. Entre corchetes, 97.5 %; * excluye el 0; E: lo que falla crece la mitad o más
+-- cuna contra sale: 0 vidas idénticas
+   domina                             7320.5 a 7499.7  +179.2 [-357.7, +716.1]
+   falla_despues                      0.028886 a 0.03985  +0.01096 [+0.004411, +0.01752]*
+   sostiene                           0.83 a 0.665  -0.165 [-0.2538, -0.07618]* E
+   acierto_final                      0.99118 a 0.98343  -0.00775 [-0.01306, -0.002441]* E
+   alcanza                            20689 a 20311  -377.9 [-3506, +2750]
+   gasto                              0.00088007 a 0.00090358  +2.351e-05 [+9.162e-06, +3.786e-05]*
+   sabe                               0.99646 a 0.97824  -0.01822 [-0.03392, -0.002521]* E
+   usa_0                              0.036197 a 0.037597  +0.0014 [-0.007565, +0.01036]
+   usa_1                              0.54676 a 0.5418  -0.004961 [-0.0175, +0.007576]
+   usa_2                              0.41705 a 0.42061  +0.003561 [-0.001506, +0.008629]
+   nunca lo dan por sabido: 22 a 29; salen 16, entran 23; signo, una cola: menos p = 0.9, más p = 0.17
+-- todos contra sale: 0 vidas idénticas
+   domina                             7320.5 a 7743.1  +422.6 [-167.1, +1012]
+   falla_despues                      0.028886 a 0.041926  +0.01304 [+0.006588, +0.01949]*
+   sostiene                           0.83 a 0.64  -0.19 [-0.2852, -0.09476]* E
+   acierto_final                      0.99118 a 0.98161  -0.009572 [-0.01506, -0.004085]* E
+   alcanza                            20689 a 21706  +1017 [-2055, +4089]
+   gasto                              0.00088007 a 0.00091134  +3.127e-05 [+1.743e-05, +4.511e-05]*
+   sabe                               0.99646 a 0.97815  -0.01831 [-0.03294, -0.003683]* E
+   usa_0                              0.036197 a 0.038574  +0.002377 [-0.006791, +0.01154]
+   usa_1                              0.54676 a 0.5417  -0.005054 [-0.01736, +0.007253]
+   usa_2                              0.41705 a 0.41972  +0.002677 [-0.002206, +0.00756]
+   nunca lo dan por sabido: 22 a 32; salen 15, entran 25; signo, una cola: menos p = 0.96, más p = 0.077
+-- cuna contra todos: 0 vidas idénticas
+   domina                             7743.1 a 7499.7  -243.4 [-786.1, +299.2]
+   falla_despues                      0.041926 a 0.03985  -0.002076 [-0.009731, +0.00558]
+   sostiene                           0.64 a 0.665  +0.025 [-0.08757, +0.1376]
+   acierto_final                      0.98161 a 0.98343  +0.001823 [-0.005194, +0.008839]
+   alcanza                            21706 a 20311  -1395 [-4821, +2032]
+   gasto                              0.00091134 a 0.00090358  -7.759e-06 [-2.312e-05, +7.605e-06]
+   sabe                               0.97815 a 0.97824  +9.009e-05 [-0.01746, +0.01764]
+   usa_0                              0.038574 a 0.037597  -0.0009771 [-0.01111, +0.009156]
+   usa_1                              0.5417 a 0.5418  +9.27e-05 [-0.0138, +0.01399]
+   usa_2                              0.41972 a 0.42061  +0.0008844 [-0.004003, +0.005772]
+   nunca lo dan por sabido: 32 a 29; salen 27, entran 24; signo, una cola: menos p = 0.39, más p = 0.71
+
+== atrapar, 200 vidas por brazo; sale es la base. Entre corchetes, 97.5 %; * excluye el 0; E: lo que falla crece la mitad o más
+-- cuna contra sale: 0 vidas idénticas
+   domina                             2038.9 a 2026.1  -12.82 [-99.1, +73.45]
+   falla_despues                      0.0043122 a 0.0049782  +0.0006661 [-0.0005976, +0.00193]
+   sostiene                           0.875 a 0.815  -0.06 [-0.1395, +0.01947]
+   acierto_final                      0.99879 a 0.99855  -0.000243 [-0.001169, +0.000683]
+   retorno                            0.9976 a 0.9978  +0.0002 [-0.001899, +0.002299]
+   sabe                               0.99637 a 0.99572  -0.0006532 [-0.009439, +0.008133]
+   sabe_azar                          0.99894 a 0.99993  +0.000991 [-0.0005391, +0.002521]
+   gasto                              0.00042645 a 0.00042889  +2.434e-06 [-6.635e-06, +1.15e-05]
+   E                                  0.69606 a 0.69622  +0.0001636 [-0.0002288, +0.000556]
+-- todos contra sale: 0 vidas idénticas
+   domina                             2038.9 a 2401.2  +362.3 [+250.8, +473.8]*
+   falla_despues                      0.0043122 a 0.0065088  +0.002197 [+0.000885, +0.003508]*
+   sostiene                           0.875 a 0.79  -0.085 [-0.1631, -0.006932]* E
+   acierto_final                      0.99879 a 0.99854  -0.0002475 [-0.001088, +0.0005926]
+   retorno                            0.9976 a 0.9968  -0.0008 [-0.003038, +0.001438]
+   sabe                               0.99637 a 0.98203  -0.01435 [-0.02591, -0.002785]* E
+   sabe_azar                          0.99894 a 0.99838  -0.0005631 [-0.001726, +0.0005997] E
+   gasto                              0.00042645 a 0.00043057  +4.117e-06 [-5.173e-06, +1.341e-05]
+   E                                  0.69606 a 0.69608  +2.276e-05 [-2.393e-05, +6.945e-05]
+-- cuna contra todos: 0 vidas idénticas
+   domina                             2401.2 a 2026.1  -375.1 [-491, -259.3]*
+   falla_despues                      0.0065088 a 0.0049782  -0.001531 [-0.002862, -0.0001986]*
+   sostiene                           0.79 a 0.815  +0.025 [-0.05414, +0.1041]
+   acierto_final                      0.99854 a 0.99855  +4.5e-06 [-0.0008426, +0.0008516]
+   retorno                            0.9968 a 0.9978  +0.001 [-0.001258, +0.003258]
+   sabe                               0.98203 a 0.99572  +0.01369 [-0.001044, +0.02843]
+   sabe_azar                          0.99838 a 0.99993  +0.001554 [-0.0006305, +0.003739]
+   gasto                              0.00043057 a 0.00042889  -1.683e-06 [-1.059e-05, +7.222e-06]
+   E                                  0.69608 a 0.69622  +0.0001409 [-0.0002503, +0.000532]
+
+== carro, 200 vidas por brazo; sale es la base. Entre corchetes, 97.5 %; * excluye el 0; E: lo que falla crece la mitad o más
+-- cuna contra sale: 0 vidas idénticas
+   domina                             20236 a 20357  +121.6 [-1149, +1392]
+   falla_despues                      0.019094 a 0.021839  +0.002744 [-0.008141, +0.01363]
+   sostiene                           0.9 a 0.885  -0.015 [-0.08745, +0.05745]
+   acierto_final                      0.9888 a 0.98971  +0.000912 [-0.008196, +0.01002]
+   retorno                            467.25 a 467.64  +0.3946 [-1.202, +1.991]
+   sabe                               0.99975 a 0.9985  -0.00125 [-0.002734, +0.0002342] E
+   sabe_azar                          0.9976 a 0.99825  +0.0006548 [-0.003979, +0.005289]
+   gasto                              0.00057462 a 0.00056664  -7.983e-06 [-3.093e-05, +1.496e-05]
+   E                                  0.69937 a 0.69993  +0.0005625 [-0.0008123, +0.001937]
+
+familia_espejo: espera al candidato fijo (enmienda 1)
+
+familia_espejo: espera al candidato fijo (enmienda 1)
+
+== pong, 200 vidas por brazo; sale es la base. Entre corchetes, 97.5 %; * excluye el 0; E: lo que falla crece la mitad o más
+-- cuna contra sale: 0 vidas idénticas
+   domina                             12275 a 11935  -340.4 [-1173, +492.4]
+   falla_despues                      0.0017923 a 0.0013738  -0.0004186 [-0.001205, +0.0003675]
+   sostiene                           0.96 a 0.99  +0.03 [-0.005476, +0.06548]
+   acierto_final                      0.99952 a 0.99983  +0.0003113 [-0.0001799, +0.0008025]
+   nivel                              16.085 a 16.1  +0.015 [-0.283, +0.313]
+   sabe                               0.99905 a 1  +0.0009544 [-0.0003225, +0.002231]
+   sabe_azar                          0.99923 a 0.99979  +0.0005612 [-0.0002063, +0.001329]
+   gasto                              0.00069389 a 0.00068565  -8.236e-06 [-1.943e-05, +2.96e-06]
+   E                                  -1.3852 a -1.2281  +0.1571 [-1.015, +1.329]
+
+familia: espera al candidato fijo (enmienda 1)
+
+familia: espera al candidato fijo (enmienda 1)
+
+== secuencia, 200 vidas por brazo; sale es la base. Entre corchetes, 97.5 %; * excluye el 0; E: lo que falla crece la mitad o más
+-- cuna contra sale: 0 vidas idénticas
+   domina                             43295 a 44110  +815.3 [-2683, +4314]
+   llega                              0.995 a 0.995  +0 [-0.01601, +0.01601]
+   final alto                         0.86749 a 0.86395  -0.003535 [-0.01668, +0.009607]
+   final bajo                         0.99963 a 1  +0.0003663 [-0.0002432, +0.0009758]
+   final carro                        0.99855 a 0.99829  -0.0002619 [-0.003001, +0.002477]
+   visitas                            0.95149 a 0.95118  -0.0003155 [-0.003656, +0.003025]
+   volver                             0.95763 a 0.95707  -0.0005595 [-0.003761, +0.002642]
+   gasto                              0.00032594 a 0.00032501  -9.331e-07 [-1.149e-05, +9.624e-06]
+   ramas                              3.87 a 3.92  +0.05 [-0.1498, +0.2498]
+   completas                          2.335 a 2.405  +0.07 [-0.0682, +0.2082]
+   busquedas                          15.455 a 14.995  -0.46 [-1.426, +0.5063]
+
+familia_muda: espera al candidato fijo (enmienda 1)
+
+familia_muda: espera al candidato fijo (enmienda 1)
+
+== montana, 100 vidas por brazo; sale es la base. Entre corchetes, 97.5 %; * excluye el 0; E: lo que falla crece la mitad o más
+-- cuna contra sale: 0 vidas idénticas
+   domina                             14278 a 11853  -2425 [-5114, +264.4]
+   falla_despues                      0.0068048 a 0.010542  +0.003737 [-0.004883, +0.01236]
+   sostiene                           0.94 a 0.89  -0.05 [-0.1436, +0.04362] E
+   acierto_final                      0.99765 a 0.99906  +0.00141 [-0.002846, +0.005665]
+   retorno                            -133.7 a -134.15  -0.4554 [-3.627, +2.716]
+   sabe                               0.98794 a 0.97472  -0.01322 [-0.03495, +0.00851] E
+   sabe_azar                          0.9987 a 0.99969  +0.0009847 [-0.00143, +0.003399]
+   gasto                              0.00079073 a 0.00077838  -1.235e-05 [-3.662e-05, +1.191e-05]
+   E                                  -0.4263 a 0.63926  +1.066 [-1.059, +3.19]
+
+== buscar, 60 vidas por brazo; sale es la base. Entre corchetes, 97.5 %; * excluye el 0; E: lo que falla crece la mitad o más
+-- cuna contra sale: 0 vidas idénticas
+   acierto_final                      0.98876 a 0.99328  +0.004515 [-0.01274, +0.02177]
+   sin_fallos                         0.83333 a 0.86667  +0.03333 [-0.121, +0.1876]
+   pasos                              6096.4 a 5473.4  -623 [-2371, +1125]
+FIN
+04:54 FIN cuna (0)
