@@ -237,6 +237,8 @@ pub struct Cuenta {
     pub soltar: f64,
     pub syn_marco: f64,
     pub syn_adelante: f64,
+    /// Suma de cuánto le hizo caso en cada paso.
+    pub caso_adelante: f64,
 }
 
 /// Lo que se saca del default (SACABLES).
@@ -1525,6 +1527,7 @@ impl Cerebro {
             let n = q.ver(&self.e[..self.sentidos.len()], self.a_prev, aprende, &self.fx);
             self.syn += n;
             self.cuenta.syn_adelante += n;
+            self.cuenta.caso_adelante += q.caso;
         }
         self.valor
     }
@@ -1733,6 +1736,9 @@ impl Cerebro {
             return;
         }
         let delta = delta.clamp(-self.c.recorte, self.c.recorte);
+        if let Some(q) = self.adelante.as_mut().filter(|_| !self.congelada) {
+            q.juzgar(delta);
+        }
         let g = &self.g;
         let res = self.c.resolucion;
         if let Some(q) = self.expl.as_mut().filter(|_| !self.congelada) {
@@ -1909,7 +1915,7 @@ impl Cerebro {
             self.cuenta.necesidad_explorar += n;
             self.cuenta.sesgo_explorar += max;
         }
-        if let Some(q) = self.adelante.as_ref().filter(|_| self.adelante_modo > 0) {
+        if let Some(q) = self.adelante.as_mut().filter(|_| self.adelante_modo > 0) {
             q.prefiere(&mut self.logit);
         }
         if let Some(a) = self.ramas.as_mut().and_then(|r| r.actos.pide()) {
@@ -1970,6 +1976,9 @@ impl Cerebro {
         }
         self.desobedecio = self.desobedecio || self.logit.iter().any(|l| *l > self.logit[a]);
         let gl = self.gamma * self.g.lam;
+        if let Some(q) = self.adelante.as_mut() {
+            q.eligio(a, &self.pi, gl);
+        }
         for (e, f) in self.ec.iter_mut().zip(&self.phi) {
             *e = *e * gl + f;
         }

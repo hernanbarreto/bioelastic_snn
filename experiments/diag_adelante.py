@@ -33,7 +33,7 @@ def vida(m: str, b: str, s: int, T: int) -> dict:
         p["adelante_desde"] = T // 2
     r = nucleo.vidas([p])[0]
     return {k: r[k] for k in ("episodios", "E_final", "spikes_por_paso", "sinapsis_por_paso", "ramas", "suficiencia", "serie") if k in r} | {
-        "examen": {q: r["examen"][q]["episodios"] for q in ("azar", "mejor")}, "cuenta": {k: r["cuenta"][k] for k in ("syn_adelante", "pasos_sabe")}}
+        "examen": {q: r["examen"][q]["episodios"] for q in ("azar", "mejor")}, "cuenta": {k: r["cuenta"][k] for k in ("syn_adelante", "pasos_sabe", "caso_adelante")}}
 
 
 def bien(m: str, E: list) -> dict:

@@ -17,8 +17,8 @@ pub struct Adelante {
     lento: f64,
     res: f64,
     pub fuerza: f64,
-    /// Lo que está en estudio: (propio, sortea, crece, precisa, norma, fija, importa, medida).
-    como: [bool; 8],
+    /// Lo que está en estudio: (propio, sortea, crece, precisa, norma, fija, importa, medida, juzga).
+    como: [bool; 9],
     azar: Azar,
     /// Lo que paga un acierto y lo que cuesta un fallo, si es de cada rama.
     pub juego: Vec<f64>,
@@ -29,6 +29,11 @@ pub struct Adelante {
     pasa: i8,
     /// Cuánto cobró y cuánto le pegaron, de 0 a 1 de lo que está en juego.
     cuanto: [f64; 2],
+    /// Lo que aconsejó en este paso por acto, su huella, el tamaño habitual del error del crítico, y cuánto le hace caso, de 0 a 1.
+    consejo: Vec<f64>,
+    huella: f64,
+    delta2: f64,
+    pub caso: f64,
     mayor: f64,
     pub paga: f64,
     pub cuesta: f64,
@@ -55,14 +60,18 @@ impl Adelante {
             lento,
             res,
             fuerza,
-            como: ["propio", "sortea", "crece", "precisa", "norma", "fija", "importa", "medida"].map(|q| como.split(',').any(|c| c == q)),
+            como: ["propio", "sortea", "crece", "precisa", "norma", "fija", "importa", "medida", "juzga"].map(|q| como.split(',').any(|c| c == q)),
             azar: Azar::nuevo(&[semilla, 5757]),
-            juego: vec![0.0; 2],
+            juego: vec![0.0, 0.0, 1.0],
             w,
             l: Vec::with_capacity(n),
             medias: vec![0.0; 6 * h],
             pasa: 0,
             cuanto: [0.0; 2],
+            consejo: vec![0.0; na],
+            huella: 0.0,
+            delta2: 0.0,
+            caso: 1.0,
             mayor: 0.0,
             paga: 0.0,
             cuesta: 0.0,
@@ -83,6 +92,7 @@ impl Adelante {
 
     /// Lo que anuncia todavía no vale nada: las dos medias empiezan iguales.
     pub fn desconfiar(&mut self) {
+        self.caso = 1.0;
         for m in self.medias.chunks_exact_mut(3) {
             (m[0], m[1], m[2]) = (0.25 * self.lento, 0.25 * self.lento, 0.0);
         }
@@ -90,6 +100,7 @@ impl Adelante {
 
     pub fn olvidar(&mut self) {
         self.hay = false;
+        self.huella = 0.0;
         self.p.fill(0.0);
     }
 
@@ -125,11 +136,13 @@ impl Adelante {
 
     /// Lo que está en juego es de la rama abierta: antes de cambiar se guarda acá, y después se lee.
     pub fn anota_juego(&mut self) {
+        self.juego[2] = self.caso;
         if self.como[0] {
             (self.juego[0], self.juego[1]) = (self.paga, if self.como[7] { self.mayor } else { self.cuesta });
         }
     }
     pub fn lee_juego(&mut self) {
+        self.caso = self.juego[2];
         if self.como[0] {
             self.paga = self.juego[0];
             *if self.como[7] { &mut self.mayor } else { &mut self.cuesta } = self.juego[1];
@@ -235,7 +248,8 @@ impl Adelante {
     }
 
     /// Suma a cada acto lo que anuncia, tanto como le cree.
-    pub fn prefiere(&self, logit: &mut [f64]) {
+    pub fn prefiere(&mut self, logit: &mut [f64]) {
+        self.consejo.fill(0.0);
         let (paga, cuesta) = if self.como[7] { (1.0, 1.0) } else { (self.paga, self.cuesta) };
         let juego = if self.como[7] && self.mayor == 0.0 { 0.0 } else { paga.max(cuesta) };
         if !self.hay || juego <= 0.0 {
@@ -270,8 +284,26 @@ impl Adelante {
             let m = us.iter().copied().fold(f64::NEG_INFINITY, f64::max);
             us.iter_mut().for_each(|u| *u = (*u - m + e).min(0.0));
         }
+        let f = if self.como[8] { f * self.caso } else { f };
         for (l, u) in logit.iter_mut().zip(&us) {
             *l += f * u;
+        }
+        self.consejo = us;
+    }
+
+    /// Eligió `a` con estas probabilidades: cuánto más de lo habitual siguió el consejo.
+    pub fn eligio(&mut self, a: usize, pi: &[f64], gl: f64) {
+        let media: f64 = pi.iter().zip(&self.consejo).map(|(p, u)| p * u).sum();
+        self.huella = self.huella * gl + self.consejo[a] - media;
+    }
+
+    /// El crítico esperaba otra cosa. Seguir el consejo vale por lo que da de más sobre lo que la red ya esperaba: si da menos, deja de hacerle caso.
+    pub fn juzgar(&mut self, delta: f64) {
+        if self.como[8] {
+            self.delta2 += self.lento * (delta * delta - self.delta2);
+            if self.delta2 > 0.0 {
+                self.caso = (self.caso + self.eta * delta / self.delta2.sqrt().max(delta.abs()) * self.huella).clamp(0.0, 1.0);
+            }
         }
     }
 }
