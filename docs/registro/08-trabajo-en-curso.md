@@ -119,6 +119,13 @@ otro; llegar paga lo mismo. La red ve en qué casilla está y una de dos líneas
       salida: con una cuenta lineal, al cambiar la señal esperaba gastar la cuarta parte. Y con la reserva llena el pago se recorta: cuanto más barato llegaba, menos notaba haber cobrado.
     - **Su límite: solo actúa en tareas cortas que empiezan siempre parecido.** Pide 19 intentos en que hizo siempre lo que prefiere, desde la misma salida. En Pong, CartPole, Acrobot y la secuencia nunca los junta, y en MountainCar casi nunca: no busca, y por eso no daña (12 a 20 vidas
       publicadas por mundo, ninguna medida cambia de forma demostrada). No dice que ahí buscar sea gratis: no está probado.
+- **¿Y en las tareas largas, tramo por tramo?** (diagnóstico, sin pieza; `experiments/diag_tramos*.py`, datos en `results/busca/tramos`). Con la red congelada y sin azar, en vidas ya leídas de la 0.7.0, se la aparta 2, 5 o 12 pasos en un lugar y después sigue como prefiere. Como el mundo se
+  copia, se sabe cuánto ganó de verdad, y se compara con lo que diría cada estimación: lo que faltaba donde se apartó, menos lo que gastó, menos lo que falta donde volvió.
+    - **Acrobot, dos vidas trabadas: no hay qué aprender de un tramo.** Del 7 al 22 % de los desvíos acortan el intento un 10 % o más, pero el mismo desvío desde el lugar más parecido de otro intento no gana nada (correlación de −0.05 a 0.07). La ganancia es suerte.
+    - **MountainCar, seis vidas: depende de cómo anda.** En las dos que peor andan, el 7 al 22 % de los desvíos ganan un 10 % o más y se repiten (0.48 a 0.91). En dos casi no hay qué ganar, 1 % o menos. En las otras dos hay ganancias y no se repiten en el lugar más parecido.
+    - **La estimación que la red ya tiene no sirve para esto.** La correlación del crítico con lo ganado va de −0.18 a 0.70, según la vida. Con recuerdos de lo que de verdad le faltó desde lugares parecidos, entre 0.38 y 0.95 en cinco de las seis vidas; en la que peor anda tampoco lo reconoce.
+      Con una tabla por situación o una neurona más, bastante menos. Hacen falta unos 3 000 recuerdos; con 1 000 se pierde una parte.
+    - **El riesgo.** En cuatro de las seis vidas, entre 0 y 1 % de los desvíos hacen fallar un intento que llegaba. En las dos que peor andan, hasta 4.5 y 9 %.
 
 ### 8.2 Limitaciones
 
