@@ -258,5 +258,27 @@
     0
    ]
   ]
+ },
+ "esquivar": {
+  "semilla": 518713,
+  "archivo": "esquivar_v080_s518713.mp4",
+  "segundos": 54.0,
+  "etapas": [
+   [
+    "Inicio",
+    3,
+    2
+   ],
+   [
+    "Aprendizaje",
+    5,
+    0
+   ],
+   [
+    "Dominado",
+    50,
+    0
+   ]
+  ]
  }
 }

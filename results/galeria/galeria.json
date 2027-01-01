@@ -58,5 +58,11 @@
   "titulo": "Buscar un blanco",
   "semilla": 518560,
   "leyenda": "Últimos 450 pasos: 50 aciertos, 0 fallos. Media final, 0.986."
+ },
+ {
+  "juego": "esquivar",
+  "titulo": "Esquivar",
+  "semilla": 518713,
+  "leyenda": "Últimos 450 pasos: 50 aciertos, 0 fallos. Media final, 0.999."
  }
 ]
