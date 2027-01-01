@@ -63,7 +63,7 @@ La diferencia es la 0.7.0 menos la 0.6.0, con IC del 97.5 %. En negrita, el valo
 - **El tercer juego de la familia sin símbolo** tarda más. El total de los tres empata.
 - **La primera vez que domina CartPole en la secuencia** tarda más. El total de los cinco empata.
 - **Cuando cada acto mueve el doble** acierta menos, durante y al volver. Ninguna de las dos versiones domina ese cambio.
-- **Sin demostrar, y para el mismo lado:** terminan sin fallos 84 contra 92 de 100 vidas en MountainCar y 94.3 % contra 96.3 % en Acrobot, donde quedan en una solución lenta 38 contra 22 de 300 (p 0.033). En Pong ya dominado y sin cambios, 23 contra 27 de 40. **En MountainCar no se repitió:** con 300 pares nuevos, 265 contra 268 (−1.0 punto [−6.8, 4.8]). Acrobot se repite con 600.
+- **Sin demostrar, y para el mismo lado:** terminan sin fallos 84 contra 92 de 100 vidas en MountainCar y 94.3 % contra 96.3 % en Acrobot, donde quedan en una solución lenta 38 contra 22 de 300 (p 0.033). En Pong ya dominado y sin cambios, 23 contra 27 de 40. **Con semillas nuevas no se repitió en ninguno de los dos que se volvieron a medir:** en MountainCar, 300 pares, terminan sin fallos 265 contra 268 (−1.0 punto [−6.8, 4.8]); en Acrobot, 600 pares, quedan en la solución lenta 71 contra 67 (+0.7 puntos [−3.1, 4.4]).
 
 ## Por qué entra
 
