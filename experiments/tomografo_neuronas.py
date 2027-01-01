@@ -133,7 +133,7 @@ def pagina() -> Path:
     for q in ("estilo", "comun"):
         base = base.replace(f"/*{q.upper()}*/", "".join(x.split(f"/*</{q}>*/")[0] for x in madre.split(f"/*<{q}>*/")[1:]))
     f = SALIDA / "neuronas.html"
-    datos = json.dumps({"cortes": json.loads((SALIDA / "cortes.json").read_text()), "juegos": [d[j] for j in JUEGOS if j in d]}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    datos = json.dumps({"cortes": json.loads((SALIDA / "cortes.json").read_text()), "juegos": [d[j] for j in JUEGOS if j in d], "vidas": json.loads(q.read_text()) if (q := SALIDA / "vidas_sin.json").exists() else None}, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     f.write_text(base.replace("/*DATOS*/null", datos))
     print(f, f"{f.stat().st_size / 1e6:.2f} MB", flush=True)
     return f

@@ -15,7 +15,7 @@ body { padding-bottom: 32px; }
 .minis button { min-height: 0; padding: 4px; border-radius: 2px; border-color: var(--linea); font-size: 0.75rem; line-height: 1.2; color: var(--tinta2); } .minis button.pesa { border-color: var(--mal); box-shadow: 0 0 0 1px var(--mal); }
 .minis button[aria-pressed="true"] { background: var(--tinta); color: var(--sup); } .minis canvas { width: 100%; aspect-ratio: 1; image-rendering: pixelated; margin-bottom: 3px; }
 .det { position: sticky; bottom: 0; background: var(--sup); border: 1px solid var(--base); padding: 12px; display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 14px; z-index: 4; } .det.dos { grid-template-columns: 110px 110px minmax(0, 1fr); } .det p { font-size: 0.875rem; margin-bottom: 4px; }
-@media (max-width: 519px) { .cortes table { font-size: 0.8125rem; table-layout: fixed; } .cortes th { font-size: 0.6875rem; } .cortes td, .cortes th { padding: 6px 3px; } .cortes td:first-child, .cortes th:first-child { width: 27%; } .cortes small { font-size: 0.6875rem; } .det.dos { grid-template-columns: 1fr 1fr; } .det.dos > div:last-child { grid-column: 1 / -1; } }
+@media (max-width: 519px) { .cortes table { font-size: 0.8125rem; table-layout: fixed; } .cortes th { font-size: 0.65rem; } .cortes td, .cortes th { padding: 6px 2px; } .cortes td:first-child, .cortes th:first-child { width: 25%; } .cortes td + td, .cortes th + th { width: auto; } .cortes small { font-size: 0.6875rem; } .det.dos { grid-template-columns: 1fr 1fr; } .det.dos > div:last-child { grid-column: 1 / -1; } }
 @media (min-width: 900px) { .planos { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 </style>
 </head>
@@ -57,9 +57,15 @@ function mapa(id, P, f, camino) {                 // un mapa con sus ejes
   g.fillStyle = color.tinta2; letra(g, 11.5); g.textBaseline = "middle"; const chico = w < 170; if (!chico) { g.textAlign = "left"; g.fillText(P.ax[0], 0, w + 9); g.textAlign = "right"; g.fillText(P.ax[1], w, w + 9); } g.textAlign = "center"; g.fillText(chico ? P.x : `${P.x}; hacia arriba, ${P.y}`, w / 2, w + (chico ? 9 : 25));
 }
 function cortes() {
-  const t = el("table"), r = el("tr"); ["", "Entera", "Sin marco propio", "Sin las ocultas", "Sin oculta 1", "Sin oculta 2", "Sin la entrada"].forEach(x => r.append(el("th", x))); t.append(r);
+  const t = el("table"), r = el("tr"); ["", "Entera", "Sin marco propio", "Sin las ocultas", "Sin oculta 1", "Sin oculta 2", "Sin la entra\u00adda"].forEach(x => r.append(el("th", x))); t.append(r);
   X.cortes.forEach(c => { const f = el("tr"), a = el("td", c.juego); a.append(el("small", c.que === "acierto" ? "acierto, %" : c.que)); f.append(a); [0, 4, 3, 1, 2, 5].forEach(k => { const v = c.valor[k]; f.append(el("td", c.que === "acierto" ? N(100 * v) : v >= 20 ? N(v) : v.toFixed(1), c.conserva[k] < 0.85 ? "pierde" : "")); }); t.append(f); }); $("cortes").append(t);
   $("cpie").textContent = `Resaltado: pierde más de 15 %. Son ${X.cortes.map(c => `${c.n} de ${c.juego}`).join(", ")}, con semillas distintas; dice qué usa la red y no cuánto rinde. En Atrapar y Buscar, no saber nada es acertar cerca de 20 %.`;
+}
+function capas() {
+  const V = X.vidas; if (!V) return; $("cajacapas").hidden = false; const B = [["nada", "Las dos"], ["2", "Sin leer la 2"], ["1", "Sin leer la 1"], ["h", "Media de cada una"], ["e", "Sin la entra\u00adda"]];
+  $("ktexto").textContent = "Vidas enteras en que la acción no lee una parte, desde que nace. Con media de cada una lee 32 neuronas, igual que con una sola: así se separa tener dos capas de tener más neuronas. Son los pasos que tarda en dominar el juego; debajo, la diferencia con leer todo.";
+  const t = el("table"), r = el("tr"); ["", ...B.map(b => b[1])].forEach(x => r.append(el("th", x))); t.append(r);
+  V.juegos.forEach(g => { const f = el("tr"), a = el("td", g.juego); a.append(el("small", `${g.n} vidas`)); f.append(a); B.forEach(([k]) => { const v = g.brazos[k], c = el("td", v ? N(v.domina) : "—", v && v.mal ? "pierde" : ""); if (v && k !== "nada") c.append(el("small", `${v.dif < 0 ? "−" : "+"}${N(Math.abs(v.dif))} ± ${N(v.mas)}`)); f.append(c); }); t.append(f); }); $("kcapas").append(t); $("kpie").textContent = V.pie;
 }
 function juego(k) {
   jg = k; sel = null; const j = J[k]; $("det").hidden = true; [...$("juegos").children].forEach((b, m) => b.setAttribute("aria-pressed", m === k));
@@ -90,7 +96,7 @@ function ver(n, mismo) {
   const t = el("div"), w = j.empuja[n]; t.append(el("h3", largo(j, n)), el("p", `Responde más con ${donde(j, n).join(". Y con ")}.`), el("p", Math.abs(w) < 0.02 ? "Casi no empuja la acción de forma directa." : `Activa, empuja hacia ${j.actos[j.contra[w > 0 ? 0 : 1]]}: ${Math.abs(w).toFixed(2)}.`), el("p", `Apagada ella sola: ${f1(j.sin[n])} ${j.unidad}; entera, ${f1(j.base)}.`)); d.append(t);
   j.planos.forEach((P, p) => mapa("d" + p, P, campo(j, p, n), p ? null : j.camino));
 }
-cortes(); $("intro").textContent = "Dos juegos que se sostienen con las ocultas. Cada cuadrado es una situación del juego."; $("fuente").textContent = `Son vidas reales de la 0.7.0, rehechas y comparadas paso a paso con el núcleo: ${J.map(j => `${j.nombre}, semilla ${j.semilla}, ${N(j.pasos)} pasos`).join("; ")}. Es una vida por juego.`;
+cortes(); capas(); $("intro").textContent = "Dos juegos que se sostienen con las ocultas. Cada cuadrado es una situación del juego."; $("fuente").textContent = `Son vidas reales de la 0.7.0, rehechas y comparadas paso a paso con el núcleo: ${J.map(j => `${j.nombre}, semilla ${j.semilla}, ${N(j.pasos)} pasos`).join("; ")}. Es una vida por juego.`;
 J.forEach((j, k) => { const b = el("button", j.nombre); b.onclick = () => juego(k); $("juegos").append(b); });
 const oscuro = () => document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "oscuro" : matchMedia("(prefers-color-scheme: dark)").matches, repinta = () => { colores(); $("tema").textContent = oscuro() ? "Claro" : "Oscuro"; dibuja(); };
 $("tema").onclick = () => { document.documentElement.dataset.tema = oscuro() ? "claro" : "oscuro"; repinta(); }; matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repinta);
