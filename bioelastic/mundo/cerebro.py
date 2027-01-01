@@ -414,6 +414,8 @@ def resolver(c: dict) -> dict:
     for k, no in APAGADAS.items():
         if c.get(k, "defecto") == "defecto":
             c[k] = {**HORIZONTE_Y_REPASO, **MAPA_Y_ACTOS}[k] if entera and piden.get(k, True) else no
+    for k in ("marco_grupo", "marco_duda"):     # son del marco: sin actos opuestos no hay qué decidir
+        c[k] = bool(c.get(k)) and bool(c["marco"] and ejes)
     for k in DE_RAMAS:                          # son de las ramas; None: lo que ellas digan
         v = c.pop(k)
         if v is not None and isinstance(c["ramas"], dict):
@@ -469,12 +471,13 @@ class CerebroTasas(AprendizTresFactores):
                           lee_anticipo=lee_anticipo, proyeccion=proyeccion, rala=rala, tercer_factor=tercer_factor, prospectiva=prospectiva,
                           curiosidad=curiosidad, desconocido=desconocido, bajo_consumo=bajo_consumo, compuerta_accion=compuerta_accion, soltar=soltar,
                           soltar_por=soltar_por, marco=marco, marco_ejes=marco_ejes, marco_rama=marco_rama, horizonte=horizonte,
-                          consecuencia=consecuencia, rastro=rastro, logro=logro, separa=separa, marco_onda=marco_onda, averigua=averigua,
+                          consecuencia=consecuencia, rastro=rastro, logro=logro, separa=separa, marco_onda=marco_onda, averigua=averigua, marco_grupo=marco_grupo, marco_duda=marco_duda,
                           turnos=turnos, nunca_visto=nunca_visto, actos=actos, examen=examen, reparte_sabe=reparte_sabe))
         reparte_sabe = c["reparte_sabe"]
         suficiencia, ramas, sueno, soltar, soltar_por, marco, marco_rama = (
             c[k] for k in ("suficiencia", "ramas", "sueno", "soltar", "soltar_por", "marco", "marco_rama"))
-        horizonte, consecuencia, rastro, marco_onda, averigua = (c[k] for k in ("horizonte", "consecuencia", "rastro", "marco_onda", "averigua"))
+        horizonte, consecuencia, rastro, marco_onda, averigua, marco_grupo, marco_duda = (
+            c[k] for k in ("horizonte", "consecuencia", "rastro", "marco_onda", "averigua", "marco_grupo", "marco_duda"))
         self.logro = c["logro"]                 # el premio por el resultado: lo calcula el agente, que es quien premia (senales.Logro)
         self.sin = frozenset((sin,) if isinstance(sin, str) else sin)
         if self.sin - set(SACABLES):
@@ -674,8 +677,8 @@ class CerebroTasas(AprendizTresFactores):
             nm = len(self.sentidos) - n_acciones
             self.ejes = MarcoPropio(nm, n_acciones, marco_ejes, eta_marco, self.a_lento, resolucion,
                                     np.random.default_rng([semilla, 6390]).standard_normal(len(marco_ejes) * nm) if marco_azar else None, marco_onda, averigua, marco_grupo, marco_duda)
-        elif marco_onda or averigua or marco_grupo or marco_duda:
-            raise ValueError("marco_onda, averigua, marco_grupo y marco_duda piden marco_ejes")
+        elif marco_onda or averigua:
+            raise ValueError("marco_onda y averigua piden marco_ejes")
         if self.k_marco < 0 or (self.k_marco > 0 and ((n_acciones != 3 and self.ejes is None) or repaso)):
             raise ValueError("marco pide tres actos y no se combina todavía con el repaso despierto")
         if self.k_marco > 0 and ramas and (self.ejes is None or (isinstance(ramas, dict) and ramas.get("mantiene"))):
