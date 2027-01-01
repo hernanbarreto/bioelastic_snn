@@ -106,6 +106,11 @@ otro; llegar paga lo mismo. La red ve en qué casilla está y una de dos líneas
     - **Con la reserva llena casi no nota la diferencia.** Lo que cobra se corta en el tope, así que recupera justo lo que gastó: el premio al llegar por el corto es 0.007 y por el largo 0.043, contra 0.74 en los dos a media reserva.
     - **El hambre sola no lo arregla.** Con el largo dominado, si llegar paga apenas lo que cuesta, ninguna de 120 vidas se pasa al corto, y la energía cae por debajo de cero. Sigue llegando siempre, así que no cuenta ningún fallo: lo que sabe «alcanza» aunque se esté quedando sin reserva.
     - **Sin haber dominado el largo, sí.** Si la señal llega antes de que domine, 55 de 60 vidas terminan por el corto. Lo que la fija es haberse dado por satisfecha.
+- **Querer lo mejor cuando lo encuentra: la sorpresa a favor** (`ramas.ahorra`, apagada; diseño, las mismas 30 vidas que solo conocían el largo, sobre la 0.7.0). Compara lo que gastó en cobrar con lo que le cuesta cuando en todo el intento hace lo que
+  prefiere, desde esa salida. Si haciendo otra cosa gastó menos, ensaya lo que hizo en una copia, la prueba quieta y la adopta con evidencia de 20 a 1.
+    - **Terminan por el corto 5 o 6 de 30, contra 0.** De las 11 que lo probaron alguna vez, 6 se quedan con él. Las otras 19 nunca lo probaron: a esas les falta salir a buscar, y esta pieza no busca.
+    - **La referencia decidía todo.** Contra el promedio de sus intentos, 80 de 81 avisos eran vueltas en que no se había equivocado, por el camino de siempre, y ninguna vida cambiaba. En Pong esa forma perdía casi un nivel.
+    - **No cuesta donde no hay nada mejor.** 20 vidas publicadas de la 0.7.0 por mundo: en Pong, la secuencia y Acrobot no avisa nunca y ninguna medida cambia; en MountainCar avisa 7 veces en las 20 y ninguna medida cambia de forma demostrada.
 
 ### 8.2 Limitaciones
 
