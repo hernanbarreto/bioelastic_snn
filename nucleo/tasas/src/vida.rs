@@ -64,6 +64,9 @@ pub struct ConfVida {
     /// se suma al error del crítico.
     #[serde(default)]
     pub compara: (f64, bool),
+    /// Desde qué paso compara.
+    #[serde(default)]
+    pub compara_desde: u64,
     /// En estudio: la capa propia del crítico: unidades, y el paso de su lectura y de sus ocultas.
     #[serde(default)]
     pub capa_critico: Option<(usize, f64, f64)>,
@@ -232,7 +235,7 @@ fn vivir_y_examinar<M: Ventana>(nace: impl Fn(u64) -> M, prueba: impl Fn(u64) ->
     let mut entradas: Vec<Vec<Vec<(usize, f32)>>> = Vec::new();
     for t in 1..=c.pasos {
         let anota = t >= c.decisiones.0 && t < c.decisiones.1;
-        let si = if anota || c.compara.0 > 0.0 { m.si_hiciera() } else { None };
+        let si = if anota || c.compara.0 > 0.0 && t > c.compara_desde { m.si_hiciera() } else { None };
         if t <= c.guia.0 && azar.uniforme01() < c.guia.1 {
             ag.cerebro.forzado = m.maestro();
         }
@@ -242,7 +245,7 @@ fn vivir_y_examinar<M: Ventana>(nace: impl Fn(u64) -> M, prueba: impl Fn(u64) ->
         ag.acerto = correcto.map(|q| q == a);
         // lo que la tabla espera después de cada acto
         let de_tabla = |ag: &Agente, d: i32, f: i32, b: usize| if ag.tabla.is_empty() { 0.0 } else { ag.tabla[crate::agente::lugar(d - (b as i32 - 1), f - 1)] };
-        if let (true, Some((d, f, actos))) = (c.compara.0 > 0.0, &si) {
+        if let (true, Some((d, f, actos))) = (c.compara.0 > 0.0 && t > c.compara_desde, &si) {
             let mut v: Vec<f64> = actos.iter().map(|(_, _, x)| {
                 let x = [&x[..], &[ag.hambre, 1.0]].concat();
                 ag.cerebro.valor_si(&x).unwrap_or(0.0) + ag.capa.as_ref().map_or(0.0, |q| q.valor(&x))
