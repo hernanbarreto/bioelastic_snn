@@ -7,6 +7,7 @@ filas van de la más reciente a la más antigua y, dentro de una fecha, por comp
 
 | Fecha | Componente | Qué se probó | Qué pasó | Causa |
 |---|---|---|---|---|
+| 2027-01-01 | La cuna, primera forma: empujar a lo menos usado hasta que lo que sabe alcanza | 300 pares nuevos de Acrobot y 200 de Atrapar con viento, con criterio previo ([6.45](06e-resultados-6.45.md)) | Trabadas 50 a 5, pero con viento sostienen 0.83 a 0.665 | El actor aprende compensando el empujón, que dura de más |
 | 2026-12-31 | Competir contra la propia mejor marca | Reserva imaginada en la copia que practica; 60 vidas de Acrobot, 40 de Pong y 40 de CartPole sin elegir, con criterio previo ([6.45](06e-resultados-6.45.md)) | Misma cantidad de pasos por llegada, 8 % más de energía y peor tramo de 0.996 a 0.990. En vidas elegidas por estar trabadas parecía funcionar, 11 de 15 | El costo de buscar lo pagan todas y sirve a una de cada diez. La copia protege lo guardado, no la conducta |
 | 2026-12-31 | Segundo intento por ratos, con la primera cuidando la reserva | 12 trabadas ya leídas de Acrobot ([6.45](06e-resultados-6.45.md)) | Rescata 0 | Sin sentir deuda propia, la que nace no encuentra la salida: cobró 0 o 1 veces en 40 a 85 intentos |
 | 2026-12-31 | Segundo intento de corrido, entero o solo el actor | 10 trabadas ya leídas de Acrobot ([6.45](06e-resultados-6.45.md)) | Rescata 6 y 9; 11 intentos fallidos más por vida y peor tramo 0.85. Cerrado | La trampa está en el actor, pero volver a nacer es volver a fallar: hay que evitarla al comienzo |

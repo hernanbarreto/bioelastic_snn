@@ -58,18 +58,30 @@
 Cuánto descansa no las distingue al nacer y sí después: AUC 0.42 en los primeros 1 000 pasos, 0.76 entre el 2 000 y el 4 000, 0.89 entre el 7 000 y el 10 000. Se decide antes de que la red sepa nada.
 
 - **Prohibirle descansar al nacer** saca de la trampa (14 a 2 de 120) y arruina Atrapar, donde quedarse es lo correcto: lo dominan 13 de 30 contra 30. Descartado.
-- **La cuna** (`cuna` en `cerebro.py` y en Rust, apagada; rama agent/nace_parejo). Mientras nunca supo nada, de dos actos opuestos el que menos usó recibe un empujón: la mitad del logaritmo de cuántas veces más usó el otro. Parejos, nada, así que no molesta al que descansa. Termina la primera vez que lo que sabe alcanza. No tiene ningún número elegido.
+- **La cuna, primera forma.** Hasta la primera vez que lo que sabe alcanza, empuja hacia los actos que menos usó: entre actos opuestos, o entre todos (control). Criterios escritos antes (`experiments/cuna_criterios.json`, rama agent/cuna_sig); la base es la QMSAVC con despierta.
 
-| Diseño, vidas ya leídas | Sin cuna | Con cuna |
+| Confirmación, vidas nuevas | Sin cuna | Con cuna | Diferencia |
+|---|---|---|---|
+| Acrobot, 300: trabadas | 50 | 5 | salen 49, se traban 4 (p 3.5e-11) |
+| Pasos por llegada, vida entera | 117.7 | 106.3 | −11.4 [−15.7, −7.0] |
+| Atrapar con viento para un lado, 200: sostienen | 0.830 | 0.665 | −0.165 [−0.254, −0.076] |
+| Acierto final | 0.991 | 0.983 | −0.008 [−0.013, −0.002] |
+| Atrapar, 200: sostienen | 0.875 | 0.815 | −0.060 [−0.140, 0.019] |
+
+El viento pide ir a la derecha más de cuatro veces por cada una a la izquierda. **Hay daño por el criterio escrito, y esta forma no entra.** En Pong, CartPole y la secuencia (200 cada uno) no hay diferencia demostrada. El control que empuja todos los actos da lo mismo en Acrobot (50 a 7) y en el viento (0.64): saber cuáles se oponen no es lo que ayuda.
+
+- **De dónde viene el daño.** El actor aprende compensando el empujón. Examinarse sin él mientras dura empeora (sostienen 0.40 de 60 vidas), y dejarlo para siempre no cura (0.68). En Acrobot alcanza con los primeros 3 000 pasos.
+- **La cuna, segunda forma** (apagada; Python y Rust iguales). Empuja por cuánto le falta a la red para vivir de lo que hace, y termina para siempre cuando el balance de los últimos tau pasos es una ganancia. No pide saber qué actos se oponen.
+
+| Diseño, vidas ya leídas | Sin cuna | Con la segunda forma |
 |---|---|---|
-| Acrobot, la 0.7.0, 120: trabadas | 14 | 1 |
-| Pasos por llegada | 128.0 | 114.5 |
-| Intentos fallidos al nacer | 4.4 | 2.9 |
-| Acrobot, el candidato que sigue, 47: trabadas | 3 | 0 |
-| Atrapar con viento para un lado, 20: acierto final | 0.987 | 0.985 |
-| Atrapar con viento: nunca lo dan por sabido | 3 | 6 (signo, p 0.19) |
+| Acrobot, 43: trabadas | 13 | 1 |
+| Atrapar con viento, 200: sostienen | 0.830 | 0.825 |
+| Examen final | 0.996 | 0.984 |
+| Atrapar, 200: sostienen | 0.875 | 0.880 |
+| W4, 300: mueren | 6 | 9, +1.0 punto [−1.9, 3.9] |
 
-En Atrapar (30), Pong (12), MountainCar (20) y CartPole (30) no hay diferencia demostrada. El viento es el caso difícil: pide ir a la derecha más de cuatro veces por cada una a la izquierda. La confirmación tiene criterios escritos antes (`experiments/cuna_criterios.json`) y todavía no se leyó.
+Se eligió entre diez formas mirando estas mismas vidas, así que no es evidencia. La confirmación tiene criterios escritos antes (`experiments/cuna2_criterios.json`).
 
 **Una llegada barata puede ser solo una salida con suerte** (`experiments/diag_salida_montana.py`; MountainCar, la 0.6.0, 20 vidas ya leídas). El mínimo posible, por programación dinámica, es de unos 103 pasos saliendo de −0.60 a −0.50, 91 desde −0.45 y 83 desde −0.40.
 
