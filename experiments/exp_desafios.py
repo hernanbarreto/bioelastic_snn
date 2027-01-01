@@ -147,7 +147,7 @@ def con_cuerpo(k: dict, mundo: str) -> dict:
     if e:
         return {**k, "marco_ejes": e}
     k = {q: v for q, v in k.items() if not q.startswith("marco") and q != "averigua"}        # y sin marco no hay con qué ver qué hace cada acto
-    return {**k, "ramas": {q: v for q, v in k["ramas"].items() if q not in ("actos", "tantea", "repetido", "cuerpo", "origen", "mapas", "termina")}} if isinstance(k.get("ramas"), dict) else k
+    return {**k, "ramas": {q: v for q, v in k["ramas"].items() if q not in ("actos", "tantea", "repetido", "cuerpo", "origen", "mapas", "termina", "mueve", "busca")}} if isinstance(k.get("ramas"), dict) else k
 
 
 CONDICIONES["suf_alerta_sil"] = dict(suficiencia=dict(alerta=True), explorar=1000.0, silencio=True)
