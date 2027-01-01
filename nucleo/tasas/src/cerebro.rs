@@ -2103,6 +2103,7 @@ impl Cerebro {
         let (r, _, mut v) = self.con_ramas().unwrap();
         r.abrir(&mut v, i);
         self.ramas = None;
+        self.busca = None;
         self.e_vale = false;
     }
 

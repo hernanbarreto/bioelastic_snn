@@ -272,7 +272,7 @@ def sola(ag, r, d: dict, semilla: int, pasos: int, ojo: str = "comun", cobro: fl
     """El acierto de una rama guardada, sola y con la corteza de este momento: si la corteza que comparte la sigue sirviendo."""
     q = copy.deepcopy(ag)
     q.red.ram._abrir(r)
-    q.red.ram = None
+    q.red.ram = q.red.busca = None
     return examinar(q, d, semilla, pasos, ojo, cobro, anota)["acierto"]
 
 
