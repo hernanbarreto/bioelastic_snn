@@ -1988,7 +1988,7 @@ En Atrapar y MountainCar (20 vidas) y en Acrobot (15) logra lo mismo que hoy. El
 - **`cierra`:** si junta eso mientras se examina, también aprobó. **Terminan sin caerse 88 %, contra 77 % sin esto y 10 % en version07** (+78 ± 12 contra version07). Quedan 7 vidas.
 - **La deriva es del azar.** Intentos que llegan a los 500 pasos, distancia al centro, mediana: 0.43 eligiendo lo que prefiere, 0.82 practicando y 0.92 aprendiendo. Se caen en el 0.5, 16 y 27 % de los intentos.
 
-### 6.47 Qué líneas son de la misma cosa
+### 6.49 Qué líneas son de la misma cosa
 
 **La onda pasaba de una cosa a otra y corría el mapa ya aprendido. Decidir por grupo lo evita casi siempre y baja las caídas; en diseño, con semillas ya leídas.** Interruptor `marco_grupo`, apagado: así da vidas idénticas al candidato (14 de 14, en siete mundos). Metadato: 2027-01-01, rama `agent/grupo` sobre `824bba88`, `experiments/diag_grupo.py`, crudos en `results/grupo`.
 
