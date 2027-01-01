@@ -1,0 +1,2 @@
+regla acierta 0.892 {'intentos': 200, 'come todo': 0.76, 'bolitas': 8.075, 'atrapado': 0.24, 'tiempo': 0.0, 'largo': 29.995}
+planifica acierta 0.969 {'intentos': 220, 'come todo': 0.777, 'bolitas': 8.045, 'atrapado': 0.218, 'tiempo': 0.005, 'largo': 27.214}
