@@ -73,11 +73,12 @@ class AgenteCerebro:
         hambre = float(np.clip(2.0 * (g.E_eq - o.E) / g.E_eq, 0.0, 1.0))
         self.emo.paso(r, abs(r))
         s = self.it.simbolo(o)
-        # llega el símbolo que la percepción anterior debía anticipar
-        self.red.resultado(max(s, 0), s >= 0, hambre, E=o.E)
         self._extra[0] = hambre
         self._extra[1] = 1.0
         x = np.concatenate([self.it.codificar(o, self.accion), self._extra])
+        self.red.mira_gasto(x, o.E)
+        # llega el símbolo que la percepción anterior debía anticipar
+        self.red.resultado(max(s, 0), s >= 0, hambre, E=o.E)
         V = self.red.percibir(x, None)
         if self.V_prev is not None:
             delta = r + getattr(self.red, "gamma", g.gamma) * V - self.V_prev

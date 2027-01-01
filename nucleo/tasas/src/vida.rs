@@ -355,6 +355,9 @@ pub(crate) fn resumir(m: &impl Ventana, ag: &Agente, spk: f64, syn: f64, serie: 
     if let Some(s) = &cer.suf {
         r["suficiencia"] = json!({"cambios": s.cambios, "fallos": s.fallos, "cerrada": s.cerrada});
     }
+    if let Some(q) = cer.sobre_invertir() {
+        r["invierte"] = q;
+    }
     if let Some(q) = &cer.ramas {
         r["ramas"] = json!(q.historia);
     }

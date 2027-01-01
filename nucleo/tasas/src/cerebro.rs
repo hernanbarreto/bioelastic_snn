@@ -139,6 +139,12 @@ pub struct ConfCerebro {
     /// También repasa el camino que llevó a lo malo, y aprende de lo que salió peor.
     #[serde(default)]
     pub rastro_malo: bool,
+    /// Una consecuencia no corta el camino (candidata).
+    #[serde(default)]
+    pub rastro_sigue: bool,
+    /// Un gasto que trae más de lo que cuesta no es una pérdida (candidata): «cobros» o «neto».
+    #[serde(default)]
+    pub invierte: Option<String>,
     /// Control: repasa siempre con todo el paso, y no según cuánto hacía que no le salía.
     #[serde(default)]
     pub rastro_siempre: bool,
@@ -442,6 +448,10 @@ pub struct Cerebro {
     r_media: f64,
     /// El camino desde el último cobro: lo que leía el actor, el acto y el premio que siguió.
     camino: std::collections::VecDeque<(Vec<f64>, usize, f64, f64)>,
+    /// Cuánto espera cobrar desde lo que percibe (invierte).
+    inv: Option<Invierte>,
+    repasos_camino: u64,
+    vuelve: f64,
     /// Los arreglos del camino olvidado, para no reservar en cada paso.
     sueltos: Vec<Vec<f64>>,
     pub error: f64,
@@ -501,6 +511,30 @@ fn aplicar(w: &mut [f64], e: &[f64], k: f64, res: f64) -> f64 {
         n += m as u64;
     }
     n as f64
+}
+
+/// La predicción aparte de lo que va a cobrar, lineal en lo que percibe, y cuánto viene acertando contra decir siempre la media (cerebro.py, mira_gasto).
+#[derive(Clone)]
+pub(crate) struct Invierte {
+    neto: bool,
+    w: Vec<f64>,
+    e: Vec<f64>,
+    x: Vec<f64>,
+    hay: bool,
+    n: f64,
+    err: f64,
+    med: f64,
+    var: f64,
+    syn: f64,
+    /// Gastos que juzgó, porque su predicción acertaba, y los que según ella vuelven.
+    juzga: u64,
+    vuelven: u64,
+}
+
+impl Invierte {
+    fn nueva(neto: bool, n: usize) -> Self {
+        Self { neto, w: vec![0.0; n], e: vec![0.0; n], x: vec![0.0; n], hay: false, n: 0.0, err: 0.0, med: 0.0, var: 0.0, syn: 0.0, juzga: 0, vuelven: 0 }
+    }
 }
 
 impl Cuenta {
@@ -797,6 +831,9 @@ impl Cerebro {
             n_exp: 0.0,
             r_media: 0.0,
             camino: Default::default(),
+            inv: c.invierte.as_ref().map(|q| Invierte::nueva(q == "neto", n_entrada)),
+            vuelve: 0.0,
+            repasos_camino: 0,
             sueltos: Vec::new(),
             error: 0.75,
             error_lento: 0.75,
@@ -911,6 +948,56 @@ impl Cerebro {
         }
     }
 
+    /// Lo que deja la candidata: para mirar adentro.
+    pub fn sobre_invertir(&self) -> Option<serde_json::Value> {
+        let q = self.inv.as_ref();
+        (q.is_some() || self.c.rastro_sigue).then(|| {
+            serde_json::json!({"juzga": q.map(|q| q.juzga), "vuelven": q.map(|q| q.vuelven), "error": q.map(|q| q.err), "sin_saber": q.map(|q| q.var),
+                "w": q.map(|q| q.w.clone()), "repasos_camino": self.repasos_camino, "gamma": self.gamma, "intervalo": self.intervalo})
+        })
+    }
+
+    /// Antes de juzgar lo que acaba de pasar: cuánto espera cobrar desde lo que ahora percibe, y si lo que perdió vuelve.
+    pub fn mira(&mut self, x: &[f64], energia: f64) {
+        let Some(mut q) = self.inv.take() else { return };
+        self.vuelve = 0.0;
+        q.syn = 0.0;
+        let n = ddot(&q.w, x);
+        if let (true, Some(antes), false) = (q.hay, self.e_previa, self.tanteando()) {
+            let [b, p, y] = self.c.precios;
+            let gasto = b + p * self.spk + y * self.syn;
+            let da = energia - antes + gasto;
+            let da = if da.abs() > 0.01 * gasto { da } else { 0.0 };
+            let cobro = if q.neto { da } else { da.max(0.0) };
+            let sube = self.gamma * n - q.n;
+            let d = cobro + sube;
+            if da < 0.0 && q.err < q.var {
+                q.juzga += 1;
+                if sube >= -da {
+                    self.vuelve = -da;
+                    q.vuelven += 1;
+                }
+            }
+            let a = 1.0 / self.c.tau;
+            q.err += a * (d * d - q.err);
+            q.med += a * (cobro - q.med);
+            let e = cobro - q.med;
+            q.var += a * (e * e - q.var);
+            if !self.sabe() && !self.congelada {
+                let k = self.g.eta_critico * d / (1.0 + ddot(&q.x, &q.x));
+                q.syn = aplicar(&mut q.w, &q.e, k, self.c.resolucion * 1e-3);
+            }
+        }
+        let gl = self.gamma * self.g.lam;
+        for (e, v) in q.e.iter_mut().zip(x) {
+            *e = gl * *e + v;
+        }
+        q.x.copy_from_slice(x);
+        q.n = n;
+        q.hay = true;
+        self.inv = Some(q);
+    }
+
     fn llega(&mut self, simbolo: usize, valido: bool, necesidad: f64, energia: Option<f64>) {
         self.ultimo = valido.then_some(simbolo);
         // con ramas, lo que pasó mientras dormía no juzga a la rama abierta
@@ -921,7 +1008,7 @@ impl Cerebro {
         if let (Some(e), Some(antes), false) = (energia, self.e_previa, dormia) {
             if let Some(s) = self.suf.as_mut() {
                 let [b, p, y] = self.c.precios;
-                s.paso(e - antes, b + p * self.spk + y * self.syn, self.error - self.error_lento > self.c.delta, e, self.desobedecio);
+                s.paso(e - antes + self.vuelve, b + p * self.spk + y * self.syn, self.error - self.error_lento > self.c.delta, e, self.desobedecio);
                 self.cuenta.pasos_sabe += self.sabe() as u8 as f64;
                 conto = true;
             }
@@ -930,7 +1017,7 @@ impl Cerebro {
         if let (true, Some(e), Some(antes)) = (self.c.soltar > 0.0 && !tantea, energia, self.e_previa) {
             let [b, p, y] = self.c.precios;
             let gasto = b + p * self.spk + y * self.syn;
-            let da = e - antes + gasto;
+            let da = e - antes + self.vuelve + gasto;
             let da = if da.abs() > 0.01 * gasto { da } else { 0.0 };
             let a = 1.0 / self.c.tau_soltar;
             self.gana += a * (da.max(0.0) - self.gana);
@@ -944,8 +1031,8 @@ impl Cerebro {
         if let (true, Some(e), Some(antes)) = ((self.c.consecuencia || self.c.suerte || self.c.rastro > 0.0 || self.por.0) && !tantea, energia, self.e_previa) {
             let [b, p, y] = self.c.precios;
             let gasto = b + p * self.spk + y * self.syn;
-            let bien = e - antes + gasto > 0.0;
-            let da = (e - antes + gasto).abs();
+            let bien = e - antes + self.vuelve + gasto > 0.0;
+            let da = (e - antes + self.vuelve + gasto).abs();
             let da = if da > 0.01 * gasto { da } else { 0.0 };
             if da > 3.0 * self.comun {
                 self.hubo = if bien { 1 } else { -1 };
@@ -977,7 +1064,7 @@ impl Cerebro {
             self.desobedecio = false;
         }
         self.spk = 0.0;
-        self.syn = turno;
+        self.syn = turno + self.inv.as_ref().map_or(0.0, |q| q.syn);
         if self.ramas.is_some() {
             if conto && self.cuenta.pasos > self.c.periodo_critico {
                 let vigila = self.vigila();
@@ -1670,8 +1757,9 @@ impl Cerebro {
             let mal = self.c.rastro_malo && self.hubo < 0 && r < 0.0 && delta / r > 0.5;
             if (f > 0.5 && self.hubo > 0 || mal) && self.raro > 0.05 && !self.congelada {
                 self.repasar_camino(ganancia);
+                self.repasos_camino += 1;
             }
-            if self.hubo != 0 {
+            if self.hubo != 0 && !self.c.rastro_sigue {
                 self.olvidar_camino();
             }
         }

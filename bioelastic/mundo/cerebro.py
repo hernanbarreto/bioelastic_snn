@@ -439,7 +439,7 @@ class CerebroTasas(AprendizTresFactores):
                  soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto", marco_onda: int = 0, averigua: float = 0.0,
                  horizonte: float | str = "defecto", recorte: float = 5.0,
                  consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
-                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", cuida: bool = False, reparte: bool = False, reparte_sabe: bool = False, parejo: bool = False,
+                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", cuida: bool = False, invierte: str | None = None, rastro_sigue: bool = False, reparte: bool = False, reparte_sabe: bool = False, parejo: bool = False,
                  logro: dict | None = None, separa: bool | str = "defecto"):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
@@ -741,6 +741,15 @@ class CerebroTasas(AprendizTresFactores):
         self.pulso_por, self.fallo, self.fallo_max, self.confianza = pulso_por, 0.0, 0.0, 0.0
         self.rastro_lam = float(rastro_lam)     # 1: todo el camino responde por el final; menos: más, el paso en que el valor cambió
         self.rastro, self.camino, self._hubo = float(rastro), deque(), 0
+        self.rastro_sigue = bool(rastro_sigue)      # (candidata) una consecuencia no corta el camino: lo de antes sigue respondiendo por lo que venga después
+        # invierte (candidata): un gasto que trae más de lo que cuesta no es una pérdida. Una predicción aparte lleva cuánto va a cobrar desde lo que percibe, sin
+        # contar lo que pierde («cobros»), o contándolo («neto», la comparación). Si al perder algo lo que espera cobrar sube por lo menos eso, para la cuenta de
+        # fallos, el hábito que se suelta y el horizonte no pasó nada. Solo si esa predicción viene acertando más que decir siempre la media: si no sabe, es pérdida
+        if invierte not in (None, "cobros", "neto"):
+            raise ValueError("invierte: None, cobros o neto")
+        self.invierte, self._vuelve, self._syn_i, self._N, self._x_i = invierte, 0.0, 0.0, 0.0, None
+        self.w_i, self.e_i = np.zeros(n_entrada), np.zeros(n_entrada)
+        self.i_err = self.i_med = self.i_var = 0.0
         self.rastro_malo = bool(rastro_malo)        # también repasa el camino que llevó a lo malo, tanto más cuanto más hacía que no le pasaba
         # media: el premio se siente contra el habitual, así mirar lejos no es sumar lo que siempre cuesta vivir
         self.media, self.r_media = bool(media), 0.0
@@ -906,6 +915,38 @@ class CerebroTasas(AprendizTresFactores):
         self._s_ant = int(simbolo)
         self._valido_ant = bool(valido) and hubo
 
+    def mira_gasto(self, x: np.ndarray, E: float) -> None:
+        """Antes de juzgar lo que acaba de pasar: cuánto espera cobrar desde lo que ahora percibe, y si lo que perdió vuelve (invierte)."""
+        if self.invierte is None:
+            return
+        self._vuelve = self._syn_i = 0.0
+        N = float(self.w_i @ x)
+        if self._x_i is not None and self._E_prev is not None and not self._tanteando:
+            b, s, y = self.precios
+            gasto = b + s * self._spk + y * self._syn
+            da = E - self._E_prev + gasto
+            da = da if abs(da) > 0.01 * gasto else 0.0
+            cobro = max(da, 0.0) if self.invierte == "cobros" else da
+            sube = self.gamma * N - self._N
+            d = cobro + sube
+            if da < 0.0 and self.i_err < self.i_var:
+                self.cuenta["gastos_con_juicio"] = self.cuenta.get("gastos_con_juicio", 0) + 1
+                if sube >= -da:
+                    self._vuelve = -da
+                    self.cuenta["gastos_que_vuelven"] = self.cuenta.get("gastos_que_vuelven", 0) + 1
+            a = 1.0 / self.tau
+            self.i_err += a * (d * d - self.i_err)
+            self.i_med += a * (cobro - self.i_med)
+            e = cobro - self.i_med
+            self.i_var += a * (e * e - self.i_var)
+            if not self.sabe and self.plasticidad != "congelada":
+                dw = self.g.eta_critico * d / (1.0 + float(self._x_i @ self._x_i)) * self.e_i
+                m = np.abs(dw) >= self.resolucion * 1e-3          # en energía y no en impulso: los pesos son mucho más chicos
+                self.w_i += dw * m
+                self._syn_i = float(m.sum())
+        self.e_i = self.gamma * self.g.lam * self.e_i + x
+        self._N, self._x_i = N, x.copy()
+
     def _resultado(self, simbolo: int, valido: bool, necesidad: float, E: float | None = None) -> None:
         # con ramas, lo que pasó mientras dormía no juzga a la rama abierta: no decidió ella, y el gasto fue del sueño
         # tampoco lo que pasa mientras prueba sus actos (actos.py): no está haciendo lo que sabe
@@ -915,7 +956,7 @@ class CerebroTasas(AprendizTresFactores):
             antes = self._vigila
             b, s, y = self.precios      # lo que gastó en el paso anterior, que el mundo ya cobró
             # la sorpresa es la de g3: el error de anticipación reciente pasó al habitual
-            self.suf.paso(E - self._E_prev, b + s * self._spk + y * self._syn,
+            self.suf.paso(E - self._E_prev + self._vuelve, b + s * self._spk + y * self._syn,
                           self.error - self.error_lento > self.delta, E, self._desobedecio)
             self.cuenta["pasos_sabe"] = self.cuenta.get("pasos_sabe", 0) + int(self.sabe)
         else:
@@ -924,7 +965,7 @@ class CerebroTasas(AprendizTresFactores):
         if self.rho > 0 and not tantea and E is not None and self._E_prev is not None:
             b, s, y = self.precios
             gasto = b + s * self._spk + y * self._syn
-            da = E - self._E_prev + gasto           # lo que el mundo le dio o le quitó
+            da = E - self._E_prev + self._vuelve + gasto           # lo que el mundo le dio o le quitó
             da = da if abs(da) > 0.01 * gasto else 0.0
             self.gana += self.a_sol * (max(da, 0.0) - self.gana)
             self.pierde += self.a_sol * (max(-da, 0.0) - self.pierde)
@@ -936,8 +977,8 @@ class CerebroTasas(AprendizTresFactores):
             # una consecuencia: el mundo dio o quitó bastante más que en un paso cualquiera
             b, s, y = self.precios
             gasto = b + s * self._spk + y * self._syn
-            bien = E - self._E_prev + gasto > 0.0
-            da = abs(E - self._E_prev + gasto)
+            bien = E - self._E_prev + self._vuelve + gasto > 0.0
+            da = abs(E - self._E_prev + self._vuelve + gasto)
             da = da if da > 0.01 * gasto else 0.0
             if da > 3.0 * self.comun:
                 self._hubo = 1 if bien else -1
@@ -960,7 +1001,7 @@ class CerebroTasas(AprendizTresFactores):
         if self._hubo != 0 or (self.suf is not None and self.suf.fallo):
             self._desobedecio = False           # empieza otro intento
         self._spk = 0
-        self._syn = turno
+        self._syn = turno + self._syn_i
         c = self.cuenta
         if self.ram is not None and antes is not None and c["pasos"] > self.periodo_critico:
             n, otra = self.ram.paso(self.suf, antes, self._vigila)
@@ -1785,7 +1826,7 @@ class CerebroTasas(AprendizTresFactores):
                 mal = self.rastro_malo and self._hubo < 0 and r < 0.0 and delta / r > 0.5
                 if (f > 0.5 and self._hubo > 0 or mal) and self.raro > 0.05 and self.plasticidad != "congelada":
                     self._repasar_camino(ganancia)
-                if self._hubo:            # lo de antes de una consecuencia no es el camino a la que sigue
+                if self._hubo and not self.rastro_sigue:            # lo de antes de una consecuencia no es el camino a la que sigue
                     self.camino.clear()
             return
         self._aprender(delta, ganancia)

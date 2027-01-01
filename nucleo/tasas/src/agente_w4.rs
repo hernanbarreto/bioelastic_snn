@@ -518,8 +518,9 @@ impl AgenteW4 {
         let mut ctx = [0.0; 2];
         ctx[m.contexto] = 1.0;
         let s = self.senales(m, k, simbolo, previo, &ctx);
-        self.cerebro.resultado(simbolo, self.k_previa == Some(k), s.hambre, Some(m.v.e));
         self.entrada(m, &s, k, simbolo, previo, &ctx);
+        self.cerebro.mira(&self.x, m.v.e);
+        self.cerebro.resultado(simbolo, self.k_previa == Some(k), s.hambre, Some(m.v.e));
         let v = self.cerebro.percibir(&self.x);
         self.pred = self.cerebro.pred;
         self.k_previa = Some(k);

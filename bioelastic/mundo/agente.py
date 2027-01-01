@@ -280,8 +280,9 @@ class Agente:
         u0 = self.curio.actualizaciones
         s = self._senales(o, k, prev_s, sim)
         if self.predice:
-            self.red.resultado(sim, k == self._k_prev, s.hambre, E=o.intero.E)
             x = self._entrada(o, s, k, np.zeros(4))
+            self.red.mira_gasto(x, o.intero.E)
+            self.red.resultado(sim, k == self._k_prev, s.hambre, E=o.intero.E)
             self.x = x
             V = self.red.percibir(x, o.contexto)
             pred = self.red.prediccion()

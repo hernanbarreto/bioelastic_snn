@@ -29,6 +29,7 @@ pub struct Conf {
     pub por_sinapsis: f64,
 }
 
+#[derive(Clone)]
 pub struct Bateria {
     eco: Economia,
     margen: bool,

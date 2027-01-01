@@ -78,12 +78,13 @@ impl Agente {
         let hambre = (2.0 * (g.E_eq - e) / g.E_eq).clamp(0.0, 1.0);
         self.emo.paso(g, &self.fx, r, r.abs());
         let s = m.simbolo();
-        self.cerebro.resultado(s.unwrap_or(0), s.is_some(), hambre, Some(e));
         let n = self.x.len();
         self.x.fill(0.0);
         m.codificar(self.accion, &mut self.x[..n - 2]);
         self.x[n - 2] = hambre;
         self.x[n - 1] = 1.0;
+        self.cerebro.mira(&self.x, e);
+        self.cerebro.resultado(s.unwrap_or(0), s.is_some(), hambre, Some(e));
         let v = self.cerebro.percibir(&self.x);
         if let Some(antes) = self.v_previo {
             self.cerebro.aprender(r + self.cerebro.gamma * v - antes, self.emo.ganancia(g));

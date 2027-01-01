@@ -362,9 +362,10 @@ class AgentePong:
         self.emo.paso(r, abs(r))
         s = sitio(o, cfg)
         # llega el símbolo que la percepción anterior debía anticipar (válido si había pelota antes y ahora)
+        x = codificar(o, cfg, self.previo, self.accion, hambre)
+        self.red.mira_gasto(x, o.E)
         self.red.resultado(simbolo(s, cfg.sitios) if s >= 0 else 0, s >= 0 and self.sitio_previo >= 0, hambre,
                            E=o.E)
-        x = codificar(o, cfg, self.previo, self.accion, hambre)
         V = self.red.percibir(x, None)
         if self.V_prev is not None:
             delta = r + getattr(self.red, "gamma", g.gamma) * V - self.V_prev
