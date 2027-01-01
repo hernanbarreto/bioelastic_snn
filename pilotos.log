@@ -1,3 +1,15 @@
 08:30 ESPERA v080_familia_espejo_vuelven
 08:30 CORRE v080_familia_espejo_vuelven
 08:30 ESPERA pacman-adelante-J1
+08:31 FIN v080_familia_espejo_vuelven (0)
+08:31 CORRE pacman-adelante-J1
+08:31 ESPERA v080_familia_muda
+08:33 ESPERA a5b7_curiosidad
+08:34 FIN pacman-adelante-J1 (0)
+08:34 CORRE v080_familia_muda
+08:35 FIN v080_familia_muda (0)
+08:35 CORRE a5b7_curiosidad
+08:35 ESPERA v080_familia
+08:37 ESPERA pacman-adelante-dano
+08:37 ESPERA invertir
+08:38 ESPERA grupo
