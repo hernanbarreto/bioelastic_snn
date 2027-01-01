@@ -56,6 +56,7 @@ impl Agente {
 
     /// Una copia que no aprende nada y empieza de nuevo: lo que la red sabe en este momento.
     pub fn para_examen(&self) -> Self {
+        crate::rev::pausa(true);
         let mut a = self.clone();
         a.cerebro.congelar(true);
         a.accion = -1;

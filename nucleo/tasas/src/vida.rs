@@ -185,6 +185,7 @@ impl Ventana for PongAnotado {
 }
 
 fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Result<Value, String> {
+    crate::rev::empieza();
     let mut m = nace(c.semilla);
     let mut ag = Agente::nuevo(&m, c.semilla, c.genes, c.cerebro, c.tendencia, fx)?.con_logro(&c.logro);
     let (mut spk, mut syn, mut vs) = (0.0, 0.0, 0.0);
@@ -215,6 +216,7 @@ fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones
             fallos.push((json!(w.episodios()).get(hechos).cloned(), 0, 0));
         }
         let foto = (desvio && t as f64 > 0.8 * c.pasos as f64).then(|| (ag.clone(), m.clone()));
+        crate::rev::pausa(false);
         let (a, s, y) = ag.paso(&mut m);
         if let Some((q0, m0)) = foto {
             // ¿cae la copia que desde acá hace siempre lo que prefiere? ¿y si antes hace una vez lo que no prefiere?
@@ -311,6 +313,7 @@ fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones
             r["sorteos"][k.to_string()] = examinar(&q, nace(c.semilla + 500_000), false, 4 * c.examen);
         }
     }
+    crate::rev::cierra(c.semilla);
     for (nombre, sin_azar) in [("azar", false), ("mejor", true)] {
         if c.examen > 0 {
             r["examen"][nombre] = examinar(&ag, nace(c.semilla + 500_000), sin_azar, c.examen);

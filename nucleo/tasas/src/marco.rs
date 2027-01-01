@@ -47,6 +47,21 @@ pub struct Ejes {
 }
 
 impl Ejes {
+    /// Diagnóstico: devuelve partes al estado de recién nacida.
+    pub fn nacer(&mut self, s: bool, h: bool, w: bool) {
+        if s {
+            self.s.fill(0.0);
+        }
+        if h {
+            self.hizo.fill(0.0);
+        }
+        if w {
+            for x in [&mut self.w, &mut self.visto, &mut self.ajeno, &mut self.cambia, &mut self.obedece, &mut self.lenta] {
+                x.fill(0.0);
+            }
+        }
+    }
+
     pub fn nuevo(n: usize, n_actos: usize, ejes: &[[usize; 2]], eta: f64, lento: f64, res: f64, sorteadas: Option<Vec<f64>>) -> Result<Self, String> {
         if ejes.iter().flatten().any(|a| *a >= n_actos) {
             return Err("ejes: pares de actos que existan".into());

@@ -1,6 +1,6 @@
 //! Una vida de desafíos (`mundo/desafios.py`): un juego detrás de otro para la misma red, con un ojo y un cuerpo comunes.
 
-use super::{atrapar, carro, montana, pong, Mundo};
+use super::{acrobot, atrapar, carro, montana, pong, Mundo};
 use crate::azar::SecuenciaSemilla;
 use crate::mate::Funciones;
 
@@ -12,6 +12,8 @@ pub struct Bases {
     pub carro: carro::Conf,
     pub montana: montana::Conf,
     pub atrapar: atrapar::Conf,
+    #[serde(default)]
+    pub acrobot: Option<acrobot::Conf>,
 }
 
 #[derive(Clone, Debug, serde::Deserialize)]
@@ -65,8 +67,8 @@ pub struct Desafio {
     pub visita: bool,
 }
 
-/// Líneas de cada juego en el ojo, en el orden del ojo propio.
-const CAMPOS: [(&str, usize); 4] = [("pong", 16), ("carro", carro::LINEAS), ("montana", montana::LINEAS), ("atrapar", atrapar::LINEAS)];
+/// Líneas de cada juego en el ojo, en el orden del ojo propio. Acrobot se sumó después y no tiene lugar en el ojo propio.
+const CAMPOS: [(&str, usize); 5] = [("pong", 16), ("carro", carro::LINEAS), ("montana", montana::LINEAS), ("atrapar", atrapar::LINEAS), ("acrobot", acrobot::LINEAS)];
 const SITIO_CRUCE: usize = 6;
 
 enum Juego {
@@ -74,6 +76,7 @@ enum Juego {
     Carro(carro::Carro),
     Montana(montana::Montana),
     Atrapar(atrapar::Atrapar),
+    Acrobot(acrobot::Acrobot),
 }
 
 pub struct Fase {
@@ -107,6 +110,9 @@ impl Desafios {
         if let Some(d) = guion.iter().find(|d| !CAMPOS.iter().any(|c| c.0 == d.juego)) {
             return Err(format!("juego {:?} desconocido", d.juego));
         }
+        if guion.iter().any(|d| d.juego == "acrobot") && (propio || bases.acrobot.is_none()) {
+            return Err("acrobot: con el ojo común".into());
+        }
         if let Some(d) = guion.iter().find(|d| d.pasos.is_none() && d.tope.is_none()) {
             return Err(format!("{:?}: hace falta pasos o tope", d.juego));
         }
@@ -139,7 +145,7 @@ impl Desafios {
 
     pub fn n_ojo(propio: bool) -> usize {
         if propio {
-            CAMPOS.iter().map(|c| c.1).sum()
+            CAMPOS[..4].iter().map(|c| c.1).sum()
         } else {
             CAMPOS.iter().map(|c| c.1).max().unwrap()
         }
@@ -156,6 +162,7 @@ impl Desafios {
             Juego::Carro(m) => m.e = e,
             Juego::Montana(m) => m.e = e,
             Juego::Atrapar(m) => m.e = e,
+            Juego::Acrobot(m) => m.e = e,
         }
         self.racha = 0;
         self.fases.push(Fase { t0: self.t, t1: self.t, domina: false, intentos: Vec::with_capacity(4096), t_domina: 0 });
@@ -180,6 +187,7 @@ fn crear(d: &Desafio, b: &Bases, semilla: u64, i: u64, fx: Funciones) -> Juego {
             Juego::Pong(pong::Pong::nuevo(c, s, fx))
         }
         "carro" => Juego::Carro(carro::Carro::nuevo(b.carro.clone(), s, fx)),
+        "acrobot" => Juego::Acrobot(acrobot::Acrobot::nuevo(b.acrobot.clone().unwrap(), s, fx)),
         "montana" => Juego::Montana(montana::Montana::nueva(b.montana.clone(), s, fx)),
         _ => {
             let mut a = atrapar::Atrapar::nuevo(b.atrapar.clone(), s);
@@ -206,6 +214,7 @@ impl Mundo for Desafios {
             Juego::Carro(m) => m.simbolo(),
             Juego::Montana(m) => m.simbolo(),
             Juego::Atrapar(m) => m.simbolo(),
+            Juego::Acrobot(m) => m.simbolo(),
         };
         if mudo { None } else { s.map(|s| cambio.map_or(s, |c| c[s])) }
     }
@@ -216,6 +225,7 @@ impl Mundo for Desafios {
             Juego::Pong(m) => m.codificar(-1, y),
             Juego::Carro(m) => m.codificar(-1, y),
             Juego::Montana(m) => m.codificar(-1, y),
+            Juego::Acrobot(m) => m.codificar(-1, y),
             Juego::Atrapar(m) => {
                 m.codificar(-1, y);
                 if self.guion[self.fases.len() - 1].sin_cuerpo {
@@ -236,6 +246,7 @@ impl Mundo for Desafios {
             Juego::Carro(m) => m.e,
             Juego::Montana(m) => m.e,
             Juego::Atrapar(m) => m.e,
+            Juego::Acrobot(m) => m.e,
         }
     }
     fn paso(&mut self, a: usize, spk: f64, syn: f64) {
@@ -255,6 +266,10 @@ impl Mundo for Desafios {
                 if m.fin || m.corte { si(m.corte) } else { None }
             }
             Juego::Montana(m) => {
+                m.paso(a, spk, syn);
+                if m.fin || m.corte { si(m.fin) } else { None }
+            }
+            Juego::Acrobot(m) => {
                 m.paso(a, spk, syn);
                 if m.fin || m.corte { si(m.fin) } else { None }
             }

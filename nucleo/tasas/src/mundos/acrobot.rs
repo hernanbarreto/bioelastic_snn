@@ -28,7 +28,7 @@ pub struct Conf {
 }
 
 const CAMPOS: usize = 11;
-const LINEAS: usize = 4 * CAMPOS;
+pub const LINEAS: usize = 4 * CAMPOS;
 const VEL: [f64; 2] = [4.0 * PI, 9.0 * PI];
 
 #[derive(Clone)]

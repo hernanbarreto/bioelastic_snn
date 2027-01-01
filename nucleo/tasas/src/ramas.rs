@@ -303,6 +303,10 @@ pub struct Practica {
     /// Practica mientras mejore, aunque no falle: la vuelta se adopta si cobró más por paso que la mejor anterior.
     mejora: bool,
     ingreso: f64,
+    corr: f64,
+    gas: f64,
+    llenos: f64,
+    esperas: std::collections::BTreeMap<usize, f64>,
     pasos: u64,
     pub pagados: [i64; 2],
 }
@@ -403,6 +407,9 @@ pub struct Ramas {
     pub todas: Vec<Rama>,
     pub r: Vec<usize>,
     pub actual: Option<usize>,
+    pub rev_nuevo: bool,
+    rev_f: std::collections::BTreeMap<usize, (Vec<f64>, Vec<f64>)>,
+    rev_habia: Option<(usize, Vec<f64>, f64, u64)>,
     /// Con cada rama abierta, cuánto le pasa lo malo y lo peor que le fue; y cuál es la de la abierta. Una copia nueva empieza de cero.
     pub cuentas: Vec<[f64; 4]>,
     pub cuenta: usize,
@@ -495,6 +502,10 @@ impl Ramas {
                 directa: c.directa,
                 mejora: c.mejora,
                 ingreso: 0.0,
+                corr: 0.0,
+                gas: 0.0,
+                llenos: 0.0,
+                esperas: Default::default(),
                 pasos: 0,
                 pagados: [0, 0],
             }),
@@ -547,6 +558,9 @@ impl Ramas {
             todas: Vec::new(),
             r: Vec::new(),
             actual: None,
+            rev_nuevo: false,
+            rev_f: Default::default(),
+            rev_habia: None,
             cuentas: vec![[0.0; 4]],
             cuenta: 0,
             prueba: false,
@@ -938,6 +952,9 @@ impl Ramas {
         if self.mantiene {
             self.todas[i].casos = self.casos.iter().cloned().collect();
         }
+        if crate::rev::llave("fV") {
+            self.rev_f.insert(i, (self.actos.f.clone(), self.actos.vistos.clone()));
+        }
         self.historia.push((self.t, if alcanza { "guarda" } else { "guarda a medias" }, self.r.len() as i64));
         if self.mantiene {
             self.juntar(v);
@@ -974,6 +991,10 @@ impl Ramas {
             self.duena = Some(i);
         }
         v.poner(&self.todas[i].pesos);
+        if let Some((f, n)) = self.rev_f.get(&i) {
+            self.actos.f.clone_from(f);
+            self.actos.vistos.clone_from(n);
+        }
         if let Some(t) = self.turnos.as_mut() {
             t.abrir();
         }
@@ -1182,6 +1203,12 @@ impl Ramas {
             self.prueba = true;
             suf.poner_cerrada();
             (suf.nivel, suf.lleva, suf.serena) = (suf.piso_nivel.max(self.todas[i].nivel), 0, self.todas[i].serena);
+            if suf.examen {
+                crate::rev::mas("abre en pleno examen", 1.0);
+                if crate::rev::llave("exa") {
+                    suf.examen = false;
+                }
+            }
             suf.cambios.push((suf.t, true));
             self.anota("prueba");
             return self.abrir(v, i);
@@ -1252,6 +1279,8 @@ impl Ramas {
         let es_suya = es_suya && self.dejada == Some(mejor);
         let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor));
         self.actual = sigue.then_some(mejor);
+        self.rev_nuevo = !sigue && !self.r.iter().any(|&i| self.normal(&self.cerca, i));
+        let habia = self.rev_habia.take().filter(|h| sigue && vuelve && h.0 == mejor && crate::rev::llave("piso"));
         if self.mapas && !sigue {
             self.puesta = None;
             self.mios = vec![self.actos.mapa.clone()];
@@ -1287,6 +1316,11 @@ impl Ramas {
             let cerca = self.cerca.clone();
             self.desde(&cerca);
         }
+        if let Some((_, propio, piso, contadas)) = habia {
+            crate::rev::mas("recupera lo que había visto", 1.0);
+            self.propio = propio;
+            (self.piso, self.contadas, self.suya) = (piso, contadas, true);
+        }
         let i = self.lugar(Some(mejor));
         self.historia.push((self.t, "aprende", i));
         n
@@ -1321,6 +1355,17 @@ impl Ramas {
         (n + m, otra)
     }
 
+    /// Revisión: cuánto se alejó la corteza con que juega de la que tiene guardada, relativo.
+    pub fn deriva(&self, w: &[f32]) -> Option<f64> {
+        let g = &self.todas[self.actual?].pesos.corteza[0];
+        let (mut d, mut n) = (0.0f64, 0.0f64);
+        for (a, b) in w.iter().zip(g) {
+            d += ((a - b) as f64).powi(2);
+            n += (*b as f64).powi(2);
+        }
+        Some((d / n).sqrt())
+    }
+
     /// Guarda como completo lo que era al terminar su mejor bloque.
     fn mejor_momento(&mut self, v: &mut Vivos, suf: &Suficiencia) -> usize {
         let (pesos, propio) = self.foto.take().unwrap();
@@ -1345,8 +1390,10 @@ impl Ramas {
         if suf.fallo {
             self.intento = 0;
         }
-        let aviso = if self.contrasta { self.avisa() } else { None };
-        let ajena = self.ajena() && suf.premio > 0.0 && !self.prueba && (self.actual.is_some() || antes || self.abre >= self.cada);
+        // diagnóstico: mientras aprende, después de la primera búsqueda, no vuelve a buscar
+        let firme = crate::rev::llave("firme") && !self.prueba && !antes && !sabe && self.historia.iter().any(|h| h.1 == "aprende");
+        let aviso = if self.contrasta && !firme { self.avisa() } else { None };
+        let ajena = !firme && self.ajena() && suf.premio > 0.0 && !self.prueba && (self.actual.is_some() || antes || self.abre >= self.cada);
         if ajena {
             self.historia.push((self.t, "nada conocido", -1));
         }
@@ -1461,10 +1508,14 @@ impl Ramas {
             let lejos = self.salida > 0 || propio && self.contadas >= self.minimo && parecido(&self.cerca, &self.propio) < self.piso;
             self.lejos = if lejos { self.lejos + 1 } else { 0 };
             self.fuera = if matches!(self.reconoce, Reconoce::Previo | Reconoce::Ahora) && self.salio() { self.fuera + 1 } else { 0 };
-            if self.lejos >= 2 || self.fuera >= 2 {
+            if (self.lejos >= 2 || self.fuera >= 2) && !firme {
                 let entero = suf.propio && suf.quieto && self.foto.is_some();
                 let m = if entero { self.mejor_momento(v, suf) } else { self.guardar(v, false) };
                 self.dejada = self.actual.filter(|_| !entero);
+                if let Some(d) = self.dejada {
+                    let p = self.piso.min(self.hondo).min(parecido(&self.cerca, &self.propio));
+                    self.rev_habia = Some((d, self.propio.clone(), p, self.contadas));
+                }
                 self.partida = None;
                 return (n + (m + self.recordar(v, suf)) as f64, true);
             }
@@ -1510,9 +1561,18 @@ impl Practica {
         let cuatro = |k: i32| 4f64.powi(k);
         if self.fase == Fase::Reposo {
             if self.de != Some(o) {
+                if self.espera > 0.0 {
+                    crate::rev::mas("esperas perdidas", 1.0);
+                }
+                if let Some(d) = self.de {
+                    self.esperas.insert(d, self.espera);
+                }
                 self.de = Some(o);
                 self.copia = None;
                 self.espera = 0.0;
+                if crate::rev::llave("esp") {
+                    self.espera = self.esperas.get(&o).copied().unwrap_or(0.0).max(0.0);
+                }
             }
             let q = &mut r.todas[o];
             if !sabe {
@@ -1531,6 +1591,11 @@ impl Practica {
             self.quedan = tt * 2f64.powi(q.vueltas);
             (self.n, self.k) = (0.0, 0);
             (self.ingreso, self.pasos) = (0.0, 0);
+            (self.corr, self.gas, self.llenos) = (0.0, 0.0, 0.0);
+            if self.esperas.remove(&o).is_some_and(|e| e > 0.0) {
+                crate::rev::mas("practica antes de su espera", 1.0);
+            }
+            crate::rev::mas("practicas", 1.0);
             v.poner(copia);
             r.anota("practica");
             return Some((r.n, true));
@@ -1548,6 +1613,10 @@ impl Practica {
             if self.directa {
                 (self.n, self.k) = (self.n + u, self.k + fallo);
                 self.ingreso += suf.ingreso;
+                let c = suf.ingreso > 0.01 * suf.gasto_u;
+                self.corr += if c && suf.lleno { suf.ingreso.max(suf.premio) } else { suf.ingreso };
+                self.llenos += (c && suf.lleno) as u8 as f64;
+                self.gas += suf.gasto_u;
                 self.pasos += 1;
             }
             if self.quedan > 0.0 {
@@ -1556,7 +1625,9 @@ impl Practica {
             if self.directa {
                 // siguió aprendiendo una vuelta entera y siempre alcanzó: lo guardado se pone al día. Si falló alguna vez, sigue
                 let q = &mut r.todas[o];
-                let tasa = self.ingreso / self.pasos as f64;
+                let p = self.pasos as f64;
+                let tasa = if crate::rev::llave("tasa") { self.corr } else { self.ingreso } / p;
+                crate::rev::nota(format!("vuelta {} {} {:.6e} {:.6e} {:.6e} {:?} {} {}", r.t, o, self.ingreso / p, self.corr / p, self.gas / p, q.tasa, self.llenos, self.pasos));
                 if self.mejora && q.tasa.is_some_and(|m| tasa <= m) {
                     // dejó de mejorar: vuelve lo guardado, y descansa hasta el próximo fallo
                     (q.mejoraba, q.k) = (false, 0);

@@ -216,9 +216,12 @@ fn unicos<'a>(x: impl Iterator<Item = &'a str>) -> Vec<&'a str> {
 
 pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, String> {
     let g = &c.guion;
+    crate::rev::empieza();
     let mut m = Desafios::nuevo(g.clone(), c.bases.clone(), c.semilla, c.ojo_propio, 0.5, fx)?;
     let mut ag = Agente::nuevo(&m, c.semilla, c.genes.clone(), c.cerebro.clone(), c.tendencia, fx)?.con_logro(&c.logro);
     let ex = Examinador { c: &c, fx };
+    crate::rev::EJES.with(|n| n.borrow_mut().clone_from(&ag.cerebro.ejes));
+    crate::rev::NACIO.with(|n| *n.borrow_mut() = (ag.cerebro.red.w.clone(), ag.cerebro.red.b.clone(), ag.cerebro.red.y.clone()));
     let lineas = Desafios::n_ojo(c.ojo_propio);
     let n = lineas + 3 + 2;
     let (mut fases, mut serie) = (Vec::new(), Vec::new());
@@ -239,6 +242,7 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
     let (mut visto_hist, mut traza): (usize, Vec<Value>) = (0, Vec::new());
     while !m.fin {
         let t = m.t;
+        crate::rev::pausa(false);
         let (a, s, y) = ag.paso(&mut m);
         if solas {
             let r = ag.cerebro.ramas.as_ref().unwrap();
@@ -405,6 +409,7 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
         (c0, w0) = (q, w);
         k += 1;
     }
+    crate::rev::cierra(c.semilla);
     let q = &ag.cerebro;
     let mut out = json!({"pasos": m.t, "fases": fases, "serie": serie,
         "sueno": {"repasos": q.cuenta.repasos, "pasos_dormido": q.cuenta.pasos_dormido, "alarmas": q.cuenta.alarmas,

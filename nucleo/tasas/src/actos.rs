@@ -48,8 +48,8 @@ pub struct Actos {
     /// Lo que podría haber pasado: el acto de la intención i hace ahora lo de otras[q][i]. Las que cambian menos actos, primero.
     otras: Vec<Vec<usize>>,
     /// Con cada intención, la frecuencia de cada efecto: en total, y en cada línea.
-    f: Vec<f64>,
-    vistos: Vec<f64>,
+    pub f: Vec<f64>,
+    pub vistos: Vec<f64>,
     /// Los veinte últimos, que todavía no aprendió: más atrás estaría comparando con lo que aprendió del cambio.
     ultimos: VecDeque<Paso>,
     total: f64,

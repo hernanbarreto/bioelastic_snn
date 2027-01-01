@@ -112,6 +112,9 @@ pub struct Suficiencia {
     pub fallo: bool,
     /// Lo que el mundo dio o quitó en este paso, sin lo que la red gastó.
     pub ingreso: f64,
+    pub gasto_u: f64,
+    pub mayor: f64,
+    pub lleno: bool,
     pub t: u64,
     pub fallos: u64,
     /// (paso, queda cerrada).
@@ -179,6 +182,9 @@ impl Suficiencia {
             cerrada: false,
             fallo: false,
             ingreso: 0.0,
+            gasto_u: 0.0,
+            mayor: 0.0,
+            lleno: false,
             t: 0,
             fallos: 0,
             cambios: Vec::with_capacity(256),
@@ -291,17 +297,22 @@ impl Suficiencia {
         self.gasto += self.a_g.max(1.0 / self.t as f64) * (gasto - self.gasto);
         let ingreso = de + gasto;
         self.ingreso = ingreso;
+        self.gasto_u = gasto;
+        self.lleno = self.tope > 0.0 && e >= self.tope;
         let tol = 0.01 * gasto;
         self.sin_cobrar += gasto;
         let mut pierde = 0.0;
         if ingreso > tol {
-            self.premio = ingreso.max(self.premio * self.memoria);
+            self.mayor = self.mayor.max(ingreso);
+            self.premio = if e >= self.tope && crate::rev::llave("pre") { ingreso.max(self.premio) } else { ingreso.max(self.premio * self.memoria) };
             self.sin_cobrar = 0.0;
         } else if ingreso < -tol {
             pierde = -ingreso;
             self.sin_cobrar = 0.0;
         } else if self.premio > 0.0 && self.sin_cobrar > self.sequia * self.premio.max(self.costo) {
             pierde = self.premio.max(self.costo);
+            crate::rev::mas(if self.premio < 0.5 * self.mayor { "sequía con el premio achicado" } else { "sequía" }, 1.0);
+            if self.cerrada { crate::rev::mas("sequía en reposo", 1.0); crate::rev::mas("premio sobre el mayor, en esas", self.premio / self.mayor); }
             self.sin_cobrar = 0.0;
         }
         self.fallo = pierde > 0.0;
@@ -321,6 +332,12 @@ impl Suficiencia {
             self.lleva += cuenta as u64;
             x = golpe - self.nivel * (self.razon - 1.0) * u;
             h = self.h + (self.lleva as f64).ln_1p();
+        }
+        if self.examen && self.cerrada {
+            crate::rev::mas(if self.serena { "examen sobre una serena" } else { "examen sobre una que no es serena" }, 1.0);
+        }
+        if self.examen && !self.cerrada {
+            crate::rev::mas("en examen", 1.0);
         }
         let mut aprobo = false;
         if !self.cerrada && (self.propio || self.cae || self.examina) {

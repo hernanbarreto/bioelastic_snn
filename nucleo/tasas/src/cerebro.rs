@@ -402,7 +402,8 @@ pub struct Cerebro {
     err2: f64,
     pre2: f64,
     marco: Option<Marco>,
-    ejes: Option<Ejes>,
+    pub(crate) ejes: Option<Ejes>,
+    nace_en: i64,
     ultimo: Option<usize>,
     pub wc: Vec<f64>,
     pub ec: Vec<f64>,
@@ -808,6 +809,7 @@ impl Cerebro {
             a_prev: 0,
             expl,
             suf: c.suficiencia.as_ref().map(Suficiencia::nueva),
+            nace_en: 0,
             cuenta: Cuenta::default(),
             fx,
             e2: vec![0.0; red.forma.n_act()],
@@ -876,7 +878,7 @@ impl Cerebro {
         if self.sabe() || (self.ramas_accion && self.vigila()) {
             return 0.0;
         }
-        if self.compuerta == Compuerta::Siempre || (0 < self.cuenta.pasos && self.cuenta.pasos <= self.c.periodo_critico) {
+        if self.compuerta == Compuerta::Siempre || (0 < self.cuenta.pasos && self.cuenta.pasos - self.nace_en <= self.c.periodo_critico) {
             return 1.0;
         }
         if self.compuerta == Compuerta::Azar {
@@ -995,7 +997,67 @@ impl Cerebro {
                 }
                 if otra {
                     self.olvidar_camino();
-                    self.separa();
+                    let p = self.ramas.as_ref().and_then(|r| r.historia.last()).map_or("", |x| x.1);
+                    if p == "aprende" && self.ramas.as_ref().unwrap().actual.is_none() {
+                        let u = self.expl.as_ref().map_or(0.0, |q| q.u.iter().sum::<f64>() / q.u.len() as f64);
+                        crate::rev::nota(format!("nueva {} cobrado {:.3} desconocido {:.3}", self.cuenta.pasos, self.cobrado, u));
+                        if crate::rev::llave("sus") {
+                            self.cobrado = 0.0;
+                        }
+                        if let (true, Some(q)) = (crate::rev::llave("nov") || crate::rev::llave("novV") && self.ramas.as_ref().unwrap().rev_nuevo, self.expl.as_mut()) {
+                            q.u.fill(1.0);
+                        }
+                        if let (true, Some(q)) = (crate::rev::llave("wx"), self.expl.as_mut()) {
+                            q.wx.fill(0.0);
+                        }
+                        if crate::rev::llave("concV") && self.ramas.as_ref().unwrap().rev_nuevo {
+                            // lo que leía de líneas y ocultas era de la otra situación; cómo leer el marco, no
+                            let nf = self.wc.len();
+                            let desde = nf - self.ejes.as_ref().map_or(0, |q| q.lugar.len());
+                            for f in self.wa.chunks_mut(nf).chain(std::iter::once(&mut self.wc[..])) {
+                                f[..desde].fill(0.0);
+                            }
+                        }
+                        if crate::rev::llave("act") {
+                            self.wa.fill(0.0);
+                            self.wc.fill(0.0);
+                        }
+                        if crate::rev::llave("hor") {
+                            (self.intervalo, self.t_cobro, self.gamma) = (0.0, 0, self.g.gamma);
+                        }
+                        if crate::rev::llave("com") {
+                            self.comun = 0.0;
+                        }
+                        if crate::rev::llave("suf") {
+                            let s = self.suf.as_mut().unwrap();
+                            (s.premio, s.costo, s.sin_cobrar) = (0.0, 0.0, 0.0);
+                        }
+                        if crate::rev::llave("bal") {
+                            (self.balance, self.potencia) = (0.0, 0.0);
+                        }
+                        if crate::rev::llave("mar") {
+                            crate::rev::EJES.with(|n| self.ejes.clone_from(&n.borrow()));
+                        }
+                        if let Some(q) = self.ejes.as_mut() {
+                            q.nacer(crate::rev::llave("marS"), crate::rev::llave("marH"), crate::rev::llave("marW") || crate::rev::llave("marV") && self.ramas.as_ref().unwrap().rev_nuevo);
+                        }
+                        if crate::rev::llave("cri") {
+                            self.nace_en = self.cuenta.pasos;
+                        }
+                        if crate::rev::llave("cor") {
+                            crate::rev::NACIO.with(|n| {
+                                let n = n.borrow();
+                                self.red.w.copy_from_slice(&n.0);
+                                self.red.b.copy_from_slice(&n.1);
+                                self.red.y.copy_from_slice(&n.2);
+                            });
+                        }
+                    }
+                    let p = matches!(p, "practica" | "descarta la copia" | "no mejora");
+                    crate::rev::mas(if p { "borra juntas por practica" } else { "borra juntas por rama" }, 1.0);
+                    if !(p && crate::rev::llave("jun")) && !crate::rev::llave("raiz") {
+                        self.separa();
+                    }
                     self.ea.fill(0.0);
                     self.ec.fill(0.0);
                     self.e_vale = false;
@@ -1224,8 +1286,28 @@ impl Cerebro {
         let s = self.sueno.as_ref().unwrap();
         let m = (s.c.repasos_por_paso as f64 * (1.0 - hambre / s.c.reserva).max(0.0)) as i64;
         let m = m.min(s.vig.max_repasos - s.repasos_alarma);
+        let est = match (&self.ramas, self.suf.as_ref().is_some_and(|s| s.cerrada)) {
+            (Some(r), _) if r.practicando() => "practica",
+            (Some(r), _) if r.prueba => "a prueba",
+            (_, true) => "reposo",
+            _ => "aprende",
+        };
+        if est != "aprende" && crate::rev::llave("repC") || (est == "a prueba" || est == "reposo") && crate::rev::llave("rep") {
+            return;
+        }
+        if crate::rev::llave("norep") && self.ramas.as_ref().is_some_and(|r| !r.vacia()) {
+            return;
+        }
+        if m > 0 {
+            crate::rev::mas(&format!("repasos en {est}"), m as f64);
+        }
         if m <= 0 || self.congelada || !self.repasar(m as usize) {
             return;
+        }
+        if est == "reposo" {
+            if let Some(d) = self.ramas.as_ref().and_then(|r| r.deriva(&self.red.w)) {
+                crate::rev::mayor("deriva en reposo", d);
+            }
         }
         let s = self.sueno.as_mut().unwrap();
         s.repasos_alarma += m;
