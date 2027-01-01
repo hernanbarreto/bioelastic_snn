@@ -19,6 +19,8 @@ pub struct Ejes {
     /// Qué líneas son de la misma cosa, por grupo: en la onda y al leer lo que hizo un acto.
     pub grupo: bool,
     pub efecto: bool,
+    /// Abrir otra rama no borra `juntas`: la pone en duda, y cada par se suelta cuando no deja de dónde vino lo que se encendió.
+    pub duda: bool,
     /// Cuánto empuja a averiguar, y cuántas veces hizo cada acto frente a cada línea (acto x línea).
     pub averigua: f64,
     hizo: Vec<f64>,
@@ -33,6 +35,7 @@ pub struct Ejes {
     /// Qué anuncia cada línea con cada acto (acto x línea x línea que se enciende).
     s: Vec<f64>,
     juntas: Vec<bool>,
+    viejas: Vec<bool>,
     antes: Vec<bool>,
     hay: bool,
     pub lugar: Vec<f64>,
@@ -76,6 +79,8 @@ impl Ejes {
             onda: 0,
             grupo: false,
             efecto: false,
+            duda: false,
+            viejas: vec![false; n * n],
             averigua: 0.0,
             hizo: vec![0.0; n_actos * n],
             fija: sorteadas.is_some(),
@@ -106,8 +111,29 @@ impl Ejes {
 
     /// Qué líneas son lugares de una misma cosa se ve de nuevo (`separa` de ramas.rs).
     pub fn otra_situacion(&mut self) {
-        self.juntas.fill(false);
+        if self.duda {
+            self.viejas.iter_mut().zip(&self.juntas).for_each(|(v, j)| *v |= *j);
+        } else {
+            self.juntas.fill(false);
+        }
         self.hay = false;
+    }
+
+    /// Lo que se encendió tuvo que venir de algo que se apagó. Si los pares en duda no dejan de dónde, se sueltan.
+    fn soltar_viejas(&mut self, x: &[f32], on: &[usize]) {
+        let n = self.n;
+        let vino: Vec<usize> = (0..n).filter(|&v| self.antes[v] && x[v] <= 0.0).collect();
+        for &q in on.iter().filter(|&&q| !self.antes[q]) {
+            if !vino.is_empty() && vino.iter().all(|&v| self.juntas[q * n + v]) {
+                for &v in &vino {
+                    if self.viejas[q * n + v] {
+                        for i in [q * n + v, v * n + q] {
+                            (self.juntas[i], self.viejas[i]) = (false, false);
+                        }
+                    }
+                }
+            }
+        }
     }
 
     /// Cuánto se anuncian una a la otra, ida y vuelta, con el acto que más.
@@ -220,6 +246,9 @@ impl Ejes {
             (std::mem::take(&mut self.on), std::mem::take(&mut self.vino), std::mem::take(&mut self.ob), std::mem::take(&mut self.manda));
         on.clear();
         on.extend((0..n).filter(|&i| x[i] > 0.0));
+        if self.duda && self.hay && aprende {
+            self.soltar_viejas(x, &on);
+        }
         if self.compara {
             self.comparar(x, &on);
         }
@@ -300,6 +329,7 @@ impl Ejes {
                 for &b in &on {
                     k += !self.juntas[a * n + b] as u64;
                     self.juntas[a * n + b] = true;
+                    self.viejas[a * n + b] = false;
                 }
             }
         }

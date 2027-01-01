@@ -1,7 +1,8 @@
 """Diseño: qué líneas son de la misma cosa se decide por grupo (marco.py), sobre el candidato. Semillas ya leídas.
 
     BIOELASTIC_NUCLEO=1 python experiments/diag_grupo.py correr|leer mundo desde hasta brazo,... [segundos]
-Brazos: base (0.7.0), Z (el candidato sin limpia), ZL (el candidato); O: la onda por grupo; E: lo que hizo un acto se lee por grupo.
+Brazos: base (0.7.0), Z (el candidato sin limpia), ZL (el candidato); O: la onda por grupo; E: lo que hizo un acto se lee por grupo;
+D: abrir una rama pone en duda qué líneas van juntas, sin borrarlo.
 """
 import gzip
 import json
@@ -17,7 +18,7 @@ import numpy as np  # noqa: E402
 V, X = D.V, D.V.X
 SAL = Path(X.RAIZ) / "results" / "grupo"
 for b in ("base", "Z", "ZL"):
-    for q, k in (("O", {"marco_grupo": True}), ("E", {"efecto_grupo": True}), ("OE", {"marco_grupo": True, "efecto_grupo": True})):
+    for q, k in (("D", {"marco_duda": True}), ("OD", {"marco_grupo": True, "marco_duda": True}), ("O", {"marco_grupo": True}), ("E", {"efecto_grupo": True}), ("OE", {"marco_grupo": True, "efecto_grupo": True})):
         X.CONDICIONES[f"cu_{b}{q}"] = {**X.CONDICIONES[f"cu_{b}"], **k}
 
 

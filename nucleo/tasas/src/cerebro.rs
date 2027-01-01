@@ -112,6 +112,8 @@ pub struct ConfCerebro {
     pub marco_grupo: bool,
     #[serde(default)]
     pub efecto_grupo: bool,
+    #[serde(default)]
+    pub marco_duda: bool,
     /// Control: coordenadas sorteadas al nacer, que no aprenden.
     #[serde(default)]
     pub marco_azar: bool,
@@ -686,7 +688,7 @@ impl Cerebro {
             let mut r = Azar::nuevo(&[c.semilla, 6390]);
             let sorteadas = c.marco_azar.then(|| (0..c.marco_ejes.len() * (ns - n_acc)).map(|_| r.normal()).collect());
             let mut m = Ejes::nuevo(ns - n_acc, n_acc, &c.marco_ejes, c.eta_marco, 1.0 / c.tau_lento, c.resolucion, sorteadas)?;
-            (m.onda, m.averigua, m.grupo, m.efecto) = (c.marco_onda, c.averigua, c.marco_grupo, c.efecto_grupo);
+            (m.onda, m.averigua, m.grupo, m.efecto, m.duda) = (c.marco_onda, c.averigua, c.marco_grupo, c.efecto_grupo, c.marco_duda);
             Some(m)
         } else {
             None

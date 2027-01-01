@@ -49,7 +49,21 @@ def test_lee_lo_que_se_movio_aunque_recien_empiece(efecto, lee):
     assert [e[1] for e in m.efectos] == [lee]
 
 
-@pytest.mark.parametrize("grupos", [{}, {"marco_grupo": True}, {"efecto_grupo": True}, {"marco_grupo": True, "efecto_grupo": True}])
+def test_lo_viejo_vale_mientras_explique():
+    """Al abrir otra rama, `juntas` queda en duda. Se sueltan solo los pares que no dejan de dónde vino lo que se encendió."""
+    m = _marco(duda=True)
+    m.otra_situacion()
+    ve = lambda *q: m.ver(np.isin(np.arange(6), q).astype(float), 0)  # noqa: E731
+    ve(1, 4)
+    ve(0, 3)                                                       # las dos cosas se movieron: 1 a 0 y 4 a 3
+    assert m.juntas[0, 4] and m.juntas[3, 1] and not m.juntas[0, 1]
+    ve(5)                                                          # 5 pudo venir de la 3; la 0 es de otra cosa
+    assert m.juntas[5, 0]
+    ve(0)                                                          # en otro juego, la 5 y la 0 son lugares de la misma cosa
+    assert not m.juntas[5, 0] and m.juntas[5, 1]
+
+
+@pytest.mark.parametrize("grupos", [{}, {"marco_grupo": True}, {"efecto_grupo": True}, {"marco_duda": True}, {"marco_grupo": True, "marco_duda": True}])
 def test_iguales_en_el_nucleo(grupos):
     if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
         pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
