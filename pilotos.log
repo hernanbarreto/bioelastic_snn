@@ -140,3 +140,6 @@
 13:15 ESPERA adelante-brk
 13:15 FIN pongE_c (0)
 13:15 CORRE pongE_d
+13:21 FIN pongE_d (0)
+13:21 ADELANTADO pongE listo
+13:21 CORRE a5b7_con_duda
