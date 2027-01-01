@@ -30,7 +30,7 @@ for m, a, n in A:
                 C.correr(m, [s], ["entera"], T)
             f = T / m / ("entera.jsonl" if m == "elegir" else f"entera/s{s}.json")
             r = json.loads(f.read_text().splitlines()[-1])
-        S[f"{m} {s}"] = {k: v for k, v in json.loads(json.dumps(r, default=float)).items() if "segundo" not in k}
+        S[f"{m} {s}"] = {k: v for k, v in json.loads(json.dumps(r, default=float)).items() if "segundo" not in k and k != "codigo"}
 Path(sys.argv[3] if len(sys.argv) > 3 else SAL).write_text(json.dumps(S))
 '''
 
