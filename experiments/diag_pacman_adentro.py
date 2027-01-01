@@ -26,7 +26,7 @@ def auc(x, bien) -> float:
 
 def mirar(c: str, T: int, s: int, desde: float = 0.8) -> dict:
     z = np.load(D.CRUDO / f"{c.replace(' ', '-')}_{T // 1000}k_{s}.npz")
-    A, V, cfg = z["a"], z["V"].astype(float), P.ConfigPacman(**D.C[c][1])
+    gasto, A, V, cfg = z["s"], z["a"], z["V"].astype(float), P.ConfigPacman(**D.C[c][1])
     m = P.MundoPacman(cfg, s)
     pl, L, dist = P.Planifica(m), m.lab, m.lab.dist
     t0 = int(desde * T)
@@ -48,7 +48,7 @@ def mirar(c: str, T: int, s: int, desde: float = 0.8) -> dict:
             X.append(it.codificar(o, a_))
             F.append((leg, salva, bol, dp, db, dist[u, p], len(m.bolitas)))
         a_ = int(A[t])
-        o = m.paso(a_, *z["s"][t])
+        o = m.paso(a_, *gasto[t])
         if t >= t0:
             Y.append((o.simbolo, o.fin and m.atrapado, o.fin and not m.atrapado, o.r_juego, o.nuevo))
     if abs(m.E - z["E"][-1]) > 1e-9:
