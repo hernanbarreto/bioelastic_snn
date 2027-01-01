@@ -27,7 +27,9 @@ C = {"base": ({}, {}), "sin marco": ({"marco": 0.0}, {}), "sin averiguar": ({"av
      "cobrar siempre premia": ({"logro": {"piso": 1.0}}, {}), "muerte cara": ({}, {"costo_atrapado": 0.5}),
      "acierto como premio": ({}, {}, {"senal": 1}), "acierto como error": ({}, {}, {"senal": 2}),
      # ser atrapada la lleva a un tablero nuevo, que vale: ¿y si un golpe cierra la cuenta?
-     "el golpe corta": ({}, {}, {"golpe_corta": True}), "el golpe corta, sin marco": ({"marco": 0.0}, {}, {"golpe_corta": True})}
+     "el golpe corta": ({}, {}, {"golpe_corta": True}), "el golpe corta, sin marco": ({"marco": 0.0}, {}, {"golpe_corta": True}),
+     # «muerte cara» deja a la red siempre en deuda, y ahí cada consecuencia pesa más: ¿es el precio o es el tamaño del paso?
+     "elige x10": ({"genes": {"eta_actor": 0.2}}, {}), "el golpe corta, elige x10": ({"genes": {"eta_actor": 0.2}}, {}, {"golpe_corta": True})}
 
 
 def vida(c: str, s: int, T: int, registro: bool = False) -> dict:
