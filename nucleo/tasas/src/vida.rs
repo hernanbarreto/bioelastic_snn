@@ -232,7 +232,9 @@ fn vivir_y_examinar<M: Ventana>(nace: impl Fn(u64) -> M, prueba: impl Fn(u64) ->
         }
     }
     let mut r = resumir(&m, &ag, spk, syn, serie, sin_energia, c.estado);
-    r["desvio"] = json!(otros as f64 / cuantos.max(1) as f64);
+    if c.examen > 0 {
+        r["desvio"] = json!(otros as f64 / cuantos.max(1) as f64);
+    }
     if c.registrar {
         r["registro"] = json!(registro);
     }
