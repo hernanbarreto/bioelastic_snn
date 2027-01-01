@@ -33,7 +33,7 @@ def test_la_pared_no_deja_pasar_y_se_puede_volver():
     assert m.por == ["x"] and o.r == -1.0 and o.lugar == 0
 
 
-@pytest.mark.parametrize("cond", ["hr", "hr_todo", "hr_deuda", "hr_todo_deuda", "hr_ahorra", "hr_todo_ahorra"])
+@pytest.mark.parametrize("cond", ["hr", "hr_todo", "hr_deuda", "hr_todo_deuda", "hr_ahorra", "hr_todo_ahorra", "hr_todo_ahorra_busca1"])
 def test_igual_en_el_nucleo(cond):
     if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
         pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
@@ -63,24 +63,62 @@ def test_la_deuda_se_nota_aunque_siga_llegando(reserva):
         assert (s.fallos > 0) == (reserva and nota), (pago, s.fallos)
 
 
-def test_la_sorpresa_es_contra_lo_que_esperaba_gastar_desde_ahi():
+def test_la_sorpresa_es_contra_lo_que_le_cuesta_desde_ahi():
     """De una salida gasta 0.012 haciendo lo que prefiere y de otra 0.004: gastar 0.004 desde la segunda no es sorpresa. Desde la primera sí, si hizo otra cosa. Y lo
     guardado no se toca."""
     from bioelastic.mundo.practica import Practica
     from bioelastic.mundo.ramas import Rama
-    p, o, lejos, cerca = Practica(directa=True, mejora=True, ahorra=True), Rama([np.ones(2)], np.ones(2), True, 0), np.array([1.0, 0.0]), np.array([0.0, 1.0])
+    p, o, lejos, cerca, nueva = Practica(directa=True, mejora=True, ahorra=True), Rama([np.ones(2)], np.ones(2), True, 0), (0, 5), (1, 5), (0, 6)
 
     def paga(c, desde, limpio=True):
         p.cobro, p.salida, p.limpio = c, desde, limpio
         return p._barato(o, 65.0, 0.1, 0.1)
-    for _ in range(200):
-        o.descanso = 1e9                                    # todavía no: que solo aprenda cuánto suele gastar
-        paga(0.012, lejos), paga(0.004, cerca)
-    o.descanso = 0.0
-    assert not paga(0.004, cerca, False) and p.ensaya is None
-    assert not paga(0.0119, lejos) and not paga(0.004, lejos) and p.ensaya is None           # limpio: así sale, nada que aprender de eso
-    for _ in range(40):
-        o.descanso = 1e9
-        paga(0.012, lejos)
-    o.descanso = 0.0
+    for _ in range(18):
+        assert not paga(0.012, lejos) and not paga(0.004, cerca) and not p.sabe_cuanto(o)
+    assert not paga(0.004, lejos, False)                    # todavía no sabe cuánto le cuesta
+    paga(0.012, lejos), paga(0.004, cerca)
+    assert p.sabe_cuanto(o) and not paga(0.004, cerca, False) and p.ensaya is None
+    assert not paga(0.004, nueva, False) and p.ensaya is None                                # desde una salida que no conoce no compara
+    assert not paga(0.0119, lejos) and p.ensaya is None                                      # limpio: así sale, nada que aprender de eso
     assert paga(0.004, lejos, False) and p.ensaya > 0 and (o.pesos[0] == 1).all()
+
+
+def _busca(por_fallo=10):
+    from bioelastic.mundo.busca import Busca
+    return Busca(3, [2, 1, 0], por_fallo)
+
+
+def _ve(*lineas):
+    x = np.zeros(8, np.float32)
+    x[list(lineas)] = 1.0
+    return x
+
+
+def test_buscar_sigue_mientras_ignora_y_cada_cosa_una_vez():
+    b = _busca()
+    for _ in range(10):
+        b.termina(True)
+    for _ in range(30):
+        assert b.elige(_ve(0), 2, False) == 2               # sin que le sobre, hace lo de siempre
+    assert b.elige(_ve(0), 2, True) == 0 and b.va
+    assert b.elige(_ve(1), 2, True) == 0                    # donde no conoce sigue, y no deshace lo último
+    assert b.elige(_ve(0), 2, True) == 2                    # volver por donde vino no es nuevo: terminó de apartarse
+    assert b.elige(_ve(3), 2, True) == 2
+    b.termina(True)
+    assert [b.elige(_ve(0), 2, True), b.fallos] == [1, 0]   # el otro que no hacía
+    b.termina(True)
+    assert b.elige(_ve(0), 2, True) == 2 and b.pruebas == 2 # y nada más: se agotó
+    for _ in range(20):
+        b.elige(_ve(0, 7), 2, False)
+    assert b.elige(_ve(0, 7), 2, True) != 2                 # el mundo avisa algo: es otra situación
+
+
+def test_buscar_no_arriesga_mas_de_un_fallo_cada_tantos_intentos():
+    b, rng, fallos = _busca(50), np.random.default_rng(0), 0
+    for n in range(1, 5001):
+        for _ in range(3):
+            b.elige(_ve(int(rng.integers(8)), int(rng.integers(8))), 2, True)
+        fallos += b.va                                      # el peor caso: falla siempre que busca
+        b.termina(not b.va)
+        assert fallos == b.fallos <= n / 50
+    assert fallos > 5
