@@ -114,3 +114,16 @@
 11:55 ESPERA adelante-sortea
 12:07 ESPERA adelante-medida
 12:09 ESPERA pong_energia
+12:10 FIN adelante-rompe7 (0)
+12:10 CORRE v080_ver2
+12:14 FIN v080_ver2 (0)
+12:14 ESPERA v080_ver3
+12:14 CORRE invertir_repite
+12:18 ESPERA pongE_a
+12:18 ESPERA pongE_b
+12:18 ESPERA pongE_c
+12:18 ESPERA v080_ver3
+12:29 ESPERA pongE_d
+12:34 FIN invertir_repite (124)
+12:34 CORRE pongE_a
+12:34 ESPERA invertir_w4
