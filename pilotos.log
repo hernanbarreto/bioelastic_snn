@@ -54,3 +54,13 @@
 09:40 ESPERA v080_cmp2
 09:40 CORRE adelante-tanda3
 09:43 ESPERA invertir3
+09:50 ESPERA adelante-tanda4
+09:50 FIN adelante-tanda3 (0)
+09:50 CORRE a5b7_decide_tarde
+09:55 ESPERA a5b7_busca_ya
+10:01 FIN a5b7_decide_tarde (0)
+10:01 CORRE grupo_traza
+10:02 FIN grupo_traza (0)
+10:02 CORRE grupo
+10:03 ESPERA grupo_vuelta2
+10:03 ESPERA grupo_vuelta1
