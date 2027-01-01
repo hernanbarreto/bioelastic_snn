@@ -170,7 +170,7 @@ class Ramas:
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
                  mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
-                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False, sin_dudas: bool = False, mide: bool = False, calla: bool = False):
+                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False, sin_dudas: bool = False, mide: bool = False, calla: bool = False, mira: bool = False):
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -201,6 +201,9 @@ class Ramas:
         # cambiaron. Todavía no hay un antes con qué comparar. Reemplaza a sin_dudas
         # calla: lo que empieza a aprender no cree que sus actos cambiaron hasta que lo que sabe alcance: todavía no hay un antes con qué comparar
         self.mide, self.calla = bool(mide), bool(calla)
+        # mira: solo si lo que ve no es lo normal de ninguna guardada. Si la pantalla es conocida y nada de lo que sabe sirve, lo que pudo cambiar es su cuerpo, y ahí
+        # no conviene esperar para notarlo
+        self.mira = bool(mira)
         self.mapas, self.mios, self.puesta = bool(mapas), None, None
         self.origen, self.base = bool(origen), None     # la rama guarda el mapa con que aprendió, no el de después de notar un cambio (actos.py)
         self.cuerpo = bool(cuerpo)              # qué hace cada acto es del cuerpo de ahora, y no de cada rama (actos.py)
@@ -559,7 +562,8 @@ class Ramas:
             self.puesta, self.mios = None, [list(self.actos.mapa)]
             if self.sin_dudas:
                 self.actos.otros = []
-            self.actos.estrena(self.mide, self.calla)
+            nuevo = not self.mira or not any(self._normal(self.cerca, r) for r in self.R)          # lo que ve no es lo normal de ninguna guardada
+            self.actos.estrena(self.mide and nuevo, self.calla and nuevo)
 
     def _usar(self, r: Rama) -> None:
         """Sirvió: una vez por cada tramo que estuvo abierta, con el último paso del tramo."""

@@ -54,6 +54,8 @@ pub struct ConfRamas {
     pub mide: bool,
     #[serde(default)]
     pub calla: bool,
+    #[serde(default)]
+    pub mira: bool,
     /// Qué hace cada acto es del cuerpo de ahora, y no de cada rama.
     pub cuerpo: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
@@ -99,6 +101,7 @@ impl Default for ConfRamas {
             sin_dudas: false,
             mide: false,
             calla: false,
+            mira: false,
             cuerpo: false,
             turnos: false,
             turnos_en_lo_nuevo: false,
@@ -369,6 +372,7 @@ pub struct Ramas {
     sin_dudas: bool,
     mide: bool,
     calla: bool,
+    mira: bool,
     mios: Vec<Vec<usize>>,
     puesta: Option<usize>,
     /// La pone la red, si tiene marco.
@@ -515,6 +519,7 @@ impl Ramas {
             sin_dudas: c.sin_dudas,
             mide: c.mide,
             calla: c.calla,
+            mira: c.mira,
             mios: Vec::new(),
             puesta: None,
             turnos: None,
@@ -1190,7 +1195,9 @@ impl Ramas {
             if self.sin_dudas {
                 self.actos.otros.clear();
             }
-            self.actos.estrena(self.mide, self.calla);
+            // lo que ve no es lo normal de ninguna guardada
+            let nuevo = !self.mira || !self.r.iter().any(|&i| self.normal(&self.cerca, i));
+            self.actos.estrena(self.mide && nuevo, self.calla && nuevo);
         }
         if !sigue {
             self.cuentas.push([0.0; 4]);
@@ -1241,7 +1248,9 @@ impl Ramas {
             if self.sin_dudas {
                 self.actos.otros.clear();
             }
-            self.actos.estrena(self.mide, self.calla);
+            // lo que ve no es lo normal de ninguna guardada
+            let nuevo = !self.mira || !self.r.iter().any(|&i| self.normal(&self.cerca, i));
+            self.actos.estrena(self.mide && nuevo, self.calla && nuevo);
         }
         if !sigue {
             self.cuentas.push([0.0; 4]);

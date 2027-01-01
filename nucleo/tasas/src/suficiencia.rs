@@ -72,6 +72,9 @@ pub struct Suficiencia {
     /// Pasó el examen: en reposo hace lo que prefiere.
     pub serena: bool,
     pub examen: bool,
+    en_examen: Option<u64>,
+    /// (empieza, termina, aprobó): para diagnosticar.
+    pub examenes: Vec<(u64, u64, bool)>,
     x_k: i64,
     x_n: f64,
     ref_n: f64,
@@ -136,6 +139,8 @@ impl Suficiencia {
             x_e: 0.0,
             serena: false,
             examen: false,
+            en_examen: None,
+            examenes: Vec::new(),
             x_k: 0,
             x_n: 0.0,
             ref_n: 0.0,
@@ -265,6 +270,12 @@ impl Suficiencia {
     }
 
     pub fn paso(&mut self, de: f64, gasto: f64, sorpresa: bool, e: f64, desobedecio: bool) -> bool {
+        if let (false, Some(t)) = (self.examen, self.en_examen) {
+            self.examenes.push((t, self.t, self.cerrada && self.serena));
+            self.en_examen = None;
+        } else if self.examen && self.en_examen.is_none() {
+            self.en_examen = Some(self.t);
+        }
         self.t += 1;
         (self.es_mejor, self.cayo) = (false, false);
         self.gasto += self.a_g.max(1.0 / self.t as f64) * (gasto - self.gasto);
