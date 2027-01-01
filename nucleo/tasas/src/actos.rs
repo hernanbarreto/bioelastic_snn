@@ -68,7 +68,7 @@ pub struct Actos {
     /// La sospecha: el mapa con que venía cuando abrió una rama que aprendió con uno distinto.
     otro: Option<Vec<usize>>,
     /// Las sospechas al abrir una rama: el mapa y cuánto mejor explica lo visto desde que abrió.
-    otros: Vec<(Vec<usize>, f64)>,
+    pub otros: Vec<(Vec<usize>, f64)>,
     /// Lo mismo visto otra vez dice menos; y cuánto vale cada uno de los últimos, del más nuevo al más viejo.
     repetido: bool,
     vale: Vec<f64>,

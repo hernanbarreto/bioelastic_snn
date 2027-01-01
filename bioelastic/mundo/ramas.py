@@ -170,7 +170,7 @@ class Ramas:
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
                  mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
-                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False):
+                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False, sin_dudas: bool = False):
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -194,6 +194,9 @@ class Ramas:
         # despierta: si va a aprender algo que no conoce, lo que sabía ya no alcanza. Sin esto entraba dándose por sabida, sin aprender y eligiendo siempre
         # lo mismo, hasta fallar dos veces
         self.despierta = bool(despierta)
+        # sin_dudas: lo que empieza a aprender no hereda las sospechas de la rama de la que se copia. Con ellas cambiaba de mapa con poca evidencia en un juego
+        # del que todavía no sabe nada, y daba vuelta lo que acababa de aprender. Notar que sus actos cambiaron, con la evidencia de siempre, sigue igual
+        self.sin_dudas = bool(sin_dudas)
         self.mapas, self.mios, self.puesta = bool(mapas), None, None
         self.origen, self.base = bool(origen), None     # la rama guarda el mapa con que aprendió, no el de después de notar un cambio (actos.py)
         self.cuerpo = bool(cuerpo)              # qué hace cada acto es del cuerpo de ahora, y no de cada rama (actos.py)
@@ -550,6 +553,8 @@ class Ramas:
         """Lo que sigue se aprende en una copia: anduvo solo con el mapa con que empieza."""
         if self.mapas and self.actual is None:
             self.puesta, self.mios = None, [list(self.actos.mapa)]
+            if self.sin_dudas:
+                self.actos.otros = []
 
     def _usar(self, r: Rama) -> None:
         """Sirvió: una vez por cada tramo que estuvo abierta, con el último paso del tramo."""
