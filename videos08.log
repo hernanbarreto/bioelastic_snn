@@ -1,2 +1,4 @@
 08:32 w4
 w4, semilla 511113, n 3000, llegan al final 2917, cambios 30, nuevas 8 56 s [(('Primeros pasos', 0.0), (11, 49)), (('Vida completa', 6.0), (25760, 1025)), (('Final de la vida', 46.0), (97, 3))] /home/claude/wt/videos08/results/version08/videos/w4_v080_s511113.mp4
+09:03 vuelta
+vuelta, semilla 500016, n 200 80 s [(('Atrapar, dominado', 0.0), (9, 1)), (('Controles al revés, dominado', 9.0), (9, 1)), (('Pong, dominado', 18.0), (5, 0)), (('Vuelven los controles al revés', 24.0), (20, 0)), (('Vuelve Atrapar', 42.0), (19, 1)), (('Vuelve Pong', 60.0), (12, 1))] /home/claude/wt/videos08/results/version08/videos/vuelta_v080_s500016.mp4

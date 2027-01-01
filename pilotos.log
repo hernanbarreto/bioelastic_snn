@@ -26,3 +26,11 @@
 08:52 CORRE grupo
 08:55 ESPERA invertir2
 08:58 ESPERA v080_pruebas1
+09:04 ESPERA a5b7_piezas_portadas
+09:04 ESPERA compresor
+09:04 FIN grupo (0)
+09:04 CORRE adelante-tanda2
+09:04 ESPERA grupo
+09:08 FIN adelante-tanda2 (0)
+09:08 CORRE a5b7_actos_por_rama
+09:08 ESPERA v080_pru1
