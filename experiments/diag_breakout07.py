@@ -47,6 +47,10 @@ C = {
     # ocultas enseñadas que no se mueven y elección en cero: si sola llega alto, lo que falta es la representación; si no, aprender a elegir
     "ocultas enseñadas quietas": ({"anticipa_ocultas": 0.0}, {}, {"nace": "ocultas"}), "base, no anticipa": ({"anticipa_ocultas": 0.0}, {}, {}),
     "ocultas enseñadas, solo premio": ({**PR, "anticipa_ocultas": 0.0}, {}, {"nace": "ocultas"}),
+    # con esas ocultas quietas, qué frena a la elección: una pieza menos por vez
+    **{f"ocultas enseñadas quietas, {n}": ({"anticipa_ocultas": 0.0, **k}, {}, {"nace": "ocultas"}) for n, k in {
+        "sin marco": {"marco": 0.0}, "sin averiguar": {"averigua": 0.0}, "sin explorar": {"averigua": 0.0, "explorar": 0.0, "sustento": False}, "sin soltar": {"soltar": 0.0}, "sin rastro": {"rastro": 0.0},
+        "elige x3": {"genes": {"eta_actor": 0.06}}, "elige x0.3": {"genes": {"eta_actor": 0.006}}, "valora x3": {"genes": {"eta_critico": 0.06}}}.items()},
     "nace enseñada, sin marco": ({"marco": 0.0}, {}, {"nace": True}), "premio, sin marco": ({**PR, "marco": 0.0}, {}, {}),
     **{f"premio, {'-'.join(map(str, n))}{b}": ({**PR, **tam(*n)}, {}, {"barato": bool(b)}) for n in ((64, 64), (128, 128), (32, 32, 32), (64, 64, 64), (128, 128, 128)) for b in ("", ", mismo precio")},
     **{f"base, {'-'.join(map(str, n))}, mismo precio": (tam(*n), {}, {"barato": True}) for n in ((128, 128), (64, 64, 64))},
