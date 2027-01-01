@@ -42,5 +42,11 @@
   "cuando": "2026-12-31, antes de correr ninguna vida de la curva, sin contar el piloto",
   "que": "en la primera tanda, tres capas de 32 contra una de 96, con todas las vidas",
   "capas": "la misma cantidad de neuronas en menos capas es lo que decide sobre la profundidad: 64 contra 32-32, 96 contra 32-32-32 y 128 contra 64-64. Las capas pagan si en pasos hasta dominar el intervalo del 98.75 % queda entero a favor de más capas en dos juegos o más; sobran si queda entero en contra en dos o más; si no, no se distinguen"
+ },
+ "enmienda_3": {
+  "cuando": "2026-12-31, antes de correrla; solo se vio una tarea suelta: 0.946 con 32, 0.965 con 128 y 0.970 con 512 (semilla 1)",
+  "que": "al final de la cola, MNIST permutado de 10 tareas con 32, 128 y 512, dos semillas",
+  "pregunta": "¿es una tarea que una red de 32 no puede y una de 512 sí?",
+  "si": "32 termina al menos 10 puntos por debajo de 512 en las dos semillas: sirve para medir si crecer paga. Si no, no sirve y se busca otra"
  }
 }
