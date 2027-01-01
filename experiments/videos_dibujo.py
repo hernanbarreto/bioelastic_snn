@@ -13,7 +13,7 @@ import numpy as np
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(RAIZ), str(RAIZ / "experiments")]
 import pong_video as PV  # noqa: E402
-from bioelastic.mundo import acrobot, atrapar, carro, montana, pong  # noqa: E402
+from bioelastic.mundo import acrobot, atrapar, carro, montana, pacman, pong  # noqa: E402
 from bioelastic.mundo.montana import altura  # noqa: E402
 
 W, H, FPS = 1080, 1350, 30
@@ -299,6 +299,53 @@ class Breakout(Juego):
         cr.set_source_rgb(1.0, 0.88, 0.35)
         cr.arc(x0 + (c[1] + 0.5) * lado, y0 + (c[2] + 0.5) * lado, 21, 0, 2 * math.pi)
         cr.fill()
+
+
+class Laberinto(Juego):
+    """Dibujo propio: el cuerpo, un cuadrado; los que persiguen, rombos, que se vacían cuando les toca huir."""
+    titulo, real, suave, mapa = "Laberinto", 8, False, pacman.CHICO
+    fin = staticmethod(lambda c: None)              # c: MundoPacman.cuadro()
+    COLORES = (ROJO, (0.80, 0.52, 1.0), (0.30, 0.82, 0.80), (1.0, 0.60, 0.25))
+
+    @classmethod
+    def dibujar(cls, cr, c, salio):
+        nf, nc = len(cls.mapa), len(cls.mapa[0])
+        lado = (PH - 40) / nf
+        x0, y0 = PX + (PW - nc * lado) / 2, PY + 20
+        cr.set_source_rgb(0.20, 0.25, 0.34)
+        for f in range(nf):
+            for k in range(nc):
+                if cls.mapa[f][k] == "#":
+                    redondo(cr, x0 + k * lado + 2, y0 + f * lado + 2, lado - 4, lado - 4, lado * 0.16)
+                    cr.fill()
+        cr.set_source_rgb(*LINEA)
+        cr.set_line_width(5)
+        cr.rectangle(x0 - 4, y0 - 4, nc * lado + 8, nf * lado + 8)
+        cr.stroke()
+        en = lambda q: (x0 + (q[1] + 0.5) * lado, y0 + (q[0] + 0.5) * lado)  # noqa: E731
+        cr.set_source_rgb(*AMBAR)
+        for q in c[4]:
+            cr.arc(*en(q), lado * 0.09, 0, 2 * math.pi)
+            cr.fill()
+        cr.set_line_width(lado * 0.09)
+        for q in c[5]:
+            cr.arc(*en(q), lado * 0.24, 0, 2 * math.pi)
+            cr.stroke()
+        for q, huye, col in zip(c[2], c[3], cls.COLORES):
+            (x, y), r = en(q), lado * 0.38
+            for i, (dx, dy) in enumerate(((0, -r), (r, 0), (0, r), (-r, 0))):
+                (cr.line_to if i else cr.move_to)(x + dx, y + dy)
+            cr.close_path()
+            cr.set_source_rgb(*col)
+            (cr.stroke if huye else cr.fill)()
+        x, y = en(c[1])
+        cr.set_source_rgb(*(VERDE if salio == 1 else ROJO if salio == 0 else AZUL))
+        redondo(cr, x - lado * 0.32, y - lado * 0.32, lado * 0.64, lado * 0.64, lado * 0.16)
+        cr.fill()
+
+
+class LaberintoGrande(Laberinto):
+    mapa = pacman.GRANDE
 
 
 JUEGOS = {"montana": Montana, "carro": Carro, "acrobot": Acrobot, "pong": Pong, "montana_lenta": Lenta, "atrapar": Atrapar}

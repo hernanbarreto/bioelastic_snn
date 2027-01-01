@@ -269,6 +269,7 @@ from ..dendritas.proyeccion import ProyeccionHebbiana
 from ..dendritas.rala import CapaRala
 from ..dendritas.rate import RateNet
 from .actos import EMPUJON, Actos
+from .adelante import Adelante
 from .aprendiz import AprendizTresFactores, _Plastica
 from .ramas import Ramas
 from .suficiencia import Suficiencia
@@ -460,7 +461,7 @@ class CerebroTasas(AprendizTresFactores):
                  consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
                  rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", 
                  reparte_sabe: bool | str = "defecto", logro: dict | None = None, separa: bool | str = "defecto", turnos: bool | str = "defecto",
-                 nunca_visto: bool | str = "defecto", actos: bool | str = "defecto", examen: bool | str = "defecto"):
+                 nunca_visto: bool | str = "defecto", actos: bool | str = "defecto", examen: bool | str = "defecto", adelante: int = 0, adelante_fuerza: float = 30.0):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
         if compuerta not in COMPUERTAS:
@@ -483,6 +484,7 @@ class CerebroTasas(AprendizTresFactores):
             raise ValueError("sin reactivacion no se combina con ramas, que cambian los pesos entre percibir y aprender")
         self.n_entrada = n_entrada
         self.n_acciones = n_acciones
+        self.ade = None                          # mirar adelante (adelante.py)
         # suficiencia; precios: lo que cuesta vivir un paso, un spike y una sinapsis (los del mundo digital)
         self.suf = Suficiencia(**(suficiencia if isinstance(suficiencia, dict) else {})) if suficiencia else None
         self.precios = tuple(float(v) for v in precios)
@@ -856,6 +858,9 @@ class CerebroTasas(AprendizTresFactores):
             kr["azar"] = semilla if kr.get("azar") else None
             if kr.get("orden") == "azar":
                 kr["semilla"] = semilla
+            if adelante:
+                self.ade = Adelante(len(self.sentidos), n_acciones, adelante, eta, self.a_lento, resolucion, adelante_fuerza, semilla)
+                self.cuenta["syn_adelante"] = 0.0
             self.ram = Ramas(self.sinapsis_de_rama(donde), self.red.sizes[0], **kr)
             self.ram.decide = self._decide_rama
             self.ram.ojo = len(self.sentidos) - n_acciones
@@ -870,6 +875,8 @@ class CerebroTasas(AprendizTresFactores):
                 self.ram.marco, self.ram.actos = self.ejes, Actos(n_acciones, len(self.ejes.ejes), self.ejes.n, self.ejes.lento, self.ram.tantea)
                 self.ram.actos.limpia = self.ram.limpia
             self.cuenta.update(syn_ramas=0.0)
+        if adelante and (self.ade is None or self.ram_accion):
+            raise ValueError("adelante pide ramas en toda la red, que es donde guarda lo que anuncia")
 
     # ------------------------------------------------------------------ compuerta
     @property
@@ -970,6 +977,11 @@ class CerebroTasas(AprendizTresFactores):
                 self.raro, self.t_mal = min(1.0, self.t_mal / self.tau), 0
             pasa = self._hubo != 0 if self.consecuencia else pasa
             self.comun += (da - self.comun) / self.tau
+        if self.ade is not None:
+            b, s, y = self.precios
+            self.ade.siente(E, self._E_prev, b + s * self._spk + y * self._syn)
+            if tantea or dormia:
+                self.ade.antes = None
         self._spk = 0
         self._syn = turno
         c = self.cuenta
@@ -984,6 +996,10 @@ class CerebroTasas(AprendizTresFactores):
                 self.pendientes = 0
             if otra:                    # las trazas eran de los pesos de la otra rama
                 self.camino.clear()
+                if self.ade is not None:
+                    self.ade.olvidar()
+                    if self.ram.actual is None:         # una rama nueva hereda lo que anuncia, no cuánto le cree
+                        self.ade.desconfiar()
                 self._separar()
                 self.W_a.eleg[...] = 0.0
                 self.w_c.eleg[...] = 0.0
@@ -1296,7 +1312,7 @@ class CerebroTasas(AprendizTresFactores):
         if donde == "accion":
             return accion + marco
         corteza = sinapsis_vivas(self.red) if self.prof is not None else [*self.red.W[1:], *self.red.b[1:]]
-        return accion + corteza + (self.sig.sinapsis() if self.sig is not None else []) + marco
+        return accion + corteza + (self.sig.sinapsis() if self.sig is not None else []) + (self.ade.sinapsis() if self.ade is not None else []) + marco
 
     def _lectura(self) -> np.ndarray | None:
         """Cuánto lee la acción a cada oculta, en la rama abierta y en las guardadas (restituir.py); None: todas por igual."""
@@ -1462,6 +1478,7 @@ class CerebroTasas(AprendizTresFactores):
                     self.ram.anota("tantea")
         elif self.k_marco > 0:
             self._ubicar(xr)
+        ojo = xr
         if self.capa_rala is not None:
             xr = self.capa_rala(xr)
         if self.ram is not None:
@@ -1503,6 +1520,10 @@ class CerebroTasas(AprendizTresFactores):
             self.phi = np.concatenate([self.phi, self.k_marco * self.lugar])
         self._V_ant = self.valor
         self.valor = float(self.w_c.w[0] @ self.phi)
+        if self.ade is not None:
+            n = self.ade.ver(ojo, self._a_prev, self.plasticidad != "congelada" and not self.sabe)
+            self._syn += n
+            self.cuenta["syn_adelante"] += n
         return self.valor
 
     def _ubicar(self, xr: np.ndarray) -> None:
@@ -1956,6 +1977,8 @@ class CerebroTasas(AprendizTresFactores):
             self.ejes.averiguar(logit)
         if self.w_exp > 0:
             logit = logit + self._sesgo_explorar()
+        if self.ade is not None:
+            self.ade.prefiere(logit)
         pide = self.ram.actos.pide() if self.ram is not None and self.ram.actos is not None else None
         if pide is not None:
             logit[pide] += EMPUJON

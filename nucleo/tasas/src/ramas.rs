@@ -109,6 +109,8 @@ pub struct Vivos<'a> {
     /// Las coordenadas del marco, si cada rama tiene las suyas (marco_rama).
     pub marco: Option<[&'a mut [f64]; 5]>,
     pub lenta: Option<&'a mut [f64]>,
+    /// Lo que anuncia y cuánto le cree (adelante.rs).
+    pub adelante: Option<[&'a mut [f64]; 3]>,
     pub decisor: Decisor<'a>,
 }
 
@@ -171,11 +173,12 @@ struct Pesos {
     wc: Vec<f64>,
     corteza: [Vec<f32>; 3],
     marco: Vec<Vec<f64>>,
+    adelante: Vec<Vec<f64>>,
 }
 
 impl Vivos<'_> {
     fn copia(&self) -> Pesos {
-        Pesos { wa: self.wa.to_vec(), wc: self.wc.to_vec(), corteza: std::array::from_fn(|i| self.corteza[i].to_vec()), marco: self.marco.iter().flatten().map(|m| m.to_vec()).collect() }
+        Pesos { wa: self.wa.to_vec(), wc: self.wc.to_vec(), corteza: std::array::from_fn(|i| self.corteza[i].to_vec()), marco: self.marco.iter().flatten().map(|m| m.to_vec()).collect(), adelante: self.adelante.iter().flatten().map(|m| m.to_vec()).collect() }
     }
     fn poner(&mut self, p: &Pesos) {
         self.wa.copy_from_slice(&p.wa);
@@ -183,7 +186,7 @@ impl Vivos<'_> {
         for (a, b) in self.corteza.iter_mut().zip(&p.corteza) {
             a.copy_from_slice(b);
         }
-        for (a, b) in self.marco.iter_mut().flatten().zip(&p.marco) {
+        for (a, b) in self.marco.iter_mut().flatten().zip(&p.marco).chain(self.adelante.iter_mut().flatten().zip(&p.adelante)) {
             a.copy_from_slice(b);
         }
     }
@@ -1248,6 +1251,11 @@ impl Ramas {
         let i = self.lugar(Some(mejor));
         self.historia.push((self.t, "aprende", i));
         n
+    }
+
+    /// La abierta es una copia que todavía no se guardó.
+    pub fn nueva(&self) -> bool {
+        self.actual.is_none()
     }
 
     /// El sostén de lo guardado; dormida, es lo único que ocurre.

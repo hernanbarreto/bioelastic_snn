@@ -15,6 +15,9 @@ pub struct Conf {
     pub por_sinapsis: f64,
     pub pago_acierto: f64,
     pub costo_error: f64,
+    /// Cada cuántos pasos de la caída el viento corre la paleta una columna a la izquierda (0: nunca).
+    #[serde(default)]
+    pub viento: usize,
 }
 
 const FILAS: usize = 10;
@@ -120,7 +123,8 @@ impl Mundo for Atrapar {
         let g = self.eco.gasto(spikes, sinapsis);
         self.gasto += g;
         self.e -= g;
-        self.paleta = (self.paleta + self.salto * accion).saturating_sub(self.salto).min(COLS - 1);
+        let sopla = usize::from(self.c.viento > 0 && (self.fila + 1) % self.c.viento == 0);
+        self.paleta = (self.paleta + self.salto * accion).saturating_sub(self.salto + sopla).min(COLS - 1);
         self.fila += 1;
         self.fin = self.fila == FILAS - 1;
         self.r = 0.0;

@@ -24,7 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import acrobot, atrapar, buscar, carro, montana, pong
+from . import acrobot, atrapar, buscar, carro, montana, pacman, pong
 from . import cerebro as _cerebro
 from .cerebro import CerebroTasas
 from .desafios import Interfaz as _DESAFIOS
@@ -160,7 +160,7 @@ SACABLES = getattr(_cerebro, "SACABLES", {})        # un cerebro.py anterior a `
 # lo que el núcleo conoce; lo demás tiene que valer lo de siempre
 _CONOCE = {"plasticidad", "compuerta", "ocultas", "eta", "amp", "resolucion", "semilla", "escala_rasgos", "p_azar", "tau", "kappa",
            "tau_balance", "tau_error", "eps_pred", "theta", "delta", "tau_lento", "periodo_critico", "salida", "modos", "sueno",
-           "accion_reposo", "horizonte", "recorte", "consecuencia", "reparte_sabe", "suerte", "rastro", "rastro_malo", "rastro_siempre", "rastro_lam", "pulso", "pulso_por", "media", "explorar", "tau_explorar", "silencio", "sustento", "suficiencia", "precios", "sin", "ramas", "lee_anticipo", "soltar", "tau_soltar", "marco", "eta_marco", "marco_azar", "soltar_por", "marco_por", "marco_ejes", "marco_rama", "marco_onda", "averigua", "logro"} | ({"profundidad", "retro"} & set(_DEFECTO))
+           "accion_reposo", "horizonte", "recorte", "consecuencia", "reparte_sabe", "adelante", "adelante_fuerza", "suerte", "rastro", "rastro_malo", "rastro_siempre", "rastro_lam", "pulso", "pulso_por", "media", "explorar", "tau_explorar", "silencio", "sustento", "suficiencia", "precios", "sin", "ramas", "lee_anticipo", "soltar", "tau_soltar", "marco", "eta_marco", "marco_azar", "soltar_por", "marco_por", "marco_ejes", "marco_rama", "marco_onda", "averigua", "logro"} | ({"profundidad", "retro"} & set(_DEFECTO))
 _IGNORA = {"sentidos", "rala_activas"}
 _SUENO = {"memoria", "por_asamblea", "n_dg", "k_dg", "n_sonda", "muestras", "max_ausentes", "n_ausente", "max_repasos", "chequeo",
           "margen_fiel", "k", "seguro", "bloque", "repasos_por_paso", "theta_on", "theta_off", "n_max", "n_min", "theta_ctx",
@@ -224,8 +224,8 @@ def _numeros(x):
 
 MUNDOS = {"pong": (pong.ConfigPong, 1), "carro": (carro.ConfigCarro, None), "montana": (montana.ConfigMontana, montana.NADA),
           "acrobot": (acrobot.ConfigAcrobot, acrobot.NADA), "atrapar": (atrapar.ConfigAtrapar, atrapar.NADA),
-          "buscar": (buscar.ConfigBuscar, buscar.Interfaz.ACTO_REPOSO)}
-OPUESTOS = {"pong": pong.OPUESTOS, **{m.__name__.rpartition(".")[2]: m.Interfaz.OPUESTOS for m in (carro, montana, acrobot, atrapar, buscar)}}
+          "buscar": (buscar.ConfigBuscar, buscar.Interfaz.ACTO_REPOSO), "pacman": (pacman.ConfigPacman, pacman.Interfaz.ACTO_REPOSO)}
+OPUESTOS = {"pong": pong.OPUESTOS, **{m.__name__.rpartition(".")[2]: m.Interfaz.OPUESTOS for m in (carro, montana, acrobot, atrapar, buscar, pacman)}}
 
 
 def _mundo(nombre: str):

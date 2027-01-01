@@ -151,6 +151,11 @@ pub struct ConfCerebro {
     /// El mismo azar, sin rachas, cuando no aprende: hace el acto que más debe.
     #[serde(default)]
     pub reparte_sabe: bool,
+    /// Mirar adelante: cuántos pasos, y cuánto pesa en la elección (adelante.rs).
+    #[serde(default)]
+    pub adelante: usize,
+    #[serde(default)]
+    pub adelante_fuerza: f64,
     /// De dónde sale lo que falta: energia, fallo, ambos o margen.
     #[serde(default = "por_energia")]
     pub pulso_por: String,
@@ -219,6 +224,7 @@ pub struct Cuenta {
     pub eventos_siguiente: f64,
     pub soltar: f64,
     pub syn_marco: f64,
+    pub syn_adelante: f64,
 }
 
 /// Lo que se saca del default (SACABLES).
@@ -420,6 +426,7 @@ pub struct Cerebro {
     v_antes: f64,
     temp: f64,
     hubo: i8,
+    adelante: Option<Box<crate::adelante::Adelante>>,
     t_bien: u64,
     /// Lo cobrado en este paso sobre lo que está en juego: lo pone el agente.
     pub bien: f64,
@@ -682,11 +689,15 @@ impl Cerebro {
             wx: vec![0.0; n_acc * nf],
             b: vec![0.0; n_acc],
         });
+        let ade = (c.adelante > 0).then(|| Box::new(crate::adelante::Adelante::nuevo(ns, n_acc, c.adelante, c.eta, 1.0 / c.tau_lento, c.resolucion, c.adelante_fuerza, c.semilla)));
+        if ade.is_some() && (c.ramas.is_none() || ramas_accion) {
+            return Err("adelante pide ramas en toda la red, que es donde guarda lo que anuncia".into());
+        }
         let ramas = match &c.ramas {
             Some(r) => {
                 let vuelta = if c.profundidad.is_some() { red.y.len() } else { 0 };
                 let corteza = if ramas_accion { 0 } else { red.w.len() + red.b.len() + vuelta };
-                let mut q = Ramas::nuevas(r, (n_acc + 1) * nf + corteza + if c.marco_rama { (2 * c.marco_ejes.len() + 3) * (ns - n_acc) } else { 0 }, ns, c.semilla)?;
+                let mut q = Ramas::nuevas(r, (n_acc + 1) * nf + corteza + ade.as_ref().map_or(0, |a| a.sinapsis()) + if c.marco_rama { (2 * c.marco_ejes.len() + 3) * (ns - n_acc) } else { 0 }, ns, c.semilla)?;
                 q.ojo = ns - n_acc;
                 if r.turnos && ejes.is_some() {
                     q.turnos = Some(Turnos::nuevos(nf, nf - 3 * c.marco_ejes.len(), c.marco, r.turnos_en_lo_nuevo));
@@ -768,6 +779,7 @@ impl Cerebro {
             v_antes: 0.0,
             temp: 1.0,
             hubo: 0,
+            adelante: ade,
             t_bien: 0,
             bien: 0.0,
             t_mal: 0,
@@ -840,7 +852,7 @@ impl Cerebro {
             gasto: 0.0,
         };
         let (marco, lenta) = self.ejes.as_mut().filter(|_| self.c.marco_rama).map(|m| m.de_cada_situacion()).unzip();
-        Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza, marco, lenta, decisor }))
+        Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza, marco, lenta, adelante: self.adelante.as_mut().map(|a| a.de_cada_rama()), decisor }))
     }
 
     fn hambre(&self, e: f64) -> f64 {
@@ -948,6 +960,13 @@ impl Cerebro {
             }
             self.comun += (da - self.comun) / self.c.tau;
         }
+        if let Some(q) = self.adelante.as_mut() {
+            let [b, p, y] = self.c.precios;
+            q.siente(energia, self.e_previa, b + p * self.spk + y * self.syn);
+            if dormia {
+                q.saltear();
+            }
+        }
         self.spk = 0.0;
         self.syn = turno;
         if self.ramas.is_some() {
@@ -967,6 +986,13 @@ impl Cerebro {
                 }
                 if otra {
                     self.olvidar_camino();
+                    let nueva = self.ramas.as_ref().unwrap().nueva();
+                    if let Some(q) = self.adelante.as_mut() {
+                        q.olvidar();
+                        if nueva {
+                            q.desconfiar();
+                        }
+                    }
                     self.separa();
                     self.ea.fill(0.0);
                     self.ec.fill(0.0);
@@ -1456,6 +1482,12 @@ impl Cerebro {
         }
         self.v_antes = self.valor;
         self.valor = ddot(&self.wc, &self.phi);
+        let aprende = !self.congelada && !self.sabe();
+        if let Some(q) = self.adelante.as_mut() {
+            let n = q.ver(&self.e[..self.sentidos.len()], self.a_prev, aprende, &self.fx);
+            self.syn += n;
+            self.cuenta.syn_adelante += n;
+        }
         self.valor
     }
 
@@ -1830,6 +1862,9 @@ impl Cerebro {
             }
             self.cuenta.necesidad_explorar += n;
             self.cuenta.sesgo_explorar += max;
+        }
+        if let Some(q) = &self.adelante {
+            q.prefiere(&mut self.logit);
         }
         if let Some(a) = self.ramas.as_mut().and_then(|r| r.actos.pide()) {
             self.logit[a] += crate::actos::EMPUJON;
