@@ -1,5 +1,11 @@
 [
  {
+  "juego": "mountaincar",
+  "titulo": "MountainCar",
+  "semilla": 517987,
+  "leyenda": "Últimos 4 000 pasos: 28 llegadas, 0 fallos. Terminan sin fallos 275 de 300 vidas."
+ },
+ {
   "juego": "cartpole",
   "titulo": "CartPole",
   "semilla": 516000,

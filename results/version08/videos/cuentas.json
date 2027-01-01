@@ -192,5 +192,27 @@
     0
    ]
   ]
+ },
+ "mountaincar": {
+  "semilla": 517987,
+  "archivo": "mountaincar_v080_s517987.mp4",
+  "segundos": 53.4,
+  "etapas": [
+   [
+    "Inicio",
+    0,
+    2
+   ],
+   [
+    "Aprendizaje",
+    1,
+    1
+   ],
+   [
+    "Dominado",
+    28,
+    0
+   ]
+  ]
  }
 }
