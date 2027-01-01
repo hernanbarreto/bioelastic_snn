@@ -373,6 +373,9 @@ pub struct Ramas {
     mide: bool,
     calla: bool,
     mira: bool,
+    /// Empezó a buscar porque lo que ve es otra cosa, y no porque falló.
+    por_ver: bool,
+    vio_otra: bool,
     mios: Vec<Vec<usize>>,
     puesta: Option<usize>,
     /// La pone la red, si tiene marco.
@@ -520,6 +523,8 @@ impl Ramas {
             mide: c.mide,
             calla: c.calla,
             mira: c.mira,
+            por_ver: false,
+            vio_otra: false,
             mios: Vec::new(),
             puesta: None,
             turnos: None,
@@ -1109,6 +1114,7 @@ impl Ramas {
     }
 
     fn recordar(&mut self, v: &mut Vivos, suf: &mut Suficiencia) -> usize {
+        self.vio_otra = std::mem::take(&mut self.por_ver);
         self.cola = if self.reconoce == Reconoce::Ver && self.salida > 0 {
             // salió de lo suyo y falló antes de poder decir de quién es lo que ve: las que se guardaron viendo otra cosa
             self.ordenar(self.r.iter().copied().filter(|&i| !self.igual_a_lo_conocido(i)).collect())
@@ -1195,8 +1201,8 @@ impl Ramas {
             if self.sin_dudas {
                 self.actos.otros.clear();
             }
-            // lo que ve no es lo normal de ninguna guardada
-            let nuevo = !self.mira || !self.r.iter().any(|&i| self.normal(&self.cerca, i));
+            // lo notó por lo que ve, y eso no es lo normal de ninguna guardada
+            let nuevo = !self.mira || self.vio_otra && !self.r.iter().any(|&i| self.normal(&self.cerca, i));
             self.actos.estrena(self.mide && nuevo, self.calla && nuevo);
         }
         if !sigue {
@@ -1248,8 +1254,8 @@ impl Ramas {
             if self.sin_dudas {
                 self.actos.otros.clear();
             }
-            // lo que ve no es lo normal de ninguna guardada
-            let nuevo = !self.mira || !self.r.iter().any(|&i| self.normal(&self.cerca, i));
+            // lo notó por lo que ve, y eso no es lo normal de ninguna guardada
+            let nuevo = !self.mira || self.vio_otra && !self.r.iter().any(|&i| self.normal(&self.cerca, i));
             self.actos.estrena(self.mide && nuevo, self.calla && nuevo);
         }
         if !sigue {
@@ -1377,6 +1383,7 @@ impl Ramas {
                 self.partida = self.actual;
                 self.aviso = aviso;
             }
+            self.por_ver = true;
             m += self.recordar(v, suf);
             if ajena {
                 self.lineas.iter_mut().zip(&mut self.nuevas_l).for_each(|(l, n)| *l |= std::mem::take(n));

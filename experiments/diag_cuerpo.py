@@ -42,11 +42,13 @@ V.X.CONDICIONES.update(cu_W2=con_r("cu_V2", mira=True), cu_W3=con_r("cu_V3", mir
 # y si todavía mejora, el examen se aprueba solo con la vara de siempre
 con_s = lambda b, **k: {**V.X.CONDICIONES[b], "suficiencia": dict(V.X.CONDICIONES[b]["suficiencia"], **k)}  # noqa: E731
 V.X.CONDICIONES.update(cu_X2=con_s("cu_W2", vara=True), cu_X3=con_s("cu_W3", vara=True), cu_X2m=con_s("cu_W2", vara=True, ya=False))
-# el candidato es cu_X2. Sin cada una de sus piezas:
+# el candidato es Z: X2 con «mide» solo si empezó a buscar por lo que ve (X2 queda en la rama vara2, con la forma anterior). Sin cada una de sus piezas:
 V.X.CONDICIONES.update(
+    cu_Z=V.X.CONDICIONES["cu_X2"],
     cu_nove=con_r("cu_X2", vieron=False), cu_node=con_r("cu_X2", despierta=False), cu_nomi=con_r("cu_X2", mide=False, mira=False), cu_noma=con_r("cu_X2", mapas=False), cu_note=con_r("cu_X2", termina=False),
     cu_noci=con_s("cu_X2", cierra=False), cu_nods=con_s("cu_X2", descansa=False), cu_noll=con_s("cu_X2", llena=False), cu_nova=con_s("cu_X2", vara=False), cu_nome=con_s("cu_X2", mejorando=False),
-    cu_nore={**V.X.CONDICIONES["cu_X2"], "reparte_sabe": False})
+    cu_noya=con_s("cu_X2", ya=False), cu_nore={**V.X.CONDICIONES["cu_X2"], "reparte_sabe": False})
+V.X.CONDICIONES.update(cu_ZR=con_r("cu_Z", repetido=True), cu_ZRm=con_r("cu_Z", repetido=True, mide=False, mira=False), cu_ZRt=con_r("cu_Z", repetido=True, termina=False))      # una sola vista no deshace un cambio
 VIVA = "familia_espejo_viva"                             # la familia del espejo, y al final vuelven Atrapar y Pong con la red viva
 SAL = Path(V.X.RAIZ) / "results" / "cuerpo"
 ALTERNA = "alterna"                                    # dos cuerpos que se turnan: Atrapar derecho e invertido, tres veces cada uno
@@ -132,7 +134,7 @@ def verificar() -> None:
         if m == "cambio_espejo":
             continue
         K["guiones"][m]["examen"] = 500
-        for b in ("cu_X2", "cu_X3"):
+        for b in ("cu_Z",):
             r = []
             for motor in "01":
                 os.environ["BIOELASTIC_NUCLEO"] = motor
