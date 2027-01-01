@@ -11,9 +11,9 @@ import numpy as np
 X = V.X
 T = X.CONDICIONES["hr_todo"]
 X.CONDICIONES["mueve"] = {**T, "ramas": {**T["ramas"], "mueve": True}}
-# lo mismo sobre el candidato: el examen, los mapas de cada rama y probar las que alguna vez lo vieron
+# lo mismo sobre el candidato: el examen, los mapas de cada rama, probar las que alguna vez lo vieron y despertar si va a aprender algo que no conoce
 S_ = {"evidencia": True, "examina": True, "llena": True, "descansa": True, "mejorando": True, "ya": True, "cierra": True}
-C_ = {**T, "suficiencia": S_, "reparte_sabe": True, "ramas": {**T["ramas"], "mapas": True, "termina": True, "vieron": True}}
+C_ = {**T, "suficiencia": S_, "reparte_sabe": True, "ramas": {**T["ramas"], "mapas": True, "termina": True, "vieron": True, "despierta": True}}
 X.CONDICIONES.update(conjunta=C_, conjunta_mueve={**C_, "ramas": {**C_["ramas"], "mueve": True}})
 
 

@@ -46,6 +46,9 @@ pub struct ConfRamas {
     pub termina: bool,
     #[serde(default)]
     pub vieron: bool,
+    /// Si va a aprender algo que no conoce, lo que sabía ya no alcanza.
+    #[serde(default)]
+    pub despierta: bool,
     /// Qué hace cada acto es del cuerpo de ahora, y no de cada rama.
     pub cuerpo: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
@@ -88,6 +91,7 @@ impl Default for ConfRamas {
             mapas: false,
             termina: false,
             vieron: false,
+            despierta: false,
             cuerpo: false,
             turnos: false,
             turnos_en_lo_nuevo: false,
@@ -354,6 +358,7 @@ pub struct Ramas {
     pub mapas: bool,
     pub termina: bool,
     vieron: bool,
+    despierta: bool,
     mios: Vec<Vec<usize>>,
     puesta: Option<usize>,
     /// La pone la red, si tiene marco.
@@ -496,6 +501,7 @@ impl Ramas {
             mapas: c.mapas,
             termina: c.termina,
             vieron: c.vieron,
+            despierta: c.despierta,
             mios: Vec::new(),
             puesta: None,
             turnos: None,
@@ -1121,7 +1127,12 @@ impl Ramas {
             let c: Vec<usize> = self.r.iter().copied().filter(|&i| !probada(i) && self.normal(&self.cerca, i)).collect();
             self.cola = if c.is_empty() { self.cola.iter().copied().filter(|&i| !probada(i) && self.conoce(i)).collect() } else { self.entre_iguales(c) };
             if self.cola.is_empty() {
-                return self.a_aprender(v);
+                let n = self.a_aprender(v);
+                if self.despierta && suf.cerrada {
+                    (suf.cerrada, suf.a, suf.m) = (false, 0.0, 0.0);
+                    suf.cambios.push((suf.t, false));
+                }
+                return n;
             }
         } else if self.reconoce != Reconoce::No {
             let p = |i: usize| parecido(&self.cerca, &self.todas[i].visto);
