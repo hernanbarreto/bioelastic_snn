@@ -38,6 +38,8 @@ pub struct Bateria {
     del_dia: f64,
     t: u64,
     e: f64,
+    /// La energía con la otra cuenta, para los diagnósticos «premio» y «fallos».
+    otra: f64,
     gasto: f64,
     pub actos: String,
     episodios: Vec<Episodio>,
@@ -54,6 +56,7 @@ impl Bateria {
             del_dia: 0.0,
             t: 0,
             e: c.e0,
+            otra: c.e0,
             gasto: 0.0,
             actos: String::with_capacity(c.precio.len()),
             episodios: Vec::with_capacity(c.precio.len() / c.dia as usize + 1),
@@ -87,10 +90,17 @@ impl Mundo for Bateria {
     fn energia(&self) -> f64 {
         self.e
     }
+    fn energias(&self) -> (f64, f64) {
+        match self.c.cuenta.as_str() {
+            "premio" => (self.otra, self.e),
+            "fallos" => (self.e, self.otra),
+            _ => (self.e, self.e),
+        }
+    }
     fn paso(&mut self, a: usize, spikes: f64, sinapsis: f64) {
         let t = self.t as usize;
         let (p, u) = (self.c.precio[t], self.c.cambio / self.c.habitual[t]);
-        let (mut plata, mut gana) = (0.0, 0.0);
+        let (mut plata, mut gana, mut neta) = (0.0, 0.0, 0.0);
         if a == 2 && self.carga < self.c.niveles {
             plata = -p * self.c.mwh / self.c.rinde;
             self.costo += -plata;
@@ -102,11 +112,13 @@ impl Mundo for Bateria {
             self.costo -= parte;
             self.carga -= 1;
             gana = if self.margen { plata - parte } else { plata };
+            neta = plata - parte;
         }
         let r = (gana * u).max(-self.c.bocado).min(self.c.bocado);
         let g = self.eco.gasto(spikes, sinapsis);
         self.gasto += g;
         self.e = (self.e - g + r).min(self.eco.e_max);
+        self.otra = (self.otra - g + (neta * u).max(-self.c.bocado).min(self.c.bocado)).min(self.eco.e_max);
         self.del_dia += plata;
         self.actos.push((b'0' + a as u8) as char);
         self.t += 1;

@@ -439,7 +439,7 @@ class CerebroTasas(AprendizTresFactores):
                  soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto", marco_onda: int = 0, averigua: float = 0.0,
                  horizonte: float | str = "defecto", recorte: float = 5.0,
                  consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
-                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", cuida: bool = False, invierte: str | None = None, rastro_sigue: bool = False, reparte: bool = False, reparte_sabe: bool = False, parejo: bool = False,
+                 rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", cuida: bool = False, invierte: str | None = None, rastro_sigue: bool = False, suspende: bool = False, reparte: bool = False, reparte_sabe: bool = False, parejo: bool = False,
                  logro: dict | None = None, separa: bool | str = "defecto"):
         if plasticidad not in PLASTICIDADES:
             raise ValueError(f"plasticidad {plasticidad!r}: una de {PLASTICIDADES}")
@@ -747,6 +747,8 @@ class CerebroTasas(AprendizTresFactores):
         # fallos, el hábito que se suelta y el horizonte no pasó nada. Solo si esa predicción viene acertando más que decir siempre la media: si no sabe, es pérdida
         if invierte not in (None, "cobros", "neto"):
             raise ValueError("invierte: None, cobros o neto")
+        if suspende:
+            raise NotImplementedError("suspende: por ahora solo en el núcleo")
         self.invierte, self._vuelve, self._syn_i, self._N, self._x_i = invierte, 0.0, 0.0, 0.0, None
         self.w_i, self.e_i = np.zeros(n_entrada), np.zeros(n_entrada)
         self.i_err = self.i_med = self.i_var = 0.0

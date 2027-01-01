@@ -3,7 +3,8 @@
     python experiments/diag_invertir.py luz MUNDO[,..] BRAZO[,..] A-B      # reloj, NSW, QLD, VIC, SA; paga en el momento (caja)
 
 Brazos: base (cu_ZL); cobros y neto (invierte); rastro (una consecuencia no corta el camino); cobros_rastro, neto_rastro; margen (cu_ZL cobrando la ganancia
-al vender: el techo de lo que puede dar distinguir)
+al vender: el techo de lo que puede dar distinguir); premio y fallos (la caja, y solo el premio, o solo la cuenta de fallos, el soltar y el horizonte, ven
+el margen: el techo de arreglar una sola parte); _susp (el gasto que vuelve se siente recién contra lo que se cobre)
 """
 import json
 import os
@@ -21,14 +22,16 @@ from bioelastic.mundo import nucleo  # noqa: E402
 
 K = C.V.X.CONDICIONES
 PIEZAS = {"base": {}, "cobros": {"invierte": "cobros"}, "neto": {"invierte": "neto"}, "rastro": {"rastro_sigue": True},
-          "cobros_rastro": {"invierte": "cobros", "rastro_sigue": True}, "neto_rastro": {"invierte": "neto", "rastro_sigue": True}, "margen": {}}
+          "cobros_rastro": {"invierte": "cobros", "rastro_sigue": True}, "neto_rastro": {"invierte": "neto", "rastro_sigue": True}, "margen": {}, "premio": {}, "fallos": {},
+          "neto_susp": {"invierte": "neto", "suspende": True}, "cobros_susp": {"invierte": "cobros", "suspende": True}, "siempre": {"invierte": "siempre", "suspende": True}, "acto": {"invierte": "acto"}, "acto_susp": {"invierte": "acto", "suspende": True},
+          "cobros_susp_rastro": {"invierte": "cobros", "suspende": True, "rastro_sigue": True}}
 K.update({f"inv_{k}": {**K["cu_ZL"], **v} for k, v in PIEZAS.items()})
 SAL = Path(C.V.X.RAIZ) / "results" / "invertir"
 
 
 def una(mundo: str, brazo: str, s: int) -> dict:
     q = "reloj" if mundo == "reloj" else "real"
-    cuenta = "margen" if brazo == "margen" else "caja"
+    cuenta = brazo if brazo in ("margen", "premio", "fallos") else "caja"
     r = nucleo.vidas([nucleo.pedido_bateria(L.mundo(q, mundo, cuenta), s, cerebro=dict(K[f"inv_{brazo}"]), registrar=True)])[0]
     m = B.repetir(L.mundo(q, mundo, cuenta), r["actos"])
     o = B.plan(m.c.precio[m.i0:], m.cfg.rinde)[0] / (m.t / B.DIA)

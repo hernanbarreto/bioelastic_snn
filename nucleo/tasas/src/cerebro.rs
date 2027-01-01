@@ -145,6 +145,9 @@ pub struct ConfCerebro {
     /// Un gasto que trae más de lo que cuesta no es una pérdida (candidata): «cobros» o «neto».
     #[serde(default)]
     pub invierte: Option<String>,
+    /// El gasto que vuelve queda en suspenso: se siente recién contra lo que se cobre, o de a poco si no se cobra (candidata; pide invierte).
+    #[serde(default)]
+    pub suspende: bool,
     /// Control: repasa siempre con todo el paso, y no según cuánto hacía que no le salía.
     #[serde(default)]
     pub rastro_siempre: bool,
@@ -517,6 +520,10 @@ fn aplicar(w: &mut [f64], e: &[f64], k: f64, res: f64) -> f64 {
 #[derive(Clone)]
 pub(crate) struct Invierte {
     neto: bool,
+    /// Control: todo lo que pierde vuelve.
+    siempre: bool,
+    /// «acto»: es un gasto si lo trajo el acto que eligió y había otro que no lo traía. Por acto, lo que espera que pase en el paso que viene.
+    actos: Option<Vec<f64>>,
     w: Vec<f64>,
     e: Vec<f64>,
     x: Vec<f64>,
@@ -529,11 +536,14 @@ pub(crate) struct Invierte {
     /// Gastos que juzgó, porque su predicción acertaba, y los que según ella vuelven.
     juzga: u64,
     vuelven: u64,
+    suspenso: f64,
+    /// Los gastos que todavía no se sintieron: cuándo y cuánto. Cada cobro se siente contra uno.
+    cola: std::collections::VecDeque<(i64, f64)>,
 }
 
 impl Invierte {
-    fn nueva(neto: bool, n: usize) -> Self {
-        Self { neto, w: vec![0.0; n], e: vec![0.0; n], x: vec![0.0; n], hay: false, n: 0.0, err: 0.0, med: 0.0, var: 0.0, syn: 0.0, juzga: 0, vuelven: 0 }
+    fn nueva(que: &str, n: usize, n_acc: usize) -> Self {
+        Self { neto: que == "neto", siempre: que == "siempre", actos: (que == "acto").then(|| vec![0.0; n * n_acc]), w: vec![0.0; n], e: vec![0.0; n], x: vec![0.0; n], hay: false, n: 0.0, err: 0.0, med: 0.0, var: 0.0, syn: 0.0, juzga: 0, vuelven: 0, suspenso: 0.0, cola: Default::default() }
     }
 }
 
@@ -831,7 +841,7 @@ impl Cerebro {
             n_exp: 0.0,
             r_media: 0.0,
             camino: Default::default(),
-            inv: c.invierte.as_ref().map(|q| Invierte::nueva(q == "neto", n_entrada)),
+            inv: c.invierte.as_ref().map(|q| Invierte::nueva(q, n_entrada, n_acc)),
             vuelve: 0.0,
             repasos_camino: 0,
             sueltos: Vec::new(),
@@ -948,6 +958,11 @@ impl Cerebro {
         }
     }
 
+    /// Lo gastado que todavía no se siente.
+    pub fn en_suspenso(&self) -> f64 {
+        self.inv.as_ref().map_or(0.0, |q| q.suspenso)
+    }
+
     /// Lo que deja la candidata: para mirar adentro.
     pub fn sobre_invertir(&self) -> Option<serde_json::Value> {
         let q = self.inv.as_ref();
@@ -970,16 +985,47 @@ impl Cerebro {
             let da = if da.abs() > 0.01 * gasto { da } else { 0.0 };
             let cobro = if q.neto { da } else { da.max(0.0) };
             let sube = self.gamma * n - q.n;
-            let d = cobro + sube;
-            if da < 0.0 && q.err < q.var {
+            let mut d = cobro + sube;
+            let (mut del_acto, mut otro) = (0.0, false);          // lo que esperaba de lo que hizo, y si había otro que no traía nada
+            if let Some(c) = q.actos.as_mut() {
+                for (a, fila) in c.chunks_exact(q.x.len()).enumerate() {
+                    let v = ddot(fila, &q.x);
+                    if a == self.a_prev {
+                        del_acto = v;
+                    } else {
+                        otro |= v.abs() < -0.5 * da;
+                    }
+                }
+                d = da - del_acto;
+                let k = self.c.eta * d / (1.0 + ddot(&q.x, &q.x));
+                let m = q.x.len();
+                for (w, v) in c[self.a_prev * m..(self.a_prev + 1) * m].iter_mut().zip(&q.x) {
+                    *w += k * v;
+                }
+            }
+            if da < 0.0 && (q.siempre || q.err < q.var) {
                 q.juzga += 1;
-                if sube >= -da {
+                if if q.actos.is_some() { del_acto <= 0.5 * da && otro } else { q.siempre || sube >= -da } {
                     self.vuelve = -da;
                     q.vuelven += 1;
                 }
             }
             let a = 1.0 / self.c.tau;
+            if self.c.suspende {
+                let t = self.cuenta.pasos;
+                if self.vuelve > 0.0 {
+                    q.cola.push_back((t, self.vuelve));
+                }
+                let vence = q.cola.front().is_some_and(|g| (t - g.0) as f64 > self.c.tau);
+                if (da > 0.0 || vence) && !q.cola.is_empty() {
+                    let parte = q.suspenso / q.cola.len() as f64;          // el gasto medio de los que esperan
+                    q.cola.pop_front();
+                    self.vuelve -= parte;
+                }
+                q.suspenso = if q.cola.is_empty() { 0.0 } else { q.suspenso + self.vuelve };
+            }
             q.err += a * (d * d - q.err);
+            let cobro = if q.actos.is_some() { da } else { cobro };
             q.med += a * (cobro - q.med);
             let e = cobro - q.med;
             q.var += a * (e * e - q.var);
