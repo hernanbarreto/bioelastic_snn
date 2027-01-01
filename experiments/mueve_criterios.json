@@ -1,0 +1,42 @@
+{
+ "cuando": "2026-12-31 (hora local), antes de correr ninguna vida con las semillas de confirmación. No se lanza hasta que quede fija la base",
+ "pieza": "ramas.mueve: al lado de la cuenta de siempre va otra con los veinte últimos efectos que movieron algo, que compara hacia dónde, dado que se movió. Propone un cambio de actos solo donde la de siempre no llega, y la de siempre, que mira todo, lo confirma o lo deshace. No agrega ningún número",
+ "por_que": "con los mandos de Pong invertidos la paleta queda contra un borde y 1 de cada 10 pasos mueve algo: en la ventana de veinte caben dos, y la red no nota que sus actos cambiaron",
+ "base": "la versión vigente al lanzarla, con las piezas que hayan entrado. Diseñada sobre el examen con mapas, vieron y despierta (cu_QMSAVCD). Si la base es otra, se repite antes el diseño de pong_espejo y la vuelta, y se escribe acá",
+ "brazos": ["base", "base con mueve"],
+ "se_sabe": {
+  "como": "diseño, 30 pares, semillas 452100 a 452129, sobre cu_QMSAVCD; diferencias con IC del 97.5 %",
+  "pong_espejo": "lo nota en 30 de 30 contra 3; cambio_40 0.464 a 0.690 (+0.226 [0.130, 0.322]); domina el invertido 2 630 pasos antes [940, 4 310]",
+  "secuencia": "avisos sin motivo en 7 vidas contra 4, que se deshacen en uno a 34 pasos; los cinco, +1 350 pasos [-1 840, 4 540]",
+  "familia_espejo_vuelve": "sin diferencias: volver_40 +0.014 [-0.079, 0.107]; espejo al final 0.971 a 0.995",
+  "cambio_espejo": "cambio_40 0.950 a 0.925 (-0.025 [-0.095, 0.045]) y 36 pasos más hasta dominar: sin demostrar, y es lo que más hay que cuidar",
+  "familia_muda": "sin diferencias: el tercero 300 pasos antes [-300, 890]; cambia de actos en 24 vidas contra 20",
+  "pong que evoluciona": "sin diferencias: nivel 16.20 a 15.93 (-0.27 [-0.76, 0.23]); avisa sin motivo en 2 vidas contra 0",
+  "formas_que_no_quedaron": "reemplazar la cuenta de siempre por la que solo mira lo que se movió: avisa en falso en 10 de 30 vidas de la secuencia y tarda 4 950 pasos más [1 000, 8 910]. Dejar que lo quieto solo niegue: baja el espejo al final en la vuelta, 0.982 a 0.858"
+ },
+ "mundos": {
+  "w4": {"semillas": [453000, 453300], "que": "no hay actos opuestos: las 300 vidas tienen que ser idénticas. Si una difiere, se detiene"},
+  "pong_espejo": [453300, 453400],
+  "secuencia": [453400, 453600],
+  "cambio_espejo": [453600, 453700],
+  "cambio_ciclo": [453700, 453800],
+  "cambio_par": [453800, 453900],
+  "familia_espejo_vuelve": [453900, 454000],
+  "familia_muda": [454000, 454100],
+  "pong": [454100, 454200],
+  "buscar": [454200, 454250],
+  "esquivar": [454250, 454300]
+ },
+ "principal": "pong_espejo, cambio_40: el acierto en los primeros 40 intentos con los mandos invertidos, con el intervalo entero por encima de 0",
+ "entra": "gana la principal, W4 idéntico, y ninguna de las medidas que se cuidan pierde de forma demostrada",
+ "se_cuidan": {
+  "secuencia": "pasos hasta dominar los cinco y visitas",
+  "cambio_espejo, cambio_ciclo y cambio_par": "cambio_40, volver_40 y pasos en dominar el cambiado",
+  "familia_espejo_vuelve": "volver_40 y lo que sabe de cada juego al final",
+  "familia_muda y pong": "pasos hasta dominar, y el nivel en Pong"
+ },
+ "si_pierde_en_algo": "no entra sola: se informa con su tamaño y lo decide el balance de la vida entera (reglas 13 y 14)",
+ "se_informa_siempre": "en cada mundo donde los actos no cambian, en cuántas vidas avisó sin motivo y en cuántos pasos lo deshizo",
+ "estadistica": "pares de la misma semilla, IC del 97.5 %",
+ "miradas": "una por mundo, con la tanda completa. Sin ampliación"
+}
