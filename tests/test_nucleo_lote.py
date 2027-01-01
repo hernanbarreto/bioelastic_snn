@@ -76,13 +76,16 @@ def test_en_32_bits_vive(base):
 
 def test_lo_que_no_esta_da_un_error_claro():
     motor = nucleo.motor(*PLACA)
-    piezas = [{"suficiencia": True}, {"soltar": 0.1}, {"marco": 1.0}, {"lee_anticipo": 1.0}, {"sin": ("prevista",)}, {"compuerta": "siempre"}]
+    piezas = [{"suficiencia": True}, {"soltar": 0.1}, {"marco": 1.0}, {"lee_anticipo": 1.0}, {"sin": ("prevista",)}, {"compuerta": "siempre"}, {"premio_ocultas": 0.03}, {"anticipa_ocultas": 0.0}]
     for pieza in piezas:
         if all(k in nucleo._DEFECTO for k in pieza):
             with pytest.raises(RuntimeError, match="no está en el lote"):
                 nucleo.lote([nucleo.pedido("atrapar", 1, 10, cerebro={**V030, **pieza})], motor_=motor)
     with pytest.raises(RuntimeError, match="no está en el lote"):
         nucleo.lote([nucleo.pedido("carro", 1, 10, cerebro=V040, explorar_azar=7)], motor_=motor)
+    for k, v in (("plano", 1.0), ("guia", [5, 0.5])):                     # las intervenciones de diagnóstico no se ignoran en silencio
+        with pytest.raises(RuntimeError, match="no está en el lote"):
+            nucleo.lote([{**nucleo.pedido("atrapar", 1, 10, cerebro=V040), k: v}], motor_=motor)
     with pytest.raises(RuntimeError, match="solo difieren en la semilla"):
         nucleo.lote([nucleo.pedido("carro", 1, p, cerebro=V040) for p in (10, 20)], motor_=motor)
     with pytest.raises(RuntimeError, match="la suficiencia, las ramas o sacar piezas no está en el lote"):      # el default, desde la 0.5.0
