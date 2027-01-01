@@ -1,0 +1,133 @@
+"""Mirar adelante (candidata; adelante = cuántos pasos, 0 la apaga): qué le va a pasar si hace cada acto, aprendido de lo que le pasó.
+
+La red ya siente cuándo el mundo le da o le quita energía. Acá cada línea que ve anuncia, por acto, dos cosas: un cobro y un golpe. Una fila de sinapsis por
+distancia:
+
+  a 1 paso    lo que pasó de verdad después de hacer ese acto frente a eso.
+  a h pasos   si no pasó nada todavía, lo que ella misma anuncia a h - 1 pasos desde donde quedó, para el acto que ahí le conviene más. Un golpe cierra la cuenta
+              de las dos; un cobro, la del cobro.
+
+Así mira varios pasos sin calcular el juego: cada distancia se apoya en la anterior, y se entera de que después podía esquivar aunque esta vez no haya esquivado.
+El crítico no sabe eso: espera lo que suele pasar con lo que ella hace, y si siempre la atrapan cerca de algo, estar cerca vale lo mismo haga lo que haga.
+
+Regla local, la de la salida de la red: cambio = eta (lo que pasó - lo que anunciaba) por la línea que estaba encendida. Nada más que la sinapsis, su línea y el
+error de la unidad a la que llega. No hay lista de cosas ni de qué es bueno: pared, pelota o perseguidor son las líneas que se encienden.
+
+Cuánto le cree. Cada distancia lleva la media de su error y la de no saber nada, que es anunciar siempre lo habitual. Sabe = 1 - error / error de no saber,
+entre 0 y 1. Lo que ve a h pasos pesa el producto de lo que saben todas las distancias hasta h, porque se apoya en ellas. Con 0 no cambia nada.
+
+Cómo elige. Cada acto recibe lo que anuncia, en unidades de lo que está en juego (el mayor entre lo que paga un acierto y lo que cuesta un fallo),
+por `fuerza` veces lo que hoy separa al acto que más prefiere del que menos. Si los actos anuncian lo mismo, decide como siempre.
+
+Cada rama guarda lo suyo. Una rama nueva hereda lo que anunciaba la que copia, pero no cuánto le creía: se lo tiene que ganar. En reposo usa y no aprende.
+Es aprendizaje por diferencias con horizonte fijo (De Asis y otros 2020), con una salida por consecuencia, y su confianza medida.
+"""
+from __future__ import annotations
+
+import numpy as np
+
+NACE = -2.0             # el sesgo con que nace: que algo pase es raro
+OLVIDA = 0.98           # lo que paga un acierto: el mayor reciente
+
+
+class Adelante:
+    def __init__(self, n: int, n_actos: int, pasos: int, eta: float, lento: float, resolucion: float, fuerza: float = 3.0):
+        self.n, self.A, self.H = int(n), int(n_actos), int(pasos)
+        self.eta, self.lento, self.res, self.fuerza = float(eta), float(lento), float(resolucion), float(fuerza)
+        self.W = np.zeros((self.n + 1, self.H * 2 * self.A))      # línea (la última, el sesgo) x (distancia, cobro o golpe, acto)
+        self.W[-1] = NACE
+        self.medias = np.zeros((self.H, 2, 3))                    # error, error de no saber, lo habitual
+        self.pasa, self.paga, self.cuesta, self.tope = 0, 0.0, 0.0, -np.inf
+        self.desconfiar()
+        self.olvidar()
+
+    def sinapsis(self) -> list[np.ndarray]:
+        return [self.W, self.medias]
+
+    def desconfiar(self) -> None:
+        """Lo que anuncia todavía no vale nada: las dos medias empiezan iguales."""
+        self.medias[:, :, :2] = 0.25 * self.lento
+        self.medias[:, :, 2] = 0.0
+
+    def olvidar(self) -> None:
+        """Lo de antes no se compara con lo que viene."""
+        self.antes = None
+        self.p = np.zeros((self.H, 2, self.A))
+
+    def siente(self, E: float | None, antes: float | None, gasto: float) -> None:
+        """Qué le hizo el mundo en este paso, leído en su energía y su gasto, y cuánto paga un acierto y cuesta un fallo. Con la reserva llena el mundo recorta el
+        pago: se sabe que cobró y no cuánto, y vale lo que se recuerda (como senales.Logro)."""
+        self.pasa = 0
+        if E is None:
+            return
+        lleno, self.tope = E >= self.tope, max(E, self.tope)
+        if antes is None:
+            return
+        da = E - antes + gasto
+        if da > 0.01 * gasto:
+            self.pasa = 1
+            self.paga = max(da, self.paga if lleno else OLVIDA * self.paga)
+        elif da < -0.01 * gasto:
+            self.pasa = -1
+            self.cuesta = -da if self.cuesta == 0.0 else self.cuesta + 0.1 * (-da - self.cuesta)
+
+    def sabe(self) -> np.ndarray:
+        """Por distancia y consecuencia: el producto de lo que sabe cada una hasta ahí."""
+        out = np.zeros((self.H, 2))
+        for k in range(2):
+            c = 1.0
+            for h in range(self.H):
+                e, b, _ = self.medias[h, k]
+                c *= max(0.0, 1.0 - float(e) / float(b))
+                out[h, k] = c
+        return out
+
+    def ver(self, xr: np.ndarray, acto: int, aprende: bool) -> int:
+        """Llegó una percepción después de `acto`. Devuelve cuántas sinapsis cambiaron."""
+        pasa, paga, cuesta = self.pasa, self.paga, self.cuesta
+        x = np.append(xr.astype(np.float64), 1.0)
+        on = np.flatnonzero(x)
+        z = -(self.W[on] * x[on, None]).sum(0)
+        p = (1.0 / (1.0 + np.exp(z))).reshape(self.H, 2, self.A)
+        n = 0
+        if self.antes is not None and aprende:
+            on0, x0, p0 = self.antes
+            for h in range(self.H):
+                if h == 0:
+                    y = (float(pasa > 0), float(pasa < 0))
+                elif pasa < 0:
+                    y = (0.0, 1.0)
+                else:
+                    b = max(range(self.A), key=lambda a: (paga * p[h - 1, 0, a] - cuesta * p[h - 1, 1, a], -a))      # noqa: B023
+                    y = (1.0 if pasa > 0 else float(p[h - 1, 0, b]), float(p[h - 1, 1, b]))
+                for k in range(2):
+                    m = self.medias[h, k]
+                    e = y[k] - float(p0[h, k, acto])
+                    d = y[k] - float(m[2])
+                    m[0] += self.lento * (e * e - m[0])
+                    m[1] += self.lento * (d * d - m[1])
+                    m[2] += self.lento * d
+                    c = self.eta * e * x0
+                    c *= np.abs(c) >= self.res
+                    self.W[on0, (h * 2 + k) * self.A + acto] += c
+                    n += int(np.count_nonzero(c))
+        self.antes, self.p = (on, x[on], p), p
+        return n
+
+    def prefiere(self, logit: np.ndarray) -> None:
+        """Suma a cada acto lo que anuncia, tanto como le cree."""
+        paga, cuesta = self.paga, self.cuesta
+        juego = max(paga, cuesta)
+        if self.antes is None or juego <= 0.0:
+            return
+        s, rango = self.sabe(), float(logit.max() - logit.min())
+        f = self.fuerza * rango / juego
+        for a in range(self.A):
+            u = 0.0
+            for k, v in ((0, paga), (1, -cuesta)):
+                ant = 0.0
+                for h in range(self.H):
+                    q = float(self.p[h, k, a])
+                    u += v * float(s[h, k]) * (q - ant)
+                    ant = q
+            logit[a] += f * u

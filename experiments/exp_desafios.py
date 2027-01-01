@@ -126,7 +126,7 @@ for _c in ("hr_actos", "hr_todo"):                    # lo repetido vale menos (
 for _c in ("hr_actos", "hr_todo"):                    # y con el tanteo, que está apagado en todas las demás
     CONDICIONES[_c.replace("hr_actos", "hr") + "_tantea"] = dict(CONDICIONES[_c], ramas=dict(CONDICIONES[_c]["ramas"], tantea=True))
 # qué actos se oponen lo dice el cuerpo: en la vida de desafíos los tres actos son atrás, quieto y adelante; CartPole suelto tiene dos; en W4 no hay
-_OPUESTOS = {"carro": ((0, 1),), "w4": ()}
+_OPUESTOS = {"carro": ((0, 1),), "w4": (), "pacman": ((1, 2), (3, 4))}
 
 
 def con_cuerpo(k: dict, mundo: str) -> dict:

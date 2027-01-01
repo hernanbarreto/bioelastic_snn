@@ -43,6 +43,7 @@ enum Conducta {
     Vaga,
 }
 
+#[derive(Clone)]
 struct Perseguidor {
     conducta: Conducta,
     donde: usize,
@@ -55,6 +56,7 @@ struct Perseguidor {
     sale: u64,
 }
 
+#[derive(Clone)]
 pub struct Pacman {
     c: Conf,
     eco: Economia,
