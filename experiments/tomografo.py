@@ -351,6 +351,9 @@ def grupos_ojo(juego: str) -> list[dict]:
         return [_g("Pelota respecto de la paleta", 9, rel), _g("Columna de la paleta", 5)]
     if juego == "carro":
         return [pob("Posición del carro"), pob("Velocidad del carro"), pob("Ángulo del palo"), pob("Velocidad del palo")]
+    if juego == "acrobot":
+        from bioelastic.mundo.acrobot import K_CAMPOS as k
+        return [_g(n, k) for n in ("Ángulo del primer brazo", "Ángulo del segundo", "Velocidad del primero", "Velocidad del segundo")]
     if juego == "breakout":
         return [_g("Pelota respecto de la paleta", 19, [str(i - 9) for i in range(19)]), _g("Fila de la pelota", 10), _g("Columna de la pelota", 10),
                 _g("Columna de la paleta", 10), _g("Dirección de la pelota", 6, ["izquierda", "recta", "derecha", "sube", "recta", "baja"]), _g("Ladrillos por columna", 10)]
@@ -377,6 +380,8 @@ def cuadro_de(juego: str, m) -> list:
         if o.perdida:
             c[1:6] = [o.antes.bx, o.antes.by, o.antes.tx, o.antes.ty, o.antes.pos]
         return [int(v) for v in c[1:8]]
+    if juego == "acrobot":
+        return [c[1], c[2], c[6], c[7]]
     if juego == "carro":
         return [c[1], c[3], c[6], c[7], c[10]]
     return c
@@ -474,7 +479,7 @@ class VidaSuelta:
         self.j, self.semilla, self.pasos = juego, semilla, pasos
         X.PG.VERSIONES["suelta"] = cerebro or {}
         mod = __import__(f"bioelastic.mundo.{juego}", fromlist=["x"])
-        Conf, Mundo = {"carro": ("ConfigCarro", "MundoCarro"), "breakout": ("ConfigBreakout", "MundoBreakout"), "montana": ("ConfigMontana", "MundoMontana")}[juego]
+        Conf, Mundo = {"carro": ("ConfigCarro", "MundoCarro"), "breakout": ("ConfigBreakout", "MundoBreakout"), "montana": ("ConfigMontana", "MundoMontana"), "acrobot": ("ConfigAcrobot", "MundoAcrobot")}[juego]
         self.it, self.m = mod.Interfaz(), getattr(mod, Mundo)(getattr(mod, Conf)(), semilla)
         self.actos = {2: ["izquierda", "derecha"], 3: LADO3}[self.it.N_ACTOS]
         self.version = "suelta" if cerebro else "default"

@@ -340,6 +340,10 @@ function dibujarJuego(id = "juego", t = TR[q], k = i) {
     g.strokeStyle = color.base; g.lineWidth = 1; g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke();
     g.fillStyle = color.a2; g.fillRect(x - w * 0.1, y - h * 0.05, w * 0.2, h * 0.1);
     g.strokeStyle = c[2] ? color.mal : color.tinta; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.moveTo(x, y - h * 0.05); g.lineTo(x + l * Math.sin(c[1]), y - h * 0.05 - l * Math.cos(c[1])); g.stroke(); g.lineCap = "butt";
+  } else if (j === "acrobot") {           // dos brazos colgados; hay que llevar la punta por encima de la raya
+    const cx = w / 2, cy = h * 0.5, l = h * 0.205, x1 = cx + l * Math.sin(c[0]), y1 = cy + l * Math.cos(c[0]), x2 = x1 + l * Math.sin(c[0] + c[1]), y2 = y1 + l * Math.cos(c[0] + c[1]);
+    g.strokeStyle = color.bien; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(0, cy - l); g.lineTo(w, cy - l); g.stroke(); g.setLineDash([]);
+    g.strokeStyle = color.tinta; g.lineWidth = 6; g.lineCap = "round"; g.beginPath(); g.moveTo(cx, cy); g.lineTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.lineCap = "butt"; g.fillStyle = color.a2; for (const [x, y] of [[cx, cy], [x1, y1]]) { g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); }
   } else if (j === "breakout") {
     const u = w / 10; g.fillStyle = color.a3; for (let f = 0; f < 3; f++) for (let k = 0; k < 10; k++) if (c[5] >> (10 * f + k) & 1) g.fillRect(k * u + 1, (f + 1) * u + 1, u - 2, u - 2);
     g.fillStyle = color.tinta2; g.globalAlpha = 0.35; g.fillRect(c[2] * u + 1, c[3] * u + 1, u - 2, u - 2); g.globalAlpha = 1;
