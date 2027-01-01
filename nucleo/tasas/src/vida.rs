@@ -52,6 +52,10 @@ pub struct ConfVida {
 pub fn estado(c: &Cerebro) -> Value {
     let f = &c.red.forma;
     let v = |x: &[f32]| x.iter().map(|a| *a as f64).collect::<Vec<_>>();
+    if let Some(g) = &c.red.grande {
+        let [w, b, y, h] = g.traer();
+        return json!({"w": v(&w), "b": v(&b), "y": v(&y), "h": v(&h), "W_a": c.wa, "w_c": c.wc});
+    }
     let capas = 1..=f.capas();
     let mut e = json!({
         "W": capas.clone().map(|l| v(&c.red.w[f.rw(l)])).collect::<Vec<_>>(),

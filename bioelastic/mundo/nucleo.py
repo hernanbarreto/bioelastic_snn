@@ -284,6 +284,27 @@ def vida(mundo: str, semilla: int, pasos: int, exacto: bool = True, **kw) -> dic
     return vidas([pedido(mundo, semilla, pasos, **kw)], exacto=exacto)[0]
 
 
+@functools.lru_cache(None)
+def motor_grande() -> str:
+    """La biblioteca del motor de la red grande (nucleo/grande) para CPU, compilada con g++ si la fuente cambió. La de la placa da las mismas entradas."""
+    de = _RAIZ.parent / "grande"
+    h = hashlib.sha256(b"".join(f.read_bytes() for f in (de / "grande.h", de / "cpu.cpp"))).hexdigest()[:16]
+    so = _RAIZ.parent / "build" / f"libgrande_cpu_{h}.so"
+    if not so.exists():
+        if shutil.which("g++") is None:
+            raise RuntimeError("Falta g++ para compilar el motor grande (nucleo/grande)")
+        so.parent.mkdir(exist_ok=True)
+        tmp = so.with_suffix(f".{os.getpid()}.tmp")
+        subprocess.run(["nice", "g++", "-std=c++17", "-O3", "-march=native", "-ffast-math", "-fPIC", "-shared", "-o", str(tmp), str(de / "cpu.cpp")], check=True)
+        tmp.replace(so)
+    return str(so)
+
+
+def con_motor(p: dict, ruta: str | None = None) -> dict:
+    """El mismo pedido, con la corteza en el motor de la red grande. Coincide con el núcleo salvo el redondeo."""
+    return {**p, "cerebro": {**p["cerebro"], "motor": ruta or motor_grande()}}
+
+
 class Motor(ctypes.Structure):
     """Las entradas de una biblioteca de nucleo/lote: la de CPU hoy, la de la placa después."""
     _fields_ = [(k, ctypes.c_void_p) for k in ("plano", "campo", "avanzar", "ancho", "bajar")]
@@ -417,5 +438,5 @@ def vidas_w4(pedidos: list[dict], hilos: int = 1, exacto: bool = True) -> list[d
     return _correr(2, pedidos, hilos, exacto)
 
 
-__all__ = ["MUNDOS", "Motor", "OrdenDistinto", "SinNucleo", "biblioteca", "bytes_por_vida", "cadenas", "compilar", "config_cerebro", "lote", "motor", "pedido", "pedido_cadena", "pedido_desafios", "pedido_w4", "verificar", "vida", "vidas",
+__all__ = ["MUNDOS", "Motor", "OrdenDistinto", "SinNucleo", "biblioteca", "bytes_por_vida", "cadenas", "compilar", "config_cerebro", "con_motor", "lote", "motor", "motor_grande", "pedido", "pedido_cadena", "pedido_desafios", "pedido_w4", "verificar", "vida", "vidas",
            "vidas_desafios", "vidas_w4"]

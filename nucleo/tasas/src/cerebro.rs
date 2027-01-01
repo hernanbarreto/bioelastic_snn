@@ -76,6 +76,9 @@ pub struct ConfCerebro {
     /// A lo sumo cuántas neuronas laterales por capa; 0, un cuarto de la entrada, sin tope.
     #[serde(default)]
     pub modos_tope: usize,
+    /// La biblioteca del motor grande (grande.rs); nada, los pesos viven acá.
+    #[serde(default)]
+    pub motor: Option<String>,
     pub sueno: Option<ConfSueno>,
     pub accion_reposo: Option<usize>,
     pub explorar: f64,
@@ -584,6 +587,16 @@ impl Cerebro {
                 }
             }
         }
+        let motor = match &c.motor {
+            Some(ruta) => {
+                let solo = c.profundidad.as_ref().is_some_and(|p| p.siguiente == 0.0 && p.olvido == 0.0);
+                if !solo || desde_capa != 1 || c.salida != "logodds" || c.lee_anticipo.azar || c.ramas.as_ref().is_some_and(|r| r.mantiene) || ["rafaga", "sesgos", "modos_1", "modos_2", "modos_salida"].iter().any(|x| hay(x)) {
+                    return Err("el motor grande lleva la red vigente: la vuelta que aprende, sin olvido ni anticipar lo que viene, y sin sacarle piezas a la corteza".into());
+                }
+                Some(crate::grande::Grande::nueva(ruta, &red, &circuitos, c.resolucion, c.modos)?)
+            }
+            None => None,
+        };
         let ns = sentidos.len();
         let sueno = match &c.sueno {
             Some(s) if s.memoria != "episodica" => return Err("el núcleo solo tiene el sueño de episodios".into()),
@@ -698,6 +711,11 @@ impl Cerebro {
             }
             None => None,
         };
+        if motor.is_some() {
+            (red.w, red.b, red.y) = Default::default();
+            circuitos = Vec::new();
+            red.grande = motor;
+        }
         Ok(Self {
             ramas,
             ramas_accion,
@@ -814,7 +832,9 @@ impl Cerebro {
         let toda = !self.ramas_accion;
         let r = self.ramas.as_mut()?;
         let red = &mut self.red;
-        let (corteza, comun) = if toda {
+        let (corteza, comun) = if red.grande.is_some() {
+            (Default::default(), None)
+        } else if toda {
             let vuelta = if self.prof.is_some() { &mut red.y[..] } else { &mut [][..] };
             ([&mut red.w[..], &mut red.b[..], vuelta], None)
         } else {
@@ -831,7 +851,7 @@ impl Cerebro {
             gasto: 0.0,
         };
         let (marco, lenta) = self.ejes.as_mut().filter(|_| self.c.marco_rama).map(|m| m.de_cada_situacion()).unzip();
-        Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza, marco, lenta, decisor }))
+        Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza, grande: red.grande.as_mut().filter(|_| toda), marco, lenta, decisor }))
     }
 
     fn hambre(&self, e: f64) -> f64 {
@@ -1094,8 +1114,20 @@ impl Cerebro {
                 p.e.copy_from_slice(&self.e);
             }
         }
-        self.red.deltas(&self.e, simbolo, &mut self.d);
-        for l in self.desde_capa..=self.red.forma.capas() {
+        if let Some(g) = self.red.grande.as_mut() {
+            let c = g.aprender(&self.e, simbolo, true);
+            self.spk += c.spk_lateral;
+            self.cuenta.spk_aprender += c.spk_lateral;
+            self.cuenta.spk_lateral += c.spk_lateral;
+            self.syn += c.syn_lateral + c.ida + c.vuelta;
+            self.cuenta.syn_lateral += c.syn_lateral;
+            self.cuenta.syn_vuelta += c.vuelta;
+            self.cuenta.syn_red += c.ida + c.vuelta;
+        } else {
+            self.red.deltas(&self.e, simbolo, &mut self.d);
+        }
+        let hasta = if self.red.grande.is_some() { 0 } else { self.red.forma.capas() };
+        for l in self.desde_capa..=hasta {
             let n = self.red.forma.tam[l - 1];
             self.xa[..n].copy_from_slice(&self.e[self.red.forma.re(l - 1)]);
             self.xa[n] = 1.0;
@@ -1237,9 +1269,18 @@ impl Cerebro {
             let mut sp = self.red.spikes(&self.e2);
             let salida = self.red.forma.re(self.red.forma.capas());
             s.errores[r] = error_de(&self.e2[salida], y, self.c.eps_pred);
-            self.red.deltas(&self.e2, y, &mut self.d);
             let mut n_syn = 0.0;
-            for l in self.desde_capa..=self.red.forma.capas() {
+            if let Some(g) = self.red.grande.as_mut() {
+                let c = g.aprender(&self.e2, y, false);
+                sp += c.spk_lateral;
+                self.cuenta.spk_lateral += c.spk_lateral;
+                self.cuenta.syn_vuelta += c.vuelta;
+                n_syn = c.ida + c.vuelta;
+            } else {
+                self.red.deltas(&self.e2, y, &mut self.d);
+            }
+            let hasta = if self.red.grande.is_some() { 0 } else { self.red.forma.capas() };
+            for l in self.desde_capa..=hasta {
                 let n = self.red.forma.tam[l - 1];
                 self.xa[..n].copy_from_slice(&self.e2[self.red.forma.re(l - 1)]);
                 self.xa[n] = 1.0;

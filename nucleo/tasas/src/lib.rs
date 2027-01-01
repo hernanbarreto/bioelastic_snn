@@ -11,6 +11,7 @@ pub mod cerebro;
 pub mod desafios;
 pub mod externo;
 pub mod ffi;
+pub mod grande;
 pub mod hipocampo;
 pub mod lote;
 pub mod locales;

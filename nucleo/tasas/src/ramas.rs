@@ -1,12 +1,14 @@
 //! Recordar antes de aprender (`mundo/ramas.py`) y mejorar sin arruinar (`mundo/practica.py`).
 
 use std::collections::VecDeque;
+use std::sync::Arc;
 
 use crate::turnos::Turnos;
 
 use crate::actos::Actos;
 use crate::azar::Azar;
 use crate::blas::{ddot, dgemv, sdot};
+use crate::grande::{Grande, Lugar};
 use crate::mate::Funciones;
 use crate::red::{propagar, spikes, Forma};
 use crate::suficiencia::Suficiencia;
@@ -85,6 +87,8 @@ pub struct Vivos<'a> {
     pub wa: &'a mut [f64],
     pub wc: &'a mut [f64],
     pub corteza: [&'a mut [f32]; 3],
+    /// O la corteza, si vive afuera (grande.rs).
+    pub grande: Option<&'a mut Grande>,
     /// Las coordenadas del marco, si cada rama tiene las suyas (marco_rama).
     pub marco: Option<[&'a mut [f64]; 5]>,
     pub lenta: Option<&'a mut [f64]>,
@@ -149,14 +153,18 @@ struct Pesos {
     wa: Vec<f64>,
     wc: Vec<f64>,
     corteza: [Vec<f32>; 3],
+    lugar: Option<Arc<Lugar>>,
     marco: Vec<Vec<f64>>,
 }
 
 impl Vivos<'_> {
-    fn copia(&self) -> Pesos {
-        Pesos { wa: self.wa.to_vec(), wc: self.wc.to_vec(), corteza: std::array::from_fn(|i| self.corteza[i].to_vec()), marco: self.marco.iter().flatten().map(|m| m.to_vec()).collect() }
+    fn copia(&mut self) -> Pesos {
+        Pesos { lugar: self.grande.as_mut().map(|g| g.guardar()), wa: self.wa.to_vec(), wc: self.wc.to_vec(), corteza: std::array::from_fn(|i| self.corteza[i].to_vec()), marco: self.marco.iter().flatten().map(|m| m.to_vec()).collect() }
     }
     fn poner(&mut self, p: &Pesos) {
+        if let (Some(g), Some(l)) = (self.grande.as_mut(), &p.lugar) {
+            g.abrir(l);
+        }
         self.wa.copy_from_slice(&p.wa);
         self.wc.copy_from_slice(&p.wc);
         for (a, b) in self.corteza.iter_mut().zip(&p.corteza) {

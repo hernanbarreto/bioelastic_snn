@@ -3,6 +3,7 @@
 
 use crate::azar::Azar;
 use crate::blas::sgemv;
+use crate::grande::Grande;
 use crate::mate::Funciones;
 use crate::suma::{redondear, suma_f};
 
@@ -82,6 +83,8 @@ pub struct Red {
     pub lineal: bool,
     /// Spikes esperados por unidad con tasa 1.
     pub k_spk: f64,
+    /// Los pesos viven afuera (grande.rs), y acá w, b e y quedan vacíos.
+    pub grande: Option<Grande>,
 }
 
 const GAIN: f32 = 4.0;
@@ -103,12 +106,15 @@ impl Red {
         }
         let b = vec![0.0; tam[1..].iter().sum()];
         let k_spk = 10.0 * if lineal { 1.0 } else { 1.0 + 3.0 * PB as f64 };
-        Self { forma, w, b, y, eta: eta as f32, amp: amp as f32, logodds, lineal, k_spk }
+        Self { forma, w, b, y, eta: eta as f32, amp: amp as f32, logodds, lineal, k_spk, grande: None }
     }
 
     /// Las actividades de todas las capas con la entrada que ya está en e[0].
     pub fn propagar(&self, e: &mut [f32], fx: &Funciones) {
-        propagar(&self.forma, &self.w, &self.b, e, fx)
+        match &self.grande {
+            Some(g) => g.propagar(e),
+            None => propagar(&self.forma, &self.w, &self.b, e, fx),
+        }
     }
 
     /// Spikes esperados de una propagación: ocultas y salida.
