@@ -2249,3 +2249,50 @@ El −2.4 de la confirmación estaba inflado, y la 0.7.0 había salido mejor de 
 **El código.** La red confirmada es el default, y `examen=False` (`DEFECTO_070`) devuelve la 0.7.0. Se sacaron las formas descartadas de 6.44 a 6.47; las vidas no cambian (`experiments/verificar_version.py` las corre de nuevo y las compara enteras con las medidas). Sus guiones están en el commit cd5f5145.
 
 **Un gasto sin uso.** Al terminar su mejor bloque la red paga una copia de la rama que solo usaba una forma descartada. Se midió así y sacarlo cambia la energía, y con ella las vidas: queda para el escalón siguiente.
+
+### 6.49 Qué líneas son de la misma cosa
+
+**La onda pasaba de una cosa a otra y corría el mapa ya aprendido. Decidir por grupo lo evita casi siempre y baja las caídas; en diseño, con semillas ya leídas.** Interruptor `marco_grupo`, apagado: así da vidas idénticas al candidato (14 de 14, en siete mundos). Metadato: 2027-01-01, diseño en la rama `agent/grupo` sobre `824bba88` (`experiments/diag_grupo.py`, crudos en `results/grupo`); sobre la 0.8.0, `agent/grupo08`, donde quedan solo `marco_grupo` y `marco_duda`.
+
+- **La causa.** `juntas` separa dos líneas solo si se las vio encendidas a la vez. En Atrapar hay 20 pares de pelota y paleta que nunca pueden coincidir en la pantalla, y quedan para siempre como posibles lugares de una misma cosa. Cuando el anuncio entre ellas llega a 0.25, la onda pasa y tira de las dos.
+- **Comprobado en una vida** (161024, cambiando una sola cosa). Como estaba, 19 de los últimos 31 intentos y 24 de 40 al volver los controles. Sin ese cruce, 31 de 31 y 40 de 40. Esa prueba le dice a la red qué líneas son de cada cosa: sirve para la causa.
+- **El cruce viene antes de la caída.** 74 vidas del espejo; fases ya dominadas, sin cruces hasta un bloque de 40 intentos en que arrancan 10 o más. Candidato sin `limpia`, 56 casos: 39.4, 38.6 y, en el del cruce, 35.4 de 40; las que no cruzan, 39.7. También va al revés, pero poco: tras un bloque con 3 fallas o más arrancan a cruzar 7 de 117, y tras uno bueno 49 de 3 743.
+- **La regla.** La onda no pasa de una línea a otra si una de las dos ya se vio encendida junto con una tercera que se mueve con la otra, y ese lazo es más fuerte que el de ellas dos. No agrega sinapsis.
+
+Espejo (Atrapar, se invierten los controles y vuelven), 120 vidas. Caídas: bloques de 40 intentos con menos de 34 aciertos, por vida, después de dominar. Entre corchetes, 97.5 %; sin corregir por la cantidad de medidas.
+
+| Medida | Candidato | Con la onda por grupo | Diferencia |
+|---|---|---|---|
+| Caídas, la primera vez | 0.40 | **0.13** | −0.27 [−0.39, −0.15] |
+| Caídas, invertido | 0.25 | 0.10 | −0.15 [−0.30, 0.00] |
+| Caídas, al volver | 0.10 | 0.04 | −0.06 [−0.15, 0.04] |
+| Acierto ya dominado, la primera vez | 0.984 | **0.988** | +0.004 [0.001, 0.007] |
+| Intentos en dominar, la primera vez | 223 | 221 | −2 [−16, 12] |
+| Primeros 40 al volver | 0.991 | 0.992 | +0.001 [−0.009, 0.011] |
+| Vidas con menos de 0.7 al volver | 1 | 0 | |
+
+**Leer mal lo que hizo un acto.** Al abrir una rama, `separa` borra `juntas`. Hasta que cada par vuelve a coincidir, la red toma por movimiento de la paleta el cambio de una línea de la pelota, y anota el acto al revés. De las siete vidas de 120 en que el candidato sin `limpia` no notaba la vuelta de los controles, seis son por esto; la otra es 161024.
+
+| Qué se probó | Las seis | Lo que cuesta |
+|---|---|---|
+| `limpia`: lo que ningún acto explica no tapa un cambio | 6 | nada medido; queda en el candidato |
+| No borrar `juntas` | 6 | Pong fácil tras CartPole, 4 800 pasos más (medido aparte) |
+| Dejarlas en duda para todo (`marco_duda="todo"`) | 6 | Pong fácil tras CartPole, 90 a 125 intentos, 9 vidas |
+| En duda solo para leer el acto (`marco_duda="lee"`) | 6 | nada: 10 de 10 vidas con las mismas medidas en la secuencia |
+| Leer por quién se mueve con quién (`efecto_grupo`) | 5 | ese lazo también se desgasta cuando se borra `juntas` |
+
+- **La duda no reemplaza a `limpia`.** Sin ella, al invertirse los controles pierde 1.5 puntos en los primeros 40 (59 vidas, demostrado). Con ella, en el espejo la duda casi no cambia nada.
+- **Donde la duda paga es cuando vuelven varios juegos.** Atrapar, su espejo, Pong, y vuelven los tres; 100 vidas. El candidato (la 0.8.0) abre de más: aprende otra vez en una rama nueva lo que ya sabía, porque lee mal sus actos recién abierta la rama y da vuelta el mapa varias veces.
+
+| Vuelven los tres, 100 vidas | La 0.8.0 | Con la duda | Con la duda y la onda por grupo |
+|---|---|---|---|
+| Atrapar derecho al volver, primeros 40 | 0.942 | **0.996** (+0.054 [0.026, 0.082]) | **0.995** (+0.053 [0.024, 0.082]) |
+| Vidas con menos de 0.7 en esos 40 | 3 | 0 | 0 |
+| Atrapar invertido al volver, primeros 40 | 0.968 | **0.984** (+0.016 [0.004, 0.028]) | **0.987** (+0.020 [0.006, 0.034]) |
+| Atrapar en el examen final | 0.934 | **0.991** (+0.057 [0.014, 0.100]) | **0.994** (+0.060 [0.016, 0.104]) |
+| Abren y aprenden una rama de más | 7 | 0 | 1 |
+
+- **Conservar la evidencia al abrir una rama no lo arregla** (`ramas.junta`, 60 vidas): 0.920 al volver, 3 vidas bajo 0.7. Conserva también lo mal leído.
+- **La onda por grupo sola no alcanza ahí:** 7 vidas bajo 0.7 al volver contra 3, sin demostrar. Va con la duda.
+- **En los demás mundos no se vio daño demostrado, también en diseño.** Familia sin símbolo, 100: con la duda, las mismas medidas en las 100; con las dos, caídas en Atrapar 0.78 a 0.46 (demostrado). Secuencia, 30: con la duda, las mismas en 29. Con la onda por grupo sola: MountainCar, 30, todas iguales; Pong, 40, 31 iguales; viento, 40, dominar 749 a 854 intentos (± 170); Breakout, 20, examen eligiendo lo mejor 11.9 a 10.1 (± 2.5).
+- **Lo que no dice.** Son semillas de diseño y seis formas probadas, sin corregir por la cantidad de medidas. La confirmación va junto con las demás piezas de la versión que sigue.
