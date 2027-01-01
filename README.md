@@ -54,7 +54,7 @@ flowchart LR
 
 **Azar repartido.** Cuando no aprende, el azar que le queda no se sortea en cada paso. Cada acto acumula su probabilidad π<sub>a</sub>, actúa el que más acumuló y se le descuenta 1: cada uno sale en su proporción y sin rachas.
 
-**Ramas.** Si lo que sabe alcanza, guarda la rama abierta y deja de cambiarla. Si deja de alcanzar, prueba antes de aprender. La vista propone: primero las ramas guardadas en que eso era lo normal y, si no hay ninguna, las que alguna vez lo vieron. Los fallos deciden: dos cercanos descartan la que está a prueba. Si ninguna sirve, vuelve a aprender, en una copia.
+**Ramas.** Si lo que sabe alcanza, guarda la rama abierta y deja de cambiarla. Si deja de alcanzar, prueba antes de aprender. La vista propone: primero las ramas guardadas en que eso era lo normal y, si no hay ninguna, las que alguna vez lo vieron. Los fallos deciden: dos cercanos descartan la que está a prueba. Si ninguna sirve, vuelve a aprender, en una copia; una rama que quedó a medias, sin alcanzar, puede seguir cambiando.
 
 **Repaso.** Guarda episodios reales y los repasa durante la vigilia si detecta que olvidó algo. El repaso ajusta la copia en uso, nunca la guardada.
 
