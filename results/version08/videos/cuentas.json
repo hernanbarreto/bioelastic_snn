@@ -57,5 +57,27 @@
     0
    ]
   ]
+ },
+ "w4": {
+  "semilla": 511113,
+  "archivo": "w4_v080_s511113.mp4",
+  "segundos": 56.0,
+  "etapas": [
+   [
+    "Primeros pasos",
+    11,
+    49
+   ],
+   [
+    "Vida completa",
+    25760,
+    1025
+   ],
+   [
+    "Final de la vida",
+    97,
+    3
+   ]
+  ]
  }
 }
