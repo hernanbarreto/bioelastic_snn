@@ -353,5 +353,16 @@
   "leido": "2027-01-01, 200 vidas de base, Q y QMSAVC, una vez",
   "gana": "al 99.5 %: visitas +0.0098 [0.0057, 0.0138], CartPole al final +0.016 [0.009, 0.022], gasta 9 % menos",
   "pierde": "nada demostrado; una vida de 200 no domina los cinco, contra ninguna de base y 2 de Q"
- }
+ },
+ "resultado_familia": {
+  "leido": "2027-01-01, 200 de base y de QMSAVC, una vez",
+  "pierde": "pasos en dominar los tres +1 568 [502, 2 634], 8.7 %; CartPole en alguna rama sola −0.08 [−0.13, −0.03]",
+  "gana": "nada de lo que sabe al final, demostrado"
+ },
+ "resultado_familia_muda": {
+  "leido": "2027-01-01, 200 de base y de QMSAVC, una vez",
+  "dano": "DAÑO por la regla 9: pasos en dominar los tres +6 555 [3 836, 9 275], 24 %; no los dominan 7 de 200 contra 1. CartPole en alguna rama sola 0.835 a 0.365",
+  "gana": "al 99.5 %: CartPole al final +0.196 [0.140, 0.251], Atrapar al final +0.030 [0.014, 0.047], gasta 16 % menos"
+ },
+ "cierre": "2027-01-01: QMSAVC no entra (daño en Pong nuevo del orden original y en familia_muda). La cola se para acá; lo que falta no se corre para este brazo. El candidato que sigue se diseña en agent/despierta y se confirma con criterios propios"
 }
