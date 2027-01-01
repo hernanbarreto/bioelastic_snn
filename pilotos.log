@@ -78,3 +78,9 @@
 10:35 ESPERA invertir_cero
 10:36 FIN adelante-tanda4 (0)
 10:36 CORRE a5b7_busca_ya
+10:40 FIN a5b7_busca_ya (0)
+10:40 CORRE grupo_vuelta2
+10:43 ESPERA a5b7_paciencia
+10:43 ESPERA adelante-rompe5
+10:43 ESPERA adelante-rompe6
+10:43 ESPERA adelante-rompe7
