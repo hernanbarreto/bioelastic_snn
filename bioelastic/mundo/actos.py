@@ -74,6 +74,7 @@ class Actos:
         self.marca, self.tramo, self.tramos, self.k, self.contados = [0.0] * q, [0.0] * q, deque(), 0, 0
         self.prueba: list | None = None                     # cómo estaba, cuánto mejor se explica lo de después si nada cambió, cuál, y con cuánto
         self.W_antes: np.ndarray | None = None
+        self.callado = False                                # estrena una rama: no cree en cambios hasta que lo que sabe alcance
         self.otros: list = []                               # las sospechas al abrir una rama: [mapa, cuánto mejor explica lo visto desde que abrió]
         self.otro: list | None = None                       # la sospecha: el mapa con que venía cuando abrió una rama que aprendió con uno distinto
         self.repetido = bool(repetido)
@@ -129,7 +130,7 @@ class Actos:
         self._valen()
         if self.prueba is not None:
             return self._confirma(i)
-        if self.otros and self._sospecha(acto, i, peso, cada):
+        if self.otros and not self.callado and self._sospecha(acto, i, peso, cada):
             return True
         S = [self._explica(q) for q in range(len(self.otras))]
         if self.tantea:
@@ -144,7 +145,7 @@ class Actos:
                 olvido = exp(-VEINTE * self.lento / MARGEN)
                 self.marca = [max(m * olvido, t) for m, t in zip(self.marca, self.tramos.popleft())]
                 self.contados += 1
-        if self.contados < 10:
+        if self.contados < 10 or self.callado:
             return False
         if self._reasigna(S[:len(self.otras)]):
             return True
@@ -161,6 +162,7 @@ class Actos:
             if self.rato >= HASTA:
                 self.rato, self.conocia, self.vio = 0, self.vio, self.vistos[self.n:].reshape(-1, self.n).sum(1) > 0.0
         self.alcanza, self.buscando = bool(alcanza), bool(buscando)
+        self.callado = self.callado and not self.alcanza
         self.hace = 0 if self.alcanza else self.hace + 1
         self.sabia = (self.sabia or self.alcanza) and self.hace <= HASTA        # más tarde ya está aprendiendo otra cosa
 
@@ -298,10 +300,17 @@ class Actos:
             self.prueba = None
         return False
 
+    def estrena(self, mide: bool, calla: bool) -> None:
+        """Lo que sigue es nuevo para ella."""
+        if mide:
+            self.marca, self.contados = [0.0] * len(self.marca), 0
+            self._de_nuevo()
+        self.callado = bool(calla)
+
     def elige(self, suyos: list) -> None:
         """Se abre una rama que anduvo con estos mapas. Si el que trae el cuerpo es uno, sigue; si no, el último suyo. Los otros quedan de sospecha."""
         trae = list(self.mapa if self.prueba is None or self.prueba[1] < 0.0 else self.prueba[0])
-        self.mapa = trae if trae in suyos else list(suyos[-1])
+        self.mapa, self.callado = trae if trae in suyos else list(suyos[-1]), False
         self.otros = [[list(m), 0.0] for m in [*suyos, trae] if m != self.mapa]
         self.prueba = self.tanteo = None
         self.ultimos.clear()

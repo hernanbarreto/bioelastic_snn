@@ -32,6 +32,8 @@ con_d = lambda b: {**V.X.CONDICIONES[b], "ramas": dict(V.X.CONDICIONES[b]["ramas
 V.X.CONDICIONES.update(cu_QMSAVCD=con_d("cu_QMSAVC"), cu_D=con_d("cu_base"))
 # y la rama nueva no hereda las sospechas de mapa de la que copia
 V.X.CONDICIONES["cu_QMSAVCDN"] = {**V.X.CONDICIONES["cu_QMSAVCD"], "ramas": dict(V.X.CONDICIONES["cu_QMSAVCD"]["ramas"], sin_dudas=True)}
+for _k in ("mide", "calla"):
+    V.X.CONDICIONES[f"cu_DN_{_k}"] = {**V.X.CONDICIONES["cu_QMSAVCDN"], "ramas": dict(V.X.CONDICIONES["cu_QMSAVCDN"]["ramas"], **{_k: True})}
 VIVA = "familia_espejo_viva"                             # la familia del espejo, y al final vuelven Atrapar y Pong con la red viva
 SAL = Path(V.X.RAIZ) / "results" / "cuerpo"
 ALTERNA = "alterna"                                    # dos cuerpos que se turnan: Atrapar derecho e invertido, tres veces cada uno
@@ -117,7 +119,7 @@ def verificar() -> None:
         if m == "cambio_espejo":
             continue
         K["guiones"][m]["examen"] = 500
-        for b in ("cu_QMSAVCD", "cu_QMSAVCDN"):
+        for b in ("cu_QMSAVCDN", "cu_DN_mide", "cu_DN_calla"):
             r = []
             for motor in "01":
                 os.environ["BIOELASTIC_NUCLEO"] = motor
