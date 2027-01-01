@@ -204,5 +204,16 @@
  "w4": "no hay actos opuestos y la pieza no existe: las 100 vidas tienen que ser idénticas. Si una difiere, no entra y se busca por qué",
  "que_entra": "cuna entra a la versión que sigue si cumple las dos principales, w4 es idéntica y ninguna de las que no se pueden perder tiene daño. Si solo gana una principal sin dañar, se informa y lo resuelve la regla 13",
  "miradas": "dos como mucho: la tanda y, donde haya duda, su ampliación. Ningún mundo se lee hasta que esté completo, y no se corrige ningún criterio después de leer",
- "orden": "w4, acrobot, atrapar_viento, atrapar, y después el resto"
+ "orden": "w4, acrobot, atrapar_viento, atrapar, y después el resto",
+ "enmienda_1": {
+  "cuando": "2027-01-01 03:00 UTC, antes de leer ningún mundo salvo w4 (100 vidas idénticas)",
+  "por_que": "el candidato QMSAVC no pasó su confirmación (daño en la familia sin símbolo) y el que lo reemplaza suma despierta y mide (V2, o V3 sin termina); todavía no está fijo",
+  "comprobado": "semillas ya leídas, V2 y V3 contra la base de esta medición: vidas idénticas en Acrobot (8 de 8), Atrapar (4 de 4), CartPole (4 de 4), MountainCar (2 de 2), Pong (4 de 4) y la secuencia (2 de 2). Cambian en las tres familias (0 de 4, 0 de 3 y 0 de 3), y en algunas de Buscar (V2, 3 de 4; V3, 2 de 4) y de Atrapar con viento (4 de 5)",
+  "que_cambia": "las tres familias no se corren sobre esta base: se corren con las mismas semillas y los mismos criterios sobre el candidato que quede fijo, y hasta entonces la cuna no entra. Los demás mundos siguen igual; Buscar y Atrapar con viento valen como comparación con la base medida, y se dice que en el candidato nuevo algunas vidas cambian",
+  "esperan": [
+   "familia",
+   "familia_muda",
+   "familia_espejo"
+  ]
+ }
 }

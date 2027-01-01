@@ -83,6 +83,9 @@ def leer(m: str, bs: list, S, sal, parcial: bool) -> None:
 if __name__ == "__main__":
     for m_ in sys.argv[2].split(","):
         q = CR.get("mundos", {}).get(m_, {})
+        if len(sys.argv) <= 5 and m_ in CR.get("enmienda_1", {}).get("esperan", []):
+            print(f"\n{m_}: espera al candidato fijo (enmienda 1)")
+            continue
         bs_ = sys.argv[3].split(",") if len(sys.argv) > 3 else q["brazos"]
         S_ = range(int(sys.argv[4]), int(sys.argv[5])) if len(sys.argv) > 5 else range(*q["semillas"])
         if sys.argv[1] == "ampliar":                     # la segunda mirada: la tanda y su ampliación juntas
