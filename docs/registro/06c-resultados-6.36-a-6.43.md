@@ -2193,14 +2193,33 @@ No borrar queda descartado: en la secuencia, 30 vidas, Pong fácil después de C
 | Pong | 200 | energía al final, con dificultad que sube | **−0.3** | −2.8 | −2.4 [−4.4, −0.5] |
 | Pong | 200 | la copia congelada sin azar | 1.000 | 0.999 | −0.001 [−0.003, 0.000] |
 | Pong, primeros 20 minutos | 100 | tasa de golpes | 0.921 | 0.921 | 0.000 [−0.001, 0.001] |
+| Elegir: Esquivar después de otro Esquivar | 200 | primeros 100 intentos (p100) | **0.940** | 0.901 | −0.038 [−0.044, −0.032] |
+| Elegir: Esquivar después de otro Esquivar | 200 | pasos en dominar | **769** | 1 163 | +394 [279, 509] |
+| Elegir: Esquivar después de Atrapar y Esquivar | 200 | primeros 100 intentos | **0.932** | 0.918 | −0.014 [−0.024, −0.005] |
+| Elegir: Pong después de Esquivar y Atrapar | 200 | primeros 100 intentos | **0.915** | 0.899 | −0.016 [−0.031, −0.000] |
+| Elegir: Esquivar recién nacida | 200 | primeros 100 intentos | 0.774 | **0.788** | +0.014 [0.010, 0.018] |
+| Elegir: Pong recién nacida | 200 | primeros 100 intentos | 0.773 | **0.782** | +0.009 [0.006, 0.011] |
+| Elegir: Esquivar después de Atrapar | 200 | primeros 100 intentos | 0.600 | **0.623** | +0.023 [0.008, 0.038] |
+| Elegir: las otras nueve llegadas | 200 | primeros 100 intentos | | | sin diferencias demostradas |
+| Cruce con calle cerrada | 100 | pasos en dominar | 5 992 | 5 777 | −214 [−591, 163] |
+| Cruce con calle cerrada | 100 | primeros 40 al reabrirse | 0.999 | 1.000 | 0.000 [−0.001, 0.002] |
+| Breakout | 30 | ladrillos por episodio | 7.94 | 7.93 | −0.01 [−1.30, 1.28] |
+| Quietud | 40 | terminan sin fallar | 67.5 % | **100 %** | +32.5 puntos [15.0, 50.0] |
+| Quietud en CartPole | 40 | terminan sin fallar | 55.0 % | **97.5 %** | +42.5 puntos [24.1, 61.0] |
+| Pong con los mandos al revés | 60 | primeros 40 al cambiar | 0.482 | 0.491 | +0.009 [−0.061, 0.079] |
+| Pong con los mandos al revés | 60 | primeros 40 al volver | 0.643 | 0.654 | +0.011 [−0.074, 0.096] |
+| Atrapar con actos que mueven dos columnas | 60 | primeros 40 al cambiar | 0.579 | 0.578 | −0.001 [−0.008, 0.006] |
+| Atrapar con actos que mueven dos columnas | 60 | primeros 40 al volver | 0.712 | 0.742 | +0.030 [−0.047, 0.107] |
 
-**Lo que empeora.** En Pong, cuando la dificultad sube, más vidas terminan en deuda de energía: por debajo de −5, 8 con la 0.7.0 y 23 con la 0.8.0; por debajo de −20, ninguna y 9. La pérdida es demostrada y por la regla 9 es daño; la mediana va de 0.37 a 0.24 y el nivel no cambia. En Acrobot el camino es 3.1 pasos más largo, un 2.9 %: dentro de la pérdida de 2 a 4 % declarada antes de medir, y demostrada. No cambia cuánto tarda en dominarlo, ni cuántas vidas terminan sin fallar, ni el décimo peor (−163.6 y −163.7). En W4 anticipa 0.0013 menos, y las muertes tempranas pasan de 8 a 17 sin que alcance para demostrarlo: 13 son las mismas que tenía QMSAVC y 4 cambian por `vara`. Al volver los tres, el décimo peor examen final de Atrapar baja de 0.60 a 0.48 aunque la media no cambia.
+**Lo que empeora.** Una red que vivió Esquivar llega peor a otro Esquivar, en líneas del ojo que nunca encendió. La medida que vale es p100, la preinscrita desde la 0.7.0: los primeros 100 intentos, y los que faltan hasta 100 porque ya lo dominó cuentan como aciertos. Con ella lo que falla crece un 63 %, y por la regla 9 es daño. Contando solo los intentos que hubo es 0.920 y 0.891, −0.029 [−0.034, −0.023], y crece un 35 %. Lo que no depende de esa cuenta también empeora: pasos en dominar, 769 y 1 163; primeros 10 intentos, 0.668 y 0.609, −0.059 [−0.087, −0.031]; primeros 20, 0.785 y 0.715, −0.070 [−0.088, −0.052]; primeros 50, 0.893 y 0.841, −0.052 [−0.061, −0.043]. Todas lo dominan con las dos versiones. La causa no se midió.
+
+En Pong, cuando la dificultad sube, más vidas terminan en deuda de energía: por debajo de −5, 8 con la 0.7.0 y 23 con la 0.8.0; por debajo de −20, ninguna y 9. La pérdida es demostrada y por la regla 9 es daño; la mediana va de 0.37 a 0.24 y el nivel no cambia. En Acrobot el camino es 3.1 pasos más largo, un 2.9 %: dentro de la pérdida de 2 a 4 % declarada antes de medir, y demostrada. No cambia cuánto tarda en dominarlo, ni cuántas vidas terminan sin fallar, ni el décimo peor (−163.6 y −163.7). En W4 anticipa 0.0013 menos, y las muertes tempranas pasan de 8 a 17 sin que alcance para demostrarlo: 13 son las mismas que tenía QMSAVC y 4 cambian por `vara`. Al volver los tres, el décimo peor examen final de Atrapar baja de 0.60 a 0.48 aunque la media no cambia.
 
 **Las vidas que no notan el cambio.** Por debajo de 0.7 en los primeros 40, sumando los tres cambios de actos, 550 vidas: al cambiar, 8 con la 0.7.0 y 1 con la 0.8.0; al volver, 11 y 2. Con los mandos que se dan vuelta cinco veces cambia de mapa 10.7 veces por vida, contra 6.5 de la 0.7.0: también cree en cambios que no hubo, y se corrige.
 
 **La secuencia.** Alterna CartPole, Pong bajo y Pong alto. Las 300 vidas dominan los cinco primeros tramos con las dos versiones. Al final, CartPole queda por debajo de 0.8 en 7 vidas con la 0.7.0 y en ninguna con la 0.8.0; Pong alto, en 52 y en 44: sigue siendo la tarea que peor se conserva.
 
-**Lo que falta leer:** elegir, cruce, Breakout y quietudes.
+**Lo que falta leer:** MountainCar lenta.
 
 **El código.** La red confirmada es el default, y `examen=False` (`DEFECTO_070`) devuelve la 0.7.0. Se sacaron las formas descartadas de 6.44 a 6.47; las vidas no cambian (`experiments/verificar_version.py` las corre de nuevo y las compara enteras con las medidas). Sus guiones están en el commit cd5f5145.
 
