@@ -251,3 +251,5 @@
 16:43 FIN np8_secuencia (0)
 16:43 CORRE np8_muda
 16:45 ESPERA np8_dice
+16:53 FIN np8_muda (0)
+16:53 CORRE np8_actos
