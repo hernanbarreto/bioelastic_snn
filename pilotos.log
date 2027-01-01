@@ -158,3 +158,9 @@
 13:49 ESPERA a5b7_corredor
 13:49 ESPERA adelante-w4
 13:49 ESPERA adelante-brk
+13:52 ESPERA grupo
+13:52 ESPERA grupo_igualdad
+13:52 FIN cuna_traza (0)
+13:52 CORRE v080_ver4
+13:52 ESPERA a5b7_examen_siete
+13:53 ESPERA cuna_historias
