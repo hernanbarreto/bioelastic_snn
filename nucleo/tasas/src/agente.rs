@@ -18,6 +18,9 @@ pub struct Agente {
     /// Solo diagnóstico: el premio es esto por la energía que ganó o perdió, tenga la reserva como la tenga; 0: la reducción del impulso.
     pub plano: f64,
     e_previa: Option<f64>,
+    /// Solo diagnóstico: le dicen si el acto anterior era el correcto. 1: eso es el premio; 2: es el error con que aprende a elegir, sin pasar por el crítico.
+    pub senal: u8,
+    pub acerto: Option<bool>,
     pub(crate) accion: i64,
     pub(crate) v_previo: Option<f64>,
     pub(crate) impulso_previo: Option<f64>,
@@ -37,6 +40,8 @@ impl Agente {
             sin_azar: false,
             plano: 0.0,
             e_previa: None,
+            senal: 0,
+            acerto: None,
             accion: -1,
             v_previo: None,
             impulso_previo: None,
@@ -81,6 +86,10 @@ impl Agente {
         if self.plano > 0.0 {
             r = self.plano * (e - antes);
         }
+        let bien = self.acerto.take().map(|b| if b { 1.0 } else { -1.0 });
+        if let (1, Some(x)) = (self.senal, bien) {
+            r = x;
+        }
         if let Some(l) = self.logro.as_mut() {
             r = l.paso(e, self.cerebro.actividad(), r);
             self.cerebro.bien = l.bien;
@@ -96,7 +105,11 @@ impl Agente {
         self.x[n - 1] = 1.0;
         let v = self.cerebro.percibir(&self.x);
         if let Some(antes) = self.v_previo {
-            self.cerebro.aprender(r + self.cerebro.gamma * v - antes, self.emo.ganancia(g));
+            let delta = match (self.senal, bien) {
+                (2, Some(x)) => x,
+                _ => r + self.cerebro.gamma * v - antes,
+            };
+            self.cerebro.aprender(delta, self.emo.ganancia(g));
         }
         self.v_previo = Some(v);
         let t = if self.sin_azar { 0.0 } else { self.emo.temperatura(g, &self.fx) };

@@ -59,6 +59,10 @@ C = {
         ("lam 0.95", {}, {"lam": 0.95}, {}), ("lam 0.6", {}, {"lam": 0.6}, {}), ("paga al golpe", {}, {}, {"pago_golpe": 0.05, "pago_ladrillo": 0.0}), ("menos azar", {"pulso": 0.2}, {}, {}), ("valora x3", {}, {"eta_critico": 0.06}, {}))},
     # lo mismo, desde cero
     **{f"{b}, {n}": ({**k, "genes": g}, {}, {}) for b, k in (("base", {}), ("premio", PR)) for n, g in (("elige x3", {"eta_actor": 0.06}), ("elige x10", {"eta_actor": 0.2}), ("elige x10, lam 0.95", {"eta_actor": 0.2, "lam": 0.95}), ("lam 0.95", {"lam": 0.95}))},
+    # le dicen en cada paso si el acto era el del programa que sabe: como premio, que pasa por el crítico, o como el error con que aprende a elegir.
+    # Con las ocultas enseñadas: si así llega, lo que falla es la señal; si no, la regla. Desde cero: lo que esa señal rinde con las ocultas que se forma sola
+    **{f"{n}, {q}": (k, {}, {**o, "senal": s}) for n, kb, o in (("ocultas enseñadas quietas", {"anticipa_ocultas": 0.0}, {"nace": "ocultas"}), ("base", {}, {}), ("premio", PR, {}))
+       for q, s, k in (("acierto como premio", 1, kb), ("acierto como error", 2, kb), ("acierto como error, lam 0", 2, {**kb, "genes": {"lam": 0.0}}))},
     "nace enseñada, sin marco": ({"marco": 0.0}, {}, {"nace": True}), "premio, sin marco": ({**PR, "marco": 0.0}, {}, {}),
     **{f"premio, {'-'.join(map(str, n))}{b}": ({**PR, **tam(*n)}, {}, {"barato": bool(b)}) for n in ((64, 64), (128, 128), (32, 32, 32), (64, 64, 64), (128, 128, 128)) for b in ("", ", mismo precio")},
     **{f"base, {'-'.join(map(str, n))}, mismo precio": (tam(*n), {}, {"barato": True}) for n in ((128, 128), (64, 64, 64))},
@@ -96,6 +100,8 @@ def vida(c: str, s: int, T: int) -> dict:
     if op.get("plano"):                      # el premio no depende de cuánta reserva hay: la reserva no se llena nunca
         p["plano"] = op["plano"]
         p["mundo"]["cfg"]["E_max"] = 1.0e9
+    if op.get("senal"):
+        p["senal"] = op["senal"]
     if "guia" in op:
         p["guia"] = [T // 2, op["guia"]]
     if op.get("nace"):
