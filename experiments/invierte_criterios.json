@@ -32,5 +32,6 @@
   "por_que_estos": "W4 es donde la pieza actúa miles de veces por vida; MountainCar, donde quedó la duda. En Atrapar, CartPole y Pong no juzgó ningún gasto"
  },
  "decision": "entra al escalón siguiente si 1 y 2 quedan demostradas y no hay pérdida demostrada en retorno, sostiene ni muere. Una pérdida demostrada va a la tabla de pérdidas y se pesa. Lo que no se demuestre se informa como no demostrado, con su intervalo, y no como que no pasa. No se vuelve a mirar ni se amplía por el resultado",
- "no_entra": "en la conjunta que se está armando. Después se prueba con mirar adelante"
+ "no_entra": "en la conjunta que se está armando. Después se prueba con mirar adelante",
+ "por_que_sin_volvio": "otra forma pedía además que la mitad de lo gastado hubiera vuelto. Con las mismas 300 semillas de W4 (531200 a 531499) da lo mismo que esta: mueren 0.020 y 0.030 (+0.010 ± 0.025; la 0.8.0, 0.033), anticipa 0.9600 y 0.9600; y en los cuatro juegos daba vidas idénticas. Queda la que tiene menos piezas. Sobre la 0.8.0 da en la batería las mismas vidas que sobre el candidato, y apagada las de la 0.8.0 en los siete mundos que se repitieron"
 }
