@@ -170,7 +170,7 @@ class Ramas:
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
                  mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
-                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False):
+                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False):
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -191,6 +191,9 @@ class Ramas:
         # vieron: si no conoce nada de lo que ve, prueba las guardadas que alguna vez vieron algo de eso, aunque no lleguen a su parecido de siempre. Recién
         # cambiada la pantalla, lo que venía viendo todavía mezcla lo de antes, y ninguna llegaba: empezaba de nuevo un juego que tenía guardado
         self.vieron = bool(vieron)
+        # despierta: si va a aprender algo que no conoce, lo que sabía ya no alcanza. Sin esto entraba dándose por sabida, sin aprender y eligiendo siempre
+        # lo mismo, hasta fallar dos veces
+        self.despierta = bool(despierta)
         self.mapas, self.mios, self.puesta = bool(mapas), None, None
         self.origen, self.base = bool(origen), None     # la rama guarda el mapa con que aprendió, no el de después de notar un cambio (actos.py)
         self.cuerpo = bool(cuerpo)              # qué hace cada acto es del cuerpo de ahora, y no de cada rama (actos.py)
@@ -625,7 +628,11 @@ class Ramas:
             c = sorted((r for r in c if self._normal(self.cerca, r)), key=lambda r: -parecido(self.cerca, r.visto))
             self.cola = self._entre_iguales(c) or [r for r in self.cola if not any(r is q for q in ya) and self._conoce(r)]
             if not self.cola:
-                return self._a_aprender()
+                n = self._a_aprender()
+                if self.despierta and suf.cerrada:
+                    suf.cerrada, suf.A, suf.M = False, 0.0, 0.0
+                    suf.cambios.append((suf.t, False))
+                return n
         elif self.reconoce:
             suelo = min((parecido(self.cerca, r.visto) for r in self.R if self._normal(self.cerca, r)), default=-1.0)
             ya = [q for _, q in self.aguante]

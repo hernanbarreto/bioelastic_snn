@@ -27,6 +27,9 @@ V.X.CONDICIONES.update(cu_QMSAV=con_v("cu_QMSA"), cu_QMSV=con_v("cu_QMS"))
 V.X.CONDICIONES["cu_QMSAVC"] = {**V.X.CONDICIONES["cu_QMSAV"], "suficiencia": {**V.X.CONDICIONES["cu_QMSAV"]["suficiencia"], "cierra": True}}
 # y se examina también en deuda, si falla menos que antes
 V.X.CONDICIONES["cu_QMSAVCP"] = {**V.X.CONDICIONES["cu_QMSAVC"], "suficiencia": {**V.X.CONDICIONES["cu_QMSAVC"]["suficiencia"], "pobre": True}}
+# y si va a aprender algo que no conoce, deja de darse por sabida
+con_d = lambda b: {**V.X.CONDICIONES[b], "ramas": dict(V.X.CONDICIONES[b]["ramas"], despierta=True)}  # noqa: E731
+V.X.CONDICIONES.update(cu_QMSAVCD=con_d("cu_QMSAVC"), cu_D=con_d("cu_base"))
 VIVA = "familia_espejo_viva"                             # la familia del espejo, y al final vuelven Atrapar y Pong con la red viva
 SAL = Path(V.X.RAIZ) / "results" / "cuerpo"
 ALTERNA = "alterna"                                    # dos cuerpos que se turnan: Atrapar derecho e invertido, tres veces cada uno
@@ -112,7 +115,7 @@ def verificar() -> None:
         if m == "cambio_espejo":
             continue
         K["guiones"][m]["examen"] = 500
-        for b in ("cu_QMSAVC", "cu_QMSAVCP"):
+        for b in ("cu_QMSAVC", "cu_QMSAVCD"):
             r = []
             for motor in "01":
                 os.environ["BIOELASTIC_NUCLEO"] = motor
