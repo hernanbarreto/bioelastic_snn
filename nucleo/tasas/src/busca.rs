@@ -15,32 +15,36 @@ pub struct Busca {
     pub fallos: u64,
     pub pruebas: u64,
     pub va: bool,
+    /// Todavía se está apartando de lo que prefiere.
+    sigue: bool,
     ultimo: Option<usize>,
 }
 
 impl Busca {
     pub fn nueva(contrario: Vec<usize>, por_fallo: u64) -> Self {
-        Self { contrario, por_fallo, hizo: HashMap::new(), intentos: 0, fallos: 0, pruebas: 0, va: false, ultimo: None }
+        Self { contrario, por_fallo, hizo: HashMap::new(), intentos: 0, fallos: 0, pruebas: 0, va: false, sigue: false, ultimo: None }
     }
 
     /// El acto que hace: el que iba a hacer, o uno que casi nunca hizo acá.
     pub fn elige(&mut self, ve: &[f32], a: usize, puede: bool) -> usize {
         let k: Vec<u16> = ve.iter().enumerate().filter(|(_, x)| **x >= 0.5).map(|(i, _)| i as u16).collect();
         let (h, probo) = self.hizo.entry(k).or_insert_with(|| (vec![0; self.contrario.len()], vec![false; self.contrario.len()]));
-        let (mut a, mut empieza) = (a, false);
-        if !self.va && puede && self.intentos >= self.por_fallo * (self.fallos + 1) {
-            let n = h.iter().sum::<u64>();
-            if let Some(q) = (0..h.len()).filter(|q| VEINTE * (h[*q] + 1) <= n && !probo[*q]).min_by_key(|q| h[*q]) {
+        let mut a = a;
+        if self.sigue || !self.va && puede && self.intentos >= self.por_fallo * (self.fallos + 1) {
+            let (n, u) = (h.iter().sum::<u64>(), self.ultimo.filter(|_| self.sigue));
+            let otro = |q: &usize| u.is_none_or(|u| *q != self.contrario[u]); // sin deshacer lo último
+            let menos = |q: &usize| (h[*q], Some(*q) != u); // lo que menos hizo, y a igualdad sigue
+            // pendiente: lo que hizo pocas veces, o muy pocas de las que estuvo ahí, y nunca a propósito. Para empezar, en un lugar que conoce
+            let pocas = |q: &usize| (h[*q] < VEINTE || VEINTE * h[*q] <= n) && !probo[*q];
+            let falta = (0..h.len()).filter(|_| self.sigue || n >= VEINTE).filter(otro).filter(pocas).min_by_key(menos);
+            self.sigue = falta.is_some();
+            if let Some(q) = falta {
                 a = q;
-                (self.va, self.ultimo, empieza) = (true, Some(q), true);
+                self.ultimo = Some(q);
                 probo[q] = true;
-                self.pruebas += 1;
+                self.pruebas += !self.va as u64;
+                self.va = true;
             }
-        }
-        if self.va && !empieza {
-            let nunca = |q: usize| h[q] == 0 && self.ultimo.is_none_or(|u| q != self.contrario[u]);
-            a = self.ultimo.filter(|u| nunca(*u)).or_else(|| (0..h.len()).find(|q| nunca(*q))).unwrap_or(a);
-            self.ultimo = Some(a);
         }
         h[a] += 1;
         a
@@ -51,5 +55,6 @@ impl Busca {
         self.intentos += 1;
         self.fallos += (self.va && !bien) as u64;
         self.va = false;
+        self.sigue = false;
     }
 }

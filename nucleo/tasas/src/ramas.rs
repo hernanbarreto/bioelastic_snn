@@ -1341,10 +1341,6 @@ impl Practica {
         r.n
     }
 
-    pub fn en_reposo(&self) -> bool {
-        self.fase == Fase::Reposo
-    }
-
     /// ¿Cobró gastando menos de lo que suele con la guardada?
     fn barato(&mut self, q: &mut Rama, tt: f64, u: f64, juego: f64) -> bool {
         q.descanso -= u;

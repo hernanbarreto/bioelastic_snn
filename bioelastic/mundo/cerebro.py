@@ -1683,9 +1683,8 @@ class CerebroTasas(AprendizTresFactores):
 
     @property
     def _le_sobra(self) -> bool:
-        """Lo que sabe alcanza, no está practicando y casi no tiene hambre: puede buscar algo mejor."""
-        return (self.sabe and self.plasticidad != "congelada" and not self.ram.prueba and (self.ram.practica is None or self.ram.practica.fase is None)
-                and self._E is not None and self._hambre(self._E) <= 0.05)
+        """Lo que sabe alcanza y casi no tiene hambre: puede buscar algo mejor."""
+        return (self.sabe and self.plasticidad != "congelada" and not self.ram.prueba and self._E is not None and self._hambre(self._E) <= 0.05)
 
     @property
     def _ahorra(self) -> bool:

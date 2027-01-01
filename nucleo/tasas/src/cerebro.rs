@@ -844,10 +844,10 @@ impl Cerebro {
         Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza, marco, lenta, decisor }))
     }
 
-    /// Lo que sabe alcanza, no está practicando y casi no tiene hambre: puede buscar algo mejor.
+    /// Lo que sabe alcanza y casi no tiene hambre: puede buscar algo mejor.
     fn le_sobra(&self) -> bool {
         let r = self.ramas.as_ref().unwrap();
-        self.sabe() && !self.congelada && !r.prueba && r.practica.as_ref().is_none_or(|p| p.en_reposo()) && self.e_previa.is_some_and(|e| self.hambre(e) <= 0.05)
+        self.sabe() && !self.congelada && !r.prueba && self.e_previa.is_some_and(|e| self.hambre(e) <= 0.05)
     }
 
     fn hambre(&self, e: f64) -> f64 {
