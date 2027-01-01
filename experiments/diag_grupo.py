@@ -2,7 +2,7 @@
 
     BIOELASTIC_NUCLEO=1 python experiments/diag_grupo.py correr|leer mundo desde hasta brazo,... [segundos]
 Brazos: base (0.7.0), Z (el candidato sin limpia), ZL (el candidato); O: la onda por grupo; E: lo que hizo un acto se lee por grupo;
-D: abrir una rama pone en duda qué líneas van juntas, sin borrarlo.
+D: abrir una rama pone en duda qué líneas van juntas, sin borrarlo; N: lo mismo, solo para leer lo que hizo un acto.
 """
 import gzip
 import json
@@ -18,7 +18,7 @@ import numpy as np  # noqa: E402
 V, X = D.V, D.V.X
 SAL = Path(X.RAIZ) / "results" / "grupo"
 for b in ("base", "Z", "ZL"):
-    for q, k in (("D", {"marco_duda": True}), ("OD", {"marco_grupo": True, "marco_duda": True}), ("O", {"marco_grupo": True}), ("E", {"efecto_grupo": True}), ("OE", {"marco_grupo": True, "efecto_grupo": True})):
+    for q, k in (("D", {"marco_duda": "todo"}), ("OD", {"marco_grupo": True, "marco_duda": "todo"}), ("N", {"marco_duda": "lee"}), ("ON", {"marco_grupo": True, "marco_duda": "lee"}), ("O", {"marco_grupo": True}), ("E", {"efecto_grupo": True}), ("OE", {"marco_grupo": True, "efecto_grupo": True})):
         X.CONDICIONES[f"cu_{b}{q}"] = {**X.CONDICIONES[f"cu_{b}"], **k}
 
 
@@ -93,6 +93,8 @@ def caidas(r: dict, n: int = 40) -> dict:
         out[f"{k} {f['nombre']}: acierto ya dominado"] = fin.count("1") / len(fin) if fin else np.nan
         out[f"{k} {f['nombre']}: caídas"] = sum(fin[i:i + n].count("1") < 0.85 * n for i in range(0, len(fin) - n + 1, n)) if d >= 0 else np.nan
         out[f"{k} {f['nombre']}: intentos en dominar"] = d + n if d >= 0 else len(I)
+        if "t1" in f:
+            out[f"{k} {f['nombre']}: pasos en dominar"] = (f["t1"] - f["t0"]) * (d + n if d >= 0 else len(I)) / max(1, len(I))
         out[f"{k} {f['nombre']}: primeros 40"] = I[:40].count("1") / max(1, len(I[:40]))
     for n, v in r.get("sabe_final", {}).items():
         out[f"final {n}"] = v["acierto"]

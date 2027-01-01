@@ -3,6 +3,25 @@
 /// Lo menos que se tiene que anunciar un paso, ida y vuelta, para que la onda pase.
 const PASO: f64 = 0.25;
 
+/// Lo que pasa con `juntas` al abrir otra rama: se borra; queda en duda; o se borra para aprender y queda en duda para leer lo que hizo un acto.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Duda {
+    No,
+    Todo,
+    Lee,
+}
+
+impl Duda {
+    pub fn de(x: &str) -> Result<Self, String> {
+        Ok(match x {
+            "" => Self::No,
+            "todo" => Self::Todo,
+            "lee" => Self::Lee,
+            _ => return Err("marco_duda: todo o lee".into()),
+        })
+    }
+}
+
 #[derive(Clone)]
 pub struct Ejes {
     n: usize,
@@ -20,7 +39,7 @@ pub struct Ejes {
     pub grupo: bool,
     pub efecto: bool,
     /// Abrir otra rama no borra `juntas`: la pone en duda, y cada par se suelta cuando no deja de dónde vino lo que se encendió.
-    pub duda: bool,
+    pub duda: Duda,
     /// Cuánto empuja a averiguar, y cuántas veces hizo cada acto frente a cada línea (acto x línea).
     pub averigua: f64,
     hizo: Vec<f64>,
@@ -79,7 +98,7 @@ impl Ejes {
             onda: 0,
             grupo: false,
             efecto: false,
-            duda: false,
+            duda: Duda::No,
             viejas: vec![false; n * n],
             averigua: 0.0,
             hizo: vec![0.0; n_actos * n],
@@ -111,9 +130,10 @@ impl Ejes {
 
     /// Qué líneas son lugares de una misma cosa se ve de nuevo (`separa` de ramas.rs).
     pub fn otra_situacion(&mut self) {
-        if self.duda {
+        if self.duda != Duda::No {
             self.viejas.iter_mut().zip(&self.juntas).for_each(|(v, j)| *v |= *j);
-        } else {
+        }
+        if self.duda != Duda::Todo {
             self.juntas.fill(false);
         }
         self.hay = false;
@@ -124,11 +144,13 @@ impl Ejes {
         let n = self.n;
         let vino: Vec<usize> = (0..n).filter(|&v| self.antes[v] && x[v] <= 0.0).collect();
         for &q in on.iter().filter(|&&q| !self.antes[q]) {
-            if !vino.is_empty() && vino.iter().all(|&v| self.juntas[q * n + v]) {
+            let todo = self.duda == Duda::Todo;
+            if !vino.is_empty() && vino.iter().all(|&v| if todo { self.juntas[q * n + v] } else { self.viejas[q * n + v] }) {
                 for &v in &vino {
                     if self.viejas[q * n + v] {
                         for i in [q * n + v, v * n + q] {
-                            (self.juntas[i], self.viejas[i]) = (false, false);
+                            self.viejas[i] = false;
+                            self.juntas[i] &= !todo;
                         }
                     }
                 }
@@ -229,6 +251,9 @@ impl Ejes {
             }
             let movio = (0..n).filter(|&v| self.antes[v] && x[v] <= 0.0 && !self.juntas[q * n + v]).map(|v| (v, self.lenta[e * n + q] - self.lenta[e * n + v]));
             let movio = movio.filter(|d| d.1 != 0.0);
+            // lo que antes de abrir la rama era de otra cosa, al final
+            let nueva = self.duda == Duda::Lee && movio.clone().any(|m| !self.viejas[q * n + m.0]);
+            let movio = movio.filter(|m| !nueva || !self.viejas[q * n + m.0]);
             // si algo de lo que se apagó se mueve con ella, es eso; si no, lo que más cerca estaba
             let atada = self.efecto.then(|| movio.clone().map(|m| (self.lazo(m.0, q), m)).fold(None, |a: Option<(f64, _)>, b| if a.is_none_or(|a| b.0 > a.0) { Some(b) } else { a }));
             let atada = atada.flatten().filter(|a| a.0 >= PASO).map(|a| a.1);
@@ -246,7 +271,7 @@ impl Ejes {
             (std::mem::take(&mut self.on), std::mem::take(&mut self.vino), std::mem::take(&mut self.ob), std::mem::take(&mut self.manda));
         on.clear();
         on.extend((0..n).filter(|&i| x[i] > 0.0));
-        if self.duda && self.hay && aprende {
+        if self.duda != Duda::No && self.hay && aprende {
             self.soltar_viejas(x, &on);
         }
         if self.compara {
@@ -329,7 +354,7 @@ impl Ejes {
                 for &b in &on {
                     k += !self.juntas[a * n + b] as u64;
                     self.juntas[a * n + b] = true;
-                    self.viejas[a * n + b] = false;
+                    self.viejas[a * n + b] &= self.duda != Duda::Todo;
                 }
             }
         }

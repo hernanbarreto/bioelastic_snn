@@ -49,9 +49,21 @@ def test_lee_lo_que_se_movio_aunque_recien_empiece(efecto, lee):
     assert [e[1] for e in m.efectos] == [lee]
 
 
+def test_lo_viejo_sirve_para_leer():
+    """Con la duda solo para leer, `juntas` empieza de nuevo y el efecto se lee igual bien."""
+    for duda, lee in (("", 2), ("lee", 1)):
+        m = _marco(duda=duda)
+        m.juntas[2, 3] = m.juntas[3, 2] = True
+        m.otra_situacion()
+        assert not m.juntas.any()
+        m.lenta[0], m.obedece[0, 3], m.antes, z = [0, 2, 4.5, 5, 6, 7], 1.0, np.isin(np.arange(6), (2, 4)), np.arange(6) == 3
+        m._comparar(z, np.flatnonzero(z))
+        assert [e[1] for e in m.efectos] == [lee]
+
+
 def test_lo_viejo_vale_mientras_explique():
     """Al abrir otra rama, `juntas` queda en duda. Se sueltan solo los pares que no dejan de dónde vino lo que se encendió."""
-    m = _marco(duda=True)
+    m = _marco(duda="todo")
     m.otra_situacion()
     ve = lambda *q: m.ver(np.isin(np.arange(6), q).astype(float), 0)  # noqa: E731
     ve(1, 4)
@@ -63,7 +75,7 @@ def test_lo_viejo_vale_mientras_explique():
     assert not m.juntas[5, 0] and m.juntas[5, 1]
 
 
-@pytest.mark.parametrize("grupos", [{}, {"marco_grupo": True}, {"efecto_grupo": True}, {"marco_duda": True}, {"marco_grupo": True, "marco_duda": True}])
+@pytest.mark.parametrize("grupos", [{}, {"marco_grupo": True}, {"efecto_grupo": True}, {"marco_duda": "todo"}, {"marco_duda": "lee"}, {"marco_grupo": True, "marco_duda": "lee"}])
 def test_iguales_en_el_nucleo(grupos):
     if os.environ.get("OPENBLAS_CORETYPE") != "Haswell":
         pytest.skip("pide OPENBLAS_CORETYPE=Haswell")
@@ -75,4 +87,5 @@ def test_iguales_en_el_nucleo(grupos):
     X.CONDICIONES["_grupo"] = {**X.CONDICIONES["hr_todo"], **grupos}
     a, b = (_vida(f("corto", "_grupo", 5, C)) for f in (X.vivir, X.vivir_nucleo))
     assert a == b
-    assert (a == _vida(X.vivir_nucleo("corto", "hr_todo", 5, C))) == (not grupos)
+    if "marco_duda" not in grupos or "marco_grupo" in grupos:      # en esta vida corta la duda no tiene qué corregir
+        assert (a == _vida(X.vivir_nucleo("corto", "hr_todo", 5, C))) == (not grupos)

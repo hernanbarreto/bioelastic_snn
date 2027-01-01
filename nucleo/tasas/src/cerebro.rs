@@ -5,7 +5,7 @@ use std::collections::VecDeque;
 
 use crate::azar::Azar;
 use crate::blas::{ddot, dgemv, sgemv};
-use crate::marco::Ejes;
+use crate::marco::{Duda, Ejes};
 use crate::hipocampo::{ConfSueno, Hipocampo, Vigilancia};
 use crate::mate::Funciones;
 use crate::modos::Circuito;
@@ -113,7 +113,7 @@ pub struct ConfCerebro {
     #[serde(default)]
     pub efecto_grupo: bool,
     #[serde(default)]
-    pub marco_duda: bool,
+    pub marco_duda: String,
     /// Control: coordenadas sorteadas al nacer, que no aprenden.
     #[serde(default)]
     pub marco_azar: bool,
@@ -688,7 +688,7 @@ impl Cerebro {
             let mut r = Azar::nuevo(&[c.semilla, 6390]);
             let sorteadas = c.marco_azar.then(|| (0..c.marco_ejes.len() * (ns - n_acc)).map(|_| r.normal()).collect());
             let mut m = Ejes::nuevo(ns - n_acc, n_acc, &c.marco_ejes, c.eta_marco, 1.0 / c.tau_lento, c.resolucion, sorteadas)?;
-            (m.onda, m.averigua, m.grupo, m.efecto, m.duda) = (c.marco_onda, c.averigua, c.marco_grupo, c.efecto_grupo, c.marco_duda);
+            (m.onda, m.averigua, m.grupo, m.efecto, m.duda) = (c.marco_onda, c.averigua, c.marco_grupo, c.efecto_grupo, Duda::de(&c.marco_duda)?);
             Some(m)
         } else {
             None
