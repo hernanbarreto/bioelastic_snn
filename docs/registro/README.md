@@ -22,4 +22,5 @@ Historia completa del proyecto: cada prueba con su criterio, su resultado y sus 
 | [10-reproducibilidad](10-reproducibilidad.md) | Reproducibilidad, comandos y ramas |
 | [11-referencias](11-referencias.md) | Referencias completas |
 | [12-comparaciones-de-la-0.6.0](12-comparaciones-de-la-0.6.0.md) | La 0.6.0 contra las anteriores y contra otros métodos |
-| [13-comparaciones-de-la-0.7.0](13-comparaciones-de-la-0.7.0.md) | La versión vigente contra la 0.6.0 |
+| [13-comparaciones-de-la-0.7.0](13-comparaciones-de-la-0.7.0.md) | La 0.7.0 contra la 0.6.0 |
+| [14-comparaciones-de-la-0.8.0](14-comparaciones-de-la-0.8.0.md) | La versión vigente contra la 0.7.0 |

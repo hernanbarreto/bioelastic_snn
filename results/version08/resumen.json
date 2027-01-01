@@ -1375,6 +1375,16 @@
     516400
    ],
    "vidas": 200,
+   "cree alguna vez que sus actos cambiaron": {
+    "n": 200,
+    "vidas": 40,
+    "porcentaje": 20.0,
+    "ic95": [
+     15.045200891679144,
+     26.085518708458633
+    ],
+    "texto": "40 de 200: 20.0 % [15.0, 26.1]"
+   },
    "domina todos los juegos": {
     "n": 200,
     "vidas": 200,
@@ -1558,6 +1568,16 @@
     516600
    ],
    "vidas": 200,
+   "cree alguna vez que sus actos cambiaron": {
+    "n": 200,
+    "vidas": 20,
+    "porcentaje": 10.0,
+    "ic95": [
+     6.567044845124734,
+     14.940581288392302
+    ],
+    "texto": "20 de 200: 10.0 % [6.6, 14.9]"
+   },
    "domina todos los juegos": {
     "n": 200,
     "vidas": 200,
