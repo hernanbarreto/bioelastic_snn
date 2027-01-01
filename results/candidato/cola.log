@@ -6673,3 +6673,450 @@ familia_espejo_vuelven cu_ZL 500134 [('atrapar mudo', 11548, True, 0.942), ('atr
 familia_espejo_vuelven cu_base 500135 [('atrapar mudo', 13627, True, 0.925), ('atrapar espejo mudo', 10378, True, 0.984), ("pong' mudo", 27869, True, 0.855), ('atrapar espejo mudo', 10378, True, 0.994), ('atrapar mudo', 11809, True, 0.931), ("pong' mudo", 15455, True, 1.0)] 3.5 s
 familia_espejo_vuelven cu_ZL 500135 [('atrapar mudo', 13411, True, 0.926), ('atrapar espejo mudo', 10513, True, 0.999), ("pong' mudo", 19376, True, 0.944), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 15455, True, 1.0)] 3.1 s
 familia_espejo_vuelven cu_base 500136 [('atrapar mudo', 11683, True, 0.914), ('atrapar espejo mudo', 10360, True, 0.991), ("pong' mudo", 16684, True, 0.955), ('atrapar espejo mudo', 10360, True, 0.987), ('atrapar mudo', 10369, True, 0.97), ("pong' mudo", 15998, True, 0.982)] 3.0 s
+familia_espejo_vuelven cu_ZL 500136 [('atrapar mudo', 11683, True, 0.915), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 32922, True, 0.931), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 15221, True, 1.0)] 6.6 s
+familia_espejo_vuelven cu_base 500137 [('atrapar mudo', 11953, True, 0.907), ('atrapar espejo mudo', 10369, True, 0.976), ("pong' mudo", 17628, True, 0.965), ('atrapar espejo mudo', 10360, True, 0.999), ('atrapar mudo', 10666, True, 0.921), ("pong' mudo", 15589, True, 1.0)] 5.1 s
+familia_espejo_vuelven cu_ZL 500137 [('atrapar mudo', 11953, True, 0.92), ('atrapar espejo mudo', 10891, True, 0.998), ("pong' mudo", 18601, True, 0.965), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 15589, True, 1.0)] 3.0 s
+familia_espejo_vuelven cu_base 500138 [('atrapar mudo', 11944, True, 0.919), ('atrapar espejo mudo', 10369, True, 0.981), ("pong' mudo", 16177, True, 0.989), ('atrapar espejo mudo', 10522, True, 0.963), ('atrapar mudo', 10360, True, 0.99), ("pong' mudo", 16038, True, 0.994)] 3.0 s
+familia_espejo_vuelven cu_ZL 500138 [('atrapar mudo', 11944, True, 0.925), ('atrapar espejo mudo', 10360, True, 0.981), ("pong' mudo", 15980, True, 0.956), ('atrapar espejo mudo', 10360, True, 0.923), ('atrapar mudo', 11161, True, 0.992), ("pong' mudo", 15738, True, 0.983)] 3.2 s
+familia_espejo_vuelven cu_base 500139 [('atrapar mudo', 11620, True, 0.904), ('atrapar espejo mudo', 10360, True, 0.95), ("pong' mudo", 15442, True, 0.983), ('atrapar espejo mudo', 10360, True, 0.99), ('atrapar mudo', 10369, True, 0.991), ("pong' mudo", 18571, True, 0.895)] 3.1 s
+familia_espejo_vuelven cu_ZL 500139 [('atrapar mudo', 11620, True, 0.931), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 15299, True, 0.994), ('atrapar espejo mudo', 10423, True, 0.997), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 15041, True, 0.983)] 3.1 s
+familia_espejo_vuelven cu_base 500140 [('atrapar mudo', 12556, True, 0.91), ('atrapar espejo mudo', 10369, True, 0.989), ("pong' mudo", 48750, True, 0.89), ('atrapar espejo mudo', 12853, True, 0.836), ('atrapar mudo', 19567, True, 0.772), ("pong' mudo", 35237, True, 0.886)] 4.3 s
+familia_espejo_vuelven cu_ZL 500140 [('atrapar mudo', 12556, True, 0.912), ('atrapar espejo mudo', 10369, True, 0.989), ("pong' mudo", 33805, True, 0.945), ('atrapar espejo mudo', 10360, True, 0.998), ('atrapar mudo', 10414, True, 0.996), ("pong' mudo", 15240, True, 1.0)] 3.2 s
+familia_espejo_vuelven cu_base 500141 [('atrapar mudo', 11521, True, 0.902), ('atrapar espejo mudo', 10603, True, 0.993), ("pong' mudo", 16464, True, 0.983), ('atrapar espejo mudo', 10360, True, 0.937), ('atrapar mudo', 10720, True, 0.978), ("pong' mudo", 15501, True, 1.0)] 2.7 s
+familia_espejo_vuelven cu_ZL 500141 [('atrapar mudo', 11521, True, 0.931), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 16366, True, 0.983), ('atrapar espejo mudo', 10396, True, 0.999), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 15501, True, 1.0)] 2.9 s
+familia_espejo_vuelven cu_base 500142 [('atrapar mudo', 13447, True, 0.876), ('atrapar espejo mudo', 10630, True, 0.96), ("pong' mudo", 36585, True, 0.92), ('atrapar espejo mudo', 10360, True, 0.969), ('atrapar mudo', 10360, True, 0.981), ("pong' mudo", 17323, True, 0.933)] 3.0 s
+familia_espejo_vuelven cu_ZL 500142 [('atrapar mudo', 12826, True, 0.883), ('atrapar espejo mudo', 11251, True, 0.958), ("pong' mudo", 39734, True, 0.887), ('atrapar espejo mudo', 11548, True, 0.982), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 47077, True, 0.905)] 4.0 s
+familia_espejo_vuelven cu_base 500143 [('atrapar mudo', 11638, True, 0.91), ('atrapar espejo mudo', 10369, True, 0.984), ("pong' mudo", 15518, True, 0.976), ('atrapar espejo mudo', 10558, True, 0.974), ('atrapar mudo', 10360, True, 0.99), ("pong' mudo", 18685, True, 0.995)] 2.6 s
+familia_espejo_vuelven cu_ZL 500143 [('atrapar mudo', 11638, True, 0.913), ('atrapar espejo mudo', 10360, True, 0.999), ("pong' mudo", 17391, True, 0.938), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 15657, True, 1.0)] 3.2 s
+familia_espejo_vuelven cu_base 500144 [('atrapar mudo', 13960, True, 0.903), ('atrapar espejo mudo', 10360, True, 0.99), ("pong' mudo", 35366, True, 0.956), ('atrapar espejo mudo', 10369, True, 0.997), ('atrapar mudo', 10360, True, 0.998), ("pong' mudo", 26074, True, 0.993)] 3.8 s
+familia_espejo_vuelven cu_ZL 500144 [('atrapar mudo', 13960, True, 0.9), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 20721, True, 0.959), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10378, True, 0.998), ("pong' mudo", 16217, True, 1.0)] 3.5 s
+familia_espejo_vuelven cu_base 500145 [('atrapar mudo', 11926, True, 0.909), ('atrapar espejo mudo', 10495, True, 0.977), ("pong' mudo", 16207, True, 0.977), ('atrapar espejo mudo', 10405, True, 0.984), ('atrapar mudo', 10540, True, 0.985), ("pong' mudo", 15413, True, 0.961)] 2.9 s
+familia_espejo_vuelven cu_ZL 500145 [('atrapar mudo', 11926, True, 0.909), ('atrapar espejo mudo', 10360, True, 0.986), ("pong' mudo", 16215, True, 0.952), ('atrapar espejo mudo', 10387, True, 0.998), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 15251, True, 1.0)] 2.5 s
+familia_espejo_vuelven cu_base 500146 [('atrapar mudo', 12385, True, 0.895), ('atrapar espejo mudo', 10360, True, 0.971), ("pong' mudo", 15499, True, 0.978), ('atrapar espejo mudo', 10360, True, 0.988), ('atrapar mudo', 10801, True, 0.979), ("pong' mudo", 15298, True, 1.0)] 2.6 s
+familia_espejo_vuelven cu_ZL 500146 [('atrapar mudo', 12385, True, 0.919), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 16185, True, 0.984), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 15298, True, 0.994)] 3.9 s
+familia_espejo_vuelven cu_base 500147 [('atrapar mudo', 11458, True, 0.924), ('atrapar espejo mudo', 10441, True, 0.988), ("pong' mudo", 30091, True, 0.922), ('atrapar espejo mudo', 10468, True, 0.957), ('atrapar mudo', 11044, True, 0.967), ("pong' mudo", 21496, True, 0.919)] 4.5 s
+familia_espejo_vuelven cu_ZL 500147 [('atrapar mudo', 11458, True, 0.949), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 15658, True, 0.936), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10387, True, 0.999), ("pong' mudo", 15595, True, 1.0)] 2.4 s
+familia_espejo_vuelven cu_base 500148 [('atrapar mudo', 11908, True, 0.9), ('atrapar espejo mudo', 10360, True, 0.987), ("pong' mudo", 21045, True, 0.957), ('atrapar espejo mudo', 10450, True, 0.948), ('atrapar mudo', 12205, True, 0.914), ("pong' mudo", 15936, True, 0.995)] 2.3 s
+familia_espejo_vuelven cu_ZL 500148 [('atrapar mudo', 11908, True, 0.925), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 20335, True, 0.95), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10387, True, 0.997), ("pong' mudo", 17543, True, 0.951)] 2.2 s
+familia_espejo_vuelven cu_base 500149 [('atrapar mudo', 12205, True, 0.92), ('atrapar espejo mudo', 10360, True, 0.98), ("pong' mudo", 15397, True, 0.977), ('atrapar espejo mudo', 10360, True, 0.99), ('atrapar mudo', 10414, True, 0.971), ("pong' mudo", 16008, True, 1.0)] 1.9 s
+familia_espejo_vuelven cu_ZL 500149 [('atrapar mudo', 13087, True, 0.925), ('atrapar espejo mudo', 10360, True, 0.983), ("pong' mudo", 16271, True, 0.968), ('atrapar espejo mudo', 10360, True, 0.972), ('atrapar mudo', 11080, True, 0.955), ("pong' mudo", 16008, True, 1.0)] 2.0 s
+familia_espejo_vuelven cu_base 500150 [('atrapar mudo', 12349, True, 0.91), ('atrapar espejo mudo', 10360, True, 0.984), ("pong' mudo", 21751, True, 0.941), ('atrapar espejo mudo', 10522, True, 0.976), ('atrapar mudo', 12412, True, 0.916), ("pong' mudo", 14984, True, 1.0)] 2.0 s
+familia_espejo_vuelven cu_ZL 500150 [('atrapar mudo', 12349, True, 0.939), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 15071, True, 0.987), ('atrapar espejo mudo', 10459, True, 0.999), ('atrapar mudo', 10378, True, 0.999), ("pong' mudo", 14984, True, 1.0)] 2.2 s
+familia_espejo_vuelven cu_base 500151 [('atrapar mudo', 11512, True, 0.926), ('atrapar espejo mudo', 11188, True, 0.967), ("pong' mudo", 16219, True, 0.967), ('atrapar espejo mudo', 10360, True, 0.938), ('atrapar mudo', 10414, True, 0.979), ("pong' mudo", 15432, True, 1.0)] 1.7 s
+familia_espejo_vuelven cu_ZL 500151 [('atrapar mudo', 11512, True, 0.921), ('atrapar espejo mudo', 11188, True, 0.969), ("pong' mudo", 17450, True, 0.965), ('atrapar espejo mudo', 10360, True, 0.999), ('atrapar mudo', 10369, True, 0.999), ("pong' mudo", 15432, True, 1.0)] 1.7 s
+familia_espejo_vuelven cu_base 500152 [('atrapar mudo', 11557, True, 0.905), ('atrapar espejo mudo', 10360, True, 0.983), ("pong' mudo", 16283, True, 0.989), ('atrapar espejo mudo', 10513, True, 0.986), ('atrapar mudo', 11017, True, 0.979), ("pong' mudo", 14705, True, 1.0)] 1.8 s
+familia_espejo_vuelven cu_ZL 500152 [('atrapar mudo', 11557, True, 0.92), ('atrapar espejo mudo', 10549, True, 0.98), ("pong' mudo", 22542, True, 0.977), ('atrapar espejo mudo', 10603, True, 0.986), ('atrapar mudo', 10360, True, 0.981), ("pong' mudo", 14705, True, 1.0)] 1.9 s
+familia_espejo_vuelven cu_base 500153 [('atrapar mudo', 11332, True, 0.92), ('atrapar espejo mudo', 10369, True, 0.95), ("pong' mudo", 15016, True, 0.989), ('atrapar espejo mudo', 11467, True, 0.973), ('atrapar mudo', 10378, True, 0.988), ("pong' mudo", 22598, True, 0.954)] 2.0 s
+familia_espejo_vuelven cu_ZL 500153 [('atrapar mudo', 11332, True, 0.923), ('atrapar espejo mudo', 10360, True, 0.969), ("pong' mudo", 16623, True, 0.97), ('atrapar espejo mudo', 10486, True, 0.999), ('atrapar mudo', 11053, True, 0.962), ("pong' mudo", 16561, True, 0.915)] 2.2 s
+familia_espejo_vuelven cu_base 500154 [('atrapar mudo', 11863, True, 0.917), ('atrapar espejo mudo', 10378, True, 0.958), ("pong' mudo", 16099, True, 0.972), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10360, True, 0.997), ("pong' mudo", 15455, True, 0.988)] 1.7 s
+familia_espejo_vuelven cu_ZL 500154 [('atrapar mudo', 11863, True, 0.927), ('atrapar espejo mudo', 10360, True, 0.989), ("pong' mudo", 15506, True, 0.972), ('atrapar espejo mudo', 10360, True, 0.989), ('atrapar mudo', 10378, True, 0.999), ("pong' mudo", 16163, True, 0.979)] 1.8 s
+familia_espejo_vuelven cu_base 500155 [('atrapar mudo', 11980, True, 0.894), ('atrapar espejo mudo', 10405, True, 0.951), ("pong' mudo", 15530, True, 0.977), ('atrapar espejo mudo', 10360, True, 0.995), ('atrapar mudo', 10378, True, 0.972), ("pong' mudo", 15444, True, 1.0)] 2.0 s
+familia_espejo_vuelven cu_ZL 500155 [('atrapar mudo', 11980, True, 0.908), ('atrapar espejo mudo', 10405, True, 0.951), ("pong' mudo", 32648, True, 0.925), ('atrapar espejo mudo', 10360, True, 0.996), ('atrapar mudo', 10522, True, 0.952), ("pong' mudo", 15333, True, 0.994)] 2.5 s
+familia_espejo_vuelven cu_base 500156 [('atrapar mudo', 13186, True, 0.908), ('atrapar espejo mudo', 10774, True, 0.968), ("pong' mudo", 15334, True, 0.978), ('atrapar espejo mudo', 10360, True, 0.995), ('atrapar mudo', 10486, True, 0.979), ("pong' mudo", 21157, True, 0.939)] 2.4 s
+familia_espejo_vuelven cu_ZL 500156 [('atrapar mudo', 13186, True, 0.913), ('atrapar espejo mudo', 10594, True, 0.965), ("pong' mudo", 19075, True, 0.982), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10396, True, 0.979), ("pong' mudo", 16076, True, 1.0)] 2.8 s
+familia_espejo_vuelven cu_base 500157 [('atrapar mudo', 11647, True, 0.893), ('atrapar espejo mudo', 10360, True, 0.953), ("pong' mudo", 16079, True, 0.969), ('atrapar espejo mudo', 10360, True, 0.97), ('atrapar mudo', 10639, True, 0.995), ("pong' mudo", 15112, True, 0.988)] 4.5 s
+familia_espejo_vuelven cu_ZL 500157 [('atrapar mudo', 11647, True, 0.933), ('atrapar espejo mudo', 10360, True, 0.953), ("pong' mudo", 37175, True, 0.892), ('atrapar espejo mudo', 10360, True, 0.96), ('atrapar mudo', 10369, True, 0.999), ("pong' mudo", 19995, True, 0.983)] 5.6 s
+familia_espejo_vuelven cu_base 500158 [('atrapar mudo', 11620, True, 0.93), ('atrapar espejo mudo', 10675, True, 0.98), ("pong' mudo", 22104, True, 0.881), ('atrapar espejo mudo', 10549, True, 0.951), ('atrapar mudo', 10639, True, 0.97), ("pong' mudo", 15091, True, 0.964)] 5.1 s
+familia_espejo_vuelven cu_ZL 500158 [('atrapar mudo', 11620, True, 0.964), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 15970, True, 0.967), ('atrapar espejo mudo', 10369, True, 0.999), ('atrapar mudo', 10369, True, 0.999), ("pong' mudo", 15091, True, 1.0)] 5.3 s
+familia_espejo_vuelven cu_base 500159 [('atrapar mudo', 11926, True, 0.914), ('atrapar espejo mudo', 10486, True, 0.976), ("pong' mudo", 18047, True, 0.955), ('atrapar espejo mudo', 10693, True, 0.974), ('atrapar mudo', 10378, True, 0.997), ("pong' mudo", 20812, True, 0.996)] 4.9 s
+familia_espejo_vuelven cu_ZL 500159 [('atrapar mudo', 11926, True, 0.946), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 16606, True, 0.956), ('atrapar espejo mudo', 10396, True, 0.999), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 15309, True, 1.0)] 5.2 s
+familia_espejo_vuelven cu_base 500160 [('atrapar mudo', 12151, True, 0.919), ('atrapar espejo mudo', 10360, True, 0.988), ("pong' mudo", 23377, True, 0.973), ('atrapar espejo mudo', 10666, True, 0.989), ('atrapar mudo', 10369, True, 0.992), ("pong' mudo", 15381, True, 1.0)] 4.9 s
+familia_espejo_vuelven cu_ZL 500160 [('atrapar mudo', 12151, True, 0.934), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 19714, True, 0.982), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 11035, True, 0.956), ("pong' mudo", 15288, True, 0.994)] 5.8 s
+familia_espejo_vuelven cu_base 500161 [('atrapar mudo', 12304, True, 0.927), ('atrapar espejo mudo', 10999, True, 0.981), ("pong' mudo", 17649, True, 0.949), ('atrapar espejo mudo', 10594, True, 0.965), ('atrapar mudo', 10423, True, 0.979), ("pong' mudo", 14702, True, 1.0)] 4.4 s
+familia_espejo_vuelven cu_ZL 500161 [('atrapar mudo', 11332, True, 0.959), ('atrapar espejo mudo', 11440, True, 0.963), ("pong' mudo", 17090, True, 0.947), ('atrapar espejo mudo', 10360, True, 0.951), ('atrapar mudo', 10360, True, 0.989), ("pong' mudo", 14702, True, 1.0)] 4.4 s
+familia_espejo_vuelven cu_base 500162 [('atrapar mudo', 12907, True, 0.932), ('atrapar espejo mudo', 10360, True, 0.983), ("pong' mudo", 20382, True, 0.916), ('atrapar espejo mudo', 10369, True, 0.996), ('atrapar mudo', 10360, True, 0.961), ("pong' mudo", 20597, True, 0.995)] 4.4 s
+familia_espejo_vuelven cu_ZL 500162 [('atrapar mudo', 12322, True, 0.925), ('atrapar espejo mudo', 10360, True, 0.987), ("pong' mudo", 16066, True, 0.978), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10567, True, 0.989), ("pong' mudo", 14913, True, 0.994)] 4.0 s
+familia_espejo_vuelven cu_base 500163 [('atrapar mudo', 12268, True, 0.921), ('atrapar espejo mudo', 10360, True, 0.982), ("pong' mudo", 16194, True, 0.977), ('atrapar espejo mudo', 10360, True, 0.999), ('atrapar mudo', 10396, True, 0.997), ("pong' mudo", 15588, True, 0.988)] 4.2 s
+familia_espejo_vuelven cu_ZL 500163 [('atrapar mudo', 12268, True, 0.922), ('atrapar espejo mudo', 10504, True, 0.977), ("pong' mudo", 20716, True, 0.931), ('atrapar espejo mudo', 10360, True, 0.995), ('atrapar mudo', 10378, True, 0.998), ("pong' mudo", 15588, True, 0.988)] 3.9 s
+familia_espejo_vuelven cu_base 500164 [('atrapar mudo', 12475, True, 0.902), ('atrapar espejo mudo', 10648, True, 0.961), ("pong' mudo", 16537, True, 0.953), ('atrapar espejo mudo', 10360, True, 0.95), ('atrapar mudo', 10423, True, 0.988), ("pong' mudo", 18059, True, 0.976)] 4.1 s
+familia_espejo_vuelven cu_ZL 500164 [('atrapar mudo', 12475, True, 0.9), ('atrapar espejo mudo', 10648, True, 0.969), ("pong' mudo", 15884, True, 0.963), ('atrapar espejo mudo', 11017, True, 0.958), ('atrapar mudo', 10360, True, 0.98), ("pong' mudo", 15006, True, 1.0)] 5.0 s
+familia_espejo_vuelven cu_base 500165 [('atrapar mudo', 11620, True, 0.93), ('atrapar espejo mudo', 11494, True, 0.974), ("pong' mudo", 14907, True, 0.989), ('atrapar espejo mudo', 10360, True, 0.994), ('atrapar mudo', 10441, True, 0.983), ("pong' mudo", 19450, True, 0.939)] 4.8 s
+familia_espejo_vuelven cu_ZL 500165 [('atrapar mudo', 11620, True, 0.936), ('atrapar espejo mudo', 10360, True, 0.981), ("pong' mudo", 18690, True, 0.986), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10369, True, 0.999), ("pong' mudo", 15543, True, 1.0)] 4.8 s
+familia_espejo_vuelven cu_base 500166 [('atrapar mudo', 11593, True, 0.936), ('atrapar espejo mudo', 10360, True, 0.95), ("pong' mudo", 15526, True, 0.983), ('atrapar espejo mudo', 10495, True, 0.976), ('atrapar mudo', 10990, True, 0.987), ("pong' mudo", 14877, True, 1.0)] 4.3 s
+familia_espejo_vuelven cu_ZL 500166 [('atrapar mudo', 11593, True, 0.95), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 22905, True, 0.926), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 14877, True, 1.0)] 5.7 s
+familia_espejo_vuelven cu_base 500167 [('atrapar mudo', 11854, True, 0.928), ('atrapar espejo mudo', 10360, True, 0.979), ("pong' mudo", 15566, True, 0.978), ('atrapar espejo mudo', 10666, True, 0.979), ('atrapar mudo', 10360, True, 0.985), ("pong' mudo", 15319, True, 1.0)] 4.2 s
+familia_espejo_vuelven cu_ZL 500167 [('atrapar mudo', 11854, True, 0.929), ('atrapar espejo mudo', 10360, True, 0.999), ("pong' mudo", 15639, True, 0.983), ('atrapar espejo mudo', 10387, True, 0.977), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 15319, True, 1.0)] 4.9 s
+familia_espejo_vuelven cu_base 500168 [('atrapar mudo', 11188, True, 0.928), ('atrapar espejo mudo', 10360, True, 0.951), ("pong' mudo", 15453, True, 0.978), ('atrapar espejo mudo', 10675, True, 0.969), ('atrapar mudo', 10369, True, 0.971), ("pong' mudo", 14949, True, 1.0)] 4.3 s
+familia_espejo_vuelven cu_ZL 500168 [('atrapar mudo', 11188, True, 0.927), ('atrapar espejo mudo', 10360, True, 0.961), ("pong' mudo", 15310, True, 0.977), ('atrapar espejo mudo', 10378, True, 0.999), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 15012, True, 0.989)] 4.1 s
+familia_espejo_vuelven cu_base 500169 [('atrapar mudo', 11764, True, 0.93), ('atrapar espejo mudo', 10450, True, 0.988), ("pong' mudo", 15516, True, 0.971), ('atrapar espejo mudo', 10360, True, 0.984), ('atrapar mudo', 10423, True, 0.946), ("pong' mudo", 15658, True, 1.0)] 4.5 s
+familia_espejo_vuelven cu_ZL 500169 [('atrapar mudo', 11764, True, 0.943), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 15240, True, 0.989), ('atrapar espejo mudo', 10396, True, 0.998), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 15658, True, 1.0)] 4.7 s
+familia_espejo_vuelven cu_base 500170 [('atrapar mudo', 12232, True, 0.921), ('atrapar espejo mudo', 10873, True, 0.977), ("pong' mudo", 20188, True, 0.917), ('atrapar espejo mudo', 10360, True, 0.965), ('atrapar mudo', 10720, True, 0.976), ("pong' mudo", 23088, True, 0.969)] 4.9 s
+familia_espejo_vuelven cu_ZL 500170 [('atrapar mudo', 12232, True, 0.936), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 16180, True, 0.967), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10405, True, 0.997), ("pong' mudo", 15357, True, 1.0)] 4.8 s
+familia_espejo_vuelven cu_base 500171 [('atrapar mudo', 12178, True, 0.914), ('atrapar espejo mudo', 10360, True, 0.964), ("pong' mudo", 19755, True, 0.973), ('atrapar espejo mudo', 10360, True, 0.999), ('atrapar mudo', 10360, True, 0.977), ("pong' mudo", 15125, True, 0.994)] 4.5 s
+familia_espejo_vuelven cu_ZL 500171 [('atrapar mudo', 12178, True, 0.948), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 19454, True, 0.982), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 15125, True, 0.994)] 5.1 s
+familia_espejo_vuelven cu_base 500172 [('atrapar mudo', 11512, True, 0.918), ('atrapar espejo mudo', 10630, True, 0.983), ("pong' mudo", 17415, True, 0.946), ('atrapar espejo mudo', 10441, True, 0.968), ('atrapar mudo', 10486, True, 0.96), ("pong' mudo", 15187, True, 0.994)] 4.4 s
+familia_espejo_vuelven cu_ZL 500172 [('atrapar mudo', 11512, True, 0.949), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 15805, True, 0.983), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10936, True, 0.998), ("pong' mudo", 15096, True, 1.0)] 4.8 s
+familia_espejo_vuelven cu_base 500173 [('atrapar mudo', 11836, True, 0.924), ('atrapar espejo mudo', 10558, True, 0.981), ("pong' mudo", 16182, True, 0.953), ('atrapar espejo mudo', 10693, True, 0.989), ('atrapar mudo', 10360, True, 0.981), ("pong' mudo", 38308, True, 0.939)] 5.4 s
+familia_espejo_vuelven cu_ZL 500173 [('atrapar mudo', 11836, True, 0.904), ('atrapar espejo mudo', 10558, True, 0.985), ("pong' mudo", 20749, True, 0.93), ('atrapar espejo mudo', 10387, True, 0.999), ('atrapar mudo', 10369, True, 0.999), ("pong' mudo", 15275, True, 1.0)] 4.7 s
+familia_espejo_vuelven cu_base 500174 [('atrapar mudo', 12655, True, 0.9), ('atrapar espejo mudo', 10603, True, 0.975), ("pong' mudo", 16066, True, 0.994), ('atrapar espejo mudo', 10360, True, 0.999), ('atrapar mudo', 10360, True, 0.97), ("pong' mudo", 15472, True, 1.0)] 4.4 s
+familia_espejo_vuelven cu_ZL 500174 [('atrapar mudo', 12655, True, 0.925), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 28104, True, 0.943), ('atrapar espejo mudo', 11125, True, 0.966), ('atrapar mudo', 10477, True, 0.986), ("pong' mudo", 20123, True, 0.937)] 5.3 s
+familia_espejo_vuelven cu_base 500175 [('atrapar mudo', 13933, True, 0.888), ('atrapar espejo mudo', 10414, True, 0.97), ("pong' mudo", 20948, True, 0.922), ('atrapar espejo mudo', 10387, True, 0.981), ('atrapar mudo', 11836, True, 0.913), ("pong' mudo", 15331, True, 1.0)] 4.9 s
+familia_espejo_vuelven cu_ZL 500175 [('atrapar mudo', 13933, True, 0.888), ('atrapar espejo mudo', 10360, True, 0.994), ("pong' mudo", 20565, True, 0.943), ('atrapar espejo mudo', 10360, True, 0.977), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 15331, True, 1.0)] 4.9 s
+familia_espejo_vuelven cu_base 500176 [('atrapar mudo', 13591, True, 0.895), ('atrapar espejo mudo', 10360, True, 0.983), ("pong' mudo", 15638, True, 0.951), ('atrapar espejo mudo', 10360, True, 0.973), ('atrapar mudo', 10414, True, 0.989), ("pong' mudo", 15238, True, 0.994)] 4.5 s
+familia_espejo_vuelven cu_ZL 500176 [('atrapar mudo', 13591, True, 0.903), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 15720, True, 0.972), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10369, True, 0.999), ("pong' mudo", 15155, True, 1.0)] 4.9 s
+familia_espejo_vuelven cu_base 500177 [('atrapar mudo', 12052, True, 0.902), ('atrapar espejo mudo', 10810, True, 0.933), ("pong' mudo", 42181, True, 0.893), ('atrapar espejo mudo', 10360, True, 0.98), ('atrapar mudo', 10378, True, 0.982), ("pong' mudo", 17091, True, 0.917)] 5.1 s
+familia_espejo_vuelven cu_ZL 500177 [('atrapar mudo', 12052, True, 0.913), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 19871, True, 0.962), ('atrapar espejo mudo', 10378, True, 0.999), ('atrapar mudo', 10504, True, 0.997), ("pong' mudo", 14860, True, 0.994)] 5.0 s
+familia_espejo_vuelven cu_base 500178 [('atrapar mudo', 12007, True, 0.911), ('atrapar espejo mudo', 10360, True, 0.981), ("pong' mudo", 18679, True, 0.927), ('atrapar espejo mudo', 10468, True, 0.951), ('atrapar mudo', 10477, True, 0.988), ("pong' mudo", 21868, True, 0.956)] 4.9 s
+familia_espejo_vuelven cu_ZL 500178 [('atrapar mudo', 12007, True, 0.927), ('atrapar espejo mudo', 10360, True, 0.976), ("pong' mudo", 15609, True, 0.969), ('atrapar espejo mudo', 10387, True, 0.989), ('atrapar mudo', 10369, True, 0.985), ("pong' mudo", 14702, True, 0.994)] 4.4 s
+familia_espejo_vuelven cu_base 500179 [('atrapar mudo', 11683, True, 0.921), ('atrapar espejo mudo', 10747, True, 0.987), ("pong' mudo", 15798, True, 0.983), ('atrapar espejo mudo', 10360, True, 0.999), ('atrapar mudo', 10360, True, 0.99), ("pong' mudo", 15310, True, 0.994)] 3.9 s
+familia_espejo_vuelven cu_ZL 500179 [('atrapar mudo', 11683, True, 0.949), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 15312, True, 0.978), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10369, True, 0.995), ("pong' mudo", 15310, True, 0.994)] 4.3 s
+familia_espejo_vuelven cu_base 500180 [('atrapar mudo', 12610, True, 0.931), ('atrapar espejo mudo', 10504, True, 0.985), ("pong' mudo", 16173, True, 0.983), ('atrapar espejo mudo', 10360, True, 0.993), ('atrapar mudo', 10360, True, 0.992), ("pong' mudo", 15016, True, 0.994)] 4.0 s
+familia_espejo_vuelven cu_ZL 500180 [('atrapar mudo', 12475, True, 0.934), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 20745, True, 0.978), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 15277, True, 0.994)] 4.2 s
+familia_espejo_vuelven cu_base 500181 [('atrapar mudo', 11593, True, 0.93), ('atrapar espejo mudo', 10369, True, 0.968), ("pong' mudo", 15621, True, 0.994), ('atrapar espejo mudo', 11098, True, 0.975), ('atrapar mudo', 10360, True, 0.997), ("pong' mudo", 23635, True, 0.885)] 4.3 s
+familia_espejo_vuelven cu_ZL 500181 [('atrapar mudo', 11593, True, 0.959), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 14944, True, 0.994), ('atrapar espejo mudo', 10378, True, 0.999), ('atrapar mudo', 10504, True, 0.987), ("pong' mudo", 14715, True, 0.994)] 4.5 s
+familia_espejo_vuelven cu_base 500182 [('atrapar mudo', 12421, True, 0.918), ('atrapar espejo mudo', 10459, True, 0.959), ("pong' mudo", 16050, True, 0.977), ('atrapar espejo mudo', 10360, True, 0.976), ('atrapar mudo', 10594, True, 0.992), ("pong' mudo", 14979, True, 1.0)] 1.3 s
+familia_espejo_vuelven cu_ZL 500182 [('atrapar mudo', 12421, True, 0.927), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 17039, True, 0.947), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10414, True, 0.997), ("pong' mudo", 15549, True, 0.988)] 1.4 s
+familia_espejo_vuelven cu_base 500183 [('atrapar mudo', 12205, True, 0.923), ('atrapar espejo mudo', 10945, True, 0.985), ("pong' mudo", 15284, True, 0.97), ('atrapar espejo mudo', 10360, True, 0.943), ('atrapar mudo', 10360, True, 0.984), ("pong' mudo", 15741, True, 1.0)] 1.3 s
+familia_espejo_vuelven cu_ZL 500183 [('atrapar mudo', 12205, True, 0.931), ('atrapar espejo mudo', 11350, True, 0.973), ("pong' mudo", 16398, True, 0.962), ('atrapar espejo mudo', 10360, True, 0.999), ('atrapar mudo', 10369, True, 0.998), ("pong' mudo", 15741, True, 1.0)] 1.3 s
+familia_espejo_vuelven cu_base 500184 [('atrapar mudo', 11701, True, 0.938), ('atrapar espejo mudo', 10369, True, 0.972), ("pong' mudo", 16600, True, 0.968), ('atrapar espejo mudo', 10360, True, 0.983), ('atrapar mudo', 10360, True, 0.987), ("pong' mudo", 15851, True, 0.989)] 1.3 s
+familia_espejo_vuelven cu_ZL 500184 [('atrapar mudo', 11701, True, 0.949), ('atrapar espejo mudo', 10360, True, 0.966), ("pong' mudo", 26400, True, 0.959), ('atrapar espejo mudo', 10387, True, 0.992), ('atrapar mudo', 11521, True, 0.945), ("pong' mudo", 15657, True, 1.0)] 1.6 s
+familia_espejo_vuelven cu_base 500185 [('atrapar mudo', 11566, True, 0.896), ('atrapar espejo mudo', 10360, True, 0.99), ("pong' mudo", 23796, True, 0.944), ('atrapar espejo mudo', 10360, True, 0.973), ('atrapar mudo', 12538, True, 0.861), ("pong' mudo", 29961, True, 0.954)] 2.2 s
+familia_espejo_vuelven cu_ZL 500185 [('atrapar mudo', 11566, True, 0.918), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 18936, True, 0.968), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10369, True, 0.999), ("pong' mudo", 15319, True, 1.0)] 1.4 s
+familia_espejo_vuelven cu_base 500186 [('atrapar mudo', 12520, True, 0.923), ('atrapar espejo mudo', 10585, True, 0.957), ("pong' mudo", 15405, True, 0.994), ('atrapar espejo mudo', 10360, True, 0.983), ('atrapar mudo', 10360, True, 0.989), ("pong' mudo", 15065, True, 1.0)] 1.3 s
+familia_espejo_vuelven cu_ZL 500186 [('atrapar mudo', 12061, True, 0.921), ('atrapar espejo mudo', 10360, True, 0.971), ("pong' mudo", 15164, True, 0.972), ('atrapar espejo mudo', 10360, True, 0.958), ('atrapar mudo', 10729, True, 0.969), ("pong' mudo", 15065, True, 1.0)] 1.4 s
+familia_espejo_vuelven cu_base 500187 [('atrapar mudo', 12106, True, 0.914), ('atrapar espejo mudo', 10549, True, 0.975), ("pong' mudo", 16677, True, 0.984), ('atrapar espejo mudo', 10360, True, 0.989), ('atrapar mudo', 10513, True, 0.985), ("pong' mudo", 15420, True, 1.0)] 1.3 s
+familia_espejo_vuelven cu_ZL 500187 [('atrapar mudo', 12106, True, 0.928), ('atrapar espejo mudo', 10612, True, 0.972), ("pong' mudo", 15414, True, 0.983), ('atrapar espejo mudo', 10360, True, 0.991), ('atrapar mudo', 10360, True, 0.997), ("pong' mudo", 15471, True, 0.994)] 1.4 s
+familia_espejo_vuelven cu_base 500188 [('atrapar mudo', 11656, True, 0.912), ('atrapar espejo mudo', 10711, True, 0.985), ("pong' mudo", 15688, True, 0.983), ('atrapar espejo mudo', 10468, True, 0.954), ('atrapar mudo', 10360, True, 0.969), ("pong' mudo", 15205, True, 1.0)] 1.3 s
+familia_espejo_vuelven cu_ZL 500188 [('atrapar mudo', 11656, True, 0.913), ('atrapar espejo mudo', 10711, True, 0.985), ("pong' mudo", 17512, True, 0.975), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 15833, True, 0.994)] 1.2 s
+familia_espejo_vuelven cu_base 500189 [('atrapar mudo', 12178, True, 0.931), ('atrapar espejo mudo', 10360, True, 0.963), ("pong' mudo", 17807, True, 0.957), ('atrapar espejo mudo', 10432, True, 0.969), ('atrapar mudo', 11008, True, 0.995), ("pong' mudo", 14911, True, 1.0)] 1.4 s
+familia_espejo_vuelven cu_ZL 500189 [('atrapar mudo', 12178, True, 0.944), ('atrapar espejo mudo', 10567, True, 0.966), ("pong' mudo", 18972, True, 0.961), ('atrapar espejo mudo', 10360, True, 0.986), ('atrapar mudo', 10405, True, 0.987), ("pong' mudo", 14911, True, 0.994)] 1.4 s
+familia_espejo_vuelven cu_base 500190 [('atrapar mudo', 11611, True, 0.912), ('atrapar espejo mudo', 11602, True, 0.926), ("pong' mudo", 22834, True, 0.977), ('atrapar espejo mudo', 10414, True, 0.972), ('atrapar mudo', 11350, True, 0.936), ("pong' mudo", 17509, True, 0.965)] 1.6 s
+familia_espejo_vuelven cu_ZL 500190 [('atrapar mudo', 11611, True, 0.921), ('atrapar espejo mudo', 10360, True, 0.988), ("pong' mudo", 20639, True, 0.94), ('atrapar espejo mudo', 10405, True, 0.984), ('atrapar mudo', 11431, True, 0.961), ("pong' mudo", 15690, True, 1.0)] 1.3 s
+familia_espejo_vuelven cu_base 500191 [('atrapar mudo', 11530, True, 0.909), ('atrapar espejo mudo', 10360, True, 0.959), ("pong' mudo", 15766, True, 0.984), ('atrapar espejo mudo', 10378, True, 0.996), ('atrapar mudo', 10387, True, 0.984), ("pong' mudo", 20387, True, 0.932)] 1.4 s
+familia_espejo_vuelven cu_ZL 500191 [('atrapar mudo', 11530, True, 0.959), ('atrapar espejo mudo', 10360, True, 0.962), ("pong' mudo", 19069, True, 0.962), ('atrapar espejo mudo', 10360, True, 0.99), ('atrapar mudo', 10486, True, 0.995), ("pong' mudo", 15299, True, 1.0)] 1.3 s
+familia_espejo_vuelven cu_base 500192 [('atrapar mudo', 11566, True, 0.918), ('atrapar espejo mudo', 10396, True, 0.977), ("pong' mudo", 19246, True, 0.982), ('atrapar espejo mudo', 10360, True, 0.973), ('atrapar mudo', 10369, True, 0.982), ("pong' mudo", 14728, True, 0.994)] 1.3 s
+familia_espejo_vuelven cu_ZL 500192 [('atrapar mudo', 11566, True, 0.916), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 31537, True, 0.976), ('atrapar espejo mudo', 10423, True, 0.999), ('atrapar mudo', 10369, True, 0.999), ("pong' mudo", 14728, True, 1.0)] 1.8 s
+familia_espejo_vuelven cu_base 500193 [('atrapar mudo', 12124, True, 0.875), ('atrapar espejo mudo', 10423, True, 0.965), ("pong' mudo", 19165, True, 0.946), ('atrapar espejo mudo', 10603, True, 0.975), ('atrapar mudo', 10441, True, 0.972), ("pong' mudo", 15466, True, 1.0)] 1.4 s
+familia_espejo_vuelven cu_ZL 500193 [('atrapar mudo', 12124, True, 0.913), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 16126, True, 0.979), ('atrapar espejo mudo', 10378, True, 0.999), ('atrapar mudo', 11458, True, 0.956), ("pong' mudo", 15562, True, 0.983)] 1.5 s
+familia_espejo_vuelven cu_base 500194 [('atrapar mudo', 11683, True, 0.915), ('atrapar espejo mudo', 10360, True, 0.964), ("pong' mudo", 15482, True, 0.977), ('atrapar espejo mudo', 10432, True, 0.991), ('atrapar mudo', 11134, True, 0.945), ("pong' mudo", 14743, True, 0.994)] 1.3 s
+familia_espejo_vuelven cu_ZL 500194 [('atrapar mudo', 11683, True, 0.921), ('atrapar espejo mudo', 10360, True, 0.963), ("pong' mudo", 18599, True, 0.954), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 14743, True, 1.0)] 1.3 s
+familia_espejo_vuelven cu_base 500195 [('atrapar mudo', 13240, True, 0.923), ('atrapar espejo mudo', 10360, True, 0.98), ("pong' mudo", 15657, True, 0.983), ('atrapar espejo mudo', 10360, True, 0.998), ('atrapar mudo', 10369, True, 0.98), ("pong' mudo", 16960, True, 0.985)] 1.3 s
+familia_espejo_vuelven cu_ZL 500195 [('atrapar mudo', 13240, True, 0.925), ('atrapar espejo mudo', 10360, True, 0.988), ("pong' mudo", 22646, True, 0.899), ('atrapar espejo mudo', 10360, True, 0.999), ('atrapar mudo', 10369, True, 0.999), ("pong' mudo", 16024, True, 1.0)] 1.4 s
+familia_espejo_vuelven cu_base 500196 [('atrapar mudo', 12061, True, 0.917), ('atrapar espejo mudo', 10360, True, 0.979), ("pong' mudo", 15427, True, 0.964), ('atrapar espejo mudo', 11656, True, 0.927), ('atrapar mudo', 10693, True, 0.977), ("pong' mudo", 14969, True, 1.0)] 1.4 s
+familia_espejo_vuelven cu_ZL 500196 [('atrapar mudo', 12061, True, 0.938), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 17054, True, 0.968), ('atrapar espejo mudo', 10414, True, 0.998), ('atrapar mudo', 10378, True, 0.997), ("pong' mudo", 15314, True, 0.989)] 1.5 s
+familia_espejo_vuelven cu_base 500197 [('atrapar mudo', 11791, True, 0.924), ('atrapar espejo mudo', 10927, True, 0.982), ("pong' mudo", 16860, True, 0.962), ('atrapar espejo mudo', 11539, True, 0.948), ('atrapar mudo', 10369, True, 0.977), ("pong' mudo", 19001, True, 0.977)] 1.3 s
+familia_espejo_vuelven cu_ZL 500197 [('atrapar mudo', 11791, True, 0.924), ('atrapar espejo mudo', 10576, True, 0.966), ("pong' mudo", 19818, True, 0.973), ('atrapar espejo mudo', 10495, True, 0.973), ('atrapar mudo', 10360, True, 0.986), ("pong' mudo", 15746, True, 0.989)] 1.4 s
+familia_espejo_vuelven cu_base 500198 [('atrapar mudo', 11620, True, 0.92), ('atrapar espejo mudo', 10360, True, 0.968), ("pong' mudo", 15314, True, 0.983), ('atrapar espejo mudo', 10360, True, 0.974), ('atrapar mudo', 10360, True, 0.98), ("pong' mudo", 15328, True, 0.994)] 3.0 s
+familia_espejo_vuelven cu_ZL 500198 [('atrapar mudo', 11620, True, 0.929), ('atrapar espejo mudo', 10360, True, 1.0), ("pong' mudo", 16367, True, 0.989), ('atrapar espejo mudo', 10432, True, 0.998), ('atrapar mudo', 10378, True, 0.998), ("pong' mudo", 15990, True, 0.97)] 3.7 s
+familia_espejo_vuelven cu_base 500199 [('atrapar mudo', 12763, True, 0.909), ('atrapar espejo mudo', 10792, True, 0.962), ("pong' mudo", 20167, True, 0.964), ('atrapar espejo mudo', 10594, True, 0.988), ('atrapar mudo', 10369, True, 0.963), ("pong' mudo", 15385, True, 1.0)] 4.1 s
+familia_espejo_vuelven cu_ZL 500199 [('atrapar mudo', 12763, True, 0.91), ('atrapar espejo mudo', 10801, True, 0.993), ("pong' mudo", 15975, True, 0.974), ('atrapar espejo mudo', 10360, True, 1.0), ('atrapar mudo', 10360, True, 1.0), ("pong' mudo", 15385, True, 1.0)] 3.2 s
+familia_muda cu_base 516200 [('atrapar mudo', 12007, True, 0.919), ('carro mudo', 26901, True, 0.464), ("pong' mudo", 15994, True, 0.977)] 5.8 s
+familia_muda cu_ZL 516200 [('atrapar mudo', 12007, True, 0.939), ('carro mudo', 23559, True, 0.311), ("pong' mudo", 17359, True, 0.883)] 6.3 s
+familia_muda cu_base 516201 [('atrapar mudo', 12475, True, 0.874), ('carro mudo', 36364, True, 0.468), ("pong' mudo", 24137, True, 0.958)] 6.8 s
+familia_muda cu_ZL 516201 [('atrapar mudo', 12475, True, 0.883), ('carro mudo', 26173, True, 0.331), ("pong' mudo", 17440, True, 0.947)] 5.0 s
+familia_muda cu_base 516202 [('atrapar mudo', 12097, True, 0.91), ('carro mudo', 19060, True, 0.366), ("pong' mudo", 26745, True, 0.967)] 4.7 s
+familia_muda cu_ZL 516202 [('atrapar mudo', 12097, True, 0.923), ('carro mudo', 22445, True, 0.381), ("pong' mudo", 19170, True, 0.944)] 5.1 s
+familia_muda cu_base 516203 [('atrapar mudo', 12349, True, 0.905), ('carro mudo', 32040, True, 0.442), ("pong' mudo", 16260, True, 0.977)] 6.0 s
+familia_muda cu_ZL 516203 [('atrapar mudo', 12349, True, 0.913), ('carro mudo', 29498, True, 0.268), ("pong' mudo", 15756, True, 0.968)] 5.3 s
+familia_muda cu_base 516204 [('atrapar mudo', 12169, True, 0.921), ('carro mudo', 27347, True, 0.303), ("pong' mudo", 16460, True, 0.979)] 6.3 s
+familia_muda cu_ZL 516204 [('atrapar mudo', 12169, True, 0.938), ('carro mudo', 20545, True, 0.354), ("pong' mudo", 18484, True, 0.971)] 4.8 s
+familia_muda cu_base 516205 [('atrapar mudo', 12079, True, 0.908), ('carro mudo', 30791, True, 0.432), ("pong' mudo", 29365, True, 0.935)] 5.5 s
+familia_muda cu_ZL 516205 [('atrapar mudo', 12079, True, 0.932), ('carro mudo', 23896, True, 0.428), ("pong' mudo", 16306, True, 0.958)] 4.5 s
+familia_muda cu_base 516206 [('atrapar mudo', 11728, True, 0.922), ('carro mudo', 23798, True, 0.413), ("pong' mudo", 16892, True, 0.955)] 5.1 s
+familia_muda cu_ZL 516206 [('atrapar mudo', 11728, True, 0.947), ('carro mudo', 17316, True, 0.244), ("pong' mudo", 20342, True, 0.967)] 5.2 s
+familia_muda cu_base 516207 [('atrapar mudo', 11836, True, 0.92), ('carro mudo', 18643, True, 0.321), ("pong' mudo", 17155, True, 0.958)] 4.4 s
+familia_muda cu_ZL 516207 [('atrapar mudo', 11836, True, 0.919), ('carro mudo', 22689, True, 0.355), ("pong' mudo", 28043, True, 0.928)] 5.3 s
+familia_muda cu_base 516208 [('atrapar mudo', 12052, True, 0.916), ('carro mudo', 26948, True, 0.374), ("pong' mudo", 18475, True, 0.937)] 4.8 s
+familia_muda cu_ZL 516208 [('atrapar mudo', 12052, True, 0.931), ('carro mudo', 29931, True, 0.318), ("pong' mudo", 16011, True, 0.978)] 3.5 s
+familia_muda cu_base 516209 [('atrapar mudo', 11638, True, 0.913), ('carro mudo', 44532, True, 0.489), ("pong' mudo", 16600, True, 0.967)] 2.3 s
+familia_muda cu_ZL 516209 [('atrapar mudo', 11638, True, 0.949), ('carro mudo', 21629, True, 0.381), ("pong' mudo", 16659, True, 0.973)] 2.0 s
+familia_muda cu_base 516210 [('atrapar mudo', 11530, True, 0.923), ('carro mudo', 30895, True, 0.411), ("pong' mudo", 16199, True, 0.979)] 2.7 s
+familia_muda cu_ZL 516210 [('atrapar mudo', 11530, True, 0.923), ('carro mudo', 20846, True, 0.413), ("pong' mudo", 34513, True, 0.925)] 2.1 s
+familia_muda cu_base 516211 [('atrapar mudo', 12259, True, 0.877), ('carro mudo', 24807, True, 0.343), ("pong' mudo", 15739, True, 0.983)] 2.0 s
+familia_muda cu_ZL 516211 [('atrapar mudo', 12259, True, 0.925), ('carro mudo', 19110, True, 0.418), ("pong' mudo", 21620, True, 0.958)] 1.9 s
+familia_muda cu_base 516212 [('atrapar mudo', 12556, True, 0.927), ('carro mudo', 28904, True, 0.431), ("pong' mudo", 16885, True, 0.973)] 2.2 s
+familia_muda cu_ZL 516212 [('atrapar mudo', 12556, True, 0.948), ('carro mudo', 17889, True, 0.372), ("pong' mudo", 22052, True, 0.905)] 2.3 s
+familia_muda cu_base 516213 [('atrapar mudo', 12196, True, 0.914), ('carro mudo', 27033, True, 0.441), ("pong' mudo", 37409, True, 0.958)] 2.6 s
+familia_muda cu_ZL 516213 [('atrapar mudo', 12196, True, 0.918), ('carro mudo', 16581, True, 0.291), ("pong' mudo", 21181, True, 0.965)] 2.0 s
+familia_muda cu_base 516214 [('atrapar mudo', 12052, True, 0.91), ('carro mudo', 29332, True, 0.403), ("pong' mudo", 16426, True, 0.978)] 2.4 s
+familia_muda cu_ZL 516214 [('atrapar mudo', 12052, True, 0.909), ('carro mudo', 19334, True, 0.305), ("pong' mudo", 15960, True, 0.982)] 2.3 s
+familia_muda cu_base 516215 [('atrapar mudo', 13465, True, 0.921), ('carro mudo', 25394, True, 0.352), ("pong' mudo", 16443, True, 0.939)] 2.7 s
+familia_muda cu_ZL 516215 [('atrapar mudo', 13375, True, 0.943), ('carro mudo', 28971, True, 0.271), ("pong' mudo", 19976, True, 0.969)] 2.2 s
+familia_muda cu_base 516216 [('atrapar mudo', 14257, True, 0.907), ('carro mudo', 22958, True, 0.358), ("pong' mudo", 15581, True, 0.962)] 1.9 s
+familia_muda cu_ZL 516216 [('atrapar mudo', 14257, True, 0.915), ('carro mudo', 37721, True, 0.436), ("pong' mudo", 23886, True, 0.95)] 2.6 s
+familia_muda cu_base 516217 [('atrapar mudo', 13078, True, 0.904), ('carro mudo', 24221, True, 0.367), ("pong' mudo", 22374, True, 0.948)] 2.0 s
+familia_muda cu_ZL 516217 [('atrapar mudo', 13078, True, 0.92), ('carro mudo', 34926, True, 0.336), ("pong' mudo", 19687, True, 0.933)] 2.5 s
+familia_muda cu_base 516218 [('atrapar mudo', 13258, True, 0.908), ('carro mudo', 21735, True, 0.382), ("pong' mudo", 22557, True, 0.936)] 2.0 s
+familia_muda cu_ZL 516218 [('atrapar mudo', 13258, True, 0.907), ('carro mudo', 18595, True, 0.315), ("pong' mudo", 16146, True, 0.977)] 1.9 s
+familia_muda cu_base 516219 [('atrapar mudo', 12331, True, 0.897), ('carro mudo', 19583, True, 0.294), ("pong' mudo", 16261, True, 0.963)] 2.1 s
+familia_muda cu_ZL 516219 [('atrapar mudo', 12331, True, 0.938), ('carro mudo', 22151, True, 0.385), ("pong' mudo", 15852, True, 0.984)] 2.1 s
+familia_muda cu_base 516220 [('atrapar mudo', 12736, True, 0.914), ('carro mudo', 19008, True, 0.33), ("pong' mudo", 19976, True, 0.935)] 2.0 s
+familia_muda cu_ZL 516220 [('atrapar mudo', 12736, True, 0.923), ('carro mudo', 19992, True, 0.365), ("pong' mudo", 18632, True, 0.968)] 2.0 s
+familia_muda cu_base 516221 [('atrapar mudo', 12619, True, 0.902), ('carro mudo', 23123, True, 0.385), ("pong' mudo", 16472, True, 0.942)] 1.9 s
+familia_muda cu_ZL 516221 [('atrapar mudo', 12619, True, 0.889), ('carro mudo', 27421, True, 0.352), ("pong' mudo", 20366, True, 0.962)] 2.1 s
+familia_muda cu_base 516222 [('atrapar mudo', 12097, True, 0.921), ('carro mudo', 20832, True, 0.33), ("pong' mudo", 16214, True, 0.978)] 2.0 s
+familia_muda cu_ZL 516222 [('atrapar mudo', 12097, True, 0.926), ('carro mudo', 17232, True, 0.348), ("pong' mudo", 24049, True, 0.949)] 2.7 s
+familia_muda cu_base 516223 [('atrapar mudo', 12007, True, 0.921), ('carro mudo', 23252, True, 0.338), ("pong' mudo", 16101, True, 0.968)] 4.9 s
+familia_muda cu_ZL 516223 [('atrapar mudo', 12007, True, 0.952), ('carro mudo', 15152, True, 0.391), ("pong' mudo", 19354, True, 0.965)] 4.0 s
+familia_muda cu_base 516224 [('atrapar mudo', 12889, True, 0.923), ('carro mudo', 35599, True, 0.446), ("pong' mudo", 19437, True, 0.964)] 5.2 s
+familia_muda cu_ZL 516224 [('atrapar mudo', 12889, True, 0.934), ('carro mudo', 18730, True, 0.298), ("pong' mudo", 15513, True, 0.978)] 4.5 s
+familia_muda cu_base 516225 [('atrapar mudo', 12277, True, 0.911), ('carro mudo', 27652, True, 0.379), ("pong' mudo", 20454, True, 0.927)] 5.3 s
+familia_muda cu_ZL 516225 [('atrapar mudo', 12277, True, 0.936), ('carro mudo', 25254, True, 0.279), ("pong' mudo", 23963, True, 0.893)] 5.2 s
+familia_muda cu_base 516226 [('atrapar mudo', 11674, True, 0.899), ('carro mudo', 28024, True, 0.408), ("pong' mudo", 16809, True, 0.94)] 4.8 s
+familia_muda cu_ZL 516226 [('atrapar mudo', 11674, True, 0.945), ('carro mudo', 16774, True, 0.382), ("pong' mudo", 19040, True, 0.948)] 3.9 s
+familia_muda cu_base 516227 [('atrapar mudo', 12025, True, 0.927), ('carro mudo', 23173, True, 0.379), ("pong' mudo", 15931, True, 0.941)] 4.5 s
+familia_muda cu_ZL 516227 [('atrapar mudo', 12025, True, 0.927), ('carro mudo', 17813, True, 0.335), ("pong' mudo", 15495, True, 0.961)] 4.3 s
+familia_muda cu_base 516228 [('atrapar mudo', 11944, True, 0.927), ('carro mudo', 20080, True, 0.368), ("pong' mudo", 16582, True, 0.962)] 4.1 s
+familia_muda cu_ZL 516228 [('atrapar mudo', 11944, True, 0.922), ('carro mudo', 22502, True, 0.411), ("pong' mudo", 16029, True, 0.977)] 4.4 s
+familia_muda cu_base 516229 [('atrapar mudo', 12475, True, 0.905), ('carro mudo', 27414, True, 0.423), ("pong' mudo", 28794, True, 0.957)] 5.0 s
+familia_muda cu_ZL 516229 [('atrapar mudo', 12475, True, 0.917), ('carro mudo', 24231, True, 0.34), ("pong' mudo", 19393, True, 0.919)] 4.7 s
+familia_muda cu_base 516230 [('atrapar mudo', 12097, True, 0.905), ('carro mudo', 21355, True, 0.321), ("pong' mudo", 16724, True, 0.974)] 4.4 s
+familia_muda cu_ZL 516230 [('atrapar mudo', 12097, True, 0.923), ('carro mudo', 35276, True, 0.375), ("pong' mudo", 18895, True, 0.907)] 6.0 s
+familia_muda cu_base 516231 [('atrapar mudo', 11971, True, 0.91), ('carro mudo', 20597, True, 0.392), ("pong' mudo", 15442, True, 0.967)] 4.3 s
+familia_muda cu_ZL 516231 [('atrapar mudo', 11971, True, 0.912), ('carro mudo', 20692, True, 0.353), ("pong' mudo", 18383, True, 0.96)] 4.4 s
+familia_muda cu_base 516232 [('atrapar mudo', 12304, True, 0.921), ('carro mudo', 22768, True, 0.362), ("pong' mudo", 19589, True, 0.967)] 5.8 s
+familia_muda cu_ZL 516232 [('atrapar mudo', 12304, True, 0.943), ('carro mudo', 23828, True, 0.289), ("pong' mudo", 15927, True, 0.944)] 4.8 s
+familia_muda cu_base 516233 [('atrapar mudo', 11836, True, 0.935), ('carro mudo', 28878, True, 0.38), ("pong' mudo", 15595, True, 0.971)] 5.6 s
+familia_muda cu_ZL 516233 [('atrapar mudo', 11836, True, 0.95), ('carro mudo', 26140, True, 0.278), ("pong' mudo", 15759, True, 0.966)] 4.8 s
+familia_muda cu_base 516234 [('atrapar mudo', 12331, True, 0.904), ('carro mudo', 21137, True, 0.367), ("pong' mudo", 17755, True, 0.951)] 4.6 s
+familia_muda cu_ZL 516234 [('atrapar mudo', 12331, True, 0.94), ('carro mudo', 15550, True, 0.389), ("pong' mudo", 15977, True, 0.978)] 4.0 s
+familia_muda cu_base 516235 [('atrapar mudo', 11971, True, 0.915), ('carro mudo', 20813, True, 0.351), ("pong' mudo", 28225, True, 0.958)] 4.8 s
+familia_muda cu_ZL 516235 [('atrapar mudo', 12313, True, 0.929), ('carro mudo', 15402, True, 0.378), ("pong' mudo", 17200, True, 0.96)] 4.0 s
+familia_muda cu_base 516236 [('atrapar mudo', 12727, True, 0.905), ('carro mudo', 24070, True, 0.369), ("pong' mudo", 19090, True, 0.958)] 4.5 s
+familia_muda cu_ZL 516236 [('atrapar mudo', 12727, True, 0.906), ('carro mudo', 23254, True, 0.415), ("pong' mudo", 22536, True, 0.939)] 4.8 s
+familia_muda cu_base 516237 [('atrapar mudo', 12655, True, 0.897), ('carro mudo', 33962, True, 0.321), ("pong' mudo", 15901, True, 0.945)] 6.3 s
+familia_muda cu_ZL 516237 [('atrapar mudo', 12655, True, 0.91), ('carro mudo', 16851, True, 0.268), ("pong' mudo", 16054, True, 0.944)] 4.0 s
+familia_muda cu_base 516238 [('atrapar mudo', 11602, True, 0.943), ('carro mudo', 23312, True, 0.388), ("pong' mudo", 17505, True, 0.93)] 4.5 s
+familia_muda cu_ZL 516238 [('atrapar mudo', 11602, True, 0.936), ('carro mudo', 15540, True, 0.226), ("pong' mudo", 19071, True, 0.947)] 3.9 s
+familia_muda cu_base 516239 [('atrapar mudo', 13294, True, 0.917), ('carro mudo', 25634, True, 0.325), ("pong' mudo", 23404, True, 0.969)] 5.2 s
+familia_muda cu_ZL 516239 [('atrapar mudo', 12043, True, 0.912), ('carro mudo', 29046, True, 0.378), ("pong' mudo", 19678, True, 0.96)] 5.5 s
+familia_muda cu_base 516240 [('atrapar mudo', 11953, True, 0.93), ('carro mudo', 27124, True, 0.407), ("pong' mudo", 15639, True, 0.988)] 4.8 s
+familia_muda cu_ZL 516240 [('atrapar mudo', 11953, True, 0.934), ('carro mudo', 17118, True, 0.24), ("pong' mudo", 17089, True, 0.947)] 4.3 s
+familia_muda cu_base 516241 [('atrapar mudo', 11683, True, 0.938), ('carro mudo', 23561, True, 0.321), ("pong' mudo", 15368, True, 0.971)] 5.0 s
+familia_muda cu_ZL 516241 [('atrapar mudo', 11683, True, 0.955), ('carro mudo', 22455, True, 0.296), ("pong' mudo", 18638, True, 0.95)] 4.8 s
+familia_muda cu_base 516242 [('atrapar mudo', 13519, True, 0.903), ('carro mudo', 21528, True, 0.371), ("pong' mudo", 15592, True, 0.989)] 4.5 s
+familia_muda cu_ZL 516242 [('atrapar mudo', 13519, True, 0.912), ('carro mudo', 28552, True, 0.484), ("pong' mudo", 16066, True, 0.977)] 5.0 s
+familia_muda cu_base 516243 [('atrapar mudo', 12124, True, 0.912), ('carro mudo', 20783, True, 0.352), ("pong' mudo", 16495, True, 0.978)] 4.4 s
+familia_muda cu_ZL 516243 [('atrapar mudo', 12124, True, 0.916), ('carro mudo', 21547, True, 0.383), ("pong' mudo", 16399, True, 0.978)] 4.4 s
+familia_muda cu_base 516244 [('atrapar mudo', 11917, True, 0.937), ('carro mudo', 24635, True, 0.426), ("pong' mudo", 17537, True, 0.981)] 4.8 s
+familia_muda cu_ZL 516244 [('atrapar mudo', 12097, True, 0.935), ('carro mudo', 21210, True, 0.398), ("pong' mudo", 15727, True, 0.971)] 4.6 s
+familia_muda cu_base 516245 [('atrapar mudo', 11638, True, 0.93), ('carro mudo', 23651, True, 0.359), ("pong' mudo", 15845, True, 0.96)] 4.4 s
+familia_muda cu_ZL 516245 [('atrapar mudo', 11638, True, 0.941), ('carro mudo', 28919, True, 0.312), ("pong' mudo", 23055, True, 0.972)] 5.0 s
+familia_muda cu_base 516246 [('atrapar mudo', 13402, True, 0.912), ('carro mudo', 24753, True, 0.416), ("pong' mudo", 16050, True, 0.978)] 4.5 s
+familia_muda cu_ZL 516246 [('atrapar mudo', 13402, True, 0.937), ('carro mudo', 32848, True, 0.359), ("pong' mudo", 16025, True, 0.908)] 5.1 s
+familia_muda cu_base 516247 [('atrapar mudo', 12277, True, 0.897), ('carro mudo', 23584, True, 0.407), ("pong' mudo", 15871, True, 0.967)] 5.1 s
+familia_muda cu_ZL 516247 [('atrapar mudo', 12277, True, 0.908), ('carro mudo', 27719, True, 0.384), ("pong' mudo", 15228, True, 0.978)] 5.6 s
+familia_muda cu_base 516248 [('atrapar mudo', 11773, True, 0.92), ('carro mudo', 19848, True, 0.299), ("pong' mudo", 18068, True, 0.96)] 4.7 s
+familia_muda cu_ZL 516248 [('atrapar mudo', 11773, True, 0.917), ('carro mudo', 27209, True, 0.432), ("pong' mudo", 16868, True, 0.935)] 4.7 s
+familia_muda cu_base 516249 [('atrapar mudo', 11476, True, 0.929), ('carro mudo', 26630, True, 0.409), ("pong' mudo", 28213, True, 0.842)] 5.7 s
+familia_muda cu_ZL 516249 [('atrapar mudo', 11476, True, 0.931), ('carro mudo', 18943, True, 0.363), ("pong' mudo", 15136, True, 0.978)] 4.5 s
+familia_muda cu_base 516250 [('atrapar mudo', 12142, True, 0.934), ('carro mudo', 25739, True, 0.431), ("pong' mudo", 20068, True, 0.941)] 5.4 s
+familia_muda cu_ZL 516250 [('atrapar mudo', 11521, True, 0.955), ('carro mudo', 32813, True, 0.453), ("pong' mudo", 24003, True, 0.961)] 5.8 s
+familia_muda cu_base 516251 [('atrapar mudo', 13051, True, 0.942), ('carro mudo', 21646, True, 0.369), ("pong' mudo", 16663, True, 0.948)] 4.2 s
+familia_muda cu_ZL 516251 [('atrapar mudo', 13051, True, 0.947), ('carro mudo', 18682, True, 0.335), ("pong' mudo", 20817, True, 0.975)] 4.1 s
+familia_muda cu_base 516252 [('atrapar mudo', 12016, True, 0.904), ('carro mudo', 24942, True, 0.341), ("pong' mudo", 16468, True, 0.973)] 5.5 s
+familia_muda cu_ZL 516252 [('atrapar mudo', 12718, True, 0.905), ('carro mudo', 33052, True, 0.307), ("pong' mudo", 18436, True, 0.951)] 5.2 s
+familia_muda cu_base 516253 [('atrapar mudo', 11962, True, 0.918), ('carro mudo', 23380, True, 0.375), ("pong' mudo", 16324, True, 0.973)] 5.1 s
+familia_muda cu_ZL 516253 [('atrapar mudo', 11962, True, 0.916), ('carro mudo', 15685, True, 0.395), ("pong' mudo", 16498, True, 0.977)] 4.1 s
+familia_muda cu_base 516254 [('atrapar mudo', 12979, True, 0.924), ('carro mudo', 32495, True, 0.371), ("pong' mudo", 16772, True, 0.92)] 5.5 s
+familia_muda cu_ZL 516254 [('atrapar mudo', 11881, True, 0.953), ('carro mudo', 26996, True, 0.419), ("pong' mudo", 22785, True, 0.923)] 5.8 s
+familia_muda cu_base 516255 [('atrapar mudo', 12466, True, 0.912), ('carro mudo', 37283, True, 0.492), ("pong' mudo", 17644, True, 0.955)] 5.5 s
+familia_muda cu_ZL 516255 [('atrapar mudo', 12466, True, 0.924), ('carro mudo', 24030, True, 0.429), ("pong' mudo", 15999, True, 0.967)] 5.1 s
+familia_muda cu_base 516256 [('atrapar mudo', 12016, True, 0.919), ('carro mudo', 24020, True, 0.415), ("pong' mudo", 20465, True, 0.945)] 5.6 s
+familia_muda cu_ZL 516256 [('atrapar mudo', 12016, True, 0.925), ('carro mudo', 20235, True, 0.363), ("pong' mudo", 20676, True, 0.948)] 4.0 s
+familia_muda cu_base 516257 [('atrapar mudo', 13024, True, 0.916), ('carro mudo', 41900, True, 0.337), ("pong' mudo", 18622, True, 0.956)] 3.8 s
+familia_muda cu_ZL 516257 [('atrapar mudo', 11935, True, 0.943), ('carro mudo', 22803, True, 0.385), ("pong' mudo", 15127, True, 0.984)] 5.2 s
+familia_muda cu_base 516258 [('atrapar mudo', 12061, True, 0.924), ('carro mudo', 23737, True, 0.4), ("pong' mudo", 15502, True, 0.962)] 3.5 s
+familia_muda cu_ZL 516258 [('atrapar mudo', 12061, True, 0.922), ('carro mudo', 21038, True, 0.425), ("pong' mudo", 16184, True, 0.967)] 2.9 s
+familia_muda cu_base 516259 [('atrapar mudo', 11791, True, 0.894), ('carro mudo', 24250, True, 0.382), ("pong' mudo", 25606, True, 0.952)] 3.2 s
+familia_muda cu_ZL 516259 [('atrapar mudo', 11791, True, 0.939), ('carro mudo', 32731, True, 0.375), ("pong' mudo", 19578, True, 0.972)] 4.2 s
+familia_muda cu_base 516260 [('atrapar mudo', 11656, True, 0.917), ('carro mudo', 21512, True, 0.376), ("pong' mudo", 16910, True, 0.97)] 2.7 s
+familia_muda cu_ZL 516260 [('atrapar mudo', 11656, True, 0.935), ('carro mudo', 21514, True, 0.312), ("pong' mudo", 15618, True, 0.973)] 3.2 s
+familia_muda cu_base 516261 [('atrapar mudo', 12133, True, 0.925), ('carro mudo', 31428, True, 0.374), ("pong' mudo", 18921, True, 0.965)] 3.8 s
+familia_muda cu_ZL 516261 [('atrapar mudo', 12133, True, 0.95), ('carro mudo', 25297, True, 0.252), ("pong' mudo", 20080, True, 0.938)] 3.2 s
+familia_muda cu_base 516262 [('atrapar mudo', 11710, True, 0.908), ('carro mudo', 22813, True, 0.371), ("pong' mudo", 16681, True, 0.965)] 2.6 s
+familia_muda cu_ZL 516262 [('atrapar mudo', 11710, True, 0.908), ('carro mudo', 20753, True, 0.372), ("pong' mudo", 17405, True, 0.97)] 2.6 s
+familia_muda cu_base 516263 [('atrapar mudo', 12961, True, 0.932), ('carro mudo', 24946, True, 0.323), ("pong' mudo", 19188, True, 0.956)] 2.9 s
+familia_muda cu_ZL 516263 [('atrapar mudo', 12961, True, 0.927), ('carro mudo', 23832, True, 0.321), ("pong' mudo", 21723, True, 0.959)] 4.0 s
+familia_muda cu_base 516264 [('atrapar mudo', 12628, True, 0.887), ('carro mudo', 22834, True, 0.384), ("pong' mudo", 16176, True, 0.972)] 2.0 s
+familia_muda cu_ZL 516264 [('atrapar mudo', 12628, True, 0.909), ('carro mudo', 35718, True, 0.465), ("pong' mudo", 20745, True, 0.969)] 2.5 s
+familia_muda cu_base 516265 [('atrapar mudo', 11539, True, 0.898), ('carro mudo', 22540, True, 0.31), ("pong' mudo", 34885, True, 0.966)] 2.3 s
+familia_muda cu_ZL 516265 [('atrapar mudo', 11539, True, 0.939), ('carro mudo', 24894, True, 0.368), ("pong' mudo", 17284, True, 0.962)] 2.0 s
+familia_muda cu_base 516266 [('atrapar mudo', 12637, True, 0.929), ('carro mudo', 20260, True, 0.321), ("pong' mudo", 18822, True, 0.945)] 2.0 s
+familia_muda cu_ZL 516266 [('atrapar mudo', 12637, True, 0.939), ('carro mudo', 18963, True, 0.335), ("pong' mudo", 20759, True, 0.957)] 1.8 s
+familia_muda cu_base 516267 [('atrapar mudo', 12331, True, 0.912), ('carro mudo', 24341, True, 0.394), ("pong' mudo", 16521, True, 0.98)] 2.4 s
+familia_muda cu_ZL 516267 [('atrapar mudo', 12331, True, 0.923), ('carro mudo', 26997, True, 0.423), ("pong' mudo", 16590, True, 0.95)] 3.2 s
+familia_muda cu_base 516268 [('atrapar mudo', 11863, True, 0.929), ('carro mudo', 26482, True, 0.287), ("pong' mudo", 20579, True, 0.975)] 2.5 s
+familia_muda cu_ZL 516268 [('atrapar mudo', 11863, True, 0.927), ('carro mudo', 25825, True, 0.342), ("pong' mudo", 20429, True, 0.979)] 2.0 s
+familia_muda cu_base 516269 [('atrapar mudo', 11764, True, 0.915), ('carro mudo', 23023, True, 0.306), ("pong' mudo", 16806, True, 0.962)] 1.9 s
+familia_muda cu_ZL 516269 [('atrapar mudo', 11764, True, 0.943), ('carro mudo', 36738, True, 0.304), ("pong' mudo", 20585, True, 0.952)] 2.0 s
+familia_muda cu_base 516270 [('atrapar mudo', 13654, True, 0.92), ('carro mudo', 20387, True, 0.339), ("pong' mudo", 19619, True, 0.921)] 1.6 s
+familia_muda cu_ZL 516270 [('atrapar mudo', 11323, True, 0.972), ('carro mudo', 26770, True, 0.386), ("pong' mudo", 17548, True, 0.908)] 2.1 s
+familia_muda cu_base 516271 [('atrapar mudo', 11467, True, 0.909), ('carro mudo', 22859, True, 0.364), ("pong' mudo", 22342, True, 0.917)] 1.9 s
+familia_muda cu_ZL 516271 [('atrapar mudo', 11467, True, 0.916), ('carro mudo', 16633, True, 0.395), ("pong' mudo", 18307, True, 0.959)] 2.8 s
+familia_muda cu_base 516272 [('atrapar mudo', 12547, True, 0.892), ('carro mudo', 18811, True, 0.374), ("pong' mudo", 21674, True, 0.949)] 3.5 s
+familia_muda cu_ZL 516272 [('atrapar mudo', 12547, True, 0.937), ('carro mudo', 17066, True, 0.308), ("pong' mudo", 21257, True, 0.961)] 3.7 s
+familia_muda cu_base 516273 [('atrapar mudo', 11323, True, 0.932), ('carro mudo', 19206, True, 0.355), ("pong' mudo", 20075, True, 0.953)] 3.3 s
+familia_muda cu_ZL 516273 [('atrapar mudo', 11323, True, 0.952), ('carro mudo', 19319, True, 0.381), ("pong' mudo", 16232, True, 0.972)] 3.6 s
+familia_muda cu_base 516274 [('atrapar mudo', 12142, True, 0.912), ('carro mudo', 26538, True, 0.379), ("pong' mudo", 17077, True, 0.918)] 4.5 s
+familia_muda cu_ZL 516274 [('atrapar mudo', 12142, True, 0.927), ('carro mudo', 29576, True, 0.318), ("pong' mudo", 26197, True, 0.94)] 3.1 s
+familia_muda cu_base 516275 [('atrapar mudo', 11566, True, 0.923), ('carro mudo', 21954, True, 0.33), ("pong' mudo", 17808, True, 0.955)] 2.6 s
+familia_muda cu_ZL 516275 [('atrapar mudo', 11566, True, 0.928), ('carro mudo', 25359, True, 0.348), ("pong' mudo", 27483, True, 0.893)] 2.9 s
+familia_muda cu_base 516276 [('atrapar mudo', 11476, True, 0.937), ('carro mudo', 23558, True, 0.388), ("pong' mudo", 16453, True, 0.942)] 2.6 s
+familia_muda cu_ZL 516276 [('atrapar mudo', 11476, True, 0.944), ('carro mudo', 15342, True, 0.383), ("pong' mudo", 21510, True, 0.956)] 2.2 s
+familia_muda cu_base 516277 [('atrapar mudo', 13888, True, 0.919), ('carro mudo', 23834, True, 0.316), ("pong' mudo", 35721, True, 0.948)] 3.3 s
+familia_muda cu_ZL 516277 [('atrapar mudo', 13942, True, 0.946), ('carro mudo', 27131, True, 0.267), ("pong' mudo", 26700, True, 0.933)] 3.0 s
+familia_muda cu_base 516278 [('atrapar mudo', 11737, True, 0.904), ('carro mudo', 39901, True, 0.423), ("pong' mudo", 16563, True, 0.983)] 3.4 s
+familia_muda cu_ZL 516278 [('atrapar mudo', 11737, True, 0.919), ('carro mudo', 24487, True, 0.298), ("pong' mudo", 18191, True, 0.939)] 2.8 s
+familia_muda cu_base 516279 [('atrapar mudo', 12376, True, 0.913), ('carro mudo', 37250, True, 0.351), ("pong' mudo", 15559, True, 0.972)] 4.4 s
+familia_muda cu_ZL 516279 [('atrapar mudo', 12376, True, 0.943), ('carro mudo', 25157, True, 0.379), ("pong' mudo", 16567, True, 0.953)] 2.7 s
+familia_muda cu_base 516280 [('atrapar mudo', 12358, True, 0.929), ('carro mudo', 22127, True, 0.363), ("pong' mudo", 36174, True, 0.956)] 2.9 s
+familia_muda cu_ZL 516280 [('atrapar mudo', 12358, True, 0.927), ('carro mudo', 19508, True, 0.372), ("pong' mudo", 21012, True, 0.957)] 2.6 s
+familia_muda cu_base 516281 [('atrapar mudo', 11548, True, 0.906), ('carro mudo', 26695, True, 0.308), ("pong' mudo", 15358, True, 0.965)] 3.2 s
+familia_muda cu_ZL 516281 [('atrapar mudo', 11548, True, 0.918), ('carro mudo', 29358, True, 0.43), ("pong' mudo", 15728, True, 0.932)] 3.3 s
+familia_muda cu_base 516282 [('atrapar mudo', 13222, True, 0.937), ('carro mudo', 32678, True, 0.436), ("pong' mudo", 17544, True, 0.928)] 4.9 s
+familia_muda cu_ZL 516282 [('atrapar mudo', 12844, True, 0.947), ('carro mudo', 28436, True, 0.327), ("pong' mudo", 15593, True, 0.953)] 6.7 s
+familia_muda cu_base 516283 [('atrapar mudo', 12277, True, 0.924), ('carro mudo', 25255, True, 0.411), ("pong' mudo", 16121, True, 0.961)] 5.5 s
+familia_muda cu_ZL 516283 [('atrapar mudo', 12277, True, 0.948), ('carro mudo', 19423, True, 0.424), ("pong' mudo", 18516, True, 0.958)] 4.6 s
+familia_muda cu_base 516284 [('atrapar mudo', 11647, True, 0.927), ('carro mudo', 23290, True, 0.421), ("pong' mudo", 19581, True, 0.961)] 4.2 s
+familia_muda cu_ZL 516284 [('atrapar mudo', 11647, True, 0.944), ('carro mudo', 21280, True, 0.393), ("pong' mudo", 20232, True, 0.947)] 2.7 s
+familia_muda cu_base 516285 [('atrapar mudo', 13762, True, 0.938), ('carro mudo', 26646, True, 0.433), ("pong' mudo", 21910, True, 0.963)] 2.8 s
+familia_muda cu_ZL 516285 [('atrapar mudo', 11962, True, 0.938), ('carro mudo', 23838, True, 0.427), ("pong' mudo", 16896, True, 0.974)] 4.4 s
+familia_muda cu_base 516286 [('atrapar mudo', 12295, True, 0.93), ('carro mudo', 24211, True, 0.409), ("pong' mudo", 16262, True, 0.96)] 4.4 s
+familia_muda cu_ZL 516286 [('atrapar mudo', 12079, True, 0.954), ('carro mudo', 24903, True, 0.361), ("pong' mudo", 15489, True, 0.949)] 4.7 s
+familia_muda cu_base 516287 [('atrapar mudo', 12304, True, 0.93), ('carro mudo', 23067, True, 0.377), ("pong' mudo", 18568, True, 0.961)] 3.9 s
+familia_muda cu_ZL 516287 [('atrapar mudo', 12304, True, 0.932), ('carro mudo', 21939, True, 0.399), ("pong' mudo", 15580, True, 0.961)] 1.8 s
+familia_muda cu_base 516288 [('atrapar mudo', 12484, True, 0.915), ('carro mudo', 19815, True, 0.33), ("pong' mudo", 16232, True, 0.968)] 2.2 s
+familia_muda cu_ZL 516288 [('atrapar mudo', 12484, True, 0.923), ('carro mudo', 31873, True, 0.361), ("pong' mudo", 19086, True, 0.953)] 3.7 s
+familia_muda cu_base 516289 [('atrapar mudo', 11323, True, 0.932), ('carro mudo', 22796, True, 0.362), ("pong' mudo", 21430, True, 0.94)] 4.6 s
+familia_muda cu_ZL 516289 [('atrapar mudo', 11323, True, 0.956), ('carro mudo', 37487, True, 0.402), ("pong' mudo", 18277, True, 0.961)] 5.4 s
+familia_muda cu_base 516290 [('atrapar mudo', 11683, True, 0.931), ('carro mudo', 25657, True, 0.377), ("pong' mudo", 15875, True, 0.951)] 4.6 s
+familia_muda cu_ZL 516290 [('atrapar mudo', 11683, True, 0.935), ('carro mudo', 23050, True, 0.389), ("pong' mudo", 15283, True, 0.983)] 4.1 s
+familia_muda cu_base 516291 [('atrapar mudo', 14896, True, 0.934), ('carro mudo', 25060, True, 0.371), ("pong' mudo", 30226, True, 0.969)] 4.8 s
+familia_muda cu_ZL 516291 [('atrapar mudo', 11863, True, 0.959), ('carro mudo', 29430, True, 0.288), ("pong' mudo", 22604, True, 0.949)] 4.7 s
+familia_muda cu_base 516292 [('atrapar mudo', 13015, True, 0.938), ('carro mudo', 44493, True, 0.385), ("pong' mudo", 26392, True, 0.973)] 8.1 s
+familia_muda cu_ZL 516292 [('atrapar mudo', 11665, True, 0.961), ('carro mudo', 33445, True, 0.359), ("pong' mudo", 16274, True, 0.949)] 5.0 s
+familia_muda cu_base 516293 [('atrapar mudo', 11872, True, 0.895), ('carro mudo', 24936, True, 0.387), ("pong' mudo", 20073, True, 0.958)] 5.4 s
+familia_muda cu_ZL 516293 [('atrapar mudo', 11872, True, 0.894), ('carro mudo', 21980, True, 0.396), ("pong' mudo", 25036, True, 0.929)] 4.8 s
+familia_muda cu_base 516294 [('atrapar mudo', 11485, True, 0.901), ('carro mudo', 25512, True, 0.35), ("pong' mudo", 16148, True, 0.96)] 5.1 s
+familia_muda cu_ZL 516294 [('atrapar mudo', 11485, True, 0.92), ('carro mudo', 27091, True, 0.372), ("pong' mudo", 18707, True, 0.935)] 4.8 s
+familia_muda cu_base 516295 [('atrapar mudo', 11818, True, 0.92), ('carro mudo', 40964, True, 0.343), ("pong' mudo", 36994, True, 0.962)] 6.6 s
+familia_muda cu_ZL 516295 [('atrapar mudo', 11818, True, 0.924), ('carro mudo', 20088, True, 0.38), ("pong' mudo", 25927, True, 0.92)] 4.1 s
+familia_muda cu_base 516296 [('atrapar mudo', 12574, True, 0.926), ('carro mudo', 19984, True, 0.372), ("pong' mudo", 17892, True, 0.929)] 4.5 s
+familia_muda cu_ZL 516296 [('atrapar mudo', 12331, True, 0.949), ('carro mudo', 15310, True, 0.395), ("pong' mudo", 18134, True, 0.98)] 4.0 s
+familia_muda cu_base 516297 [('atrapar mudo', 12484, True, 0.924), ('carro mudo', 21036, True, 0.324), ("pong' mudo", 17083, True, 0.951)] 5.0 s
+familia_muda cu_ZL 516297 [('atrapar mudo', 12484, True, 0.929), ('carro mudo', 30436, True, 0.334), ("pong' mudo", 18575, True, 0.955)] 4.8 s
+familia_muda cu_base 516298 [('atrapar mudo', 12817, True, 0.925), ('carro mudo', 26313, True, 0.373), ("pong' mudo", 18809, True, 0.947)] 5.8 s
+familia_muda cu_ZL 516298 [('atrapar mudo', 12817, True, 0.925), ('carro mudo', 21423, True, 0.345), ("pong' mudo", 15874, True, 0.972)] 5.0 s
+familia_muda cu_base 516299 [('atrapar mudo', 12682, True, 0.895), ('carro mudo', 17473, True, 0.238), ("pong' mudo", 22649, True, 0.972)] 4.6 s
+familia_muda cu_ZL 516299 [('atrapar mudo', 12682, True, 0.894), ('carro mudo', 22200, True, 0.423), ("pong' mudo", 18134, True, 0.943)] 4.8 s
+familia_muda cu_base 516300 [('atrapar mudo', 12583, True, 0.913), ('carro mudo', 22527, True, 0.323), ("pong' mudo", 17769, True, 0.925)] 4.7 s
+familia_muda cu_ZL 516300 [('atrapar mudo', 11908, True, 0.927), ('carro mudo', 21655, True, 0.368), ("pong' mudo", 23133, True, 0.973)] 4.1 s
+familia_muda cu_base 516301 [('atrapar mudo', 12430, True, 0.904), ('carro mudo', 26798, True, 0.474), ("pong' mudo", 16779, True, 0.944)] 4.4 s
+familia_muda cu_ZL 516301 [('atrapar mudo', 12430, True, 0.907), ('carro mudo', 20931, True, 0.313), ("pong' mudo", 17761, True, 0.913)] 4.6 s
+familia_muda cu_base 516302 [('atrapar mudo', 13150, True, 0.916), ('carro mudo', 30014, True, 0.444), ("pong' mudo", 16827, True, 0.948)] 4.7 s
+familia_muda cu_ZL 516302 [('atrapar mudo', 13150, True, 0.912), ('carro mudo', 22667, True, 0.422), ("pong' mudo", 16347, True, 0.932)] 5.0 s
+familia_muda cu_base 516303 [('atrapar mudo', 11665, True, 0.92), ('carro mudo', 26614, True, 0.417), ("pong' mudo", 19698, True, 0.969)] 4.8 s
+familia_muda cu_ZL 516303 [('atrapar mudo', 11665, True, 0.92), ('carro mudo', 22094, True, 0.396), ("pong' mudo", 16223, True, 0.953)] 3.9 s
+familia_muda cu_base 516304 [('atrapar mudo', 12124, True, 0.923), ('carro mudo', 23875, True, 0.349), ("pong' mudo", 19610, True, 0.951)] 5.4 s
+familia_muda cu_ZL 516304 [('atrapar mudo', 12124, True, 0.949), ('carro mudo', 26785, True, 0.455), ("pong' mudo", 21000, True, 0.955)] 5.6 s
+familia_muda cu_base 516305 [('atrapar mudo', 12709, True, 0.91), ('carro mudo', 21135, True, 0.372), ("pong' mudo", 16665, True, 0.957)] 4.8 s
+familia_muda cu_ZL 516305 [('atrapar mudo', 12709, True, 0.925), ('carro mudo', 16340, True, 0.368), ("pong' mudo", 16709, True, 0.941)] 4.1 s
+familia_muda cu_base 516306 [('atrapar mudo', 11638, True, 0.937), ('carro mudo', 21975, True, 0.429), ("pong' mudo", 17115, True, 0.934)] 4.5 s
+familia_muda cu_ZL 516306 [('atrapar mudo', 11638, True, 0.957), ('carro mudo', 29339, True, 0.326), ("pong' mudo", 17339, True, 0.953)] 5.2 s
+familia_muda cu_base 516307 [('atrapar mudo', 12547, True, 0.879), ('carro mudo', 20431, True, 0.388), ("pong' mudo", 19706, True, 0.978)] 4.9 s
+familia_muda cu_ZL 516307 [('atrapar mudo', 12547, True, 0.91), ('carro mudo', 20231, True, 0.341), ("pong' mudo", 17312, True, 0.937)] 5.1 s
+familia_muda cu_base 516308 [('atrapar mudo', 12916, True, 0.898), ('carro mudo', 27844, True, 0.419), ("pong' mudo", 17632, True, 0.959)] 5.6 s
+familia_muda cu_ZL 516308 [('atrapar mudo', 12916, True, 0.919), ('carro mudo', 20149, True, 0.38), ("pong' mudo", 22569, True, 0.946)] 5.2 s
+familia_muda cu_base 516309 [('atrapar mudo', 12250, True, 0.926), ('carro mudo', 21057, True, 0.31), ("pong' mudo", 17782, True, 0.951)] 6.2 s
+familia_muda cu_ZL 516309 [('atrapar mudo', 11791, True, 0.921), ('carro mudo', 15244, True, 0.369), ("pong' mudo", 22533, True, 0.944)] 4.8 s
+familia_muda cu_base 516310 [('atrapar mudo', 11656, True, 0.913), ('carro mudo', 24627, True, 0.403), ("pong' mudo", 16105, True, 0.972)] 4.5 s
+familia_muda cu_ZL 516310 [('atrapar mudo', 11656, True, 0.911), ('carro mudo', 15610, True, 0.319), ("pong' mudo", 16409, True, 0.984)] 4.0 s
+familia_muda cu_base 516311 [('atrapar mudo', 14104, True, 0.909), ('carro mudo', 24929, True, 0.41), ("pong' mudo", 16632, True, 0.95)] 6.2 s
+familia_muda cu_ZL 516311 [('atrapar mudo', 14104, True, 0.934), ('carro mudo', 24336, True, 0.347), ("pong' mudo", 21262, True, 0.966)] 6.1 s
+familia_muda cu_base 516312 [('atrapar mudo', 11395, True, 0.935), ('carro mudo', 26062, True, 0.338), ("pong' mudo", 17007, True, 0.972)] 6.8 s
+familia_muda cu_ZL 516312 [('atrapar mudo', 11395, True, 0.958), ('carro mudo', 27301, True, 0.345), ("pong' mudo", 17077, True, 0.974)] 5.8 s
+familia_muda cu_base 516313 [('atrapar mudo', 12727, True, 0.88), ('carro mudo', 18942, True, 0.365), ("pong' mudo", 17215, True, 0.923)] 4.6 s
+familia_muda cu_ZL 516313 [('atrapar mudo', 12727, True, 0.883), ('carro mudo', 19697, True, 0.395), ("pong' mudo", 21941, True, 0.93)] 3.4 s
+familia_muda cu_base 516314 [('atrapar mudo', 12916, True, 0.909), ('carro mudo', 26479, True, 0.358), ("pong' mudo", 17963, True, 0.971)] 4.5 s
+familia_muda cu_ZL 516314 [('atrapar mudo', 12727, True, 0.923), ('carro mudo', 18151, True, 0.38), ("pong' mudo", 15496, True, 0.973)] 4.7 s
+familia_muda cu_base 516315 [('atrapar mudo', 11908, True, 0.93), ('carro mudo', 23328, True, 0.409), ("pong' mudo", 15726, True, 0.978)] 5.4 s
+familia_muda cu_ZL 516315 [('atrapar mudo', 11908, True, 0.926), ('carro mudo', 20798, True, 0.414), ("pong' mudo", 15472, True, 0.983)] 4.3 s
+familia_muda cu_base 516316 [('atrapar mudo', 12457, True, 0.905), ('carro mudo', 26186, True, 0.362), ("pong' mudo", 16436, True, 0.947)] 6.2 s
+familia_muda cu_ZL 516316 [('atrapar mudo', 12457, True, 0.902), ('carro mudo', 21917, True, 0.42), ("pong' mudo", 17563, True, 0.964)] 5.1 s
+familia_muda cu_base 516317 [('atrapar mudo', 12385, True, 0.916), ('carro mudo', 22719, True, 0.316), ("pong' mudo", 25437, True, 0.935)] 6.3 s
+familia_muda cu_ZL 516317 [('atrapar mudo', 12511, True, 0.908), ('carro mudo', 28771, True, 0.455), ("pong' mudo", 21173, True, 0.979)] 5.3 s
+familia_muda cu_base 516318 [('atrapar mudo', 12259, True, 0.898), ('carro mudo', 36125, True, 0.478), ("pong' mudo", 15608, True, 0.984)] 6.2 s
+familia_muda cu_ZL 516318 [('atrapar mudo', 12259, True, 0.921), ('carro mudo', 27222, True, 0.439), ("pong' mudo", 15709, True, 0.967)] 6.1 s
+familia_muda cu_base 516319 [('atrapar mudo', 11701, True, 0.918), ('carro mudo', 20842, True, 0.332), ("pong' mudo", 21557, True, 0.955)] 5.0 s
+familia_muda cu_ZL 516319 [('atrapar mudo', 11701, True, 0.946), ('carro mudo', 15778, True, 0.366), ("pong' mudo", 25195, True, 0.978)] 3.9 s
+familia_muda cu_base 516320 [('atrapar mudo', 13303, True, 0.89), ('carro mudo', 38258, True, 0.367), ("pong' mudo", 15478, True, 0.968)] 6.3 s
+familia_muda cu_ZL 516320 [('atrapar mudo', 13303, True, 0.902), ('carro mudo', 24303, True, 0.264), ("pong' mudo", 16910, True, 0.974)] 4.7 s
+familia_muda cu_base 516321 [('atrapar mudo', 12484, True, 0.901), ('carro mudo', 28046, True, 0.341), ("pong' mudo", 15516, True, 0.983)] 5.5 s
+familia_muda cu_ZL 516321 [('atrapar mudo', 12484, True, 0.911), ('carro mudo', 16513, True, 0.37), ("pong' mudo", 15846, True, 0.961)] 3.9 s
+familia_muda cu_base 516322 [('atrapar mudo', 11854, True, 0.874), ('carro mudo', 23410, True, 0.368), ("pong' mudo", 21537, True, 0.977)] 5.1 s
+familia_muda cu_ZL 516322 [('atrapar mudo', 11854, True, 0.902), ('carro mudo', 29307, True, 0.402), ("pong' mudo", 18277, True, 0.95)] 5.3 s
+familia_muda cu_base 516323 [('atrapar mudo', 12079, True, 0.892), ('carro mudo', 35105, True, 0.396), ("pong' mudo", 15740, True, 0.978)] 6.0 s
+familia_muda cu_ZL 516323 [('atrapar mudo', 12079, True, 0.882), ('carro mudo', 25169, True, 0.346), ("pong' mudo", 18821, True, 0.957)] 4.3 s
+familia_muda cu_base 516324 [('atrapar mudo', 12169, True, 0.908), ('carro mudo', 28766, True, 0.363), ("pong' mudo", 17507, True, 0.935)] 5.5 s
+familia_muda cu_ZL 516324 [('atrapar mudo', 12169, True, 0.93), ('carro mudo', 28673, True, 0.465), ("pong' mudo", 17291, True, 0.94)] 5.1 s
+familia_muda cu_base 516325 [('atrapar mudo', 12718, True, 0.902), ('carro mudo', 35710, True, 0.378), ("pong' mudo", 21162, True, 0.921)] 5.9 s
+familia_muda cu_ZL 516325 [('atrapar mudo', 12421, True, 0.896), ('carro mudo', 19495, True, 0.407), ("pong' mudo", 15551, True, 0.978)] 4.1 s
+familia_muda cu_base 516326 [('atrapar mudo', 11629, True, 0.909), ('carro mudo', 24044, True, 0.368), ("pong' mudo", 55896, True, 0.831)] 7.4 s
+familia_muda cu_ZL 516326 [('atrapar mudo', 11629, True, 0.942), ('carro mudo', 32091, True, 0.299), ("pong' mudo", 19261, True, 0.973)] 5.9 s
+familia_muda cu_base 516327 [('atrapar mudo', 12538, True, 0.925), ('carro mudo', 20353, True, 0.333), ("pong' mudo", 16543, True, 0.956)] 5.1 s
+familia_muda cu_ZL 516327 [('atrapar mudo', 11755, True, 0.94), ('carro mudo', 15252, True, 0.393), ("pong' mudo", 17568, True, 0.966)] 4.5 s
+familia_muda cu_base 516328 [('atrapar mudo', 12277, True, 0.903), ('carro mudo', 23056, True, 0.394), ("pong' mudo", 16030, True, 0.989)] 5.4 s
+familia_muda cu_ZL 516328 [('atrapar mudo', 12277, True, 0.904), ('carro mudo', 29367, True, 0.305), ("pong' mudo", 39237, True, 0.937)] 6.3 s
+familia_muda cu_base 516329 [('atrapar mudo', 12187, True, 0.888), ('carro mudo', 24998, True, 0.345), ("pong' mudo", 15746, True, 0.973)] 5.9 s
+familia_muda cu_ZL 516329 [('atrapar mudo', 12187, True, 0.888), ('carro mudo', 18051, True, 0.28), ("pong' mudo", 15928, True, 0.988)] 5.3 s
+familia_muda cu_base 516330 [('atrapar mudo', 11494, True, 0.933), ('carro mudo', 45831, True, 0.516), ("pong' mudo", 20044, True, 0.922)] 7.0 s
+familia_muda cu_ZL 516330 [('atrapar mudo', 11494, True, 0.956), ('carro mudo', 16640, True, 0.325), ("pong' mudo", 16043, True, 0.944)] 4.9 s
+familia_muda cu_base 516331 [('atrapar mudo', 12799, True, 0.892), ('carro mudo', 26583, True, 0.407), ("pong' mudo", 32308, True, 0.898)] 6.1 s
+familia_muda cu_ZL 516331 [('atrapar mudo', 12799, True, 0.89), ('carro mudo', 18683, True, 0.374), ("pong' mudo", 22107, True, 0.96)] 5.1 s
+familia_muda cu_base 516332 [('atrapar mudo', 11449, True, 0.921), ('carro mudo', 27661, True, 0.345), ("pong' mudo", 19439, True, 0.967)] 6.5 s
+familia_muda cu_ZL 516332 [('atrapar mudo', 11449, True, 0.952), ('carro mudo', 27273, True, 0.364), ("pong' mudo", 23262, True, 0.961)] 6.5 s
+familia_muda cu_base 516333 [('atrapar mudo', 12673, True, 0.904), ('carro mudo', 22385, True, 0.33), ("pong' mudo", 24154, True, 0.953)] 5.8 s
+familia_muda cu_ZL 516333 [('atrapar mudo', 12673, True, 0.94), ('carro mudo', 25943, True, 0.398), ("pong' mudo", 22029, True, 0.919)] 5.9 s
+familia_muda cu_base 516334 [('atrapar mudo', 11710, True, 0.903), ('carro mudo', 30134, True, 0.491), ("pong' mudo", 16998, True, 0.973)] 5.4 s
+familia_muda cu_ZL 516334 [('atrapar mudo', 11710, True, 0.932), ('carro mudo', 24234, True, 0.4), ("pong' mudo", 16565, True, 0.955)] 4.8 s
+familia_muda cu_base 516335 [('atrapar mudo', 11584, True, 0.919), ('carro mudo', 19985, True, 0.303), ("pong' mudo", 21994, True, 0.962)] 4.8 s
+familia_muda cu_ZL 516335 [('atrapar mudo', 11584, True, 0.911), ('carro mudo', 15459, True, 0.368), ("pong' mudo", 34293, True, 0.914)] 4.1 s
+familia_muda cu_base 516336 [('atrapar mudo', 11395, True, 0.924), ('carro mudo', 29427, True, 0.378), ("pong' mudo", 20684, True, 0.974)] 6.1 s
+familia_muda cu_ZL 516336 [('atrapar mudo', 11395, True, 0.938), ('carro mudo', 18020, True, 0.335), ("pong' mudo", 22620, True, 0.949)] 4.0 s
+familia_muda cu_base 516337 [('atrapar mudo', 12637, True, 0.907), ('carro mudo', 24214, True, 0.354), ("pong' mudo", 36510, True, 0.952)] 6.0 s
+familia_muda cu_ZL 516337 [('atrapar mudo', 12637, True, 0.924), ('carro mudo', 19318, True, 0.456), ("pong' mudo", 18274, True, 0.929)] 5.3 s
+familia_muda cu_base 516338 [('atrapar mudo', 12430, True, 0.911), ('carro mudo', 35553, True, 0.418), ("pong' mudo", 16517, True, 0.971)] 6.6 s
+familia_muda cu_ZL 516338 [('atrapar mudo', 12430, True, 0.927), ('carro mudo', 27761, True, 0.378), ("pong' mudo", 24463, True, 0.945)] 6.4 s
+familia_muda cu_base 516339 [('atrapar mudo', 11836, True, 0.91), ('carro mudo', 21768, True, 0.348), ("pong' mudo", 15800, True, 0.966)] 5.5 s
+familia_muda cu_ZL 516339 [('atrapar mudo', 11836, True, 0.939), ('carro mudo', 21044, True, 0.377), ("pong' mudo", 16230, True, 0.931)] 4.5 s
+familia_muda cu_base 516340 [('atrapar mudo', 11611, True, 0.915), ('carro mudo', 27536, True, 0.402), ("pong' mudo", 18118, True, 0.96)] 5.1 s
+familia_muda cu_ZL 516340 [('atrapar mudo', 11611, True, 0.932), ('carro mudo', 19618, True, 0.408), ("pong' mudo", 16017, True, 0.955)] 3.8 s
+familia_muda cu_base 516341 [('atrapar mudo', 12682, True, 0.923), ('carro mudo', 20298, True, 0.348), ("pong' mudo", 25502, True, 0.953)] 4.0 s
+familia_muda cu_ZL 516341 [('atrapar mudo', 12682, True, 0.925), ('carro mudo', 16054, True, 0.329), ("pong' mudo", 23649, True, 0.973)] 5.0 s
+familia_muda cu_base 516342 [('atrapar mudo', 11773, True, 0.915), ('carro mudo', 20317, True, 0.289), ("pong' mudo", 17523, True, 0.972)] 7.0 s
+familia_muda cu_ZL 516342 [('atrapar mudo', 11773, True, 0.916), ('carro mudo', 24403, True, 0.403), ("pong' mudo", 42963, True, 0.95)] 7.8 s
+familia_muda cu_base 516343 [('atrapar mudo', 11548, True, 0.906), ('carro mudo', 24025, True, 0.372), ("pong' mudo", 15819, True, 0.962)] 6.9 s
+familia_muda cu_ZL 516343 [('atrapar mudo', 11548, True, 0.913), ('carro mudo', 35907, True, 0.412), ("pong' mudo", 29171, True, 0.932)] 9.2 s
+familia_muda cu_base 516344 [('atrapar mudo', 11935, True, 0.91), ('carro mudo', 25551, True, 0.411), ("pong' mudo", 22201, True, 0.957)] 6.8 s
+familia_muda cu_ZL 516344 [('atrapar mudo', 11935, True, 0.96), ('carro mudo', 26320, True, 0.328), ("pong' mudo", 20642, True, 0.93)] 7.0 s
+familia_muda cu_base 516345 [('atrapar mudo', 12826, True, 0.905), ('carro mudo', 20877, True, 0.35), ("pong' mudo", 15540, True, 0.951)] 6.5 s
+familia_muda cu_ZL 516345 [('atrapar mudo', 12214, True, 0.92), ('carro mudo', 20848, True, 0.426), ("pong' mudo", 19766, True, 0.93)] 6.4 s
+familia_muda cu_base 516346 [('atrapar mudo', 12385, True, 0.91), ('carro mudo', 39184, True, 0.439), ("pong' mudo", 15624, True, 0.977)] 8.1 s
+familia_muda cu_ZL 516346 [('atrapar mudo', 12385, True, 0.901), ('carro mudo', 20296, True, 0.389), ("pong' mudo", 16956, True, 0.962)] 6.9 s
+familia_muda cu_base 516347 [('atrapar mudo', 11683, True, 0.941), ('carro mudo', 37315, True, 0.44), ("pong' mudo", 15662, True, 0.971)] 8.6 s
+familia_muda cu_ZL 516347 [('atrapar mudo', 11683, True, 0.955), ('carro mudo', 32407, True, 0.352), ("pong' mudo", 15698, True, 0.971)] 7.1 s
+familia_muda cu_base 516348 [('atrapar mudo', 11935, True, 0.916), ('carro mudo', 21667, True, 0.356), ("pong' mudo", 15834, True, 0.966)] 5.7 s
+familia_muda cu_ZL 516348 [('atrapar mudo', 11935, True, 0.92), ('carro mudo', 21388, True, 0.329), ("pong' mudo", 41269, True, 0.947)] 6.0 s
+familia_muda cu_base 516349 [('atrapar mudo', 11539, True, 0.936), ('carro mudo', 25280, True, 0.385), ("pong' mudo", 17223, True, 0.969)] 5.7 s
+familia_muda cu_ZL 516349 [('atrapar mudo', 11539, True, 0.944), ('carro mudo', 21400, True, 0.416), ("pong' mudo", 21109, True, 0.943)] 5.3 s
+familia_muda cu_base 516350 [('atrapar mudo', 11890, True, 0.927), ('carro mudo', 31700, True, 0.407), ("pong' mudo", 15948, True, 0.955)] 6.2 s
+familia_muda cu_ZL 516350 [('atrapar mudo', 11890, True, 0.924), ('carro mudo', 22227, True, 0.407), ("pong' mudo", 16298, True, 0.972)] 3.1 s
+familia_muda cu_base 516351 [('atrapar mudo', 11953, True, 0.931), ('carro mudo', 24843, True, 0.403), ("pong' mudo", 48292, True, 0.928)] 3.1 s
+familia_muda cu_ZL 516351 [('atrapar mudo', 11953, True, 0.936), ('carro mudo', 21622, True, 0.392), ("pong' mudo", 15983, True, 0.958)] 2.5 s
+familia_muda cu_base 516352 [('atrapar mudo', 12826, True, 0.915), ('carro mudo', 22429, True, 0.392), ("pong' mudo", 22370, True, 0.946)] 2.1 s
+familia_muda cu_ZL 516352 [('atrapar mudo', 12826, True, 0.921), ('carro mudo', 15237, True, 0.442), ("pong' mudo", 20565, True, 0.968)] 1.5 s
+familia_muda cu_base 516353 [('atrapar mudo', 11944, True, 0.917), ('carro mudo', 22193, True, 0.373), ("pong' mudo", 19200, True, 0.954)] 1.9 s
+familia_muda cu_ZL 516353 [('atrapar mudo', 11944, True, 0.931), ('carro mudo', 30151, True, 0.416), ("pong' mudo", 15804, True, 0.972)] 2.3 s
+familia_muda cu_base 516354 [('atrapar mudo', 12124, True, 0.914), ('carro mudo', 25053, True, 0.408), ("pong' mudo", 16049, True, 0.967)] 2.1 s
+familia_muda cu_ZL 516354 [('atrapar mudo', 12124, True, 0.947), ('carro mudo', 17793, True, 0.354), ("pong' mudo", 19424, True, 0.956)] 1.8 s
+familia_muda cu_base 516355 [('atrapar mudo', 11287, True, 0.906), ('carro mudo', 21454, True, 0.36), ("pong' mudo", 15640, True, 0.972)] 1.9 s
+familia_muda cu_ZL 516355 [('atrapar mudo', 11287, True, 0.899), ('carro mudo', 21629, True, 0.315), ("pong' mudo", 17194, True, 0.947)] 2.1 s
+familia_muda cu_base 516356 [('atrapar mudo', 12205, True, 0.932), ('carro mudo', 27472, True, 0.302), ("pong' mudo", 16426, True, 0.96)] 2.4 s
+familia_muda cu_ZL 516356 [('atrapar mudo', 12070, True, 0.949), ('carro mudo', 15334, True, 0.417), ("pong' mudo", 17501, True, 0.98)] 1.5 s
+familia_muda cu_base 516357 [('atrapar mudo', 11665, True, 0.926), ('carro mudo', 25887, True, 0.36), ("pong' mudo", 17262, True, 0.942)] 2.1 s
+familia_muda cu_ZL 516357 [('atrapar mudo', 11665, True, 0.953), ('carro mudo', 24649, True, 0.269), ("pong' mudo", 17695, True, 0.961)] 2.2 s
+familia_muda cu_base 516358 [('atrapar mudo', 11458, True, 0.918), ('carro mudo', 24455, True, 0.367), ("pong' mudo", 16752, True, 0.927)] 2.8 s
+familia_muda cu_ZL 516358 [('atrapar mudo', 11458, True, 0.943), ('carro mudo', 28155, True, 0.344), ("pong' mudo", 16391, True, 0.949)] 3.1 s
+familia_muda cu_base 516359 [('atrapar mudo', 11809, True, 0.915), ('carro mudo', 20431, True, 0.39), ("pong' mudo", 15701, True, 0.953)] 2.5 s
+familia_muda cu_ZL 516359 [('atrapar mudo', 11809, True, 0.928), ('carro mudo', 25518, True, 0.368), ("pong' mudo", 21726, True, 0.975)] 3.0 s
