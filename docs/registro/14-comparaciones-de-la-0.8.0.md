@@ -125,6 +125,7 @@ En Acrobot tardan más de 130 pasos al final 46 vidas con la 0.7.0 y 47 con la 0
 Por la regla 9 son daños: la pérdida está demostrada y llega al 10 % del valor, o hace crecer la mitad lo que falla. No tocan las medidas que se habían protegido antes de medir.
 
 - **Pong, cuando la dificultad sube.** La energía al final baja de −0.33 a −2.75. Por debajo de −5 terminan 8 vidas con la 0.7.0 y 23 con la 0.8.0; por debajo de −20, 0 y 9. El nivel al que llega no cambia, y con dificultad fija gana. Por dentro, en esas mismas vidas, acierta 0.768 por pelota en la subida con la 0.7.0 y 0.761 con la 0.8.0 (−0.007 [−0.013, −0.001]). Bajan de −1 de energía 157 y 175 vidas, y de esas no vuelven a 0 8 y 12.
+  **Corrección, 2027-01-01.** Con 900 vidas nuevas por red, sin elegir el mundo por su resultado, este daño no se demuestra: energía −1.17 con la 0.7.0 y −1.46 con la 0.8.0, −0.29 [−1.00, 0.42]; aciertos por pelota 0.766 y 0.764, −0.002 [−0.005, 0.001]; por debajo de −5, 54 y 68 de 900. Estos son los tamaños que valen ([6.48](06c-resultados-6.36-a-6.43.md#648-la-080-saber-que-sabe)).
 - **Lo aprendido ayuda menos en un juego igual con otras líneas.** Esquivar, después de haber vivido Esquivar en otras líneas: en los primeros 100 intentos acierta 0.940 con la 0.7.0 y 0.901 con la 0.8.0. Lo que falla crece 63 %.
 
 ## Todo lo que pierde de forma demostrada
