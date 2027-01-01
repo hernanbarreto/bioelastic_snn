@@ -48,5 +48,7 @@
  "no_se_afirma": "nada sobre una batería de verdad: no hay desgaste, ni límite de ofertas, ni efecto sobre el precio, y los cinco mercados son de un solo país",
  "elec2": {
   "que": "Elec2 entera, una sola serie de 45 312 medias horas, 20 semillas: 530500 a 530519. Descriptivo: más semillas no son más datos, y el archivo está normalizado con el máximo de toda la serie, así que va en unidades del archivo y no en dinero"
- }
+ },
+ "lo_que_dio_el_piloto": "cuatro ventanas, una semilla: con caja la red pierde o queda cerca de cero (segunda mitad: -5, -12, -7 y 1 dólares por día en NSW, QLD, VIC y SA) y con margen gana (76, 188, 50 y 107), menos que las reglas en tres de las cuatro. Se espera entonces que la pregunta 1 salga al revés o sin demostrar, y que la diferencia de diagnóstico sea grande. Agregado el 2027-01-01, antes de correr ninguna ventana de la medición",
+ "diagnostico_escrito_antes": "margen menos caja, la misma red en las mismas ventanas y semillas, segunda mitad, parte del óptimo, el mismo intervalo al 99 %. Si no toca el cero, lo que le falta a la red es distinguir un gasto que después vuelve de una pérdida. Va aparte de las cinco comparaciones y no cambia su veredicto"
 }

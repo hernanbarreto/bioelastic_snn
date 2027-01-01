@@ -162,6 +162,10 @@ def leer(cuenta: str = "caja") -> dict:
     if cuenta == "caja":
         mejor = max(("hora", "media"), key=lambda q: parte[q, 1].mean())
         P[f"contra la mejor regla simple ({mejor})"] = red_ - parte[mejor, 1]
+    else:
+        caja = np.array([np.mean([np.mean([lee(r, a, s + k, "red", "caja")["por_dia_mitades"][1] for k in range(5)]) / lee(r, a, s, "optimo", "caja")["por_dia_mitades"][1]
+                                  for r, a, s in W if a == b]) for b in anios])
+        P = {"diagnóstico: margen menos caja": red_ - caja}
     out["preguntas"] = {k: {"dif": ic(d), "pares_de_anios_a_favor": int((d > 0).sum()), "demostrado": "sí" if ic(d)[1] > 0 else "al revés" if ic(d)[2] < 0 else "no"} for k, d in P.items()}
     (SAL / f"lectura_luz_{cuenta}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
     for k, v in out.items():
