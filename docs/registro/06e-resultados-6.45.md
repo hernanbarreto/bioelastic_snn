@@ -45,6 +45,31 @@
 
 - **Cómo nace importa.** Si la primera vuelve apenas hay hambre plena, la segunda no aprende: rescata 0 de 12 trabadas. Con ánimo propio y una cuenta propia que sigue de rato en rato, 3 de 10. Jugando hasta la reserva más baja que la red ya vivió al nacer, 5 de 10.
 - **El balance, en 21 vidas seguidas ya leídas:** trabadas al final, 0 contra 2; pasos por llegada en la vida entera, −3.0 [−14.5, 8.4]; intentos que no llegan, +14 por vida [9, 18]; peor tramo de 50, −0.21 [−0.26, −0.16]. Nacer es fallar, y se paga en la conducta.
+- **La trampa está en el actor.** En las mismas 10 trabadas, nacer de nuevo entera y de corrido rescata 6; nacer de nuevo solo el actor, con el resto ya sabido, rescata 9. Lo que queda atrapado es lo que la red prefiere hacer.
+- **Cerrado.** Con el resto ya sabido sigue costando: 11 intentos más que no llegan por vida [5, 17] y el peor tramo de 50 baja a 0.85. Resolver va primero, así que la pieza queda apagada. Lo que enseñó lleva al comienzo, que es donde se decide.
+
+**Por qué se traba** (diagnóstico, la 0.7.0, 38 vidas trabadas y 60 normales de Acrobot). La trabada empuja para un solo lado y descansa.
+
+| Parte de los pasos, mediana al final | El lado que usa | Nada | El lado contrario |
+|---|---|---|---|
+| Trabadas | 0.52 | 0.43 | 0.03 |
+| Normales | 0.47 | 0.07 | 0.47 |
+
+Cuánto descansa no las distingue al nacer y sí después: AUC 0.42 en los primeros 1 000 pasos, 0.76 entre el 2 000 y el 4 000, 0.89 entre el 7 000 y el 10 000. Se decide antes de que la red sepa nada.
+
+- **Prohibirle descansar al nacer** saca de la trampa (14 a 2 de 120) y arruina Atrapar, donde quedarse es lo correcto: lo dominan 13 de 30 contra 30. Descartado.
+- **La cuna** (`cuna` en `cerebro.py` y en Rust, apagada; rama agent/nace_parejo). Mientras nunca supo nada, de dos actos opuestos el que menos usó recibe un empujón: la mitad del logaritmo de cuántas veces más usó el otro. Parejos, nada, así que no molesta al que descansa. Termina la primera vez que lo que sabe alcanza. No tiene ningún número elegido.
+
+| Diseño, vidas ya leídas | Sin cuna | Con cuna |
+|---|---|---|
+| Acrobot, la 0.7.0, 120: trabadas | 14 | 1 |
+| Pasos por llegada | 128.0 | 114.5 |
+| Intentos fallidos al nacer | 4.4 | 2.9 |
+| Acrobot, el candidato que sigue, 47: trabadas | 3 | 0 |
+| Atrapar con viento para un lado, 20: acierto final | 0.987 | 0.985 |
+| Atrapar con viento: nunca lo dan por sabido | 3 | 6 (signo, p 0.19) |
+
+En Atrapar (30), Pong (12), MountainCar (20) y CartPole (30) no hay diferencia demostrada. El viento es el caso difícil: pide ir a la derecha más de cuatro veces por cada una a la izquierda. La confirmación tiene criterios escritos antes (`experiments/cuna_criterios.json`) y todavía no se leyó.
 
 **Una rama a medias que alcanza y no pasa a sabida** (defecto de la 0.6.0; `ramas.cumple`, apagado). Una rama guardada a medias que después demuestra que alcanza conservaba la marca: no practicaba y era la primera en borrarse. Lo tienen 2 de 100 vidas de Acrobot, 5 de 200 de la familia del espejo y 4 de 200 de la familia sin símbolo con la forma entera. Falta medir qué cambia al corregirlo.
 
