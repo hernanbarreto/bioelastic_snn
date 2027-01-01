@@ -1,0 +1,204 @@
+== base, 50000 pasos, 540000,540002,540003, último 0.9 de la vida desde
+  intentos                                   539.000  531.000  516.000
+  contra la pared                              0.213    0.224    0.237
+  quieta                                       0.008    0.001    0.001
+  decisivos                                    0.216    0.230    0.229
+  fatales                                      0.678    0.648    0.650
+  fatales al azar                              0.436    0.450    0.440
+  fatales, a 1                                 0.752    0.677    0.712
+  n, a 1                                     463.000  526.000  496.000
+  fatales, a 2                                 0.624    0.623    0.603
+  n, a 2                                     619.000  624.000  648.000
+  fatales, a 3                                   nan      nan      nan
+  n, a 3                                       0.000    0.000    0.000
+  fatales, a 4                                   nan      nan      nan
+  n, a 4                                       0.000    0.000    0.000
+  come la de al lado, sin apuro                0.970    0.983    0.985
+  al azar                                      0.200    0.200    0.200
+  se acerca a la más cercana, sin apuro        0.791    0.798    0.787
+  se acerca, al azar                           0.291    0.292    0.293
+  se aleja, si está a 3 o menos                0.283    0.324    0.305
+  se aleja, al azar                            0.256    0.255    0.253
+  V con bolita al lado                         0.465    0.136    0.213
+  V sin                                        0.192   -0.035    0.039
+  V a 1                                       -0.436   -0.456   -0.412
+  V a 2                                       -0.196   -0.377   -0.297
+  V a 3                                       -0.218   -0.320   -0.241
+  V a 5                                        0.241    0.050    0.123
+  V a 8                                        0.853    0.421    0.471
+  V, desvío                                    0.690    0.459    0.464
+  V ordena: perdida contra a salvo               nan      nan      nan
+  V siguiente separa bueno de fatal            0.789    0.767    0.779
+  cambio de V tras un fatal                   -0.146    0.014   -0.052
+  cambio de V tras un bueno                   -0.147   -0.073   -0.070
+  premio cuando la atrapan                    -1.017   -0.992   -0.960
+  error cuando la atrapan                      0.219   -0.024    0.021
+  premio cuando come                           0.428    0.392    0.374
+  error cuando come                           -0.090   -0.006   -0.027
+  premio cuando nada                          -0.012   -0.011   -0.011
+  error cuando nada                           -0.012    0.005    0.004
+  V antes de ser atrapada                     -0.471   -0.454   -0.397
+  V del intento nuevo                          0.788    0.530    0.603
+  pasos del error a la muerte                  0.000    0.000    0.000
+  muere: se le tira encima                     0.280    0.215    0.203
+  muere: quieta o contra la pared              0.364    0.456    0.481
+  muere: se acerca                             0.356    0.330    0.316
+  muere: huye tarde o arrinconada              0.000    0.000    0.000
+  bolitas al morir                             2.536    2.687    2.729
+  acierta el próximo paso del otro             0.899    0.918    0.922
+  seguir derecho                               0.579    0.570    0.571
+  el más común                                 0.423    0.430    0.422
+  ocultas que cambian (desvío medio)           0.329    0.326    0.310
+== muerte cara, 50000 pasos, 540000,540001, último 0.9 de la vida desde
+  intentos                                   241.000  328.000
+  contra la pared                              0.039    0.025
+  quieta                                       0.012    0.059
+  decisivos                                    0.457    0.390
+  fatales                                      0.110    0.164
+  fatales al azar                              0.432    0.432
+  fatales, a 1                                 0.120    0.194
+  n, a 1                                    1055.000  865.000
+  fatales, a 2                                 0.102    0.141
+  n, a 2                                    1230.000 1087.000
+  fatales, a 3                                   nan      nan
+  n, a 3                                       0.000    0.000
+  fatales, a 4                                   nan      nan
+  n, a 4                                       0.000    0.000
+  come la de al lado, sin apuro                0.967    0.913
+  al azar                                      0.200    0.200
+  se acerca a la más cercana, sin apuro        0.832    0.858
+  se acerca, al azar                           0.269    0.271
+  se aleja, si está a 3 o menos                0.834    0.749
+  se aleja, al azar                            0.294    0.276
+  V con bolita al lado                        72.195   95.205
+  V sin                                       66.123   88.752
+  V a 1                                       64.448   86.918
+  V a 2                                       64.511   88.798
+  V a 3                                       66.071   88.933
+  V a 5                                       68.885   92.721
+  V a 8                                       74.496   96.374
+  V, desvío                                   11.449   14.759
+  V ordena: perdida contra a salvo               nan      nan
+  V siguiente separa bueno de fatal            0.503    0.565
+  cambio de V tras un fatal                   -0.371   -0.398
+  cambio de V tras un bueno                    0.049   -0.005
+  premio cuando la atrapan                  -131.603 -134.688
+  error cuando la atrapan                   -124.260 -132.597
+  premio cuando come                          12.900   13.209
+  error cuando come                            2.404    2.465
+  premio cuando nada                          -0.445   -0.456
+  error cuando nada                           -0.426   -0.448
+  V antes de ser atrapada                     63.403   85.684
+  V del intento nuevo                         72.934   90.490
+  pasos del error a la muerte                  0.000    0.000
+  muere: se le tira encima                     0.280    0.340
+  muere: quieta o contra la pared              0.304    0.245
+  muere: se acerca                             0.415    0.415
+  muere: huye tarde o arrinconada              0.000    0.000
+  bolitas al morir                             4.116    3.408
+  acierta el próximo paso del otro             0.933    0.925
+  seguir derecho                               0.568    0.600
+  el más común                                 0.278    0.302
+  ocultas que cambian (desvío medio)           0.363    0.354
+== acierto como error, 50000 pasos, 540000, último 0.9 de la vida desde
+  intentos                                   348.000
+  contra la pared                              0.014
+  quieta                                       0.001
+  decisivos                                    0.394
+  fatales                                      0.188
+  fatales al azar                              0.387
+  fatales, a 1                                 0.197
+  n, a 1                                     707.000
+  fatales, a 2                                 0.183
+  n, a 2                                    1262.000
+  fatales, a 3                                   nan
+  n, a 3                                       0.000
+  fatales, a 4                                   nan
+  n, a 4                                       0.000
+  come la de al lado, sin apuro                0.982
+  al azar                                      0.200
+  se acerca a la más cercana, sin apuro        0.926
+  se acerca, al azar                           0.269
+  se aleja, si está a 3 o menos                0.764
+  se aleja, al azar                            0.281
+  V con bolita al lado                      1567.085
+  V sin                                     1545.378
+  V a 1                                     1549.194
+  V a 2                                     1509.115
+  V a 3                                     1582.022
+  V a 5                                     1566.491
+  V a 8                                     1578.472
+  V, desvío                                  181.390
+  V ordena: perdida contra a salvo               nan
+  V siguiente separa bueno de fatal            0.480
+  cambio de V tras un fatal                   62.190
+  cambio de V tras un bueno                   -9.481
+  premio cuando la atrapan                    -0.967
+  error cuando la atrapan                   -125.760
+  premio cuando come                           0.262
+  error cuando come                          -37.043
+  premio cuando nada                          -0.008
+  error cuando nada                          -42.194
+  V antes de ser atrapada                   1587.242
+  V del intento nuevo                       1507.679
+  pasos del error a la muerte                  0.000
+  muere: se le tira encima                     0.354
+  muere: quieta o contra la pared              0.050
+  muere: se acerca                             0.596
+  muere: huye tarde o arrinconada              0.000
+  bolitas al morir                             3.794
+  acierta el próximo paso del otro             0.906
+  seguir derecho                               0.612
+  el más común                                 0.306
+  ocultas que cambian (desvío medio)           0.325
+== el golpe corta, 50000 pasos, 540000,540001, último 0.9 de la vida desde
+  intentos                                   543.000  517.000
+  contra la pared                              0.213    0.230
+  quieta                                       0.002    0.006
+  decisivos                                    0.230    0.221
+  fatales                                      0.647    0.661
+  fatales al azar                              0.444    0.427
+  fatales, a 1                                 0.675    0.711
+  n, a 1                                     510.000  456.000
+  fatales, a 2                                 0.625    0.626
+  n, a 2                                     640.000  649.000
+  fatales, a 3                                   nan      nan
+  n, a 3                                       0.000    0.000
+  fatales, a 4                                   nan      nan
+  n, a 4                                       0.000    0.000
+  come la de al lado, sin apuro                0.989    0.980
+  al azar                                      0.200    0.200
+  se acerca a la más cercana, sin apuro        0.815    0.780
+  se acerca, al azar                           0.290    0.293
+  se aleja, si está a 3 o menos                0.305    0.289
+  se aleja, al azar                            0.255    0.253
+  V con bolita al lado                        -0.301   -0.289
+  V sin                                       -0.472   -0.479
+  V a 1                                       -1.001   -0.968
+  V a 2                                       -0.858   -0.850
+  V a 3                                       -0.810   -0.798
+  V a 5                                       -0.382   -0.408
+  V a 8                                        0.004    0.047
+  V, desvío                                    0.530    0.480
+  V ordena: perdida contra a salvo               nan      nan
+  V siguiente separa bueno de fatal            0.802    0.810
+  cambio de V tras un fatal                   -0.045   -0.018
+  cambio de V tras un bueno                   -0.089   -0.070
+  premio cuando la atrapan                    -0.947   -0.962
+  error cuando la atrapan                      0.174    0.097
+  premio cuando come                           0.382    0.386
+  error cuando come                           -0.053   -0.019
+  premio cuando nada                          -0.011   -0.010
+  error cuando nada                            0.014    0.012
+  V antes de ser atrapada                     -1.022   -0.951
+  V del intento nuevo                          0.103    0.111
+  pasos del error a la muerte                  0.000    0.000
+  muere: se le tira encima                     0.208    0.224
+  muere: quieta o contra la pared              0.425    0.402
+  muere: se acerca                             0.366    0.373
+  muere: huye tarde o arrinconada              0.000    0.000
+  bolitas al morir                             2.634    2.658
+  acierta el próximo paso del otro             0.927    0.903
+  seguir derecho                               0.576    0.582
+  el más común                                 0.435    0.414
+  ocultas que cambian (desvío medio)           0.308    0.308

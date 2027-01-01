@@ -1,0 +1,7 @@
+python experiments/diag_pacman_adelante.py "sin marco" 50000 540000 1200 (una vida; el paso siguiente lo calculan las reglas del juego)
+mira 1, con lo que espera la red: 63 intentos, come todo 0.000, bolitas 3.746, atrapado 1.000
+mira 1, sin saber qué vale cada lugar: 20 intentos, come todo 0.150, bolitas 6.500, atrapado 0.000
+mira 2, con lo que espera la red: 20 intentos, come todo 0.150, bolitas 5.800, atrapado 0.000
+mira 2, sin saber qué vale cada lugar: 27 intentos, come todo 0.815, bolitas 8.741, atrapado 0.000
+mira 3, con lo que espera la red: 20 intentos, come todo 0.000, bolitas 4.950, atrapado 0.000
+mira 3, sin saber qué vale cada lugar: 26 intentos, come todo 0.808, bolitas 8.654, atrapado 0.000
