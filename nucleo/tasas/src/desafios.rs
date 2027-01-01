@@ -430,6 +430,10 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
     if let Some(r) = &q.ramas {
         let que = |x: &str| r.historia.iter().filter(|h| h.1 == x).count();
         out["ramas"] = json!(r.historia);
+        if std::env::var_os("BIOELASTIC_MODOS").is_some() {
+            out["examenes"] = json!(ag.cerebro.suf.as_ref().map(|s| &s.examenes));
+            out["cambios_sabe"] = json!(ag.cerebro.suf.as_ref().map(|s| &s.cambios));
+        }
         if solas {
             out["traza"] = json!(traza);
         }

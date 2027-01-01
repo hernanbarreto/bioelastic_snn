@@ -305,12 +305,14 @@ DE_RAMAS = ("separa", "turnos", "nunca_visto", "actos")
 # examinarse antes de darse por sabida, repartir el azar cuando ya sabe y descansar después de aprobar (registro 6.44 y 6.45). El interruptor del default es CON_EXAMEN; en una red
 # suelta, examen=True (las tres piezas), "solo" (nada más que examinarse con la reserva llena) o False
 # "mapa": las tres piezas y, si el cuerpo tiene actos opuestos, que cada rama recuerde con qué mapas anduvo y que el final de un intento no se lea como
-# efecto de un acto (registro 6.46). "antes": además se examina aunque todavía mejore y sin esperar los 10 fallos del bloque. "todo": además, juntar sin fallar
-# lo que pide la vara de siempre durante el examen es aprobar, y si no conoce nada de lo que ve prueba las ramas que alguna vez lo vieron
+# efecto de un acto (registro 6.46). "antes": además se examina aunque todavía mejore y sin esperar los 10 fallos del bloque. "todo": el candidato (registro 6.47): mientras mejora
+# aprueba solo con la vara de siempre; prueba las ramas que alguna vez vieron lo que ve; al aprender algo que no conoce deja de darse por sabida y mide de
+# nuevo cuánto se confunde; y lo que ningún acto explica no tapa un cambio verdadero del cuerpo
 _TRES = {"examina": True, "llena": True, "descansa": True}
 EXAMEN = {True: _TRES, "solo": {"examina": True, "llena": True}, "mapa": _TRES, "antes": {**_TRES, "mejorando": True, "ya": True},
-          "todo": {**_TRES, "mejorando": True, "ya": True, "cierra": True}, False: {}}
+          "todo": {**_TRES, "mejorando": True, "ya": True, "cierra": True, "vara": True}, False: {}}
 DEL_MAPA = {"mapas": True, "termina": True}
+DE_LO_NUEVO = {"vieron": True, "despierta": True, "mide": True, "mira": True, "limpia": True}
 CON_EXAMEN = False
 
 # con estos argumentos la red es la del default 0.6.0, bit a bit, con un eje o ninguno. Con dos o más, además marco = 6 y marco_ejes: la 0.6.0 no repartía el peso entre los ejes
@@ -430,7 +432,7 @@ def resolver(c: dict) -> dict:
     if examen in ("mapa", "antes", "todo") and isinstance(c["ramas"], dict) and c["ramas"].get("actos"):
         c["ramas"] = {**c["ramas"], **DEL_MAPA}
     if examen == "todo" and isinstance(c["ramas"], dict) and c["ramas"].get("nunca_visto"):
-        c["ramas"] = {**c["ramas"], "vieron": True}
+        c["ramas"] = {**c["ramas"], **DE_LO_NUEVO}
     c["logro"] = dict(c["logro"]) if c.get("logro") else None
     return c
 
@@ -886,6 +888,7 @@ class CerebroTasas(AprendizTresFactores):
                     raise ValueError("actos: solo con marco_rama")
                 self.ejes.compara = True
                 self.ram.marco, self.ram.actos = self.ejes, Actos(n_acciones, len(self.ejes.ejes), self.ejes.n, self.ejes.lento, self.ram.tantea, self.ram.repetido)
+                self.ram.actos.limpia = self.ram.limpia
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta

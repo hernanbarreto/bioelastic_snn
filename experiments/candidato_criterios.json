@@ -1,0 +1,187 @@
+{
+ "experimento": "Confirmación del candidato a la versión que sigue, contra la 0.7.0",
+ "cuando": "2027-01-01, antes de correr ninguna de estas semillas",
+ "brazos": {
+  "base": "hr_todo, la red de la 0.7.0 (en Buscar, con el peso del marco repartido entre los ejes)",
+  "cand": "cu_ZL en experiments/diag_cuerpo.py"
+ },
+ "piezas": {
+  "examina, llena": "cuando deja de mejorar, o antes si cabe, y con la reserva llena, juega sin azar; si así falla mucho menos, se da por sabida y en reposo elige lo que prefiere",
+  "mejorando, ya": "se examina aunque todavía mejore, y sin esperar los 10 fallos del bloque",
+  "vara, cierra": "si todavía mejora, aprueba solo con lo que pide la vara de siempre, 65 oportunidades sin fallar",
+  "descansa": "la que aprobó no practica mientras no falle",
+  "reparte_sabe": "cuando no aprende, el azar va repartido y no a los tumbos",
+  "mapas": "cada rama recuerda con qué mapas de actos anduvo",
+  "termina": "el final de un intento no es efecto de un acto",
+  "vieron": "si no conoce lo que ve, prueba las guardadas que alguna vez lo vieron",
+  "despierta": "si va a aprender algo que no conoce deja de darse por sabida",
+  "mide, mira": "en un juego que notó por lo que ve, mide de nuevo cuánto se confunde por azar antes de creer que sus actos cambiaron",
+  "limpia": "para creer en un cambio de actos mira el final más largo que el cambio explica bien"
+ },
+ "lo_que_se_leyo_antes": "todo el diseño fue en semillas ya leídas, que no se repiten acá: registro 6.46 y 6.47. Las redes anteriores a esta (QELD, QMS, QMSA, QMSAVC) se confirmaron o descartaron en examen_sabe_criterios.json y examen_mapa_criterios.json. El candidato se eligió entre unas veinte formas: vale lo que dé esta tanda",
+ "mundos": {
+  "w4": [
+   510000,
+   513000
+  ],
+  "familia_espejo_vuelven": [
+   500000,
+   500200
+  ],
+  "familia_espejo_viva": [
+   500200,
+   500400
+  ],
+  "carro": [
+   516000,
+   516200
+  ],
+  "familia_muda": [
+   516200,
+   516400
+  ],
+  "familia": [
+   516400,
+   516600
+  ],
+  "cambio_espejo": [
+   516600,
+   516800
+  ],
+  "cambio_ciclo": [
+   516800,
+   516950
+  ],
+  "cambio_par": [
+   516950,
+   517150
+  ],
+  "alterna": [
+   517150,
+   517250
+  ],
+  "queda": [
+   517250,
+   517350
+  ],
+  "secuencia": [
+   517350,
+   517650
+  ],
+  "acrobot": [
+   517650,
+   517950
+  ],
+  "montana": [
+   517950,
+   518250
+  ],
+  "atrapar": [
+   518250,
+   518550
+  ],
+  "buscar": [
+   518550,
+   518650
+  ],
+  "esquivar": [
+   518650,
+   518750
+  ],
+  "pong": [
+   518750,
+   518950
+  ],
+  "sesion": [
+   518950,
+   519050
+  ],
+  "elegir": [
+   519050,
+   519250
+  ],
+  "calle": [
+   519250,
+   519350
+  ],
+  "breakout": [
+   519350,
+   519380
+  ],
+  "quietud": [
+   519380,
+   519420
+  ],
+  "quietud_carro": [
+   519420,
+   519460
+  ],
+  "pong_espejo": [
+   519460,
+   519520
+  ],
+  "cambio_doble": [
+   519520,
+   519580
+  ],
+  "montana_lenta": [
+   519580,
+   519620
+  ]
+ },
+ "orden": [
+  "w4",
+  "carro",
+  "familia_espejo_viva",
+  "familia_espejo_vuelven",
+  "familia_muda",
+  "familia",
+  "cambio_espejo",
+  "cambio_ciclo",
+  "cambio_par",
+  "alterna",
+  "queda",
+  "secuencia",
+  "acrobot",
+  "montana",
+  "atrapar",
+  "buscar",
+  "esquivar",
+  "pong",
+  "sesion",
+  "elegir",
+  "calle",
+  "breakout",
+  "quietud",
+  "quietud_carro",
+  "pong_espejo",
+  "cambio_doble",
+  "montana_lenta"
+ ],
+ "principales": {
+  "carro": "sostiene: cuántas vidas terminan sin caerse",
+  "familia_espejo_viva": "primeros 40 de Atrapar al volver justo después de Pong",
+  "familia_muda": "lo que sabe de CartPole al final"
+ },
+ "w4": {
+  "pasa": "3 000 pares: las muertes no son más de forma demostrada y el lado malo del intervalo del 97.5 % no pasa de 1 punto; lo mismo antes de los 10 000 pasos; la vida no muestra pérdida demostrada",
+  "duda": "si no muere más de forma demostrada y el intervalo pasa de 1 punto, 513000 a 515999, una sola vez, y decide el conjunto",
+  "si_no_pasa": "no entra y el resto se detiene"
+ },
+ "no_se_puede_perder": {
+  "pong_nuevo": "en familia_espejo_viva y familia_espejo_vuelven, la primera vez: primeros 10, primeros 40 y pasos en dominarlo. Daño si se demuestra una pérdida en los primeros 40 o en los pasos, en cualquiera de los dos mundos o en las 400 vidas juntas. Una pérdida solo en los primeros 10 se informa y se pesa",
+  "cambio_de_actos": "cambio_espejo, cambio_ciclo, cambio_par y alterna: primeros 40 al cambiar y al volver. Además de la media, cuántas vidas aciertan menos del 70 % en esos 40: son las que no lo notaron",
+  "sabe_final": "de cada juego por separado, en todos los mundos de más de un juego. En los guiones propios, también justo, con el mapa correcto",
+  "familias": "pasos en dominar los tres, y cuántas vidas no los dominan",
+  "acrobot": "retorno y trabadas (peor que −130). En diseño el candidato da las mismas vidas que el examen solo, que perdía 2.4 pasos: se espera esa pérdida, del 2 %, y se declara",
+  "estabilidad": "vidas que terminan sin fallos en Acrobot, MountainCar y Pong"
+ },
+ "dano": "regla 9: una pérdida demostrada al 97.5 % que llega al 10 % del valor, o que hace crecer la mitad la parte que falla. Y lo escrito arriba para pong_nuevo",
+ "ganancia": "demostrada al 97.5 %. Es una sola comparación por medida, pero son muchas medidas: las tres principales deciden y las demás se informan",
+ "que_entra": "si pasa W4, gana las tres principales y no tiene daño en lo que no se puede perder; el resto, por el balance de la vida entera (regla 13). Una pérdida demostrada que no es daño no frena y se publica en la tabla de pérdidas",
+ "espejo": "si queda una pérdida en el tramo de 40, se decide con la vida entera del espejo y no con ese tramo solo",
+ "readme": "de estas mismas vidas salen los valores del candidato para las secciones 4.1 a 4.5. Los bancos de imágenes de la 5 no tienen actos ni energía: el examen y el mapa no actúan; se comprueba con vidas idénticas y no se miden de nuevo",
+ "integracion": "antes de publicar, agent/v070-conjunta con el interruptor en esta forma tiene que dar estas mismas vidas, al menos 10 por mundo",
+ "miradas": "una por mundo, con todas sus vidas. Ninguna semilla se agrega, salvo la duda de W4. Ningún criterio se corrige después de leer",
+ "commit": "cada vida guarda en _commit el último commit que tocó el código; en elegir, results/candidato/corridas.log"
+}

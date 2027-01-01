@@ -67,7 +67,8 @@ def test_el_examen_se_enciende_con_un_interruptor(mundo, opuestos, monkeypatch):
     el = {**X.CONDICIONES["hr_todo"], "suficiencia": {"evidencia": True, "examina": True, "llena": True}}
     mapa = {**qeld, "ramas": {**qeld["ramas"], "mapas": True, "termina": True}}                       # QMS y QMSA, examen_mapa_criterios.json
     antes = {**mapa, "suficiencia": {**qeld["suficiencia"], "mejorando": True, "ya": True}}
-    todo = {**antes, "ramas": {**mapa["ramas"], "vieron": True}, "suficiencia": {**antes["suficiencia"], "cierra": True}}                      # QMSAVC
+    nuevo = {"vieron": True, "despierta": True, "mide": True, "mira": True, "limpia": True}                                                  # cu_ZL, candidato_criterios.json
+    todo = {**antes, "ramas": {**mapa["ramas"], **nuevo}, "suficiencia": {**antes["suficiencia"], "cierra": True, "vara": True}}
     da = {va: nucleo.config_cerebro(X.con_cuerpo(k, mundo)) for va, k in ((True, qeld), ("solo", el), ("mapa", mapa), ("antes", antes), ("todo", todo), (False, X.CONDICIONES["hr_todo"]))}
     assert da[True] != da["solo"] != da[False] != da[True] and c({}) == da[CON_EXAMEN]
     for va in da:

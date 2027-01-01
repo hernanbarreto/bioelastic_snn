@@ -44,6 +44,21 @@ pub struct ConfRamas {
     pub termina: bool,
     #[serde(default)]
     pub vieron: bool,
+    /// Si va a aprender algo que no conoce, lo que sabía ya no alcanza.
+    #[serde(default)]
+    pub despierta: bool,
+    /// Lo que empieza a aprender no hereda las sospechas de la rama de la que se copia.
+    #[serde(default)]
+    pub sin_dudas: bool,
+    #[serde(default)]
+    pub mide: bool,
+    #[serde(default)]
+    pub calla: bool,
+    #[serde(default)]
+    pub mira: bool,
+    /// Para creer que sus actos cambiaron mira el final más largo que el cambio explica bien.
+    #[serde(default)]
+    pub limpia: bool,
     /// Qué hace cada acto es del cuerpo de ahora, y no de cada rama.
     pub cuerpo: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
@@ -85,6 +100,12 @@ impl Default for ConfRamas {
             mapas: false,
             termina: false,
             vieron: false,
+            despierta: false,
+            sin_dudas: false,
+            mide: false,
+            calla: false,
+            mira: false,
+            limpia: false,
             cuerpo: false,
             turnos: false,
             turnos_en_lo_nuevo: false,
@@ -351,6 +372,14 @@ pub struct Ramas {
     pub mapas: bool,
     pub termina: bool,
     vieron: bool,
+    despierta: bool,
+    sin_dudas: bool,
+    mide: bool,
+    calla: bool,
+    mira: bool,
+    /// Empezó a buscar porque lo que ve es otra cosa, y no porque falló.
+    por_ver: bool,
+    vio_otra: bool,
     mios: Vec<Vec<usize>>,
     puesta: Option<usize>,
     /// La pone la red, si tiene marco.
@@ -493,6 +522,13 @@ impl Ramas {
             mapas: c.mapas,
             termina: c.termina,
             vieron: c.vieron,
+            despierta: c.despierta,
+            sin_dudas: c.sin_dudas,
+            mide: c.mide,
+            calla: c.calla,
+            mira: c.mira,
+            por_ver: false,
+            vio_otra: false,
             mios: Vec::new(),
             puesta: None,
             turnos: None,
@@ -1082,6 +1118,7 @@ impl Ramas {
     }
 
     fn recordar(&mut self, v: &mut Vivos, suf: &mut Suficiencia) -> usize {
+        self.vio_otra = std::mem::take(&mut self.por_ver);
         self.cola = if self.reconoce == Reconoce::Ver && self.salida > 0 {
             // salió de lo suyo y falló antes de poder decir de quién es lo que ve: las que se guardaron viendo otra cosa
             self.ordenar(self.r.iter().copied().filter(|&i| !self.igual_a_lo_conocido(i)).collect())
@@ -1118,7 +1155,12 @@ impl Ramas {
             let c: Vec<usize> = self.r.iter().copied().filter(|&i| !probada(i) && self.normal(&self.cerca, i)).collect();
             self.cola = if c.is_empty() { self.cola.iter().copied().filter(|&i| !probada(i) && self.conoce(i)).collect() } else { self.entre_iguales(c) };
             if self.cola.is_empty() {
-                return self.a_aprender(v);
+                let n = self.a_aprender(v);
+                if self.despierta && suf.cerrada {
+                    (suf.cerrada, suf.a, suf.m) = (false, 0.0, 0.0);
+                    suf.cambios.push((suf.t, false));
+                }
+                return n;
             }
         } else if self.reconoce != Reconoce::No {
             let p = |i: usize| parecido(&self.cerca, &self.todas[i].visto);
@@ -1160,6 +1202,12 @@ impl Ramas {
         if self.mapas && !sigue {
             self.puesta = None;
             self.mios = vec![self.actos.mapa.clone()];
+            if self.sin_dudas {
+                self.actos.otros.clear();
+            }
+            // lo notó por lo que ve, y eso no es lo normal de ninguna guardada
+            let nuevo = !self.mira || self.vio_otra && !self.r.iter().any(|&i| self.normal(&self.cerca, i));
+            self.actos.estrena(self.mide && nuevo, self.calla && nuevo);
         }
         if !sigue {
             self.cuentas.push([0.0; 4]);
@@ -1207,6 +1255,12 @@ impl Ramas {
         if self.mapas && !sigue {
             self.puesta = None;
             self.mios = vec![self.actos.mapa.clone()];
+            if self.sin_dudas {
+                self.actos.otros.clear();
+            }
+            // lo notó por lo que ve, y eso no es lo normal de ninguna guardada
+            let nuevo = !self.mira || self.vio_otra && !self.r.iter().any(|&i| self.normal(&self.cerca, i));
+            self.actos.estrena(self.mide && nuevo, self.calla && nuevo);
         }
         if !sigue {
             self.cuentas.push([0.0; 4]);
@@ -1333,6 +1387,7 @@ impl Ramas {
                 self.partida = self.actual;
                 self.aviso = aviso;
             }
+            self.por_ver = true;
             m += self.recordar(v, suf);
             if ajena {
                 self.lineas.iter_mut().zip(&mut self.nuevas_l).for_each(|(l, n)| *l |= std::mem::take(n));

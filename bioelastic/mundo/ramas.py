@@ -170,7 +170,7 @@ class Ramas:
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
                  mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
-                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False):
+                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False, sin_dudas: bool = False, mide: bool = False, calla: bool = False, mira: bool = False, limpia: bool = False):
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -191,6 +191,23 @@ class Ramas:
         # vieron: si no conoce nada de lo que ve, prueba las guardadas que alguna vez vieron algo de eso, aunque no lleguen a su parecido de siempre. Recién
         # cambiada la pantalla, lo que venía viendo todavía mezcla lo de antes, y ninguna llegaba: empezaba de nuevo un juego que tenía guardado
         self.vieron = bool(vieron)
+        # despierta: si va a aprender algo que no conoce, lo que sabía ya no alcanza. Sin esto entraba dándose por sabida, sin aprender y eligiendo siempre
+        # lo mismo, hasta fallar dos veces
+        self.despierta = bool(despierta)
+        # sin_dudas: lo que empieza a aprender no hereda las sospechas de la rama de la que se copia. Con ellas cambiaba de mapa con poca evidencia en un juego
+        # del que todavía no sabe nada, y daba vuelta lo que acababa de aprender. Notar que sus actos cambiaron, con la evidencia de siempre, sigue igual
+        self.sin_dudas = bool(sin_dudas)
+        # mide: lo que empieza a aprender no hereda sospechas de mapa, y cuánto se confunde por azar se mide de nuevo ahí antes de creer que sus actos
+        # cambiaron. Todavía no hay un antes con qué comparar. Reemplaza a sin_dudas
+        # calla: lo que empieza a aprender no cree que sus actos cambiaron hasta que lo que sabe alcance: todavía no hay un antes con qué comparar
+        self.mide, self.calla = bool(mide), bool(calla)
+        # mira: solo si empezó a buscar porque lo que ve es otra cosa, y no es lo normal de ninguna guardada. Si buscó porque falló en lo que conoce, lo que pudo
+        # cambiar es su cuerpo, y ahí no conviene esperar para notarlo. Jugando al revés también ve otra cosa: por eso no alcanza con mirar
+        self.por_ver = self.vio_otra = False
+        # limpia: para creer que sus actos cambiaron mira el final más largo que el cambio explica bien. Lo primero que ve en otro mundo, donde empieza en otro
+        # lugar, no lo explica ningún acto: quedaba entre lo último y no la dejaba creer en un cambio verdadero hasta veinte vistas después
+        self.limpia = bool(limpia)
+        self.mira = bool(mira)
         self.mapas, self.mios, self.puesta = bool(mapas), None, None
         self.origen, self.base = bool(origen), None     # la rama guarda el mapa con que aprendió, no el de después de notar un cambio (actos.py)
         self.cuerpo = bool(cuerpo)              # qué hace cada acto es del cuerpo de ahora, y no de cada rama (actos.py)
@@ -547,6 +564,11 @@ class Ramas:
         """Lo que sigue se aprende en una copia: anduvo solo con el mapa con que empieza."""
         if self.mapas and self.actual is None:
             self.puesta, self.mios = None, [list(self.actos.mapa)]
+            if self.sin_dudas:
+                self.actos.otros = []
+            # lo notó por lo que ve, y eso no es lo normal de ninguna guardada
+            nuevo = not self.mira or (self.vio_otra and not any(self._normal(self.cerca, r) for r in self.R))
+            self.actos.estrena(self.mide and nuevo, self.calla and nuevo)
 
     def _usar(self, r: Rama) -> None:
         """Sirvió: una vez por cada tramo que estuvo abierta, con el último paso del tramo."""
@@ -601,6 +623,7 @@ class Ramas:
 
     # ------------------------------------------------------------------ recordar
     def _recordar(self, suf) -> int:
+        self.vio_otra, self.por_ver = self.por_ver, False
         c = self.R
         if self.reconoce == "ver":              # si salió de lo suyo, las que se guardaron viendo otra cosa
             c = [r for r in self.R if not self._igual(r)] if self.salida else [r for r in self.R if self._conoce(r)] if self.vieron and self._ajena() else []
@@ -625,7 +648,11 @@ class Ramas:
             c = sorted((r for r in c if self._normal(self.cerca, r)), key=lambda r: -parecido(self.cerca, r.visto))
             self.cola = self._entre_iguales(c) or [r for r in self.cola if not any(r is q for q in ya) and self._conoce(r)]
             if not self.cola:
-                return self._a_aprender()
+                n = self._a_aprender()
+                if self.despierta and suf.cerrada:
+                    suf.cerrada, suf.A, suf.M = False, 0.0, 0.0
+                    suf.cambios.append((suf.t, False))
+                return n
         elif self.reconoce:
             suelo = min((parecido(self.cerca, r.visto) for r in self.R if self._normal(self.cerca, r)), default=-1.0)
             ya = [q for _, q in self.aguante]
@@ -694,6 +721,7 @@ class Ramas:
 
     def _cambio(self, suf, antes: bool) -> int:
         """Lo que se ve es de otra: cambió el desafío, y no hizo falta fallar."""
+        self.por_ver = True
         n = 0
         aviso = self._avisa() if self.contrasta else None
         if aviso is not None:
