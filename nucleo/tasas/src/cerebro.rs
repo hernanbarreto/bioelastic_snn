@@ -2112,10 +2112,10 @@ fn sonda<'a>(red: &'a Red, e: &'a mut [f32], fx: &'a Funciones, eps: f64, gasto:
 
 /// Qué acto deshace a cada uno sale de los ejes del cuerpo.
 fn busca_de(c: &ConfCerebro, n_acc: usize) -> Option<crate::busca::Busca> {
-    let n = c.ramas.as_ref().filter(|r| r.busca > 0 && !c.marco_ejes.is_empty())?.busca;
+    let r = c.ramas.as_ref().filter(|r| r.busca > 0 && !c.marco_ejes.is_empty())?;
     let mut contrario: Vec<usize> = (0..n_acc).collect();
     for [a, b] in &c.marco_ejes {
         (contrario[*a], contrario[*b]) = (*b, *a);
     }
-    Some(crate::busca::Busca::nueva(contrario, n))
+    Some(crate::busca::Busca::nueva(contrario, r.busca, r.busca_veces))
 }

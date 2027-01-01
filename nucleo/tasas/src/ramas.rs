@@ -31,6 +31,8 @@ pub struct ConfRamas {
     pub ahorra: usize,
     /// Cuántos intentos tiene que haber vivido por cada fallo que arriesga buscando algo mejor; 0: no busca.
     pub busca: u64,
+    /// Desde cuántas veces conoce un lugar o un acto.
+    pub busca_veces: u64,
     pub desmiente: bool,
     pub contrasta: bool,
     pub vuelve: bool,
@@ -69,6 +71,7 @@ impl Default for ConfRamas {
             mejora: false,
             ahorra: 0,
             busca: 0,
+            busca_veces: 20,
             desmiente: false,
             contrasta: false,
             vuelve: false,

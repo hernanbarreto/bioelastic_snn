@@ -169,7 +169,7 @@ class Ramas:
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
                  mejora: bool = False, ahorra: bool | int = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
-                 actos: bool = False, tantea: bool = False, busca: int = 0):
+                 actos: bool = False, tantea: bool = False, busca: int = 0, busca_veces: int = 20):
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -183,6 +183,7 @@ class Ramas:
         self.turnos, self.con_turnos = None, bool(turnos)         # la pone la red, que sabe dónde está el marco en el actor (turnos.py)
         if tantea and not actos:
             raise ValueError("tantea: solo con actos")
+        self.busca_veces = int(busca_veces)     # desde cuántas veces conoce un lugar o un acto (busca.py); se mueve solo para medir
         self.busca = int(busca)                 # cuántos intentos tiene que haber vivido por cada fallo que arriesga buscando algo mejor (busca.py); 0: no busca
         self.tantea = bool(tantea)              # y si cambiaron y no hay cómo saberlo, los prueba (actos.py)
         self.con_actos, self.actos, self.marco = bool(actos), None, None       # ¿mis actos hacen lo que espero? (actos.py); los pone la red

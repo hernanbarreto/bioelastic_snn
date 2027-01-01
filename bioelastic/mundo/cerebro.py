@@ -849,7 +849,7 @@ class CerebroTasas(AprendizTresFactores):
             if self.ram.busca:
                 if self.ejes is None or not (self.consecuencia or self.rastro > 0):
                     raise ValueError("busca: pide marco, que dice qué acto deshace a cuál, y que note las consecuencias")
-                self.busca = Busca(n_acciones, self.ejes.contrario, self.ram.busca)
+                self.busca = Busca(n_acciones, self.ejes.contrario, self.ram.busca, self.ram.busca_veces)
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta

@@ -26,8 +26,8 @@ def situacion(ve: np.ndarray) -> tuple:
 
 
 class Busca:
-    def __init__(self, n_actos: int, contrario: list, por_fallo: int):
-        self.n, self.contrario, self.por_fallo = int(n_actos), list(contrario), int(por_fallo)
+    def __init__(self, n_actos: int, contrario: list, por_fallo: int, veces: int = VEINTE):
+        self.n, self.contrario, self.por_fallo, self.veces = int(n_actos), list(contrario), int(por_fallo), int(veces)
         self.hizo: dict = {}                    # por situación, cuántas veces hizo cada acto
         self.probo: set = set()                 # y qué actos ya probó ahí a propósito: cada uno, una vez
         self.intentos = self.fallos = self.pruebas = 0          # consecuencias en la vida, fallos de intentos en que buscó, y cuántos empezó
@@ -45,7 +45,7 @@ class Busca:
             n, u = sum(h), self.ultimo if self.sigue else -1
             otros = [q for q in range(self.n) if u < 0 or q != self.contrario[u]]          # sin deshacer lo último
             # pendiente: lo que hizo pocas veces, o muy pocas de las que estuvo ahí, y nunca a propósito. Para empezar, en un lugar que conoce
-            faltan = [q for q in otros if (h[q] < VEINTE or VEINTE * h[q] <= n) and (k, q) not in self.probo] if self.sigue or n >= VEINTE else []
+            faltan = [q for q in otros if (h[q] < self.veces or self.veces * h[q] <= n) and (k, q) not in self.probo] if self.sigue or n >= self.veces else []
             self.sigue = bool(faltan)
             if faltan:
                 a = self.ultimo = min(faltan, key=lambda q: (h[q], q != u))                 # lo que menos hizo, y a igualdad sigue
