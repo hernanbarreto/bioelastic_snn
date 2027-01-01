@@ -18,6 +18,10 @@ pub struct Agente {
     /// Solo diagnóstico: le dicen si el acto anterior era bueno. 1: eso es el premio; 2: es el error con que aprende, sin pasar por el crítico.
     pub senal: u8,
     pub acerto: Option<bool>,
+    /// En estudio: un golpe (el mundo le quitó energía) cierra la cuenta. Lo que venga después no compensa lo que hizo antes: no suma lo que espera del
+    /// paso siguiente y borra las trazas. Nadie le avisa que terminó un intento: lo lee en su energía y su gasto, como suficiencia.rs.
+    pub golpe_corta: bool,
+    e_previa: Option<f64>,
     pub(crate) accion: i64,
     pub(crate) v_previo: Option<f64>,
     pub(crate) impulso_previo: Option<f64>,
@@ -37,6 +41,8 @@ impl Agente {
             sin_azar: false,
             senal: 0,
             acerto: None,
+            golpe_corta: false,
+            e_previa: None,
             accion: -1,
             v_previo: None,
             impulso_previo: None,
@@ -66,6 +72,7 @@ impl Agente {
         a.accion = -1;
         a.v_previo = None;
         a.impulso_previo = None;
+        a.e_previa = None;
         a
     }
 
@@ -76,6 +83,10 @@ impl Agente {
         let dn = impulso(g, &self.fx, e, 0.0, 0.0);
         let dp = self.impulso_previo.replace(dn).unwrap_or(dn);
         let mut r = g.g_recompensa * (dp - dn).min(dp);
+        let (spk, syn) = self.cerebro.actividad();
+        let [b, cs, cy] = self.cerebro.precios();
+        let gasto = b + cs * spk + cy * syn;
+        let golpe = self.e_previa.replace(e).is_some_and(|antes| self.golpe_corta && e - antes + gasto < -0.01 * gasto);
         let bien = self.acerto.take().map(|b| if b { 1.0 } else { -1.0 });
         if let (1, Some(x)) = (self.senal, bien) {
             r = x;
@@ -97,9 +108,14 @@ impl Agente {
         if let Some(antes) = self.v_previo {
             let delta = match (self.senal, bien) {
                 (2, Some(x)) => x,
+                _ if golpe => r - antes,
                 _ => r + self.cerebro.gamma * v - antes,
             };
             self.cerebro.aprender(delta, self.emo.ganancia(g));
+            if golpe {
+                self.cerebro.ea.fill(0.0);
+                self.cerebro.ec.fill(0.0);
+            }
         }
         self.v_previo = Some(v);
         let t = if self.sin_azar { 0.0 } else { self.emo.temperatura(g, &self.fx) };
