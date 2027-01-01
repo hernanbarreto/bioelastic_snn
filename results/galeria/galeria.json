@@ -6,6 +6,12 @@
   "leyenda": "Últimos 4 000 pasos: 8 episodios completos, 0 caídas. Terminan sin caerse 179 de 200 vidas."
  },
  {
+  "juego": "vuelta",
+  "titulo": "Vuelven los tres juegos",
+  "semilla": 500016,
+  "leyenda": "Aprendió Atrapar, el mismo juego con los controles al revés y Pong; vuelven los tres, sin aviso: 20 aciertos y 0 fallos, 19 y 1, 12 y 1. En 200 vidas, los primeros 40 de cada uno: 0.969, 0.928 y 0.965."
+ },
+ {
   "juego": "familias",
   "titulo": "Tres juegos en una vida",
   "semilla": 516284,

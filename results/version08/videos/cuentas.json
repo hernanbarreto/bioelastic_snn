@@ -79,5 +79,42 @@
     3
    ]
   ]
+ },
+ "vuelta": {
+  "semilla": 500016,
+  "archivo": "vuelta_v080_s500016.mp4",
+  "segundos": 80.0,
+  "etapas": [
+   [
+    "Atrapar, dominado",
+    9,
+    1
+   ],
+   [
+    "Controles al revés, dominado",
+    9,
+    1
+   ],
+   [
+    "Pong, dominado",
+    5,
+    0
+   ],
+   [
+    "Vuelven los controles al revés",
+    20,
+    0
+   ],
+   [
+    "Vuelve Atrapar",
+    19,
+    1
+   ],
+   [
+    "Vuelve Pong",
+    12,
+    1
+   ]
+  ]
  }
 }
