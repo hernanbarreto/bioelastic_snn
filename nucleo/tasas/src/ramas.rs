@@ -413,6 +413,7 @@ pub struct Ramas {
     pub actual: Option<usize>,
     pub rev_nuevo: bool,
     rev_pend: bool,
+    rev_suyo: Vec<f64>,
     rev_vieja: Vec<f64>,
     pub no_aprende: bool,
     rev_mapas: Vec<Vec<usize>>,
@@ -572,6 +573,7 @@ impl Ramas {
             actual: None,
             rev_nuevo: false,
             rev_pend: false,
+            rev_suyo: Vec::new(),
             rev_vieja: Vec::new(),
             no_aprende: false,
             rev_mapas: Vec::new(),
@@ -914,7 +916,7 @@ impl Ramas {
                 }
                 self.todas.push(Rama {
                     pesos: v.copia(),
-                    visto: self.propio.clone(),
+                    visto: self.suyo(),
                     alcanza,
                     usada: self.t,
                     usos: vec![self.t],
@@ -1135,6 +1137,7 @@ impl Ramas {
     }
 
     fn desde(&mut self, visto: &[f64]) {
+        self.rev_suyo.clear();
         self.lineas.clear();
         self.lineas.extend(visto[..self.ojo].iter().map(|v| *v > 0.0));
         self.casos.clear();
@@ -1424,6 +1427,9 @@ impl Ramas {
 
     /// El paso, con la cuenta del nivel propio de cada rama.
     pub fn paso(&mut self, v: &mut Vivos, suf: &mut Suficiencia, antes: bool, sabe: bool) -> (f64, bool) {
+        if suf.ingreso > 0.01 * suf.gasto_u {
+            self.rev_suyo.clone_from(&self.propio);
+        }
         self.nivel = if sabe || antes { suf.nivel } else { 0.0 };
         self.serena = (sabe || antes) && suf.serena;
         let aprende = !antes && !sabe;
@@ -1440,6 +1446,15 @@ impl Ramas {
             }
         }
         (n + m, otra)
+    }
+
+    /// Diagnóstico (sirve): lo que vio cuenta como suyo hasta la última vez que cobró. Lo de después puede ser ya de otro juego, y todavía no lo notó.
+    fn suyo(&self) -> Vec<f64> {
+        if crate::rev::llave("sirve") && !self.rev_suyo.is_empty() {
+            self.rev_suyo.clone()
+        } else {
+            self.propio.clone()
+        }
     }
 
     /// Revisión: cuánto se alejó la corteza con que juega de la que tiene guardada, relativo.
