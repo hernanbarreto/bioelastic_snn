@@ -270,6 +270,19 @@ def pedido_bateria(m, semilla: int, pasos: int | None = None, version: str = "de
     return p
 
 
+def pedido_tren(semilla: int, pasos: int, cfg=None, version: str = "default", cerebro: dict | None = None, **k) -> dict:
+    """La vida de `juegos.AgenteCerebro` en `tren.MundoTren(cfg, semilla)`; los viajes vuelven en `r["viajes"]` (`tren.del_nucleo`)."""
+    from . import tren as T
+    MUNDOS.setdefault("tren", (T.ConfigTren, T.DEJA))
+    OPUESTOS.setdefault("tren", T.Interfaz.OPUESTOS)
+    p = pedido("tren", semilla, pasos, version, cerebro, cfg=cfg or T.ConfigTren(), **k)
+    p["mundo"]["cfg"].update(tara=T.TARA, gente=T.GENTE, coches=float(T.COCHES), ejes=float(T.EJES), gira=T.GIRA, nominal=T.NOMINAL, freno=T.FRENO, traccion=T.TRACCION, v_base=T.V_BASE,
+                             v_max=T.V_MAX, tiron_max=T.TIRON, seco=T.SECO, mojado=T.MOJADO, motrices=T.MOTRICES, dt=T.DT, sub=T.SUB, tope=T.TOPE, marca=T.MARCA, lejos=T.LEJOS,
+                             tramos=T.TRAMOS, horario=[[a.tolist(), b.tolist()] for a, b in T.HORARIO], falta=T.C_FALTA.tolist(), v=T.C_V.tolist(), frena=T.C_FRENA.tolist(),
+                             a=T.C_A.tolist(), atraso=T.C_ATRASO.tolist())
+    return p
+
+
 def _correr(tipo: int, pedidos: list[dict], hilos: int, exacto: bool) -> list[dict]:
     d = json.dumps(pedidos, default=_numeros).encode()
     R = _leer(biblioteca().tasas_vidas(tipo, d, len(d), int(hilos), _lazos(exacto)))

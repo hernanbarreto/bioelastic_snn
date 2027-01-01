@@ -9,6 +9,7 @@ pub mod carro;
 pub mod desafios;
 pub mod montana;
 pub mod pong;
+pub mod tren;
 pub mod w4;
 
 /// Lo que cobra vivir un paso, igual en todos los mundos de juego.
