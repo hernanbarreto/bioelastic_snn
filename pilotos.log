@@ -34,3 +34,15 @@
 09:08 FIN adelante-tanda2 (0)
 09:08 CORRE a5b7_actos_por_rama
 09:08 ESPERA v080_pru1
+09:10 RETIRADO v080_pru1 (lo corre GitHub)
+09:11 ESPERA v080_cmp1
+09:14 FIN a5b7_actos_por_rama (0)
+09:14 CORRE invertir2
+09:17 ESPERA adelante-tanda3
+09:19 FIN invertir2 (0)
+09:19 CORRE a5b7_piezas_portadas
+09:21 FIN a5b7_piezas_portadas (0)
+09:21 CORRE compresor
+09:22 ESPERA a5b7_decide_tarde
+09:23 FIN compresor (0)
+09:23 CORRE grupo
