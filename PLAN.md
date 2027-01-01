@@ -2,7 +2,7 @@
 
 Regla: DOS mediciones largas a la vez, no más. Pensar, leer y escribir no ocupa máquina; medir sí.
 
-**Carril A (un núcleo entero): la versión que sigue.** Solo cola_examen_mapa.sh. Primero base y QMSAVC en todos los mundos; QMSA y QMS únicamente donde QMSAVC falle o quede en duda.
+**Carril A (un núcleo entero): la versión que sigue.** Desde 2027-01-01 17:30 UTC, la confirmación de duda y grupo sobre la 0.8.0: `cola_cosas.sh` en wt/dudagrupo (a2c68), con `cosas_criterios.json`, semillas 560000 a 566799, e insiste en los dos brazos. Nadie más usa esas semillas ni lee resultados hasta que termine. La conjunta de siete no pasó W4 (17:22 UTC) y quedó rechazada: no se relanza. Después siguen las otras cinco piezas, por diseño de combinaciones en W4 (bitácora, 17:23 UTC).
 
 **Carril B (un núcleo): una por vez, con control/turno.sh ORDEN NOMBRE comando.**
 | Orden | Medición | Quién | Para qué |
