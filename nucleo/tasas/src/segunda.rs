@@ -45,6 +45,7 @@ pub struct Segunda {
     /// Cuántas veces cobró la segunda mientras aprendía.
     pub cobros: u64,
     corrida: bool,
+    cuerpo: bool,
     /// Hasta qué reserva juega la segunda: la más baja que la red ya vivió mientras nacía la primera. Donde estuvo, sabe que sobrevive. Más de 0, para medir: esa parte
     /// de la que le alcanza.
     piso: f64,
@@ -71,8 +72,8 @@ pub enum Pone {
 }
 
 impl Segunda {
-    pub fn nueva(nacio: Pesos, corrida: bool, piso: f64) -> Self {
-        Self { fase: Fase::Nace, otra: nacio, de: 0, tope: 0.0, gasto: 0.0, llevo: 0.0, turno_otra: false, formada: false, costo: None, n: 0.0, k: 0.0, cobros: 0, corrida, piso, vivida: f64::INFINITY, f: [(0, 0.0); 2], umbral: 20f64.ln() }
+    pub fn nueva(nacio: Pesos, corrida: bool, piso: f64, cuerpo: bool) -> Self {
+        Self { fase: Fase::Nace, otra: nacio, de: 0, tope: 0.0, gasto: 0.0, llevo: 0.0, turno_otra: false, formada: false, costo: None, n: 0.0, k: 0.0, cobros: 0, corrida, cuerpo, piso, vivida: f64::INFINITY, f: [(0, 0.0); 2], umbral: 20f64.ln() }
     }
 
     /// Juega y aprende la segunda: lo que sabe la primera no la calla.
@@ -120,6 +121,10 @@ impl Segunda {
         match self.fase {
             Fase::Espera if suf.cobro && llena && sabe => {
                 self.llevo = 0.0;
+                if std::mem::take(&mut self.cuerpo) {
+                    let nacio = std::mem::replace(&mut self.otra, v.copia());
+                    (self.otra.wa, self.otra.wc) = (nacio.wa, nacio.wc);
+                }
                 if !self.formada && self.gasto >= self.tope {
                     (self.formada, self.gasto) = (true, 0.0); // y compararlas no puede costar más que lo que costó aprenderla
                 }

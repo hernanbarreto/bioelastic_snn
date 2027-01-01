@@ -123,6 +123,7 @@ CONDICIONES["hr_actos"] = dict(CONDICIONES["hr"], ramas=dict(CONDICIONES["hr"]["
 CONDICIONES["hr_todo"] = dict(CONDICIONES["hr_nunca"], ramas=dict(CONDICIONES["hr_nunca"]["ramas"], actos=True))
 CONDICIONES["hr_todo_seg0"] = dict(CONDICIONES["hr_todo"], ramas=dict(CONDICIONES["hr_todo"]["ramas"], segunda=True, piso=0.0))
 CONDICIONES["hr_todo_seg5"] = dict(CONDICIONES["hr_todo"], ramas=dict(CONDICIONES["hr_todo"]["ramas"], segunda=True, piso=0.5))
+CONDICIONES["hr_todo_cuerpo"] = dict(CONDICIONES["hr_todo"], ramas=dict(CONDICIONES["hr_todo"]["ramas"], segunda=True, cuerpo=True))
 CONDICIONES["hr_todo_corr"] = dict(CONDICIONES["hr_todo"], ramas=dict(CONDICIONES["hr_todo"]["ramas"], segunda=True, corrida=True))
 CONDICIONES["hr_todo_seg"] = dict(CONDICIONES["hr_todo"], ramas=dict(CONDICIONES["hr_todo"]["ramas"], segunda=True))      # un segundo intento desde el nacimiento (segunda.rs)
 for _c in ("hr_actos", "hr_todo"):                    # y con el tanteo, que está apagado en todas las demás

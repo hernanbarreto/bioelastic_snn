@@ -47,6 +47,8 @@ pub struct ConfRamas {
     pub segunda: bool,
     /// Nace de corrido, sin que la primera le cuide la reserva: solo para ver qué aporta nacer por ratos.
     pub corrida: bool,
+    /// La segunda nace con el cuerpo sabido, la corteza y las coordenadas de la primera, y solo el actor y el crítico desde cero.
+    pub cuerpo: bool,
     /// Hasta qué reserva juega la segunda, en partes de la que le alcanza: 0.5 es hambre plena; 0, que se acabe.
     pub piso: f64,
     pub mantiene: bool,
@@ -81,6 +83,7 @@ impl Default for ConfRamas {
             separa: false,
             segunda: false,
             corrida: false,
+            cuerpo: false,
             piso: -1.0,
             mantiene: false,
             igual: 0.08,
@@ -156,8 +159,8 @@ impl Decisor<'_> {
 
 #[derive(Clone, Default)]
 pub struct Pesos {
-    wa: Vec<f64>,
-    wc: Vec<f64>,
+    pub wa: Vec<f64>,
+    pub wc: Vec<f64>,
     corteza: [Vec<f32>; 3],
     marco: Vec<Vec<f64>>,
 }
