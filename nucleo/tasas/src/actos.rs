@@ -30,8 +30,11 @@ pub struct Actos {
     pub cambio: bool,
     /// Si sus actos cambiaron y jugando no hay cómo saberlo, los prueba a propósito.
     tantea: bool,
-    /// Lo que no movió nada se aprende y no opina: se compara hacia dónde, dado que se movió.
-    mueve: bool,
+    /// Lo que no movió nada se aprende y no elige: se compara hacia dónde, dado que se movió.
+    solo: bool,
+    /// La que cuenta solo lo que se movió: propone, y esta confirma. Y si el cambio a prueba lo propuso ella.
+    otra: Option<Box<Actos>>,
+    propuso: bool,
     /// Lo que sabe alcanza; alcanzaba, y no se tanteó desde entonces; está probando una rama.
     alcanza: bool,
     sabia: bool,
@@ -71,10 +74,17 @@ pub struct Actos {
     prueba: Option<Prueba>,
     /// Las coordenadas que había al hacerlo.
     pub w_antes: Vec<f64>,
+    /// La sospecha: el mapa con que venía cuando abrió una rama que aprendió con uno distinto.
+    otro: Option<Vec<usize>>,
+    /// Las sospechas al abrir una rama: el mapa y cuánto mejor explica lo visto desde que abrió.
+    otros: Vec<(Vec<usize>, f64)>,
+    /// Lo mismo visto otra vez dice menos; y cuánto vale cada uno de los últimos, del más nuevo al más viejo.
+    repetido: bool,
+    vale: Vec<f64>,
 }
 
 impl Actos {
-    pub fn nuevo(n: usize, ejes: usize, lineas: usize, lento: f64, tantea: bool, mueve: bool) -> Self {
+    pub fn nuevo(n: usize, ejes: usize, lineas: usize, lento: f64, tantea: bool, repetido: bool, mueve: bool) -> Self {
         let c = 1 + 2 * ejes;
         let mut otras: Vec<Vec<usize>> = vec![vec![]];
         for _ in 0..n {
@@ -92,7 +102,13 @@ impl Actos {
             hizo: 0,
             cambio: false,
             tantea,
-            mueve,
+            solo: false,
+            otra: mueve.then(|| {
+                let mut o = Self::nuevo(n, ejes, lineas, lento, false, false, false);
+                o.solo = true;
+                Box::new(o)
+            }),
+            propuso: false,
             alcanza: false,
             sabia: false,
             conocia: vec![false; lineas],
@@ -119,6 +135,10 @@ impl Actos {
             contados: 0,
             prueba: None,
             w_antes: Vec::new(),
+            otro: None,
+            otros: Vec::new(),
+            repetido,
+            vale: Vec::new(),
         }
     }
 
@@ -150,13 +170,45 @@ impl Actos {
 
     /// El acto, estando en la línea v, tuvo el efecto c; peso: cuánto se conoce la línea. Devuelve si cambió qué acto se hace para alguna.
     pub fn vive(&mut self, v: usize, acto: usize, c: usize, peso: f64) -> bool {
+        let Some(mut o) = self.otra.take() else { return self.vive_una(v, acto, c, peso) };
+        let r = self.con_otra(&mut o, v, acto, c, peso);
+        self.otra = Some(o);
+        r
+    }
+
+    fn con_otra(&mut self, o: &mut Actos, v: usize, acto: usize, c: usize, peso: f64) -> bool {
+        o.abrir(&self.mapa); // si se abrió otra rama
+        let (era, i) = (self.prueba.as_ref().map(|p| p.3), Self::intencion(&self.mapa, acto));
+        if self.vive_una(v, acto, c, peso) {
+            if let (false, true, Some(s)) = (self.cambio, self.propuso, era) {
+                o.marca.iter_mut().for_each(|m| *m = m.max(s)); // la engañó: que no lo proponga otra vez con tan poco
+            }
+            self.propuso = false;
+            return true;
+        }
+        if era.is_some() {
+            o.cuenta(v, i, c); // mientras se prueba un cambio, la otra aprende y no opina
+            return false;
+        }
+        if !o.vive_una(v, acto, c, peso) {
+            return false;
+        }
+        self.prueba = o.prueba.take();
+        self.mapa.copy_from_slice(&o.mapa);
+        (self.cambio, self.propuso, self.otro) = (true, true, None);
+        self.otros.clear();
+        self.de_nuevo();
+        true
+    }
+
+    fn vive_una(&mut self, v: usize, acto: usize, c: usize, peso: f64) -> bool {
         let i = Self::intencion(&self.mapa, acto);
         if self.tanteo.is_some() {
             return self.tantear(v, i, c, peso);
         }
         let mut cada: Vec<[f64; 2]> =
             (0..self.n).map(|j| [self.p(v, j, c).ln(), (0..self.efectos).map(|x| self.p(v, j, x)).fold(0.0, |s, p| s + p * p.ln())]).collect();
-        if self.mueve {
+        if self.solo {
             if c == 0 {
                 // no movió nada: se aprende, no dice qué acto fue, y sí si esto es lo de siempre
                 for (j, x) in cada.iter().enumerate() {
@@ -184,8 +236,12 @@ impl Actos {
         if self.ultimos.len() > VEINTE {
             self.aprende();
         }
+        self.valen();
         if self.prueba.is_some() {
             return self.confirma(i);
+        }
+        if !self.otros.is_empty() && self.sospecha(acto, i) {
+            return true;
         }
         let mut s: Vec<([f64; 2], usize)> = (0..self.otras.len()).map(|q| self.explica(q)).collect();
         if self.tantea {
@@ -291,6 +347,8 @@ impl Actos {
         self.tanteo = None;
         self.quieto = 0.0;
         self.ultimos.clear();
+        self.quietas.clear();
+        self.quieta.fill(0.0);
         self.de_nuevo();
         if !gana || q == 0 {
             // nada había cambiado, o no hay cómo saberlo
@@ -306,14 +364,24 @@ impl Actos {
         true
     }
 
+    /// Cuánto vale cada uno de los últimos: 1, o uno sobre las veces que ya se vio lo mismo, la misma línea, el mismo acto y el mismo efecto.
+    fn valen(&mut self) {
+        self.vale.clear();
+        for (k, u) in self.ultimos.iter().rev().enumerate() {
+            let antes = if self.repetido { self.ultimos.iter().rev().take(k).filter(|w| (w.0, w.1, w.2) == (u.0, u.1, u.2)).count() } else { 0 };
+            self.vale.push(1.0 / (1 + antes) as f64);
+        }
+    }
+
     /// El final de los veinte que más dice que pasó la asignación q: cuánto mejor lo explica, cuánto peor que lo que explica lo suyo, y cuántos son.
     fn explica(&self, q: usize) -> ([f64; 2], usize) {
         let (mut x, mut mejor) = ([0.0; 2], ([0.0; 2], 0));
         for (k, (_, acto, _, peso, cada)) in self.ultimos.iter().rev().enumerate() {
             let i = Self::intencion(&self.mapa, *acto);
             let j = self.otras[q][i];
+            let peso = peso * self.vale[k];
             x = [x[0] + peso * (cada[j][0] - cada[i][0]), x[1] + peso * (cada[j][1] - cada[j][0])];
-            if self.mueve {
+            if self.solo {
                 for (h, z) in self.quietas[self.quietas.len() - 1 - k].chunks_exact(self.n).enumerate() {
                     x[1] += z[self.otras[q][Self::intencion(&self.mapa, h)]];
                 }
@@ -328,7 +396,8 @@ impl Actos {
     /// Cuánto mejor se explican los n últimos si cada acto puede hacer cualquier cosa, también lo mismo que otro, que con esa asignación.
     fn sobra(&self, mapa: &[usize], n: usize) -> f64 {
         let mut suma = vec![0.0; self.n * self.n];
-        for (_, acto, _, peso, cada) in self.ultimos.iter().skip(self.ultimos.len() - n) {
+        for (k, (_, acto, _, peso, cada)) in (0..n).rev().zip(self.ultimos.iter().skip(self.ultimos.len() - n)) {
+            let peso = peso * self.vale[k];
             for j in 0..self.n {
                 suma[acto * self.n + j] += peso * cada[j][0];
             }
@@ -341,7 +410,7 @@ impl Actos {
 
     fn aprende(&mut self) {
         let (v, acto, c, _, _) = self.ultimos.pop_front().unwrap();
-        if self.mueve {
+        if self.solo {
             self.quietas.pop_front();
         }
         let i = Self::intencion(&self.mapa, acto);
@@ -365,12 +434,13 @@ impl Actos {
         let q = (1..s.len()).fold(0, |b, q| if s[q].0[0] > s[b].0[0] + 1e-9 { q } else { b });
         let ([x, raro], n) = s[q];
         let duda = (VEINTE as f64).ln();
-        if x <= (VEINTE as f64 * self.total).ln().max(MARGEN * self.marca[q]) || raro >= duda {
-            return false;
-        }
         let mut mapa = self.mapa.clone();
         for (b, &j) in self.otras[q].iter().enumerate() {
             mapa[j] = self.mapa[b];
+        }
+        let vara = if self.otro.as_ref() == Some(&mapa) { duda } else { (VEINTE as f64 * self.total).ln().max(MARGEN * self.marca[q]) };
+        if x <= vara || raro >= duda {
+            return false;
         }
         if self.sobra(&mapa, n) > duda {
             return false;
@@ -380,6 +450,8 @@ impl Actos {
         }
         self.prueba = Some((std::mem::replace(&mut self.mapa, mapa), 0.0, q, x));
         self.cambio = true;
+        self.otro = None;
+        self.otros.clear();
         self.de_nuevo();
         true
     }
@@ -388,7 +460,8 @@ impl Actos {
     fn confirma(&mut self, i: usize) -> bool {
         let (_, acto, _, peso, cada) = self.ultimos.back().unwrap();
         let (antes, x, q, s) = self.prueba.as_mut().unwrap();
-        *x += peso * (cada[Self::intencion(antes, *acto)][0] - cada[i][0]);
+        let d = peso * (cada[Self::intencion(antes, *acto)][0] - cada[i][0]) * self.vale[0];
+        *x += if self.repetido { d.min((VEINTE as f64).ln()) } else { d }; // una sola vista no alcanza
         let (x, q, s) = (*x, *q, *s);
         let (duda, alarma) = ((VEINTE as f64).ln(), (VEINTE as f64 * self.total).ln());
         if x > duda || self.sobra(&self.mapa, self.ultimos.len()) > alarma {
@@ -404,6 +477,74 @@ impl Actos {
             self.prueba = None;
         }
         false
+    }
+
+    /// Se abre una rama que anduvo con estos mapas. Si el que trae el cuerpo es uno, sigue; si no, el último suyo. Los otros quedan de sospecha.
+    pub fn elige(&mut self, suyos: &[Vec<usize>]) {
+        let trae = match self.prueba.take() {
+            Some((antes, x, ..)) if x >= 0.0 => antes,
+            _ => self.mapa.clone(),
+        };
+        self.mapa = if suyos.contains(&trae) { trae.clone() } else { suyos.last().unwrap().clone() };
+        self.otros = suyos.iter().chain([&trae]).filter(|m| **m != self.mapa).map(|m| (m.clone(), 0.0)).collect();
+        self.tanteo = None;
+        self.ultimos.clear();
+        self.quietas.clear();
+        self.quieta.fill(0.0);
+        self.de_nuevo();
+    }
+
+    /// Se cambia al primero que es veinte veces más probable, y se descarta el que es veinte veces menos.
+    fn sospecha(&mut self, acto: usize, i: usize) -> bool {
+        let duda = (VEINTE as f64).ln();
+        let (_, _, _, peso, cada) = self.ultimos.back().unwrap();
+        for o in self.otros.iter_mut() {
+            o.1 += peso * (cada[Self::intencion(&o.0, acto)][0] - cada[i][0]);
+        }
+        self.otros.retain(|o| o.1 >= -duda);
+        let mut m: Option<usize> = None;
+        for (k, o) in self.otros.iter().enumerate() {
+            if m.is_none_or(|b| o.1 > self.otros[b].1) {
+                m = Some(k);
+            }
+        }
+        let Some(k) = m.filter(|&k| self.otros[k].1 > duda) else { return false };
+        let (otro, x) = self.otros.swap_remove(k);
+        let q = self.otras.iter().position(|p| p.iter().enumerate().all(|(b, &j)| otro[j] == self.mapa[b])).unwrap();
+        self.prueba = Some((std::mem::replace(&mut self.mapa, otro), 0.0, q, x));
+        self.cambio = true;
+        self.otros.clear();
+        self.de_nuevo();
+        true
+    }
+
+    /// Se abre una rama que aprendió con este mapa; el que el cuerpo traía queda de sospecha.
+    pub fn duda(&mut self, mapa: &[usize]) {
+        let firme = match self.prueba.take() {
+            Some((antes, x, ..)) if x >= 0.0 => antes,
+            _ => self.mapa.clone(),
+        };
+        self.otro = Some(firme).filter(|f| f[..] != *mapa);
+        self.mapa.copy_from_slice(mapa);
+        self.tanteo = None;
+        self.ultimos.clear();
+        self.quietas.clear();
+        self.quieta.fill(0.0);
+        self.de_nuevo();
+    }
+
+    /// Se abre otra rama y el cuerpo es el mismo: el mapa queda. Un cambio a prueba se resuelve con lo visto hasta acá.
+    pub fn sigue(&mut self) {
+        if let Some((antes, x, ..)) = self.prueba.take() {
+            if x >= 0.0 {
+                self.mapa = antes;
+            }
+        }
+        self.tanteo = None;
+        self.ultimos.clear();
+        self.quietas.clear();
+        self.quieta.fill(0.0);
+        self.de_nuevo();
     }
 
     /// Se abre una rama que usaba otra asignación: lo que venía midiendo era con la otra.

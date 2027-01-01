@@ -1,5 +1,7 @@
 //! ¿Lo que sé alcanza? (`mundo/suficiencia.py`): la prueba secuencial sobre los fallos, leída en la energía y el gasto propios.
 
+use crate::ramas::evidencia;
+
 #[derive(Clone, Debug, serde::Deserialize)]
 #[serde(default, deny_unknown_fields)]
 pub struct ConfSuficiencia {
@@ -9,11 +11,34 @@ pub struct ConfSuficiencia {
     pub sequia: f64,
     pub tau_gasto: f64,
     pub alerta: bool,
+    /// Candidatas (suficiencia.py, su propio nivel).
+    #[serde(default)]
+    pub propio: bool,
+    #[serde(default)]
+    pub cae: bool,
+    #[serde(default)]
+    pub perdona: bool,
+    #[serde(default)]
+    pub examina: bool,
+    #[serde(default)]
+    pub cobra: bool,
+    #[serde(default)]
+    pub azarosa: bool,
+    #[serde(default)]
+    pub llena: bool,
+    #[serde(default)]
+    pub descansa: bool,
+    #[serde(default)]
+    pub mejorando: bool,
+    #[serde(default)]
+    pub ya: bool,
+    #[serde(default)]
+    pub cierra: bool,
 }
 
 impl Default for ConfSuficiencia {
     fn default() -> Self {
-        Self { tasa: 0.05, razon: 10.0, alfa: 0.05, sequia: 2.0, tau_gasto: 1000.0, alerta: false }
+        Self { tasa: 0.05, razon: 10.0, alfa: 0.05, sequia: 2.0, tau_gasto: 1000.0, alerta: false, propio: false, cae: false, perdona: false, examina: false, cobra: false, azarosa: false, llena: false, descansa: false, mejorando: false, ya: false, cierra: false }
     }
 }
 
@@ -22,6 +47,44 @@ pub struct Suficiencia {
     pub golpe: f64,
     pub pend: f64,
     pub h: f64,
+    pub propio: bool,
+    /// Dejó de mejorar.
+    pub quieto: bool,
+    pub cae: bool,
+    perdona: bool,
+    examina: bool,
+    cobra: bool,
+    azarosa: bool,
+    llena: bool,
+    pub descansa: bool,
+    mejorando: bool,
+    ya: bool,
+    cierra: bool,
+    /// Las oportunidades del último bloque entero.
+    ult_n: f64,
+    ref_g: f64,
+    x_e: f64,
+    /// Pasó el examen: en reposo hace lo que prefiere.
+    pub serena: bool,
+    pub examen: bool,
+    x_k: i64,
+    x_n: f64,
+    ref_n: f64,
+    falta: i64,
+    espera: i64,
+    razon: f64,
+    pub piso_nivel: f64,
+    /// Los fallos por oportunidad que se espera de la rama abierta cuando sabe.
+    pub nivel: f64,
+    pub lleva: u64,
+    b_k: u64,
+    b_n: f64,
+    b_e: Option<f64>,
+    pub mejor: Option<f64>,
+    c: f64,
+    pub es_mejor: bool,
+    pub cayo: bool,
+    tope: f64,
     sequia: f64,
     a_g: f64,
     alerta: bool,
@@ -49,6 +112,40 @@ impl Suficiencia {
         Self {
             golpe,
             pend,
+            propio: c.propio,
+            quieto: false,
+            cae: c.cae,
+            perdona: c.perdona,
+            examina: c.examina,
+            cobra: c.cobra,
+            azarosa: c.azarosa,
+            llena: c.llena,
+            descansa: c.descansa,
+            mejorando: c.mejorando,
+            ya: c.ya,
+            cierra: c.cierra,
+            ult_n: 0.0,
+            ref_g: 0.0,
+            x_e: 0.0,
+            serena: false,
+            examen: false,
+            x_k: 0,
+            x_n: 0.0,
+            ref_n: 0.0,
+            falta: 0,
+            espera: 1,
+            razon: c.razon,
+            piso_nivel: c.tasa / c.razon,
+            nivel: c.tasa / c.razon,
+            lleva: 0,
+            b_k: 0,
+            b_n: 0.0,
+            b_e: None,
+            mejor: None,
+            c: 0.0,
+            es_mejor: false,
+            cayo: false,
+            tope: 0.0,
             h: ((1.0 - c.alfa) / c.alfa).ln(),
             sequia: c.sequia,
             a_g: 1.0 / c.tau_gasto,
@@ -78,6 +175,78 @@ impl Suficiencia {
         }
     }
 
+    /// Otra rama o una que vuelve a aprender: su nivel, desde cero.
+    pub fn empezar(&mut self) {
+        (self.b_k, self.b_n, self.b_e, self.mejor, self.c, self.lleva) = (0, 0.0, None, None, 0.0, 0);
+        (self.es_mejor, self.cayo, self.quieto, self.examen) = (false, false, false, false);
+        self.serena = false;
+        (self.x_k, self.x_n, self.ref_n, self.falta, self.espera, self.ult_n) = (0, 0.0, 0.0, 0, 1, 0.0);
+    }
+
+    /// Mientras aprende: el nivel de cada bloque de fallos.
+    fn bloque(&mut self, u: f64, de: f64, e: f64) {
+        if self.examen {
+            self.x_n += u;
+            self.x_k += self.fallo as i64;
+            return;
+        }
+        self.b_n += u;
+        if let (true, Some(m)) = (self.cae, self.mejor) {
+            self.c = (self.c + if self.fallo { self.golpe } else { 0.0 } - m * (self.razon - 1.0) * u).max(0.0);
+            self.lleva += self.fallo as u64;
+            self.cayo = self.c >= self.h + (self.lleva as f64).ln_1p();
+        }
+        if !self.fallo {
+            if self.ya && self.falta <= 0 && self.ult_n > 0.0 && e >= 0.99 * self.tope && evidencia(self.razon as i64, self.ult_n, self.b_k as i64, self.b_n) >= 20f64.ln() {
+                (self.examen, self.x_k, self.x_n, self.ref_n) = (true, 0, 0.0, self.ult_n);
+                (self.ref_g, self.x_e) = (0.0, e);
+            }
+            return;
+        }
+        let antes = e - de;
+        let Some(e0) = self.b_e else {
+            (self.b_e, self.b_n) = (Some(antes), 0.0);
+            return;
+        };
+        self.b_k += 1;
+        if (self.b_k as f64) < self.razon {
+            return;
+        }
+        let n = self.b_n;
+        let nivel = self.piso_nivel.max(self.b_k as f64 / self.b_n.max(1e-9));
+        let vive = antes >= e0 || antes >= 0.99 * self.tope;
+        let mejora = self.mejor.is_none_or(|m| nivel < m);
+        let gana = (antes - e0) / n.max(1e-9);
+        (self.b_k, self.b_n, self.b_e) = (0, 0.0, Some(antes));
+        if vive && mejora {
+            (self.mejor, self.es_mejor, self.cayo, self.c, self.lleva) = (Some(nivel), true, false, 0.0, 0);
+        }
+        self.quieto = self.quieto || vive && !mejora;
+        self.ult_n = n;
+        if self.examina && (self.quieto || self.mejorando) && if self.llena { antes >= 0.99 * self.tope } else { vive } {
+            self.falta -= 1;
+            if self.falta < 0 {
+                (self.examen, self.x_k, self.x_n, self.ref_n) = (true, 0, 0.0, n);
+                (self.ref_g, self.x_e) = (gana, antes);
+            }
+        }
+    }
+
+    /// Durante el examen: ¿ya demostró que sin azar falla mucho menos?
+    fn aprobo(&mut self, e: f64) -> bool {
+        if evidencia(self.razon as i64, self.ref_n, self.x_k, self.x_n) >= 20f64.ln()
+            && (!self.cobra || e >= 0.99 * self.tope || (e - self.x_e) / self.x_n >= self.ref_g)
+        {
+            return true;
+        }
+        // ya no puede pasar
+        if self.x_n >= self.ref_n || evidencia(self.razon as i64, self.ref_n, self.x_k, self.ref_n) < 20f64.ln() {
+            (self.examen, self.falta, self.espera) = (false, self.espera, 2 * self.espera);
+            (self.b_k, self.b_n, self.b_e, self.ult_n) = (0, 0.0, None, 0.0);
+        }
+        false
+    }
+
     /// En reposo, con la vigilancia desde cero.
     pub fn poner_cerrada(&mut self) {
         self.cerrada = true;
@@ -85,8 +254,9 @@ impl Suficiencia {
         self.m = 0.0;
     }
 
-    pub fn paso(&mut self, de: f64, gasto: f64, sorpresa: bool) -> bool {
+    pub fn paso(&mut self, de: f64, gasto: f64, sorpresa: bool, e: f64, desobedecio: bool) -> bool {
         self.t += 1;
+        (self.es_mejor, self.cayo) = (false, false);
         self.gasto += self.a_g.max(1.0 / self.t as f64) * (gasto - self.gasto);
         let ingreso = de + gasto;
         self.ingreso = ingreso;
@@ -108,23 +278,41 @@ impl Suficiencia {
             self.fallos += 1;
             self.costo = if self.costo == 0.0 { pierde } else { self.costo + 0.1 * (pierde - self.costo) };
         }
+        self.tope = self.tope.max(e);
         if self.premio <= 0.0 {
             return false;
         }
-        let x = (if self.fallo { self.golpe } else { 0.0 }) - self.pend / self.oportunidad();
+        let cuenta = self.fallo && !(self.perdona && desobedecio);
+        let u = 1.0 / self.oportunidad();
+        let golpe = if cuenta { self.golpe } else { 0.0 };
+        let (mut x, mut h) = (golpe - self.pend / self.oportunidad(), self.h);
+        if self.cerrada && self.nivel > self.piso_nivel {
+            self.lleva += cuenta as u64;
+            x = golpe - self.nivel * (self.razon - 1.0) * u;
+            h = self.h + (self.lleva as f64).ln_1p();
+        }
+        let mut aprobo = false;
+        if !self.cerrada && (self.propio || self.cae || self.examina) {
+            self.bloque(u, de, e);
+            aprobo = self.examen && self.aprobo(e);
+        }
         if self.cerrada {
             if self.alerta && sorpresa {
                 self.a = self.a.max(0.5 * self.h);
             }
             self.a = (self.a + x).max(0.0);
-            if self.a >= self.h {
+            if self.a >= h {
                 self.cerrada = false;
                 self.m = 0.0;
                 self.cambios.push((self.t, false));
             }
         } else {
             self.m = (self.m + x).min(0.0);
-            if self.m <= -self.h {
+            if self.m <= -self.h || aprobo {
+                aprobo = aprobo || self.cierra && self.examen;
+                self.nivel = if aprobo { self.piso_nivel.max(self.x_k as f64 / self.x_n) } else { self.piso_nivel };
+                (self.serena, self.examen) = (aprobo && !self.azarosa, false);
+                self.lleva = 0;
                 self.cerrada = true;
                 self.a = 0.0;
                 self.cambios.push((self.t, true));

@@ -96,6 +96,7 @@ pub struct Vitales {
     pub edad: i64,
 }
 
+#[derive(Clone)]
 struct Atacante {
     fuente: usize,
     dist: i64,
@@ -104,6 +105,7 @@ struct Atacante {
 
 type Tabla = [[u8; 4]; 4];
 
+#[derive(Clone)]
 pub struct W4 {
     pub c: Conf,
     rng: Azar,

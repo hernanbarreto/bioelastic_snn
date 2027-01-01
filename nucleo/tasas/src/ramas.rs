@@ -36,6 +36,18 @@ pub struct ConfRamas {
     pub tantea: bool,
     /// Solo opina lo que movió algo.
     pub mueve: bool,
+    /// Lo mismo visto otra vez dice menos.
+    pub repetido: bool,
+    /// La rama guarda el mapa con que aprendió, no el de después de notar un cambio.
+    pub origen: bool,
+    /// Cada rama recuerda con qué mapas anduvo, y al abrirla deciden los efectos.
+    pub mapas: bool,
+    /// En el paso en que cobra o pierde, lo que cambia de lugar no es efecto de su acto.
+    pub termina: bool,
+    #[serde(default)]
+    pub vieron: bool,
+    /// Qué hace cada acto es del cuerpo de ahora, y no de cada rama.
+    pub cuerpo: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
     pub turnos: bool,
     /// Los turnos, solo si lo que ve no es lo normal de ninguna otra guardada.
@@ -71,6 +83,12 @@ impl Default for ConfRamas {
             actos: false,
             tantea: false,
             mueve: false,
+            repetido: false,
+            origen: false,
+            mapas: false,
+            termina: false,
+            vieron: false,
+            cuerpo: false,
             turnos: false,
             turnos_en_lo_nuevo: false,
             nunca_visto: false,
@@ -210,8 +228,13 @@ pub struct Rama {
     mejoraba: bool,
     /// Qué acto hacía para cada intención.
     mapa: Vec<usize>,
+    /// Los mapas con que anduvo, el último al final.
+    mapas: Vec<Vec<usize>>,
     /// Las coordenadas de siempre (marco.rs).
     lenta: Vec<f64>,
+    /// Los fallos por oportunidad que tenía cuando se guardó, y si pasó el examen.
+    nivel: f64,
+    serena: bool,
 }
 
 fn parecido(a: &[f64], b: &[f64]) -> f64 {
@@ -281,7 +304,7 @@ fn sum_py(x: impl Iterator<Item = f64>) -> f64 {
     }
 }
 
-fn evidencia(k_o: i64, n_o: f64, k_c: i64, n_c: f64) -> f64 {
+pub(crate) fn evidencia(k_o: i64, n_o: f64, k_c: i64, n_c: f64) -> f64 {
     if n_o <= 0.0 || n_c <= 0.0 {
         return 0.0;
     }
@@ -325,6 +348,14 @@ pub struct Ramas {
     vuelve: bool,
     /// Qué hace cada acto en la rama abierta.
     pub actos: Actos,
+    pub cuerpo: bool,
+    pub origen: bool,
+    base: Option<Vec<usize>>,
+    pub mapas: bool,
+    pub termina: bool,
+    vieron: bool,
+    mios: Vec<Vec<usize>>,
+    puesta: Option<usize>,
     /// La pone la red, si tiene marco.
     pub turnos: Option<Turnos>,
     en_lo_nuevo: bool,
@@ -371,6 +402,10 @@ pub struct Ramas {
     dejada: Option<usize>,
     pub t: u64,
     deuda: f64,
+    /// El nivel de la abierta, y cómo era al terminar su mejor bloque: sus pesos y lo que veía.
+    nivel: f64,
+    serena: bool,
+    foto: Option<(Pesos, Vec<f64>)>,
     pub historia: Vec<(u64, &'static str, i64)>,
     xn: Vec<f32>,
     xd: Vec<f64>,
@@ -454,7 +489,15 @@ impl Ramas {
             desmiente: c.desmiente,
             contrasta: c.contrasta,
             vuelve: c.vuelve,
-            actos: Actos::nuevo(1, 1, 0, 1.0, false, false),
+            actos: Actos::nuevo(1, 1, 0, 1.0, false, false, false),
+            cuerpo: c.cuerpo,
+            origen: c.origen,
+            base: None,
+            mapas: c.mapas,
+            termina: c.termina,
+            vieron: c.vieron,
+            mios: Vec::new(),
+            puesta: None,
             turnos: None,
             en_lo_nuevo: c.turnos_en_lo_nuevo,
             lados: Vec::new(),
@@ -493,6 +536,9 @@ impl Ramas {
             dejada: None,
             t: 0,
             deuda: 0.0,
+            nivel: 0.0,
+            serena: false,
+            foto: None,
             historia: Vec::new(),
             xn: vec![0.0; lineas],
             xd: Vec::with_capacity(lineas),
@@ -817,7 +863,10 @@ impl Ramas {
                     tasa: None,
                     mejoraba: true,
                     mapa: Vec::new(),
+                    mapas: Vec::new(),
                     lenta: Vec::new(),
+                    nivel: 0.0,
+                    serena: false,
                 });
                 let i = self.todas.len() - 1;
                 self.r.push(i);
@@ -844,7 +893,15 @@ impl Ramas {
             self.todas[i].mapa.copy_from_slice(mapa);
             self.todas[i].pesos.marco[0].copy_from_slice(w);
         }
+        if self.mapas {
+            self.todas[i].mapas = self.suyos();
+            self.puesta = Some(i);
+        }
+        if self.origen {
+            self.todas[i].mapa = self.base.clone().unwrap_or_else(|| (0..self.actos.mapa.len()).collect());
+        }
         self.todas[i].lenta = v.lenta.as_ref().map(|l| l.to_vec()).unwrap_or_default();
+        (self.todas[i].nivel, self.todas[i].serena) = (self.nivel, self.serena);
         if self.mantiene {
             self.todas[i].casos = self.casos.iter().cloned().collect();
         }
@@ -853,6 +910,28 @@ impl Ramas {
             self.juntar(v);
         }
         self.n
+    }
+
+    /// Diagnóstico: ese mapa de actos en la abierta y en todas las guardadas.
+    pub fn con_mapa(&mut self, mapa: &[usize]) {
+        for i in self.r.clone() {
+            self.todas[i].mapa = mapa.to_vec();
+        }
+        self.actos.abrir(mapa);
+    }
+
+    /// Notó un cambio: hasta acá anduvo con el de antes. Si no se anota ahora, al guardarla solo se vería el de después.
+    pub fn anduvo(&mut self) {
+        if let Some(m) = self.actos.firme().filter(|_| self.mapas).map(|f| f.0.to_vec()) {
+            self.mios.retain(|q| *q != m);
+            self.mios.push(m);
+        }
+    }
+
+    /// Los mapas con que anduvo la abierta, con el de ahora al final. Uno a prueba todavía no cuenta.
+    fn suyos(&self) -> Vec<Vec<usize>> {
+        let firme = self.actos.firme().map_or_else(|| self.actos.mapa.clone(), |f| f.0.to_vec());
+        self.mios.iter().filter(|m| **m != firme).cloned().chain([firme.clone()]).collect()
     }
 
     /// Pone la rama i como la abierta.
@@ -868,7 +947,21 @@ impl Ramas {
         let visto = self.todas[i].visto.clone();
         self.abierta = self.t;
         self.cuenta = self.todas[i].cuenta;
-        self.actos.abrir(&self.todas[i].mapa);
+        if self.mapas {
+            if let Some(p) = self.puesta {
+                self.todas[p].mapas = self.suyos();
+            }
+            self.puesta = Some(i);
+            self.mios = self.todas[i].mapas.clone();
+            self.actos.elige(&self.mios);
+        } else if self.cuerpo {
+            self.actos.sigue();
+        } else if self.origen {
+            self.base = Some(self.todas[i].mapa.clone());
+            self.actos.duda(&self.todas[i].mapa);
+        } else {
+            self.actos.abrir(&self.todas[i].mapa);
+        }
         if let Some(l) = v.lenta.as_mut() {
             l.copy_from_slice(&self.todas[i].lenta);
         }
@@ -996,7 +1089,12 @@ impl Ramas {
             // salió de lo suyo y falló antes de poder decir de quién es lo que ve: las que se guardaron viendo otra cosa
             self.ordenar(self.r.iter().copied().filter(|&i| !self.igual_a_lo_conocido(i)).collect())
         } else if self.reconoce == Reconoce::Ver {
-            Vec::new()
+            // no conoce nada de lo que ve: las que alguna vez vieron algo de esto, aunque no se les parezca tanto como lo suyo de siempre
+            if self.vieron && self.ajena() {
+                self.ordenar(self.r.iter().copied().filter(|&i| self.conoce(i)).collect())
+            } else {
+                Vec::new()
+            }
         } else {
             self.ordenar(self.r.clone())
         };
@@ -1044,6 +1142,7 @@ impl Ramas {
             self.actual = Some(i);
             self.prueba = true;
             suf.poner_cerrada();
+            (suf.nivel, suf.lleva, suf.serena) = (suf.piso_nivel.max(self.todas[i].nivel), 0, self.todas[i].serena);
             suf.cambios.push((suf.t, true));
             self.anota("prueba");
             return self.abrir(v, i);
@@ -1061,6 +1160,10 @@ impl Ramas {
             && self.dejada != Some(mejor)
             && (mejor == self.aguante[0].1 || (self.reconoce != Reconoce::No && self.normal(&self.cerca, mejor)));
         self.actual = sigue.then_some(mejor);
+        if self.mapas && !sigue {
+            self.puesta = None;
+            self.mios = vec![self.actos.mapa.clone()];
+        }
         if !sigue {
             self.cuentas.push([0.0; 4]);
             self.cuenta = self.cuentas.len() - 1;
@@ -1104,6 +1207,10 @@ impl Ramas {
         let es_suya = es_suya && self.dejada == Some(mejor);
         let sigue = !self.todas[mejor].alcanza && (es_suya || self.normal(&self.cerca, mejor));
         self.actual = sigue.then_some(mejor);
+        if self.mapas && !sigue {
+            self.puesta = None;
+            self.mios = vec![self.actos.mapa.clone()];
+        }
         if !sigue {
             self.cuentas.push([0.0; 4]);
             self.cuenta = self.cuentas.len() - 1;
@@ -1143,8 +1250,46 @@ impl Ramas {
         n
     }
 
-    /// Un paso, después de contar fallos: (sinapsis cambiadas, si se abrió otra rama).
+    /// El paso, con la cuenta del nivel propio de cada rama.
     pub fn paso(&mut self, v: &mut Vivos, suf: &mut Suficiencia, antes: bool, sabe: bool) -> (f64, bool) {
+        self.nivel = if sabe || antes { suf.nivel } else { 0.0 };
+        self.serena = (sabe || antes) && suf.serena;
+        let aprende = !antes && !sabe;
+        let mut n = 0.0;
+        if aprende && suf.es_mejor {
+            self.foto = Some((v.copia(), self.propio.clone()));
+            n = self.n as f64;
+        }
+        let (m, otra) = if aprende && suf.cayo && self.foto.is_some() { (self.sostener() + self.cayo(v, suf) as f64, true) } else { self.paso_(v, suf, antes, sabe) };
+        if otra {
+            self.foto = None;
+            if !suf.cerrada {
+                suf.empezar();
+            }
+        }
+        (n + m, otra)
+    }
+
+    /// Guarda como completo lo que era al terminar su mejor bloque.
+    fn mejor_momento(&mut self, v: &mut Vivos, suf: &Suficiencia) -> usize {
+        let (pesos, propio) = self.foto.take().unwrap();
+        v.poner(&pesos);
+        (self.propio, self.nivel) = (propio, suf.mejor.unwrap());
+        self.guardar(v, true)
+    }
+
+    /// Falla mucho más que en su mejor momento: cambió el desafío. Aquello se guarda como completo, y lo de ahora se aprende en otra rama.
+    fn cayo(&mut self, v: &mut Vivos, suf: &mut Suficiencia) -> usize {
+        self.intento = 0;
+        let n = self.mejor_momento(v, suf);
+        self.anota("cayó");
+        self.partida = None;
+        self.usar(self.actual.unwrap());
+        n + self.recordar(v, suf)
+    }
+
+    /// Un paso, después de contar fallos: (sinapsis cambiadas, si se abrió otra rama).
+    fn paso_(&mut self, v: &mut Vivos, suf: &mut Suficiencia, antes: bool, sabe: bool) -> (f64, bool) {
         let n = self.sostener();
         if suf.fallo {
             self.intento = 0;
@@ -1173,13 +1318,16 @@ impl Ramas {
             }
             // una rama que se abrió hace menos de lo que tarda en saber qué ve no es de nadie: no se guarda
             if !self.prueba && (self.actual.is_some() || antes || self.abre >= self.cada) {
-                if !antes || self.actual.is_none() {
+                let entero = !antes && suf.propio && suf.quieto && self.foto.is_some();
+                if entero {
+                    m += self.mejor_momento(v, suf);
+                } else if !antes || self.actual.is_none() {
                     m += self.guardar(v, antes);
                 }
                 let i = self.actual.unwrap();
                 self.todas[i].usada = self.t;
                 self.usar(i);
-                if !antes {
+                if !antes && !entero {
                     self.dejada = Some(i);
                 }
             }
@@ -1262,8 +1410,9 @@ impl Ramas {
             self.lejos = if lejos { self.lejos + 1 } else { 0 };
             self.fuera = if matches!(self.reconoce, Reconoce::Previo | Reconoce::Ahora) && self.salio() { self.fuera + 1 } else { 0 };
             if self.lejos >= 2 || self.fuera >= 2 {
-                let m = self.guardar(v, false);
-                self.dejada = self.actual;
+                let entero = suf.propio && suf.quieto && self.foto.is_some();
+                let m = if entero { self.mejor_momento(v, suf) } else { self.guardar(v, false) };
+                self.dejada = self.actual.filter(|_| !entero);
                 self.partida = None;
                 return (n + (m + self.recordar(v, suf)) as f64, true);
             }
@@ -1322,7 +1471,7 @@ impl Practica {
             q.n += u;
             q.k += fallo;
             self.espera -= u;
-            if q.k == 0 && !(self.mejora && q.mejoraba) || self.espera > 0.0 || fallo > 0 {
+            if q.k == 0 && !(self.mejora && q.mejoraba && !(suf.descansa && suf.serena)) || self.espera > 0.0 || fallo > 0 {
                 return None;
             }
             let copia = self.copia.get_or_insert_with(|| q.pesos.clone());
@@ -1365,6 +1514,8 @@ impl Practica {
                     return Some((self.volver(r, v, suf, "no mejora"), true));
                 }
                 (q.tasa, q.mejoraba) = (Some(tasa), true);
+                suf.nivel = suf.piso_nivel.max(suf.nivel.min(self.k as f64 / self.n));
+                q.nivel = suf.nivel;
                 q.pesos = v.copia();
                 (q.n, q.k, q.vueltas) = (self.n, self.k, 0);
                 self.copia = None;
