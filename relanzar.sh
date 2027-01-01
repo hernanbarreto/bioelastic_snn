@@ -1,4 +1,5 @@
 #!/bin/bash
+[ -e /home/claude/control/PAUSA ] && { echo "EN PAUSA: ver RETOMAR.md"; exit 0; }
 # Relanza las colas activas si no están corriendo. Todas retoman desde su caché.
 # Solo lo que mide sobre la 0.4.0 (28-12-2026). Las colas anteriores, sobre la 0.3.0, están en relanzar_todas.sh y no se relanzan solas.
 export BIOELASTIC_NUCLEO=1 OPENBLAS_CORETYPE=Haswell OPENBLAS_NUM_THREADS=1   # el entorno en que el núcleo es fiel

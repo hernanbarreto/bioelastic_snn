@@ -1,0 +1,24 @@
+# PAUSA 2027-01-01 18:07 UTC: lo que corría y lo que esperaba. turno | carpeta | comando
+26939 | /home/claude/wt/dudagrupo | bash experiments/cola_cosas.sh 
+15227 | /home/claude/control | /bin/bash /home/claude/control/turno.sh 11 invierte /home/claude/wt/invierte08/experiments/cola_invierte.sh 
+6890 | /home/claude/wt/muevefija | /bin/bash /home/claude/control/turno.sh 10 mueve bash experiments/cola_mueve.sh 
+28413 | /home/claude/wt/reexamen | /bin/bash /home/claude/control/turno.sh 12 reexamen bash experiments/cola_reexamen.sh 
+15557 | /home/claude/wt/tamano | /bin/bash /home/claude/control/turno.sh 37 tamano bash experiments/cola_tamano.sh 
+32122 | /home/claude/wt/externas | bash /home/claude/control/turno.sh 70 ajuste-0-carro-ac python experiments/exp_rivales.py ajustar ac carro 0 
+32154 | /home/claude/wt/videos060 | /bin/bash /home/claude/control/turno.sh 80 mnist17 bash experiments/cola_bancos060.sh 
+25610 | /home/claude/wt/actos | /bin/bash /home/claude/control/piloto.sh nopisa_cuna_b python3 /tmp/rec/np.py familia 478200 478400 cuna_np /tmp/rec/np 
+23374 | /home/claude/wt/nopisa | /bin/bash /home/claude/control/piloto.sh np8_dice python3 /tmp/rec/dice.py 
+9047 | /home/claude/wt/tren_inv | /bin/bash /home/claude/control/piloto.sh tren_diag2 bash /tmp/tr4.sh 
+28433 | /home/claude/control | /bin/bash /home/claude/control/piloto.sh reexamen_mira bash /tmp/e2/mira1.sh 
+28437 | /home/claude/control | /bin/bash /home/claude/control/piloto.sh e2_igual4 bash /tmp/e2/verE4.sh 
+17960 | /home/claude/control | /bin/bash /home/claude/control/piloto.sh w4_porque bash /tmp/e2/w4d.sh 579801 579811 
+4041 | /home/claude/control | /bin/bash /home/claude/control/piloto.sh adelante-iguales bash /tmp/t13.sh 
+4176 | /home/claude/control | /bin/bash /home/claude/control/piloto.sh adelante-brk bash /tmp/t14.sh 
+10828 | /home/claude/wt/reales | /bin/bash /home/claude/control/piloto.sh tren_sacude bash /tmp/tr5.sh 
+1834 | /home/claude/control | /bin/bash /home/claude/control/piloto.sh w4_muertes1 bash /tmp/e2/w4m.sh 18 
+1897 | /home/claude/control | /bin/bash /home/claude/control/piloto.sh w4_muertes2 bash /tmp/e2/w4m.sh 18 
+9014 | /home/claude/control | /bin/bash /home/claude/control/piloto.sh a5b7_sin_curiosidad sh /home/claude/revisa/tanda17.sh 
+7365 | /home/claude/control | /bin/bash /home/claude/control/piloto.sh a5b7_asentado_resto sh /home/claude/revisa/tanda18.sh 
+12868 | /home/claude/wt/mira | /bin/bash /home/claude/control/piloto.sh mira-w4 bash /tmp/mira/w4.sh 
+13116 | /home/claude/control | /bin/bash /home/claude/control/piloto.sh mira-luz bash /tmp/mira/luz.sh 
+16119 | /home/claude/control | /bin/bash /home/claude/control/piloto.sh a5b7_insiste_publicada sh /home/claude/revisa/tanda19.sh 
