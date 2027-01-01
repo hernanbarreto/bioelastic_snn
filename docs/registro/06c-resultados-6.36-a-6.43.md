@@ -2147,10 +2147,24 @@ No borrar queda descartado: en la secuencia, 30 vidas, Pong fácil después de C
 | Familia con símbolo | 200 | pasos en dominar los tres | 17 149 | 17 801 | +652 [−233, 1 538] |
 | Familia con símbolo | 200 | acierto al final, los tres juegos | 0.977 | **0.987** | +0.010 [0.001, 0.019] |
 | Familia con símbolo | 200 | CartPole al final | 0.975 | **0.994** | +0.019 [0.003, 0.035] |
+| Izquierda y derecha invertidas | 200 | primeros 40 al cambiar | 0.971 | **0.991** | +0.019 [0.007, 0.032] |
+| Izquierda y derecha invertidas | 200 | primeros 40 al volver | 0.980 | **0.993** | +0.014 [0.001, 0.026] |
+| Izquierda y derecha invertidas | 200 | pasos en dominar el cambiado | 520 | **420** | −100 [−160, −41] |
+| Los tres actos rotados | 150 | primeros 40 al cambiar | 0.964 | **0.990** | +0.026 [0.010, 0.043] |
+| Los tres actos rotados | 150 | primeros 40 al volver | 0.954 | **0.996** | +0.042 [0.016, 0.067] |
+| Los tres actos rotados | 150 | pasos en dominar el cambiado | 523 | **445** | −78 [−151, −5] |
+| Dos actos permutados | 200 | primeros 40 al cambiar | 0.952 | **0.991** | +0.039 [0.020, 0.058] |
+| Dos actos permutados | 200 | primeros 40 al volver | 0.955 | **0.994** | +0.040 [0.021, 0.058] |
+| Dos actos permutados | 200 | pasos en dominar el cambiado | 588 | **441** | −147 [−238, −56] |
+| Mandos que se dan vuelta cinco veces | 100 | primeros 10 al volver cada uno | 0.957 | **0.984** | +0.028 [0.010, 0.045] |
+| Mandos que se dan vuelta cinco veces | 100 | primeros 40 al volver cada uno | 0.974 | 0.986 | +0.013 [−0.003, 0.029] |
+| Mandos que se dan vuelta cinco veces | 100 | examen final, mandos derechos | 0.938 | **0.992** | +0.054 [0.012, 0.096] |
 
 **Lo que empeora.** En W4 anticipa 0.0013 menos, y las muertes tempranas pasan de 8 a 17 sin que alcance para demostrarlo: 13 son las mismas que tenía QMSAVC y 4 cambian por `vara`. Al volver los tres, el décimo peor examen final de Atrapar baja de 0.60 a 0.48 aunque la media no cambia.
 
-**Lo que falta leer:** cambios de actos, secuencia, Acrobot, MountainCar, Atrapar, Buscar, Esquivar, Pong, elegir, cruce, Breakout y quietudes. En Acrobot se declaró antes de medir una pérdida esperada de 2 a 4 % del retorno.
+**Las vidas que no notan el cambio.** Por debajo de 0.7 en los primeros 40, sumando los tres cambios de actos, 550 vidas: al cambiar, 8 con la 0.7.0 y 1 con la 0.8.0; al volver, 11 y 2. Con los mandos que se dan vuelta cinco veces cambia de mapa 10.7 veces por vida, contra 6.5 de la 0.7.0: también cree en cambios que no hubo, y se corrige.
+
+**Lo que falta leer:** el cuerpo que queda invertido, secuencia, Acrobot, MountainCar, Atrapar, Buscar, Esquivar, Pong, elegir, cruce, Breakout y quietudes. En Acrobot se declaró antes de medir una pérdida esperada de 2 a 4 % del retorno.
 
 **El código.** La red confirmada es el default, y `examen=False` (`DEFECTO_070`) devuelve la 0.7.0. Se sacaron las formas descartadas de 6.44 a 6.47; las vidas no cambian (`experiments/verificar_version.py` las corre de nuevo y las compara enteras con las medidas). Sus guiones están en el commit cd5f5145.
 
