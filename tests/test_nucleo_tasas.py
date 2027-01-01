@@ -101,6 +101,7 @@ PIEZAS = {
     "sin_varias": {"sin": ("reactivacion", "rafaga", "sesgos")},
     "tres_ocultas": {"ocultas": (16, 24, 40), "sueno": None},
     "sin_modos": {"modos": 0.0, "sueno": None},
+    "pocos_modos": {"modos_tope": 5},
     "horizonte_y_rastro": {"horizonte": 1.0, "consecuencia": True, "rastro": 10.0},
     "suerte_media_y_rastro_malo": {"horizonte": 1.0, "suerte": True, "media": True, "rastro": 10.0, "rastro_malo": True, "recorte": 20.0},
 }

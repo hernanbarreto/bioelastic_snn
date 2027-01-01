@@ -405,7 +405,7 @@ fn configurar(m: &impl EnLote, c: &ConfVida, cual: i64) -> Result<Conf, String> 
     let ConfCerebro {
         // las lleva
         ocultas: _, eta: _, amp: _, resolucion: _, semilla: _, escala_rasgos: _, tau: _, kappa: _, tau_balance: _, tau_error: _, eps_pred: _, theta: _,
-        delta: _, tau_lento: _, periodo_critico: _, modos: _, accion_reposo: _, explorar: _, tau_explorar: _, silencio: _, sustento: _, profundidad: _,
+        delta: _, tau_lento: _, periodo_critico: _, modos: _, modos_tope, accion_reposo: _, explorar: _, tau_explorar: _, silencio: _, sustento: _, profundidad: _,
         // solo cuentan con una pieza que se rechaza
         p_azar: _, precios: _, tau_soltar: _, eta_marco: _, marco_azar: _, soltar_por: _, marco_por: _, marco_ejes: _, marco_rama: _, marco_onda: _, averigua: _,
         // se miran acá o arriba
@@ -416,6 +416,7 @@ fn configurar(m: &impl EnLote, c: &ConfVida, cual: i64) -> Result<Conf, String> 
     no(*horizonte > 0.0 || *recorte != 5.0 || *suerte || *rastro > 0.0 || *media || *pulso != 1.0, "el horizonte, otro recorte, la suerte o el rastro")?;
     no(c.tendencia != 0.0 || c.registrar || c.logro.is_some() || c.examen > 0, "la tendencia, el resultado como premio, el examen o el registro paso a paso")?;
     no(k.ocultas.is_empty() || k.ocultas.len() + 1 > CAPAS, "esa cantidad de capas")?;
+    no(*modos_tope > 0, "el tope de modos")?;
     let ns = m.n_sentidos();
     no(k.modos > 0.0 && k.ocultas.iter().chain([&ns]).any(|n| *n > 255), "una capa de más de 255 con modos")?;
     if let Some(s) = sueno {

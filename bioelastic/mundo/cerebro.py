@@ -433,7 +433,7 @@ class CerebroTasas(AprendizTresFactores):
                  kappa: float = 0.5, tau_balance: float = 100.0, tau_error: float = 100.0,
                  sentidos=None, eps_pred: float = 0.05, theta: float = 0.7, delta: float = 0.05,
                  tau_lento: float = 1000.0, periodo_critico: int = 4000, proyeccion: float = 0.0,
-                 salida: str = "logodds", modos: float = 0.3, sueno: dict | str | None = "defecto", rala: int = 0,
+                 salida: str = "logodds", modos: float = 0.3, modos_tope: int = 0, sueno: dict | str | None = "defecto", rala: int = 0,
                  rala_activas: int = 16, repaso: dict | None = None, tercer_factor: float = 0.0,
                  accion_reposo: int | None = 0, compuerta_accion: dict | None = None,
                  consolidacion: dict | None = None, bajo_consumo: dict | None = None,
@@ -567,7 +567,7 @@ class CerebroTasas(AprendizTresFactores):
         self.ph = (ProyeccionHebbiana(self.red.sizes, self.capas, proyeccion, semilla)
                    if proyeccion > 0 and self.capas else None)
         # velocidad propia por modo, local (README 6.14; modos.py), con eps = modos > 0
-        self.vm = (VelocidadPorModo(self.red.sizes, self.capas, modos, semilla)
+        self.vm = (VelocidadPorModo(self.red.sizes, self.capas, modos, semilla, tope=modos_tope)
                    if modos > 0 and self.capas else None)
         fuera = {l for l, x in ((1, "modos_1"), (2, "modos_2"), (L, "modos_salida")) if x in self.sin}
         if "modos_2" in self.sin and L < 3:

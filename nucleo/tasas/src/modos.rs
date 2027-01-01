@@ -45,8 +45,8 @@ pub struct Circuito {
 }
 
 impl Circuito {
-    pub fn nuevo(n: usize, r: &mut Azar) -> Self {
-        let k = (n as f64 * 0.25).ceil() as usize;
+    pub fn nuevo(n: usize, tope: usize, r: &mut Azar) -> Self {
+        let k = ((n as f64 * 0.25).ceil() as usize).min(if tope > 0 { tope } else { usize::MAX });
         let mut h = Vec::with_capacity(k * n);
         for _ in 0..k {
             let f: Vec<f64> = (0..n).map(|_| r.normal()).collect();
