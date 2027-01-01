@@ -7,6 +7,7 @@ pub mod buscar;
 pub mod carro;
 pub mod desafios;
 pub mod montana;
+pub mod pacman;
 pub mod pong;
 pub mod w4;
 
