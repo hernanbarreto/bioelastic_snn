@@ -1,0 +1,14 @@
+{
+ "experimento": "Volver a examinar las vidas publicadas de la 0.8.0 y la 0.7.0 con el examen corregido",
+ "cuando": "2027-01-01, antes de correr ninguna. Lo que se vio antes: 54 vidas de la 0.8.0 (familia_espejo_vuelven 500000 a 500024, familia_muda 516200 a 516224, secuencia 517350 a 517353), donde algunos exámenes muy bajos suben a más de 0.9 y otros bajan hasta 0.09. De la 0.7.0 no se vio ninguna",
+ "que_estaba_mal": "el examen es una copia congelada que juega sin aprender. Si no reconocía lo que veía en ninguna de las ramas guardadas abría una copia nueva, como hace la red cuando va a aprender; pero la copia no puede aprender, y se quedaba ahí hasta el final aunque la red supiera el juego",
+ "que_cambia": "insiste (bioelastic/mundo/ramas.py): la que se examina vuelve a probar las guardadas, primero las que no probó y después la que más aguantó. Va en las dos versiones. La vida no cambia: cada vida se compara con la publicada, sin los exámenes, y tiene que ser la misma",
+ "semillas": "las de candidato_criterios.json, todas",
+ "mundos": ["familia_muda", "familia_espejo_viva", "familia_espejo_vuelven", "secuencia", "familia", "cambio_espejo", "cambio_ciclo", "cambio_par", "alterna", "queda", "calle", "quietud", "quietud_carro", "pong_espejo", "cambio_doble"],
+ "un_solo_juego": "carro, montana, acrobot, atrapar, pong y montana_lenta: se miran las 10 primeras semillas de cada versión. Si cambia algún examen, ese mundo se corre entero; si no, queda como está y se dice",
+ "sin_examen": "w4, buscar, esquivar, sesion, elegir y breakout no publican ningún examen congelado: no se tocan",
+ "se_publica": "salga como salga, también si baja y también si achica o borra una ventaja de la 0.8.0. Cambian todas las medidas de examen: «sabe», «examen final», «examen al cerrar», «sabe al final», en el README, en 6.48 y en las comparaciones. Las demás quedan iguales, porque la vida es la misma",
+ "principales": "de las tres de la 0.8.0, la de la familia sin símbolo, CartPole al final, es un examen. Se lee de nuevo con el mismo criterio, al 97.5 %. Si no se demuestra, se dice que la 0.8.0 ganó dos de las tres principales y no tres",
+ "danos": "se cuentan de nuevo con la regla 9 en todas las medidas de examen. Un daño que aparezca se publica; en lo que no se podía perder, además, se informa como incumplimiento del criterio de la 0.8.0",
+ "miradas": "una por mundo, con las dos versiones completas"
+}

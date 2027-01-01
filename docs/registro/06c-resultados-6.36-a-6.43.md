@@ -2230,6 +2230,20 @@ En Pong, cuando la dificultad sube, más vidas terminan en deuda de energía: po
 - **Una forma sí cumple el criterio en estas vidas: `pobre`**, que se examina también en deuda si en el bloque falló menos que en todos los de antes. Energía −0.4, +2.4 [0.4, 4.3]; aciertos en la rampa +0.009 [0.002, 0.015]; bajo −5, 8 vidas. Pero casi no se examina más en deuda (55 vidas contra 48): mejora por otro lado, que no se aisló.
 - **Cuidado al leerlo.** Se miró este mundo porque la 0.8.0 había salido mal en estas 200 vidas, y cualquier cambio que altere el azar de la vida tiende a acercarla a lo común. Las tres formas que lo alteran sin curar quedan entre −1.6 y −1.9, así que el daño verdadero puede ser menor que 2.4; contra la 0.7.0 las tres siguen perdiendo de forma demostrada. `pobre` necesita semillas nuevas con las dos redes antes de entrar.
 
+**Con semillas nuevas el daño de Pong no se demuestra** (2027-01-01, después de publicar; `experiments/pobre_criterios.json`, rama agent/pobre08, escrito antes). 900 vidas por red, semillas 576000 a 576899, sin elegir el mundo por su resultado:
+
+| Medida, 97.5 % | 0.7.0 | 0.8.0 | Diferencia |
+|---|---|---|---|
+| energía al final, con la dificultad que sube | −1.17 | −1.46 | −0.29 [−1.00, 0.42] |
+| aciertos por pelota en la subida | 0.766 | 0.764 | −0.002 [−0.005, 0.001] |
+| terminan por debajo de −5 | 54 | 68 | +1.6 puntos [−1.1, 4.2] |
+| terminan sin fallar, dificultad fija | 87.6 % | **97.0 %** | +9.4 puntos [6.8, 12.1] |
+| pasos en dominar | 12 298 | **12 132** | −166 [−270, −62] |
+
+El −2.4 de la confirmación estaba inflado, y la 0.7.0 había salido mejor de lo que es: con 200 vidas pocas colas deciden la media. Queda en duda, no desmentido: el intervalo deja una pérdida de hasta 1.0. El criterio de esa tanda manda corregir lo publicado con este tamaño.
+
+**`pobre` no pasa su puerta.** Contra la 0.8.0, en las mismas 900: energía +0.11 [−0.68, 0.90] y aciertos en la subida +0.003 [−0.000, 0.006], las dos principales al 98.75 %. No se demuestra ninguna, y por lo escrito no entra. La mejora de +2.4 que había mostrado era azar del mundo elegido. Muestra otra cosa, que no era su pregunta: domina en 10 251 pasos contra 12 132, −1 882 [−2 155, −1 608], y terminan sin fallar 99.2 % contra 97.0 %, +2.2 puntos [0.9, 3.6]. Es una hipótesis nueva, a confirmar con semillas nuevas y en los demás mundos.
+
 **Cierre.** Pasa W4 y gana las tres principales. Hay dos daños por la regla 9, los dos fuera de lo que no se podía perder: la energía en la rampa de Pong y Esquivar después de otro Esquivar. El criterio escrito los manda al balance de la vida entera, y el balance es a favor. Arreglarlos va primero en el escalón siguiente. Las vidas están en `results/version08/`.
 
 **El código.** La red confirmada es el default, y `examen=False` (`DEFECTO_070`) devuelve la 0.7.0. Se sacaron las formas descartadas de 6.44 a 6.47; las vidas no cambian (`experiments/verificar_version.py` las corre de nuevo y las compara enteras con las medidas). Sus guiones están en el commit cd5f5145.

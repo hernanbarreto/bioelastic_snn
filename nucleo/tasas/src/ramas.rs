@@ -48,6 +48,9 @@ pub struct ConfRamas {
     pub mira: bool,
     /// Para creer que sus actos cambiaron mira el final más largo que el cambio explica bien.
     pub limpia: bool,
+    /// La que no puede aprender no se queda en una copia nueva: vuelve a probar las guardadas.
+    #[serde(default)]
+    pub insiste: bool,
     /// Probar por turnos lo que saben las otras ramas (turnos.rs).
     pub turnos: bool,
     /// Los turnos, solo si lo que ve no es lo normal de ninguna otra guardada.
@@ -89,6 +92,7 @@ impl Default for ConfRamas {
             mide: false,
             mira: false,
             limpia: false,
+            insiste: false,
             turnos: false,
             turnos_en_lo_nuevo: false,
             nunca_visto: false,
@@ -380,6 +384,9 @@ pub struct Ramas {
     pub todas: Vec<Rama>,
     pub r: Vec<usize>,
     pub actual: Option<usize>,
+    insiste: bool,
+    /// No aprende: es la copia que se examina.
+    pub congelada: bool,
     /// Con cada rama abierta, cuánto le pasa lo malo y lo peor que le fue; y cuál es la de la abierta. Una copia nueva empieza de cero.
     pub cuentas: Vec<[f64; 4]>,
     pub cuenta: usize,
@@ -518,6 +525,8 @@ impl Ramas {
             todas: Vec::new(),
             r: Vec::new(),
             actual: None,
+            insiste: c.insiste,
+            congelada: false,
             cuentas: vec![[0.0; 4]],
             cuenta: 0,
             prueba: false,
@@ -1116,6 +1125,16 @@ impl Ramas {
             let probada = |i: usize| self.vino == Some(i) || self.aguante.iter().any(|q| q.1 == i);
             let c: Vec<usize> = self.r.iter().copied().filter(|&i| !probada(i) && self.normal(&self.cerca, i)).collect();
             self.cola = if c.is_empty() { self.cola.iter().copied().filter(|&i| !probada(i) && self.conoce(i)).collect() } else { self.entre_iguales(c) };
+            if self.cola.is_empty() && self.insiste && self.congelada {
+                // primero las que no probó, después la que más aguantó, y al final la que acaba de fallar
+                let van = |i: usize| self.aguante.iter().rev().find(|q| q.1 == i).map_or(f64::INFINITY, |q| q.0);
+                let ultima = self.aguante.last().map(|q| q.1).or(self.vino).or(self.actual);
+                let mut c = self.ordenar(self.r.clone());
+                c.sort_by(|&a, &b| (Some(a) == ultima).cmp(&(Some(b) == ultima)).then(van(b).total_cmp(&van(a))));
+                self.cola = c;
+                self.aguante.clear();
+                self.vino = None;
+            }
             if self.cola.is_empty() {
                 let n = self.a_aprender(v);
                 if self.despierta && suf.cerrada {

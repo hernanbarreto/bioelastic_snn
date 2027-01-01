@@ -1042,3 +1042,27 @@ def test_sin_actos_opuestos_no_quedan_piezas_del_mapa():
     import exp_desafios as X
     r = X.con_cuerpo({"marco": 6.0, "marco_ejes": (), "ramas": {"maximo": 8, "actos": True, "mapas": True, "termina": True}}, "w4")
     assert r == {"ramas": {"maximo": 8}}
+
+
+@pytest.mark.parametrize("insiste", [False, True])
+def test_la_que_no_aprende_no_se_queda_en_una_copia_vacia(insiste):
+    """Dos guardadas; falla con una y no reconoce a la otra. La que se examina la prueba igual con insiste=True; sin él, abre una copia. La que puede aprender, siempre copia."""
+    from bioelastic.mundo.ramas import Ramas
+    from bioelastic.mundo.suficiencia import Suficiencia
+    for congelada in (False, True):
+        ram, suf = Ramas([np.ones((2, 2))], 4, practica=True, directa=True, reconoce="ver", contrasta=True, insiste=insiste), Suficiencia()
+        for v in (np.array([1.0, 0, 0, 0]), np.array([0, 1.0, 0, 0])):
+            ram.actual, ram.propio, ram.cerca = None, v.copy(), v.copy()
+            ram.guardar(True)
+            ram.actual.rango = 0.99
+        una, otra = ram.R
+        ram.actual, ram.cerca, suf.fallo, ram.congelada = una, np.array([0, 0, 0.7, 0.7]), True, congelada
+        ram._recordar(suf)
+        if insiste and congelada:
+            assert ram.prueba and ram.actual is otra and suf.cerrada
+            ram.van = 3.0
+            ram.aguante.append((ram.van, otra))
+            ram._siguiente(suf)
+            assert ram.actual is una                     # y si tampoco, la primera otra vez
+        else:
+            assert ram.actual is None and not ram.prueba

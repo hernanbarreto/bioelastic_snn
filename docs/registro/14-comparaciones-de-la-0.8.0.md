@@ -6,8 +6,6 @@ La 0.8.0 contra la 0.7.0, de a pares con la misma semilla y con semillas nuevas.
 
 La diferencia es la 0.8.0 menos la 0.7.0, con IC del 97.5 %. En negrita, el valor que gana de forma demostrada; la fila entera, donde la 0.8.0 pierde.
 
-**[falta: montana_lenta]** Esos mundos no cerraron. Cada uno se agrega con todas sus vidas.
-
 | Mundo | Medida | Pares | 0.8.0 | 0.7.0 | Diferencia |
 |---|---|---|---|---|---|
 | W4, supervivencia | mueren | 3000 | 0.028 | 0.027 | +0.000 [−0.009, 0.010] |
@@ -29,6 +27,11 @@ La diferencia es la 0.8.0 menos la 0.7.0, con IC del 97.5 %. En negrita, el valo
 | MountainCar | acierto en el último quinto | 300 | 0.9970 | 0.9959 | +0.0010 [−0.0023, 0.0043] |
 | MountainCar | examen final | 300 | 0.9773 | 0.9789 | −0.0016 [−0.0076, 0.0043] |
 | MountainCar | retorno final | 300 | −133.6 | −133.5 | −0.1 [−0.8, 0.6] |
+| MountainCar lento | pasos en dominarlo | 40 | 31 002 | 31 235 | −233 [−778, 311] |
+| MountainCar lento | terminan sin fallar | 40 | 0.775 | 0.650 | +0.125 [−0.099, 0.349] |
+| MountainCar lento | acierto en el último quinto | 40 | 0.9898 | 0.9895 | +0.0003 [−0.0115, 0.0122] |
+| MountainCar lento | examen final | 40 | 0.8510 | 0.8230 | +0.0280 [−0.0388, 0.0947] |
+| MountainCar lento | retorno final | 40 | −562.2 | −559.2 | −2.9 [−19.0, 13.1] |
 | Atrapar | pasos en dominarlo | 300 | 2 026 | 2 040 | −15 [−30, 1] |
 | Atrapar | terminan sin fallar | 300 | **0.603** | 0.003 | +0.600 [0.536, 0.664] |
 | Atrapar | acierto en el último quinto | 300 | **0.9959** | 0.9903 | +0.0056 [0.0044, 0.0068] |
@@ -122,6 +125,7 @@ En Acrobot tardan más de 130 pasos al final 46 vidas con la 0.7.0 y 47 con la 0
 Por la regla 9 son daños: la pérdida está demostrada y llega al 10 % del valor, o hace crecer la mitad lo que falla. No tocan las medidas que se habían protegido antes de medir.
 
 - **Pong, cuando la dificultad sube.** La energía al final baja de −0.33 a −2.75. Por debajo de −5 terminan 8 vidas con la 0.7.0 y 23 con la 0.8.0; por debajo de −20, 0 y 9. El nivel al que llega no cambia, y con dificultad fija gana. Por dentro, en esas mismas vidas, acierta 0.768 por pelota en la subida con la 0.7.0 y 0.761 con la 0.8.0 (−0.007 [−0.013, −0.001]). Bajan de −1 de energía 157 y 175 vidas, y de esas no vuelven a 0 8 y 12.
+  **Corrección, 2027-01-01.** Con 900 vidas nuevas por red, sin elegir el mundo por su resultado, este daño no se demuestra: energía −1.17 con la 0.7.0 y −1.46 con la 0.8.0, −0.29 [−1.00, 0.42]; aciertos por pelota 0.766 y 0.764, −0.002 [−0.005, 0.001]; por debajo de −5, 54 y 68 de 900. Estos son los tamaños que valen ([6.48](06c-resultados-6.36-a-6.43.md#648-la-080-saber-que-sabe)).
 - **Lo aprendido ayuda menos en un juego igual con otras líneas.** Esquivar, después de haber vivido Esquivar en otras líneas: en los primeros 100 intentos acierta 0.940 con la 0.7.0 y 0.901 con la 0.8.0. Lo que falla crece 63 %.
 
 ## Todo lo que pierde de forma demostrada
