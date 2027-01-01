@@ -236,5 +236,27 @@
     0
    ]
   ]
+ },
+ "buscar": {
+  "semilla": 518560,
+  "archivo": "buscar_v080_s518560.mp4",
+  "segundos": 54.0,
+  "etapas": [
+   [
+    "Inicio",
+    0,
+    5
+   ],
+   [
+    "Aprendizaje",
+    3,
+    2
+   ],
+   [
+    "Dominado",
+    50,
+    0
+   ]
+  ]
  }
 }

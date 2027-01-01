@@ -52,5 +52,11 @@
   "titulo": "Supervivencia",
   "semilla": 511113,
   "leyenda": "30 000 pasos con reglas que cambian: energía y acierto al anticipar. Llegan al final 97.2 % de 3 000 vidas."
+ },
+ {
+  "juego": "buscar",
+  "titulo": "Buscar un blanco",
+  "semilla": 518560,
+  "leyenda": "Últimos 450 pasos: 50 aciertos, 0 fallos. Media final, 0.986."
  }
 ]
