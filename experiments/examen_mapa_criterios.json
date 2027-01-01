@@ -328,5 +328,12 @@
   "no_se_puede_perder": "sin daño y sin ninguna pérdida demostrada: espejo vivo +0.010 [−0.010, 0.030], Pong vivo +0.037 [0.010, 0.064], los exámenes de los tres juegos en las dos formas iguales o mejores",
   "gana": "al 99.5 %: Atrapar vivo +0.117 [0.068, 0.165], examen final del espejo +0.378 [0.325, 0.431], de Atrapar +0.090 [0.033, 0.147]",
   "pierde": "Pong nuevo, primeros 10: −0.091 [−0.131, −0.051], demostrado. No es daño por lo escrito en la enmienda 1: primeros 40 −0.021 [−0.051, 0.008] y lo domina en 443 pasos menos [−1866, 981]"
+ },
+ "resultado_familia_espejo_viva": {
+  "leido": "2026-12-31, 200 vidas de base y de QMSAVC, una vez",
+  "gana": "principal: Atrapar al volver, primeros 40, +0.345 [0.282, 0.407]; Pong al volver +0.037 [0.008, 0.065]; examen final del espejo +0.284 [0.224, 0.344] y de Atrapar +0.086 [0.029, 0.143]; todo al 99.5 %",
+  "dano": "Pong nuevo, primeros 40: −0.037 [−0.064, −0.010], demostrado; primeros 10, −0.077 [−0.113, −0.041]. Por lo escrito en la enmienda 1 (pong_nuevo) ES DAÑO, aunque no llega al margen de la regla 9. En dominarlo tarda 797 pasos más, sin demostrar [−768, 2362]",
+  "consecuencia": "QMSAVC no entra así",
+  "causa": "después de leer: al llegar un juego que no conoce abre una rama nueva, pero sigue dándose por sabida por el juego anterior, y hasta fallar dos veces ni aprende ni prueba. Arreglo apagado: ramas.despierta (agent/despierta)"
  }
 }
