@@ -729,6 +729,7 @@ class CerebroTasas(AprendizTresFactores):
         self.rastro, self.camino, self._hubo = float(rastro), deque(), 0
         self._sale = False
         self._tramo, self._spk_actuar = 0.0, 0.0          # practica.py, ahorra
+        self._alta, self._fin = -np.inf, 0                # lo más llena que estuvo la reserva, y si terminó un intento: 1 cobró, -1 falló
         self.busca = None                                 # ¿habrá una manera mejor? (busca.py)
         self._limpio = True                               # en lo que va del intento hizo siempre lo que prefería
         self.rastro_malo = bool(rastro_malo)        # también repasa el camino que llevó a lo malo, tanto más cuanto más hacía que no le pasaba
@@ -934,10 +935,14 @@ class CerebroTasas(AprendizTresFactores):
             da = da if da > 0.01 * gasto else 0.0
             if da > 3.0 * self.comun:
                 self._hubo = 1 if bien else -1
-                if self.busca is not None:
-                    if self.busca.va and not bien:
-                        self.ram.anota("busca falla")
-                    self.busca.termina(bien)
+            # para saber si hay algo mejor, también cobró si la reserva quedó llena y recuperó lo de más de un paso: el pago se recorta en el tope, y cuanto menos gastó en llegar, menos
+            # se nota haber llegado. Donde cada paso paga, lleno recupera justo un paso
+            self._alta = max(self._alta, E)
+            self._fin = self._hubo or int(bien and E >= self._alta and da > 1.5 * gasto)
+            if self.busca is not None and self._fin:
+                if self.busca.va and not bien:
+                    self.ram.anota("busca falla")
+                self.busca.termina(bien)
             self.t_bien += 1
             self.t_mal += 1
             self.fallo += (float(self._hubo < 0) - self.fallo) / self.tau
@@ -955,10 +960,10 @@ class CerebroTasas(AprendizTresFactores):
             pasa = self._hubo != 0 if self.consecuencia else pasa
             if self._ahorra:
                 self._tramo += b + s * self._spk_actuar             # lo que gastó actuando, sin lo de aprender
-                self.ram.practica.cobro = self._tramo if self._hubo > 0 else None
+                self.ram.practica.cobro = self._tramo if self._fin > 0 else None
                 self.ram.practica.limpio = self._limpio
-                self._tramo, self._limpio = (0.0, True) if self._hubo else (self._tramo, self._limpio)
-                self._sale = self._sale or self._hubo != 0
+                self._tramo, self._limpio = (0.0, True) if self._fin else (self._tramo, self._limpio)
+                self._sale = self._sale or self._fin != 0
             self.comun += (da - self.comun) / self.tau
         self._spk = 0
         self._syn = turno

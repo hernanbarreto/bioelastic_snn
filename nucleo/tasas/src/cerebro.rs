@@ -432,6 +432,9 @@ pub struct Cerebro {
     camino: std::collections::VecDeque<(Vec<f64>, usize, f64, f64)>,
     /// Lo gastado actuando desde la última consecuencia, y los spikes de percibir del último paso.
     tramo: f64,
+    /// Lo más llena que estuvo la reserva, y si terminó un intento: 1 cobró, -1 falló.
+    alta: f64,
+    fin: i8,
     /// ¿Habrá una manera mejor?
     busca: Option<crate::busca::Busca>,
     /// En lo que va del intento hizo siempre lo que prefería.
@@ -781,6 +784,8 @@ impl Cerebro {
             tramo: 0.0,
             limpio: true,
             busca: busca_de(&c, n_acc),
+            alta: f64::NEG_INFINITY,
+            fin: 0,
             sale: false,
             spk_actuar: 0.0,
             sueltos: Vec::new(),
@@ -933,12 +938,15 @@ impl Cerebro {
             let da = if da > 0.01 * gasto { da } else { 0.0 };
             if da > 3.0 * self.comun {
                 self.hubo = if bien { 1 } else { -1 };
-                if let Some(q) = self.busca.as_mut() {
-                    if q.va && !bien {
-                        self.ramas.as_mut().unwrap().anota("busca falla");
-                    }
-                    q.termina(bien);
+            }
+            // también cobró si la reserva quedó llena y recuperó lo de más de un paso: el pago se recorta en el tope
+            self.alta = self.alta.max(e);
+            self.fin = if self.hubo != 0 { self.hubo } else { (bien && e >= self.alta && da > 1.5 * gasto) as i8 };
+            if let Some(q) = self.busca.as_mut().filter(|_| self.fin != 0) {
+                if q.va && !bien {
+                    self.ramas.as_mut().unwrap().anota("busca falla");
                 }
+                q.termina(bien);
             }
             self.t_bien += 1;
             self.t_mal += 1;
@@ -964,9 +972,9 @@ impl Cerebro {
             self.comun += (da - self.comun) / self.c.tau;
             if let Some(q) = self.ramas.as_mut().and_then(|r| r.practica.as_mut()).filter(|q| q.ahorra) {
                 self.tramo += b + p * self.spk_actuar; // lo que gastó actuando, sin lo de aprender
-                q.cobro = (self.hubo > 0).then_some(self.tramo);
+                q.cobro = (self.fin > 0).then_some(self.tramo);
                 q.limpio = self.limpio;
-                if self.hubo != 0 {
+                if self.fin != 0 {
                     self.tramo = 0.0;
                     self.limpio = true;
                     self.sale = true;
