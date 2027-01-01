@@ -35,6 +35,8 @@ pub struct Ejes {
     pub lugar: Vec<f64>,
     /// ¿Mis actos hacen lo que espero? (actos.rs). Las coordenadas de siempre siguen a `w` despacio, para que un cambio no se borre solo.
     pub compara: bool,
+    /// Si se apagó más de una línea y no sabe cuál es de la misma cosa, no anota ningún efecto.
+    pub unica: bool,
     pub lenta: Vec<f64>,
     /// Qué hizo lo último, en cada eje, con lo que más obedece ahí: dónde estaba; 0, no lo movió; 1 + 2e, atrás en el eje e; 2 + 2e, adelante; y
     /// cuánto se conoce. Nada, si no se sabe.
@@ -85,6 +87,7 @@ impl Ejes {
             hay: false,
             lugar: vec![0.0; 3 * d],
             compara: false,
+            unica: false,
             lenta: vec![0.0; d * n],
             efectos: Vec::new(),
             on: Vec::with_capacity(n),
@@ -181,8 +184,12 @@ impl Ejes {
                 continue;
             }
             let movio = (0..n).filter(|&v| self.antes[v] && x[v] <= 0.0 && !self.juntas[q * n + v]).map(|v| (v, self.lenta[e * n + q] - self.lenta[e * n + v]));
+            let movio: Vec<(usize, f64)> = movio.filter(|d| d.1 != 0.0).collect();
+            if self.unica && movio.len() > 1 {
+                continue;
+            }
             // de lo que se apagó, lo que más cerca estaba
-            if let Some((v, d)) = movio.filter(|d| d.1 != 0.0).min_by(|a, b| a.1.abs().total_cmp(&b.1.abs())) {
+            if let Some((v, d)) = movio.into_iter().min_by(|a, b| a.1.abs().total_cmp(&b.1.abs())) {
                 self.efectos.push((v, 1 + 2 * e + (d > 0.0) as usize, peso));
             }
         }

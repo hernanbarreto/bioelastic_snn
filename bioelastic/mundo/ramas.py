@@ -170,7 +170,7 @@ class Ramas:
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
                  mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
-                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False, sin_dudas: bool = False, mide: bool = False, calla: bool = False, mira: bool = False, limpia: bool = False, junta: bool = False):
+                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False, sin_dudas: bool = False, mide: bool = False, calla: bool = False, mira: bool = False, limpia: bool = False, junta: bool = False, unica: bool = False):
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -209,6 +209,9 @@ class Ramas:
         self.limpia = bool(limpia)
         # junta: lo que vio hacer a sus actos es del cuerpo, no de la rama: abrir otra con el mismo mapa no lo borra
         self.junta = bool(junta)
+        # unica: si se apagó más de una línea y no sabe cuál es de la misma cosa que la que se prendió, no anota ningún efecto. Recién abierta una rama eso se
+        # ve de nuevo, y tomaba por movimiento suyo el de otra cosa, con el signo cambiado
+        self.unica = bool(unica)
         self.mira = bool(mira)
         self.mapas, self.mios, self.puesta = bool(mapas), None, None
         self.origen, self.base = bool(origen), None     # la rama guarda el mapa con que aprendió, no el de después de notar un cambio (actos.py)

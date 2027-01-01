@@ -56,6 +56,7 @@ class MarcoPropio:
         self.W, self.visto = np.array(sorteadas, float).reshape(D, n) if self.fija else np.zeros((D, n)), np.zeros(n)          # una fila por eje
         self.S = np.zeros((n_actos, n, n))
         self.juntas = np.zeros((n, n), bool)
+        self.unica = False                      # ver ramas.unica
         self.ajeno, self.obedece, self.cambia = np.zeros(n), np.zeros((D, n)), np.zeros(n)
         self.antes = None
         self.averigua, self.hizo = float(averigua), np.zeros((n_actos, n))       # cuántas veces hizo cada acto frente a cada línea
@@ -86,7 +87,7 @@ class MarcoPropio:
                 continue
             movio = [(int(v), float(self.lenta[e, q] - self.lenta[e, v])) for v in np.flatnonzero(self.antes & ~z & ~self.juntas[q])]
             movio = [m for m in movio if m[1] != 0.0]
-            if movio:                           # de lo que se apagó, lo que más cerca estaba
+            if movio and (len(movio) == 1 or not self.unica):        # de lo que se apagó, lo que más cerca estaba
                 v, d = min(movio, key=lambda m: abs(m[1]))
                 self.efectos.append((v, 1 + 2 * e + (d > 0.0), peso))
 
