@@ -60,3 +60,13 @@ NSW 2005 530110 perfil      246.30 por día, mitades   290.68   201.92; en lo ha
 NSW 2005 530110 optimo      289.63 por día, mitades   358.09   221.18; en lo habitual 14.108  ciclos 1.32  llena 0.19 vacía 0.26  E 0.69  1.8 s
 NSW 2005 530111 red          -9.64 por día, mitades   -13.52    -5.76; en lo habitual -0.456  ciclos 0.40  llena 0.00 vacía 0.90  E -63.40  2.4 s
 NSW 2005 530111 tablaq       -7.80 por día, mitades   -14.46    -1.14; en lo habitual -0.385  ciclos 0.22  llena 0.00 vacía 0.93  E -16.53  2.0 s
+NSW 2005 530111 ac          -14.11 por día, mitades    -4.76   -23.47; en lo habitual -0.685  ciclos 0.66  llena 0.00 vacía 0.77  E -29.38  6.9 s
+NSW 2005 530111 azar        -61.74 por día, mitades   -79.41   -44.08; en lo habitual -3.177  ciclos 1.78  llena 0.11 vacía 0.11  E -68.09  1.2 s
+NSW 2005 530112 red          -9.55 por día, mitades    -6.74   -12.35; en lo habitual -0.402  ciclos 0.37  llena 0.00 vacía 0.90  E -62.86  2.3 s
+NSW 2005 530112 tablaq       14.55 por día, mitades    31.02    -1.91; en lo habitual  0.689  ciclos 0.22  llena 0.00 vacía 0.92  E -17.58  2.0 s
+NSW 2005 530112 ac           -7.52 por día, mitades     4.04   -19.08; en lo habitual -0.270  ciclos 0.60  llena 0.00 vacía 0.85  E -28.97  7.3 s
+NSW 2005 530112 azar        -19.92 por día, mitades   -15.58   -24.26; en lo habitual -0.928  ciclos 1.78  llena 0.11 vacía 0.11  E -63.43  1.2 s
+NSW 2005 530113 red           0.96 por día, mitades    -2.85     4.78; en lo habitual  0.099  ciclos 0.37  llena 0.00 vacía 0.90  E -56.12  2.5 s
+NSW 2005 530113 tablaq        2.40 por día, mitades     6.89    -2.09; en lo habitual  0.114  ciclos 0.30  llena 0.00 vacía 0.91  E -16.48  2.0 s
+NSW 2005 530113 ac          -14.63 por día, mitades   -14.09   -15.17; en lo habitual -0.702  ciclos 1.05  llena 0.04 vacía 0.56  E -36.29  6.9 s
+NSW 2005 530113 azar        -51.67 por día, mitades   -94.18    -9.16; en lo habitual -2.322  ciclos 1.78  llena 0.11 vacía 0.11  E -59.62  1.2 s
