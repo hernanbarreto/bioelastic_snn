@@ -9740,3 +9740,4 @@ quietud_carro cu_base 519458 [('carro', 8502, True, 0.342), ('carro', 100000, Fa
 quietud_carro cu_ZL 519458 [('carro', 8502, True, 0.342), ('carro', 100000, False, 0.998)] 2.2 s
 quietud_carro cu_base 519459 [('carro', 5531, True, 0.2), ('carro', 100000, False, 0.99)] 2.8 s
 quietud_carro cu_ZL 519459 [('carro', 5531, True, 0.2), ('carro', 100000, False, 0.998)] 2.1 s
+TERMINO
