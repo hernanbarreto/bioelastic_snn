@@ -138,5 +138,37 @@
     0
    ]
   ]
+ },
+ "retencion": {
+  "semilla": 517467,
+  "archivo": "retencion_v080_s517467.mp4",
+  "segundos": 55.0,
+  "etapas": [
+   [
+    "CartPole, inicio",
+    0,
+    13
+   ],
+   [
+    "CartPole, dominado",
+    5,
+    0
+   ],
+   [
+    "Pong",
+    4,
+    0
+   ],
+   [
+    "Pong, nivel 8",
+    10,
+    0
+   ],
+   [
+    "Regreso a CartPole",
+    15,
+    0
+   ]
+  ]
  }
 }

@@ -6,6 +6,12 @@
   "leyenda": "Últimos 4 000 pasos: 8 episodios completos, 0 caídas. Terminan sin caerse 179 de 200 vidas."
  },
  {
+  "juego": "retencion",
+  "titulo": "Retención",
+  "semilla": 517467,
+  "leyenda": "CartPole, dos niveles de Pong y regreso sin aviso: 15 aciertos, 0 fallos. Los 10 primeros del regreso, en 300 vidas, 0.995."
+ },
+ {
   "juego": "espejo",
   "titulo": "Controles que se invierten",
   "semilla": 516600,
