@@ -13,6 +13,10 @@ El crítico no sabe eso: espera lo que suele pasar con lo que ella hace, y si si
 Regla local, la de la salida de la red: cambio = eta (lo que pasó - lo que anunciaba) por la línea que estaba encendida. Nada más que la sinapsis, su línea y el
 error de la unidad a la que llega. No hay lista de cosas ni de qué es bueno: pared, pelota o perseguidor son las líneas que se encienden.
 
+De a dos líneas. Que algo esté al lado no dice nada sin saber de qué lado, ni dónde está la pelota sin saber hacia dónde va. Cada sinapsis lee dos líneas a la
+vez, como una rama de dendrita que solo responde si llegan las dos: su entrada es el producto. Una línea sola es ella con ella misma. Cuantas más sinapsis se
+encienden juntas, menos cambia cada una: eta MEDIO / (MEDIO + la suma de sus cuadrados), como la norma del actor.
+
 Cuánto le cree. Cada distancia lleva la media de su error y la de no saber nada, que es anunciar siempre lo habitual. Sabe = 1 - error / error de no saber,
 entre 0 y 1. Lo que ve a h pasos pesa el producto de lo que saben todas las distancias hasta h, porque se apoya en ellas. Con 0 no cambia nada.
 
@@ -26,6 +30,7 @@ from __future__ import annotations
 
 import numpy as np
 
+MEDIO = 64.0            # con cuántas sinapsis encendidas cada una aprende la mitad
 NACE = -2.0             # el sesgo con que nace: que algo pase es raro
 OLVIDA = 0.98           # lo que paga un acierto: el mayor reciente
 
@@ -34,7 +39,7 @@ class Adelante:
     def __init__(self, n: int, n_actos: int, pasos: int, eta: float, lento: float, resolucion: float, fuerza: float = 3.0):
         self.n, self.A, self.H = int(n), int(n_actos), int(pasos)
         self.eta, self.lento, self.res, self.fuerza = float(eta), float(lento), float(resolucion), float(fuerza)
-        self.W = np.zeros((self.n + 1, self.H * 2 * self.A))      # línea (la última, el sesgo) x (distancia, cobro o golpe, acto)
+        self.W = np.zeros((self.n * (self.n + 1) // 2 + 1, self.H * 2 * self.A))      # par de líneas (el último, el sesgo) x (distancia, cobro o golpe, acto)
         self.W[-1] = NACE
         self.medias = np.zeros((self.H, 2, 3))                    # error, error de no saber, lo habitual
         self.pasa, self.paga, self.cuesta, self.tope = 0, 0.0, 0.0, -np.inf
@@ -85,13 +90,20 @@ class Adelante:
     def ver(self, xr: np.ndarray, acto: int, aprende: bool) -> int:
         """Llegó una percepción después de `acto`. Devuelve cuántas sinapsis cambiaron."""
         pasa, paga, cuesta = self.pasa, self.paga, self.cuesta
-        x = np.append(xr.astype(np.float64), 1.0)
-        on = np.flatnonzero(x)
-        z = -(self.W[on] * x[on, None]).sum(0)
+        l = np.flatnonzero(xr)
+        v = xr[l].astype(np.float64)
+        i, j = np.triu_indices(len(l))
+        on = np.append(l[i] * self.n - l[i] * (l[i] - 1) // 2 + l[j] - l[i], len(self.W) - 1)
+        x = np.append(np.where(i == j, v[i], v[i] * v[j]), 1.0)
+        z = -(self.W[on] * x[:, None]).sum(0)
         p = (1.0 / (1.0 + np.exp(z))).reshape(self.H, 2, self.A)
         n = 0
         if self.antes is not None and aprende:
             on0, x0, p0 = self.antes
+            s = 0.0
+            for q in x0.tolist():
+                s += q * q
+            eta = self.eta * MEDIO / (MEDIO + s)
             for h in range(self.H):
                 if h == 0:
                     y = (float(pasa > 0), float(pasa < 0))
@@ -107,11 +119,11 @@ class Adelante:
                     m[0] += self.lento * (e * e - m[0])
                     m[1] += self.lento * (d * d - m[1])
                     m[2] += self.lento * d
-                    c = self.eta * e * x0
+                    c = eta * e * x0
                     c *= np.abs(c) >= self.res
                     self.W[on0, (h * 2 + k) * self.A + acto] += c
                     n += int(np.count_nonzero(c))
-        self.antes, self.p = (on, x[on], p), p
+        self.antes, self.p = (on, x, p), p
         return n
 
     def prefiere(self, logit: np.ndarray) -> None:

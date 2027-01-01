@@ -2,6 +2,8 @@
 
 use crate::mate::Funciones;
 
+/// Con cuántas sinapsis encendidas cada una aprende la mitad.
+const MEDIO: f64 = 64.0;
 const NACE: f64 = -2.0;
 const OLVIDA: f64 = 0.98;
 
@@ -14,7 +16,7 @@ pub struct Adelante {
     lento: f64,
     res: f64,
     pub fuerza: f64,
-    /// Línea (la última, el sesgo) x (distancia, cobro o golpe, acto).
+    /// Par de líneas (el último, el sesgo) x (distancia, cobro o golpe, acto).
     pub w: Vec<f64>,
     /// Distancia x (cobro, golpe) x (error, error de no saber, lo habitual).
     pub medias: Vec<f64>,
@@ -23,6 +25,7 @@ pub struct Adelante {
     pub cuesta: f64,
     tope: f64,
     hay: bool,
+    l: Vec<(usize, f64)>,
     on: Vec<(usize, f64)>,
     on0: Vec<(usize, f64)>,
     p: Vec<f64>,
@@ -32,18 +35,27 @@ pub struct Adelante {
 impl Adelante {
     pub fn nuevo(n: usize, na: usize, h: usize, eta: f64, lento: f64, res: f64, fuerza: f64) -> Self {
         let k = 2 * h * na;
-        let mut w = vec![0.0; (n + 1) * k];
-        w[n * k..].fill(NACE);
+        let pares = n * (n + 1) / 2;
+        let mut w = vec![0.0; (pares + 1) * k];
+        w[pares * k..].fill(NACE);
         let mut m = Self {
-            n, na, h, eta, lento, res, fuerza, w,
+            n,
+            na,
+            h,
+            eta,
+            lento,
+            res,
+            fuerza,
+            w,
+            l: Vec::with_capacity(n),
             medias: vec![0.0; 6 * h],
             pasa: 0,
             paga: 0.0,
             cuesta: 0.0,
             tope: f64::NEG_INFINITY,
             hay: false,
-            on: Vec::with_capacity(n + 1),
-            on0: Vec::with_capacity(n + 1),
+            on: Vec::new(),
+            on0: Vec::new(),
             p: vec![0.0; k],
             p0: vec![0.0; k],
         };
@@ -108,8 +120,14 @@ impl Adelante {
         std::mem::swap(&mut self.on, &mut self.on0);
         std::mem::swap(&mut self.p, &mut self.p0);
         self.on.clear();
-        self.on.extend(x.iter().enumerate().filter(|(_, v)| **v != 0.0).map(|(i, v)| (i, *v as f64)));
-        self.on.push((self.n, 1.0));
+        self.l.clear();
+        self.l.extend(x.iter().enumerate().filter(|(_, v)| **v != 0.0).map(|(i, v)| (i, *v as f64)));
+        for (q, (i, a)) in self.l.iter().enumerate() {
+            let fila = i * self.n + i - i * (i + 1) / 2;
+            self.on.push((fila, *a));
+            self.on.extend(self.l[q + 1..].iter().map(|(j, b)| (fila + j - i, a * b)));
+        }
+        self.on.push((self.n * (self.n + 1) / 2, 1.0));
         for (j, (i, x)) in self.on.iter().enumerate() {
             for (p, w) in self.p.iter_mut().zip(&self.w[i * k..(i + 1) * k]) {
                 *p = if j == 0 { w * x } else { *p + w * x };
@@ -120,6 +138,8 @@ impl Adelante {
         self.p.iter_mut().for_each(|p| *p = 1.0 / (1.0 + *p));
         let mut n = 0u64;
         if self.hay && aprende {
+            let s = self.on0.iter().fold(0.0, |s, (_, x)| s + x * x);
+            let eta = self.eta * MEDIO / (MEDIO + s);
             for h in 0..self.h {
                 let y = if h == 0 {
                     [(self.pasa > 0) as u8 as f64, (self.pasa < 0) as u8 as f64]
@@ -138,7 +158,7 @@ impl Adelante {
                     m[0] += self.lento * (e * e - m[0]);
                     m[1] += self.lento * (d * d - m[1]);
                     m[2] += self.lento * d;
-                    let c = self.eta * e;
+                    let c = eta * e;
                     for (i, x) in &self.on0 {
                         let c = c * x;
                         if c.abs() >= self.res {
