@@ -46,3 +46,11 @@
 09:22 ESPERA a5b7_decide_tarde
 09:23 FIN compresor (0)
 09:23 CORRE grupo
+09:29 ESPERA grupo_traza
+09:35 FIN grupo (0)
+09:35 CORRE v080_cmp1
+09:35 ESPERA grupo
+09:40 FIN v080_cmp1 (0)
+09:40 ESPERA v080_cmp2
+09:40 CORRE adelante-tanda3
+09:43 ESPERA invertir3
