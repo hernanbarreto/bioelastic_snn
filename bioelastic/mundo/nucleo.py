@@ -24,7 +24,7 @@ from pathlib import Path
 
 import numpy as np
 
-from . import acrobot, atrapar, buscar, carro, montana, pong
+from . import acrobot, atrapar, buscar, camino, carro, montana, pong
 from . import cerebro as _cerebro
 from .cerebro import CerebroTasas
 from .desafios import Interfaz as _DESAFIOS
@@ -193,6 +193,10 @@ def config_cerebro(kw: dict) -> dict:
     r = dict(r) if isinstance(r, dict) else {"maximo": int(r)} if r else None
     if r is not None:
         r["azar"] = bool(r.get("azar"))
+        if r.get("ahorra"):
+            r["ahorra"] = 19 if r["ahorra"] is True else int(r["ahorra"])
+        elif "ahorra" in r:
+            r["ahorra"] = 0
         if r.get("turnos") == "nuevo":
             r.update(turnos=True, turnos_en_lo_nuevo=True)
     out["ramas"] = r
@@ -367,7 +371,7 @@ def _agente_comun(cerebro: dict | None, semilla: int) -> dict:
 def _bases() -> dict:
     d = dataclasses.asdict
     return {"pong": d(pong.ConfigPong()), "carro": d(carro.ConfigCarro(limite=200)), "montana": d(montana.ConfigMontana()),
-            "atrapar": d(atrapar.ConfigAtrapar())}
+            "atrapar": d(atrapar.ConfigAtrapar()), "camino": d(camino.ConfigCamino())}
 
 
 def pedido_cadena(llegadas: list[dict], semilla: int, cerebro: dict | None = None, ojo: str = "comun", examen: int = 4000) -> dict:

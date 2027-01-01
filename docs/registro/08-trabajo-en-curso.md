@@ -88,6 +88,45 @@
     `results/mundo/criterios_fase4b.json`.
   - Las líneas de la línea de base, en [8.4](#84-líneas-de-la-línea-de-base-en-pausa).
 
+**El camino: volver a lo corto y querer lo corto** (rama `agent/eficiente`; diseño, sin confirmar; regla 15 de [2.5](02-principios.md#25-plan-de-investigación-por-etapas)). Un pasillo con la llegada en las dos puntas, a 4 pasos por un lado y a 12 por el
+otro; llegar paga lo mismo. La red ve en qué casilla está y una de dos líneas, corto abierto o corto cerrado, sin que nada le diga qué significan. Cerrado, hay una pared en la mitad del tramo corto. Código en `bioelastic/mundo/camino.py` y
+`nucleo/tasas/src/mundos/camino.rs`, iguales bit a bit; banco en `experiments/exp_camino.py`. 30 vidas por fila, semillas 42000 a 42029.
+
+| Vida y red | Llega, al final | Va por el corto al recibir la señal: primer intento | Primeros 10 | Al final | Pasos por llegada, 1 es el mínimo |
+|---|---|---|---|---|---|
+| Ya lo conocía, 0.6.0 | 1.000 | 7 de 30 | 0.81 | **1.00** | 1.16 |
+| Ya lo conocía, con el mapa y los actos | 1.000 | 14 de 30 | 0.93 | **1.00** | 1.27 |
+| Solo conoce el largo, 0.6.0 | 0.998 | 0 de 30 | 0.00 | **0.00** | 3.37 |
+| Solo conoce el largo, con el mapa y los actos | 0.999 | 0 de 30 | 0.02 | **0.00** | 3.34 |
+
+- **Recuerda y vuelve.** Si ya usó el corto, al recibir la señal lo retoma en el segundo intento, mediana, y las 30 vidas terminan yendo siempre por ahí. Ve que la situación es la de antes y abre lo que había guardado.
+- **No quiere.** Si solo conoce el largo, ninguna vida se pasa al corto en unos 1 100 intentos, y gasta 0.011 de energía por llegada contra 0.004. No es que no pueda: recién nacidas, con los dos abiertos, las 30 terminan por el corto.
+- **Probarlo no alcanza.** 10 y 13 de las 30 lo tomaron alguna vez, hasta 24 veces en una vida, y siguieron por el largo. La causa se buscó en esas mismas vidas:
+    - **No es solo que el aprendizaje esté cerrado.** De 68 llegadas por el corto, 46 fueron con el aprendizaje abierto, y al intento siguiente volvieron al largo en 63. Una llegada no alcanza para cambiar lo que ya tiene muy aprendido.
+    - **Con la reserva llena casi no nota la diferencia.** Lo que cobra se corta en el tope, así que recupera justo lo que gastó: el premio al llegar por el corto es 0.007 y por el largo 0.043, contra 0.74 en los dos a media reserva.
+    - **El hambre sola no lo arregla.** Con el largo dominado, si llegar paga apenas lo que cuesta, ninguna de 120 vidas se pasa al corto, y la energía cae por debajo de cero. Sigue llegando siempre, así que no cuenta ningún fallo: lo que sabe «alcanza» aunque se esté quedando sin reserva.
+    - **Sin haber dominado el largo, sí.** Si la señal llega antes de que domine, 55 de 60 vidas terminan por el corto. Lo que la fija es haberse dado por satisfecha.
+- **Querer lo mejor cuando lo encuentra: la sorpresa a favor** (`ramas.ahorra`, apagada; diseño, las mismas 30 vidas que solo conocían el largo, sobre la 0.7.0). Compara lo que gastó en cobrar con lo que le cuesta cuando en todo el intento hace lo que
+  prefiere, desde esa salida. Si haciendo otra cosa gastó menos, ensaya lo que hizo en una copia, la prueba quieta y la adopta con evidencia de 20 a 1.
+    - **Terminan por el corto 5 o 6 de 30, contra 0.** De las 11 que lo probaron alguna vez, 6 se quedan con él. Las otras 19 nunca lo probaron: a esas les falta salir a buscar, y esta pieza no busca.
+    - **La referencia decidía todo.** Contra el promedio de sus intentos, 80 de 81 avisos eran vueltas en que no se había equivocado, por el camino de siempre, y ninguna vida cambiaba. En Pong esa forma perdía casi un nivel.
+    - **No cuesta donde no hay nada mejor.** 20 vidas publicadas de la 0.7.0 por mundo: en Pong, la secuencia y Acrobot no avisa nunca y ninguna medida cambia; en MountainCar avisa 7 veces en las 20 y ninguna medida cambia de forma demostrada.
+- **Asegurarse de que no hay una manera mejor** (`ramas.busca`, junto con la sorpresa a favor; rama `agent/busca`, apagada, diseño). Cuando lo que sabe alcanza y le sobra reserva, prueba a propósito, una sola vez por situación y acto, lo que casi nunca hizo ahí, y se sigue
+  apartando mientras ignore lo que viene. Empieza una búsqueda solo si vivió mil intentos por cada fallo que buscar ya le costó, y por el que puede costar. Si lo que encuentra le sale más barato, lo adopta la sorpresa a favor.
+    - **Semillas nuevas, 455000 a 455029, vidas que solo conocían el largo:** terminan por el corto 25 de 30, contra 0 de la 0.7.0; lo prueban 29 contra 11. La energía por llegada baja de 0.011 a 0.006. Buscar costó 6 fallos en 92 256 intentos, 0.07 cada mil, y los fallos de la
+      última fase no cambian, 57 contra 58. Si ya conocía el corto, lo retoma igual que antes, 30 de 30, con 16 fallos por buscar en 170 563 intentos.
+    - **Qué destrabó cada paso.** Un solo acto distinto no llega: hay que seguir apartándose. Lo que el azar hizo suelto una vez no cuenta como probado. Volver por donde vino no es buscar: encontraba el corto dando un rodeo, y así no le salía barato. La referencia va por situación de
+      salida: con una cuenta lineal, al cambiar la señal esperaba gastar la cuarta parte. Y con la reserva llena el pago se recorta: cuanto más barato llegaba, menos notaba haber cobrado.
+    - **Su límite: solo actúa en tareas cortas que empiezan siempre parecido.** Pide 19 intentos en que hizo siempre lo que prefiere, desde la misma salida. En Pong, CartPole, Acrobot y la secuencia nunca los junta, y en MountainCar casi nunca: no busca, y por eso no daña (12 a 20 vidas
+      publicadas por mundo, ninguna medida cambia de forma demostrada). No dice que ahí buscar sea gratis: no está probado.
+- **¿Y en las tareas largas, tramo por tramo?** (diagnóstico, sin pieza; `experiments/diag_tramos*.py`, datos en `results/busca/tramos`). Con la red congelada y sin azar, en vidas ya leídas de la 0.7.0, se la aparta 2, 5 o 12 pasos en un lugar y después sigue como prefiere. Como el mundo se
+  copia, se sabe cuánto ganó de verdad, y se compara con lo que diría cada estimación: lo que faltaba donde se apartó, menos lo que gastó, menos lo que falta donde volvió.
+    - **Acrobot, dos vidas trabadas: no hay qué aprender de un tramo.** Del 7 al 22 % de los desvíos acortan el intento un 10 % o más, pero el mismo desvío desde el lugar más parecido de otro intento no gana nada (correlación de −0.05 a 0.07). La ganancia es suerte.
+    - **MountainCar, seis vidas: depende de cómo anda.** En las dos que peor andan, el 7 al 22 % de los desvíos ganan un 10 % o más y se repiten (0.48 a 0.91). En dos casi no hay qué ganar, 1 % o menos. En las otras dos hay ganancias y no se repiten en el lugar más parecido.
+    - **La estimación que la red ya tiene no sirve para esto.** La correlación del crítico con lo ganado va de −0.18 a 0.70, según la vida. Con recuerdos de lo que de verdad le faltó desde lugares parecidos, entre 0.38 y 0.95 en cinco de las seis vidas; en la que peor anda tampoco lo reconoce.
+      Con una tabla por situación o una neurona más, bastante menos. Hacen falta unos 3 000 recuerdos; con 1 000 se pierde una parte.
+    - **El riesgo.** En cuatro de las seis vidas, entre 0 y 1 % de los desvíos hacen fallar un intento que llegaba. En las dos que peor andan, hasta 4.5 y 9 %.
+
 ### 8.2 Limitaciones
 
 - Ningún proyecto con arquitectura cerebral llegó a razonar como una persona; este camino no tiene

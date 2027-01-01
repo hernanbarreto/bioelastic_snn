@@ -1,6 +1,6 @@
 //! Una vida de desafíos (`mundo/desafios.py`): un juego detrás de otro para la misma red, con un ojo y un cuerpo comunes.
 
-use super::{atrapar, carro, montana, pong, Mundo};
+use super::{atrapar, camino, carro, montana, pong, Mundo};
 use crate::azar::SecuenciaSemilla;
 use crate::mate::Funciones;
 
@@ -12,6 +12,7 @@ pub struct Bases {
     pub carro: carro::Conf,
     pub montana: montana::Conf,
     pub atrapar: atrapar::Conf,
+    pub camino: camino::Conf,
 }
 
 #[derive(Clone, Debug, serde::Deserialize)]
@@ -26,6 +27,14 @@ pub struct Desafio {
     pub cruce: bool,
     #[serde(default)]
     pub espejo: bool,
+    /// En el camino, el corto está cerrado.
+    #[serde(default)]
+    pub cerrado: bool,
+    /// En el camino: cuánto paga llegar, y con cuánta reserva empieza la fase, en lugar de lo de siempre.
+    #[serde(default)]
+    pub pago: Option<f64>,
+    #[serde(default)]
+    pub reserva: Option<f64>,
     /// Qué hace cada acto, cambiado: el acto i hace lo del actos[i].
     #[serde(default)]
     pub actos: Option<[usize; 3]>,
@@ -69,11 +78,20 @@ pub struct Desafio {
 const CAMPOS: [(&str, usize); 4] = [("pong", 16), ("carro", carro::LINEAS), ("montana", montana::LINEAS), ("atrapar", atrapar::LINEAS)];
 const SITIO_CRUCE: usize = 6;
 
+/// Cuántas líneas dibuja. El camino llegó después y solo va en el ojo común: el propio no cambia de tamaño.
+fn lineas(juego: &str) -> Option<usize> {
+    if juego == "camino" {
+        return Some(camino::LINEAS);
+    }
+    CAMPOS.iter().find(|c| c.0 == juego).map(|c| c.1)
+}
+
 enum Juego {
     Pong(pong::Pong),
     Carro(carro::Carro),
     Montana(montana::Montana),
     Atrapar(atrapar::Atrapar),
+    Camino(camino::Camino),
 }
 
 pub struct Fase {
@@ -83,6 +101,9 @@ pub struct Fase {
     /// (paso, 1 acierto | 0 fallo).
     pub intentos: Vec<(u64, u8)>,
     pub t_domina: u64,
+    /// En el camino: por dónde terminó cada intento, y lo gastado hasta ahí.
+    pub por: String,
+    pub gastado: Vec<f64>,
 }
 
 pub struct Desafios {
@@ -104,13 +125,13 @@ pub struct Desafios {
 
 impl Desafios {
     pub fn nuevo(guion: Vec<Desafio>, bases: Bases, semilla: u64, propio: bool, e0: f64, fx: Funciones) -> Result<Self, String> {
-        if let Some(d) = guion.iter().find(|d| !CAMPOS.iter().any(|c| c.0 == d.juego)) {
+        if let Some(d) = guion.iter().find(|d| lineas(&d.juego).is_none() || (propio && d.juego == "camino")) {
             return Err(format!("juego {:?} desconocido", d.juego));
         }
         if let Some(d) = guion.iter().find(|d| d.pasos.is_none() && d.tope.is_none()) {
             return Err(format!("{:?}: hace falta pasos o tope", d.juego));
         }
-        if let Some(d) = guion.iter().find(|d| d.desde.is_some_and(|i| i + CAMPOS.iter().find(|c| c.0 == d.juego).unwrap().1 + if d.con_cuerpo { 5 } else { 0 } > Self::n_ojo(propio))) {
+        if let Some(d) = guion.iter().find(|d| d.desde.is_some_and(|i| i + lineas(&d.juego).unwrap() + if d.con_cuerpo { 5 } else { 0 } > Self::n_ojo(propio))) {
             return Err(format!("{:?} no entra en el ojo desde esa línea", d.juego));
         }
         if guion.iter().any(|d| d.simbolos.is_some_and(|c| c.iter().any(|x| *x > 3))) {
@@ -148,17 +169,18 @@ impl Desafios {
     /// Deja listo el juego recién creado de la fase que empieza.
     fn empezar(&mut self, e: f64) {
         let d = &self.guion[self.fases.len()];
-        let i = CAMPOS.iter().position(|c| c.0 == d.juego).unwrap();
-        self.lineas = CAMPOS[i].1;
+        let i = CAMPOS.iter().position(|c| c.0 == d.juego).unwrap_or(0);
+        self.lineas = lineas(&d.juego).unwrap();
         self.desde = d.desde.unwrap_or(if self.propio { CAMPOS[..i].iter().map(|c| c.1).sum() } else { 0 });
         match &mut self.j {
             Juego::Pong(m) => m.e = e,
             Juego::Carro(m) => m.e = e,
             Juego::Montana(m) => m.e = e,
             Juego::Atrapar(m) => m.e = e,
+            Juego::Camino(m) => m.e = d.reserva.unwrap_or(e),
         }
         self.racha = 0;
-        self.fases.push(Fase { t0: self.t, t1: self.t, domina: false, intentos: Vec::with_capacity(4096), t_domina: 0 });
+        self.fases.push(Fase { t0: self.t, t1: self.t, domina: false, intentos: Vec::with_capacity(4096), t_domina: 0, por: String::new(), gastado: Vec::new() });
     }
 }
 
@@ -178,6 +200,11 @@ fn crear(d: &Desafio, b: &Bases, semilla: u64, i: u64, fx: Funciones) -> Juego {
             c.v_pelota *= 1.0 + c.dv_nivel * n;
             c.paleta = c.paleta_min.max(c.paleta - c.dl_nivel * n);
             Juego::Pong(pong::Pong::nuevo(c, s, fx))
+        }
+        "camino" => {
+            let mut c = b.camino.clone();
+            c.pago_acierto = d.pago.unwrap_or(c.pago_acierto);
+            Juego::Camino(camino::Camino::nuevo(c, d.cerrado))
         }
         "carro" => Juego::Carro(carro::Carro::nuevo(b.carro.clone(), s, fx)),
         "montana" => Juego::Montana(montana::Montana::nueva(b.montana.clone(), s, fx)),
@@ -206,6 +233,7 @@ impl Mundo for Desafios {
             Juego::Carro(m) => m.simbolo(),
             Juego::Montana(m) => m.simbolo(),
             Juego::Atrapar(m) => m.simbolo(),
+            Juego::Camino(m) => m.simbolo(),
         };
         if mudo { None } else { s.map(|s| cambio.map_or(s, |c| c[s])) }
     }
@@ -216,6 +244,7 @@ impl Mundo for Desafios {
             Juego::Pong(m) => m.codificar(-1, y),
             Juego::Carro(m) => m.codificar(-1, y),
             Juego::Montana(m) => m.codificar(-1, y),
+            Juego::Camino(m) => m.codificar(-1, y),
             Juego::Atrapar(m) => {
                 m.codificar(-1, y);
                 if self.guion[self.fases.len() - 1].sin_cuerpo {
@@ -236,6 +265,7 @@ impl Mundo for Desafios {
             Juego::Carro(m) => m.e,
             Juego::Montana(m) => m.e,
             Juego::Atrapar(m) => m.e,
+            Juego::Camino(m) => m.e,
         }
     }
     fn paso(&mut self, a: usize, spk: f64, syn: f64) {
@@ -262,6 +292,10 @@ impl Mundo for Desafios {
                 m.paso(if d.espejo { 2 - a } else { a }, spk, syn);
                 if m.fin { si(m.r > 0.0) } else { None }
             }
+            Juego::Camino(m) => {
+                m.paso(if d.espejo { 2 - a } else { a }, spk, syn);
+                if m.r != 0.0 { si(m.r > 0.0) } else { None }
+            }
         };
         self.t += 1;
         self.intento = r;
@@ -282,6 +316,9 @@ impl Mundo for Desafios {
         };
         if termina {
             f.t1 = self.t;
+            if let Juego::Camino(m) = &mut self.j {
+                (f.por, f.gastado) = (std::mem::take(&mut m.por), std::mem::take(&mut m.gastado));
+            }
             if i + 1 == self.guion.len() {
                 self.fin = true;
             } else {

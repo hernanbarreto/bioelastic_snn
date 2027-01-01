@@ -38,11 +38,14 @@ pub struct ConfSuficiencia {
     pub pobre: bool,
     #[serde(default)]
     pub vara: bool,
+    /// La sequía cuenta lo gastado menos lo cobrado, en lugar de volver a cero con cualquier cobro.
+    #[serde(default)]
+    pub reserva: bool,
 }
 
 impl Default for ConfSuficiencia {
     fn default() -> Self {
-        Self { tasa: 0.05, razon: 10.0, alfa: 0.05, sequia: 2.0, tau_gasto: 1000.0, alerta: false, propio: false, cae: false, perdona: false, examina: false, cobra: false, azarosa: false, llena: false, descansa: false, mejorando: false, ya: false, cierra: false, pobre: false, vara: false }
+        Self { tasa: 0.05, razon: 10.0, alfa: 0.05, sequia: 2.0, tau_gasto: 1000.0, alerta: false, propio: false, cae: false, perdona: false, examina: false, cobra: false, azarosa: false, llena: false, descansa: false, mejorando: false, ya: false, cierra: false, pobre: false, vara: false, reserva: false }
     }
 }
 
@@ -101,6 +104,7 @@ pub struct Suficiencia {
     sequia: f64,
     a_g: f64,
     alerta: bool,
+    reserva: bool,
     memoria: f64,
     pub gasto: f64,
     pub premio: f64,
@@ -169,6 +173,7 @@ impl Suficiencia {
             sequia: c.sequia,
             a_g: 1.0 / c.tau_gasto,
             alerta: c.alerta,
+            reserva: c.reserva,
             memoria: 1.0 - pend / golpe,
             gasto: 0.0,
             premio: 0.0,
@@ -296,11 +301,12 @@ impl Suficiencia {
         let mut pierde = 0.0;
         if ingreso > tol {
             self.premio = ingreso.max(self.premio * self.memoria);
-            self.sin_cobrar = 0.0;
+            self.sin_cobrar = if self.reserva { (self.sin_cobrar - ingreso).max(0.0) } else { 0.0 };
         } else if ingreso < -tol {
             pierde = -ingreso;
             self.sin_cobrar = 0.0;
-        } else if self.premio > 0.0 && self.sin_cobrar > self.sequia * self.premio.max(self.costo) {
+        }
+        if pierde == 0.0 && (self.reserva || ingreso <= tol) && self.premio > 0.0 && self.sin_cobrar > self.sequia * self.premio.max(self.costo) {
             pierde = self.premio.max(self.costo);
             self.sin_cobrar = 0.0;
         }

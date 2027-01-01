@@ -63,6 +63,9 @@ bloques de 10 fallos (la razón), y el nivel de un bloque son sus fallos por opo
            haber dominado el juego y dejaba de aprender. Ahí aprueba solo si junta, sin azar, lo que pide la vara de siempre (con cierra);
   azarosa  pasa el examen y guarda, pero en reposo sigue actuando con el azar de siempre;
   perdona  un fallo en un intento con algún acto distinto del que prefería no cuenta: no dice que no sepa.
+La deuda (reserva=True; candidata). La sequía volvía a cero con cualquier cobro, por chico que fuera: una red que llega siempre por un camino que paga menos de lo
+que cuesta no contaba ningún fallo y se vaciaba dándose por satisfecha. Con esto lleva la cuenta entera, lo gastado menos lo cobrado, que nunca baja de cero; el fallo
+sigue siendo deber el doble de lo que está en juego. Con la reserva llena lo cobrado se recorta justo a lo gastado y no debe nada.
 """
 from __future__ import annotations
 
@@ -74,7 +77,8 @@ from .practica import evidencia
 class Suficiencia:
     def __init__(self, tasa: float = 0.05, razon: float = 10.0, alfa: float = 0.05, sequia: float = 2.0,
                  tau_gasto: float = 1000.0, alerta: bool = False, evidencia: bool = False,
-                 propio: bool = False, cae: bool = False, perdona: bool = False, examina: bool = False, cobra: bool = False, azarosa: bool = False, llena: bool = False, descansa: bool = False, mejorando: bool = False, ya: bool = False, cierra: bool = False, pobre: bool = False, vara: bool = False):
+                 propio: bool = False, cae: bool = False, perdona: bool = False, examina: bool = False, cobra: bool = False, azarosa: bool = False, llena: bool = False, descansa: bool = False, mejorando: bool = False, ya: bool = False, cierra: bool = False, pobre: bool = False, vara: bool = False, reserva: bool = False):
+        self.reserva = bool(reserva)
         self.vara, self.temprano = bool(vara), False
         self.pobre = bool(pobre)
         self.cierra = bool(cierra)
@@ -198,11 +202,11 @@ class Suficiencia:
         pierde = 0.0
         if ingreso > tol:
             self.premio = max(ingreso, self.premio * self.memoria)
-            self.sin_cobrar = 0.0
+            self.sin_cobrar = max(0.0, self.sin_cobrar - ingreso) if self.reserva else 0.0
         elif ingreso < -tol:
             pierde = -ingreso
             self.sin_cobrar = 0.0
-        elif self.premio > 0 and self.sin_cobrar > self.sequia * max(self.premio, self.costo):
+        if pierde == 0.0 and (self.reserva or ingreso <= tol) and self.premio > 0 and self.sin_cobrar > self.sequia * max(self.premio, self.costo):
             pierde = max(self.premio, self.costo)
             self.sin_cobrar = 0.0
         self.hace += 1

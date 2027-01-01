@@ -270,6 +270,7 @@ from ..dendritas.proyeccion import ProyeccionHebbiana
 from ..dendritas.rala import CapaRala
 from ..dendritas.rate import RateNet
 from .actos import EMPUJON, Actos
+from .busca import Busca, situacion
 from .aprendiz import AprendizTresFactores, _Plastica
 from .ramas import Ramas
 from .suficiencia import Suficiencia
@@ -741,6 +742,11 @@ class CerebroTasas(AprendizTresFactores):
         self.pulso_por, self.fallo, self.fallo_max, self.confianza = pulso_por, 0.0, 0.0, 0.0
         self.rastro_lam = float(rastro_lam)     # 1: todo el camino responde por el final; menos: más, el paso en que el valor cambió
         self.rastro, self.camino, self._hubo = float(rastro), deque(), 0
+        self._sale = False
+        self._tramo, self._spk_actuar = 0.0, 0.0          # practica.py, ahorra
+        self._alta, self._fin = -np.inf, 0                # lo más llena que estuvo la reserva, y si terminó un intento: 1 cobró, -1 falló
+        self.busca = None                                 # ¿habrá una manera mejor? (busca.py)
+        self._limpio = True                               # en lo que va del intento hizo siempre lo que prefería
         self.rastro_malo = bool(rastro_malo)        # también repasa el camino que llevó a lo malo, tanto más cuanto más hacía que no le pasaba
         # media: el premio se siente contra el habitual, así mirar lejos no es sumar lo que siempre cuesta vivir
         self.media, self.r_media = bool(media), 0.0
@@ -856,6 +862,10 @@ class CerebroTasas(AprendizTresFactores):
                 self.ejes.compara = True
                 self.ram.marco, self.ram.actos = self.ejes, Actos(n_acciones, len(self.ejes.ejes), self.ejes.n, self.ejes.lento, self.ram.tantea, self.ram.repetido)
                 self.ram.actos.limpia = self.ram.limpia
+            if self.ram.busca:
+                if self.ejes is None or not (self.consecuencia or self.rastro > 0):
+                    raise ValueError("busca: pide marco, que dice qué acto deshace a cuál, y que note las consecuencias")
+                self.busca = Busca(n_acciones, self.ejes.contrario, self.ram.busca, self.ram.busca_veces)
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta
@@ -941,6 +951,14 @@ class CerebroTasas(AprendizTresFactores):
             da = da if da > 0.01 * gasto else 0.0
             if da > 3.0 * self.comun:
                 self._hubo = 1 if bien else -1
+            # para saber si hay algo mejor, también cobró si la reserva quedó llena y recuperó lo de más de un paso: el pago se recorta en el tope, y cuanto menos gastó en llegar, menos
+            # se nota haber llegado. Donde cada paso paga, lleno recupera justo un paso
+            self._alta = max(self._alta, E)
+            self._fin = self._hubo or int(bien and E >= self._alta and da > 1.5 * gasto)
+            if self.busca is not None and self._fin:
+                if self.busca.va and not bien:
+                    self.ram.anota("busca falla")
+                self.busca.termina(bien)
             self.t_bien += 1
             self.t_mal += 1
             self.fallo += (float(self._hubo < 0) - self.fallo) / self.tau
@@ -956,6 +974,12 @@ class CerebroTasas(AprendizTresFactores):
             elif self._hubo < 0:
                 self.raro, self.t_mal = min(1.0, self.t_mal / self.tau), 0
             pasa = self._hubo != 0 if self.consecuencia else pasa
+            if self._ahorra:
+                self._tramo += b + s * self._spk_actuar             # lo que gastó actuando, sin lo de aprender
+                self.ram.practica.cobro = self._tramo if self._fin > 0 else None
+                self.ram.practica.limpio = self._limpio
+                self._tramo, self._limpio = (0.0, True) if self._fin else (self._tramo, self._limpio)
+                self._sale = self._sale or self._fin != 0
             self.comun += (da - self.comun) / self.tau
         if self._hubo != 0 or (self.suf is not None and self.suf.fallo):
             self._desobedecio = False           # empieza otro intento
@@ -971,6 +995,9 @@ class CerebroTasas(AprendizTresFactores):
                 self.sn = self.hip = self.rest = None
                 self._alarma = self.goteo = self.sueno_reposo = False
                 self.pendientes = 0
+            if self._ahorra and self.ram.practica.ensaya is not None:
+                self._ensayar(self.ram.practica.ensaya)
+                self.ram.practica.ensaya = None
             if otra:                    # las trazas eran de los pesos de la otra rama
                 self.camino.clear()
                 self._separar()
@@ -1436,6 +1463,8 @@ class CerebroTasas(AprendizTresFactores):
             self.cuenta["novedad"] += self.novedad
         if self.w_des > 0 or self.w_exp > 0:
             self._conocer(xr)
+        if self.ram is not None:
+            self._ve = xr[:self.ram.ojo]
         if self.ejes is not None:
             n = self.ejes.ver(xr, self._a_prev, self.plasticidad != "congelada", self.marco_rama and self.sabe)
             self.lugar = self.ejes.lugar
@@ -1467,6 +1496,7 @@ class CerebroTasas(AprendizTresFactores):
         self._e = e
         s = self._spikes(e, "percibir")
         self._spk += s
+        self._spk_actuar = s
         self.cuenta["spk_percibir"] += s
         self._x_prev = xr
         if self.rest is not None and self.sabe and not (self.ram is not None and self.ram.prueba):
@@ -1492,6 +1522,8 @@ class CerebroTasas(AprendizTresFactores):
             self.phi = np.concatenate([self.phi, self.k_marco * self.lugar])
         self._V_ant = self.valor
         self.valor = float(self.w_c.w[0] @ self.phi)
+        if self._sale and self._ahorra:                     # lo primero que ve después de cobrar o fallar
+            self._sale, self.ram.practica.salida = False, situacion(self._ve)
         return self.valor
 
     def _ubicar(self, xr: np.ndarray) -> None:
@@ -1672,6 +1704,44 @@ class CerebroTasas(AprendizTresFactores):
         self.cuenta["syn_lectura"] += n
         self.cuenta["repasos_camino"] = self.cuenta.get("repasos_camino", 0) + 1
 
+    @property
+    def _le_sobra(self) -> bool:
+        """Lo que sabe alcanza, también si lo está practicando con la original guardada, y casi no tiene hambre: puede buscar algo mejor. Si es para
+        ahorrar, hace falta además saber cuánto le cuesta desde donde salió: si no, no sabría que lo que encontró es mejor."""
+        return (self._vigila and self.plasticidad != "congelada" and not self.ram.prueba and self._E is not None and self._hambre(self._E) <= 0.05
+                and (not self._ahorra or self.ram.practica.sabe_cuanto(self.ram.actual)))
+
+    @property
+    def _ahorra(self) -> bool:
+        """Lleva cuánto gasta para cobrar (practica.py, ahorra)."""
+        return self.ram is not None and self.ram.practica is not None and self.ram.practica.ahorra
+
+    def _ensayar(self, tope: float) -> None:
+        """Repasa lo que acaba de hacer hasta que lo elegiría (practica.py, ahorra). Se paga como el repaso del camino."""
+        g, n, spk = self.g, 0, 0.0
+        P = [(phi, a) for phi, a, _, _ in self.camino]
+        for _ in range(int(self.tau)):
+            suma = 0.0
+            for phi, a in P:
+                z = (self.W_a.w @ phi) / self._temp
+                p = np.exp(z - z.max())
+                p /= p.sum()
+                suma += float(p[a])
+                spk += float(phi[self.n_entrada:self.n_entrada + len(self.h)].sum())
+                dir_ = -p
+                dir_[a] += 1.0
+                d = g.eta_actor * self.rastro / (1.0 + float(phi @ phi)) * np.outer(dir_, phi)
+                m = np.abs(d) >= self.resolucion
+                self.W_a.w += d * m
+                n += int(m.sum())
+            if suma >= 0.5 * len(P) or self.precios[1] * self.k_spk * spk + self.precios[2] * n >= tope:
+                break
+        self._spk += self.k_spk * spk
+        self._syn += n
+        self.cuenta["spk_aprender"] += self.k_spk * spk
+        self.cuenta["syn_lectura"] += n
+        self.cuenta["ensayos"] = self.cuenta.get("ensayos", 0) + 1
+
     def _necesidad_explorar(self) -> float:
         """Cuánto explorar ahora, en [0, 1]. Hoy hay un solo motivo, la necesidad: la energía baja y, con silencio, nada de
         lo que pasa enseña. Si lo que sabe alcanza, es 0: no explorar no mata. Otro motivo (README 2.5, regla 10: por
@@ -1769,7 +1839,8 @@ class CerebroTasas(AprendizTresFactores):
         if self.pendientes > 0:          # dormida: el actor y el crítico no aprenden
             return
         if self.sabe:                    # en reposo no se repasa ningún camino
-            self.camino.clear()
+            if not self._ahorra or self._hubo:
+                self.camino.clear()
         elif self.suerte or self.media or self.rastro > 0:
             r = float(delta) - self.gamma * self.valor + self._V_ant
             if self.media:
@@ -1969,8 +2040,14 @@ class CerebroTasas(AprendizTresFactores):
             self.debe += pi
             a = int(np.argmax(self.debe))
             self.debe[a] -= 1.0
+        if self.busca is not None:
+            n = self.busca.pruebas
+            a = self.busca.elige(self._ve, a, self._le_sobra)
+            if self.busca.pruebas > n:
+                self.ram.anota("busca")
         self._desobedecio = self._desobedecio or bool(logit[a] < logit.max())          # hizo algo distinto de lo que prefería
         self.pi = pi
+        self._limpio = self._limpio and bool(pi[a] >= pi.max())
         if self.pulso_por == "margen":
             u = 1.0 / self.n_acciones
             self.confianza += ((float(pi.max()) - u) / (1.0 - u) - self.confianza) / self.tau

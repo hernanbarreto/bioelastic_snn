@@ -128,7 +128,7 @@ from .practica import Practica
 
 
 class Rama:
-    __slots__ = ("alcanza", "casos", "cuenta", "iguales", "k", "lenta", "mapa", "mapas", "marcas", "mejoraba", "n", "nivel", "pesos", "rango", "saltos", "serena", "tasa", "usada", "usos", "visto", "vueltas")
+    __slots__ = ("alcanza", "casos", "cuenta", "cuestan", "descanso", "fiascos", "iguales", "k", "lenta", "mapa", "mapas", "marcas", "mejoraba", "n", "nivel", "pesos", "rango", "saltos", "serena", "tasa", "usada", "usos", "visto", "vueltas")
 
     def __init__(self, pesos: list[np.ndarray], visto: np.ndarray, alcanza: bool, usada: int):
         self.pesos, self.visto, self.alcanza, self.usada = pesos, visto, bool(alcanza), int(usada)
@@ -136,6 +136,8 @@ class Rama:
         self.serena = False                     # pasó el examen
         self.nivel = 0.0                        # los fallos por oportunidad que tenía cuando se guardó (suficiencia.py)
         self.mejoraba = True                    # la última vuelta todavía mejoraba
+        self.cuestan: dict = {}                 # por situación de salida, lo que le costó cobrar las últimas veces que en todo hizo lo que prefiere (practica.py, ahorra)
+        self.descanso, self.fiascos = 0.0, 0    # oportunidades que faltan para volver a hacerle caso a algo más barato, y veces que no era mejor
         self.usos = [int(usada)]                # el último paso de cada vez que sirvió
         self.n, self.k, self.vueltas = 0.0, 0, 0        # en reposo: oportunidades, fallos y prácticas sin mejorar (practica.py)
         self.casos: list[np.ndarray] = []       # percepciones de su situación, en uint8 (mantiene)
@@ -169,8 +171,8 @@ class Ramas:
                  practica: bool = False, mantiene: bool = False, igual: float = 0.08, n_casos: int = 32, papelera: bool = False,
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
-                 mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
-                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False, sin_dudas: bool = False, mide: bool = False, calla: bool = False, mira: bool = False, limpia: bool = False):
+                 mejora: bool = False, ahorra: bool | int = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
+                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False, sin_dudas: bool = False, mide: bool = False, calla: bool = False, mira: bool = False, limpia: bool = False, busca: int = 0, busca_veces: int = 20):
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -212,9 +214,13 @@ class Ramas:
         self.origen, self.base = bool(origen), None     # la rama guarda el mapa con que aprendió, no el de después de notar un cambio (actos.py)
         self.cuerpo = bool(cuerpo)              # qué hace cada acto es del cuerpo de ahora, y no de cada rama (actos.py)
         self.repetido = bool(repetido)          # lo mismo visto otra vez dice menos (actos.py)
+        self.busca_veces = int(busca_veces)     # desde cuántas veces conoce un lugar o un acto (busca.py); se mueve solo para medir
+        self.busca = int(busca)                 # cuántos intentos tiene que haber vivido por cada fallo que arriesga buscando algo mejor (busca.py); 0: no busca
         self.tantea = bool(tantea)              # y si cambiaron y no hay cómo saberlo, los prueba (actos.py)
         self.con_actos, self.actos, self.marco = bool(actos), None, None       # ¿mis actos hacen lo que espero? (actos.py); los pone la red
         self.separa = bool(separa)              # al abrir otra rama, el marco vuelve a ver qué líneas son lugares de una misma cosa
+        if ahorra and not directa:
+            raise ValueError("ahorra: solo con la práctica directa")
         if mejora and not directa:
             raise ValueError("mejora: solo con la práctica directa")
         if vuelve and reconoce != "ver":
@@ -243,7 +249,7 @@ class Ramas:
         self.reconoce, self.desmiente = reconoce, bool(desmiente)
         if directa and not practica:
             raise ValueError("directa: solo con practica")
-        self.practica = Practica(directa=directa, mejora=mejora) if practica else None
+        self.practica = Practica(directa=directa, mejora=mejora, ahorra=ahorra) if practica else None
         self.mantiene, self.igual, self.n_casos = bool(mantiene), float(igual), int(n_casos)
         self.papelera: list | None = [] if papelera else None           # (paso, motivo, rama): solo para medir lo que se perdió
         self.casos: deque = deque(maxlen=self.n_casos)

@@ -442,6 +442,17 @@ pub struct Cerebro {
     r_media: f64,
     /// El camino desde el último cobro: lo que leía el actor, el acto y el premio que siguió.
     camino: std::collections::VecDeque<(Vec<f64>, usize, f64, f64)>,
+    /// Lo gastado actuando desde la última consecuencia, y los spikes de percibir del último paso.
+    tramo: f64,
+    /// Lo más llena que estuvo la reserva, y si terminó un intento: 1 cobró, -1 falló.
+    alta: f64,
+    fin: i8,
+    /// ¿Habrá una manera mejor?
+    busca: Option<crate::busca::Busca>,
+    /// En lo que va del intento hizo siempre lo que prefería.
+    limpio: bool,
+    sale: bool,
+    spk_actuar: f64,
     /// Los arreglos del camino olvidado, para no reservar en cada paso.
     sueltos: Vec<Vec<f64>>,
     pub error: f64,
@@ -797,6 +808,13 @@ impl Cerebro {
             n_exp: 0.0,
             r_media: 0.0,
             camino: Default::default(),
+            tramo: 0.0,
+            limpio: true,
+            busca: busca_de(&c, n_acc),
+            alta: f64::NEG_INFINITY,
+            fin: 0,
+            sale: false,
+            spk_actuar: 0.0,
             sueltos: Vec::new(),
             error: 0.75,
             error_lento: 0.75,
@@ -866,6 +884,14 @@ impl Cerebro {
         };
         let (marco, lenta) = self.ejes.as_mut().filter(|_| self.c.marco_rama).map(|m| m.de_cada_situacion()).unzip();
         Some((r, self.suf.as_mut(), Vivos { wa: &mut self.wa, wc: &mut self.wc, corteza, marco, lenta, decisor }))
+    }
+
+    /// Lo que sabe alcanza, también si lo está practicando con la original guardada, y casi no tiene hambre: puede buscar algo mejor.
+    fn le_sobra(&self) -> bool {
+        let r = self.ramas.as_ref().unwrap();
+        // si es para ahorrar, hace falta saber cuánto le cuesta desde donde salió: si no, no sabría que lo que encontró es mejor
+        let cuanto = r.practica.as_ref().filter(|p| p.ahorra).is_none_or(|p| r.actual.is_some_and(|i| p.sabe_cuanto(&r.todas[i])));
+        self.vigila() && !self.congelada && !r.prueba && self.e_previa.is_some_and(|e| self.hambre(e) <= 0.05) && cuanto
     }
 
     fn hambre(&self, e: f64) -> f64 {
@@ -950,6 +976,15 @@ impl Cerebro {
             if da > 3.0 * self.comun {
                 self.hubo = if bien { 1 } else { -1 };
             }
+            // también cobró si la reserva quedó llena y recuperó lo de más de un paso: el pago se recorta en el tope
+            self.alta = self.alta.max(e);
+            self.fin = if self.hubo != 0 { self.hubo } else { (bien && e >= self.alta && da > 1.5 * gasto) as i8 };
+            if let Some(q) = self.busca.as_mut().filter(|_| self.fin != 0) {
+                if q.va && !bien {
+                    self.ramas.as_mut().unwrap().anota("busca falla");
+                }
+                q.termina(bien);
+            }
             self.t_bien += 1;
             self.t_mal += 1;
             self.fallo += ((self.hubo < 0) as u8 as f64 - self.fallo) / self.c.tau;
@@ -972,6 +1007,16 @@ impl Cerebro {
                 pasa = self.hubo != 0;
             }
             self.comun += (da - self.comun) / self.c.tau;
+            if let Some(q) = self.ramas.as_mut().and_then(|r| r.practica.as_mut()).filter(|q| q.ahorra) {
+                self.tramo += b + p * self.spk_actuar; // lo que gastó actuando, sin lo de aprender
+                q.cobro = (self.fin > 0).then_some(self.tramo);
+                q.limpio = self.limpio;
+                if self.fin != 0 {
+                    self.tramo = 0.0;
+                    self.limpio = true;
+                    self.sale = true;
+                }
+            }
         }
         if self.hubo != 0 || self.suf.as_ref().is_some_and(|s| s.fallo) {
             self.desobedecio = false;
@@ -992,6 +1037,9 @@ impl Cerebro {
                     // desde la primera rama guardada, lo que hay que conservar está en las ramas: el sueño deja de hacer falta
                     self.sueno = None;
                     self.pendientes = 0;
+                }
+                if let Some(tope) = self.ramas.as_mut().and_then(|r| r.practica.as_mut()).and_then(|p| p.ensaya.take()) {
+                    self.ensayar(tope);
                 }
                 if otra {
                     self.olvidar_camino();
@@ -1422,6 +1470,7 @@ impl Cerebro {
         let s = self.red.spikes(&self.e);
         self.spk += s;
         self.cuenta.spk_percibir += s;
+        self.spk_actuar = s;
         self.hay_previo = true;
         let f = &self.red.forma;
         let salida = &self.e[f.re(f.capas())];
@@ -1484,6 +1533,16 @@ impl Cerebro {
         }
         self.v_antes = self.valor;
         self.valor = ddot(&self.wc, &self.phi);
+        if self.sale {
+            // lo primero que ve después de cobrar o fallar
+            self.sale = false;
+            if let Some(r) = self.ramas.as_mut() {
+                let k = crate::busca::situacion(&self.e[..r.ojo]);
+                if let Some(q) = r.practica.as_mut() {
+                    q.salida = Some(k);
+                }
+            }
+        }
         self.valor
     }
 
@@ -1631,6 +1690,41 @@ impl Cerebro {
         self.cuenta.syn_lectura += n;
     }
 
+    /// Repasa lo que acaba de hacer hasta que lo elegiría (practica.py, ahorra). Se paga como el repaso del camino.
+    fn ensayar(&mut self, tope: f64) {
+        let (mut n, mut spk) = (0.0, 0.0);
+        let mut p = vec![0.0; self.n_acc];
+        let mut d = vec![0.0; self.wa.len()];
+        for _ in 0..self.c.tau as usize {
+            let mut suma_p = 0.0;
+            for (phi, a, _, _) in &self.camino {
+                dgemv(&self.wa, phi, &mut p);
+                p.iter_mut().for_each(|z| *z /= self.temp);
+                let max = p.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+                p.iter_mut().for_each(|z| *z -= max);
+                self.fx.exp(&mut p);
+                let total = suma(&p);
+                p.iter_mut().for_each(|z| *z /= total);
+                suma_p += p[*a];
+                spk += suma(&phi[self.n_entrada..self.n_entrada + self.h.len()]);
+                p.iter_mut().for_each(|z| *z = -*z);
+                p[*a] += 1.0;
+                for (f, q) in d.chunks_exact_mut(self.nf).zip(&p) {
+                    f.iter_mut().zip(phi).for_each(|(d, x)| *d = q * x);
+                }
+                n += aplicar(&mut self.wa, &d, self.g.eta_actor * self.c.rastro / (1.0 + ddot(phi, phi)), self.c.resolucion);
+            }
+            if suma_p >= 0.5 * self.camino.len() as f64 || self.c.precios[1] * self.red.k_spk * spk + self.c.precios[2] * n >= tope {
+                break;
+            }
+        }
+        let s = self.red.k_spk * spk;
+        self.spk += s;
+        self.syn += n;
+        self.cuenta.spk_aprender += s;
+        self.cuenta.syn_lectura += n;
+    }
+
     pub fn aprender(&mut self, delta: f64, ganancia: f64) {
         if self.tanteando() {
             self.olvidar_camino();
@@ -1647,7 +1741,8 @@ impl Cerebro {
                 self.pre2 += a * (r * r - self.pre2);
             }
         }
-        if self.pendientes <= 0 && self.sabe() {
+        let ahorra = self.ramas.as_ref().and_then(|r| r.practica.as_ref()).is_some_and(|p| p.ahorra);
+        if self.pendientes <= 0 && self.sabe() && (!ahorra || self.hubo != 0) {
             self.olvidar_camino();
         }
         if self.pendientes > 0 || self.sabe() || !(self.c.suerte || self.c.media || self.c.rastro > 0.0) {
@@ -1923,6 +2018,15 @@ impl Cerebro {
         if std::mem::take(&mut self.forzar) {
             a = self.preferido();
         }
+        if let Some(mut q) = self.busca.take() {
+            let n = q.pruebas;
+            a = q.elige(&self.e[..self.ramas.as_ref().unwrap().ojo], a, self.le_sobra());
+            if q.pruebas > n {
+                self.ramas.as_mut().unwrap().anota("busca");
+            }
+            self.busca = Some(q);
+        }
+        self.limpio = self.limpio && self.pi.iter().all(|p| self.pi[a] >= *p);
         self.desobedecio = self.desobedecio || self.logit.iter().any(|l| *l > self.logit[a]);
         let gl = self.gamma * self.g.lam;
         for (e, f) in self.ec.iter_mut().zip(&self.phi) {
@@ -2096,4 +2200,14 @@ fn sonda<'a>(red: &'a Red, e: &'a mut [f32], fx: &'a Funciones, eps: f64, gasto:
         *gasto += red.spikes(e);
         error_de(&e[red.forma.re(red.forma.capas())], clase, eps)
     }
+}
+
+/// Qué acto deshace a cada uno sale de los ejes del cuerpo.
+fn busca_de(c: &ConfCerebro, n_acc: usize) -> Option<crate::busca::Busca> {
+    let r = c.ramas.as_ref().filter(|r| r.busca > 0 && !c.marco_ejes.is_empty())?;
+    let mut contrario: Vec<usize> = (0..n_acc).collect();
+    for [a, b] in &c.marco_ejes {
+        (contrario[*a], contrario[*b]) = (*b, *a);
+    }
+    Some(crate::busca::Busca::nueva(contrario, r.busca, r.busca_veces))
 }
