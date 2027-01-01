@@ -2,6 +2,7 @@
 
 pub mod acrobot;
 pub mod atrapar;
+pub mod bateria;
 pub mod breakout;
 pub mod buscar;
 pub mod carro;

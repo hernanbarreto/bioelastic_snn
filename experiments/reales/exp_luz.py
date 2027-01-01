@@ -1,7 +1,8 @@
 """La batería con precios reales (bioelastic/mundo/bateria.py): la red y sus comparadores, y qué pasa adentro.
 
     python experiments/reales/exp_luz.py correr REGION[,..] AÑO[,..] SEMILLAS(A-B) QUIEN[,..] [caja|margen]    # una vida por archivo; retoma
-    python experiments/reales/exp_luz.py leer [caja|margen]                                                     # la lectura de luz_criterios.json
+    python experiments/reales/exp_luz.py medicion [caja|margen]                                                 # toda la de luz_criterios.json; retoma
+    python experiments/reales/exp_luz.py leer [caja|margen]                                                     # y su lectura
     python experiments/reales/exp_luz.py tabla CARPETA                                                          # lo que haya, sin veredicto
 
 QUIEN: red (la 0.7.0 sin argumentos), esperar, hora, media, perfil, azar, tablaq, ac y optimo. Los que no sortean nada se corren una sola vez por ventana.
@@ -21,12 +22,13 @@ import numpy as np  # noqa: E402
 RAIZ = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(RAIZ))
 from bioelastic.mundo import bateria as B  # noqa: E402
-from bioelastic.mundo import juegos  # noqa: E402
+from bioelastic.mundo import juegos, nucleo  # noqa: E402
 from bioelastic.mundo.rl_juegos import AgenteACLambda  # noqa: E402
 
+C = json.loads((Path(__file__).with_name("luz_criterios.json")).read_text())
 SAL = Path(os.environ.get("LUZ_SALIDA", RAIZ / "results" / "reales"))
 LARGO = 2 * 365 * B.DIA                         # dos años
-QUIENES = {"red": lambda m, s: juegos.AgenteCerebro(B.Interfaz, s), "esperar": lambda m, s: B.Esperar(), "hora": lambda m, s: B.HoraFija(),
+QUIENES = {"esperar": lambda m, s: B.Esperar(), "hora": lambda m, s: B.HoraFija(),
            "media": lambda m, s: B.MediaMovil(m), "perfil": lambda m, s: B.Perfil(m), "azar": lambda m, s: juegos.AgenteAzar(3, s),
            "tablaq": lambda m, s: B.TablaQ(s), "ac": lambda m, s: AgenteACLambda(B.Interfaz, s), "optimo": lambda m, s: B.Optimo(m)}
 SORTEAN = ("red", "azar", "tablaq", "ac")
@@ -40,33 +42,32 @@ def mundo(region: str, anio: int, cuenta: str = "caja") -> B.MundoBateria:
     return B.MundoBateria(c, i, B.ConfigBateria(cuenta=cuenta))
 
 
-def adentro(ag) -> dict:
-    """Lo que la red cree al final de la vida: qué haría en cada precio y carga, cuánto cree que vale cada carga, y cómo vivió."""
-    import copy
-    q = copy.deepcopy(ag)
-    q.red.plasticidad, q.red.capas = "congelada", []
-    P, V = np.zeros((4, 3, 3)), np.zeros(B.NIVELES + 1)
-    n = np.zeros(B.NIVELES + 1)
-    for h in range(0, 24, 2):
-        for d in range(10):
-            for c in range(B.NIVELES + 1):
-                x = np.zeros(B.N_SENTIDOS)
-                for k, v in enumerate((h, d, 3, 2, c, 0)):
-                    x[B.DESDE[k] + v] = 1.0
-                x[B.N_OJO + 1] = 1.0
-                V[c] += q.red.percibir(np.concatenate([x, ag._extra]), None)
-                n[c] += 1
-                z = q.red.W_a.w @ q.red.phi
-                z = np.exp(z - z.max())
-                P[min(int((d + 0.5) / 2.5), 3), 0 if c == 0 else 2 if c == B.NIVELES else 1] += z / z.sum()
-    P /= P.sum(-1, keepdims=True)
-    r = ag.red
+def red(m: B.MundoBateria, region: str, anio: int, s: int, cuenta: str) -> tuple[B.MundoBateria, dict]:
+    """La 0.7.0 sin argumentos, en el núcleo: la misma vida que la de Python bit a bit (tests/test_bateria.py)."""
+    r = nucleo.vidas([nucleo.pedido_bateria(m, s, registrar=True)])[0]
+    return B.repetir(mundo(region, anio, cuenta), r["actos"]), r
+
+
+def adentro(m: B.MundoBateria, r: dict) -> dict:
+    """Qué elige en el último cuarto de la vida según el precio y la carga, cuánto cree que vale cada carga, a cuánto compra y vende, y cómo vivió."""
+    a, c = np.array(m.actos), np.array(m.cargas)
+    antes = np.concatenate([[0], c[:-1]])
+    q = B.cuarto(m.c.puesto[m.i0:m.i0 + m.t])
+    R = np.array([x[:5] for x in r["registro"]], float)
+    f = np.arange(m.t) >= 0.75 * m.t
+    donde = np.where(antes == 0, 0, np.where(antes == B.NIVELES, 2, 1))
+    P = [[(np.bincount(a[k], minlength=3) / k.sum()).round(3).tolist() if (k := f & (q == i) & (donde == j)).any() else None for j in range(3)] for i in range(4)]
+    V = [float(R[k, 4].mean()) if (k := f & (antes == j)).any() else None for j in range(B.NIVELES + 1)]
+    x = m.c.precio[m.i0:m.i0 + m.t] / m.c.habitual[m.i0:m.i0 + m.t]
+    compra, vende = c > antes, c < antes
     que = {}
-    for h in r.ram.historia if r.ram else []:
+    for h in r.get("ramas", []):
         que[h[1]] = que.get(h[1], 0) + 1
-    return {"elige": P.round(3).tolist(), "vale_la_carga": (V / n).round(4).tolist(), "ramas": que, "guardadas": len(r.ram.R) if r.ram else 0,
-            "alcanza": r.suf.cambios[:200], "fallos": r.suf.fallos, "reposo": r.cuenta.get("pasos_sabe", 0), "golpes": r.cuenta.get("golpes"),
-            "gamma": float(r.gamma), "intervalo": r.suf.intervalo, "mapa": None if r.ram is None or r.ram.actos is None else list(map(int, getattr(r.ram.actos, "mapa", [])))}
+    H = (m.c.media_hora[m.i0:m.i0 + m.t] // 2)
+    return {"elige": P, "vale_la_carga": V, "compra_a": float(np.median(x[compra])) if compra.any() else None, "vende_a": float(np.median(x[vende])) if vende.any() else None,
+            "compras_por_hora": np.bincount(H[compra & f], minlength=24).tolist(), "ventas_por_hora": np.bincount(H[vende & f], minlength=24).tolist(),
+            "ramas": que, "suficiencia": {"cambios": len(r["suficiencia"]["cambios"]), "fallos": r["suficiencia"]["fallos"]}, "E_trimestres": R[:, 3].reshape(-1)[:: max(m.t // 8, 1)].round(2).tolist(),
+            "reposo": r["cuenta"].get("pasos_sabe", 0) / m.t, "aprende": r["cuenta"]["eventos"] / m.t}
 
 
 def medir(m: B.MundoBateria) -> dict:
@@ -84,9 +85,13 @@ def medir(m: B.MundoBateria) -> dict:
 def vida(region: str, anio: int, s: int, quien: str, cuenta: str = "caja") -> dict:
     t0 = time.process_time()
     m = mundo(region, anio, cuenta)
-    ag = QUIENES[quien](m, s)
-    B.vivir(ag, m)
-    return {"region": region, "anio": anio, "semilla": s, "quien": quien, "cuenta": cuenta, **medir(m), **({"adentro": adentro(ag)} if quien == "red" else {}),
+    extra = {}
+    if quien == "red":
+        m, r = red(m, region, anio, s, cuenta)
+        extra = {"adentro": adentro(m, r), "E_final": r["E_final"]}
+    else:
+        B.vivir(QUIENES[quien](m, s), m)
+    return {"region": region, "anio": anio, "semilla": s, "quien": quien, "cuenta": cuenta, **medir(m), **extra,
             "cpu_s": round(time.process_time() - t0, 1)}
 
 
@@ -110,6 +115,62 @@ def correr(regiones, anios, semillas, quienes, cuenta="caja") -> None:
                           f"  ciclos {v['ciclos_por_dia']:.2f}  llena {v['llena']:.2f} vacía {v['vacia']:.2f}  E {v['E_final']:.2f}  {v['cpu_s']} s", flush=True)
 
 
+def ventanas() -> list[tuple[str, int, int]]:
+    """(región, año, primera semilla), en el orden de luz_criterios.json."""
+    v = C["ventanas"]
+    W = [(r, a) for r in v["regiones"] for a in v["anios"] if a >= v["desde"].get(r, 0)]
+    return [(r, a, 530_100 + 5 * i) for i, (r, a) in enumerate(W)]
+
+
+def medicion(cuenta: str = "caja") -> None:
+    """Toda la medición de luz_criterios.json; retoma."""
+    for r, a, s in ventanas():
+        correr([r], [a], range(s, s + 5), ["red", "tablaq", "ac"] + (["azar", "esperar", "hora", "media", "perfil", "optimo"] if cuenta == "caja" else []), cuenta)
+    if cuenta == "caja":
+        correr(["ELEC2"], [1996], range(530_500, 530_520), list(QUIENES) + ["red"], cuenta)
+
+
+def leer(cuenta: str = "caja") -> dict:
+    """Un solo número por par de años; intervalo t. No lee si falta una vida."""
+    from scipy import stats
+    W, anios = ventanas(), C["ventanas"]["anios"]
+    lee = lambda r, a, s, q, c=cuenta: json.loads(archivo(r, a, s, q, c).read_text())  # noqa: E731
+    quienes = ["red", "tablaq", "ac", "azar", "hora", "media", "perfil"] if cuenta == "caja" else ["red", "tablaq", "ac"]
+    parte, plata = {}, {}
+    for q in [*quienes, "optimo"]:
+        c = cuenta if q != "optimo" else "caja"
+        for mitad in (0, 1, 2):                  # 2: la vida entera
+            X = {a: [] for a in anios}
+            Y = {a: [] for a in anios}
+            for r, a, s in W:
+                v = [lee(r, a, s + k, q, c) for k in range(5 if q in SORTEAN else 1)]
+                o = lee(r, a, s, "optimo", "caja")
+                de = lambda z: z["por_dia"] if mitad == 2 else z["por_dia_mitades"][mitad]  # noqa: E731
+                X[a].append(np.mean([de(z) for z in v]) / de(o))
+                Y[a].append(np.mean([de(z) for z in v]))
+            parte[q, mitad] = np.array([np.mean(X[a]) for a in anios])
+            plata[q, mitad] = np.array([np.mean(Y[a]) for a in anios])
+
+    def ic(d, nivel=0.99):
+        e = stats.sem(d) * stats.t.ppf(0.5 + nivel / 2, len(d) - 1)
+        return [float(d.mean()), float(d.mean() - e), float(d.mean() + e)]
+
+    out = {"parte_del_optimo": {q: {n: ic(parte[q, k], 0.95) for k, n in enumerate(("primera mitad", "segunda mitad", "vida"))} for q in quienes},
+           "dolares_por_dia": {q: {n: ic(plata[q, k], 0.95) for k, n in enumerate(("primera mitad", "segunda mitad", "vida"))} for q in [*quienes, "optimo"]}}
+    red_ = parte["red", 1]
+    P = {"gana plata": red_, "contra la tabla Q": red_ - parte["tablaq", 1], "contra AC": red_ - parte["ac", 1], "mejora viviendo": red_ - parte["red", 0]}
+    if cuenta == "caja":
+        mejor = max(("hora", "media"), key=lambda q: parte[q, 1].mean())
+        P[f"contra la mejor regla simple ({mejor})"] = red_ - parte[mejor, 1]
+    out["preguntas"] = {k: {"dif": ic(d), "pares_de_anios_a_favor": int((d > 0).sum()), "demostrado": "sí" if ic(d)[1] > 0 else "al revés" if ic(d)[2] < 0 else "no"} for k, d in P.items()}
+    (SAL / f"lectura_luz_{cuenta}.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
+    for k, v in out.items():
+        print(k)
+        for q, x in v.items():
+            print("  ", q, x)
+    return out
+
+
 def tabla(carpeta: str) -> None:
     import collections
     V = collections.defaultdict(list)
@@ -125,5 +186,7 @@ if __name__ == "__main__":
     if sys.argv[1] == "correr":
         a, b = map(int, sys.argv[4].split("-"))
         correr(sys.argv[2].split(","), [int(x) for x in sys.argv[3].split(",")], range(a, b), sys.argv[5].split(","), *(sys.argv[6:7]))
+    elif sys.argv[1] in ("medicion", "leer"):
+        {"medicion": medicion, "leer": leer}[sys.argv[1]](*sys.argv[2:3])
     elif sys.argv[1] == "tabla":
         tabla(sys.argv[2])

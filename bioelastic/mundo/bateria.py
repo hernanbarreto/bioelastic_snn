@@ -45,7 +45,7 @@ N_SENTIDOS = N_OJO + N_ACTOS
 @dataclass(frozen=True)
 class ConfigBateria:
     rinde: float = 0.85
-    cambio: float = 0.02         # energía por cada MWh vendido al precio habitual del mes
+    cambio: float = 0.05         # energía por cada MWh vendido al precio habitual del mes: con eso la regla de la media paga lo que gasta la red cuando aprende
     bocado: float = 0.3
     cuenta: str = "caja"
     E0: float = 0.5
@@ -123,6 +123,19 @@ class Obs(NamedTuple):
     antes: object = None
 
 
+def cuarto(puesto):
+    """El símbolo: en qué cuarto de la semana cae el último precio."""
+    return np.minimum((np.asarray(puesto) * 4).astype(int), 3)
+
+
+def vista(c: Cinta, i: int, n: int) -> np.ndarray:
+    """Las líneas que se encienden al decidir en cada media hora de i a i + n, sin la de la carga."""
+    j = np.arange(i, i + n)
+    return np.stack([DESDE[0] + c.media_hora[j] // 2, DESDE[1] + np.minimum((c.puesto[j] * 10).astype(int), 9),
+                     DESDE[2] + np.searchsorted(VECES, c.precio[j - 1] / c.habitual[j], "right"),
+                     DESDE[3] + np.minimum((c.puesto_demanda[j] * 5).astype(int), 4), DESDE[5] + c.finde[j].astype(int)], 1)
+
+
 class MundoBateria:
     def __init__(self, cta: Cinta, desde: int, cfg: ConfigBateria | None = None):
         self.c, self.cfg, self.i0, self.i = cta, cfg or ConfigBateria(), int(desde), int(desde)
@@ -142,11 +155,9 @@ class MundoBateria:
     def _mirar(self, r: float, nuevo: bool = False) -> Obs:
         c, i = self.c, min(self.i, len(self.c.precio) - 1)        # después de la última media hora no hay nada que mirar: repite
         x = np.zeros(N_OJO)
-        p = c.precio[i - 1]
-        for k, v in enumerate((c.media_hora[i] // 2, min(int(c.puesto[i] * 10), 9), np.searchsorted(VECES, p / c.habitual[i], "right"),
-                               min(int(c.puesto_demanda[i] * 5), 4), self.carga, int(c.finde[i]))):
-            x[DESDE[k] + int(v)] = 1.0
-        return Obs(x, self.E, min(int(c.puesto[i] * 4), 3), float(p), float(c.habitual[i]), int(c.media_hora[i]), self.carga, r, nuevo)
+        x[vista(c, i, 1)[0]] = 1.0
+        x[DESDE[4] + self.carga] = 1.0
+        return Obs(x, self.E, int(cuarto(c.puesto[i])), float(c.precio[i - 1]), float(c.habitual[i]), int(c.media_hora[i]), self.carga, r, nuevo)
 
     def observar(self) -> Obs:
         return self._obs
@@ -309,4 +320,11 @@ def vivir(agente, m: MundoBateria, pasos: int | None = None) -> MundoBateria:
     o = m.observar()
     for _ in range(m.quedan if pasos is None else min(pasos, m.quedan)):
         o = m.paso(agente.paso(o), float(agente.spikes), float(agente.sinapsis))
+    return m
+
+
+def repetir(m: MundoBateria, actos) -> MundoBateria:
+    """Los mismos actos en el mundo: la plata, las cargas y los días de una vida que corrió en el núcleo. La energía no, porque faltan los gastos."""
+    for a in actos:
+        m.paso(int(a))
     return m
