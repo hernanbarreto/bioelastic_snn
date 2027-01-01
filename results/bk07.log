@@ -210,3 +210,9 @@ ocultas enseñadas quietas, sin marco, aparte mira 10 repasa 1, compara y suma 4
 ocultas enseñadas quietas, sin marco, aparte mira 10 repasa 1, compara 430004 {'vida': 7.0, 'azar': 7.63, 'mejor': 11.86, 'desvio': 0.08, 'perdidas_mil': 6.77, 'E': 0.68} 207 s
 ocultas enseñadas quietas, sin marco, aparte mira 10 repasa 8, compara y suma 430004 {'vida': 17.18, 'azar': 7.53, 'mejor': 25.65, 'desvio': 0.05, 'perdidas_mil': 2.0, 'E': 0.6} 659 s
 ocultas enseñadas quietas, sin marco, aparte mira 10 repasa 1, compara y suma 430008 {'vida': 12.78, 'azar': 12.97, 'mejor': 18.58, 'desvio': 0.09, 'perdidas_mil': 4.03, 'E': 0.57} 221 s
+ocultas enseñadas quietas, sin marco, aparte mira 10 repasa 1, compara y suma si difieren 0.3 430000 {'vida': 14.74, 'azar': 15.25, 'mejor': 19.34, 'desvio': 0.06, 'perdidas_mil': 3.13, 'E': 0.7} 259 s
+ocultas enseñadas quietas, sin marco, aparte mira 10 repasa 1, compara si difieren 0.3 430000 {'vida': 16.41, 'azar': 18.5, 'mejor': 24.62, 'desvio': 0.04, 'perdidas_mil': 2.73, 'E': 0.67} 226 s
+ocultas enseñadas quietas, sin marco, aparte mira 10 repasa 1, compara y suma si difieren más que su duda 430000 {'vida': 12.77, 'azar': 13.36, 'mejor': 8.06, 'desvio': 0.06, 'perdidas_mil': 9.07, 'E': 0.7} 212 s
+ocultas enseñadas quietas, sin marco, aparte mira 10 repasa 1, compara si difieren más que su duda 430000 {'vida': 12.02, 'azar': 12.35, 'mejor': 18.62, 'desvio': 0.07, 'perdidas_mil': 4.0, 'E': 0.69} 250 s
+ocultas enseñadas quietas, sin marco, aparte mira 10 repasa 1, compara y suma si difieren dos dudas 430000 {'vida': 15.82, 'azar': 14.51, 'mejor': 22.06, 'desvio': 0.1, 'perdidas_mil': 3.27, 'E': 0.7} 140 s
+ocultas enseñadas quietas, sin marco, aparte mira 10 repasa 1, compara y suma si difieren 0.3 430004 {'vida': 13.44, 'azar': 16.93, 'mejor': 22.49, 'desvio': 0.06, 'perdidas_mil': 2.97, 'E': 0.69} 253 s

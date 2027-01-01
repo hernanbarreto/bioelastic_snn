@@ -1,0 +1,102 @@
+{
+ "mira 0, quieto": {
+  "por_pelota": 0.4981744192570174,
+  "pelotas_mil": 91.06666666666668,
+  "ladrillos_mil": 45.35
+ },
+ "mira 3, quieto": {
+  "por_pelota": 3.195503040132911,
+  "pelotas_mil": 25.316666666666666,
+  "ladrillos_mil": 80.86666666666666
+ },
+ "mira 8, quieto": {
+  "por_pelota": 4.806570996142948,
+  "pelotas_mil": 17.65,
+  "ladrillos_mil": 84.81666666666666
+ },
+ "mira 0, sigue": {
+  "por_pelota": 8.658919580806305,
+  "pelotas_mil": 9.85,
+  "ladrillos_mil": 85.25
+ },
+ "mira 3, sigue": {
+  "por_pelota": 8.658919580806305,
+  "pelotas_mil": 9.85,
+  "ladrillos_mil": 85.25
+ },
+ "mira 8, sigue": {
+  "por_pelota": 8.658919580806305,
+  "pelotas_mil": 9.85,
+  "ladrillos_mil": 85.25
+ },
+ "riesgo 1, quieto": {
+  "por_pelota": 2.389519884865356,
+  "pelotas_mil": 32.1,
+  "ladrillos_mil": 76.68333333333334
+ },
+ "riesgo 2, quieto": {
+  "por_pelota": 3.2366637919100096,
+  "pelotas_mil": 24.666666666666668,
+  "ladrillos_mil": 79.81666666666668
+ },
+ "riesgo 3, quieto": {
+  "por_pelota": 4.235348153277635,
+  "pelotas_mil": 19.666666666666668,
+  "ladrillos_mil": 83.26666666666667
+ },
+ "riesgo 5, quieto": {
+  "por_pelota": 5.97356667284615,
+  "pelotas_mil": 14.466666666666667,
+  "ladrillos_mil": 86.41666666666667
+ },
+ "riesgo 8, quieto": {
+  "por_pelota": 14.37997927997928,
+  "pelotas_mil": 2.5,
+  "ladrillos_mil": 35.38333333333333
+ },
+ "riesgo 12, quieto": {
+  "por_pelota": 411.6666666666667,
+  "pelotas_mil": 0.016666666666666666,
+  "ladrillos_mil": 20.583333333333332
+ },
+ "riesgo 1, sigue": {
+  "por_pelota": 8.658919580806305,
+  "pelotas_mil": 9.85,
+  "ladrillos_mil": 85.25
+ },
+ "riesgo 2, sigue": {
+  "por_pelota": 9.214256661755522,
+  "pelotas_mil": 9.1,
+  "ladrillos_mil": 83.46666666666667
+ },
+ "riesgo 3, sigue": {
+  "por_pelota": 10.672923969302596,
+  "pelotas_mil": 7.8500000000000005,
+  "ladrillos_mil": 82.98333333333333
+ },
+ "riesgo 5, sigue": {
+  "por_pelota": 15.17650137741047,
+  "pelotas_mil": 5.083333333333333,
+  "ladrillos_mil": 75.78333333333335
+ },
+ "riesgo 8, sigue": {
+  "por_pelota": 42.71127293607915,
+  "pelotas_mil": 1.7166666666666668,
+  "ladrillos_mil": 70.95
+ },
+ "riesgo 12, sigue": {
+  "por_pelota": 780.2777777777777,
+  "pelotas_mil": 0.08333333333333333,
+  "ladrillos_mil": 64.28333333333335
+ },
+ "no pierde": {
+  "por_pelota": 730.2777777777778,
+  "pelotas_mil": 0.11666666666666665,
+  "ladrillos_mil": 82.08333333333333
+ },
+ "apunta": {
+  "por_pelota": 683.9666666666667,
+  "pelotas_mil": 0.16666666666666666,
+  "ladrillos_mil": 99.5
+ }
+}
