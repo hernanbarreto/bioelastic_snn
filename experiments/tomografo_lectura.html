@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Va a la izquierda y anota derecha</title>
+<style>
+/*ESTILO*/
+.tres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tres h2 { min-height: 2.5em; display: flex; align-items: end; line-height: 1.2; }
+.tres canvas { max-width: 170px; margin: 0 auto; }
+.fila { border-top: 1px solid var(--linea); padding: 8px 0; font-size: 0.875rem; }
+.fila > span { display: block; color: var(--tinta2); font-size: 0.8125rem; margin-bottom: 2px; }
+.fila b { font-weight: 400; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; line-height: 1.25; }
+.fila b.mal { font-weight: 600; background: color-mix(in srgb, var(--mal) 20%, transparent); padding: 1px 5px; justify-self: start; }
+.fila b.bien { font-weight: 600; }
+#dice { min-height: 4.4em; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--linea); font-size: 0.9375rem; }
+#dice p + p { margin-top: 4px; }
+.vida { padding-top: 12px; } .vida + .vida { border-top: 1px solid var(--linea); margin-top: 14px; }
+.vida h3 { font-size: 0.9375rem; font-weight: 600; margin: 0 0 2px; }
+.vida canvas { cursor: pointer; }
+.siete table { font-size: 0.875rem; } .siete td + td, .siete th + th { text-align: right; } .siete th { font-weight: 400; color: var(--tinta2); vertical-align: bottom; }
+.mando input { width: 100%; min-height: 32px; accent-color: var(--a3); display: block; }
+@media (max-width: 519px) { .tres { gap: 8px; } }
+@media (min-width: 1000px) { .lado { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 12px; align-items: start; } }
+</style>
+</head>
+<body>
+<div class="hoja">
+  <header class="cabeza"><div><h1>Va a la izquierda y anota derecha</h1><p class="sec" id="sub"></p></div><button id="tema" aria-label="Cambiar entre claro y oscuro">Tema</button></header>
+  <section class="bloque"><h2>Qué mirar</h2><ol class="lectura" id="lectura"></ol></section>
+  <div class="lado">
+    <section class="bloque" id="paso_"><h2>Las tres, paso a paso</h2>
+      <div class="tres" id="cabezas"></div><div class="tres" id="juegos"></div><div id="filas" style="margin-top:10px"></div><div id="dice" aria-live="polite"></div></section>
+    <section class="bloque"><h2>Cuándo nota que los controles volvieron</h2><p class="sec">Para corregir, la evidencia tiene que pasar lo que se le pide y nada tiene que parecerle raro. Tocá un gráfico para ir a ese paso.</p>
+      <div class="leyenda" id="ley"></div><div id="vidas"></div></section>
+  </div>
+  <section class="bloque siete" id="cajasiete"><h2>Las siete vidas en que falla</h2><p class="sec" id="stexto"></p><div id="siete" style="margin-top:8px"></div><p class="sec" id="spie" style="margin-top:8px"></p></section>
+  <details class="bloque"><summary>De dónde sale cada dato</summary><p id="fuente"></p>
+    <p>La red no recibe cuál es su paleta. Lo deduce: compara la línea que se apagó con la que se encendió. Para no mezclar dos cosas recuerda qué líneas vio encendidas a la vez, porque esas no pueden ser la misma cosa en dos lugares. Ese recuerdo es lo que se borra.</p>
+    <p>«Rara» mide cuánto peor de lo habitual explica lo que vio el cambio que está por hacer. El tope es 3.0. En los primeros pasos frena a las dos del candidato por un motivo real: al cambiar el juego la paleta salta de lugar, y ningún acto explica ese salto.</p></details>
+</div>
+<div class="mando"><div><div class="donde"><b id="paso"></b><span id="ahora"></span></div><input type="range" id="r" min="0" value="0" aria-label="Paso desde que vuelven los controles">
+  <div class="botones"><button id="ini" aria-label="Al comienzo"><svg viewBox="0 0 24 24"><path d="M4 5h3v14H4zM20 5v14L9 12z"/></svg></button><button id="atras" aria-label="Un paso atrás"><svg viewBox="0 0 24 24"><path d="M17 5v14L6 12z"/></svg></button><button id="va" aria-label="Reproducir"><svg viewBox="0 0 24 24"><path id="iva" d="M7 4v16l13-8z"/></svg></button><button id="adel" aria-label="Un paso adelante"><svg viewBox="0 0 24 24"><path d="M7 5v14l11-7z"/></svg></button><button id="fin" aria-label="Al final"><svg viewBox="0 0 24 24"><path d="M17 5h3v14h-3zM4 5v14l11-7z"/></svg></button></div></div></div>
+<script>
+"use strict";
+const X = /*DATOS*/null;
+const V = X.vidas, LARGO = V[0].T, MAX = 100; let color = {}, TR = [], q = 0, i = 0, anda = null, D = { actos: [], ramas: [], busca: [] };
+/*COMUN*/
+const VA = { "-1": ["izquierda", 1], "0": ["no se movió", 0], "1": ["derecha", 2] }, ANOTA = ["no se movió", "izquierda", "derecha"], ABRE = { practica: "abre una copia para practicar", recuerda: "abre otra rama", "descarta la copia": "descarta la copia" };
+const uno = v => v.toFixed(1), mapaN = m => ({ "012": "los de siempre", "210": "invertidos", "021": "derecha y quieta cambiadas", "120": "los tres corridos", "201": "los tres corridos", "102": "izquierda y quieta cambiadas" })[m.join("")];
+V.forEach(v => { v.juego = "atrapar"; v.cuadro = v.pasos.map(p => p.cuadro); v.intento = v.pasos.map(p => p.intento);
+  let u = null; v.pasos.forEach((p, k) => { p.mal = p.movio != null && p.anota != null && VA[p.movio] && VA[p.movio][1] !== p.anota[2]; p.abre = p.hechos.map(h => h[0]).filter(h => h === "practica" || h === "recuerda" || h === "descarta la copia"); p.corrige = p.mapa.join() !== p.queda.join() && p.hechos.some(h => h[0] === "actos");
+    if (p.abre.includes("recuerda") || p.corrige) u = null; if (p.ve) u = p.ve; p.va = p.ve || u; });
+  v.errados = v.pasos.filter(p => p.mal).length; });
+function filas() {
+  const P = V.map(v => v.pasos[i]), F = [
+    ["Cree que los controles están", P.map(p => [mapaN(p.queda), p.queda.join("") === "012" ? "bien" : ""])],
+    ["La paleta se movió", P.map(p => [p.movio == null ? "empieza otro intento" : VA[p.movio] ? VA[p.movio][0] : "—", ""])],
+    ["Y la red anotó", P.map(p => [p.movio == null || !p.anota ? "nada" : ANOTA[p.anota[2]], p.mal ? "mal" : ""])],
+    ["Evidencia de que cambiaron, y cuánta pide", P.map(p => p.va ? [`${uno(p.va[0])}, pide ${uno(p.va[1])}`, p.va[0] > p.va[1] ? "bien" : ""] : [p.prueba ? "probando" : "0", ""])],
+    ["Cuánto le parece rara (tope 3.0)", P.map(p => p.va && p.va[0] > 0 ? [uno(Math.max(0, p.va[2])), p.va[2] >= 2.9957 ? "mal" : ""] : ["—", ""])],
+    ["Pares de líneas que distingue", P.map(p => [p.pares, p.pares < 20 ? "mal" : ""])]];
+  const c = $("filas"); c.textContent = ""; F.forEach(([n, L]) => { const f = el("div", null, "fila"), t = el("div", null, "tres"); f.append(el("span", n)); L.forEach(([x, k]) => t.append(el("b", x, k))); f.append(t); c.append(f); });
+  const d = $("dice"); d.textContent = ""; P.forEach((p, m) => { const L = []; if (p.mal) L.push(`la paleta fue a la ${VA[p.movio][0]} y anotó ${ANOTA[p.anota[2]]}`.replace("fue a la no se movió", "no se movió")); p.abre.forEach(a => L.push(ABRE[a] + (a !== "descarta la copia" && p.pares < 10 ? ", y se borra lo que sabía distinguir" : ""))); if (p.corrige) L.push(p.queda.join("") === "012" ? "corrige: los controles son los de siempre" : `cambia de idea: los cree ${mapaN(p.queda)}`); else if (p.ve && p.ve[0] > p.ve[1] && p.ve[2] >= 2.9957) L.push("tiene evidencia de sobra, pero algo le parece raro y no cambia"); if (L.length) { const x = el("p"); x.append(el("b", X.nombres[m] + ": "), L.join("; ") + "."); d.append(x); } });
+}
+const geo = w => { const L = 30; return { L, x: k => L + (w - L - 6) * k / (LARGO - 1) }; };
+function vida(m) {
+  const v = V[m], [g, w, h] = lienzo("e" + m, 196), { L, x } = geo(w), y = e => 126 - 104 * Math.min(MAX, e) / MAX, y0 = 126; letra(g, 12); g.textBaseline = "middle";
+  for (const e of [0, 50, 100]) { g.strokeStyle = e ? color.linea : color.base; g.lineWidth = 1; g.beginPath(); g.moveTo(L, y(e)); g.lineTo(w - 6, y(e)); g.stroke(); g.fillStyle = color.tinta2; g.textAlign = "right"; g.fillText(e, L - 5, y(e)); }
+  const an = Math.max(1.5, (w - L - 6) / LARGO);
+  v.pasos.forEach((p, k) => { if (!p.ve || p.ve[0] <= 0) return; const no = p.ve[0] > p.ve[1] && p.ve[2] >= 2.9957; g.fillStyle = no ? color.cambia : color.a2; g.fillRect(x(k) - an / 2, y(p.ve[0]), an + 0.3, y0 - y(p.ve[0])); });
+  g.strokeStyle = color.tinta; g.lineWidth = 2; g.beginPath(); let a = null; v.pasos.forEach((p, k) => { if (!p.ve) return; const e = y(p.ve[1]); if (a == null) g.moveTo(x(k), e); else { g.lineTo(x(k), a); g.lineTo(x(k), e); } a = e; }); g.stroke();
+  v.pasos.forEach((p, k) => { if (p.abre.some(z => z !== "descarta la copia")) { g.strokeStyle = color.s2; g.lineWidth = 2; g.setLineDash([4, 3]); g.beginPath(); g.moveTo(x(k), 18); g.lineTo(x(k), y0); g.stroke(); g.setLineDash([]); g.fillStyle = color.s2; letra(g, 12, 600); g.textAlign = k > LARGO * 0.8 ? "right" : "left"; g.fillText("abre", x(k) + (k > LARGO * 0.8 ? 0 : -2), 9); } });
+  let s0 = null; const M = v.pasos.map(p => p.queda.join("") === "012"); M.push(false); letra(g, 12); g.fillStyle = color.s1; M.forEach((b, k) => { if (b && s0 == null) s0 = k; if (!b && s0 != null) { g.fillRect(x(s0), 134, Math.max(3, x(k - 1) - x(s0)), 7); s0 = null; } });
+  v.pasos.forEach((p, k) => { if (p.mal) { g.fillStyle = color.mal; g.beginPath(); g.moveTo(x(k) - 4, 158); g.lineTo(x(k) + 4, 158); g.lineTo(x(k), 149); g.fill(); } if (p.intento >= 0) { g.fillStyle = p.intento ? color.bien : color.mal; const u = Math.min(8, (w - L) / 26); if (p.intento) { g.beginPath(); g.arc(x(k), 171, u / 2, 0, 7); g.fill(); } else { g.strokeStyle = color.mal; g.lineWidth = 2; g.beginPath(); g.moveTo(x(k) - u / 2, 171 - u / 2); g.lineTo(x(k) + u / 2, 171 + u / 2); g.moveTo(x(k) + u / 2, 171 - u / 2); g.lineTo(x(k) - u / 2, 171 + u / 2); g.stroke(); } } });
+  g.fillStyle = color.tinta2; letra(g, 12); g.textAlign = "center"; for (const k of [0, 45, 90, 135, 180]) g.fillText(k, Math.min(x(k), w - 12), 189);
+  g.fillStyle = color.tinta; g.fillRect(x(i) - 0.75, 16, 1.5, 162);
+}
+function dibujar() { filas(); V.forEach((v, m) => { dibujarJuego("j" + m, v, i); vida(m); }); $("paso").textContent = `Paso ${i}`; $("ahora").textContent = "desde que vuelven los controles de siempre"; $("r").value = i; }
+function ir_(k) { i = Math.max(0, Math.min(LARGO - 1, k)); dibujar(); }
+function parar() { if (anda) cancelAnimationFrame(anda); anda = null; $("iva").setAttribute("d", "M7 4v16l13-8z"); $("va").setAttribute("aria-label", "Reproducir"); }
+function andar() { if (i >= LARGO - 1) i = 0; $("iva").setAttribute("d", "M6 4h4v16H6zM14 4h4v16h-4z"); $("va").setAttribute("aria-label", "Pausa"); let u = null, r = 0; const f = t => { if (u != null) { r += (t - u) / 1000 * 4; if (r >= 1) { const n = Math.floor(r); r -= n; ir_(i + n); if (i >= LARGO - 1) return parar(); } } u = t; anda = requestAnimationFrame(f); }; anda = requestAnimationFrame(f); }
+$("sub").textContent = `Atrapar, semilla ${X.semilla}. El candidato a la próxima versión como está, con el arreglo, y la 0.7.0. Al volver los controles acierta ${V[0].de40}, ${V[1].de40} y ${V[2].de40} de los primeros 40.`;
+$("fuente").textContent = "Es una sola vida, elegida porque falla: explica la causa, no mide cuánto pasa. La del candidato como está y la de la 0.7.0 se compararon enteras con las del núcleo y dan idénticas. La del arreglo es la misma del candidato hasta 12 pasos antes de que vuelvan los controles; desde ahí, abrir una rama no borra qué líneas son de cosas distintas. Nada más cambia. Esa parte corre en la referencia en Python.";
+X.nombres.forEach((n, m) => { $("cabezas").append(el("h2", n)); const c = el("canvas"); c.id = "j" + m; c.className = "cuadro"; c.setAttribute("role", "img"); c.setAttribute("aria-label", "El juego: " + n); $("juegos").append(c);
+  const s = el("div", null, "vida"), e = el("canvas"); e.id = "e" + m; e.setAttribute("role", "img"); e.setAttribute("aria-label", "Evidencia paso a paso: " + n); s.append(el("h3", n), el("p", V[m].errados ? `Anota ${V[m].errados} movimientos al revés.` : "No anota ninguno al revés.", "sec"), e); $("vidas").append(s); s.querySelector("p").style.marginBottom = "4px";
+  e.onclick = a => { const r = e.getBoundingClientRect(), { L } = geo(r.width); parar(); ir_(Math.round((a.clientX - r.left - L) / (r.width - L - 6) * (LARGO - 1))); }; });
+[["Evidencia", "--a2", 10], ["Evidencia de sobra, frenada por rara", "--cambia", 10], ["Lo que se le pide", "--tinta", 3], ["Controles bien entendidos", "--s1", 6], ["Movimiento anotado al revés", "--mal", 0], ["Acierta", "--bien", 1], ["Falla", "--mal", 2]].forEach(([n, c, a]) => { const s = el("span"), l = el(a > 2 ? "i" : "b", a === 0 ? "▲" : a === 1 ? "●" : a === 2 ? "✕" : null); if (a > 2) l.style.borderTop = `${a}px solid var(${c})`; else l.style.color = `var(${c})`; s.append(l, n); $("ley").append(s); });
+(X.lectura || []).forEach(([x, m, k]) => { const l = el("li"); l.append(el("p", x)); if (k != null) { const b = el("button", "Verlo"); b.onclick = () => { parar(); ir_(k); $("paso_").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }; l.append(b); } $("lectura").append(l); });
+if (X.siete) { $("stexto").textContent = X.siete.texto; const t = el("table"), r = el("tr"); X.siete.columnas.forEach(c => r.append(el("th", c))); t.append(r); X.siete.filas.forEach(f => { const z = el("tr"); f.forEach(c => z.append(el("td", c))); t.append(z); }); $("siete").append(t); $("spie").textContent = X.siete.pie; } else $("cajasiete").hidden = true;
+$("r").max = LARGO - 1; $("va").onclick = () => anda ? parar() : andar(); $("atras").onclick = () => { parar(); ir_(i - 1); }; $("adel").onclick = () => { parar(); ir_(i + 1); }; $("ini").onclick = () => { parar(); ir_(0); }; $("fin").onclick = () => { parar(); ir_(1e9); }; $("r").oninput = e => { parar(); ir_(+e.target.value); };
+const oscuro = () => document.documentElement.dataset.tema ? document.documentElement.dataset.tema === "oscuro" : matchMedia("(prefers-color-scheme: dark)").matches, repinta = () => { colores(); $("tema").textContent = oscuro() ? "Claro" : "Oscuro"; dibujar(); };
+$("tema").onclick = () => { document.documentElement.dataset.tema = oscuro() ? "claro" : "oscuro"; repinta(); }; matchMedia("(prefers-color-scheme: dark)").addEventListener("change", repinta);
+let ancho = innerWidth; addEventListener("resize", () => { if (innerWidth !== ancho) { ancho = innerWidth; dibujar(); } });
+i = 11; repinta();
+</script>
+</body>
+</html>
