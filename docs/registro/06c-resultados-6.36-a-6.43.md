@@ -2164,12 +2164,20 @@ No borrar queda descartado: en la secuencia, 30 vidas, Pong fácil después de C
 | El cuerpo queda invertido | 100 | pasos en dominar Pong | 8 038 | 8 337 | +299 [−954, 1 551] |
 | El cuerpo queda invertido | 100 | examen final: Atrapar | 0.763 | **0.926** | +0.163 [0.077, 0.249] |
 | El cuerpo queda invertido | 100 | examen final: Atrapar invertido | 0.978 | **0.995** | +0.017 [0.001, 0.033] |
+| Secuencia de tres tareas en 17 tramos | 300 | pasos en dominar los cinco primeros tramos | 45 602 | **41 904** | −3 697 [−6 364, −1 031] |
+| Secuencia de tres tareas en 17 tramos | 300 | acierto en los 12 tramos de vuelta | 0.940 | **0.951** | +0.011 [0.007, 0.014] |
+| Secuencia de tres tareas en 17 tramos | 300 | examen final: CartPole | 0.972 | **0.999** | +0.027 [0.016, 0.037] |
+| Secuencia de tres tareas en 17 tramos | 300 | examen final: Pong bajo | 0.999 | **1.000** | +0.001 [0.000, 0.002] |
+| Secuencia de tres tareas en 17 tramos | 300 | examen final: Pong alto | 0.852 | 0.861 | +0.009 [−0.002, 0.019] |
+| Secuencia de tres tareas en 17 tramos | 300 | gasto de aprender | 47.3 | **42.4** | −4.9 [−6.2, −3.5] |
 
 **Lo que empeora.** En W4 anticipa 0.0013 menos, y las muertes tempranas pasan de 8 a 17 sin que alcance para demostrarlo: 13 son las mismas que tenía QMSAVC y 4 cambian por `vara`. Al volver los tres, el décimo peor examen final de Atrapar baja de 0.60 a 0.48 aunque la media no cambia.
 
 **Las vidas que no notan el cambio.** Por debajo de 0.7 en los primeros 40, sumando los tres cambios de actos, 550 vidas: al cambiar, 8 con la 0.7.0 y 1 con la 0.8.0; al volver, 11 y 2. Con los mandos que se dan vuelta cinco veces cambia de mapa 10.7 veces por vida, contra 6.5 de la 0.7.0: también cree en cambios que no hubo, y se corrige.
 
-**Lo que falta leer:** secuencia, Acrobot, MountainCar, Atrapar, Buscar, Esquivar, Pong, elegir, cruce, Breakout y quietudes. En Acrobot se declaró antes de medir una pérdida esperada de 2 a 4 % del retorno.
+**La secuencia.** Alterna CartPole, Pong bajo y Pong alto. Las 300 vidas dominan los cinco primeros tramos con las dos versiones. Al final, CartPole queda por debajo de 0.8 en 7 vidas con la 0.7.0 y en ninguna con la 0.8.0; Pong alto, en 52 y en 44: sigue siendo la tarea que peor se conserva.
+
+**Lo que falta leer:** Acrobot, MountainCar, Atrapar, Buscar, Esquivar, Pong, elegir, cruce, Breakout y quietudes. En Acrobot se declaró antes de medir una pérdida esperada de 2 a 4 % del retorno.
 
 **El código.** La red confirmada es el default, y `examen=False` (`DEFECTO_070`) devuelve la 0.7.0. Se sacaron las formas descartadas de 6.44 a 6.47; las vidas no cambian (`experiments/verificar_version.py` las corre de nuevo y las compara enteras con las medidas). Sus guiones están en el commit cd5f5145.
 
