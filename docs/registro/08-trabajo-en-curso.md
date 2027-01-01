@@ -111,6 +111,14 @@ otro; llegar paga lo mismo. La red ve en qué casilla está y una de dos líneas
     - **Terminan por el corto 5 o 6 de 30, contra 0.** De las 11 que lo probaron alguna vez, 6 se quedan con él. Las otras 19 nunca lo probaron: a esas les falta salir a buscar, y esta pieza no busca.
     - **La referencia decidía todo.** Contra el promedio de sus intentos, 80 de 81 avisos eran vueltas en que no se había equivocado, por el camino de siempre, y ninguna vida cambiaba. En Pong esa forma perdía casi un nivel.
     - **No cuesta donde no hay nada mejor.** 20 vidas publicadas de la 0.7.0 por mundo: en Pong, la secuencia y Acrobot no avisa nunca y ninguna medida cambia; en MountainCar avisa 7 veces en las 20 y ninguna medida cambia de forma demostrada.
+- **Asegurarse de que no hay una manera mejor** (`ramas.busca`, junto con la sorpresa a favor; rama `agent/busca`, apagada, diseño). Cuando lo que sabe alcanza y le sobra reserva, prueba a propósito, una sola vez por situación y acto, lo que casi nunca hizo ahí, y se sigue
+  apartando mientras ignore lo que viene. Empieza una búsqueda solo si vivió mil intentos por cada fallo que buscar ya le costó, y por el que puede costar. Si lo que encuentra le sale más barato, lo adopta la sorpresa a favor.
+    - **Semillas nuevas, 455000 a 455029, vidas que solo conocían el largo:** terminan por el corto 25 de 30, contra 0 de la 0.7.0; lo prueban 29 contra 11. La energía por llegada baja de 0.011 a 0.006. Buscar costó 6 fallos en 92 256 intentos, 0.07 cada mil, y los fallos de la
+      última fase no cambian, 57 contra 58. Si ya conocía el corto, lo retoma igual que antes, 30 de 30, con 16 fallos por buscar en 170 563 intentos.
+    - **Qué destrabó cada paso.** Un solo acto distinto no llega: hay que seguir apartándose. Lo que el azar hizo suelto una vez no cuenta como probado. Volver por donde vino no es buscar: encontraba el corto dando un rodeo, y así no le salía barato. La referencia va por situación de
+      salida: con una cuenta lineal, al cambiar la señal esperaba gastar la cuarta parte. Y con la reserva llena el pago se recorta: cuanto más barato llegaba, menos notaba haber cobrado.
+    - **Su límite: solo actúa en tareas cortas que empiezan siempre parecido.** Pide 19 intentos en que hizo siempre lo que prefiere, desde la misma salida. En Pong, CartPole, Acrobot y la secuencia nunca los junta, y en MountainCar casi nunca: no busca, y por eso no daña (12 a 20 vidas
+      publicadas por mundo, ninguna medida cambia de forma demostrada). No dice que ahí buscar sea gratis: no está probado.
 
 ### 8.2 Limitaciones
 
