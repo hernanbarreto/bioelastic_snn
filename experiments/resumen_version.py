@@ -48,9 +48,20 @@ def propias(m: str, R: dict) -> dict:
         out["la copia congelada sin azar no falla nunca"] = [r["sabe"] == 1 for r in V if "sabe" in r]
     if m == "acrobot":
         out["tarda más de 130 pasos"] = [r["retorno"] < -130 for r in V]
+        out["de las que no terminan sin fallar, tardan más de 130 pasos"] = [r["retorno"] < -130 for r in V if r["sostiene"] < 1]
+    if m in ("buscar", "esquivar"):
+        out["lo domina"] = [r["pasos"] < 50_000 for r in V]
     if "fases" in V[0]:
         F = [f["nombre"] for f in V[0]["fases"]]
         nuevas = [i for i, g in enumerate(F) if g not in F[:i]]
+        if m in ("familia", "familia_muda"):                                  # ahí sus actos no cambian nunca
+            out["cree alguna vez que sus actos cambiaron"] = [E.V.cambios(m, r) > 0 for r in V]
+        if m == "calle":
+            out["regla nueva: primeros 40"] = [float(np.mean([int(x) for x in r["fases"][1]["intentos"][:40]])) for r in V]
+        if m == "secuencia":
+            out["domina las cinco fases"] = [all(f["domina"] for f in r["fases"][:5]) for r in V]
+        if m.startswith("cambio_"):
+            out["menos de 0.7 en los primeros 40 al cambiar"] = [np.mean([int(x) for x in r["fases"][1]["intentos"][:40]]) < 0.7 for r in V]
         out["domina todos los juegos"] = [all(r["fases"][i]["domina"] for i in nuevas) for r in V]
         for g in V[0].get("sabe_final") or ():
             out[f"termina con 0.8 o más en {g}"] = [r["sabe_final"][g]["acierto"] >= 0.8 for r in V]
