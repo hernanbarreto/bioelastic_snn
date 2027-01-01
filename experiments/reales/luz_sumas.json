@@ -1,0 +1,32 @@
+{
+ "NSW": {
+  "sha256": "7d518f9bb514cead02ee91ce1b904e1186782e43e5304026b65786460b371217",
+  "medias_horas": 473376,
+  "faltan": 14
+ },
+ "QLD": {
+  "sha256": "cac8edf0700c0796b72b940ed357aadc2670108d77435e96d7663984dbaa2758",
+  "medias_horas": 473376,
+  "faltan": 14
+ },
+ "VIC": {
+  "sha256": "b9fcc5a46985ee044423a55b37e44ef7eb7e53426bce36ae9d97f5fafe2ed391",
+  "medias_horas": 473376,
+  "faltan": 14
+ },
+ "SA": {
+  "sha256": "0927c47b0cfa1361556c6f7fe78e338a725c72df6a3ac1f8428ce745dd128003",
+  "medias_horas": 473376,
+  "faltan": 14
+ },
+ "TAS": {
+  "sha256": "02e86a5b47ff48d1abe190ad1f63cd9809ecda7d26b8f4229d9ad03a240d236d",
+  "medias_horas": 350640,
+  "faltan": 0
+ },
+ "ELEC2": {
+  "sha256": "f8e2de1eae1372ff342b4b5768c5e75d4658257ab06c6b6ca047abd7ac74a9ec",
+  "medias_horas": 45312,
+  "faltan": 0
+ }
+}

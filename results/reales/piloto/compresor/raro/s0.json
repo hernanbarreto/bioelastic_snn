@@ -1,0 +1,1 @@
+{"quien": "raro", "semilla": 0, "avisos": 7, "fallas": ["no", "no", "no", "no"], "avisadas": 0, "antes": 0, "falsos": 7, "falsos_por_semana": 0.27647819442811805, "primero": [null, null, null, null], "azar": {"avisadas": 0.2555, "antes": 0.1675, "p": 1.0}, "cuando": [562, 682, 767, 3358, 4369, 4426, 5103], "E_final": 0.7, "cpu_s": 0.1}

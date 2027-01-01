@@ -2,6 +2,7 @@
 
 pub mod acrobot;
 pub mod atrapar;
+pub mod bateria;
 pub mod breakout;
 pub mod buscar;
 pub mod carro;
@@ -9,6 +10,7 @@ pub mod desafios;
 pub mod montana;
 pub mod pacman;
 pub mod pong;
+pub mod tren;
 pub mod w4;
 
 /// Lo que cobra vivir un paso, igual en todos los mundos de juego.
