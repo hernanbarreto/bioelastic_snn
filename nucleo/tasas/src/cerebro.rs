@@ -105,6 +105,11 @@ pub struct ConfCerebro {
     pub eta_marco: f64,
     /// Hasta cuántas líneas sigue la onda que acomoda el mapa (marco.rs).
     pub marco_onda: usize,
+    /// Qué líneas son de la misma cosa: por grupo en la onda, y en duda al abrir otra rama (marco.rs).
+    #[serde(default)]
+    pub marco_grupo: bool,
+    #[serde(default)]
+    pub marco_duda: bool,
     /// Cuánto empuja a hacer lo que todavía no sabe a dónde lleva (marco.rs, averiguar).
     pub averigua: f64,
     /// Control: coordenadas sorteadas al nacer, que no aprenden.
@@ -663,7 +668,7 @@ impl Cerebro {
             let mut r = Azar::nuevo(&[c.semilla, 6390]);
             let sorteadas = c.marco_azar.then(|| (0..c.marco_ejes.len() * (ns - n_acc)).map(|_| r.normal()).collect());
             let mut m = Ejes::nuevo(ns - n_acc, n_acc, &c.marco_ejes, c.eta_marco, 1.0 / c.tau_lento, c.resolucion, sorteadas)?;
-            (m.onda, m.averigua) = (c.marco_onda, c.averigua);
+            (m.onda, m.averigua, m.grupo, m.duda) = (c.marco_onda, c.averigua, c.marco_grupo, c.marco_duda);
             Some(m)
         } else {
             None
