@@ -1,0 +1,36 @@
+{
+ "experimento": "Confirmación de invierte sobre la 0.8.0, y la línea de base de la 0.8.0 en la batería con precios reales",
+ "cuando": "2027-01-01, antes de correr ninguna de estas ventanas ni de estas semillas",
+ "pieza": "invierte (bioelastic/mundo/cerebro.py, mira_gasto): lo que pagó sabiendo que ese acto costaba y pudiendo no pagar no se siente en el momento, sino contra un cobro posterior",
+ "que_se_leyo_antes": "el diseño fue en una sola ventana, 1999-2000: NSW y SA para elegir entre unas diez formas, QLD y VIC solo con la elegida, 3 semillas. Ahí pasó de perder (−6, −4, −4 y −3 dólares por día) a ganar (70, 197, 66 y 104), menos que la hora fija y la media de la semana en las cuatro. En juegos, 40 pares mostraron pérdidas en CartPole y Pong que con 200 y 100 pares nuevos no se repitieron. MountainCar quedó con 6 a 12 pares y retorno peor: es la duda. W4, 300 pares con otra forma de la pieza, sin diferencia",
+ "bateria": {
+  "brazos": {
+   "red": "la 0.8.0 sin argumentos",
+   "red_invierte": "la 0.8.0 con invierte",
+   "los demás": "los de luz_criterios.json: tabla Q, AC(lambda), reglas y óptimo"
+  },
+  "ventanas_y_semillas": "las 57 de luz_criterios.json con 5 semillas cada una, las mismas en todos los brazos (530100 a 530384), y Elec2 (530500 a 530519)",
+  "linea_de_base": "la lectura de luz_criterios.json tal cual, con la 0.8.0 como red",
+  "medida": "parte del óptimo en la segunda mitad de la vida; un número por par de años, 12; intervalo t de 11 grados de libertad",
+  "comparaciones": "seis, cada una al 99.17 % (95 % entre todas): 1 mejora a la 0.8.0; 2 gana plata; 3 contra la tabla Q y contra AC; 4 contra la mejor de las dos reglas simples; 5 mejora viviendo",
+  "principales": "la 1 y la 2"
+ },
+ "juegos": {
+  "brazos": {
+   "base": "0.8.0",
+   "pieza": "0.8.0 con invierte"
+  },
+  "montana": [
+   535000,
+   535300
+  ],
+  "w4": [
+   536000,
+   539000
+  ],
+  "medidas": "MountainCar: retorno y sostiene. W4: muere. De a pares, intervalo al 98.3 % (tres comparaciones). Lo demás se informa",
+  "por_que_estos": "W4 es donde la pieza actúa miles de veces por vida; MountainCar, donde quedó la duda. En Atrapar, CartPole y Pong no juzgó ningún gasto"
+ },
+ "decision": "entra al escalón siguiente si 1 y 2 quedan demostradas y no hay pérdida demostrada en retorno, sostiene ni muere. Una pérdida demostrada va a la tabla de pérdidas y se pesa. Lo que no se demuestre se informa como no demostrado, con su intervalo, y no como que no pasa. No se vuelve a mirar ni se amplía por el resultado",
+ "no_entra": "en la conjunta que se está armando. Después se prueba con mirar adelante"
+}

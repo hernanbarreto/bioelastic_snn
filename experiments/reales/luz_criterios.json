@@ -1,0 +1,54 @@
+{
+ "cuando": "2027-01-01, después del piloto y antes de correr ninguna ventana de las que se leen acá",
+ "que_es": "la batería con precios reales (bioelastic/mundo/bateria.py) vivida por la 0.7.0 tal cual, sin calibrar nada para este mundo, contra reglas simples, otros dos aprendices en línea y el óptimo con el futuro conocido",
+ "piloto": "ventana 1999-2000 de NSW, QLD, VIC y SA, semilla 530000. Sirvió para tres cosas: comprobar el mundo, fijar cuánta energía vale el dinero (cambio = 0.05; con 0.02 ninguna regla simple pagaba lo que gasta la red cuando aprende) y mirar adentro. No se vuelve a usar y no confirma nada",
+ "datos": "AEMO, Aggregated price and demand data, en dólares por MWh; experiments/reales/bajar_luz.py los baja y luz_sumas.json tiene las sumas",
+ "ventanas": {
+  "regiones": [
+   "NSW",
+   "QLD",
+   "VIC",
+   "SA",
+   "TAS"
+  ],
+  "anios": [
+   2001,
+   2003,
+   2005,
+   2007,
+   2009,
+   2011,
+   2013,
+   2015,
+   2017,
+   2019,
+   2021,
+   2023
+  ],
+  "desde": {
+   "TAS": 2007
+  },
+  "largo": "dos años, 35 040 medias horas. Cada vida empieza de cero; las ventanas no se superponen"
+ },
+ "semillas": "la red y los aprendices, 5 por ventana: 530100 + 5 i + k, con i la ventana en el orden región, año de la lista y k de 0 a 4. Las reglas y el óptimo no sortean nada",
+ "cuentas": {
+  "caja": "la que decide: el dinero entra y sale cuando se compra y se vende",
+  "margen": "la misma vida cobrando la ganancia al vender; es diagnóstico y no decide nada"
+ },
+ "medida": "la parte del óptimo que se queda cada uno: dólares por día sobre los dólares por día del óptimo en la misma ventana. No depende de la inflación ni deja que una ventana con picos tape a las demás. Al lado, sin decidir, los dólares por día",
+ "cuando_se_mira": "en la segunda mitad de la vida, que es cuando ya pudo aprender. La vida entera va al lado",
+ "preguntas": {
+  "1 gana plata": "la red, más que no hacer nada (0)",
+  "2 sirve": "la red, más que la mejor de las dos reglas simples, la hora fija y la media de la semana, elegida por su media en estas mismas ventanas, lo que juega en contra de la red",
+  "3 contra otros aprendices": "la red, más que la tabla Q(lambda) y más que AC(lambda), cada una con su intervalo; las dos con los valores de siempre, sin ajustar, igual que la red",
+  "4 mejora viviendo": "la red, más en la segunda mitad que en la primera"
+ },
+ "cuenta_del_error": "la unidad es el par de años, no la vida: las regiones comparten clima y mercado y las semillas comparten precios. Se promedian las vidas de cada ventana, después las ventanas de cada par de años, y queda un número por par de años: 12. Intervalo t de 11 grados de libertad, al 99 % cada uno (cinco comparaciones, 95 % entre todas). Demostrado si el intervalo no toca el cero",
+ "se_publica": "lo que dé. Si pierde contra una regla simple se dice así, con esas palabras",
+ "no_se_afirma": "nada sobre una batería de verdad: no hay desgaste, ni límite de ofertas, ni efecto sobre el precio, y los cinco mercados son de un solo país",
+ "elec2": {
+  "que": "Elec2 entera, una sola serie de 45 312 medias horas, 20 semillas: 530500 a 530519. Descriptivo: más semillas no son más datos, y el archivo está normalizado con el máximo de toda la serie, así que va en unidades del archivo y no en dinero"
+ },
+ "lo_que_dio_el_piloto": "cuatro ventanas, una semilla: con caja la red pierde o queda cerca de cero (segunda mitad: -5, -12, -7 y 1 dólares por día en NSW, QLD, VIC y SA) y con margen gana (76, 188, 50 y 107), menos que las reglas en tres de las cuatro. Se espera entonces que la pregunta 1 salga al revés o sin demostrar, y que la diferencia de diagnóstico sea grande. Agregado el 2027-01-01, antes de correr ninguna ventana de la medición",
+ "diagnostico_escrito_antes": "margen menos caja, la misma red en las mismas ventanas y semillas, segunda mitad, parte del óptimo, el mismo intervalo al 99 %. Si no toca el cero, lo que le falta a la red es distinguir un gasto que después vuelve de una pérdida. Va aparte de las cinco comparaciones y no cambia su veredicto"
+}

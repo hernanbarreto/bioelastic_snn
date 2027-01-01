@@ -1,0 +1,29 @@
+{
+ "cuando": "2027-01-01, antes de correr ninguna de las semillas de la medición",
+ "que_es": "la red vigente en el compresor del metro de Oporto (bioelastic/mundo/compresor.py), sin calibrar nada para este mundo, contra no avisar nunca, dos reglas del que conoce la máquina (no_para con la mitad y con nueve décimos), una que no la conoce (raro), AC(lambda) sin ajustar y avisar igual de seguido en momentos cualquiera",
+ "datos": "MetroPT-3, UCI 791, CC BY 4.0: un solo compresor, siete meses, cuatro fallas informadas. experiments/reales/bajar_compresor.py",
+ "semillas": {
+  "red y ac": [
+   532000,
+   532020
+  ],
+  "azar": [
+   532000,
+   532020
+  ]
+ },
+ "piloto": "semillas 531000 a 531003. no_para_90 se agregó después de ver que no_para avisaba de más: es una vara ajustada mirando, y juega en contra de la red",
+ "medidas": {
+  "avisadas": "de las cuatro fallas, cuántas avisó desde 48 horas antes del comienzo informado hasta 2 horas antes del final, que es el plazo que pidió el metro para sacar el tren de la vía (Veloso et al. 2022)",
+  "antes": "de esas, cuántas 2 horas o más antes de que empezara",
+  "falsos_por_semana": "avisos fuera de [48 horas antes, reparación], por semana con datos",
+  "contra_el_azar": "los mismos avisos corridos todos juntos un tiempo cualquiera, 2 000 veces: cuántas fallas avisarían por pura frecuencia, y la p de cada vida"
+ },
+ "lectura": {
+  "sabe avisar": "en 16 de las 20 vidas o más, 3 fallas avisadas o más con p < 0.05. Menos que eso es «no aprende a avisar»",
+  "sirve": "además, no más avisos falsos por semana que no_para_90 con igual cantidad de fallas avisadas o más, de mediana",
+  "aprende de lo vivido": "cuántas vidas avisan la segunda, tercera o cuarta falla sin haber avisado la primera. Se informa; no decide"
+ },
+ "que_no_se_puede_afirmar": "las 20 vidas son 20 redes en la misma historia, no 20 historias: dicen cuánto depende de la semilla y no si pasaría en otro compresor. Con cuatro fallas, ni el mejor resultado posible muestra que avise fallas en general. Tres de las cuatro no dan casi ninguna señal antes de empezar (mirado en los datos), así que lo que se puede esperar es avisar pronto, no anticipar",
+ "lo_publicado": "no es comparable uno a uno: los trabajos de los autores ajustan un autocodificador con meses de datos sin fallas y eligen el umbral. Davari et al. 2021 (DSAA, doi:10.1109/DSAA53316.2021.9564181) y el artículo de SAC 2024. Una réplica pública (github.com/Shivammaanu/TrustworthyAI) informa que tres detectores de ese tipo, con el umbral del 95 %, no avisan más fallas que el azar a la misma frecuencia, y que el anticipo de 15.7 horas de la primera falla cae casi entero en un tramo en que el registrador quedó congelado"
+}

@@ -311,21 +311,23 @@ class AgentePong:
     def paso(self, o: ObsPong) -> int:
         g = self.g
         cfg = self.cfg
+        hambre = float(np.clip(2.0 * (g.E_eq - o.E) / g.E_eq, 0.0, 1.0))
+        x = codificar(o, cfg, self.previo, self.accion, hambre)
+        self.red.mira_gasto(x, o.E)
+        E = o.E + self.red.suspenso             # lo que siente que tiene: lo gastado que va a volver todavía no duele
         if self.E_prev is None:
-            self.E_prev = o.E
-        Dp, Dn = self._impulso(self.E_prev), self._impulso(o.E)
+            self.E_prev = E
+        Dp, Dn = self._impulso(self.E_prev), self._impulso(E)
         r = g.g_recompensa * min(Dp - Dn, Dp)
         if self.logro is not None:
             r = self.logro.paso(o.E, self.spikes, self.sinapsis, r)
             self.red.bien = max(self.logro.u, 0.0)
-        self.E_prev = o.E
-        hambre = float(np.clip(2.0 * (g.E_eq - o.E) / g.E_eq, 0.0, 1.0))
+        self.E_prev = E
         self.emo.paso(r, abs(r))
         s = sitio(o, cfg)
         # llega el símbolo que la percepción anterior debía anticipar (válido si había pelota antes y ahora)
         self.red.resultado(simbolo(s, cfg.sitios) if s >= 0 else 0, s >= 0 and self.sitio_previo >= 0, hambre,
                            E=o.E)
-        x = codificar(o, cfg, self.previo, self.accion, hambre)
         V = self.red.percibir(x, None)
         if self.V_prev is not None:
             delta = r + getattr(self.red, "gamma", g.gamma) * V - self.V_prev

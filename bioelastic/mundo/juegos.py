@@ -62,22 +62,24 @@ class AgenteCerebro:
 
     def paso(self, o) -> int:
         g = self.g
+        hambre = float(np.clip(2.0 * (g.E_eq - o.E) / g.E_eq, 0.0, 1.0))
+        self._extra[0] = hambre
+        self._extra[1] = 1.0
+        x = np.concatenate([self.it.codificar(o, self.accion), self._extra])
+        self.red.mira_gasto(x, o.E)
+        E = o.E + self.red.suspenso             # lo que siente que tiene: lo gastado que va a volver todavía no duele
         if self.E_prev is None:
-            self.E_prev = o.E
-        Dp, Dn = self.homeo.D(self.E_prev, 0.0, 0.0), self.homeo.D(o.E, 0.0, 0.0)
+            self.E_prev = E
+        Dp, Dn = self.homeo.D(self.E_prev, 0.0, 0.0), self.homeo.D(E, 0.0, 0.0)
         r = g.g_recompensa * min(Dp - Dn, Dp)
         if self.logro is not None:
             r = self.logro.paso(o.E, self.spikes, self.sinapsis, r)
             self.red.bien = max(self.logro.u, 0.0)
-        self.E_prev = o.E
-        hambre = float(np.clip(2.0 * (g.E_eq - o.E) / g.E_eq, 0.0, 1.0))
+        self.E_prev = E
         self.emo.paso(r, abs(r))
         s = self.it.simbolo(o)
         # llega el símbolo que la percepción anterior debía anticipar
         self.red.resultado(max(s, 0), s >= 0, hambre, E=o.E)
-        self._extra[0] = hambre
-        self._extra[1] = 1.0
-        x = np.concatenate([self.it.codificar(o, self.accion), self._extra])
         V = self.red.percibir(x, None)
         if self.V_prev is not None:
             delta = r + getattr(self.red, "gamma", g.gamma) * V - self.V_prev
