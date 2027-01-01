@@ -23,6 +23,14 @@ quieta ante lo que no sabía dónde estaba, y quieta no lo ubicaba nunca. Acá n
 todavía no sabe a dónde lleva, ida y vuelta, recibe un empujón averigua / (1 + veces que ya lo hizo ahí). Termina al saberlo, y si no hay nada que
 saber, como contra una pared, se gasta. Lo que ya conoce no cambia. Las veces son de todas las ramas, como S.
 
+Qué líneas son de la misma cosa (apagado; candidata, registro 6.49). `juntas` lo mira de a pares, y se borra al abrir otra rama.
+  marco_grupo   hay pares de cosas distintas que nunca pueden coincidir: en Atrapar, 20 entre la pelota y la paleta. La onda terminaba pasando de una a la
+                otra y corría el mapa ya aprendido. Con esto no pasa de v a q si una de las dos ya se vio encendida junto con otra línea que se mueve con
+                la otra, y ese lazo es más fuerte que el de ellas dos. El lazo es cuánto se anuncian, ida y vuelta, con el acto que más.
+  marco_duda    recién abierta una rama tomaba por movimiento suyo el de otra cosa, y anotaba el acto al revés. Lo que sabía antes de abrirla queda en duda
+                y sirve solo para leer lo que hizo un acto: de lo que se apagó, prefiere lo que no era de otra cosa. Cuando todo lo que se apagó era de
+                otra cosa, esos pares ya no valen y se sueltan. Para aprender el mapa, `juntas` empieza de nuevo como siempre.
+
 Cada cosa es del eje al que más obedece, y en cada eje manda la más ajena de las suyas. El cuerpo obedece y no es ajeno; el eco de otra línea tampoco es
 ajeno; lo que se mueve en otro eje no es de este. Elegir por el producto de las dos no sirve: en Pong la pelota se mueve más sola que por el acto, y
 ganaba el cuerpo. El actor y el crítico leen, por eje, de qué lado está, con tres rasgos pesados por cuánto
@@ -37,7 +45,7 @@ PASO = 0.25         # lo menos que se tiene que anunciar un paso, ida y vuelta, 
 
 
 class MarcoPropio:
-    def __init__(self, n: int, n_actos: int, ejes, eta: float = 0.3, lento: float = 0.001, resolucion: float = 1e-6, sorteadas=None, onda: int = 0, averigua: float = 0.0):
+    def __init__(self, n: int, n_actos: int, ejes, eta: float = 0.3, lento: float = 0.001, resolucion: float = 1e-6, sorteadas=None, onda: int = 0, averigua: float = 0.0, grupo: bool = False, duda: bool = False):
         self.n, self.eta, self.lento, self.res = int(n), float(eta), float(lento), float(resolucion)
         self.ejes = [(int(a), int(b)) for a, b in ejes]
         if any(not (0 <= x < n_actos) for e in self.ejes for x in e):
@@ -49,13 +57,13 @@ class MarcoPropio:
         self.contrario = list(range(n_actos))
         for a, b in self.ejes:
             self.contrario[a], self.contrario[b] = b, a
-        self.onda = int(onda)
+        self.onda, self.grupo, self.duda = int(onda), bool(grupo), bool(duda)
         if self.onda < 0:
             raise ValueError("onda: hasta cuántas líneas, 0 o más")
         self.fija = sorteadas is not None        # el control: las coordenadas quedan como nacieron
         self.W, self.visto = np.array(sorteadas, float).reshape(D, n) if self.fija else np.zeros((D, n)), np.zeros(n)          # una fila por eje
         self.S = np.zeros((n_actos, n, n))
-        self.juntas = np.zeros((n, n), bool)
+        self.juntas, self.viejas = np.zeros((n, n), bool), np.zeros((n, n), bool)
         self.anota = False
         self.ajeno, self.obedece, self.cambia = np.zeros(n), np.zeros((D, n)), np.zeros(n)
         self.antes = None
@@ -66,6 +74,27 @@ class MarcoPropio:
         self.lugar = np.zeros(3 * D)
         # ¿mis actos hacen lo que espero? (actos.py). Las coordenadas de siempre siguen a W despacio, para que un cambio no se borre solo
         self.compara, self.lenta, self.efectos = False, np.zeros((D, n)), []
+
+    def lazo(self, v: int, q: int) -> float:
+        """Cuánto se anuncian una a la otra, ida y vuelta, con el acto que más."""
+        return max((min(float(self.S[a, v, q]), float(self.S[b, q, v])) for a, b in enumerate(self.contrario) if a != b), default=0.0)
+
+    def otra_cosa(self, v: int, q: int) -> bool:
+        """Una de las dos se vio encendida junto con otra línea que se mueve con la otra, más atada que ellas dos."""
+        x = self.lazo(v, q)
+        for b in np.flatnonzero(self.juntas[v] != self.juntas[q]):
+            if b != v and b != q:
+                y = self.lazo(v if self.juntas[b, q] else q, int(b))
+                if y >= PASO and y > x:
+                    return True
+        return False
+
+    def _soltar_viejas(self, z: np.ndarray) -> None:
+        """Lo que se encendió tuvo que venir de algo que se apagó. Si los pares en duda no dejan de dónde, se sueltan."""
+        vino = np.flatnonzero(self.antes & ~z)
+        for q in np.flatnonzero(z & ~self.antes):
+            if len(vino) and self.viejas[q, vino].all():
+                self.viejas[q, vino] = self.viejas[vino, q] = False
 
     def _comparar(self, z: np.ndarray, on: np.ndarray) -> None:
         """Qué hizo lo último en cada eje con la línea que más obedece ahí: (dónde estaba, 0 si no la movió, 1 + 2 e atrás en el eje e, 2 + 2 e
@@ -87,6 +116,8 @@ class MarcoPropio:
                 continue
             movio = [(int(v), float(self.lenta[e, q] - self.lenta[e, v])) for v in np.flatnonzero(self.antes & ~z & ~self.juntas[q])]
             movio = [m for m in movio if m[1] != 0.0]
+            if self.duda:                       # lo que antes de abrir la rama era de otra cosa, al final
+                movio = [m for m in movio if not self.viejas[q, m[0]]] or movio
             if movio:                           # de lo que se apagó, lo que más cerca estaba
                 v, d = min(movio, key=lambda m: abs(m[1]))
                 self.efectos.append((v, 1 + 2 * e + (d > 0.0), peso))
@@ -97,6 +128,8 @@ class MarcoPropio:
 
     def otra_situacion(self) -> None:
         """Qué líneas son lugares de una misma cosa se ve de nuevo (ramas.py, separa)."""
+        if self.duda:
+            self.viejas |= self.juntas
         self.juntas[...] = False
         self.antes = None
 
@@ -130,6 +163,10 @@ class MarcoPropio:
                 p = np.minimum(self.S[a, v], self.S[self.contrario[a], :, v])
                 p[self.juntas[v]] = 0.0
                 p[v] = 0.0
+                if self.grupo:
+                    for j in np.flatnonzero(p >= PASO):
+                        if self.otra_cosa(v, int(j)):
+                            p[j] = 0.0
                 i = int(np.argmax(p))
                 if p[i] < PASO:
                     break
@@ -145,6 +182,8 @@ class MarcoPropio:
         todas las ramas, S y `juntas`; lo de la rama abierta no cambia."""
         z, k = xr[:self.n] > 0, 0
         on = np.flatnonzero(z)
+        if self.duda and self.antes is not None and (aprende or self.anota):
+            self._soltar_viejas(z)
         if self.compara:
             self._comparar(z, on)
         if not len(on):

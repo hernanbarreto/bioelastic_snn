@@ -16,6 +16,10 @@ pub struct Ejes {
     contrario: Vec<usize>,
     /// Hasta cuántas líneas sigue la onda; 0, no hay.
     pub onda: usize,
+    /// La onda no pasa a otra cosa, decidido por grupo; y lo que sabía de `juntas` antes de abrir una rama sirve para leer lo que hizo un acto.
+    pub grupo: bool,
+    pub duda: bool,
+    viejas: Vec<bool>,
     /// Cuánto empuja a averiguar, y cuántas veces hizo cada acto frente a cada línea (acto x línea).
     pub averigua: f64,
     hizo: Vec<f64>,
@@ -73,6 +77,9 @@ impl Ejes {
             d,
             contrario,
             onda: 0,
+            grupo: false,
+            duda: false,
+            viejas: vec![false; n * n],
             averigua: 0.0,
             hizo: vec![0.0; n_actos * n],
             fija: sorteadas.is_some(),
@@ -104,8 +111,40 @@ impl Ejes {
 
     /// Qué líneas son lugares de una misma cosa se ve de nuevo (`separa` de ramas.rs).
     pub fn otra_situacion(&mut self) {
+        if self.duda {
+            self.viejas.iter_mut().zip(&self.juntas).for_each(|(v, j)| *v |= *j);
+        }
         self.juntas.fill(false);
         self.hay = false;
+    }
+
+    /// Lo que se encendió tuvo que venir de algo que se apagó. Si los pares en duda no dejan de dónde, se sueltan.
+    fn soltar_viejas(&mut self, x: &[f32], on: &[usize]) {
+        let n = self.n;
+        let vino: Vec<usize> = (0..n).filter(|&v| self.antes[v] && x[v] <= 0.0).collect();
+        for &q in on.iter().filter(|&&q| !self.antes[q]) {
+            if !vino.is_empty() && vino.iter().all(|&v| self.viejas[q * n + v]) {
+                for &v in &vino {
+                    (self.viejas[q * n + v], self.viejas[v * n + q]) = (false, false);
+                }
+            }
+        }
+    }
+
+    /// Cuánto se anuncian una a la otra, ida y vuelta, con el acto que más.
+    fn lazo(&self, v: usize, q: usize) -> f64 {
+        let n = self.n;
+        let pares = self.contrario.iter().enumerate().filter(|(a, b)| *a != **b);
+        pares.map(|(a, b)| self.s[(a * n + v) * n + q].min(self.s[(b * n + q) * n + v])).fold(0.0, f64::max)
+    }
+
+    /// Una de las dos se vio encendida junto con otra línea que se mueve con la otra, más atada que ellas dos.
+    fn otra_cosa(&self, v: usize, q: usize) -> bool {
+        let (n, x) = (self.n, self.lazo(v, q));
+        (0..n).filter(|&b| b != v && b != q && self.juntas[b * n + v] != self.juntas[b * n + q]).any(|b| {
+            let y = self.lazo(if self.juntas[b * n + q] { v } else { q }, b);
+            y >= PASO && y > x
+        })
     }
 
     /// Lo que se vio antes no se compara con lo que viene (al despertar).
@@ -143,7 +182,7 @@ impl Ejes {
                 let (mut i, mut p) = (v, 0.0);
                 for (j, y) in ida.iter().enumerate() {
                     let y = y.min(vuelta[j * n + v]);
-                    if y > p && j != v && !self.juntas[v * n + j] {
+                    if y > p && j != v && !self.juntas[v * n + j] && !(self.grupo && y >= PASO && self.otra_cosa(v, j)) {
                         (i, p) = (j, y);
                     }
                 }
@@ -185,7 +224,10 @@ impl Ejes {
             }
             let movio = (0..n).filter(|&v| self.antes[v] && x[v] <= 0.0 && !self.juntas[q * n + v]).map(|v| (v, self.lenta[e * n + q] - self.lenta[e * n + v]));
             // de lo que se apagó, lo que más cerca estaba
-            if let Some((v, d)) = movio.filter(|d| d.1 != 0.0).min_by(|a, b| a.1.abs().total_cmp(&b.1.abs())) {
+            let movio = movio.filter(|d| d.1 != 0.0);
+            // lo que antes de abrir la rama era de otra cosa, al final
+            let nueva = self.duda && movio.clone().any(|m| !self.viejas[q * n + m.0]);
+            if let Some((v, d)) = movio.filter(|m| !nueva || !self.viejas[q * n + m.0]).min_by(|a, b| a.1.abs().total_cmp(&b.1.abs())) {
                 self.efectos.push((v, 1 + 2 * e + (d > 0.0) as usize, peso));
             }
         }
@@ -199,6 +241,9 @@ impl Ejes {
             (std::mem::take(&mut self.on), std::mem::take(&mut self.vino), std::mem::take(&mut self.ob), std::mem::take(&mut self.manda));
         on.clear();
         on.extend((0..n).filter(|&i| x[i] > 0.0));
+        if self.duda && self.hay && (aprende || self.anota) {
+            self.soltar_viejas(x, &on);
+        }
         if self.compara {
             self.comparar(x, &on);
         }
