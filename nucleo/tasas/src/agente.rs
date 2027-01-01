@@ -25,6 +25,9 @@ pub struct Agente {
     pub delta: f64,
     pub premio: f64,
     pub hambre: f64,
+    /// Solo diagnóstico: el crítico ve además si llega a la pelota: lo que espera por cuánto le sobra y cuánto falta, aprendido con el mismo error. Vacía, no.
+    pub tabla: Vec<f64>,
+    huella: Vec<f64>,
     pub(crate) accion: i64,
     pub(crate) v_previo: Option<f64>,
     pub(crate) impulso_previo: Option<f64>,
@@ -49,6 +52,8 @@ impl Agente {
             delta: 0.0,
             premio: 0.0,
             hambre: 0.0,
+            tabla: Vec::new(),
+            huella: Vec::new(),
             accion: -1,
             v_previo: None,
             impulso_previo: None,
@@ -115,16 +120,28 @@ impl Agente {
         self.x[n - 2] = hambre;
         self.hambre = hambre;
         self.x[n - 1] = 1.0;
-        let v = self.cerebro.percibir(&self.x);
+        let mut v = self.cerebro.percibir(&self.x);
+        let lugar = m.margen().filter(|_| !self.tabla.is_empty()).map(|(d, f)| lugar(d, f));
+        v += lugar.map_or(0.0, |i| self.tabla[i]);
         if let Some(antes) = self.v_previo {
             let delta = match (self.senal, bien) {
                 (2, Some(x)) => x,
                 _ => r + self.cerebro.gamma * v - antes,
             };
             (self.delta, self.premio) = (delta, r);
+            if !self.tabla.is_empty() && !self.cerebro.congelada_() {
+                let x = delta.clamp(-5.0, 5.0);
+                self.tabla.iter_mut().zip(&self.huella).for_each(|(w, e)| *w += 0.1 * x * e);
+            }
             self.cerebro.aprender(delta, self.emo.ganancia(g));
         }
         self.v_previo = Some(v);
+        if let Some(i) = lugar {
+            self.huella.resize(self.tabla.len(), 0.0);
+            let k = self.cerebro.gamma * g.lam;
+            self.huella.iter_mut().for_each(|e| *e *= k);
+            self.huella[i] += 1.0;
+        }
         let t = if self.sin_azar { 0.0 } else { self.emo.temperatura(g, &self.fx) };
         let a = self.cerebro.actuar(&self.sesgo, t);
         self.accion = a as i64;
@@ -132,3 +149,9 @@ impl Agente {
         (self.cerebro.que_hace(a), spk, syn)
     }
 }
+
+/// Cuánto le sobra (de -3 a 6) por cuánto falta (de 1 a 12 o más).
+pub fn lugar(dist: i32, falta: i32) -> usize {
+    ((falta - dist.abs()).clamp(-3, 6) + 3) as usize * 12 + (falta.clamp(1, 12) - 1) as usize
+}
+pub const LUGARES: usize = 120;

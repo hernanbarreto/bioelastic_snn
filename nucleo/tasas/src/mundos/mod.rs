@@ -52,6 +52,10 @@ pub trait Mundo {
     fn si_hiciera(&self) -> Option<(i32, i32, Vec<(bool, bool, Vec<f64>)>)> {
         None
     }
+    /// Solo diagnóstico: a cuántas columnas va a caer y cuántas veces más se mueve la paleta antes.
+    fn margen(&self) -> Option<(i32, i32)> {
+        None
+    }
     /// Solo diagnóstico: el acto que haría ahora un programa que sabe jugar, si el mundo lo tiene.
     fn maestro(&self) -> Option<usize> {
         None

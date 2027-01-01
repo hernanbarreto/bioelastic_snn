@@ -161,3 +161,25 @@ ocultas enseñadas quietas, acierto como error 430008 {'vida': 58.02, 'azar': 54
 ocultas enseñadas quietas 430012 {'vida': 14.34, 'azar': 15.42, 'mejor': 48.73, 'desvio': 0.15, 'perdidas_mil': 1.5, 'E': 0.7} 288 s
 ocultas enseñadas quietas, acierto como error, lam 0 430012 {'vida': 57.45, 'azar': 60.65, 'mejor': 75.12, 'desvio': 0.01, 'perdidas_mil': 1.1, 'E': 0.69} 254 s
 ocultas enseñadas quietas, acierto como premio 430012 {'vida': 94.17, 'azar': 49.96, 'mejor': 103.96, 'desvio': 0.0, 'perdidas_mil': 0.8, 'E': 0.69} 328 s
+ocultas enseñadas quietas, sin marco, mira 10 430000 {'vida': 14.22, 'azar': 14.42, 'mejor': 28.81, 'desvio': 0.14, 'perdidas_mil': 2.63, 'E': 0.69} 99 s
+ocultas enseñadas quietas, sin marco, compara 430000 {'vida': 3.12, 'azar': 3.08, 'mejor': 3.03, 'desvio': 0.01, 'perdidas_mil': 26.33, 'E': -1.65} 125 s
+ocultas enseñadas quietas, sin marco, compara y suma 430000 {'vida': 10.22, 'azar': 10.87, 'mejor': 12.75, 'desvio': 0.03, 'perdidas_mil': 5.4, 'E': 0.62} 110 s
+ocultas enseñadas quietas, sin marco, mira 10, compara 430000 {'vida': 16.68, 'azar': 11.22, 'mejor': 21.97, 'desvio': 0.07, 'perdidas_mil': 3.37, 'E': 0.67} 76 s
+ocultas enseñadas quietas, sin marco, mira 10, compara y suma 430000 {'vida': 16.88, 'azar': 18.56, 'mejor': 26.73, 'desvio': 0.08, 'perdidas_mil': 2.57, 'E': 0.69} 68 s
+ocultas enseñadas quietas, sin marco, mira 5 430000 {'vida': 13.46, 'azar': 14.19, 'mejor': 28.2, 'desvio': 0.11, 'perdidas_mil': 2.5, 'E': 0.6} 63 s
+ocultas enseñadas quietas, sin marco, mira 33 430000 {'vida': 16.96, 'azar': 16.15, 'mejor': 39.76, 'desvio': 0.11, 'perdidas_mil': 1.97, 'E': 0.69} 55 s
+ocultas enseñadas quietas, sin marco, elige x10 430000 {'vida': 35.15, 'azar': 35.49, 'mejor': 43.42, 'desvio': 0.06, 'perdidas_mil': 1.83, 'E': 0.65} 46 s
+ocultas enseñadas quietas, sin marco, mira 10, elige x10 430000 {'vida': 10.59, 'azar': 10.61, 'mejor': 13.77, 'desvio': 0.04, 'perdidas_mil': 5.0, 'E': 0.7} 58 s
+ocultas enseñadas quietas, sin marco, mira 10, elige x3 430000 {'vida': 18.84, 'azar': 19.87, 'mejor': 34.82, 'desvio': 0.08, 'perdidas_mil': 2.03, 'E': 0.7} 52 s
+ocultas enseñadas quietas, sin marco, mira 10 430004 {'vida': 12.66, 'azar': 12.74, 'mejor': 34.24, 'desvio': 0.14, 'perdidas_mil': 2.1, 'E': 0.7} 57 s
+ocultas enseñadas quietas, sin marco, compara 430004 {'vida': 3.13, 'azar': 3.22, 'mejor': 3.29, 'desvio': 0.01, 'perdidas_mil': 24.57, 'E': -9.69} 122 s
+ocultas enseñadas quietas, sin marco, compara y suma 430004 {'vida': 7.2, 'azar': 6.36, 'mejor': 9.09, 'desvio': 0.05, 'perdidas_mil': 8.7, 'E': 0.43} 110 s
+ocultas enseñadas quietas, sin marco, mira 10, compara 430004 {'vida': 19.69, 'azar': 18.9, 'mejor': 30.22, 'desvio': 0.03, 'perdidas_mil': 2.23, 'E': 0.67} 112 s
+ocultas enseñadas quietas, sin marco, mira 10, compara y suma 430004 {'vida': 10.56, 'azar': 8.49, 'mejor': 15.15, 'desvio': 0.04, 'perdidas_mil': 4.17, 'E': 0.69} 85 s
+ocultas enseñadas quietas, sin marco, mira 5 430004 {'vida': 12.52, 'azar': 12.07, 'mejor': 31.49, 'desvio': 0.12, 'perdidas_mil': 2.27, 'E': 0.68} 63 s
+ocultas enseñadas quietas, sin marco, mira 33 430004 {'vida': 16.12, 'azar': 18.66, 'mejor': 40.1, 'desvio': 0.13, 'perdidas_mil': 2.0, 'E': 0.7} 49 s
+ocultas enseñadas quietas, sin marco, elige x10 430004 {'vida': 19.14, 'azar': 22.89, 'mejor': 28.55, 'desvio': 0.03, 'perdidas_mil': 2.47, 'E': 0.59} 58 s
+ocultas enseñadas quietas, sin marco, mira 10, elige x10 430004 {'vida': 32.21, 'azar': 31.52, 'mejor': 57.83, 'desvio': 0.07, 'perdidas_mil': 1.33, 'E': 0.69} 51 s
+ocultas enseñadas quietas, sin marco, mira 10, elige x3 430004 {'vida': 24.45, 'azar': 24.43, 'mejor': 33.16, 'desvio': 0.1, 'perdidas_mil': 2.43, 'E': 0.7} 54 s
+ocultas enseñadas quietas, sin marco 430008 {'vida': 16.41, 'azar': 15.76, 'mejor': 43.63, 'desvio': 0.11, 'perdidas_mil': 1.8, 'E': 0.68} 42 s
+ocultas enseñadas quietas, sin marco, mira 10 430008 {'vida': 16.04, 'azar': 17.29, 'mejor': 38.78, 'desvio': 0.12, 'perdidas_mil': 1.97, 'E': 0.69} 80 s

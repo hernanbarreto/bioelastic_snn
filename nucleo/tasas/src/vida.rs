@@ -64,6 +64,9 @@ pub struct ConfVida {
     /// se suma al error del crítico.
     #[serde(default)]
     pub compara: (f64, bool),
+    /// Solo diagnóstico: `Agente::tabla`.
+    #[serde(default)]
+    pub ve_si_llega: bool,
     /// Solo diagnóstico: `Agente::senal`.
     #[serde(default)]
     pub senal: u8,
@@ -199,6 +202,9 @@ fn vivir_y_examinar<M: Ventana>(nace: impl Fn(u64) -> M, prueba: impl Fn(u64) ->
     let mut m = nace(c.semilla);
     let mut ag = Agente::nuevo(&m, c.semilla, c.genes, c.cerebro, c.tendencia, fx)?.con_logro(&c.logro);
     (ag.plano, ag.senal) = (c.plano, c.senal);
+    if c.ve_si_llega {
+        ag.tabla = vec![0.0; crate::agente::LUGARES];
+    }
     if !c.actor_dado.is_empty() {
         ag.cerebro.wa.copy_from_slice(&c.actor_dado);
     }
@@ -228,9 +234,12 @@ fn vivir_y_examinar<M: Ventana>(nace: impl Fn(u64) -> M, prueba: impl Fn(u64) ->
         let correcto = if c.senal > 0 { m.maestro() } else { None };
         let (a, s, y) = ag.paso(&mut m);
         ag.acerto = correcto.map(|q| q == a);
-        if let (true, Some((_, _, actos))) = (c.compara.0 > 0.0, &si) {
+        // lo que la tabla espera después de cada acto
+        let de_tabla = |ag: &Agente, d: i32, f: i32, b: usize| if ag.tabla.is_empty() { 0.0 } else { ag.tabla[crate::agente::lugar(d - (b as i32 - 1), f - 1)] };
+        if let (true, Some((d, f, actos))) = (c.compara.0 > 0.0, &si) {
             let mut v: Vec<f64> = actos.iter().map(|(_, _, x)| ag.cerebro.valor_si(&[&x[..], &[ag.hambre, 1.0]].concat()).unwrap_or(0.0)).collect();
             let peor = v.iter().copied().fold(f64::INFINITY, f64::min);
+            v.iter_mut().enumerate().for_each(|(b, q)| *q += de_tabla(&ag, *d, *f, b));
             // perder ahí mismo vale lo peor de los tres menos lo que duele perder
             v.iter_mut().zip(actos).filter(|q| q.1 .0).for_each(|q| *q.0 = peor - 1.0);
             let media: f64 = v.iter().zip(&ag.cerebro.pi).map(|(v, p)| v * p).sum();
@@ -242,10 +251,10 @@ fn vivir_y_examinar<M: Ventana>(nace: impl Fn(u64) -> M, prueba: impl Fn(u64) ->
             // lo que ve ahora y lo que vería tras cada acto: dónde y cuánto, sin los ceros
             let junta = |x: &[f64]| x.iter().enumerate().filter(|q| *q.1 != 0.0).map(|(i, v)| (i, *v as f32)).collect::<Vec<_>>();
             let mut vistas = vec![junta(ag.entrada())];
-            for (fin, rompe, mut x) in actos {
+            for (b, (fin, rompe, mut x)) in actos.into_iter().enumerate() {
                 x.extend([ag.hambre, 1.0]);
                 vistas.push(junta(&x));
-                fila.extend([ag.cerebro.valor_si(&x).unwrap_or(f64::NAN), fin as u8 as f64, rompe as u8 as f64]);
+                fila.extend([ag.cerebro.valor_si(&x).unwrap_or(f64::NAN) + de_tabla(&ag, dist, falta, b), fin as u8 as f64, rompe as u8 as f64]);
             }
             decisiones.push(fila);
             if c.entradas {

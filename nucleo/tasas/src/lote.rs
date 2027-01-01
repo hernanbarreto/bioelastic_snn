@@ -415,7 +415,7 @@ fn configurar(m: &impl EnLote, c: &ConfVida, cual: i64) -> Result<Conf, String> 
     no(explorar_azar.is_some() || lee_anticipo.k > 0.0 || *soltar > 0.0 || *marco > 0.0, "explorar_azar, lee_anticipo, soltar o el marco propio")?;
     no(*horizonte > 0.0 || *recorte != 5.0 || *suerte || *rastro > 0.0 || *media || *pulso != 1.0, "el horizonte, otro recorte, la suerte o el rastro")?;
     no(*premio_ocultas != 0.0 || *anticipa_ocultas != 1.0, "el premio hasta las ocultas")?;
-    no(!c.ocultas_dadas.is_empty() || !c.actor_dado.is_empty() || c.guia.1 > 0.0 || c.plano > 0.0 || c.senal > 0 || c.decisiones.1 > 0 || c.compara.0 > 0.0 || c.examen_mundo.is_some(), "una intervención de diagnóstico")?;
+    no(!c.ocultas_dadas.is_empty() || !c.actor_dado.is_empty() || c.guia.1 > 0.0 || c.plano > 0.0 || c.senal > 0 || c.decisiones.1 > 0 || c.ve_si_llega || c.compara.0 > 0.0 || c.examen_mundo.is_some(), "una intervención de diagnóstico")?;
     no(c.tendencia != 0.0 || c.registrar || c.logro.is_some() || c.examen > 0, "la tendencia, el resultado como premio, el examen o el registro paso a paso")?;
     no(k.ocultas.is_empty() || k.ocultas.len() + 1 > CAPAS, "esa cantidad de capas")?;
     let ns = m.n_sentidos();

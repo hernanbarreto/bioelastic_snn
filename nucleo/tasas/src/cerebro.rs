@@ -1620,6 +1620,10 @@ impl Cerebro {
         self.cuenta.syn_lectura += n;
     }
 
+    pub fn congelada_(&self) -> bool {
+        self.congelada
+    }
+
     /// Solo diagnóstico: cuánto espera el crítico si viera x, sin tocar nada. Sin marco, que depende de lo que se vio antes.
     pub fn valor_si(&self, x: &[f64]) -> Option<f64> {
         if self.ejes.is_some() || self.marco.is_some() || self.c.lee_anticipo.k > 0.0 {

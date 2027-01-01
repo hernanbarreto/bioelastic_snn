@@ -304,6 +304,10 @@ impl Mundo for Breakout {
         });
         Some((caida - self.paleta, falta, v.collect()))
     }
+    fn margen(&self) -> Option<(i32, i32)> {
+        let (caida, falta) = self.caida_y_falta();
+        Some((caida - self.paleta, falta))
+    }
     fn maestro(&self) -> Option<usize> {
         Some((1 + (self.caida() - self.paleta).signum()) as usize)
     }
