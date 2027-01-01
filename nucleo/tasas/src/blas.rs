@@ -2,6 +2,8 @@
 //! Cada función reproduce el núcleo del mismo nombre (kernel/x86_64 de OpenBLAS, licencia BSD de 3 cláusulas): qué se acumula en qué
 //! carril, dónde hay FMA y cómo se reduce. Lo que da es igual bit a bit con cualquier procesador: el orden está escrito, no lo elige el
 //! compilador. Las matrices van por filas (C).
+//! Hasta 2 047 columnas en f64, 4 095 en f32 y 319 en el producto de matrices, es lo mismo que da OpenBLAS bit a bit. Más allá OpenBLAS parte la
+//! cuenta en bloques: acá sigue de largo, y la diferencia es solo de redondeo.
 
 #[inline(always)]
 fn fma32<const N: usize>(acc: &mut [f32; N], a: &[f32], x: &[f32]) {
@@ -107,7 +109,7 @@ fn de_a_cuatro(_: &[f32], _: &[f32], _: &mut [f32]) -> usize {
 /// `y = A @ x` con A (m x n) en f32: `sgemv_t`.
 pub fn sgemv(a: &[f32], x: &[f32], y: &mut [f32]) {
     let (m, n) = (y.len(), x.len());
-    assert!(a.len() == m * n && n < 4096);
+    assert!(a.len() == m * n);
     if n == 0 {
         y.fill(0.0);
         return;
@@ -163,7 +165,7 @@ pub fn sgemv(a: &[f32], x: &[f32], y: &mut [f32]) {
 /// `y += alfa A @ x` con A (m x n) en f64: `dgemv_t`. Con alfa 1 e y en 0, `y = A @ x`.
 fn dgemv_t(alfa: f64, a: &[f64], lda: usize, x: &[f64], y: &mut [f64]) {
     let (m, n) = (y.len(), x.len());
-    assert!(n < 2048 && n > 0 && a.len() >= (m.max(1) - 1) * lda + n);
+    assert!(n > 0 && a.len() >= (m.max(1) - 1) * lda + n);
     let nb = n & !3;
     let (xb, xr) = x.split_at(nb);
     let xr = [xr.first().map_or(0.0, |v| v * alfa), xr.get(1).map_or(0.0, |v| v * alfa), xr.get(2).map_or(0.0, |v| v * alfa)];
@@ -205,7 +207,7 @@ pub fn dgemv(a: &[f64], x: &[f64], y: &mut [f64]) {
 /// `y = x @ A` con A (k x n) en f64: `dgemv_n`. Con n < 4 OpenBLAS tiene otro camino, que acá no hace falta.
 pub fn dgevm(x: &[f64], a: &[f64], y: &mut [f64]) {
     let (k, n) = (x.len(), y.len());
-    assert!(a.len() == k * n && (4..2048).contains(&n));
+    assert!(a.len() == k * n && n >= 4);
     y.fill(0.0);
     let nb = n & !3;
     let (yb, yr) = y.split_at_mut(nb);
@@ -246,7 +248,7 @@ pub fn dgevm(x: &[f64], a: &[f64], y: &mut [f64]) {
 /// cadenas (las columnas pares y las impares) y las de 16 una sola.
 pub fn sgevm(x: &[f32], a: &[f32], lda: usize, y: &mut [f32]) {
     let (k, n) = (x.len(), y.len());
-    assert!(n < 4096 && k > 0 && n > 0 && a.len() >= (k - 1) * lda + n);
+    assert!(k > 0 && n > 0 && a.len() >= (k - 1) * lda + n);
     y.fill(0.0);
     let nb = n & !3;
     let (yb, yr) = y.split_at_mut(nb);
@@ -417,10 +419,10 @@ fn cadena_doble(a: &[f32], b: &[f32], n: usize, r: std::ops::Range<usize>, c: &m
     }
 }
 
-/// `c = A @ B` con A (m x k) y B (k x n) en f32: `sgemm`, para k, n menores que un bloque de OpenBLAS (320). El núcleo reparte las
+/// `c = A @ B` con A (m x k) y B (k x n) en f32: `sgemm`, igual bit a bit con k y n menores que un bloque de OpenBLAS (320). El núcleo reparte las
 /// filas de c de a 12, después de a 4; en algunos bloques de 8 columnas lleva dos cadenas.
 pub fn sgemm(a: &[f32], b: &[f32], k: usize, n: usize, c: &mut [f32]) {
-    assert!(k < 320 && n < 320 && b.len() == k * n);
+    assert!(b.len() == k * n);
     let m = c.len() / n;
     let q = n / 8;
     let doce = m - m % 12;

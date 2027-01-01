@@ -326,3 +326,20 @@ def test_el_peso_del_marco_se_reparte_entre_los_ejes():
     D = {g["nombre"]: g for g in G}
     assert igual(lambda k: nucleo.vidas_desafios([nucleo.pedido_desafios(G, 2, D, 5, cerebro=k)])[0], {}, {"marco": 6.0, "marco_ejes": uno})
     assert igual(lambda k: nucleo.vida("buscar", 5, 3000, cerebro=k)["episodios"], {}, {"marco": 3.0, "marco_ejes": dos})
+
+
+def test_las_capas_grandes_dan_lo_mismo_salvo_el_redondeo():
+    """Más allá de los bloques de OpenBLAS el orden de las sumas ya no es el de NumPy (blas.rs): los productos coinciden con tolerancia, y el comienzo de una vida también."""
+    L, rng = nucleo.biblioteca(), np.random.default_rng(3)
+    for m, n in ((130, 513), (700, 2101), (9, 4500)):
+        A, x, z = rng.standard_normal((m, n)), rng.standard_normal(n), rng.standard_normal(m)
+        Af, B = A.astype(np.float32), rng.standard_normal((n, 340)).astype(np.float32)
+        for f, op, t, a, b, da in ((L.prueba_f64, 0, (m, n), A, x, A @ x), (L.prueba_f64, 1, (m, n), A, z, z @ A),
+                                   (L.prueba_f32, 0, (m, n, 0), Af, x.astype(np.float32), Af @ x.astype(np.float32)), (L.prueba_f32, 2, (m, 340, n), Af, B, Af @ B)):
+            c = np.zeros_like(da)
+            f(op, *t, a.ctypes.data, b.ctypes.data, c.ctypes.data)
+            assert np.abs(c - da).max() < (1e-12 if c.dtype == np.float64 else 1e-4) * np.sqrt(n)
+    cer, cfg = {"ocultas": (600, 600)}, nucleo._mundo("carro")[0]()
+    _, _, reg = _referencia("carro", 11, 150, cer, cfg)
+    r = np.array(nucleo.vida("carro", 11, 150, cerebro=cer, cfg=cfg, registrar=True)["registro"], float)
+    assert np.array_equal(reg[:, 0], r[:, 0]) and np.allclose(reg[:, 4], r[:, 4], atol=1e-4)
