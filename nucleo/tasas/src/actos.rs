@@ -406,6 +406,10 @@ impl Actos {
     }
 
     /// Lo que sigue es nuevo para ella.
+    pub fn sabe(&self) -> bool {
+        self.sabe
+    }
+
     /// Sabe qué esperar de sus actos, vio algún efecto desde que abrió la rama, y todavía no junta los veinte con que decide.
     pub fn juntando(&self) -> bool {
         self.sabe && !self.ultimos.is_empty() && self.ultimos.len() < VEINTE
@@ -422,6 +426,16 @@ impl Actos {
     }
 
     /// Se abre una rama que anduvo con estos mapas. Si el que trae el cuerpo es uno, sigue; si no, el último suyo. Los otros quedan de sospecha.
+    /// Lo mismo que sabe hacer, con otro de los mapas que conoce. El que deja queda de sospecha.
+    pub fn prueba_con(&mut self, mapa: &[usize]) {
+        let deja = self.mapa.clone();
+        self.elige(&[mapa.to_vec()]);
+        if self.mapa != mapa {
+            self.mapa = mapa.to_vec();
+        }
+        self.otros = vec![(deja, 0.0)];
+    }
+
     pub fn elige(&mut self, suyos: &[Vec<usize>]) {
         self.callado = false;
         let trae = match self.prueba.take() {

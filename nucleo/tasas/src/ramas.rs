@@ -409,6 +409,8 @@ pub struct Ramas {
     pub actual: Option<usize>,
     pub rev_nuevo: bool,
     rev_pend: bool,
+    rev_mapas: Vec<Vec<usize>>,
+    rev_bien: f64,
     rev_desc: Vec<usize>,
     rev_ajena: bool,
     pub rev_ya: bool,
@@ -564,6 +566,8 @@ impl Ramas {
             actual: None,
             rev_nuevo: false,
             rev_pend: false,
+            rev_mapas: Vec::new(),
+            rev_bien: 0.0,
             rev_desc: Vec::new(),
             rev_ajena: false,
             rev_ya: false,
@@ -980,6 +984,11 @@ impl Ramas {
 
     /// Notó un cambio: hasta acá anduvo con el de antes. Si no se anota ahora, al guardarla solo se vería el de después.
     pub fn anduvo(&mut self) {
+        if crate::rev::llave("map") {
+            for l in &mut self.lados {
+                (l.s, l.tramo) = (0.0, 0.0);      // lo que se vio era jugando con otros actos
+            }
+        }
         if let Some(m) = self.actos.firme().filter(|_| self.mapas).map(|f| f.0.to_vec()) {
             self.mios.retain(|q| *q != m);
             self.mios.push(m);
@@ -987,6 +996,27 @@ impl Ramas {
     }
 
     /// Los mapas con que anduvo la abierta, con el de ahora al final. Uno a prueba todavía no cuenta.
+    /// Diagnóstico (map): falló en algo de lo que ve líneas conocidas. Antes de descartar la rama, la prueba con cada mapa que conoce.
+    fn otro_mapa(&mut self, suf: &mut Suficiencia) -> bool {
+        let Some(i) = self.actual.filter(|&i| crate::rev::llave("map") && self.mapas && self.actos.sabe() && self.extrana == 0 && self.todas[i].alcanza) else { return false };
+        for m in [self.actos.mapa.clone(), self.actos.firme().map_or_else(|| self.actos.mapa.clone(), |f| f.0.to_vec())] {
+            if !self.rev_mapas.contains(&m) {
+                self.rev_mapas.push(m);
+            }
+        }
+        let todos = self.mios.iter().chain(self.todas[i].mapas.iter()).chain(self.r.iter().flat_map(|&j| self.todas[j].mapas.iter()));
+        let Some(m) = todos.into_iter().find(|m| !self.rev_mapas.contains(m)).cloned() else { return false };
+        self.actos.prueba_con(&m);
+        for l in &mut self.lados {
+            (l.s, l.tramo) = (0.0, 0.0);
+        }
+        suf.poner_cerrada();
+        suf.cambios.push((suf.t, true));
+        (self.lejos, self.salida, self.rev_bien) = (0, 0, 0.0);
+        self.anota("otro mapa");
+        true
+    }
+
     fn suyos(&self) -> Vec<Vec<usize>> {
         let firme = self.actos.firme().map_or_else(|| self.actos.mapa.clone(), |f| f.0.to_vec());
         self.mios.iter().filter(|m| **m != firme).cloned().chain([firme.clone()]).collect()
@@ -999,6 +1029,7 @@ impl Ramas {
             self.duena = Some(i);
         }
         v.poner(&self.todas[i].pesos);
+        self.rev_mapas.clear();
         if let Some((f, n)) = self.rev_f.get(&i) {
             self.actos.f.clone_from(f);
             self.actos.vistos.clone_from(n);
@@ -1437,6 +1468,12 @@ impl Ramas {
         if sabe || self.ajena() {
             self.rev_desc.clear();
         }
+        if sabe && !self.rev_mapas.is_empty() {
+            self.rev_bien = if suf.fallo { 0.0 } else { self.rev_bien + 1.0 / suf.oportunidad() };
+            if self.rev_bien >= suf.h / suf.pend {
+                self.rev_mapas.clear();
+            }
+        }
         let ajena = !firme && self.ajena() && suf.premio > 0.0 && !self.prueba && (self.actual.is_some() || antes || self.abre >= self.cada);
         if ajena {
             self.historia.push((self.t, "nada conocido", -1));
@@ -1526,6 +1563,9 @@ impl Ramas {
                 self.elegida(i);
                 self.anota("alcanza");
             }
+            return (n, false);
+        }
+        if antes && self.otro_mapa(suf) {
             return (n, false);
         }
         if antes {
