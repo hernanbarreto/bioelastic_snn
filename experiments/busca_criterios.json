@@ -1,13 +1,17 @@
 {
- "cuando": "2026-12-31 (hora local), antes de correr ninguna vida con las semillas de confirmación. No se lanza hasta que quede fija la base",
+ "cuando": "2026-12-31, y la base el 2027-01-01 (UTC); antes de correr ninguna vida con las semillas de confirmación. Se lanza cuando se publique la 0.8.0",
  "pieza": "ramas.busca = 1000 con ramas.ahorra: cuando lo que sabe alcanza y le sobra reserva, prueba a propósito y una sola vez, por situación y acto, lo que casi nunca hizo ahí, y se sigue apartando dentro de ese intento mientras ignore lo que viene. Si le sale más barato que como prefiere hacerlo, lo ensaya en una copia y lo adopta con evidencia de 20 a 1",
- "base": "la versión vigente al lanzarla. Diseñada sobre la 0.7.0 (hr_todo). Si la base es otra, antes se repite el diseño del camino con 30 vidas ya usadas y se escribe acá",
- "brazos": ["base", "base con ahorra y busca"],
+ "base": "la 0.8.0: cu_ZL en experiments/diag_cuerpo.py, el candidato que se está confirmando. Si entra con otra forma, se repite el diseño del camino y se escribe acá antes de lanzar",
+ "brazos": {
+  "base": "cu_ZL",
+  "pieza": "cu_ZLb"
+ },
  "se_sabe": {
   "quiere": "semillas 455000 a 455029, no usadas para ajustar: terminan por el corto 25 de 30 contra 0; lo prueban 29 contra 11; 6 fallos por buscar en 92 256 intentos; fallos en la última fase 57 contra 58; energía por llegada 0.0059 contra 0.0105. En otras 30, 455100 a 455129: 25 de 30, 5 en 93 589",
   "recuerda": "las mismas 30: 30 de 30 en las dos, 16 fallos por buscar en 170 563 intentos",
   "juegos": "12 a 20 vidas publicadas de la 0.7.0 por mundo: no busca nunca en Pong, CartPole, Acrobot, MountainCar ni la secuencia, porque no junta 19 intentos limpios desde la misma salida o no llega a los 1 000 intentos. Los juegos son el control de que no daña, y no una prueba de que buscar ahí sea seguro",
-  "crudos": "results/busca/diseno; los cuenta experiments/leer_busca.py"
+  "crudos": "results/busca/diseno; los cuenta experiments/leer_busca.py",
+  "sobre_la_base": "camino, quiere, 30 vidas ya leídas (42000 a 42029): terminan por el corto 21 contra 0; lo prueban 28 contra 5. Sobre la 0.7.0 esas mismas semillas daban 21 también (4 la pierden y 4 la ganan). Crudos en results/porta_piezas"
  },
  "umbrales": {
   "19 intentos limpios": "VEINTE - 1, el de toda la red: ser el más barato de veinte pasa por azar una de cada veinte veces",
@@ -16,18 +20,59 @@
   "a la mitad y al doble": "semillas 455100 a 455129, terminan por el corto de 30, y fallos por buscar: vigente 25 y 5; limpios 10, 21 y 10; limpios 38, 24 y 5; veces 10, 24 y 5; veces 40, 22 y 4; 500 por fallo, 24 y 5; 2 000 por fallo, 22 y 4, de 70 000 a 95 000 intentos"
  },
  "mundos": {
-  "w4": {"semillas": [456000, 456300], "que": "no hay actos opuestos: las 300 vidas tienen que ser idénticas. Si una difiere, se detiene"},
-  "camino, quiere": [456300, 456400],
-  "camino, recuerda": [456400, 456450],
-  "pong": [456500, 456550],
-  "carro": [456550, 456600],
-  "acrobot": [456600, 456650],
-  "montana": [456650, 456700],
-  "secuencia": [456700, 456750],
-  "atrapar": [456750, 456800],
-  "familia_espejo_vuelve": [456800, 456850]
+  "w4": {
+   "semillas": [
+    456000,
+    456300
+   ],
+   "que": "no hay actos opuestos: las 300 vidas tienen que ser idénticas. Si una difiere, se detiene"
+  },
+  "camino, quiere": [
+   456300,
+   456400
+  ],
+  "camino, recuerda": [
+   456400,
+   456450
+  ],
+  "pong": [
+   456500,
+   456550
+  ],
+  "carro": [
+   456550,
+   456600
+  ],
+  "acrobot": [
+   456600,
+   456650
+  ],
+  "montana": [
+   456650,
+   456700
+  ],
+  "secuencia": [
+   456700,
+   456750
+  ],
+  "atrapar": [
+   456750,
+   456800
+  ],
+  "familia_espejo_vuelve": [
+   456800,
+   456850
+  ]
  },
- "medidas": ["termina por el corto: 90 o más de los últimos 100 intentos", "lo prueba alguna vez", "fallos en intentos en que buscó, sobre todos los intentos de la vida", "fallos en la última fase", "peor tramo de 50 intentos seguidos de la última fase", "energía por llegada en el último cuarto", "en los juegos, las medidas de siempre, y cuántas veces buscó y falló buscando"],
+ "medidas": [
+  "termina por el corto: 90 o más de los últimos 100 intentos",
+  "lo prueba alguna vez",
+  "fallos en intentos en que buscó, sobre todos los intentos de la vida",
+  "fallos en la última fase",
+  "peor tramo de 50 intentos seguidos de la última fase",
+  "energía por llegada en el último cuarto",
+  "en los juegos, las medidas de siempre, y cuántas veces buscó y falló buscando"
+ ],
  "principal": "camino, quiere: vidas que terminan por el corto, contra la base; prueba exacta de a pares al 97.5 %",
  "entra": {
   "gana": "la principal",

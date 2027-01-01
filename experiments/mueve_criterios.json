@@ -1,9 +1,12 @@
 {
- "cuando": "2026-12-31 (hora local), antes de correr ninguna vida con las semillas de confirmación. No se lanza hasta que quede fija la base",
+ "cuando": "2026-12-31, y la base el 2027-01-01 (UTC); antes de correr ninguna vida con las semillas de confirmación. Se lanza cuando se publique la 0.8.0",
  "pieza": "ramas.mueve: al lado de la cuenta de siempre va otra con los veinte últimos efectos que movieron algo, que compara hacia dónde, dado que se movió. Propone un cambio de actos solo donde la de siempre no llega, y la de siempre, que mira todo, lo confirma o lo deshace. No agrega ningún número",
  "por_que": "con los mandos de Pong invertidos la paleta queda contra un borde y 1 de cada 10 pasos mueve algo: en la ventana de veinte caben dos, y la red no nota que sus actos cambiaron",
- "base": "la versión vigente al lanzarla, con las piezas que hayan entrado. Diseñada sobre el examen con mapas, vieron y despierta (cu_QMSAVCD). Si la base es otra, se repite antes el diseño de pong_espejo y la vuelta, y se escribe acá",
- "brazos": ["base", "base con mueve"],
+ "base": "la 0.8.0: cu_ZL en experiments/diag_cuerpo.py, el candidato que se está confirmando. Si entra con otra forma, se repite el diseño de pong_espejo y la vuelta, y se escribe acá antes de lanzar",
+ "brazos": {
+  "base": "cu_ZL",
+  "pieza": "cu_ZLm"
+ },
  "se_sabe": {
   "como": "diseño, 30 pares, semillas 452100 a 452129, sobre cu_QMSAVCD; diferencias con IC del 97.5 %",
   "pong_espejo": "lo nota en 30 de 30 contra 3; cambio_40 0.464 a 0.690 (+0.226 [0.130, 0.322]); domina el invertido 2 630 pasos antes [940, 4 310]",
@@ -12,20 +15,60 @@
   "cambio_espejo": "cambio_40 0.950 a 0.925 (-0.025 [-0.095, 0.045]) y 36 pasos más hasta dominar: sin demostrar, y es lo que más hay que cuidar",
   "familia_muda": "sin diferencias: el tercero 300 pasos antes [-300, 890]; cambia de actos en 24 vidas contra 20",
   "pong que evoluciona": "sin diferencias: nivel 16.20 a 15.93 (-0.27 [-0.76, 0.23]); avisa sin motivo en 2 vidas contra 0",
-  "formas_que_no_quedaron": "reemplazar la cuenta de siempre por la que solo mira lo que se movió: avisa en falso en 10 de 30 vidas de la secuencia y tarda 4 950 pasos más [1 000, 8 910]. Dejar que lo quieto solo niegue: baja el espejo al final en la vuelta, 0.982 a 0.858"
+  "formas_que_no_quedaron": "reemplazar la cuenta de siempre por la que solo mira lo que se movió: avisa en falso en 10 de 30 vidas de la secuencia y tarda 4 950 pasos más [1 000, 8 910]. Dejar que lo quieto solo niegue: baja el espejo al final en la vuelta, 0.982 a 0.858",
+  "sobre_la_base": {
+   "pong_espejo": "30 vidas ya leídas (168000 a 168029): lo nota en 30 contra 3; cambio_40 0.491 a 0.620 (+0.129 ± 0.081, dos errores); domina el invertido 940 pasos antes ± 1 600; volver_40 −0.001 ± 0.097. Crudos en results/porta_piezas",
+   "cambio": "al empezar un juego nuevo, «mide» vuelve a medir también la cuenta que propone"
+  }
  },
  "mundos": {
-  "w4": {"semillas": [453000, 453300], "que": "no hay actos opuestos: las 300 vidas tienen que ser idénticas. Si una difiere, se detiene"},
-  "pong_espejo": [453300, 453400],
-  "secuencia": [453400, 453600],
-  "cambio_espejo": [453600, 453700],
-  "cambio_ciclo": [453700, 453800],
-  "cambio_par": [453800, 453900],
-  "familia_espejo_vuelve": [453900, 454000],
-  "familia_muda": [454000, 454100],
-  "pong": [454100, 454200],
-  "buscar": [454200, 454250],
-  "esquivar": [454250, 454300]
+  "w4": {
+   "semillas": [
+    453000,
+    453300
+   ],
+   "que": "no hay actos opuestos: las 300 vidas tienen que ser idénticas. Si una difiere, se detiene"
+  },
+  "pong_espejo": [
+   453300,
+   453400
+  ],
+  "secuencia": [
+   453400,
+   453600
+  ],
+  "cambio_espejo": [
+   453600,
+   453700
+  ],
+  "cambio_ciclo": [
+   453700,
+   453800
+  ],
+  "cambio_par": [
+   453800,
+   453900
+  ],
+  "familia_espejo_vuelve": [
+   453900,
+   454000
+  ],
+  "familia_muda": [
+   454000,
+   454100
+  ],
+  "pong": [
+   454100,
+   454200
+  ],
+  "buscar": [
+   454200,
+   454250
+  ],
+  "esquivar": [
+   454250,
+   454300
+  ]
  },
  "principal": "pong_espejo, cambio_40: el acierto en los primeros 40 intentos con los mandos invertidos, con el intervalo entero por encima de 0",
  "entra": "gana la principal, W4 idéntico, y ninguna de las medidas que se cuidan pierde de forma demostrada",
