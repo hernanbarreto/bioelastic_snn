@@ -1,0 +1,22 @@
+{
+ "cuando": "2027-01-01, antes de correr estas semillas",
+ "por_que": "en 40 pares (530700 a 530739) y 100 de W4 salieron peor CartPole (sostienen 0.975 a 0.80), el nivel de Pong (16.5 a 15.8) y W4 (mueren 0 a 4 de 100), pero en CartPole, Pong, Atrapar y MountainCar la pieza no juzgó ningún gasto: gastos = 0 y volvio = 1 en todas las vidas. Ahí solo cobra las sinapsis de su pronóstico. Salieron de unas 45 medidas miradas al 95 %: pueden ser azar, o ese cobro. Hay que repetirlo con vidas nuevas antes de decir que daña o que no",
+ "correccion": "el commit 3b76a59b dice que la primera forma dañaba CartPole y Pong y que por eso se le agregó volvio. Es falso: con las mismas semillas las dos formas dan vidas idénticas en los cuatro juegos. volvio no está justificado por esos datos",
+ "semillas": {
+  "carro": [
+   530800,
+   531000
+  ],
+  "pong": [
+   531100,
+   531200
+  ],
+  "w4": [
+   531200,
+   531500
+  ]
+ },
+ "medidas": "una por mundo: sostiene en carro, nivel en pong, muere en w4. Diferencia de a pares, intervalo normal al 98.3 % (tres comparaciones). Las demás se informan sin decidir",
+ "lectura": "daño repetido si el intervalo no toca el cero del lado malo. Si no, se dice «no se repitió», con el intervalo, y no «no daña». W4 con 300 pares solo descarta daños grandes",
+ "no_decide": "si la pieza entra: eso es la confirmación, con sus semillas"
+}
