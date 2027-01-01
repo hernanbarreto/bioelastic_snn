@@ -1,0 +1,56 @@
+reloj           caja   por día    -7.39, mitades    -9.13    -5.66, óptimo  145.88; ciclos 0.42 vacía 0.89 E -63.4 reposo 0.00
+   elige [descarga, espera, carga], precio barato a caro, con carga a medias: [[0.714, 0.206, 0.081], None, [0.796, 0.193, 0.011], [0.917, 0.021, 0.062]]
+   vacía: [[0.461, 0.375, 0.164], None, [0.661, 0.297, 0.042], [0.786, 0.189, 0.025]]
+   vale la carga [-6.33, -4.36, -4.04, -4.62, -4.58, None, None, None, None]  compra a 1.0 vende a 1.0
+   compras por hora [39, 59, 51, 54, 55, 64, 31, 14, 9, 17, 9, 24, 14, 7, 14, 14, 12, 14, 5, 12, 10, 20, 7, 13]
+   ventas por hora  [20, 48, 53, 44, 60, 46, 70, 25, 15, 6, 18, 18, 15, 14, 12, 13, 11, 15, 10, 9, 8, 12, 18, 8]
+   ramas {} suficiencia {'cambios': 0, 'fallos': 2581}
+reloj           margen por día    28.49, mitades    -5.20    62.18, óptimo  145.88; ciclos 1.33 vacía 0.46 E -31.0 reposo 0.00
+   elige [descarga, espera, carga], precio barato a caro, con carga a medias: [[0.021, 0.019, 0.96], None, [0.975, 0.013, 0.011], [0.889, 0.0, 0.111]]
+   vacía: [[0.059, 0.02, 0.922], None, [0.944, 0.011, 0.045], [0.98, 0.017, 0.003]]
+   vale la carga [-1.2, 0.4, 0.9, 1.34, 1.64, 1.85, 2.15, 2.37, 2.84]  compra a 0.5 vende a 1.0
+   compras por hora [313, 354, 354, 338, 104, 22, 1, 2, 1, 5, 3, 4, 0, 0, 2, 6, 5, 3, 0, 3, 1, 10, 2, 5]
+   ventas por hora  [1, 4, 6, 9, 7, 11, 308, 356, 360, 351, 79, 12, 1, 0, 1, 5, 3, 6, 1, 2, 1, 2, 10, 2]
+   ramas {'guarda a medias': 4, 'recuerda': 4, 'prueba': 1, 'aprende': 4} suficiencia {'cambios': 2, 'fallos': 3928}
+real       NSW  caja   por día    -5.00, mitades    -5.04    -4.95, óptimo  150.05; ciclos 0.40 vacía 0.90 E -56.0 reposo 0.02
+   elige [descarga, espera, carga], precio barato a caro, con carga a medias: [[0.593, 0.326, 0.081], [0.635, 0.328, 0.036], [0.688, 0.277, 0.035], [0.719, 0.25, 0.031]]
+   vacía: [[0.418, 0.493, 0.089], [0.534, 0.411, 0.055], [0.608, 0.344, 0.048], [0.677, 0.299, 0.024]]
+   vale la carga [-5.52, -3.45, -3.54, -3.53, None, None, None, None, None]  compra a 0.8897419657013073 vende a 0.9214717290358945
+   compras por hora [12, 31, 23, 30, 29, 24, 26, 18, 8, 12, 10, 26, 13, 7, 16, 22, 16, 28, 16, 17, 18, 25, 17, 12]
+   ventas por hora  [15, 17, 25, 18, 33, 31, 23, 24, 19, 8, 11, 13, 22, 15, 9, 20, 18, 20, 24, 14, 19, 15, 27, 16]
+   ramas {'guarda a medias': 19, 'recuerda': 19, 'prueba': 23, 'aprende': 19} suficiencia {'cambios': 46, 'fallos': 2296}
+real       NSW  margen por día    32.97, mitades    -9.72    75.67, óptimo  150.05; ciclos 1.53 vacía 0.21 E -24.2 reposo 0.06
+   elige [descarga, espera, carga], precio barato a caro, con carga a medias: [[0.062, 0.101, 0.837], [0.142, 0.104, 0.753], [0.56, 0.13, 0.309], [0.898, 0.041, 0.061]]
+   vacía: [[0.143, 0.357, 0.5], [0.264, 0.17, 0.566], [0.733, 0.108, 0.16], [0.946, 0.032, 0.021]]
+   vale la carga [-0.31, 0.18, 0.39, 0.25, 0.24, 0.23, 0.21, 0.23, 0.09]  compra a 0.9100696592954708 vende a 1.1194130048604944
+   compras por hora [138, 90, 133, 137, 100, 59, 32, 26, 25, 25, 56, 77, 81, 73, 69, 62, 67, 71, 53, 87, 129, 139, 90, 38]
+   ventas por hora  [46, 55, 15, 6, 8, 52, 143, 168, 202, 207, 122, 91, 59, 52, 33, 37, 29, 41, 102, 100, 51, 32, 60, 142]
+   ramas {'guarda a medias': 60, 'recuerda': 61, 'prueba': 74, 'aprende': 61, 'guarda': 1, 'practica': 1, 'descarta la copia': 1} suficiencia {'cambios': 152, 'fallos': 4581}
+sin_hambre NSW  caja   por día    -5.61, mitades    -6.52    -4.70, óptimo  150.05; ciclos 0.40 vacía 0.90 E -8.5 reposo 0.05
+   elige [descarga, espera, carga], precio barato a caro, con carga a medias: [[0.634, 0.28, 0.086], [0.641, 0.312, 0.047], [0.643, 0.286, 0.071], [0.77, 0.213, 0.016]]
+   vacía: [[0.559, 0.361, 0.081], [0.59, 0.356, 0.054], [0.604, 0.351, 0.046], [0.678, 0.299, 0.023]]
+   vale la carga [-0.34, 0.67, 0.47, None, None, None, None, None, None]  compra a 0.9145058288522547 vende a 0.9303186057234984
+   compras por hora [14, 27, 21, 27, 21, 24, 24, 18, 6, 15, 10, 17, 17, 6, 16, 19, 15, 27, 20, 18, 23, 25, 13, 14]
+   ventas por hora  [12, 19, 24, 19, 31, 19, 26, 19, 18, 8, 15, 11, 15, 15, 10, 20, 17, 17, 27, 16, 21, 14, 29, 15]
+   ramas {'guarda': 38, 'practica': 53, 'descarta la copia': 43, 'recuerda': 74, 'aprende': 72, 'guarda a medias': 35, 'borra': 65, 'prueba': 12, 'alcanza': 2, 'adopta': 9, 'no mejora': 1} suficiencia {'cambios': 189, 'fallos': 2257}
+sin_hambre NSW  margen por día    18.81, mitades     4.29    33.33, óptimo  150.05; ciclos 1.25 vacía 0.25 E 0.7 reposo 0.02
+   elige [descarga, espera, carga], precio barato a caro, con carga a medias: [[0.125, 0.486, 0.389], [0.182, 0.477, 0.342], [0.368, 0.423, 0.209], [0.644, 0.248, 0.108]]
+   vacía: [[0.179, 0.421, 0.4], [0.249, 0.407, 0.344], [0.465, 0.327, 0.208], [0.717, 0.204, 0.079]]
+   vale la carga [-0.05, -0.02, 0.02, 0.05, 0.08, 0.05, 0.06, 0.06, 0.01]  compra a 0.9165323849411786 vende a 1.0982964653957583
+   compras por hora [89, 82, 99, 109, 113, 81, 62, 68, 41, 39, 49, 68, 68, 59, 81, 62, 64, 69, 59, 74, 72, 116, 64, 56]
+   ventas por hora  [57, 55, 30, 40, 33, 68, 92, 97, 145, 138, 92, 87, 83, 75, 48, 58, 55, 53, 89, 82, 66, 39, 63, 91]
+   ramas {'guarda a medias': 44, 'recuerda': 57, 'prueba': 11, 'aprende': 57, 'guarda': 13, 'practica': 13, 'descarta la copia': 13, 'borra': 48, 've otra': 1} suficiencia {'cambios': 74, 'fallos': 3825}
+real       SA   caja   por día     7.13, mitades    12.83     1.42, óptimo  539.76; ciclos 0.46 vacía 0.87 E -46.7 reposo 0.00
+   elige [descarga, espera, carga], precio barato a caro, con carga a medias: [[0.482, 0.125, 0.393], [0.813, 0.081, 0.106], [0.933, 0.019, 0.048], [0.889, 0.097, 0.014]]
+   vacía: [[0.694, 0.144, 0.161], [0.844, 0.101, 0.055], [0.885, 0.092, 0.023], [0.863, 0.128, 0.009]]
+   vale la carga [-4.49, -1.81, -0.86, -0.59, -0.47, -0.83, -1.17, -1.18, -0.36]  compra a 0.5446686380100971 vende a 0.747532898008676
+   compras por hora [3, 16, 54, 100, 106, 85, 49, 38, 18, 14, 13, 21, 16, 14, 22, 26, 17, 21, 7, 17, 15, 27, 15, 14]
+   ventas por hora  [11, 15, 19, 31, 49, 81, 79, 60, 56, 38, 32, 25, 19, 13, 11, 20, 21, 19, 25, 21, 24, 18, 27, 11]
+   ramas {} suficiencia {'cambios': 0, 'fallos': 2620}
+real       SA   margen por día    73.88, mitades    40.27   107.49, óptimo  539.76; ciclos 1.11 vacía 0.28 E -11.3 reposo 0.00
+   elige [descarga, espera, carga], precio barato a caro, con carga a medias: [[0.016, 0.633, 0.351], [0.11, 0.381, 0.508], [0.379, 0.19, 0.431], [0.876, 0.041, 0.083]]
+   vacía: [[0.0, 0.842, 0.158], [0.129, 0.287, 0.584], [0.564, 0.128, 0.308], [0.929, 0.021, 0.051]]
+   vale la carga [-1.14, -0.27, 0.38, 0.82, 1.05, 0.99, 1.09, 0.93, 0.67]  compra a 0.8812212832870927 vende a 1.2181456773870583
+   compras por hora [34, 115, 95, 85, 99, 73, 50, 40, 36, 45, 90, 97, 84, 74, 65, 69, 59, 68, 45, 80, 133, 142, 90, 40]
+   ventas por hora  [150, 61, 17, 4, 3, 15, 87, 140, 194, 173, 74, 76, 68, 80, 62, 46, 39, 54, 125, 106, 48, 26, 33, 132]
+   ramas {'guarda': 1, 'practica': 1, 'descarta la copia': 1, 'recuerda': 1, 'aprende': 1} suficiencia {'cambios': 4, 'fallos': 2391}
