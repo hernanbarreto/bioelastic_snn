@@ -66,3 +66,15 @@
 10:03 ESPERA grupo_vuelta1
 10:13 FIN grupo (0)
 10:13 CORRE v080_cmp2
+10:17 FIN v080_cmp2 (0)
+10:17 CORRE invertir3
+10:17 ESPERA v080_ver1
+10:25 ESPERA a5b7_mueve_vuelta
+10:26 FIN invertir3 (0)
+10:26 CORRE adelante-tanda4
+10:26 ESPERA grupo
+10:26 ESPERA invertir_cero
+10:27 ESPERA a5b7_no_insiste
+10:35 ESPERA invertir_cero
+10:36 FIN adelante-tanda4 (0)
+10:36 CORRE a5b7_busca_ya
