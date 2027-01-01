@@ -46,4 +46,4 @@ pgrep -f "cola_cuna.sh" >/dev/null || ( cd /home/claude/wt/cunafija && setsid no
 pgrep -f "cola_dos_redes.sh" >/dev/null || ( cd /home/claude/wt/dosredes && setsid nohup /home/claude/control/turno.sh 30 dos_redes bash experiments/cola_dos_redes.sh >> results/competencia/cola.log 2>&1 < /dev/null & )   # dos redes en el mismo mundo (a0bd), carril B
 sleep 20; bash /home/claude/control/prioridades.sh >/dev/null 2>&1   # al final, con las colas ya andando
 # CERRADA 2026-12-31: lanzar version07 cola_version07b.sh results/version07/cola_b.log       # la vuelta y la ampliación de cambio_par; después de W4 largo
-pgrep -f "cola_examen_mapa.sh" >/dev/null || ( cd /home/claude/wt/cuerpo3 && setsid nohup bash experiments/cola_examen_mapa.sh >> results/examen_mapa/cola.log 2>&1 < /dev/null & )   # la conjunta, enmienda 2: primero base y QMSAVC en todos los mundos
+# PARADA 2027-01-01, QMSAVC ya no es el candidato: pgrep -f "cola_examen_mapa.sh" >/dev/null || ( cd /home/claude/wt/cuerpo3 && setsid nohup bash experiments/cola_examen_mapa.sh >> results/examen_mapa/cola.log 2>&1 < /dev/null & )   # la conjunta, enmienda 2: primero base y QMSAVC en todos los mundos
