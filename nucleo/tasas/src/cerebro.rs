@@ -5,7 +5,7 @@ use std::collections::VecDeque;
 
 use crate::azar::Azar;
 use crate::blas::{ddot, dgemv, sgemv};
-use crate::marco::Ejes;
+use crate::marco::{Duda, Ejes};
 use crate::hipocampo::{ConfSueno, Hipocampo, Vigilancia};
 use crate::mate::Funciones;
 use crate::modos::Circuito;
@@ -107,6 +107,13 @@ pub struct ConfCerebro {
     pub marco_onda: usize,
     /// Cuánto empuja a hacer lo que todavía no sabe a dónde lleva (marco.rs, averiguar).
     pub averigua: f64,
+    /// Qué líneas son de la misma cosa, por grupo: la onda, y al leer lo que hizo un acto (marco.rs).
+    #[serde(default)]
+    pub marco_grupo: bool,
+    #[serde(default)]
+    pub efecto_grupo: bool,
+    #[serde(default)]
+    pub marco_duda: String,
     /// Control: coordenadas sorteadas al nacer, que no aprenden.
     #[serde(default)]
     pub marco_azar: bool,
@@ -682,7 +689,7 @@ impl Cerebro {
             let mut r = Azar::nuevo(&[c.semilla, 6390]);
             let sorteadas = c.marco_azar.then(|| (0..c.marco_ejes.len() * (ns - n_acc)).map(|_| r.normal()).collect());
             let mut m = Ejes::nuevo(ns - n_acc, n_acc, &c.marco_ejes, c.eta_marco, 1.0 / c.tau_lento, c.resolucion, sorteadas)?;
-            (m.onda, m.averigua) = (c.marco_onda, c.averigua);
+            (m.onda, m.averigua, m.grupo, m.efecto, m.duda) = (c.marco_onda, c.averigua, c.marco_grupo, c.efecto_grupo, Duda::de(&c.marco_duda)?);
             Some(m)
         } else {
             None
@@ -717,7 +724,7 @@ impl Cerebro {
                     let Some(m) = ejes.as_mut().filter(|_| c.marco_rama) else { return Err("actos: solo con marco_rama".into()) };
                     m.compara = true;
                     q.actos = crate::actos::Actos::nuevo(n_acc, c.marco_ejes.len(), ns - n_acc, m.lento, r.tantea, r.repetido);
-                    q.actos.limpia = r.limpia;
+                    (q.actos.limpia, q.actos.junta) = (r.limpia, r.junta);
                 }
                 Some(q)
             }

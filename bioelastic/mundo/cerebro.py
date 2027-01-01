@@ -436,7 +436,7 @@ class CerebroTasas(AprendizTresFactores):
                  ramas: int | dict | str = "defecto", profundidad: dict | None = None,
                  retro: float | None = 0.0, sin=(), lee_anticipo: float | dict = 0.0, soltar: float | str = "defecto", tau_soltar: float = 500.0,
                  marco: float | str = "defecto", eta_marco: float = 0.3, marco_azar: bool = False,
-                 soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto", marco_onda: int = 0, averigua: float = 0.0,
+                 soltar_por: str = "defecto", marco_por: str = "todas", marco_ejes=None, marco_rama: bool | str = "defecto", marco_onda: int = 0, averigua: float = 0.0, marco_grupo: bool = False, efecto_grupo: bool = False, marco_duda: str = "",
                  horizonte: float | str = "defecto", recorte: float = 5.0,
                  consecuencia: bool | str = "defecto", suerte: bool = False, rastro: float | str = "defecto", media: bool = False, rastro_malo: bool = False,
                  rastro_siempre: bool = False, rastro_lam: float = 1.0, pulso: float = 1.0, pulso_por: str = "energia", cuida: bool = False, reparte: bool = False, reparte_sabe: bool = False, parejo: bool = False,
@@ -660,9 +660,9 @@ class CerebroTasas(AprendizTresFactores):
             from .marco import MarcoPropio
             nm = len(self.sentidos) - n_acciones
             self.ejes = MarcoPropio(nm, n_acciones, marco_ejes, eta_marco, self.a_lento, resolucion,
-                                    np.random.default_rng([semilla, 6390]).standard_normal(len(marco_ejes) * nm) if marco_azar else None, marco_onda, averigua)
-        elif marco_onda or averigua:
-            raise ValueError("marco_onda y averigua piden marco_ejes")
+                                    np.random.default_rng([semilla, 6390]).standard_normal(len(marco_ejes) * nm) if marco_azar else None, marco_onda, averigua, marco_grupo, efecto_grupo, marco_duda)
+        elif marco_onda or averigua or marco_grupo or efecto_grupo or marco_duda:
+            raise ValueError("marco_onda, averigua y los grupos piden marco_ejes")
         if self.k_marco < 0 or (self.k_marco > 0 and ((n_acciones != 3 and self.ejes is None) or repaso)):
             raise ValueError("marco pide tres actos y no se combina todavía con el repaso despierto")
         if self.k_marco > 0 and ramas and (self.ejes is None or (isinstance(ramas, dict) and ramas.get("mantiene"))):
@@ -855,7 +855,7 @@ class CerebroTasas(AprendizTresFactores):
                     raise ValueError("actos: solo con marco_rama")
                 self.ejes.compara = True
                 self.ram.marco, self.ram.actos = self.ejes, Actos(n_acciones, len(self.ejes.ejes), self.ejes.n, self.ejes.lento, self.ram.tantea, self.ram.repetido)
-                self.ram.actos.limpia = self.ram.limpia
+                self.ram.actos.limpia, self.ram.actos.junta = self.ram.limpia, self.ram.junta
             self.cuenta.update(syn_ramas=0.0)
 
     # ------------------------------------------------------------------ compuerta

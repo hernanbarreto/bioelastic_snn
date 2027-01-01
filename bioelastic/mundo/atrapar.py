@@ -30,6 +30,8 @@ class ConfigAtrapar:
     por_sinapsis: float = 4.0e-8
     pago_acierto: float = 0.05
     costo_error: float = 0.1
+    viento: int = 0             # cada cuántos pasos de la caída el viento corre la paleta una columna a la izquierda (0: nunca). Con 2, seguir a la
+    #                             pelota alcanza, y pide ir a la derecha muchas más veces que a la izquierda
 
 
 class ObsAtrapar(NamedTuple):
@@ -70,7 +72,8 @@ class MundoAtrapar:
         g = c.basal + c.por_spike * spikes + c.por_sinapsis * sinapsis
         self.gasto += g
         self.E -= g
-        p = int(np.clip(o.paleta + self.salto * (int(accion) - 1), 0, COLS - 1))
+        sopla = c.viento > 0 and (o.fila + 1) % c.viento == 0
+        p = int(np.clip(o.paleta + self.salto * (int(accion) - 1) - int(sopla), 0, COLS - 1))
         fila = o.fila + 1
         fin = fila == FILAS - 1
         r = 0.0
