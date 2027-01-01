@@ -54,7 +54,7 @@ def cerebro() -> dict | None:
 
 
 def red(m: B.MundoBateria, region: str, anio: int, s: int, cuenta: str) -> tuple[B.MundoBateria, dict]:
-    """La red sin argumentos, o el brazo pedido, en el núcleo: la misma vida que la de Python bit a bit (tests/test_bateria.py)."""
+    """La red sin argumentos, o el brazo pedido, en el núcleo: la misma vida que la de Python bit a bit (tests/test_luz.py)."""
     r = nucleo.vidas([nucleo.pedido_bateria(m, s, cerebro=cerebro(), registrar=True)])[0]
     return B.repetir(mundo(region, anio, cuenta), r["actos"]), r
 
