@@ -30,12 +30,20 @@ def test_donde_casi_nada_se_mueve_solo_asi_lo_nota():
     assert fin[True] == [[2, 1, 0]] * 8 and sum(x == [2, 1, 0] for x in fin[False]) < 8
 
 
-def test_sin_que_cambie_nada_termina_como_estaba():
-    """Puede dudar, y la duda se deshace sola."""
+def test_sin_que_cambie_nada_termina_como_estaba(monkeypatch):
+    """La cuenta nueva puede proponer en falso una vez: la de siempre lo deshace, y con esa evidencia no lo propone más. Lo que dude la de siempre es suyo."""
+    de_siempre, propuso = Actos.vive, []
+
+    def vive(self, *a):
+        r = de_siempre(self, *a)
+        if r and self.otra is not None and self.propuso:
+            propuso.append(1)
+        return r
+    monkeypatch.setattr(Actos, "vive", vive)
     for q in (0.0, 0.7, 0.95):
         for s in range(4):
-            a, t = _vive(True, q, 12000, 10**9, s)
-            assert a.mapa == [0, 1, 2] and len(t) <= 2
+            propuso.clear()
+            assert _vive(True, q, 12000, 10**9, s)[0].mapa == [0, 1, 2] and len(propuso) <= 1
 
 
 def test_pide_actos_y_no_tantea():
