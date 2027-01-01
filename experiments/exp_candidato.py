@@ -37,7 +37,12 @@ def firmar() -> None:
         if hasattr(x, "_guardar"):
             x._guardar = lambda f, d, antes=x._guardar: antes(f, {**d, "_commit": de})
     vive = V.X.vivir_motor                                                   # las vidas de guion las guarda enteras exp_desafios.py
-    V.X.vivir_motor = lambda *a, **k: {**vive(*a, **k), "_commit": de}
+
+    def con_examen(nombre, cond, s, K=None):                                 # el examen congelado de la 0.7.0, que sigue percibiendo (enmienda 1)
+        K = K or V.X.criterios()
+        K["guiones"][nombre]["examen_anota"] = True
+        return {**vive(nombre, cond, s, K), "_commit": de}
+    V.X.vivir_motor = con_examen
     SAL.mkdir(parents=True, exist_ok=True)
     with (SAL / "corridas.log").open("a") as f:                              # elegir guarda de a muchas en un archivo: ahí queda solo acá
         f.write(f"{de} {' '.join(sys.argv[2:])}\n")

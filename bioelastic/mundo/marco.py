@@ -56,6 +56,7 @@ class MarcoPropio:
         self.W, self.visto = np.array(sorteadas, float).reshape(D, n) if self.fija else np.zeros((D, n)), np.zeros(n)          # una fila por eje
         self.S = np.zeros((n_actos, n, n))
         self.juntas = np.zeros((n, n), bool)
+        self.anota = False
         self.ajeno, self.obedece, self.cambia = np.zeros(n), np.zeros((D, n)), np.zeros(n)
         self.antes = None
         self.averigua, self.hizo = float(averigua), np.zeros((n_actos, n))       # cuántas veces hizo cada acto frente a cada línea
@@ -186,7 +187,7 @@ class MarcoPropio:
                     self.obedece[:, q] += self.lento * (ob - self.obedece[:, q])
         if aprende and not quieta and not self.fija and self.onda:
             k += sum(self._ondear(int(q)) for q in on)
-        if aprende:
+        if aprende or self.anota:                                      # la copia de un examen no aprende, pero sigue anotando: es percibir
             k += int((~self.juntas[np.ix_(on, on)]).sum())
             self.juntas[np.ix_(on, on)] = True
         self.antes = z

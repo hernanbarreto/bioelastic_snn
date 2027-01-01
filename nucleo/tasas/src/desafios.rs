@@ -30,6 +30,9 @@ pub struct ConfVidaDesafios {
     pub logro: Option<ConfLogro>,
     /// Pasos de cada examen; 0: no se examina.
     pub examen: u64,
+    /// La copia examinada no aprende, pero sigue anotando qué líneas se encienden juntas.
+    #[serde(default)]
+    pub examen_anota: bool,
     /// Pasos de los exámenes de cada rama borrada.
     pub examen_borradas: u64,
     pub serie: u64,
@@ -95,9 +98,12 @@ fn media(aciertos: usize, n: usize) -> f64 {
 
 /// Una copia congelada de la red juega un desafío: (acierto, intentos). Mide lo que sabe.
 #[allow(clippy::too_many_arguments)]
-fn examinar(ag: &Agente, d: &Desafio, pasos: u64, b: &Bases, semilla: u64, propio: bool, cobro: f64, fx: Funciones) -> Result<(f64, usize), String> {
+fn examinar(ag: &Agente, d: &Desafio, pasos: u64, b: &Bases, semilla: u64, propio: bool, cobro: f64, anota: bool, fx: Funciones) -> Result<(f64, usize), String> {
     let d = Desafio { racha: None, tope: None, pasos: Some(pasos), ..d.clone() };
     let mut q = ag.para_examen();
+    if anota {
+        q.cerebro.anotar_juntas();
+    }
     let mut m = Desafios::nuevo(vec![d], b.clone(), semilla + 500_000, propio, 0.5, fx)?;
     while !m.fin {
         let (a, s, y) = q.paso(&mut m);
@@ -124,7 +130,7 @@ impl Examinador<'_> {
     /// La copia congelada juega un desafío: (acierto, intentos).
     fn examinar(&self, ag: &Agente, nombre: &str, pasos: u64) -> Result<(f64, usize), String> {
         let c = self.c;
-        examinar(ag, self.desafio(nombre)?, pasos, &c.bases, c.semilla, c.ojo_propio, c.cobro, self.fx)
+        examinar(ag, self.desafio(nombre)?, pasos, &c.bases, c.semilla, c.ojo_propio, c.cobro, c.examen_anota, self.fx)
     }
 
     fn todos(&self, ag: &Agente, nombres: &[&str]) -> Result<Value, String> {
@@ -538,7 +544,7 @@ fn sinapsis(c: &Cerebro) -> f64 {
 /// La red vive en el desafío hasta dominarlo, y lo que se queda, o hasta el tope.
 fn llegar(ag: &mut Agente, l: &Llegada, e: f64, c: &ConfCadena, fx: Funciones) -> Result<(Value, f64), String> {
     let d = &l.desafio;
-    let (sabe, _) = examinar(ag, d, c.examen, &c.bases, l.semilla, c.ojo_propio, 1.0, fx)?;
+    let (sabe, _) = examinar(ag, d, c.examen, &c.bases, l.semilla, c.ojo_propio, 1.0, false, fx)?;
     let mut m = Desafios::nuevo(vec![d.clone()], c.bases.clone(), l.semilla, c.ojo_propio, e, fx)?;
     let s0 = sinapsis(&ag.cerebro);
     let t0 = ag.cerebro.suf.as_ref().map_or(0, |s| s.t);
