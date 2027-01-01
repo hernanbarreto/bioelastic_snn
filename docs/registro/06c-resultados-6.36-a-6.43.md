@@ -2115,3 +2115,40 @@ No borrar queda descartado: en la secuencia, 30 vidas, Pong fácil después de C
 | Ciclo | 80 | primeros 40 al cambiar | 0.967 | **0.992** (+0.026 ± 0.016) |
 | Dos permutados | 80 | primeros 40 al volver | 0.936 | **0.993** (+0.057 ± 0.045) |
 | **Acrobot** | 30 | **retorno** | **−102.9** | −106.5 (**−3.7 ± 1.7**) |
+
+### 6.48 La 0.8.0: saber que sabe
+
+**El candidato de 6.47 se confirma con semillas nuevas** (`experiments/candidato_criterios.json`, escrito antes; IC del 97.5 %, de a pares con la misma semilla contra la 0.7.0). Gana en las tres medidas principales y no daña W4. Cada mundo se lee una vez, con todas sus vidas; acá están los cerrados. Los valores propios de la versión, con su intervalo, están en `results/version08/resumen.json`.
+
+| Mundo | Pares | Medida | 0.7.0 | 0.8.0 | Diferencia |
+|---|---|---|---|---|---|
+| W4 | 3 000 | mueren | 82 | 83 | +0.03 puntos [−0.92, 0.99] |
+| W4 | 3 000 | mueren antes de 10 000 pasos | 8 | 17 | +0.30 puntos [−0.07, 0.67] |
+| **W4** | 3 000 | **acierto al anticipar** | **0.9620** | 0.9607 | **−0.0013 [−0.0019, −0.0008]** |
+| W4 | 3 000 | acierto con reglas nunca vistas | 0.9044 | 0.9019 | −0.0024 [−0.0049, 0.0002] |
+| CartPole | 200 | terminan sin caerse | 10.5 % | **89.5 %** | +79.0 puntos [72.5, 85.5] |
+| CartPole | 200 | pasos en dominarlo | 32 984 | **19 946** | −13 040 [−14 950, −11 130] |
+| CartPole | 200 | no lo dominan | 26 | **1** | −12.5 puntos [−18.0, −7.0] |
+| CartPole | 200 | acierto en el último quinto | 0.833 | **0.987** | +0.155 [0.131, 0.178] |
+| CartPole | 200 | retorno | 460.1 | **468.3** | +8.3 [6.8, 9.7] |
+| Orden original | 200 | Atrapar después de su espejo y Pong, primeros 40 | 0.612 | **0.861** | +0.250 [0.192, 0.307] |
+| Orden original | 200 | Pong nuevo, primeros 40 | 0.838 | 0.857 | +0.020 [−0.004, 0.043] |
+| Orden original | 200 | examen final: Atrapar | 0.879 | **0.940** | +0.061 [0.017, 0.105] |
+| Orden original | 200 | examen final: espejo | 0.798 | **0.981** | +0.183 [0.134, 0.231] |
+| Orden original | 200 | examen final: Pong | 0.993 | **0.997** | +0.003 [0.000, 0.006] |
+| Vuelven los tres | 200 | espejo, primeros 40 al volver | 0.945 | **0.969** | +0.024 [0.001, 0.047] |
+| Vuelven los tres | 200 | Atrapar, primeros 40 al volver | 0.888 | **0.928** | +0.040 [0.000, 0.079] |
+| Vuelven los tres | 200 | Pong, primeros 40 al volver | 0.912 | **0.965** | +0.053 [0.024, 0.081] |
+| Vuelven los tres | 200 | examen final: Atrapar | 0.904 | 0.909 | +0.005 [−0.048, 0.058] |
+| Vuelven los tres | 200 | examen final: espejo | 0.743 | **0.987** | +0.244 [0.189, 0.299] |
+| Familia sin símbolo | 200 | pasos en dominar los tres | 27 507 | **24 921** | −2 586 [−4 333, −838] |
+| Familia sin símbolo | 200 | CartPole al final | 0.726 | **0.936** | +0.210 [0.156, 0.264] |
+| Familia sin símbolo | 200 | Atrapar y Pong al final | 0.969 y 0.985 | **0.982** y **0.994** | +0.013 [0.000, 0.026] y +0.010 [0.002, 0.017] |
+
+**Lo que empeora.** En W4 anticipa 0.0013 menos, y las muertes tempranas pasan de 8 a 17 sin que alcance para demostrarlo: 13 son las mismas que tenía QMSAVC y 4 cambian por `vara`. Al volver los tres, el décimo peor examen final de Atrapar baja de 0.60 a 0.48 aunque la media no cambia.
+
+**Lo que falta leer:** familia con símbolo, cambios de actos, secuencia, Acrobot, MountainCar, Atrapar, Buscar, Esquivar, Pong, elegir, cruce, Breakout y quietudes. En Acrobot se declaró antes de medir una pérdida esperada de 2 a 4 % del retorno.
+
+**El código.** La red confirmada es el default, y `examen=False` (`DEFECTO_070`) devuelve la 0.7.0. Se sacaron las formas descartadas de 6.44 a 6.47; las vidas no cambian (`experiments/verificar_version.py` las corre de nuevo y las compara enteras con las medidas). Sus guiones están en el commit cd5f5145.
+
+**Un gasto sin uso.** Al terminar su mejor bloque la red paga una copia de la rama que solo usaba una forma descartada. Se midió así y sacarlo cambia la energía, y con ella las vidas: queda para el escalón siguiente.
