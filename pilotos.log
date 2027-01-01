@@ -20,3 +20,5 @@
 08:45 FIN pacman-adelante-dano (0)
 08:45 CORRE invertir
 08:45 ESPERA prueba_orden
+08:46 ESPERA adelante-tanda2
+08:51 ESPERA a5b7_actos_por_rama
