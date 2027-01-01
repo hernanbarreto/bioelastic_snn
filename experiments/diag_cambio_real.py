@@ -1,4 +1,4 @@
-import sys; sys.path.insert(0,"/home/claude/wt/cand/experiments"); ARG=sys.argv[1:3]; sys.argv=["x","nada",""]
+import sys; sys.path.insert(0,"/home/claude/wt/evid/experiments"); ARG=sys.argv[1:3]; sys.argv=["x","nada",""]
 import diag_cuerpo as C, numpy as np
 V=C.V; S=range(161000,int(ARG[1])); B=ARG[0].split(",")
 C.correr("cambio_espejo",S,[f"cu_{b}" for b in B],C.SAL)

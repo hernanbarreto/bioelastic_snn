@@ -74,6 +74,7 @@ pub struct Actos {
     /// Lo mismo visto otra vez dice menos; y cuánto vale cada uno de los últimos, del más nuevo al más viejo.
     repetido: bool,
     pub limpia: bool,
+    pub junta: bool,
     vale: Vec<f64>,
 }
 
@@ -125,6 +126,7 @@ impl Actos {
             callado: false,
             repetido,
             limpia: false,
+            junta: false,
             vale: Vec::new(),
         }
     }
@@ -419,6 +421,7 @@ impl Actos {
     /// Se abre una rama que anduvo con estos mapas. Si el que trae el cuerpo es uno, sigue; si no, el último suyo. Los otros quedan de sospecha.
     pub fn elige(&mut self, suyos: &[Vec<usize>]) {
         self.callado = false;
+        let seguia = self.prueba.is_none();
         let trae = match self.prueba.take() {
             Some((antes, x, ..)) if x >= 0.0 => antes,
             _ => self.mapa.clone(),
@@ -426,8 +429,10 @@ impl Actos {
         self.mapa = if suyos.contains(&trae) { trae.clone() } else { suyos.last().unwrap().clone() };
         self.otros = suyos.iter().chain([&trae]).filter(|m| **m != self.mapa).map(|m| (m.clone(), 0.0)).collect();
         self.tanteo = None;
-        self.ultimos.clear();
-        self.de_nuevo();
+        if !(self.junta && seguia && trae == self.mapa) {
+            self.ultimos.clear();
+            self.de_nuevo();
+        }
     }
 
     /// Se cambia al primero que es veinte veces más probable, y se descarta el que es veinte veces menos.

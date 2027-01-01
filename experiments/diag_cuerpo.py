@@ -50,6 +50,7 @@ V.X.CONDICIONES.update(
     cu_noya=con_s("cu_X2", ya=False), cu_nore={**V.X.CONDICIONES["cu_X2"], "reparte_sabe": False})
 V.X.CONDICIONES.update(cu_ZR=con_r("cu_Z", repetido=True), cu_ZRm=con_r("cu_Z", repetido=True, mide=False, mira=False), cu_ZRt=con_r("cu_Z", repetido=True, termina=False))      # una sola vista no deshace un cambio
 V.X.CONDICIONES.update(cu_ZL=con_r("cu_Z", limpia=True), cu_ZRL=con_r("cu_Z", repetido=True, limpia=True))      # lo que ningún acto explica no tapa un cambio verdadero
+V.X.CONDICIONES.update(cu_ZLB=con_r("cu_ZL", junta=True), cu_ZB=con_r("cu_Z", junta=True))      # abrir una rama no borra lo que vio hacer a sus actos
 VIVA = "familia_espejo_viva"                             # la familia del espejo, y al final vuelven Atrapar y Pong con la red viva
 SAL = Path(V.X.RAIZ) / "results" / "cuerpo"
 ALTERNA = "alterna"                                    # dos cuerpos que se turnan: Atrapar derecho e invertido, tres veces cada uno
@@ -135,7 +136,7 @@ def verificar() -> None:
         if m == "cambio_espejo":
             continue
         K["guiones"][m]["examen"] = 500
-        for b in ("cu_ZL", "cu_ZRL"):
+        for b in ("cu_ZLB", "cu_ZB"):
             r = []
             for motor in "01":
                 os.environ["BIOELASTIC_NUCLEO"] = motor
