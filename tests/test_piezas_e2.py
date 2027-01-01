@@ -7,8 +7,8 @@ from bioelastic.mundo.cerebro import resolver
 
 EJES = {"marco_ejes": ((0, 2),)}
 PIEZAS = {"duda": {"marco_duda": True}, "grupo": {"marco_grupo": True}, "pobre": {"examen": {"pobre": True}}, "curiosa": {"examen": {"curiosa": True}}, "cuna": {"cuna": True},
-          "menos": {"examen": {"despierta": False, "copia": False}}, "arreglos": {"examen": {"corta": True, "solo_aprende": True}}}
-DONDE = {"pobre": "suficiencia", "corta": "suficiencia", "curiosa": "ramas", "copia": "ramas", "despierta": "ramas", "solo_aprende": "sueno"}
+          "menos": {"examen": {"despierta": False, "copia": False}}, "arreglos": {"examen": {"corta": True, "solo_aprende": True}}, "insiste": {"examen": {"insiste": True}}}
+DONDE = {"pobre": "suficiencia", "corta": "suficiencia", "curiosa": "ramas", "copia": "ramas", "despierta": "ramas", "insiste": "ramas", "solo_aprende": "sueno"}
 
 
 def juntas(*n: str) -> dict:

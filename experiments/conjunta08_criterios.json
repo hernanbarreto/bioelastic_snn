@@ -5,7 +5,11 @@
  "pong_con_rampa": true,
  "nivel": 0.975,
  "brazos": {
-  "0.8.0": {},
+  "0.8.0": {
+   "examen": {
+    "insiste": true
+   }
+  },
   "conjunta": {
    "marco_duda": true,
    "marco_grupo": true,
@@ -16,7 +20,8 @@
     "despierta": false,
     "copia": false,
     "corta": true,
-    "solo_aprende": true
+    "solo_aprende": true,
+    "insiste": true
    }
   },
   "sin_duda": {
@@ -28,7 +33,8 @@
     "despierta": false,
     "copia": false,
     "corta": true,
-    "solo_aprende": true
+    "solo_aprende": true,
+    "insiste": true
    }
   },
   "sin_grupo": {
@@ -40,7 +46,8 @@
     "despierta": false,
     "copia": false,
     "corta": true,
-    "solo_aprende": true
+    "solo_aprende": true,
+    "insiste": true
    }
   },
   "sin_pobre": {
@@ -52,7 +59,8 @@
     "despierta": false,
     "copia": false,
     "corta": true,
-    "solo_aprende": true
+    "solo_aprende": true,
+    "insiste": true
    }
   },
   "sin_curiosa": {
@@ -64,7 +72,8 @@
     "despierta": false,
     "copia": false,
     "corta": true,
-    "solo_aprende": true
+    "solo_aprende": true,
+    "insiste": true
    }
   },
   "sin_cuna": {
@@ -76,7 +85,8 @@
     "despierta": false,
     "copia": false,
     "corta": true,
-    "solo_aprende": true
+    "solo_aprende": true,
+    "insiste": true
    }
   },
   "sin_arreglos": {
@@ -87,7 +97,8 @@
     "pobre": true,
     "curiosa": true,
     "despierta": false,
-    "copia": false
+    "copia": false,
+    "insiste": true
    }
   }
  },
@@ -590,6 +601,15 @@
   "cuando": "2027-01-01, antes de la primera vida. Leídos tres mundos de la búsqueda de choques (Acrobot, los tres que vuelven y familia con símbolo); esto no sale de ahí sino del diseño de duda y grupo",
   "que": "cómo se lee sin_duda en familia_espejo_vuelven y en espejo: compara la onda por grupo con y sin la duda. En el diseño la onda sola salió peor que la 0.8.0 en los tres que vuelven (7 vidas por debajo de 0.7 contra 3), así que una pérdida de sin_duda dice que la duda hace falta con la onda, y no que la onda haga daño en la conjunta",
   "se_mira": "viento y Breakout, donde la onda tuvo medias en contra sin demostrar. Ahí, si la conjunta muestra daño, valen los pasos de si_hay_dano",
+  "no_cambia": "ningún criterio, mundo ni semilla"
+ },
+ "enmienda_3": {
+  "cuando": "2027-01-01, antes de la primera vida. Leída entera la búsqueda de choques",
+  "que": "todos los brazos, también el de la 0.8.0, llevan insiste (ramas.py): en el examen congelado, la copia que no reconoce a ninguna guardada vuelve a probarlas en vez de quedarse en una copia nueva, que no puede aprender. Es un arreglo del instrumento, no de la red: la vida es la misma, acto por acto, y solo cambian los exámenes",
+  "por_que": "sin eso el examen daba por olvidado lo que la red sabía. En vidas ya leídas de la 0.8.0, Atrapar al final pasa de 0.245 a 0.995, de 0.403 a 0.953 y de 0.187 a 0.959 en las tres más bajas de 25 de la familia en que vuelven los tres. No siempre sube: en otras baja hasta 0.09",
+  "consecuencia": "los exámenes de esta tanda, también los de la 0.8.0, no se comparan con los publicados de la 0.8.0. Solo entre brazos",
+  "choques": "ningún par se estorba de forma demostrada y ninguna pieza muestra daño: entran las siete. No hizo falta ninguna repetición",
+  "aviso": "mirando esas mismas vidas de W4 sin que estuviera previsto: con las cinco piezas que ahí actúan, contra ninguna, la anticipación baja 0.003 [0.001, 0.005], y las muertes dan +2.1 puntos [−2.1, 6.3]. No se cambia ningún criterio por esto: en W4 la anticipación sigue entre lo que ya se cedió, y una pérdida demostrada ahí frena",
   "no_cambia": "ningún criterio, mundo ni semilla"
  }
 }

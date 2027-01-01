@@ -20,7 +20,7 @@ def test_las_semillas_no_se_pisan():
 
 def test_los_brazos():
     B = C["brazos"]
-    assert B["0.8.0"] == {} and all(b in B for m in C["mundos"].values() for b in m["brazos"]) and all(b in B for p in C["compara"] for b in p)
+    assert B["0.8.0"] == {"examen": {"insiste": True}} and all(k["examen"]["insiste"] for k in B.values()) and all(b in B for m in C["mundos"].values() for b in m["brazos"]) and all(b in B for p in C["compara"] for b in p)
     for n, p in CH["piezas"].items():
         a = p["argumentos"]
         suyo = {k: v for k, v in a.items() if k != "examen"}, a.get("examen", {})

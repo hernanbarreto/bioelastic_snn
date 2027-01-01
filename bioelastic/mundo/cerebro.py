@@ -401,8 +401,8 @@ def resolver(c: dict) -> dict:
               and (marco == "defecto" or not marco or bool(ejes)))
     examen = c.pop("examen", "defecto")
     cambia = dict(examen) if isinstance(examen, dict) else {}          # un diccionario cambia solo esas piezas: {"pobre": True}, {"despierta": False}
-    # las apagadas: pobre y corta son del examen; curiosa y copia, de las ramas; solo_aprende, del repaso
-    if raras := set(cambia) - {"pobre", "corta", "curiosa", "copia", "solo_aprende", *EXAMEN, *DEL_MAPA, *DE_LO_NUEVO}:
+    # las apagadas: pobre y corta son del examen; curiosa, copia e insiste, de las ramas; solo_aprende, del repaso
+    if raras := set(cambia) - {"pobre", "corta", "curiosa", "copia", "insiste", "solo_aprende", *EXAMEN, *DEL_MAPA, *DE_LO_NUEVO}:
         raise ValueError(f"examen no conoce {sorted(raras)}")
     de = lambda D, *mas: {**D, **{k: bool(v) for k, v in cambia.items() if k in D or k in mas}}  # noqa: E731
     examen = bool((examen or isinstance(examen, dict)) and entera)     # "defecto": encendido
@@ -432,7 +432,7 @@ def resolver(c: dict) -> dict:
     if examen and isinstance(c["ramas"], dict) and c["ramas"].get("nunca_visto"):
         c["ramas"] = {**c["ramas"], **de(DE_LO_NUEVO)}
     if examen and isinstance(c["ramas"], dict):
-        c["ramas"] = {**c["ramas"], **de({}, "curiosa", "copia")}
+        c["ramas"] = {**c["ramas"], **de({}, "curiosa", "copia", "insiste")}
     if examen and isinstance(c["sueno"], dict) and c["sueno"].get("goteo"):
         c["sueno"] = {**c["sueno"], **de({}, "solo_aprende")}
     c["logro"] = dict(c["logro"]) if c.get("logro") else None

@@ -172,11 +172,14 @@ class Ramas:
                  mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
                  actos: bool = False, tantea: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False,
                  despierta: bool = False, mide: bool = False, mira: bool = False, limpia: bool = False, curiosa: bool = False,
-                 copia: bool = True):
+                 copia: bool = True, insiste: bool = False):
         # curiosa: lo que empieza a aprender sin que se vea como ninguna guardada es todo desconocido otra vez. La curiosidad era una sola para toda la vida y
         # solo bajaba: al segundo juego llegaba gastada
         self.curiosa, self.estreno = bool(curiosa), False
         self.copia = bool(copia)            # copia=False: no paga la copia de su mejor bloque, que ninguna pieza usa (registro 6.48)
+        # insiste: una copia nueva no le sirve a la que no puede aprender, la que se examina. Si ninguna guardada le pareció de esto, las vuelve a probar: primero
+        # las que no probó, después la que más aguantó, y al final la que acaba de fallar. Sin esto se quedaba en una copia que no sabe nada
+        self.insiste, self.congelada = bool(insiste), False
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -635,6 +638,12 @@ class Ramas:
             c = [r for r in self.R if not any(r is q for q in ya)]
             c = sorted((r for r in c if self._normal(self.cerca, r)), key=lambda r: -parecido(self.cerca, r.visto))
             self.cola = self._entre_iguales(c) or [r for r in self.cola if not any(r is q for q in ya) and self._conoce(r)]
+            if not self.cola and self.insiste and self.congelada:
+                van = {id(r): v for v, r in self.aguante}
+                ultima = self.aguante[-1][1] if self.aguante else self.vino or self.actual
+                self.cola = sorted(self.R, key=lambda r: -parecido(self.cerca, r.visto))
+                self.cola.sort(key=lambda r: (r is ultima, -van.get(id(r), np.inf)))
+                self.aguante, self.vino = [], None
             if not self.cola:
                 n = self._a_aprender()
                 if self.despierta and suf.cerrada:
