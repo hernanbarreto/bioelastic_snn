@@ -246,3 +246,8 @@
 16:16 FIN tren_diag (0)
 16:16 CORRE np8_familia
 16:21 ESPERA tren_diag2
+16:28 FIN np8_familia (0)
+16:28 CORRE np8_secuencia
+16:43 FIN np8_secuencia (0)
+16:43 CORRE np8_muda
+16:45 ESPERA np8_dice
