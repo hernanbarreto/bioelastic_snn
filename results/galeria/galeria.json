@@ -1,0 +1,14 @@
+[
+ {
+  "juego": "cartpole",
+  "titulo": "CartPole",
+  "semilla": 516000,
+  "leyenda": "Últimos 4 000 pasos: 8 episodios completos, 0 caídas. Terminan sin caerse 179 de 200 vidas."
+ },
+ {
+  "juego": "familias",
+  "titulo": "Tres juegos en una vida",
+  "semilla": 516284,
+  "leyenda": "Al cerrar cada tarea: Atrapar, 15 aciertos y 0 fallos; CartPole, 6 y 2; Pong, 12 y 0."
+ }
+]

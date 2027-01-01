@@ -45,6 +45,13 @@ def medidas(m: str) -> dict[int, dict]:
     return A
 
 
+def criterios(m: str) -> dict:
+    """Los del guion, con el examen con que se midió: la copia no aprende, pero sigue anotando qué se enciende junto (candidato_criterios.json, enmienda 1)."""
+    K = DC.vuelven() if m == DC.VUELVEN else M7.criterios(m)
+    K["guiones"][m]["examen_anota"] = True
+    return K
+
+
 def tipica(*claves: dict[int, float]) -> int:
     """La semilla más cercana a la mediana de la primera medida; los empates, por las siguientes."""
     m = [float(np.median(list(c.values()))) for c in claves]
@@ -108,7 +115,7 @@ class Video:
 
     def __init__(self, f: Path, entorno: str, semilla: int, total: int):
         f.parent.mkdir(parents=True, exist_ok=True)
-        self.f, self.entorno, self.total, self.cuadros, self.marcas = f, entorno, total, 0, []
+        self.f, self.entorno, self.total, self.semilla, self.cuadros, self.marcas = f, entorno, total, semilla, 0, []
         self.pie = f"{PV.RED} {VERSION}  ·  semilla {semilla}  ·  {PV.AUTOR}"
         self.p = T.Pantalla()
         PV.Lienzo.__init__(self.p, LADO, LADO)
@@ -185,6 +192,10 @@ class Video:
         if self.ff.wait():
             raise RuntimeError("ffmpeg")
         print(que, f"{self.cuadros / FPS:.0f} s", list(zip(self.marcas, cuenta)), self.f, flush=True)
+        f = SAL / "cuentas.json"                                   # de acá salen las leyendas (videos_leyendas.py)
+        C = json.loads(f.read_text()) if f.exists() else {}
+        C[self.f.name.split("_v")[0]] = {"semilla": self.semilla, "archivo": self.f.name, "segundos": round(self.cuadros / FPS, 1), "etapas": [[e, int(a), int(b)] for (e, _), (a, b) in zip(self.marcas, cuenta)]}
+        f.write_text(json.dumps(C, ensure_ascii=False, indent=1))
         return self.f
 
 
@@ -298,7 +309,7 @@ def _resumen(que: str, s: int, **k):
 
 
 def retencion():
-    K, A = M7.criterios("secuencia"), medidas("secuencia")
+    K, A = criterios("secuencia"), medidas("secuencia")
     sabe, pasos = {k: r["fases"][2]["sabe"]["carro"]["acierto"] for k, r in A.items()}, _pasos(A, K, 0, 1, 2, 3, 4)
     s = tipica(sabe, pasos)
     diez = _primeros(A, 3, 10)
@@ -309,7 +320,7 @@ def retencion():
 
 
 def familias():
-    K, A = M7.criterios("familia_muda"), medidas("familia_muda")
+    K, A = criterios("familia_muda"), medidas("familia_muda")
     todos, tercero = _pasos(A, K, 0, 1, 2), _pasos(A, K, 2)
     s = tipica(todos, tercero)
     _resumen("familias", s, todos=todos, tercero=tercero)
@@ -340,8 +351,7 @@ def espejo():
 def vuelta():
     """Atrapar, el mismo juego con los controles al revés y Pong; y después vuelven los tres, con la red viva."""
     m = DC.VUELVEN
-    K, A = DC.vuelven(), medidas(m)
-    K["guiones"][m]["examen_anota"] = True                       # el examen con que se midieron (candidato_criterios.json, enmienda 1)
+    K, A = criterios(m), medidas(m)
     cada = [_primeros(A, i) for i in (3, 4, 5)]
     vuelve, tres = {s: float(np.mean([c[s] for c in cada])) for s in A}, _pasos(A, K, 0, 1, 2)
     s = tipica(vuelve, tres)
@@ -352,7 +362,7 @@ def vuelta():
 
 
 def reglas():
-    K, A = M7.criterios("calle"), medidas("calle")
+    K, A = criterios("calle"), medidas("calle")
     cruce, vuelve, diez = _pasos(A, K, 1), _pasos(A, K, 2), _primeros(A, 2)
     s = tipica(cruce, vuelve)
     _resumen("reglas", s, cruce=cruce, vuelve=vuelve, primeros_al_volver=diez)
@@ -396,7 +406,7 @@ def _corta(j: str, entorno: str, clave: str, T_: int, actos, inicio: int, fin: i
     """Los juegos medidos en bancos060.py. actos(s, medida) -> los cuadros de la vida entera, comprobada contra lo medido."""
     A, J = medidas(j), {"esquivar": T.Esquivar, "buscar": T.Buscar, "breakout": T.Breakout}[j]
     s = tipica({k: r[clave] for k, r in A.items()}, {k: r["pasos"] for k, r in A.items()})
-    m = A[s]
+    m = {"criterio": A[s]["pasos"] < T_, **A[s]}
     print(j, s, m, flush=True)
 
     def hacer():
@@ -407,7 +417,7 @@ def _corta(j: str, entorno: str, clave: str, T_: int, actos, inicio: int, fin: i
     v = Video(SAL / f"{j}_v080_s{s}.mp4", entorno, s, T_)
     v.cuentas = cuentas
     cuenta = [v.tramo(J, cierre or e if a == T_ - fin else e, V, a, 1) for e, a, V in reg["tramos"]]
-    return v.cerrar(f"{j}, semilla {s}, n {len(A)}, llegan al criterio {sum(r['criterio'] for r in A.values())}", cuenta), v.marcas[-1][1]
+    return v.cerrar(f"{j}, semilla {s}, n {len(A)}, llegan al criterio {int(sum(r.get('criterio', r['pasos'] < T_) for r in A.values()))}", cuenta), v.marcas[-1][1]
 
 
 def esquivar():
