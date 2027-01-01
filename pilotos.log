@@ -172,3 +172,7 @@
 14:08 CORRE invertir_w4
 14:08 FIN invertir_w4 (0)
 14:08 CORRE a5b7_corredor
+14:11 FIN a5b7_corredor (1)
+14:11 CORRE adelante-w4
+14:16 ESPERA invierte08
+14:20 ESPERA adelante-w4b
