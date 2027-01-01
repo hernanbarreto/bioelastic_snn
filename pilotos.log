@@ -218,3 +218,16 @@
 15:24 ESPERA np8_vuelven
 15:24 ESPERA np8_w4
 15:24 ESPERA np8_nueve
+15:32 FIN adelante-w4 (0)
+15:32 CORRE a5b7_corredor_busca
+15:33 FIN a5b7_corredor_busca (1)
+15:33 CORRE grupo
+15:34 ESPERA adelante-fina
+15:35 FIN grupo (0)
+15:35 CORRE a5b7_no_rama_vacia
+15:44 FIN a5b7_no_rama_vacia (0)
+15:44 CORRE grupo_igualdad
+15:45 FIN grupo_igualdad (0)
+15:45 CORRE e2_igual1
+15:47 ESPERA a5b7_nuevo_asentado
+15:47 ESPERA a5b7_corredor_busca
