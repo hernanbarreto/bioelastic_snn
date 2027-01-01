@@ -88,8 +88,6 @@ def criterios(monkeypatch):
     d = dict(juego="atrapar", racha=15, tope=2500, quedarse=1500)
     C["desafios"].update(a=dict(d, tope=5000), e=dict(d, actos=[2, 1, 0]), c=dict(d, actos=[1, 2, 0]), carro=dict(C["desafios"]["carro"], tope=2000))
     C["guiones"]["corto"] = {"fases": ["a", "e", "carro", "c", "a"], "examen": 100}
-    k = X.CONDICIONES["v05_sep"]
-    X.CONDICIONES["_actos"] = {**k, "ramas": {**k["ramas"], "actos": True}}
     return X, C
 
 
@@ -101,14 +99,11 @@ def _nucleo():
         pytest.skip("sin núcleo")
 
 
-@pytest.mark.parametrize("base", ["separa", "hr"])
-def test_iguales_en_el_nucleo(criterios, base):
+@pytest.mark.parametrize("cond", ["hr_todo", "v08"])
+def test_iguales_en_el_nucleo(criterios, cond):
     _nucleo()
     X, C = criterios
-    import exp_conjunta as J
-    k = J.brazo(base)
-    X.CONDICIONES["_actos"] = {**k, "ramas": {**k["ramas"], "actos": True}}
-    a, b = X.vivir("corto", "_actos", 3, C), X.vivir_nucleo("corto", "_actos", 3, C)
+    a, b = X.vivir("corto", cond, 3, C), X.vivir_nucleo("corto", cond, 3, C)
     for r in (a, b):
         for k in ("segundos", "motor", "codigo"):
             r.pop(k, None)
@@ -118,7 +113,7 @@ def test_iguales_en_el_nucleo(criterios, base):
 
 def test_pide_el_marco_por_rama(criterios):
     X, C = criterios
-    X.CONDICIONES["_sin"] = {**X.CONDICIONES["_actos"], "marco_rama": False}
+    X.CONDICIONES["_sin"] = {**X.CONDICIONES["v08"], "marco_rama": False}
     with pytest.raises(ValueError, match="actos"):
         X.vivir("corto", "_sin", 3, C)
 
@@ -209,8 +204,8 @@ def test_la_duda_vence():
 def test_tanteo_igual_en_el_nucleo(criterios):
     _nucleo()
     X, C = criterios
-    import exp_actos as E
-    X.CONDICIONES["_t"], bajo = E.brazo("hr_tantea"), C["desafios"]["bajo"]
+    k, bajo = X.CONDICIONES["hr_todo"], C["desafios"]["bajo"]
+    X.CONDICIONES["_t"] = {**k, "ramas": {**k["ramas"], "tantea": True}}
     C["desafios"].update(p={**bajo, "pasos": 12_000}, q={**bajo, "pasos": 800, "actos": [2, 1, 0]})
     C["guiones"]["corto"] = {"fases": ["p", "q"], "examen": 0}
     a, b = X.vivir("corto", "_t", 10, C), X.vivir_nucleo("corto", "_t", 10, C)

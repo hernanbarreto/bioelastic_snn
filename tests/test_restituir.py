@@ -4,11 +4,12 @@ import sys
 
 import numpy as np
 import pytest
+from bases import QUIETA
 
 from bioelastic.dendritas.restituir import Restitucion
 from bioelastic.dendritas.tope import ACOTADO
 from bioelastic.mundo import desafios as D
-from bioelastic.mundo.cerebro import DEFECTO_030, SUENO_DEFECTO
+from bioelastic.mundo.cerebro import SUENO_DEFECTO
 from bioelastic.mundo.pong import VERSIONES
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "experiments"))
@@ -36,7 +37,7 @@ def _pesos(r):
 
 
 def _red(versiones, semilla=3, juego="carro", pasos=2500, sueno=None, **kw):
-    versiones["r"] = dict(sueno={**SUENO_DEFECTO, "restituye": "todas", **(sueno or {})}, **{**DEFECTO_030, **kw})
+    versiones["r"] = dict(sueno={**SUENO_DEFECTO, "restituye": "todas", **(sueno or {})}, **{**QUIETA, "eta": 0.3, **kw})          # la tasa con que se midió la pieza
     ag, m = D.agente(semilla, "r"), D.MundoDesafios([{"juego": juego, "pasos": 90000}], semilla)
     _jugar(ag, m, pasos)
     return ag, m

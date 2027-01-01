@@ -8,11 +8,11 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from bases import QUIETA, SIN_RAMAS
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "experiments"))
 from bioelastic.mundo import acrobot, atrapar, carro, juegos, montana, nucleo, pong  # noqa: E402
-from bioelastic.mundo.cerebro import DEFECTO_030, DEFECTO_040  # noqa: E402
 
 try:
     nucleo.verificar()
@@ -70,9 +70,9 @@ def test_cada_mundo_con_el_default(mundo):
         assert [list(e) for e in m.episodios] == [list(e) for e in r["episodios"]] and r["gasto"] == m.gasto
 
 
-@pytest.mark.parametrize("mundo, semilla, seguro, base", (("pong", 7, True, DEFECTO_030), ("carro", 3, False, {})))
+@pytest.mark.parametrize("mundo, semilla, seguro, base", (("pong", 7, True, {**QUIETA, "eta": 0.3}), ("carro", 3, False, {})))
 def test_dormir(mundo, semilla, seguro, base):
-    # con el default 0.4.0, Pong no llega a dormir en una vida tan corta
+    # con la exploración, Pong no llega a dormir en una vida tan corta
     red, _, r = _comparar(mundo, semilla, 5000, {**base, "sueno": {**_sueno(), "seguro": seguro}})
     assert red.cuenta["repasos"] > 0 and r["sueno"]["repasos"] == red.cuenta["repasos"]
 
@@ -92,7 +92,7 @@ PIEZAS = {
     "ramas_ver_directa": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True}, "sueno": None},
     **{f"ramas_ver_{o}": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "orden": o}, "sueno": None} for o in ("mano", "azar")},
     "ramas_ver_contrasta": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True}, "sueno": None},
-    "ramas_contrasta_sobre_04": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True}, "sueno": None,
+    "ramas_contrasta_suelta": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True}, "sueno": None,
                                  "explorar": 1000.0, "silencio": True, "sustento": True, "retro": 0.0, "eta": 0.1, "soltar": 0.01},
     "ramas_vuelve": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True, "vuelve": True}, "sueno": None},
     "ramas_mejora": {"suficiencia": True, "ramas": {"maximo": 8, "reconoce": "ver", "practica": True, "directa": True, "contrasta": True, "vuelve": True, "mejora": True}, "sueno": None},
@@ -177,7 +177,7 @@ def test_explorar_azar(monkeypatch):
 def test_corteza_profunda():
     if "profundidad" not in nucleo._DEFECTO:
         pytest.skip("cerebro.py sin profundidad")
-    _comparar("carro", 9, 2500, {**DEFECTO_040, "profundidad": {"siguiente": 0.3, "olvido": 1e-4, "azar": 0.5}, "ocultas": (20, 20, 20)})     # sin ramas
+    _comparar("carro", 9, 2500, {**SIN_RAMAS, "profundidad": {"siguiente": 0.3, "olvido": 1e-4, "azar": 0.5}, "ocultas": (20, 20, 20)})     # sin ramas
 
 
 def test_buscar_en_dos_dimensiones():
@@ -264,8 +264,9 @@ def test_una_vida_de_desafios(monkeypatch):
     for d in C["desafios"].values():
         if "tope" in d:
             d["tope"], d["quedarse"] = 2500, 500
-    cond = next(c for c in ("suf_acc_rec_pra", "suf_acc_rec", "suf_acc") if c in X.CONDICIONES)
-    _iguales(X.vivir("corta", cond, 5, C), X.vivir_nucleo("corta", cond, 5, C))
+    monkeypatch.setitem(X.CONDICIONES, "_accion", dict(suficiencia=True, ramas=dict(maximo=8, donde="accion", reconoce="previo", practica=True)))
+    for cond in ("_accion", "v08"):
+        _iguales(X.vivir("corta", cond, 5, C), X.vivir_nucleo("corta", cond, 5, C))
 
 
 def test_una_vida_de_w4(monkeypatch):
@@ -297,9 +298,8 @@ def test_una_cadena_de_llegadas():
     for d in C["desafios"].values():
         if "tope" in d:
             d["tope"], d["quedarse"] = 1200, min(d.get("quedarse", 0), 300)
-    cond = next(iter(C["condiciones"])) if "condiciones" in C else "default"
     ojo = next(iter(C["llegadas"]))
-    _iguales(T.una(cond, ojo, 3, C), T.una_nucleo(cond, ojo, 3, C))
+    _iguales(T.una("v08", ojo, 3, C), T.una_nucleo("v08", ojo, 3, C))
 
 
 def test_copiar_un_hipocampo_conserva_sus_episodios():

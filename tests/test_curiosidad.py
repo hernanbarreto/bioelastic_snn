@@ -5,19 +5,20 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+from bases import QUIETA
 
 RAIZ = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "experiments"))
 
-from bioelastic.mundo.cerebro import DEFECTO_030, CerebroTasas  # noqa: E402
+from bioelastic.mundo.cerebro import CerebroTasas  # noqa: E402
 from bioelastic.mundo.genoma import Genoma  # noqa: E402
 
 G = Genoma.defecto().valores()
 
 
 def cerebro(n=6, acciones=3, sueno=None, **kw):
-    """Sin sueño ni lo que trajo la 0.4.0: así se midieron estas piezas, y la predicción larga no se combina con él."""
-    return CerebroTasas(n, acciones, G, np.random.default_rng(0), semilla=3, sueno=sueno, **{**DEFECTO_030, **kw})
+    """Sin sueño ni exploración: la predicción larga no se combina con él, ni la novedad con ella."""
+    return CerebroTasas(n, acciones, G, np.random.default_rng(0), semilla=3, sueno=sueno, **{**QUIETA, **kw})
 
 
 def test_por_defecto_sin_las_piezas_nuevas():
@@ -105,7 +106,7 @@ def _vivir(c, simbolos, entradas):
 def test_prospectiva_aprende_la_ocupacion_descontada(modos, eta):
     """Ciclo 0, 1, 2, 3 con el símbolo actual como entrada (el que llega en el paso siguiente): cada grupo
     prospectivo aprende la ocupación descontada exacta, (1 - g) g^j / (1 - g^4) para j = 0..3 desde el
-    símbolo actual. Con el default (modos 0.3, tasa 0.3) y sin modos con la tasa 0.1."""
+    símbolo actual. Con modos 0.3 y tasa 0.3, y sin modos con la tasa 0.1."""
     c = cerebro(n=4, prospectiva=(0.8, 0.95), compuerta="siempre", modos=modos, eta=eta)
     T = 8000
     sim = np.arange(T) % 4
@@ -133,33 +134,3 @@ def test_prospectiva_sin_transicion_valida_no_aprende_el_grupo():
         c.resultado(k % 4, False, 0.0, E=0.5)
         c.percibir(np.eye(4)[k % 4], None)
     assert c.cuenta["eventos_prospectivos"] == 0
-
-
-def test_sonda_recupera_un_objetivo_lineal():
-    from exp_curiosidad import sonda
-    rng = np.random.default_rng(0)
-    H = rng.standard_normal((2000, 8))
-    X = rng.standard_normal((2000, 3))
-    y = H @ rng.standard_normal(8) + 0.01 * rng.standard_normal(2000)
-    r = sonda(H, X, y)
-    assert r["ocultas"] > 0.99 and r["entrada"] < 0.05 and r["ambas"] > 0.99
-
-
-def _w4(ok=True, ant=(-0.01, 0.01), causa=None):
-    return {"no_empeora_w4": ok, "vida": {"ic95": [-10.0, 10.0]}, "anticipacion": {"ic95": list(ant)},
-            "causa_perdida_de_vida": causa, "anticipacion_no_inferior": ant[0] > -0.03}
-
-
-@pytest.mark.parametrize("comp,w4,juicio,deuda", [
-    ({"montana": ("gana", "final")}, _w4(), "inducida", False),
-    ({"montana": ("gana", "final"), "pong8_vida": ("gana", "tasa_final")}, _w4(), "general", False),
-    ({"montana": ("gana", "final")}, _w4(ant=(0.01, 0.02)), "general", False),
-    ({"montana": ("gana", "final"), "breakout": ("pierde", "spikes")}, _w4(), "empeora", True),
-    ({"montana": ("gana", "final"), "breakout": ("pierde", "final")}, _w4(), "empeora", False),
-    ({"montana": ("gana", "final")}, _w4(False, causa="costo_de_energia"), "empeora", True),
-    ({"montana": ("gana", "final")}, _w4(False, causa="aprende_peor"), "empeora", False),
-    ({"montana": ("empata", None)}, _w4(), "sin efecto", False)])
-def test_juicio_de_la_enmienda_4(comp, w4, juicio, deuda):
-    from exp_curiosidad import juzgar
-    r = juzgar({k: {"veredicto": v, "decide": d} for k, (v, d) in comp.items()}, w4)
-    assert r["juicio"] == juicio and r["deuda_de_energia"] is deuda

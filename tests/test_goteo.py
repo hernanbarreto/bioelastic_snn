@@ -1,9 +1,10 @@
 """Repasar sin dormir (candidata; CerebroTasas(sueno={..., "goteo": True})): la misma alarma del olvido, sin bloque."""
 import numpy as np
 import pytest
+from bases import QUIETA
 
 from bioelastic.mundo import desafios as D
-from bioelastic.mundo.cerebro import DEFECTO_030, SUENO_DEFECTO
+from bioelastic.mundo.cerebro import SUENO_DEFECTO
 from bioelastic.mundo.pong import VERSIONES
 
 GOTA = {**SUENO_DEFECTO, "goteo": True}
@@ -18,7 +19,7 @@ def versiones():
 
 
 def _red(versiones, sueno, semilla=4, **kw):
-    versiones["r"] = dict(DEFECTO_030, sueno=sueno, **kw)
+    versiones["r"] = dict(QUIETA, sueno=sueno, **kw)
     return D.agente(semilla, "r"), D.MundoDesafios([{"juego": "pong", "pasos": 90000}], semilla)
 
 
@@ -124,6 +125,7 @@ def test_lo_que_el_hipocampo_no_cobraba(versiones):
     s, y = b.hip_sin_cobrar["spk_giro"], b.hip_sin_cobrar["syn_guardar"]
     assert s == round(b.k_spk * 16) * b.cuenta["eventos"] and 17 * b.hip.guardados <= y <= 40 * b.hip.guardados
     assert b.cuenta["spk_aprender"] - a.cuenta["spk_aprender"] == s and b.cuenta["syn_red"] - a.cuenta["syn_red"] == y
+    versiones["sin_sueno"] = {**QUIETA, "sueno": None}
     assert D.agente(0, "sin_sueno").red.hip_sin_cobrar["spk_giro"] == 0
 
 

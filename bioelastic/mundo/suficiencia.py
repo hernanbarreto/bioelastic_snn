@@ -15,6 +15,7 @@ dos cosas:
            migajas en cada paso (CartPole) leía un fallo cada tres pasos al llegar a un mundo que paga de a ratos.
 Ninguna de las dos mira cuánta energía hay: una red en deuda que no falla es suficiente, y una con la reserva llena que
 falla no lo es. El hambre se sacia actuando con lo que se sabe.
+Con el examen (abajo, llena=True) el nivel de energía dice cuándo probarse, porque probarse es un riesgo, y sigue sin decir si alcanza: eso lo dicen los fallos.
 
 Unidad de tiempo. Una oportunidad es el tiempo en que vivir cuesta lo mismo que fallar: u = (lo que cuesta un fallo) /
 (gasto por paso). Con eso la tasa de fallos no tiene unidades: 0.05 fallos por oportunidad quiere decir que fallar pesa el
@@ -36,15 +37,45 @@ Sin evidencia no se declara conforme (evidencia=True). Que lo que sabe alcanza l
 como un banco de imágenes, no puede saberlo, y una red en reposo no aprendía nada de lo nuevo. Si pasa sin energía el doble de lo que
 suele pasar entre dos consecuencias, deja de creer que alcanza y vuelve a aprender, en una rama aparte (ramas.py, sin_energia). Donde hay energía
 no cambia nada: la vida es bit a bit la misma. El doble es el mismo de la sequía.
+
+El examen (registro 6.44 a 6.48). La vara de arriba es casi no fallar: cierra solo por debajo de 0.02 fallos por oportunidad. Atrapar acierta 0.98 y falla
+unas diez veces más, casi siempre por el azar con que elige, así que nunca se daba por sabido ni se guardaba. La vida mientras aprende se parte en bloques de
+10 fallos (la razón), y el nivel de un bloque son sus fallos por oportunidad. Un bloque que no baja el mejor nivel anterior, sin vivir a pérdida, dice que
+dejó de mejorar.
+  examina    se examina: hace siempre lo que prefiere, sin azar. Si así falla mucho menos que en su último bloque (evidencia 20 a 1, practica.py), los fallos
+             eran del azar y no de lo que sabe: se da por sabida, y en reposo sigue eligiendo lo que prefiere. Si no lo demuestra en las oportunidades de ese
+             bloque, o apenas ya no puede, sigue aprendiendo y espera el doble de bloques para volver a probar;
+  llena      se examina solo con la reserva llena: probarse es un riesgo, y se toma cuando no falta nada;
+  descansa   la que aprobó no practica mientras no falle. Practicar es con azar, en una copia, y ahí volvía a caerse;
+  mejorando  se examina aunque todavía mejore. La que falla cada vez menos nunca deja de mejorar, y seguía con azar toda la vida;
+  ya         se examina sin esperar los 10 fallos del bloque, cuando en el de ahora ya falla mucho menos que en el anterior;
+  vara       si todavía mejora, fallar mucho menos que en su último bloque no alcanza para aprobar: recién empieza, y ese bloque era malo. Se daba por sabida
+             sin haber dominado el juego y dejaba de aprender. Ahí aprueba solo si junta, sin azar, lo que pide la vara de siempre;
+  cierra     juntar eso durante el examen es aprobar: queda sin azar, y no como la que cerró jugando con azar.
 """
 from __future__ import annotations
 
 import math
 
+from .practica import evidencia
+
 
 class Suficiencia:
     def __init__(self, tasa: float = 0.05, razon: float = 10.0, alfa: float = 0.05, sequia: float = 2.0,
-                 tau_gasto: float = 1000.0, alerta: bool = False, evidencia: bool = False):
+                 tau_gasto: float = 1000.0, alerta: bool = False, evidencia: bool = False,
+                 examina: bool = False, llena: bool = False, descansa: bool = False, mejorando: bool = False, ya: bool = False, cierra: bool = False,
+                 vara: bool = False):
+        self.vara, self.temprano = bool(vara), False
+        self.cierra = bool(cierra)
+        self.descansa = bool(descansa)
+        self.mejorando, self.ya = bool(mejorando), bool(ya)
+        self.llena = bool(llena)
+        self.examina, self.serena = bool(examina), False     # serena: pasó el examen, y en reposo hace lo que prefiere
+        self.razon = float(razon)
+        self.piso_nivel = tasa / razon
+        self.nivel = self.piso_nivel            # los fallos por oportunidad que se espera de la rama abierta cuando sabe
+        self.lleva = 0                          # fallos desde que cerró: las ocasiones que hubo de una falsa alarma
+        self.empezar()
         self.evidencia = bool(evidencia)
         self.hace = 0               # pasos desde la última consecuencia: un cobro o un golpe
         self.intervalo = 0.0        # lo que suele pasar entre dos: la media de las últimas
@@ -63,6 +94,7 @@ class Suficiencia:
         self.cerrada = False
         self.fallo = False
         self.ingreso = 0.0          # lo que el mundo dio o quitó en este paso, sin lo que la red gastó
+        self.tope = 0.0             # la reserva llena
         self.t = 0
         self.fallos = 0
         self.cambios: list[tuple[int, bool]] = []        # (paso, queda cerrada)
@@ -78,13 +110,67 @@ class Suficiencia:
         self.hace += 1
         return self.hace > self.sequia * self.intervalo
 
+    def empezar(self) -> None:
+        """Otra rama o una que vuelve a aprender: su nivel, desde cero."""
+        self.b_k, self.b_n, self.b_E = 0, 0.0, None          # el bloque de ahora: fallos, oportunidades y la energía antes del fallo con que empezó
+        self.mejor: float | None = None                      # el mejor nivel
+        self.lleva = 0
+        self.quieto = False                                  # dejó de mejorar
+        self.examen = self.serena = False                    # está haciendo siempre lo que prefiere, a prueba
+        self.x_k, self.x_n, self.ref_n = 0, 0.0, 0.0         # sus fallos y oportunidades, y las del bloque contra el que se compara
+        self.ult_n = 0.0                                     # las oportunidades del último bloque entero
+        self.falta, self.espera = 0, 1                       # bloques hasta el próximo examen, y cuántos esperará si no lo pasa
+        self.es_mejor = False                                # en este paso terminó el mejor bloque
+
+    def _bloque(self, u: float, dE: float, E: float) -> None:
+        """Mientras aprende: el nivel de cada bloque de fallos."""
+        if self.examen:                 # lo que pasa sin azar no es de ningún bloque
+            self.x_n, self.x_k = self.x_n + u, self.x_k + int(self.fallo)
+            return
+        self.b_n += u
+        if not self.fallo:
+            if self.ya and self.falta <= 0 and self.ult_n > 0 and E >= 0.99 * self.tope and evidencia(int(self.razon), self.ult_n, self.b_k, self.b_n) >= math.log(20.0):
+                self.examen, self.x_k, self.x_n, self.ref_n = True, 0, 0.0, self.ult_n
+                self.temprano = self.vara and not self.quieto
+            return
+        antes = E - dE
+        if self.b_E is None:
+            self.b_E, self.b_n = antes, 0.0
+            return
+        self.b_k += 1
+        if self.b_k < self.razon:
+            return
+        nivel, n = max(self.piso_nivel, self.b_k / max(self.b_n, 1e-9)), self.b_n
+        vive = antes >= self.b_E or antes >= 0.99 * self.tope
+        mejora = self.mejor is None or nivel < self.mejor
+        self.b_k, self.b_n, self.b_E = 0, 0.0, antes
+        if vive and mejora:
+            self.mejor, self.es_mejor = nivel, True
+        self.quieto = self.quieto or (vive and not mejora)
+        self.ult_n = n
+        if self.examina and (self.quieto or self.mejorando) and (antes >= 0.99 * self.tope if self.llena else vive):
+            self.falta -= 1
+            if self.falta < 0:
+                self.examen, self.x_k, self.x_n, self.ref_n = True, 0, 0.0, n
+                self.temprano = self.vara and not self.quieto
+
+    def _aprobo(self) -> bool:
+        """Durante el examen: ¿ya demostró que sin azar falla mucho menos?"""
+        if not self.temprano and evidencia(int(self.razon), self.ref_n, self.x_k, self.x_n) >= math.log(20.0):
+            return True
+        if (not self.temprano and self.x_n >= self.ref_n) or evidencia(int(self.razon), self.ref_n, self.x_k, self.ref_n) < math.log(20.0):       # ya no puede pasar
+            self.examen, self.falta, self.espera = False, self.espera, 2 * self.espera
+            self.b_k, self.b_n, self.b_E, self.ult_n = 0, 0.0, None, 0.0
+        return False
+
     def poner(self, cerrada: bool) -> None:
         self.cerrada, self.fallo, self.A, self.M = bool(cerrada), False, 0.0, 0.0
         self.cambios.append((self.t, self.cerrada))
 
-    def paso(self, dE: float, gasto: float, sorpresa: bool = False) -> bool:
+    def paso(self, dE: float, gasto: float, sorpresa: bool = False, E: float = 0.0) -> bool:
         """Un paso de vida. Devuelve si lo que sabe alcanza."""
         self.t += 1
+        self.es_mejor = False
         self.gasto += max(self.a_g, 1.0 / self.t) * (gasto - self.gasto)
         ingreso = self.ingreso = dE + gasto
         tol = 0.01 * gasto          # redondeo, no un umbral: los premios y los golpes son mucho mayores
@@ -107,19 +193,32 @@ class Suficiencia:
         if self.fallo:
             self.fallos += 1
             self.costo = pierde if self.costo == 0 else self.costo + 0.1 * (pierde - self.costo)
+        self.tope = max(self.tope, E)
         if self.premio <= 0:        # nunca cobró: no sabe nada
             return False
+        u = 1.0 / self.oportunidad
         x = (self.golpe if self.fallo else 0.0) - self.pend / self.oportunidad
+        h = self.h
+        if self.cerrada and self.nivel > self.piso_nivel:
+            self.lleva += int(self.fallo)
+            x, h = (self.golpe if self.fallo else 0.0) - self.nivel * (self.razon - 1.0) * u, self.h + math.log1p(self.lleva)
+        aprobo = False
+        if not self.cerrada and self.examina:
+            self._bloque(u, dE, E)
+            aprobo = self.examen and self._aprobo()
         if self.cerrada:
             if self.alerta and sorpresa:
                 self.A = max(self.A, 0.5 * self.h)
             self.A = max(0.0, self.A + x)
-            if self.A >= self.h:
+            if self.A >= h:
                 self.cerrada, self.M = False, 0.0
                 self.cambios.append((self.t, False))
         else:
             self.M = min(0.0, self.M + x)
-            if self.M <= -self.h:
-                self.cerrada, self.A = True, 0.0
+            if self.M <= -self.h or aprobo:
+                aprobo = aprobo or (self.cierra and self.examen)
+                self.nivel = max(self.piso_nivel, self.x_k / self.x_n) if aprobo else self.piso_nivel
+                self.serena, self.examen = aprobo, False
+                self.cerrada, self.A, self.lleva = True, 0.0, 0
                 self.cambios.append((self.t, True))
         return self.cerrada

@@ -1,16 +1,17 @@
 """El valor de lo desconocido: un segundo crítico sin premio que nace en 1 (bioelastic/mundo/cerebro.py)."""
 import numpy as np
 import pytest
+from bases import QUIETA
 
-from bioelastic.mundo.cerebro import DEFECTO_030, CerebroTasas
+from bioelastic.mundo.cerebro import CerebroTasas
 from bioelastic.mundo.genoma import Genoma
 
 G = Genoma.defecto().valores()
 
 
 def cerebro(n=6, **kw):
-    """Sobre el default 0.3.0, sin exploración: cada test enciende la pieza que mira."""
-    return CerebroTasas(n, 3, G, np.random.default_rng(0), semilla=3, **{**DEFECTO_030, **kw})
+    """Sin ramas ni exploración: cada test enciende la pieza que mira."""
+    return CerebroTasas(n, 3, G, np.random.default_rng(0), semilla=3, **{**QUIETA, **kw})
 
 
 def linea(i, n=6):

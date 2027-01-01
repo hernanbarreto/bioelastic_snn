@@ -1,0 +1,18 @@
+{
+ "experimento": "Por qué más vidas de Pong terminan en deuda de energía cuando la dificultad sube (registro 6.48)",
+ "cuando": "2027-01-01, después de leer la energía final de las 200 vidas de Pong de la confirmación y antes de mirar qué pasa dentro de ellas",
+ "semillas": "518750 a 518949, las 200 ya leídas. Es diagnóstico: no cambia la confirmación ni la reemplaza. Se corren todas y no solo las peores: elegidas por malas, cualquier cambio parece curarlas",
+ "vida": "la misma de la confirmación: 150 000 pasos, la dificultad sube desde el paso 50 000",
+ "se_anota": "cada 1 000 pasos: golpes, errores, energía, nivel, y en cuántos pasos aprende, se examina, está en reposo con azar, en reposo sin azar, practica en una copia o está a prueba",
+ "hipotesis": {
+  "dormida": "se da por sabida, en reposo y sin azar, y no aprende mientras el juego se pone más difícil. Predice: en la rampa los errores de más ocurren en reposo, y las vidas en deuda pasan en reposo más tiempo que las otras",
+  "trampa": "en deuda no puede examinarse, porque el examen pide la reserva llena, y mientras tanto sigue con azar y falla más. Predice: los errores de más ocurren mientras aprende y ya en deuda, sin exámenes; examinarse sin la reserva llena lo cura"
+ },
+ "piezas": "la 0.8.0 sin cada una: descansa, reparte_sabe, llena, cierra, vara; y con pobre (se examina también en deuda si en el bloque falló menos que en todos los de antes)",
+ "medidas": {
+  "energia": "energía final, y cuántas vidas terminan por debajo de −5 y de −20",
+  "lo_que_importa": "en la rampa (desde el paso 50 000): golpes sobre golpes más errores, y nivel final"
+ },
+ "cura": "una pieza es la causa si sin ella la energía final sube de forma demostrada contra la 0.8.0 (97.5 %, pares por semilla) y no queda por debajo de la 0.7.0 de forma demostrada, sin perder aciertos en la rampa ni las vidas que terminan sin fallar con dificultad fija",
+ "despues": "lo que se elija se mide de nuevo con semillas nuevas antes de entrar"
+}

@@ -1,0 +1,135 @@
+{
+ "experimento": "Examinarse con la reserva llena antes de darse por sabida, sobre la red de version07 (hr_todo)",
+ "cuando": "2026-12-29, antes de correr ninguna de estas semillas",
+ "pieza": "suficiencia: examina y llena (bioelastic/mundo/suficiencia.py). Cuando deja de mejorar y tiene la reserva llena, juega sin azar. Si así falla mucho menos que en su último bloque de 10 fallos (evidencia 20 a 1), se da por sabida y en reposo sigue eligiendo lo que prefiere. Si no, o apenas ya no puede demostrarlo, sigue aprendiendo y espera el doble de bloques",
+ "brazos": {
+  "base": "hr_todo",
+  "EL": "hr_todo con la pieza",
+  "QELD": "hr_todo con la pieza, y además repartir el azar cuando no aprende (reparte_sabe) y que la rama que aprobó el examen no practique mientras no falle (suficiencia: descansa)"
+ },
+ "de_donde": "diseño con semillas ya leídas, registro 6.44. Se eligió entre unas ocho formas: la confirmación vale sola",
+ "w4": {
+  "semillas": [
+   310000,
+   316000
+  ],
+  "por_que_6000": "igual que el escalón 2: 0.90 de probabilidad de demostrar un daño de un punto",
+  "pasa": "las tres: las muertes no son más de forma demostrada y el lado malo del intervalo no pasa de 1 punto; la vida no muestra pérdida demostrada; las muertes antes de los 10 000 pasos no son más de forma demostrada",
+  "duda": "si no muere más de forma demostrada pero el intervalo pasa de 1 punto, 6 000 pares más, 320000 a 325999, una sola vez, y decide el conjunto",
+  "no_se_mira": "hasta que estén los 6 000",
+  "primero": "si no pasa, no entra y los otros mundos no se corren"
+ },
+ "mundos": {
+  "vuelta": [
+   316000,
+   316200
+  ],
+  "buscar": [
+   316200,
+   316300
+  ],
+  "atrapar": [
+   316300,
+   316400
+  ],
+  "carro": [
+   316400,
+   316600
+  ],
+  "secuencia": [
+   316600,
+   316800
+  ],
+  "familia": [
+   316800,
+   317000
+  ],
+  "familia_muda": [
+   317000,
+   317200
+  ],
+  "esquivar": [
+   317200,
+   317300
+  ],
+  "pong": [
+   317300,
+   317400
+  ],
+  "acrobot": [
+   317400,
+   317600
+  ],
+  "montana": [
+   317600,
+   317700
+  ],
+  "montana_lenta": [
+   317700,
+   317740
+  ],
+  "calle": [
+   317740,
+   317840
+  ],
+  "quietud": [
+   317840,
+   317880
+  ],
+  "quietud_carro": [
+   317880,
+   317920
+  ],
+  "elegir": [
+   317920,
+   318020
+  ]
+ },
+ "decide": "regla 13, el balance de la vida entera contra hr_todo, IC del 97.5 %. Daño, regla 9: pérdida demostrada de 10 % o más, o que la parte que falla crezca la mitad. Lo menor se informa y se pesa",
+ "principales": {
+  "olvido": "en vuelta (la familia del espejo y otra vez Atrapar, con la red viva): volver_40, y al lado volver_10, primera_40 y lo que sabe de cada juego al cerrar la tercera fase",
+  "se_da_por_sabido": "atrapar.sostiene y buscar.acierto_final",
+  "carro": "cuántas vidas terminan sin caerse. En diseño no estaba demostrado"
+ },
+ "se_cuidan": [
+  "lo que sabe del espejo de Atrapar al final (examen_espejo, en vuelta): en diseño baja sin demostrarse. Si sube Atrapar y baja su espejo, se dice que cambia uno por otro, y no que olvida menos",
+  "lo que sabe de cada juego al final, por separado, sobre todo CartPole en las dos familias y en la secuencia: en diseño baja sin demostrarse",
+  "secuencia: pasos en dominar los cinco y visitas",
+  "carro.domina y retorno",
+  "pong.nivel",
+  "familia_muda: pasos en dominar los tres",
+  "elegir: estorba última contra recién nacida, los tres juegos",
+  "ramas guardadas y borradas por vida"
+ ],
+ "se_informa": "el décimo peor y cuántas vidas no dominan o quedan trabadas, además de la media",
+ "miradas": "una. Cada mundo se lee completo; ninguna semilla se agrega después, salvo la duda de W4",
+ "diseno_sobre_version07": "semillas ya leídas, ± al 97.5 %. W4, 600: mueren 10 contra 14; las piezas de version07 no existen ahí, y las vidas son las de la 0.6.0. Familia del espejo, 40, examen congelado: Atrapar 0.749 contra 0.455 (+0.294 ± 0.15), su espejo 0.810 contra 0.946, sin demostrar, y guarda 2.95 ramas contra 1.8. Atrapar solo, 40: termina sin fallos 15 % contra 0",
+ "enmienda_1": {
+  "cuando": "2026-12-29, con W4 de base y EL corriendo y sin haber leído ninguna de estas vidas, y antes de correr ninguna de QELD. Nada de lo escrito antes cambia para EL",
+  "que": "se suma el brazo QELD, con las mismas semillas, en W4 y en todos los mundos",
+  "de_donde": "diseño sobre la 0.6.0, semillas ya leídas, ± al 97.5 %. CartPole, 40: terminan sin caerse 5 %, con examen 17.5 %, con examen y repartir 45 %, con las tres 55 %. W4, 600: mueren 12 contra 14. Atrapar, 40: terminan sin fallos 32.5 % contra 0. Acrobot, 40: pierde retorno, −3.9 ± 1.4 pasos, por repartir; vidas trabadas 3 y 3; descansar no cambia ninguna vida ahí",
+  "medida_principal": "carro.sostiene: cuántas vidas de CartPole terminan sin caerse",
+  "comparaciones": [
+   [
+    "EL",
+    "base"
+   ],
+   [
+    "QELD",
+    "base"
+   ],
+   [
+    "QELD",
+    "EL"
+   ]
+  ],
+  "intervalo": "son tres comparaciones. Una ganancia se llama demostrada con el intervalo de 1 − 0.025/3, 99.17 %. Los daños se miran con el del 97.5 %, que los encuentra antes: el ajuste no puede servir para no ver un daño",
+  "w4": "decide primero y para cada brazo por separado contra base, con las tres condiciones ya escritas y el 97.5 %. Si QELD no pasa y EL sí, sigue EL. Si no pasa ninguno, no se corren los otros mundos. Un brazo que no pasa no se corre en los otros mundos",
+  "que_entra": "QELD si pasa W4, gana en carro.sostiene contra base y contra EL, y el balance de la regla 13 contra base es a favor. Si no gana contra EL, entra a lo sumo EL. EL por lo ya escrito",
+  "tambien_se_mide": "en acrobot, montana y montana_lenta: primera, el paso en que logra el juego por primera vez; retorno, el largo del camino final; y en acrobot, trabadas, las vidas con retorno peor que −130",
+  "descansar": "resuelto un problema, tiene que poder buscar una manera más eficiente. Si QELD deja más vidas trabadas que EL en acrobot de forma demostrada, descansar no entra así: el descanso tendría que terminar cuando aparece una razón. Se informa siempre el largo del camino final",
+  "olvido": "si en vuelta sube Atrapar y baja su espejo de forma demostrada, no se escribe que olvida menos",
+  "identidad": "el código de QELD está en agent/memoria07b. Base y EL dan ahí las mismas vidas: 80 de 80 en W4 y 20 de 20 en la familia del espejo y Atrapar, comparadas sin mirar sus medidas"
+ },
+ "resultado_w4": "leída el 2026-12-29 con las 18 000 vidas completas. Pasan los dos brazos. Mueren 178 de 6 000 (base), 137 (EL) y 164 (QELD). EL menos base: −0.68 puntos [−1.32, −0.05] al 97.5 %, que no llega al 99.17 % pedido para llamarla ganancia; vida +84 pasos [5, 164]; antes de los 10 000 pasos, 15 contra 21. QELD menos base: −0.23 puntos [−0.90, 0.43]; vida +47 [−36, 129]; 18 contra 21. QELD menos EL: +0.45 puntos [−0.17, 1.07]. Siguen los dos a los otros mundos"
+}

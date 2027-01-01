@@ -10,10 +10,11 @@ import time
 
 import numpy as np
 import pytest
+from bases import SIN_RAMAS
 
 from bioelastic.mundo import Agente, Genoma, Mundo, config
 from bioelastic.mundo.agente import indices_sentidos, n_entrada
-from bioelastic.mundo.cerebro import COMPUERTAS, DEFECTO_040, PLASTICIDADES, CerebroTasas
+from bioelastic.mundo.cerebro import COMPUERTAS, PLASTICIDADES, CerebroTasas
 
 RAIZ = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(RAIZ / "experiments"))
@@ -26,7 +27,7 @@ G = Genoma.defecto().valores()
 
 def _c(compuerta="siempre", plasticidad="completa", **kw):
     """Las pruebas de cada compuerta: sin período crítico y sin la suficiencia, que también la cierra."""
-    kw = {**DEFECTO_040, "periodo_critico": 0, **kw}
+    kw = {**SIN_RAMAS, "periodo_critico": 0, **kw}
     return CerebroTasas(20, 6, G, np.random.default_rng(0), plasticidad=plasticidad, compuerta=compuerta,
                         ocultas=(8, 8), semilla=3, **kw)
 
@@ -290,43 +291,7 @@ def test_tabla_de_un_simbolo_ignora_el_anterior():
     np.testing.assert_array_equal(c.prediccion(0, 0, 2), c.prediccion(0, 3, 2))
 
 
-def test_regla_simetrica():
-    A = [{"vida": 10 + k, "murio": True} for k in range(10)]
-    B_ = [{"vida": 5 + k, "murio": True} for k in range(10)]
-    c = X.comparar(A, B_)
-    assert c["media"] == 5 and X.gana(c) and X.no_peor(c)
-    c = X.comparar(B_, A)
-    assert not X.gana(c) and not X.no_peor(c)
-
-
 # ---------------------------------------------------------------- necesidad 4: prueba de salida
-def test_no_inferioridad_con_margen_y_factor():
-    rng = np.random.default_rng(0)
-    B_ = [{"vida": 10_000 + 1000 * k, "murio": True} for k in range(40)]
-    A95 = [{"vida": 0.95 * r["vida"] + rng.normal(0, 50), "murio": True} for r in B_]
-    A80 = [{"vida": 0.80 * r["vida"], "murio": True} for r in B_]
-    assert X.no_inferior(X.comparar(A95, B_, factor=0.9))
-    assert not X.no_inferior(X.comparar(A80, B_, factor=0.9))
-    # el margen absoluto: una pérdida de 0.01 con poco ruido no es inferior con margen 0.03
-    P = [{"vida": 1, "murio": True, "pred_real_acierto": 0.6 + 0.001 * k} for k in range(40)]
-    Q = [{**p, "pred_real_acierto": p["pred_real_acierto"] - 0.01} for p in P]
-    cq = X.comparar(Q, P, "pred_real_acierto")
-    assert X.no_inferior(cq, 0.03) and not X.no_inferior(cq, 0.005) and not X.no_peor(cq)
-
-
-def test_estabilidad_de_la_actividad():
-    ok = {"serie_actividad": [[1000, 400.0, 0.0], [2000, 450.0, 0.05], [3000, 500.0, 0.2]]}
-    e = X.estabilidad(ok)
-    assert e["estable"] and abs(e["razon_max"] - 1.25) < 1e-9 and e["saturadas_ultima"] == 0.2
-    torpor = {"serie_actividad": [[1000, 400.0, 0.0], [2000, 150.0, 0.0]]}
-    assert not X.estabilidad(torpor)["actividad"]
-    saturada = {"serie_actividad": [[1000, 400.0, 0.0], [2000, 420.0, 0.3]]}
-    s = X.estabilidad(saturada)
-    assert s["actividad"] and not s["saturacion"] and not s["estable"]
-    assert X.estabilidad({"serie_actividad": []}) is None
-    assert X.estabilidad({"serie_actividad": [[1000, 6.0, None]]})["estable"]     # aprendiz mínimo
-
-
 def test_serie_de_actividad_y_reservorio_con_g2():
     d = {**X.diseno(), "horizonte": 2000, "crianza": {"pasos": 300, "E_cria": 0.9, "racion_max": 0.01}}
     assert X.CONDICIONES["d_g2"] == ("reservorio", "alostatica_sorpresa")
@@ -374,18 +339,3 @@ def test_periodo_critico_abre_del_todo_y_despues_actua_la_compuerta():
     f = X.fabrica("pc", 0, {**X.diseno(), "theta": 0.7}, 3)
     from bioelastic.mundo.agente import n_entrada as _n
     assert f(_n(3), 7, G, np.random.default_rng(0)).periodo_critico == X.diseno()["crianza"]["pasos"]
-
-
-def test_reaprendizaje_y_mediana_km():
-    # 300 aciertos, cambio en t 301, 200 errores, después aciertos otra vez
-    serie = [(t, 1) for t in range(1, 301)] + [(t, 0) for t in range(301, 501)] + [(t, 1) for t in range(501, 1001)]
-    r = X.reaprendizaje(serie, [300], 1000, ventana=100, fraccion=0.9)
-    assert len(r) == 1 and r[0]["previo"] == 1.0 and r[0]["caida"] == 0.0
-    # la media de 100 vuelve a 0.9 cuando hay 90 aciertos después de los 200 errores
-    assert r[0]["predicciones"] == 290 and r[0]["pasos"] == 290
-    assert X.reaprendizaje(serie, [50], 1000, ventana=100) == []          # sin 100 previas
-    cens = X.reaprendizaje(serie, [300, 450], 1000, ventana=100, fraccion=0.9)
-    assert cens[0]["pasos"] is None and cens[0]["hasta"] == 450
-    assert X.mediana_km([10, 20, 30, 40], [True, True, True, True]) == 20.0
-    assert X.mediana_km([10, 20, 30, 40], [True, False, False, False]) is None
-    assert X.mediana_km([5, 10, 15], [False, True, True]) == 10.0          # S(10) = 1/2

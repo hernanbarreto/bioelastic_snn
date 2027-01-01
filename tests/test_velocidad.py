@@ -5,8 +5,9 @@ import copy
 
 import numpy as np
 import pytest
+from bases import SIN_RAMAS
 
-from bioelastic.mundo.cerebro import DEFECTO_040, CerebroTasas
+from bioelastic.mundo.cerebro import CerebroTasas
 from bioelastic.mundo.genoma import Genoma
 from bioelastic.mundo.pong import VERSIONES, AgentePong, ConfigPong, jugar
 from bioelastic.mundo.repaso_despierto import MemoriaReciente, Transicion
@@ -33,15 +34,15 @@ def _cerebro(genes=None, **kw):
 
 
 def test_sin_disparo_el_repaso_no_cambia_la_vida():
-    """Con kappa infinito la red nunca repasa: la vida es la de la 0.4.0, paso por paso."""
-    _, r0 = _jugar(dict(DEFECTO_040))          # con esas piezas no hay ramas
+    """Con kappa infinito la red nunca repasa: la vida es la de la red sin ramas, paso por paso."""
+    _, r0 = _jugar(dict(SIN_RAMAS))          # con esas piezas no hay ramas
     ag, r1 = _jugar({"repaso": {"kappa": float("inf"), "largo": 16}})
     assert ag.memoria is not None and ag.red.cuenta["barridos"] == 0
     assert r0["eventos"] == r1["eventos"] and r0["spikes_por_paso"] == r1["spikes_por_paso"]
 
 
 def test_tercer_factor_nulo_no_cambia_la_vida():
-    _, r0 = _jugar(dict(DEFECTO_040))          # con esas piezas no hay ramas
+    _, r0 = _jugar(dict(SIN_RAMAS))          # con esas piezas no hay ramas
     ag, r1 = _jugar({"tercer_factor": 1e-30})
     assert ag.red.cuenta["eventos_tf"] > 0
     assert r0["eventos"] == r1["eventos"]

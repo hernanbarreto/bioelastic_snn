@@ -15,6 +15,12 @@ sirva para anticipar lo que ve, no espera nada de ellos y no compara.
 Es una prueba. Si con el acto nuevo ve lo que ese acto hacía siempre, nada había cambiado: todo vuelve a como estaba, y esa asignación tendrá que
 superar lo que la engañó. Mientras no se confirma, lo que se guarda en una rama es lo de antes.
 
+Con qué mapas anduvo (ramas.mapas=True; registro 6.46). La rama que sabía Atrapar se guardaba después de notar la inversión, con el mapa invertido, y al abrirla con el
+cuerpo derecho jugaba al revés, fallaba y se la descartaba. La misma rama anduvo con los dos. Así que cada una recuerda con cuáles: al abrirla sigue el que el
+cuerpo trae si es uno de ellos, y si no el último suyo. Los demás quedan de sospecha, y deciden los efectos, en pocos pasos.
+
+Al estrenar una rama (ramas.mide=True; registro 6.47) no hay un antes con qué comparar: no hereda sospechas, y cuánto se confunde por azar se mide de nuevo ahí.
+
 Tantear (tantea=True). A veces cambiaron y jugando no hay cómo saberlo: en Pong ve la pelota respecto de la paleta, y con los mandos invertidos la
 paleta queda contra un extremo y casi nada se mueve. Entonces prueba sus actos a propósito. Hacen falta las dos cosas: que lo que hace haya dejado de
 mover algo, y que lo que sabía haya dejado de alcanzar (suficiencia.py). Perder solo no es motivo, porque un juego más difícil también se pierde, y no
@@ -26,7 +32,7 @@ pasados otros tantos pasos sin alcanzar, ya está aprendiendo otra cosa. No vuel
 Mientras tantea no está haciendo lo que sabe: sus fallos no juzgan a la rama ni a la suficiencia, y el actor y el crítico no aprenden (cerebro.py).
 
 Límites. Sin tantear, en Pong ve la pelota respecto de la paleta, y con los mandos invertidos la paleta queda contra un extremo: casi nada se mueve, y jugando no
-hay cómo distinguir la inversión de otra cosa (diag_actos.py, sostener).
+hay cómo distinguir la inversión de otra cosa (registro 6.43).
 Si lo que cambia es lo que se premia y no lo
 que hacen los actos, no es asunto de esta pieza.
 """
@@ -60,6 +66,8 @@ class Actos:
         self.marca, self.tramo, self.tramos, self.k, self.contados = [0.0] * q, [0.0] * q, deque(), 0, 0
         self.prueba: list | None = None                     # cómo estaba, cuánto mejor se explica lo de después si nada cambió, cuál, y con cuánto
         self.W_antes: np.ndarray | None = None
+        self.limpia = False                                 # ver ramas.limpia
+        self.otros: list = []                               # las sospechas al abrir una rama: [mapa, cuánto mejor explica lo visto desde que abrió]
         self.tantea = bool(tantea)
         if tantea:
             self.marca, self.tramo = [0.0] * (q + 1), [0.0] * (q + 1)       # la última es la de que lo que hace no mueve nada
@@ -111,6 +119,8 @@ class Actos:
             self._aprende()
         if self.prueba is not None:
             return self._confirma(i)
+        if self.otros and self._sospecha(acto, i, peso, cada):
+            return True
         S = [self._explica(q) for q in range(len(self.otras))]
         if self.tantea:
             S.append((self.quieto, 0.0, 0))
@@ -206,7 +216,7 @@ class Actos:
             i = self.mapa.index(acto)
             j = self.otras[q][i]
             a, b = a + peso * (cada[j][0] - cada[i][0]), b + peso * (cada[j][1] - cada[j][0])
-            if a > mejor[0]:
+            if a > mejor[0] and (not self.limpia or b < log(VEINTE)):
                 mejor = (a, b, k + 1)
         return mejor
 
@@ -237,16 +247,17 @@ class Actos:
             if S[k][0] > S[q][0] + 1e-9:
                 q = k
         x, raro, n = S[q]
-        if x <= max(log(VEINTE * self.total), MARGEN * self.marca[q]) or raro >= log(VEINTE):
-            return False
         mapa = list(self.mapa)
         for b, j in enumerate(self.otras[q]):
             mapa[j] = self.mapa[b]
+        if x <= max(log(VEINTE * self.total), MARGEN * self.marca[q]) or raro >= log(VEINTE):
+            return False
         if self._sobra(mapa, n) > log(VEINTE):
             return False
         while len(self.ultimos) > n:                        # lo de antes del cambio ya no hace falta para comparar
             self._aprende()
         self.prueba, self.mapa, self.cambio = [self.mapa, 0.0, q, x], mapa, True
+        self.otros = []
         self._de_nuevo()
         return True
 
@@ -265,6 +276,34 @@ class Actos:
         if x < -alarma:
             self.prueba = None
         return False
+
+    def estrena(self) -> None:
+        """Lo que sigue es nuevo para ella: sin sospechas, y cuánto se confunde por azar, de nuevo."""
+        self.marca, self.contados, self.otros = [0.0] * len(self.marca), 0, []
+        self._de_nuevo()
+
+    def elige(self, suyos: list) -> None:
+        """Se abre una rama que anduvo con estos mapas. Si el que trae el cuerpo es uno, sigue; si no, el último suyo. Los otros quedan de sospecha."""
+        trae = list(self.mapa if self.prueba is None or self.prueba[1] < 0.0 else self.prueba[0])
+        self.mapa = trae if trae in suyos else list(suyos[-1])
+        self.otros = [[list(m), 0.0] for m in [*suyos, trae] if m != self.mapa]
+        self.prueba = self.tanteo = None
+        self.ultimos.clear()
+        self._de_nuevo()
+
+    def _sospecha(self, acto: int, i: int, peso: float, cada) -> bool:
+        """Recién abierta la rama hay pocas explicaciones, los mapas con que anduvo y el que el cuerpo traía, y lo que ya sabe dice qué tendría que pasar con cada
+        una. Se cambia a la primera que es veinte veces más probable, y se descarta la que es veinte veces menos."""
+        for o in self.otros:
+            o[1] += peso * (cada[o[0].index(acto)][0] - cada[i][0])
+        self.otros = [o for o in self.otros if o[1] >= -log(VEINTE)]
+        o = max(self.otros, key=lambda o: o[1], default=None)
+        if o is None or o[1] <= log(VEINTE):
+            return False
+        q = next(k for k, p in enumerate(self.otras) if all(o[0][j] == self.mapa[b] for b, j in enumerate(p)))
+        self.prueba, self.mapa, self.cambio, self.otros = [self.mapa, 0.0, q, o[1]], o[0], True, []
+        self._de_nuevo()
+        return True
 
     def abrir(self, mapa) -> None:
         """Se abre una rama que usaba otra asignación: lo que venía midiendo era con la otra."""

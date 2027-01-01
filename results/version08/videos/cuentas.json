@@ -1,0 +1,407 @@
+{
+ "cartpole": {
+  "semilla": 516000,
+  "archivo": "cartpole_v080_s516000.mp4",
+  "segundos": 46.0,
+  "etapas": [
+   [
+    "Inicio",
+    0,
+    11
+   ],
+   [
+    "Aprendizaje",
+    0,
+    0
+   ],
+   [
+    "Dominado",
+    8,
+    0
+   ]
+  ]
+ },
+ "familias": {
+  "semilla": 516284,
+  "archivo": "familias_v080_s516284.mp4",
+  "segundos": 54.0,
+  "etapas": [
+   [
+    "Atrapar, inicio",
+    0,
+    3
+   ],
+   [
+    "Atrapar, dominado",
+    15,
+    0
+   ],
+   [
+    "CartPole, inicio",
+    0,
+    11
+   ],
+   [
+    "CartPole, dominado",
+    6,
+    2
+   ],
+   [
+    "Pong, inicio",
+    1,
+    1
+   ],
+   [
+    "Pong, dominado",
+    12,
+    0
+   ]
+  ]
+ },
+ "w4": {
+  "semilla": 511113,
+  "archivo": "w4_v080_s511113.mp4",
+  "segundos": 56.0,
+  "etapas": [
+   [
+    "Primeros pasos",
+    11,
+    49
+   ],
+   [
+    "Vida completa",
+    25760,
+    1025
+   ],
+   [
+    "Final de la vida",
+    97,
+    3
+   ]
+  ]
+ },
+ "vuelta": {
+  "semilla": 500016,
+  "archivo": "vuelta_v080_s500016.mp4",
+  "segundos": 80.0,
+  "etapas": [
+   [
+    "Atrapar, dominado",
+    9,
+    1
+   ],
+   [
+    "Controles al revés, dominado",
+    9,
+    1
+   ],
+   [
+    "Pong, dominado",
+    5,
+    0
+   ],
+   [
+    "Vuelven los controles al revés",
+    20,
+    0
+   ],
+   [
+    "Vuelve Atrapar",
+    19,
+    1
+   ],
+   [
+    "Vuelve Pong",
+    12,
+    1
+   ]
+  ]
+ },
+ "espejo": {
+  "semilla": 516600,
+  "archivo": "espejo_v080_s516600.mp4",
+  "segundos": 54.0,
+  "etapas": [
+   [
+    "Dominado",
+    10,
+    0
+   ],
+   [
+    "Controles invertidos",
+    25,
+    0
+   ],
+   [
+    "Controles de vuelta",
+    25,
+    0
+   ]
+  ]
+ },
+ "retencion": {
+  "semilla": 517467,
+  "archivo": "retencion_v080_s517467.mp4",
+  "segundos": 55.0,
+  "etapas": [
+   [
+    "CartPole, inicio",
+    0,
+    13
+   ],
+   [
+    "CartPole, dominado",
+    5,
+    0
+   ],
+   [
+    "Pong",
+    4,
+    0
+   ],
+   [
+    "Pong, nivel 8",
+    10,
+    0
+   ],
+   [
+    "Regreso a CartPole",
+    15,
+    0
+   ]
+  ]
+ },
+ "acrobot": {
+  "semilla": 517885,
+  "archivo": "acrobot_v080_s517885.mp4",
+  "segundos": 55.6,
+  "etapas": [
+   [
+    "Inicio",
+    0,
+    0
+   ],
+   [
+    "Aprendizaje",
+    1,
+    0
+   ],
+   [
+    "Dominado",
+    20,
+    0
+   ]
+  ]
+ },
+ "mountaincar": {
+  "semilla": 517987,
+  "archivo": "mountaincar_v080_s517987.mp4",
+  "segundos": 53.4,
+  "etapas": [
+   [
+    "Inicio",
+    0,
+    2
+   ],
+   [
+    "Aprendizaje",
+    1,
+    1
+   ],
+   [
+    "Dominado",
+    28,
+    0
+   ]
+  ]
+ },
+ "atrapar": {
+  "semilla": 518307,
+  "archivo": "atrapar_v080_s518307.mp4",
+  "segundos": 54.0,
+  "etapas": [
+   [
+    "Inicio",
+    1,
+    4
+   ],
+   [
+    "Aprendizaje",
+    3,
+    2
+   ],
+   [
+    "Dominado",
+    50,
+    0
+   ]
+  ]
+ },
+ "buscar": {
+  "semilla": 518560,
+  "archivo": "buscar_v080_s518560.mp4",
+  "segundos": 54.0,
+  "etapas": [
+   [
+    "Inicio",
+    0,
+    5
+   ],
+   [
+    "Aprendizaje",
+    3,
+    2
+   ],
+   [
+    "Dominado",
+    50,
+    0
+   ]
+  ]
+ },
+ "esquivar": {
+  "semilla": 518713,
+  "archivo": "esquivar_v080_s518713.mp4",
+  "segundos": 54.0,
+  "etapas": [
+   [
+    "Inicio",
+    3,
+    2
+   ],
+   [
+    "Aprendizaje",
+    5,
+    0
+   ],
+   [
+    "Dominado",
+    50,
+    0
+   ]
+  ]
+ },
+ "pong": {
+  "semilla": 518810,
+  "archivo": "pong_v080_s518810.mp4",
+  "segundos": 61.7,
+  "etapas": [
+   [
+    "Inicio",
+    1,
+    3
+   ],
+   [
+    "Aprendizaje",
+    3,
+    0
+   ],
+   [
+    "Dominado",
+    15,
+    0
+   ],
+   [
+    "Dificultad creciente, nivel 4",
+    8,
+    0
+   ],
+   [
+    "Dificultad creciente, nivel 8",
+    11,
+    1
+   ],
+   [
+    "Dificultad creciente, nivel 12",
+    10,
+    3
+   ],
+   [
+    "Dificultad creciente, nivel 16",
+    7,
+    6
+   ]
+  ]
+ },
+ "elegir": {
+  "semilla": 519148,
+  "archivo": "elegir_v080_s519148.mp4",
+  "segundos": 58.5,
+  "etapas": [
+   [
+    "Atrapar, dominado",
+    10,
+    0
+   ],
+   [
+    "Esquivar, dominado",
+    10,
+    0
+   ],
+   [
+    "Atrapar, líneas nuevas",
+    13,
+    17
+   ],
+   [
+    "Líneas nuevas, dominado",
+    15,
+    0
+   ]
+  ]
+ },
+ "reglas": {
+  "semilla": 519271,
+  "archivo": "reglas_v080_s519271.mp4",
+  "segundos": 50.0,
+  "etapas": [
+   [
+    "Pong, dominado",
+    5,
+    0
+   ],
+   [
+    "Reglas nuevas, inicio",
+    3,
+    0
+   ],
+   [
+    "Reglas nuevas, dominado",
+    9,
+    0
+   ],
+   [
+    "Regreso, inicio",
+    6,
+    0
+   ],
+   [
+    "Regreso, dominado",
+    8,
+    0
+   ]
+  ]
+ },
+ "breakout": {
+  "semilla": 519368,
+  "archivo": "breakout_v080_s519368.mp4",
+  "segundos": 57.0,
+  "etapas": [
+   [
+    "Inicio",
+    2,
+    6
+   ],
+   [
+    "Aprendizaje",
+    5,
+    2
+   ],
+   [
+    "Final de la vida",
+    39,
+    2
+   ]
+  ]
+ }
+}

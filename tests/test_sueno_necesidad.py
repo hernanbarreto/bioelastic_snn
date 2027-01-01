@@ -1,6 +1,6 @@
 """Etapa 5, novena prueba: sueño por necesidad (bioelastic/dendritas/repaso.py: VigilanciaOlvido y
 SuenoPorNecesidad), en la red del banco (experiments/exp_externo.py) y en el cerebro del mundo
-(bioelastic/mundo/cerebro.py); diagnóstico del sueño en W4 (experiments/diag_sueno_w4.py)."""
+(bioelastic/mundo/cerebro.py)."""
 from __future__ import annotations
 
 import json
@@ -192,22 +192,6 @@ def test_criterios_del_sueno_por_necesidad():
     su.pop("repasos_por_paso")
     assert su == cb["sueno_fijo"]
     assert cw["diseno"]["eta_modos"] == 0.3 and cw["diseno"]["eps_modos"] == 0.3
-
-
-def test_diagnostico_del_sueno_en_w4_ciclo_y_entradas():
-    from bioelastic.mundo import Mundo, config
-    import experiments.diag_sueno_w4 as dg
-    d = dg.diseno_diag()
-    mk = {k: (tuple(v) if isinstance(v, list) else v) for k, v in d["mundo"].items()}
-    m = Mundo(config(**mk), semilla=3)
-    for k in range(m.cfg.K):
-        if m.rol[k] == "real":
-            pares = dg.ciclo(m.tabla[k, 0])
-            assert len(set(pares)) == 12
-            for (p, c), (p2, c2) in zip(pares, pares[1:]):
-                assert p2 == c and c2 == m.tabla[k, 0, p, c]
-    Xe, ye = dg.entradas_mundo(m, 0)
-    assert Xe.shape == (24, 17) and np.all(Xe.sum(1) == 4) and set(ye) <= {0, 1, 2, 3}
 
 
 # ------------------------------------------------------------------ décima prueba: sueño de episodios

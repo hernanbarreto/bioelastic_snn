@@ -1,0 +1,304 @@
+{
+ "experimento": "El examen, que cada rama recuerde con qué mapas de actos anduvo, y que el final de un intento no se lea como efecto de un acto: juntos, sobre version07 (hr_todo)",
+ "cuando": "2026-12-31, antes de correr ninguna de las semillas propias y antes de correr los brazos nuevos en las compartidas",
+ "brazos": {
+  "base": "hr_todo, la red de la 0.7.0",
+  "Q": "el examen solo (QELD de examen_sabe_criterios.json: examina, llena, descansa y repartir el azar cuando no aprende)",
+  "QMS": "Q, más ramas.mapas y ramas.termina",
+  "QMSA": "QMS, y además se examina antes: aunque todavía mejore (mejorando) y sin esperar los 10 fallos del bloque si en el de ahora ya falla mucho menos (ya)",
+  "QMSAVC": "QMSA, y además: si no conoce nada de lo que ve, prueba las guardadas que alguna vez lo vieron (ramas.vieron); y si junta sin fallar lo que pide la vara de siempre mientras se examina, también aprobó (suficiencia.cierra)"
+ },
+ "brazos_nuevos": {
+  "QMS": "cu_QMS",
+  "QMSA": "cu_QMSA",
+  "QMSAVC": "cu_QMSAVC"
+ },
+ "por_que": "la confirmación del examen solo mostró daño en el espejo de Atrapar (200 vidas: 0.972 a 0.878). No lo había perdido: con el mapa de actos correcto lo juega igual que base. Por eso el examen no entra sin el arreglo del mapa",
+ "lo_que_se_leyo_antes": "todo en semillas ya leídas, ± al 97.5 % contra base. La vuelta, 40 vidas de la confirmación: examen del espejo base 0.985, Q 0.847, QMS 0.968; Atrapar 0.493, 0.621 y 0.945. Donde vuelven los tres, 30: espejo vivo, primeros 40, base 0.972, Q 0.790, QMS 0.935, QMSA 0.973; Atrapar 0.790, 0.721, 0.876 y 0.945; Pong 0.933, 0.943, 0.899 y 0.866, sin demostrar. CartPole, 30: terminan sin caerse 13 %, QMS 63 %, QMSA 80 %; lo dominan en 33 330, 29 420 y 18 920 pasos. Acrobot, 20: retorno −3.5 ± 2.2 en los dos, trabadas 2, 2 y 2. Las 23 vidas de version07 que perdían Pong (180000 a 180199): con QMS, 0 por debajo de 0.5",
+ "w4": {
+  "semillas": [
+   310000,
+   310600
+  ],
+  "QMS": "sus dos piezas del mapa necesitan actos opuestos y ahí no los hay: las 600 vidas tienen que ser idénticas a las de Q, que ya pasó con 6 000. Si una sola difiere, se detiene y se mira",
+  "QMSA": {
+   "semillas": [
+    310000,
+    313000
+   ],
+   "duda": [
+    313000,
+    316000
+   ]
+  },
+  "pasa": "QMSA contra base, 3 000 pares: las muertes no son más de forma demostrada y el lado malo del intervalo del 97.5 % no pasa de 1 punto; tampoco las muertes antes de los 10 000 pasos",
+  "si_hay_duda": "si no muere más de forma demostrada pero el intervalo pasa de 1 punto, 3 000 pares más, una sola vez, y decide el conjunto",
+  "si_no_pasa": "QMSA no sigue; QMS sí",
+  "QMSAVC": {
+   "semillas": [
+    313000,
+    316000
+   ],
+   "duda": [
+    310000,
+    313000
+   ]
+  }
+ },
+ "propias": {
+  "familia_espejo_vuelven": {
+   "semillas": [
+    380000,
+    380200
+   ],
+   "que": "Atrapar, su espejo y Pong, y vuelven los tres con la red viva",
+   "brazos": [
+    "base",
+    "QMS",
+    "QMSA",
+    "QMSAVC"
+   ]
+  },
+  "familia_espejo_viva": {
+   "semillas": [
+    380200,
+    380400
+   ],
+   "que": "el orden original: Atrapar vuelve justo después de Pong, y después Pong",
+   "brazos": [
+    "base",
+    "QMS",
+    "QMSA",
+    "QMSAVC"
+   ]
+  },
+  "carro": {
+   "semillas": [
+    380400,
+    380600
+   ],
+   "brazos": [
+    "base",
+    "QMS",
+    "QMSA",
+    "QMSAVC"
+   ]
+  },
+  "queda": {
+   "semillas": [
+    380600,
+    380680
+   ],
+   "que": "el cuerpo queda invertido",
+   "brazos": [
+    "base",
+    "QMS",
+    "QMSA",
+    "QMSAVC"
+   ]
+  },
+  "alterna": {
+   "semillas": [
+    380680,
+    380760
+   ],
+   "que": "dos cuerpos que se turnan",
+   "brazos": [
+    "base",
+    "QMS",
+    "QMSA",
+    "QMSAVC"
+   ]
+  },
+  "cambio_espejo": {
+   "semillas": [
+    380760,
+    380840
+   ],
+   "brazos": [
+    "base",
+    "QMS",
+    "QMSA",
+    "QMSAVC"
+   ]
+  },
+  "cambio_ciclo": {
+   "semillas": [
+    380840,
+    380900
+   ],
+   "brazos": [
+    "base",
+    "QMS",
+    "QMSA",
+    "QMSAVC"
+   ]
+  },
+  "cambio_par": {
+   "semillas": [
+    380900,
+    380960
+   ],
+   "brazos": [
+    "base",
+    "QMS",
+    "QMSA",
+    "QMSAVC"
+   ]
+  }
+ },
+ "compartidas": {
+  "acrobot": {
+   "semillas": [
+    317400,
+    317600
+   ]
+  },
+  "atrapar": {
+   "semillas": [
+    316300,
+    316400
+   ]
+  },
+  "buscar": {
+   "semillas": [
+    316200,
+    316300
+   ]
+  },
+  "secuencia": {
+   "semillas": [
+    316600,
+    316800
+   ]
+  },
+  "familia": {
+   "semillas": [
+    316800,
+    317000
+   ]
+  },
+  "familia_muda": {
+   "semillas": [
+    317000,
+    317200
+   ]
+  },
+  "esquivar": {
+   "semillas": [
+    317200,
+    317300
+   ]
+  },
+  "pong": {
+   "semillas": [
+    317300,
+    317400
+   ]
+  },
+  "montana": {
+   "semillas": [
+    317600,
+    317700
+   ]
+  },
+  "montana_lenta": {
+   "semillas": [
+    317700,
+    317740
+   ]
+  },
+  "calle": {
+   "semillas": [
+    317740,
+    317840
+   ]
+  },
+  "quietud": {
+   "semillas": [
+    317840,
+    317880
+   ]
+  },
+  "quietud_carro": {
+   "semillas": [
+    317880,
+    317920
+   ]
+  },
+  "elegir": {
+   "semillas": [
+    317920,
+    318020
+   ]
+  }
+ },
+ "sobre_las_compartidas": "son las de la confirmación del examen solo. Ninguna de estas vidas, de ningún brazo, se había leído; base y Q salen de ahí. Se leen las dos confirmaciones por separado y cada mundo una vez",
+ "comparaciones": "QMS contra base, QMSA contra base y QMSA contra QMS. Una ganancia es demostrada al 99.17 % (tres comparaciones); un daño se mira al 97.5 %, que lo encuentra antes",
+ "principales": {
+  "carro": "sostiene: cuántas vidas terminan sin caerse",
+  "familia_espejo_viva": "primeros 40 de Atrapar al volver justo después de Pong"
+ },
+ "no_se_puede_perder": {
+  "examen": "en familia_espejo_vuelven y familia_espejo_viva, el examen final y el del cierre de Pong de cada uno de los tres juegos, en las dos formas (como es, y justo, con el mapa correcto). Daño por la regla 9, incluido el corte por la parte que falla",
+  "espejo_vivo": "en familia_espejo_vuelven, primeros 40 del espejo al volver. Es daño si la pérdida está demostrada y es de 0.05 o más, dos pelotas de 40. Se fija este margen, más ancho que el de la parte que falla de la regla 9, porque la pantalla del espejo y la de Atrapar son la misma: hay que mover para saber cuál es, y base no paga ese costo porque apuesta siempre al último mapa, y lo paga en Atrapar. Una pérdida demostrada menor se informa como pérdida, se dice si pasa el corte de la regla 9, y se pesa contra lo que gana Atrapar en la misma vida",
+  "pong": "primeros 40 al volver en los dos mundos, sabe_al_final en las familias y la secuencia, y Pong solo. En diseño QMSA baja al volver sin demostrarse. Daño por la regla 9",
+  "acrobot": "retorno y trabadas. Lo que Q pierde de retorno es de repartir el azar y se juzga en su confirmación; acá, además, que los brazos nuevos no pierdan contra Q",
+  "juego_nuevo": "Pong la primera vez, primeros 10 y 40 y pasos en dominarlo: en diseño QMS empieza peor los primeros 10 (−0.133 ± 0.11)"
+ },
+ "se_cuidan": [
+  "queda y alterna: que no pierda donde la forma de hoy podía ganar",
+  "elegir: estorba última contra recién nacida",
+  "ramas guardadas"
+ ],
+ "que_entra": "QMS si es idéntica a Q en W4, gana en al menos una de las principales contra base sin perder la otra, y ninguna de las que no se pueden perder tiene daño; el resto, por el balance de la regla 13. QMSA en su lugar si pasa W4, gana a QMS en carro.sostiene o en carro.domina, y no daña ninguna de las que no se pueden perder ni contra base ni contra QMS",
+ "decimo_peor": [
+  "domina",
+  "pasos en dominar Pong",
+  "acierto_final",
+  "retorno",
+  "3 atrapar mudo: primeros 40",
+  "3 atrapar espejo mudo: primeros 40",
+  "4 atrapar mudo: primeros 40",
+  "5 pong' mudo: primeros 40",
+  "examen final, atrapar mudo",
+  "examen final, atrapar espejo mudo",
+  "examen final, pong' mudo"
+ ],
+ "miradas": "una. Cada mundo se lee completo; ninguna semilla se agrega, salvo la duda de W4. No se corrige ningún criterio después de leer",
+ "orden": "w4, familia_espejo_vuelven, carro, familia_espejo_viva, acrobot y después el resto",
+ "nivel_ganancia": 0.995,
+ "enmienda_1": {
+  "cuando": "2026-12-31, antes de correr ninguna vida de QMSAVC en estas semillas. De esta confirmación se había leído solo W4 de QMS (600 idénticas) y de QMSA (3 000 pares, pasa). familia_espejo_vuelven estaba a medio correr y sin leer. La integración repitió ahí seis vidas (380000 a 380005) solo para ver que fueran iguales",
+  "que": "se suma el brazo QMSAVC, en las mismas semillas propias y en las compartidas. Es el candidato a publicarse",
+  "de_donde": "diseño, semillas ya leídas, ± al 97.5 %. CartPole, 60: terminan sin caerse base 10 %, QMSA 77 %, QMSAVC 88 % (+78 ± 12). Pong al volver, primeros 40, 30 vidas, vieron sin cierra: donde vuelven los tres, base 0.933, QMSA 0.866, 0.952; en el orden original 0.859, 0.868 y 0.948. En contra: Pong nuevo, primeros 10, base 0.650, 0.537 (−0.113 ± 0.11); Acrobot, 30: retorno −3.7 ± 1.7, igual que QMSA",
+  "nadie_lee": "ningún mundo se lee, de ningún brazo, hasta que QMSAVC esté completo en ese mundo",
+  "ya_leidas": "en las semillas compartidas de Acrobot (317400 a 317599), Atrapar (316300 a 316399) y Buscar (316200 a 316299), base y Q ya se leyeron en la otra confirmación, antes de esta enmienda. Ahí QMSAVC se mira solo para ver que no dañe, y ninguna ganancia suya decide. CartPole va en semillas propias, sin leer: sus ganancias deciden",
+  "comparaciones": [
+   [
+    "QMS",
+    "base"
+   ],
+   [
+    "QMSA",
+    "base"
+   ],
+   [
+    "QMSA",
+    "QMS"
+   ],
+   [
+    "QMSAVC",
+    "base"
+   ],
+   [
+    "QMSAVC",
+    "QMSA"
+   ]
+  ],
+  "nivel": "son cinco comparaciones: una ganancia se llama demostrada al 1 − 0.025/5 = 99.5 %, para todos los brazos, también los de antes. Es más exigente que lo escrito. Los daños siguen al 97.5 %",
+  "w4": "313000 a 315999 contra la base ya guardada, que ya se había leído; las vidas de QMSAVC no existen. Las mismas condiciones que QMSA. No se decide con menos de los 3 000. La duda, si la hay, 310000 a 312999, una sola vez, y decide el conjunto",
+  "que_entra": "QMSAVC si pasa W4, gana contra base en carro.sostiene y en al menos una de las dos: carro.domina o Atrapar al volver en familia_espejo_viva; y no tiene daño en lo que no se puede perder, ni contra base ni contra QMSA. Si falla, QMSA por lo ya escrito; si tampoco, QMS",
+  "pong_nuevo": "primeros 10 de la primera vez: en diseño baja en todos los brazos. Se informa como pérdida si se demuestra. Es daño si además tarda más en dominarlo o pierde en los primeros 40, de forma demostrada: diez puntos de un juego que dura miles se pesan contra eso"
+ }
+}

@@ -1,9 +1,0 @@
-{
- "cuando": "2026-12-29, antes de correr estas tandas. Ya vistas al comprobar si las vidas eran idénticas: 140000 a 140002 en sesion, 140100 a 140102 en esquivar, 140200 a 140202 en buscar y 140300 y 140301 en breakout. No decidieron nada",
- "que_es": "los mundos de bancos060_criterios.json con la 0.7.0, para sus valores y para compararla de a pares con la 0.6.0, que ya está medida en esas mismas semillas (results/version06/bancos)",
- "red": "la 0.7.0 sin argumentos (agent/v070): el mapa, notar que los actos hacen otra cosa y el peso del marco repartido entre los ejes. Sin calibrar nada",
- "medidas": "las de bancos060_criterios.json, con el mismo programa",
- "semillas": {"sesion": [140000, 140100], "esquivar": [140100, 140200], "buscar": [140200, 140300], "breakout": [140300, 140330]},
- "lectura": "una vez por mundo, con todas sus vidas. Valores con IC del 95 %, como el README; la diferencia con la 0.6.0, de a pares, con IC del 97.5 %. Se publica lo que dé. Una pérdida demostrada va a la tabla de pérdidas y se pesa",
- "no_se_repiten": {"smnist_mir, pmnist_hlop y pmnist_agem": "sin actos no hay mapa: la 0.7.0 pide el mismo aprendiz con los mismos parámetros que la 0.6.0, y un test lo vigila"}
-}

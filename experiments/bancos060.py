@@ -1,4 +1,4 @@
-"""Lo que faltaba medir con la 0.6.0: Pong de 20 minutos, esquivar, buscar en dos dimensiones, Breakout y MNIST (bancos060_criterios.json).
+"""Pong de 20 minutos, esquivar, buscar en dos dimensiones, Breakout y MNIST (bancos060_criterios.json).
 
     python experiments/bancos060.py correr sesion,esquivar,... | leer [mundo,...]        # retoma; un solo proceso
 """
@@ -19,8 +19,7 @@ from bioelastic.mundo import desafios as D  # noqa: E402
 from bioelastic.mundo import nucleo  # noqa: E402
 
 C = json.loads((RAIZ / "experiments" / "bancos060_criterios.json").read_text())["mundos"]
-ANTES = RAIZ / "results" / "version06" / "bancos"
-SAL = RAIZ / "results" / "version07" / "bancos" if os.environ.get("BANCOS") == "07" else ANTES         # BANCOS=07: bancos07_criterios.json
+SAL = RAIZ / "results" / "version08" / "bancos"
 ESQUIVAR = {"juego": "atrapar", "esquiva": True, "racha": 40, "pasos": 50_000, "nombre": "esquivar"}
 
 
@@ -142,10 +141,6 @@ def leer(mundos: list[str]) -> None:
                 o[k] = wilson(int(sum(r[k] for r in R)), len(R))
             elif isinstance(v, (int, float)):
                 o[k] = ic([r[k] for r in R])
-        if SAL != ANTES and all((ANTES / m / f"s{s}.json").exists() for s in S):          # de a pares contra la 0.6.0, en las mismas semillas
-            from exp_desafios import ic as ic97
-            V = [json.loads((ANTES / m / f"s{s}.json").read_text()) for s in S]
-            o["menos la 0.6.0"] = {k: [float(np.mean(d)), *map(float, ic97(d))] for k, v in R[0].items() if k != "sin_red" and isinstance(v, (int, float)) for d in [np.array([float(a[k]) - float(b[k]) for a, b in zip(R, V)])]}
         print(f"\n== {m}")
         for k, v in o.items():
             print("  ", k, v)

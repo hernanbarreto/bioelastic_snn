@@ -1,4 +1,4 @@
-"""¿Usa lo que sabe en un problema que nunca vio? (README, «Lo que sigue» 23). Preinscripción en transferencia_criterios.json.
+"""Llegar a un problema nuevo con pasados distintos, en Python y en Rust, bit a bit: la referencia de nucleo.cadenas.
 
 Vidas cortas de dos desafíos. El segundo es siempre el mismo mundo, con la misma semilla, para todos los pasados:
   nueva        recién nacida
@@ -6,15 +6,10 @@ Vidas cortas de dos desafíos. El segundo es siempre el mismo mundo, con la mism
   carro        aprendió CartPole: la misma experiencia, sin relación
 y el segundo es atrapar, o el espejo: atrapar visto exactamente igual, con izquierda y derecha cambiadas. Al espejo se llega desde Pong y
 desde atrapar. Todas las llegadas parten de una copia de la misma red, así que comparten el pasado.
-
-Uso: exp_transferencia.py correr <ojo> <condición,condición> 18000-18020 | leer | costo
 """
 from __future__ import annotations
 
 import copy
-import json
-import os
-import sys
 import time
 
 import exp_desafios as X
@@ -22,12 +17,12 @@ import numpy as np
 
 from bioelastic.mundo import desafios as D
 
-CRIT = X.RAIZ / "experiments" / "transferencia_criterios.json"
-SALIDA = X.RAIZ / "results" / "transferencia"
-
-
 def criterios() -> dict:
-    return json.loads(CRIT.read_text())
+    """Con otro ojo, al espejo no se llega: cada juego tiene sus líneas."""
+    de = [["nueva", "atrapar"], ["pong", "atrapar"], ["carro", "atrapar"]]
+    return {"examen": 3000, "llegadas": {"comun": [*de, ["pong", "espejo"], ["atrapar", "espejo"]], "propio": de}, "desafios": {
+        "bajo": dict(juego="pong", nivel=0, racha=60, tope=80000, quedarse=10000), "carro": dict(juego="carro", racha=10, tope=50000, quedarse=10000),
+        "atrapar": dict(juego="atrapar", racha=40, tope=40000, quedarse=10000), "espejo": dict(juego="atrapar", espejo=True, racha=40, tope=40000, quedarse=0)}}
 
 
 def sinapsis(ag) -> float:
@@ -91,77 +86,3 @@ def una_nucleo(cond: str, ojo: str, s: int, C: dict | None = None) -> dict:
     R = nucleo.cadenas([nucleo.pedido_cadena(pasado + sigue, s, cerebro=X.CONDICIONES[cond], ojo=ojo, examen=C["examen"])])[0]
     return {"cond": cond, "ojo": ojo, "semilla": s, "llegadas": {f"{p}->{x}": r for (p, x), r in zip(C["llegadas"][ojo], R[2:])},
             "pasado": {"pong": R[0], "carro": R[1]}, "motor": "rust", "segundos": round(time.time() - t0, 1)}
-
-
-def una_motor(cond: str, ojo: str, s: int, C: dict | None = None) -> dict:
-    """Con BIOELASTIC_NUCLEO=1, en Rust; si la condición tiene una pieza que el núcleo no tiene, la referencia."""
-    if os.environ.get("BIOELASTIC_NUCLEO") == "1":
-        from bioelastic.mundo import nucleo
-        try:
-            return una_nucleo(cond, ojo, s, C)
-        except nucleo.SinNucleo as e:
-            print("   en Python:", e, flush=True)
-    return una(cond, ojo, s, C)
-
-
-def correr(ojo: str, conds: str, a: int, b: int) -> None:
-    for s in range(a, b):
-        for c in conds.split(","):
-            f = SALIDA / ojo / c / f"s{s}.json"
-            if f.exists():
-                continue
-            r = una_motor(c, ojo, s)
-            f.parent.mkdir(parents=True, exist_ok=True)
-            f.write_text(json.dumps(r, ensure_ascii=False))
-            print(ojo, c, s, {k: (round(v["sabe_al_llegar"], 2), round(float(np.mean(v["primeros"][:20])), 2), v["pasos"]) for k, v in r["llegadas"].items()},
-                  r["segundos"], "s", flush=True)
-
-
-MEDIDAS = {"sabe_al_llegar": 1, "primeros_20": 1, "pasos": -1, "sinapsis": -1}
-
-
-def medida(r: dict, k: str) -> float:
-    return float(np.mean(r["primeros"][:20])) if k == "primeros_20" else float(r[k])
-
-
-def leer() -> dict:
-    C, out = criterios(), {}
-    T = C["alcanza"]
-    for ojo in C["llegadas"]:
-        R = {c: {int(f.stem[1:]): json.loads(f.read_text())["llegadas"] for f in (SALIDA / ojo / c).glob("s*.json")} for c in C["condiciones"]}
-        R = {c: {s: v for s, v in q.items() if any(a <= s < b for a, b in C["semillas"]["medicion"].values())} for c, q in R.items()}
-        for c, q in R.items():
-            S = sorted(q)
-            if len(S) < 2:
-                continue
-            o = out[f"{ojo} {c}"] = {"n": len(S)}
-            v = lambda p, k: [medida(q[s][p], k) for s in S]  # noqa: E731, B023
-            for a, b in C["comparaciones"]:
-                if a in q[S[0]] and b in q[S[0]]:
-                    o[f"{a} contra {b}"] = {k: X.comparar(v(a, k), v(b, k), g, techo=k in ("sabe_al_llegar", "primeros_20")) for k, g in MEDIDAS.items()}
-            J = [q[s][p] for s in S for p in q[s] if p != "nueva->atrapar" and "dice_que_no" in q[s][p] and q[s][p]["llega_en_reposo"]]
-            if J:                       # la verdad es el acierto de la copia congelada al llegar; el juicio, si dice que no antes de dominar
-                no = [z for z in J if z["sabe_al_llegar"] < T]
-                si = [z for z in J if z["sabe_al_llegar"] >= T]
-                d = [z["dice_que_no"] for z in no if z["dice_que_no"] is not None]
-                o["juicio"] = {"no_alcanzaba": len(no), "y_lo_dijo": len(d), "pasos_mediana": float(np.median(d)) if d else None,
-                               "alcanzaba": len(si), "y_dijo_que_no": sum(z["dice_que_no"] is not None for z in si)}
-        for a, b in C["entre_condiciones"]:         # ¿transfiere más una forma que otra? La ventaja de venir de Pong y no de CartPole
-            S = sorted(set(R.get(a, {})) & set(R.get(b, {})))
-            if len(S) > 1:
-                g = lambda c, k, z: [z * (medida(R[c][s]["pong->atrapar"], k) - medida(R[c][s]["carro->atrapar"], k)) for s in S]  # noqa: E731, B023
-                out[f"{ojo}: ventaja de {a} menos la de {b}"] = {k: {"diferencia": float(np.mean(np.subtract(g(a, k, z), g(b, k, z)))),
-                                                                     "ic": X.ic(np.subtract(g(a, k, z), g(b, k, z)))} for k, z in MEDIDAS.items()}
-    SALIDA.mkdir(parents=True, exist_ok=True)
-    (SALIDA / "informe.json").write_text(json.dumps(out, indent=1, ensure_ascii=False))
-    print(json.dumps(X._redondo(out), indent=1, ensure_ascii=False))
-    return out
-
-
-if __name__ == "__main__":
-    from bioelastic.mundo.pong import base_anterior
-    base_anterior("0.3.0")      # medido contra ese default (README 6.37)
-    if sys.argv[1] == "leer":
-        leer()
-    else:
-        correr(sys.argv[2], sys.argv[3], *map(int, sys.argv[4].split("-")))

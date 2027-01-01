@@ -3,7 +3,7 @@
 use std::f64::consts::PI;
 
 use super::carro::{centros, semilla_entorno};
-use super::{Economia, Episodio, Mundo};
+use super::{reparto, Economia, Episodio, Mundo};
 use crate::azar::Azar;
 use crate::mate::Funciones;
 
@@ -19,12 +19,19 @@ pub struct Conf {
     pub por_spike: f64,
     pub por_sinapsis: f64,
     pub pago_cima: f64,
+    /// Quién más busca lo mismo: desde qué paso de la vida, y en cuántos pasos llega (0: nadie). El premio es del que llega primero; al segundo le queda
+    /// `resto`. Rige lo que había al empezar el intento.
+    #[serde(default)]
+    pub rivales: Vec<(u64, u64)>,
+    #[serde(default)]
+    pub resto: f64,
 }
 
 const CAMPOS: usize = 11;
 const LINEAS: usize = 4 * CAMPOS;
 const VEL: [f64; 2] = [4.0 * PI, 9.0 * PI];
 
+#[derive(Clone)]
 pub struct Acrobot {
     pub(crate) c: Conf,
     pub(crate) eco: Economia,
@@ -40,6 +47,8 @@ pub struct Acrobot {
     pub corte: bool,
     pub(crate) ep: (u64, f64, u64),
     pub episodios: Vec<Episodio>,
+    /// Lo gastado hasta el final de cada intento.
+    pub gastado: Vec<f64>,
     pub(crate) centros: [f64; CAMPOS],
 }
 
@@ -98,6 +107,7 @@ impl Acrobot {
             corte: false,
             ep: (0, 0.0, 0),
             episodios: Vec::with_capacity(4096),
+            gastado: Vec::new(),
             centros: centros(),
             c,
         };
@@ -174,12 +184,13 @@ impl Mundo for Acrobot {
         self.corte = !self.fin && self.t_ep >= self.c.limite;
         let g = self.eco.gasto(spikes, sinapsis);
         self.gasto += g;
-        self.e = (self.e - g + if self.fin { self.c.pago_cima } else { 0.0 }).min(self.eco.e_max);
+        self.e = (self.e - g + if self.fin { self.c.pago_cima * reparto(&self.c.rivales, self.c.resto, self.ep.0, self.t_ep) } else { 0.0 }).min(self.eco.e_max);
         self.ep.1 -= 1.0;
         self.ep.2 += 1;
         self.nuevo = self.fin || self.corte;
         if self.nuevo {
             self.episodios.push((self.ep.0, self.t, self.ep.1, self.ep.2, self.fin));
+            self.gastado.push(self.gasto);
             self.ep = (self.t, 0.0, 0);
             self.reiniciar();
             self.t_ep = 0;

@@ -148,6 +148,9 @@ pub struct ConfCerebro {
     /// Cuánto azar le queda al elegir cuando no le falta nada (1: el de siempre).
     #[serde(default = "entera")]
     pub pulso: f64,
+    /// El mismo azar, sin rachas, cuando no aprende: hace el acto que más debe.
+    #[serde(default)]
+    pub reparte_sabe: bool,
     /// De dónde sale lo que falta: energia, fallo, ambos o margen.
     #[serde(default = "por_energia")]
     pub pulso_por: String,
@@ -455,6 +458,11 @@ pub struct Cerebro {
     pub(crate) xa: Vec<f32>,
     pub(crate) xp: Vec<f32>,
     pub(crate) logit: Vec<f64>,
+    /// Diagnóstico: la parte del azar que le quedó en el último acto.
+    pub falta: f64,
+    /// Diagnóstico: en el próximo acto hace lo que prefiere, con el azar ya sorteado.
+    pub forzar: bool,
+    debe: Vec<f64>,
     pub(crate) pi: Vec<f64>,
 }
 
@@ -683,13 +691,14 @@ impl Cerebro {
                 if r.turnos && ejes.is_some() {
                     q.turnos = Some(Turnos::nuevos(nf, nf - 3 * c.marco_ejes.len(), c.marco, r.turnos_en_lo_nuevo));
                 }
-                if r.tantea && !r.actos {
-                    return Err("tantea: solo con actos".into());
+                if (r.tantea || r.mapas || r.termina) && !r.actos {
+                    return Err("tantea, repetido y cuerpo: solo con actos".into());
                 }
                 if r.actos {
                     let Some(m) = ejes.as_mut().filter(|_| c.marco_rama) else { return Err("actos: solo con marco_rama".into()) };
                     m.compara = true;
                     q.actos = crate::actos::Actos::nuevo(n_acc, c.marco_ejes.len(), ns - n_acc, m.lento, r.tantea);
+                    q.actos.limpia = r.limpia;
                 }
                 Some(q)
             }
@@ -788,6 +797,9 @@ impl Cerebro {
             xa: vec![0.0; ancho],
             xp: vec![0.0; ancho],
             logit: vec![0.0; n_acc],
+            falta: 1.0,
+            forzar: false,
+            debe: vec![0.0; n_acc],
             pi: vec![0.0; n_acc],
             red,
             g,
@@ -884,7 +896,7 @@ impl Cerebro {
         if let (Some(e), Some(antes), false) = (energia, self.e_previa, dormia) {
             if let Some(s) = self.suf.as_mut() {
                 let [b, p, y] = self.c.precios;
-                s.paso(e - antes, b + p * self.spk + y * self.syn, self.error - self.error_lento > self.c.delta);
+                s.paso(e - antes, b + p * self.spk + y * self.syn, self.error - self.error_lento > self.c.delta, e);
                 self.cuenta.pasos_sabe += self.sabe() as u8 as f64;
                 conto = true;
             }
@@ -1343,12 +1355,21 @@ impl Cerebro {
                 let recuerda = r.prueba || !r.suelta();
                 r.actos.ahora(self.suf.as_ref().is_some_and(|s| s.cerrada), recuerda);
                 let tanteaba = r.actos.tanteo.is_some();
+                if r.termina && self.suf.as_ref().is_some_and(|s| s.sin_cobrar == 0.0) {
+                    m.efectos.clear();
+                }
                 for (v, c, peso) in m.efectos.drain(..) {
                     if !r.actos.vive(v, r.actos.hizo, c, peso) {
                         continue;
                     }
                     // sus actos cambiaron: usa para cada cosa el que ahora la hace, y el marco vuelve a ser el de siempre; si se desmiente, todo
                     // queda como estaba
+                    if r.actos.cambio {
+                        r.anduvo();
+                    }
+                    if r.actos.cambio && r.mapas {
+                        self.suf.as_mut().unwrap().a = 0.0; // los fallos de antes eran de los actos
+                    }
                     if r.actos.cambio {
                         r.actos.w_antes.clone_from(&m.w);
                         m.w.copy_from_slice(&m.lenta);
@@ -1747,6 +1768,11 @@ impl Cerebro {
         self.sueltos.extend(self.camino.drain(..).map(|q| q.0));
     }
 
+    pub fn preferido(&self) -> usize {
+        let z = &self.logit;
+        (0..z.len()).fold(0, |b, i| if z[i] > z[b] { i } else { b })
+    }
+
     pub fn actuar(&mut self, sesgo: &[f64], temperatura: f64) -> usize {
         if self.pendientes > 0 {
             return self.c.accion_reposo.unwrap_or(self.a_prev);
@@ -1771,7 +1797,11 @@ impl Cerebro {
             } else if margen {
                 falta = 1.0 - self.confianza;
             }
+            self.falta = falta;
             temperatura *= self.c.pulso + (1.0 - self.c.pulso) * falta;
+        }
+        if self.suf.as_ref().is_some_and(|s| s.examen || s.serena && self.sabe()) {
+            temperatura = 0.0;
         }
         dgemv(&self.wa, &self.phi, &mut self.logit);
         if self.con_turnos() {
@@ -1832,6 +1862,20 @@ impl Cerebro {
             }
         }
         assert!(a < self.n_acc, "la probabilidad acumulada no llega a 1");
+        let sabe = self.sabe();
+        if self.c.reparte_sabe && !sabe {
+            self.debe.fill(0.0);
+        }
+        if self.c.reparte_sabe && sabe && temperatura > 1e-3 {
+            for (d, p) in self.debe.iter_mut().zip(&self.pi) {
+                *d += p;
+            }
+            a = (0..self.n_acc).fold(0, |b, i| if self.debe[i] > self.debe[b] { i } else { b });
+            self.debe[a] -= 1.0;
+        }
+        if std::mem::take(&mut self.forzar) {
+            a = self.preferido();
+        }
         let gl = self.gamma * self.g.lam;
         for (e, f) in self.ec.iter_mut().zip(&self.phi) {
             *e = *e * gl + f;

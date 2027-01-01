@@ -177,12 +177,3 @@ def test_el_tope_sale_de_los_pesos_de_la_corteza():
     red = P.AgentePong(P.ConfigPong(), 0, "prueba_tope").red
     del P.VERSIONES["prueba_tope"]
     assert red.hip.limite == bytes_corteza(red.red) == 4 * (19 * 32 + 32 * 32 + 32 * 4 + 68)
-
-
-def test_brazos_de_la_curva(monkeypatch):
-    import exp_tope as T
-    monkeypatch.setattr(T, "crit", lambda c=T.crit(): {**c, "fijado": {"reloj": "eventos", "suelta": "firme"}})
-    B = T.brazos_banco("smnist_mir")
-    assert set(B) == {"hoy", "tope1", "mitad", "cuarto", "decimo", "mitad_azar", "cuarto_azar", "decimo_azar"}
-    assert B["hoy"] is None and "tope" not in B["tope1"] and B["decimo"]["tope"] * 1913640 == pytest.approx(47320)
-    assert set(T.brazos_banco("pmnist_agem")) == {"hoy", "tope1", "mitad", "cuarto", "decimo", "decimo_azar"}

@@ -37,7 +37,7 @@ from typing import NamedTuple
 
 import numpy as np
 
-from .cerebro import DEFECTO_030, DEFECTO_040, DEFECTO_050, DEFECTO_060, CerebroTasas, con_cuerpo
+from .cerebro import CerebroTasas, con_cuerpo
 from .genoma import Genoma
 from .repaso_despierto import MemoriaReciente
 from .senales import Emocion, Homeostasis, Logro
@@ -273,48 +273,7 @@ def codificar(o: ObsPong, cfg: ConfigPong, previo: np.ndarray, accion_previa: in
 
 
 # ---------------------------------------------------------------------- versiones del cerebro
-VERSIONES = {
-    # el default vigente (README 4.1): salida en log-odds, velocidad por modo 0.3, tasa 0.1, período crítico de
-    # 4 000 pasos, compuerta g3, vuelta que aprende, exploración corregida, recuerdos con repaso repartido, soltar y marco propio,
-    # horizonte que sale de su experiencia y repaso hacia atrás, el mapa y notar que los actos hacen otra cosa
-    "default": {},
-    # el default 0.6.0: el mismo, sin las dos últimas
-    "v060": dict(DEFECTO_060),
-    # el default 0.5.0: el 0.6.0 sin horizonte ni repaso hacia atrás, y con el marco que no vuelve a separar
-    "v050": dict(DEFECTO_050),
-    # el default 0.4.0: el mismo, sin recuerdos, soltar ni marco, y durmiendo
-    "v040": dict(DEFECTO_040),
-    # el default entre 6.26 y 6.37 (paquete 0.3.0): tasa 0.3, sin la vuelta que aprende ni la exploración
-    "v030": dict(DEFECTO_030),
-    # el default entre 6.14 y 6.26 (paquete 0.2.0): el mismo, sin sueño
-    "sin_sueno": dict(DEFECTO_030, sueno=None),
-    # el default entre 6.12 y 6.14: salida en log-odds con la tasa 0.1, sin modos
-    "logodds_sin_modos": dict(DEFECTO_030, salida="logodds", modos=0.0, eta=0.1, sueno=None),
-    # el default hasta 6.12: salida de H3c con la tasa 0.1, sin modos
-    "h3c_sin_modos": dict(DEFECTO_030, salida="h3c", modos=0.0, eta=0.1, sueno=None),
-    # control de la regla del reservorio: el default con las ocultas fijas al azar
-    "reservorio": dict(DEFECTO_030, plasticidad="reservorio", sueno=None),
-    # control descriptivo (agregado después de preinscribir): el default con el actor y el crítico
-    # leyendo solo la entrada (escala_rasgos 0: las ocultas siguen aprendiendo y cobrándose, pero no
-    # llegan a la lectura). Responde si la capa oculta aporta a la acción
-    "actor_directo": dict(DEFECTO_030, escala_rasgos=0.0, sueno=None),
-}
-
-# argumentos que van debajo de cualquier versión en este proceso. Vacío es el default vigente
-BASE: dict = {}
-
-
-def base_anterior(paquete: str = "0.2.0") -> None:
-    """Para los experimentos medidos contra un default anterior: en este proceso, «default» y las versiones que parten de él
-    vuelven a ser las de ese paquete. Se llama solo al correr el experimento, no al importarlo."""
-    if paquete not in ("0.2.0", "0.3.0", "0.4.0", "0.5.0", "0.6.0"):
-        raise ValueError(f"no hay un default {paquete!r}")
-    BASE.update({"0.6.0": DEFECTO_060, "0.5.0": DEFECTO_050, "0.4.0": DEFECTO_040}.get(paquete, DEFECTO_030), **({"sueno": None} if paquete == "0.2.0" else {}))
-
-
-def config_version(version: str) -> dict:
-    """Los argumentos de CerebroTasas de una versión, sobre la base del proceso."""
-    return {**BASE, **VERSIONES[version]}
+VERSIONES: dict = {"default": {}}          # los argumentos de CerebroTasas, por nombre; vacío es el default vigente. Cada prueba o experimento agrega las suyas
 
 
 class AgentePong:
@@ -327,7 +286,7 @@ class AgentePong:
         g = (genoma or Genoma.defecto()).valores()
         self.g = g
         self.rng = np.random.default_rng(semilla)
-        kw = con_cuerpo(config_version(version), OPUESTOS)
+        kw = con_cuerpo(dict(VERSIONES[version]), OPUESTOS)
         kw.setdefault("accion_reposo", 1)       # dormida, la paleta se queda (README 6.26)
         tendencia = kw.pop("tendencia", 0.0)          # temperatura por la tendencia (README 6.23)
         self.g = g = g.con(**kw.pop("genes", {}))     # genes distintos de los del default (README 6.38)

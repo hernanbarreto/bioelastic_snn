@@ -2,7 +2,7 @@
 
 El problema medido. Con la vuelta fija al azar, el error de la salida llega a las ocultas bajas por varias matrices al azar en fila y
 pierde la dirección: en los bancos donde la retropropagación gana con tres capas, la regla del cerebro cae al agregar capas
-(experiments/exp_capas.py). La regla de la neurona alcanza; lo que no sirve es el camino de vuelta.
+(registro 6.37). La regla de la neurona alcanza; lo que no sirve es el camino de vuelta.
 
 1. La vuelta aprende (Kolen y Pollack 1994; Akrout et al. 2019). La sinapsis que baja de la unidad j a la unidad i cambia lo mismo que
    la que sube de i a j: el producto de la actividad de i y la señal de ráfagas de j, que ya están en los dos extremos. No se copia
@@ -12,7 +12,7 @@ pierde la dirección: en los bancos donde la retropropagación gana con tres cap
    más un azar chico. Es la conectividad vertical y recíproca de la columna. Una capa nueva empieza pasando lo que recibe, en lugar de
    mezclarlo al azar, y el error baja con sentido desde el primer día. Es solo el punto de partida: las dos aprenden.
 
-3. Anticipar lo que viene (aparte y apagado: siguiente > 0; experiments/exp_capas2.py, tiempo). Cada oculta anticipa, con lo que sabe
+3. Anticipar lo que viene (aparte y apagado: siguiente > 0; registro 6.37). Cada oculta anticipa, con lo que sabe
    ahora, el estado que viene de la capa de abajo, y aprende de ese error cuando llega. Anticipar el estado de ahora se resuelve
    copiándolo y no sirvió. El que viene también se puede copiar si el mundo cambia despacio o si parte de la entrada es memoria de lo
    anterior. Por eso la capa de abajo se anticipa primero sola, con sinapsis laterales que nacen en «sigue igual», y sube solo lo que no

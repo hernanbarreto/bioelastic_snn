@@ -142,6 +142,22 @@ impl Examinador<'_> {
         Ok(Value::Object(o))
     }
 
+    /// Diagnóstico: el examen de cada desafío con cada mapa de actos, el derecho y el invertido, puesto en la abierta y en las guardadas.
+    fn con_mapas(&self, ag: &Agente, nombres: &[&str]) -> Result<Value, String> {
+        let mut o = Map::new();
+        for x in nombres {
+            let mut f = Vec::new();
+            for mapa in [[0usize, 1, 2], [2, 1, 0]] {
+                let mut z = ag.clone();
+                z.cerebro.ramas.as_mut().unwrap().con_mapa(&mapa);
+                f.push(self.examinar(&z, x, self.c.examen)?.0);
+            }
+            o.insert(x.to_string(), json!(f));
+        }
+        o.insert("mapa".into(), json!(ag.cerebro.ramas.as_ref().unwrap().actos.mapa));
+        Ok(Value::Object(o))
+    }
+
     /// Una rama guardada, sola y con la corteza de este momento.
     fn sola(&self, ag: &Agente, rama: usize, nombre: &str, pasos: u64) -> Result<f64, String> {
         let mut q = ag.clone();
@@ -223,9 +239,24 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
     let mut lectura: Vec<Lectura> = Vec::new();
     let mut borradas: Vec<Value> = Vec::new();
     let (mut largo_historia, mut k) = (0, 0);
+    // diagnóstico, no cambia la vida: qué sabe cada rama sola, al guardarla y al cerrar cada fase
+    let con_mapa = std::env::var_os("BIOELASTIC_CON_MAPA").is_some();
+    let solas = std::env::var_os("BIOELASTIC_SOLAS").is_some();
+    let (mut visto_hist, mut traza): (usize, Vec<Value>) = (0, Vec::new());
     while !m.fin {
         let t = m.t;
         let (a, s, y) = ag.paso(&mut m);
+        if solas {
+            let r = ag.cerebro.ramas.as_ref().unwrap();
+            for h in r.historia[visto_hist..].iter() {
+                let mut e = json!({"t": t, "que": h.1, "n": h.2, "R": r.r, "actual": r.actual, "fase": k});
+                if let Some(i) = r.actual.filter(|_| h.1.starts_with("guarda")) {
+                    e["sabe"] = json!(ex.sola(&ag, i, &g[0].nombre, 4000)?);
+                }
+                traza.push(e);
+            }
+            visto_hist = r.historia.len();
+        }
         if ag.cerebro.ramas_accion && c.examen > 0 {
             let r = ag.cerebro.ramas.as_ref().unwrap();
             if r.historia.len() > largo_historia {
@@ -339,6 +370,27 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
                 fotos.push((nombre.into(), ag.cerebro.clone()));
             }
             r["sabe"] = ex.todos(&ag, &vistos)?;
+            if con_mapa {
+                r["con_mapa"] = ex.con_mapas(&ag, &vistos)?;
+            }
+            if solas {
+                let mut o = Vec::new();
+                let q = ag.cerebro.ramas.as_ref().unwrap();
+                for &i in &q.r {
+                    let mut v = Map::new();
+                    for x in &vistos {
+                        v.insert(x.to_string(), json!(ex.sola(&ag, i, x, 4000)?));
+                    }
+                    o.push(json!({"rama": i, "completa": q.todas[i].alcanza, "acierto": v}));
+                }
+                let mut z = ag.clone();
+                z.cerebro.ramas = None;
+                let mut v = Map::new();
+                for x in &vistos {
+                    v.insert(x.to_string(), json!(ex.examinar(&z, x, 4000)?.0));
+                }
+                r["solas"] = json!({"ramas": o, "viva": v, "actual": q.actual, "prueba": q.prueba, "sabe": ag.cerebro.sabe()});
+            }
         }
         if c.fotos && f.domina && !archivo.contains_key(nombre) {
             let q = &ag.cerebro;
@@ -363,6 +415,9 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
     let mut out = json!({"pasos": m.t, "fases": fases, "serie": serie,
         "sueno": {"repasos": q.cuenta.repasos, "pasos_dormido": q.cuenta.pasos_dormido, "alarmas": q.cuenta.alarmas,
             "sondas": q.cuenta.sondas, "eventos": q.cuenta.eventos, "spk_giro": q.cuenta.spk_giro, "syn_guardar": q.cuenta.syn_guardar}});
+    if con_mapa {
+        out["con_mapa"] = ex.con_mapas(&ag, &unicos(g.iter().map(|d| d.nombre.as_str())))?;
+    }
     if c.examen > 0 {
         out["sabe_final"] = ex.todos(&ag, &unicos(g.iter().map(|d| d.nombre.as_str())))?;
     }
@@ -375,6 +430,13 @@ pub fn correr_desafios(c: ConfVidaDesafios, fx: Funciones) -> Result<Value, Stri
     if let Some(r) = &q.ramas {
         let que = |x: &str| r.historia.iter().filter(|h| h.1 == x).count();
         out["ramas"] = json!(r.historia);
+        if std::env::var_os("BIOELASTIC_MODOS").is_some() {
+            out["examenes"] = json!(ag.cerebro.suf.as_ref().map(|s| &s.examenes));
+            out["cambios_sabe"] = json!(ag.cerebro.suf.as_ref().map(|s| &s.cambios));
+        }
+        if solas {
+            out["traza"] = json!(traza);
+        }
         if r.mantiene {
             out["mantenimiento"] = json!({"borradas": borradas, "medidas": r.medidas});
             out["bytes_hipocampo"] = json!(q.sueno().map_or(0, |(h, _)| h.bytes_memoria()));

@@ -52,6 +52,7 @@ pub struct Preparacion {
 }
 
 /// El valor nutritivo aprendido de cada firma.
+#[derive(Clone)]
 struct Insula {
     w: [f64; RASGOS],
     prep: [f64; RASGOS],
@@ -134,6 +135,7 @@ struct Ventana {
 }
 
 /// Las predicciones de malestar (0) y dolor (1).
+#[derive(Clone)]
 struct Pavlov {
     prep: [[f64; 8]; 2],
     potencias: [Vec<f64>; 2],
@@ -227,6 +229,7 @@ impl Pavlov {
 }
 
 /// El progreso al aprender por fuente, con el error de anticipación del cerebro.
+#[derive(Clone)]
 struct Curiosidad {
     rapido: Vec<f64>,
     lento: Vec<f64>,
@@ -251,6 +254,7 @@ impl Curiosidad {
     }
 }
 
+#[derive(Clone)]
 pub struct AgenteW4 {
     pub cerebro: Cerebro,
     g: Genes,

@@ -9,4 +9,4 @@ from .readout import Readout
 
 __all__ = ["Cortex", "FeatureArea", "BioElasticNet", "ElasticLayer", "Readout", "Volley", "first_spike_times",
            "ImageEncoder", "AudioEncoder", "TextEncoder", "PopulationEncoder", "LatencyEncoder"]
-__version__ = "0.7.0"
+__version__ = "0.8.0"

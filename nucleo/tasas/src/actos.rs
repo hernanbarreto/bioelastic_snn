@@ -65,6 +65,10 @@ pub struct Actos {
     prueba: Option<Prueba>,
     /// Las coordenadas que había al hacerlo.
     pub w_antes: Vec<f64>,
+    /// Las sospechas al abrir una rama: el mapa y cuánto mejor explica lo visto desde que abrió.
+    pub otros: Vec<(Vec<usize>, f64)>,
+    /// Para creer que sus actos cambiaron mira el final más largo que el cambio explica bien.
+    pub limpia: bool,
 }
 
 impl Actos {
@@ -110,6 +114,8 @@ impl Actos {
             contados: 0,
             prueba: None,
             w_antes: Vec::new(),
+            otros: Vec::new(),
+            limpia: false,
         }
     }
 
@@ -161,6 +167,9 @@ impl Actos {
         }
         if self.prueba.is_some() {
             return self.confirma(i);
+        }
+        if !self.otros.is_empty() && self.sospecha(acto, i) {
+            return true;
         }
         let mut s: Vec<([f64; 2], usize)> = (0..self.otras.len()).map(|q| self.explica(q)).collect();
         if self.tantea {
@@ -288,7 +297,7 @@ impl Actos {
             let i = Self::intencion(&self.mapa, *acto);
             let j = self.otras[q][i];
             x = [x[0] + peso * (cada[j][0] - cada[i][0]), x[1] + peso * (cada[j][1] - cada[j][0])];
-            if x[0] > mejor.0[0] {
+            if x[0] > mejor.0[0] && (!self.limpia || x[1] < (VEINTE as f64).ln()) {
                 mejor = (x, k + 1);
             }
         }
@@ -328,12 +337,12 @@ impl Actos {
         let q = (1..s.len()).fold(0, |b, q| if s[q].0[0] > s[b].0[0] + 1e-9 { q } else { b });
         let ([x, raro], n) = s[q];
         let duda = (VEINTE as f64).ln();
-        if x <= (VEINTE as f64 * self.total).ln().max(MARGEN * self.marca[q]) || raro >= duda {
-            return false;
-        }
         let mut mapa = self.mapa.clone();
         for (b, &j) in self.otras[q].iter().enumerate() {
             mapa[j] = self.mapa[b];
+        }
+        if x <= (VEINTE as f64 * self.total).ln().max(MARGEN * self.marca[q]) || raro >= duda {
+            return false;
         }
         if self.sobra(&mapa, n) > duda {
             return false;
@@ -343,6 +352,7 @@ impl Actos {
         }
         self.prueba = Some((std::mem::replace(&mut self.mapa, mapa), 0.0, q, x));
         self.cambio = true;
+        self.otros.clear();
         self.de_nuevo();
         true
     }
@@ -367,6 +377,51 @@ impl Actos {
             self.prueba = None;
         }
         false
+    }
+
+    /// Lo que sigue es nuevo para ella: sin sospechas, y cuánto se confunde por azar, de nuevo.
+    pub fn estrena(&mut self) {
+        self.marca.fill(0.0);
+        self.otros.clear();
+        self.contados = 0;
+        self.de_nuevo();
+    }
+
+    /// Se abre una rama que anduvo con estos mapas. Si el que trae el cuerpo es uno, sigue; si no, el último suyo. Los otros quedan de sospecha.
+    pub fn elige(&mut self, suyos: &[Vec<usize>]) {
+        let trae = match self.prueba.take() {
+            Some((antes, x, ..)) if x >= 0.0 => antes,
+            _ => self.mapa.clone(),
+        };
+        self.mapa = if suyos.contains(&trae) { trae.clone() } else { suyos.last().unwrap().clone() };
+        self.otros = suyos.iter().chain([&trae]).filter(|m| **m != self.mapa).map(|m| (m.clone(), 0.0)).collect();
+        self.tanteo = None;
+        self.ultimos.clear();
+        self.de_nuevo();
+    }
+
+    /// Se cambia al primero que es veinte veces más probable, y se descarta el que es veinte veces menos.
+    fn sospecha(&mut self, acto: usize, i: usize) -> bool {
+        let duda = (VEINTE as f64).ln();
+        let (_, _, _, peso, cada) = self.ultimos.back().unwrap();
+        for o in self.otros.iter_mut() {
+            o.1 += peso * (cada[Self::intencion(&o.0, acto)][0] - cada[i][0]);
+        }
+        self.otros.retain(|o| o.1 >= -duda);
+        let mut m: Option<usize> = None;
+        for (k, o) in self.otros.iter().enumerate() {
+            if m.is_none_or(|b| o.1 > self.otros[b].1) {
+                m = Some(k);
+            }
+        }
+        let Some(k) = m.filter(|&k| self.otros[k].1 > duda) else { return false };
+        let (otro, x) = self.otros.swap_remove(k);
+        let q = self.otras.iter().position(|p| p.iter().enumerate().all(|(b, &j)| otro[j] == self.mapa[b])).unwrap();
+        self.prueba = Some((std::mem::replace(&mut self.mapa, otro), 0.0, q, x));
+        self.cambio = true;
+        self.otros.clear();
+        self.de_nuevo();
+        true
     }
 
     /// Se abre una rama que usaba otra asignación: lo que venía midiendo era con la otra.
