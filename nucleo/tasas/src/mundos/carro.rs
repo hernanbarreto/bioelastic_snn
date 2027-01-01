@@ -53,6 +53,7 @@ pub struct Carro {
     pub corte: bool,
     pub(crate) ep: (u64, f64, u64),
     pub episodios: Vec<Episodio>,
+    pub finales: Vec<[f64; 4]>,
     pub(crate) centros: [f64; CAMPOS],
     pub(crate) sig2: f64,
 }
@@ -75,6 +76,7 @@ impl Carro {
             corte: false,
             ep: (0, 0.0, 0),
             episodios: Vec::with_capacity(8192),
+            finales: Vec::new(),
             centros: centros(),
             sig2: 2.0 * cuadrado(1.0 / (CAMPOS - 1) as f64),
             c,
@@ -162,6 +164,7 @@ impl Mundo for Carro {
         self.nuevo = self.fin || self.corte;
         if self.nuevo {
             self.episodios.push((self.ep.0, self.t, self.ep.1, self.ep.2, self.fin));
+            self.finales.push(self.s);
             self.ep = (self.t, 0.0, 0);
             self.reiniciar();
             self.t_ep = 0;
