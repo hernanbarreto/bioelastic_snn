@@ -159,3 +159,8 @@ NSW 2013 530130 media        12.58 por día, mitades     6.98    18.19; en lo ha
 NSW 2013 530130 perfil       20.00 por día, mitades    12.20    27.80; en lo habitual  0.492  ciclos 0.80  llena 0.06 vacía 0.34  E 0.69  2.0 s
 NSW 2013 530130 optimo       45.79 por día, mitades    44.14    47.44; en lo habitual  1.038  ciclos 0.77  llena 0.15 vacía 0.20  E 0.70  1.3 s
 NSW 2013 530131 red          -7.83 por día, mitades    -5.51   -10.16; en lo habitual -0.173  ciclos 0.38  llena 0.00 vacía 0.90  E -59.14  2.5 s
+NSW 2013 530131 tablaq       -7.21 por día, mitades   -11.37    -3.06; en lo habitual -0.146  ciclos 0.20  llena 0.00 vacía 0.94  E -18.43  2.4 s
+NSW 2013 530131 ac          -16.80 por día, mitades    -8.17   -25.43; en lo habitual -0.393  ciclos 0.57  llena 0.00 vacía 0.82  E -27.85  7.2 s
+NSW 2013 530131 azar        -54.15 por día, mitades   -57.17   -51.12; en lo habitual -1.155  ciclos 1.78  llena 0.11 vacía 0.11  E -59.50  1.2 s
+NSW 2013 530132 red          -7.34 por día, mitades    -7.04    -7.65; en lo habitual -0.164  ciclos 0.39  llena 0.00 vacía 0.90  E -61.22  2.5 s
+NSW 2013 530132 tablaq       -5.29 por día, mitades   -10.70     0.13; en lo habitual -0.106  ciclos 0.21  llena 0.00 vacía 0.93  E -18.23  2.0 s
