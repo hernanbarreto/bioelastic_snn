@@ -13,3 +13,10 @@
 08:37 ESPERA pacman-adelante-dano
 08:37 ESPERA invertir
 08:38 ESPERA grupo
+08:41 FIN a5b7_curiosidad (0)
+08:41 CORRE v080_familia
+08:41 FIN v080_familia (1)
+08:41 CORRE pacman-adelante-dano
+08:45 FIN pacman-adelante-dano (0)
+08:45 CORRE invertir
+08:45 ESPERA prueba_orden
