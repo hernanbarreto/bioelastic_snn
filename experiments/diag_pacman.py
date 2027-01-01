@@ -1,6 +1,6 @@
 """Pac-Man chico (J1) con la 0.7.0 tal cual: cómo le va y por qué. Diseño: semillas 540000 a 544999; un piloto no confirma nada.
 
-    python experiments/diag_pacman.py correr condición,... desde hasta [pasos] | sin_red desde hasta [pasos] | leer [pasos]
+    python experiments/diag_pacman.py correr "condición;..." desde hasta [pasos] | sin_red desde hasta [pasos] | leer [pasos]
 """
 from __future__ import annotations
 
@@ -103,4 +103,4 @@ if __name__ == "__main__":
     elif q == "sin_red":
         sin_red(int(r[0]), int(r[1]), int(r[2]) if r[2:] else 5_000)
     else:
-        correr(r[0].split(","), int(r[1]), int(r[2]), int(r[3]) if r[3:] else T0)
+        correr(r[0].split(";"), int(r[1]), int(r[2]), int(r[3]) if r[3:] else T0)
