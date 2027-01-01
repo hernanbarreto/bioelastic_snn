@@ -344,5 +344,14 @@
  "resultado_acrobot": {
   "leido": "2026-12-31, 200 vidas de QMSAVC, una vez; base y Q ya leídas, así que solo para ver que no dañe",
   "dano": "no: retorno −2.3 [−3.8, −0.9], demostrado y chico (2 %), el mismo de Q; 199 de 200 vidas con las mismas medidas que Q; trabadas 22 contra 25 de base"
+ },
+ "resultado_atrapar_y_buscar": {
+  "leido": "2027-01-01, 100 vidas de QMSAVC por mundo, una vez; base y Q ya leídas: solo para ver que no dañe",
+  "dano": "ninguno. Atrapar termina sin fallos 87 % (base 0, Q 42) y Buscar 93 % (base 0, Q 88): se informa, no decide"
+ },
+ "resultado_secuencia": {
+  "leido": "2027-01-01, 200 vidas de base, Q y QMSAVC, una vez",
+  "gana": "al 99.5 %: visitas +0.0098 [0.0057, 0.0138], CartPole al final +0.016 [0.009, 0.022], gasta 9 % menos",
+  "pierde": "nada demostrado; una vida de 200 no domina los cinco, contra ninguna de base y 2 de Q"
  }
 }
