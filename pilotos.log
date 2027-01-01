@@ -98,3 +98,6 @@
 11:10 FIN grupo (0)
 11:10 CORRE a5b7_no_insiste
 11:10 ESPERA grupo
+11:21 ESPERA a5b7_con_duda
+11:26 FIN a5b7_no_insiste (0)
+11:26 CORRE invertir_cero
