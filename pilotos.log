@@ -101,3 +101,11 @@
 11:21 ESPERA a5b7_con_duda
 11:26 FIN a5b7_no_insiste (0)
 11:26 CORRE invertir_cero
+11:26 FIN invertir_cero (0)
+11:26 CORRE a5b7_paciencia
+11:31 ESPERA grupo_igualdad
+11:32 FIN a5b7_paciencia (1)
+11:32 CORRE adelante-rompe5
+11:36 ESPERA a5b7_corredor
+11:44 FIN adelante-rompe5 (0)
+11:44 CORRE adelante-rompe6

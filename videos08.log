@@ -4,3 +4,5 @@ w4, semilla 511113, n 3000, llegan al final 2917, cambios 30, nuevas 8 56 s [(('
 vuelta, semilla 500016, n 200 80 s [(('Atrapar, dominado', 0.0), (9, 1)), (('Controles al revés, dominado', 9.0), (9, 1)), (('Pong, dominado', 18.0), (5, 0)), (('Vuelven los controles al revés', 24.0), (20, 0)), (('Vuelve Atrapar', 42.0), (19, 1)), (('Vuelve Pong', 60.0), (12, 1))] /home/claude/wt/videos08/results/version08/videos/vuelta_v080_s500016.mp4
 09:14 espejo
 espejo, semilla 516600, n 200 54 s [(('Dominado', 0.0), (10, 0)), (('Controles invertidos', 9.0), (25, 0)), (('Controles de vuelta', 31.5), (25, 0))] /home/claude/wt/videos08/results/version08/videos/espejo_v080_s516600.mp4
+11:45 retencion
+retencion, semilla 517467, n 300, diez de diez al volver 293 55 s [(('CartPole, inicio', 0.0), (0, 13)), (('CartPole, dominado', 3.0), (5, 0)), (('Pong', 13.0), (4, 0)), (('Pong, nivel 8', 19.0), (10, 0)), (('Regreso a CartPole', 25.0), (15, 0))] /home/claude/wt/videos08/results/version08/videos/retencion_v080_s517467.mp4

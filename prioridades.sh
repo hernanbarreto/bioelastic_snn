@@ -17,6 +17,7 @@ pon "experiments/diag_invertido.py|invp/ctl.sh" 12
 pon "experiments/exp_version07.py" 5
 pon "experiments/exp_tamano.py" 9          # cede ante el carril C (piloto.sh): no es urgente
 pon "experiments/exp_central.py" 6
+pon "experiments/videos_vigente.py" 2        # hacen falta para publicar la 0.8.0
 pon "experiments/exp_estable07.py" 0
 pon "experiments/exp_bancos07.py|cola_bancos07.sh" 0
 # carril C: todo lo que cuelga de piloto.sh va a 2
