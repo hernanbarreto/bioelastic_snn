@@ -87,7 +87,8 @@ que venía viendo, que incluye la copia de su propio acto. Un juego dibujado en 
 nunca; después se probaban las guardadas enteras, que no podían servir. Acá, si pasa el doble de lo que suele pasar entre dos consecuencias sin ver
 ninguna línea que haya visto en esta rama, es otra situación: abre una copia, y no prueba las que tampoco las vieron. El doble es el de la sequía
 (suficiencia.py), y lo que suele pasar es el intervalo que ya aprende el horizonte: sin él no actúa.
-
+Cumplir (cumple=True). Una rama se guarda a medias cuando la vida cambió antes de que alcanzara. Si más tarde se la abre y se sostiene, ya alcanza, pero la
+marca se escribía solo al guardar: quedaba a medias para siempre, no practicaba, seguía soltando el hábito y era la primera en borrarse.
 Turnos (turnos=True): turnos.py. Separar (separa=True). El marco recuerda qué líneas se encendieron juntas alguna vez, porque esas no son lugares de una
 misma cosa. CartPole enciende muchas a la vez, y en las mismas líneas Pong ya no ubicaba nada. Al abrir otra rama ese recuerdo empieza de nuevo.
 A mano (orden="mano"). Guardado y a mano son dos cosas distintas. La vista propone las que se guardaron viendo esto; entre ellas no distingue, y
@@ -170,7 +171,7 @@ class Ramas:
                  desmiente: bool = False, directa: bool = False, orden: str = "vista", semilla: int = 0,
                  contrasta: bool = False, vuelve: bool = False,
                  mejora: bool = False, turnos: bool | str = False, separa: bool = False, nunca_visto: bool = False,
-                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False):
+                 actos: bool = False, tantea: bool = False, repetido: bool = False, cuerpo: bool = False, origen: bool = False, mapas: bool = False, termina: bool = False, vieron: bool = False, despierta: bool = False, cumple: bool = False):
         if nunca_visto and reconoce != "ver":
             raise ValueError("nunca_visto: solo con reconoce ver")
         self.nunca_visto = bool(nunca_visto)
@@ -182,6 +183,7 @@ class Ramas:
             raise ValueError("turnos: True, o nuevo")
         self.en_lo_nuevo = turnos == "nuevo"
         self.turnos, self.con_turnos = None, bool(turnos)         # la pone la red, que sabe dónde está el marco en el actor (turnos.py)
+        self.cumple = bool(cumple)              # la guardada a medias que después alcanza pasa a ser sabida
         if (tantea or repetido or cuerpo or origen or mapas or termina) and not actos:
             raise ValueError("tantea, repetido y cuerpo: solo con actos")
         # mapas: cada rama recuerda con qué mapas anduvo. Al abrirla sigue el que el cuerpo trae si es uno de esos, y si no el último suyo; los demás quedan
@@ -865,6 +867,8 @@ class Ramas:
                         self._desmentida(self.actual)
                 self._elegida(self.actual, [q for _, q in self.aguante])
                 self.historia.append((self.t, "alcanza", next(i for i, q in enumerate(self.R) if q is self.actual)))
+                if self.cumple:
+                    self.actual.alcanza = True
             return n, False
         if antes:                                                     # la abierta dejó de alcanzar
             if self.prueba and self.reconoce != "ver" and self.suya and not self._normal(self.cerca, self.actual):

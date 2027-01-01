@@ -1,0 +1,21 @@
+{
+ "experimento": "cumplir: una rama guardada a medias que después alcanza pasa a ser sabida (ramas.cumple), sobre el candidato",
+ "cuando": "2026-12-31, antes de correr ninguna vida en estas semillas. La base se actualiza al candidato que cierre, antes de la primera vida",
+ "se_sabe": "diseño: en el candidato pasa en 58 de 200 vidas de familia_espejo_viva (semillas 380200 a 380399) y en 18 de 60 de familia_espejo_vuelven (440000 a 440059), contra 5 de 200 de la familia del espejo en la 0.6.0. Con la pieza quedan 0.74 [0.60, 0.89] y 0.94 [0.72, 1.17] ramas completas más por vida, y nada de lo que sabe cambia de forma demostrada: el peor juego al final, +0.046 [-0.043, +0.135] (mejor en 14, peor en 19) y -0.007 [-0.149, +0.135]",
+ "mundos": {
+  "familia_espejo_viva": [
+   440100,
+   441500
+  ],
+  "familia_espejo_vuelven": [
+   441500,
+   442500
+  ]
+ },
+ "tamano": "con 1 400 vidas pasa en unas 400, y se vería una diferencia de 0.046 en el peor juego 8 de cada 10 veces",
+ "diseno": "el candidato en todas; con la pieza, solo donde una a medias alcanza: hasta ahí las dos vidas son la misma, y se comprueba",
+ "principal": "final, el peor: el acierto del juego que peor sabe al final, en familia_espejo_viva. Gana si el intervalo del 97.5 % excluye el 0",
+ "no_se_puede_perder": "cada final, y el acierto en las fases que siguen, en los dos mundos: regla 9",
+ "que_entra": "entra si gana la principal sin daño. Si no gana, no entra aunque no dañe: una pieza que no hace falta no se agrega. Queda anotada como defecto sin consecuencia medida",
+ "miradas": "una, con la tanda completa"
+}
