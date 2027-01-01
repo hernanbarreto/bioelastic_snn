@@ -450,21 +450,39 @@ y no se va a portar. Metadato: 2026-12-31. Hay dos preguntas distintas, y el lot
 
 - **Muchas vidas de redes chicas.** En CPU no gana (tabla de arriba). En una placa, la cota de más abajo equivale a entre 50 y 120 hilos de CPU, y lo real será menos: las piezas nuevas son
   decisiones y listas distintas en cada vida, que es lo que peor lleva una placa. Una máquina con muchos núcleos corre la red vigente con el código que ya existe.
-- **Una red grande.** Cada hilo de la placa lleva una vida entera, así que una red de miles de unidades correría en un solo hilo. Hace falta repartir una red entre los hilos: es otro motor.
+- **Una red grande.** Cada hilo de la placa lleva una vida entera, así que una red de miles de unidades correría en un solo hilo. Hace falta repartir una red entre los hilos: es otro motor, el de más abajo.
 
 *Cuánto cuesta crecer, en CPU.* µs de CPU por paso de CartPole, un hilo, dos ocultas iguales, `exacto=False`, una corrida por tamaño con la máquina ocupada. «Sola»: sin modos, sueño, ramas ni suficiencia.
 
 | Unidades por capa | 32 | 64 | 128 | 256 | 512 | 960 |
 |---|---|---|---|---|---|---|
-| 0.7.0 entera | 15 | 24 | 68 | 270 | sin medir | sin medir |
+| 0.7.0 entera | 15 | 24 | 68 | 270 | 1 235 | sin medir |
 | Sola | 2 | 6 | 46 | 206 | 953 | 2 211 |
-
-En una placa, cada operación tiene un costo fijo de lanzamiento, de [unos 5 µs](https://forums.developer.nvidia.com/t/cuda-graphs-impact/189554) a
-[cerca de 3](https://forums.developer.nvidia.com/t/too-much-time-for-kernel-launch-latency/233645/3). Con 20 a 30 operaciones por paso, el piso es de 100 a 200 µs con cualquier tamaño: la cuenta da empate con un hilo de
-CPU entre 256 y 512 unidades por capa. Es un cálculo; falta medirlo.
 
 El núcleo admite capas de cualquier tamaño. Hasta 319 entradas en el producto de matrices, 2 047 en 64 bits y 4 095 en 32, da lo mismo que NumPy bit a bit; más allá, OpenBLAS parte la cuenta en bloques y la diferencia es
 de redondeo (test con dos ocultas de 600). Los modos son un cuarto de la entrada de cada capa, y su cuenta crece con el cubo del tamaño; `modos_tope` les pone un máximo, apagado en la red vigente.
+
+**Una red grande (`nucleo/grande/`).** Lo que crece con el cuadrado de las unidades queda detrás de cuatro operaciones: propagar, aprender de un símbolo, copiar la red a un lugar y traer los pesos. Lo demás (actor,
+crítico, marco, suficiencia, ramas, hipocampo, mundo) sigue en Rust y en la CPU, con el código de siempre: son pocas cuentas y muchas decisiones. El algoritmo está escrito una sola vez en C++ (`grande.h`) sobre unas pocas
+cuentas de matrices, que pone `cpu.cpp` con lazos y `placa.cu` con cuBLAS y núcleos propios. Todo va en 32 bits. Metadato: 2026-12-31. Se pide con `nucleo.con_motor(pedido)`. Lleva la red vigente; lo que no lleva
+(anticipar lo que viene, el olvido de los pesos, sacarle piezas a la corteza) da un error.
+
+*Fidelidad.* No es bit a bit: coincide salvo el redondeo. En CartPole, 1 500 pasos con los mismos actos y pesos que difieren en unas 2 millonésimas; 20 000 pasos con 460 repasos y los mismos episodios (tests). En 3 de 12 vidas, todas
+con tres ocultas, la diferencia llegó a entre 5 y 60 cienmilésimas: el mismo motor compilado en 64 bits (`-DGR_64`) se separa otro tanto en la que se probó, así que es la vida la que agranda el redondeo. Falta la equivalencia en distribución, con muchas vidas enteras.
+
+*Velocidad.* µs de CPU por paso de CartPole, red entera, un hilo, una corrida por tamaño con la máquina ocupada:
+
+| Unidades por capa | 32 | 128 | 256 | 512 | 1 024 | 2 048 |
+|---|---|---|---|---|---|---|
+| Núcleo | 19 | 65 | 258 | 1 235 | 8 049 | sin medir |
+| Motor grande en CPU | 16 | 33 | 74 | 308 | 1 360 | 9 989 |
+| Motor grande en CPU, 9 modos por capa | 15 | 29 | 55 | 180 | 654 | 2 339 |
+
+*Desde dónde conviene una placa: una cuenta, no una medición.* Un paso que aprende, con dos ocultas, son unos 50 lanzamientos y 4 viajes de datos. Cada lanzamiento cuesta de [cerca de
+3 µs](https://forums.developer.nvidia.com/t/too-much-time-for-kernel-launch-latency/233645/3) a [unos 5](https://forums.developer.nvidia.com/t/cuda-graphs-impact/189554): el piso es de 200 a 300 µs con cualquier tamaño. Contra un hilo
+de CPU, con 9 modos, da empate entre 512 y 700 unidades por capa, de 2 a 3 veces en 1 024 y de 7 a 10 en 2 048. Hasta unas 1 000 unidades alcanza la CPU.
+
+La versión de la placa compila con clang, las dos mitades (`comprobar_placa.sh`); no corrió en ninguna placa. Falta también que varias semillas compartan cada lanzamiento.
 
 *Lo que no corre por lotes.* El lote lo rechaza con un error. El tamaño es una estimación, a partir de lo que ocupa cada pieza en Rust.
 
@@ -489,5 +507,5 @@ pasos por segundo según la cantidad de vidas, en 64 y en 32 bits, con giro prop
   segundo entre todas las vidas, contra 100 000 a 230 000 de un hilo de CPU: de 50 a 120 veces un hilo. Lo real será menor. Compartir el giro bajaría el tráfico a un tercio; antes hay que
   medirlo con más giros.
 
-Tests en `tests/test_nucleo_tasas.py`, `tests/test_nucleo_lote.py`, `tests/test_nucleo_locales.py`, `tests/test_nucleo_capas.py` y `tests/test_nucleo_externo.py`. Licencias de lo que se reescribió, en `nucleo/tasas/LICENCIAS.md`. Breakout
+Tests en `tests/test_nucleo_tasas.py`, `tests/test_nucleo_lote.py`, `tests/test_nucleo_grande.py`, `tests/test_nucleo_locales.py`, `tests/test_nucleo_capas.py` y `tests/test_nucleo_externo.py`. Licencias de lo que se reescribió, en `nucleo/tasas/LICENCIAS.md`. Breakout
 se deja en Python: usa el paquete MinAtar, con licencia GPL, y reescribir sus reglas acá podía arrastrar esa licencia al núcleo.

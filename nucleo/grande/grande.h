@@ -10,6 +10,17 @@
 #include <map>
 #include <vector>
 typedef int64_t i64;
+#ifdef GR_64                 // todo en 64 bits, para saber qué es del redondeo
+typedef double real;
+#define GR_EXP exp
+#define GR_RAIZ sqrt
+#define GR_ABS fabs
+#else
+typedef float real;
+#define GR_EXP expf
+#define GR_RAIZ sqrtf
+#define GR_ABS fabsf
+#endif
 #ifndef GR_FN
 #define GR_FN
 #endif
@@ -22,15 +33,16 @@ struct ConfGrande {
 };
 
 // M da: reservar, soltar, subir, bajar, copiar; por(m, n, A, x, y): y = A x; producto(...); resolver(k, A, y): (I + L) y = y; para(n, f): f(i) para
-// cada i; sumar(n, f, d): d[0] = suma de f(i). `d` vive donde viven los datos; se baja todo junto al final.
+// cada i; para2(m, n, f): f(i, j); sumar(n, f, d) y sumar2(m, n, f, d): d[0] = suma de f. `d` vive donde viven los datos; se baja todo junto al final.
 template <class M> struct Grande {
     ConfGrande c;
     M m;
-    struct Pesos { std::vector<float*> w, b, y; };
+    struct Pesos { std::vector<real*> w, b, y; };
     std::map<i64, Pesos> lugar;                                                                          // 0: la red viva
-    struct Modos { int n, k; float *h, *u, *a, *lam, *buf, *y, *z, *yb, *cc, *d1, *d2; bool al_dia, hay, hay_p; int nbuf; double pot, potencia; } mo[GR_CAPAS + 1];
-    float *act[GR_CAPAS + 1], *d[GR_CAPAS + 1], *x, *xp, *sale;
+    struct Modos { int n, k; real *h, *u, *a, *lam, *buf, *y, *z, *yb, *cc, *d1, *d2; bool al_dia, hay, hay_p; int nbuf; double pot, potencia; } mo[GR_CAPAS + 1];
+    real *act[GR_CAPAS + 1], *d[GR_CAPAS + 1], *x, *xp, *sale;
     std::vector<float> aca;
+    size_t todas;
 
     int n(int l) const { return (int)c.tam[l]; }
     int L() const { return (int)c.capas; }
@@ -45,9 +57,13 @@ template <class M> struct Grande {
         return p;
     }
     void armar() {
+        // las actividades, una capa detrás de otra: suben y bajan en un solo viaje
         int mayor = 0;
+        todas = 0;
+        for (int l = 0; l <= L(); l++) todas += n(l);
+        act[0] = m.reservar(todas), d[0] = m.reservar(todas);
         for (int l = 0; l <= L(); l++) {
-            act[l] = m.reservar(n(l)), d[l] = m.reservar(n(l));
+            if (l) act[l] = act[l - 1] + n(l - 1), d[l] = d[l - 1] + n(l - 1);
             mayor = n(l) > mayor ? n(l) : mayor;
         }
         x = m.reservar(mayor + 1), xp = m.reservar(mayor + 1), sale = m.reservar(4 * (GR_CAPAS + 1));
@@ -98,7 +114,7 @@ template <class M> struct Grande {
     void borrar(i64 cual) {
         auto i = lugar.find(cual);
         if (i == lugar.end()) return;
-        for (auto* v : {&i->second.w, &i->second.b, &i->second.y}) for (float* p : *v) if (p) m.soltar(p);
+        for (auto* v : {&i->second.w, &i->second.b, &i->second.y}) for (real* p : *v) if (p) m.soltar(p);
         lugar.erase(i);
     }
     void traer(float* w, float* b, float* y, float* h) {
@@ -118,21 +134,20 @@ template <class M> struct Grande {
         Pesos& p = lugar[0];
         m.subir(act[0], e, n(0));
         for (int l = 1; l <= L(); l++) {
-            float *z = act[l], *b = p.b[l];
+            real *z = act[l], *b = p.b[l];
             m.por(n(l), n(l - 1), p.w[l], act[l - 1], z);
-            m.para(n(l), [=] GR_FN(i64 i) { z[i] = 1.0f / (1.0f + expf(-(4.0f * (z[i] + b[i]) - 2.0f))); });
+            m.para(n(l), [=] GR_FN(i64 i) { z[i] = 1.0f / (1.0f + GR_EXP(-(4.0f * (z[i] + b[i]) - 2.0f))); });
         }
-        float* s = e + n(0);
-        for (int l = 1; l <= L(); l++) m.bajar(s, act[l], n(l)), s += n(l);
+        m.bajar(e + n(0), act[1], todas - n(0));
     }
 
     // ------------------------------------------------------------------ los modos fuertes, frenados
     void base(Modos& q) {
-        float *h = q.h, *u = q.u, *a = q.a;
+        real *h = q.h, *u = q.u, *a = q.a;
         int n = q.n, k = q.k;
         m.filas(k, n, h, q.z);                                      // z[i] = suma de h[i]^2
-        float* z = q.z;
-        m.para((i64)k * n, [=] GR_FN(i64 i) { u[i] = h[i] / (sqrtf(z[i / n]) + 1e-12f); });
+        real* z = q.z;
+        m.para2(k, n, [=] GR_FN(i64 i, i64 j) { u[i * n + j] = h[i * n + j] / (GR_RAIZ(z[i]) + 1e-12f); });
         m.producto(k, n, k, u, u, a, false, true);                 // a = u u^T; `resolver` mira solo la parte de abajo
         q.al_dia = true;
     }
@@ -140,29 +155,29 @@ template <class M> struct Grande {
         q.nbuf = 0;
         if (!q.hay_p || q.potencia == 0.0) return;
         int n = q.n, k = q.k;
-        float *h = q.h, *c_ = q.cc, *d1 = q.d1, *d2 = q.d2, *z = q.z;
+        real *h = q.h, *c_ = q.cc, *d1 = q.d1, *d2 = q.d2, *z = q.z;
         m.producto(GR_HEBB, n, k, q.buf, h, q.yb, false, true);
         m.producto(k, GR_HEBB, k, q.yb, q.yb, c_, true, false);
-        m.para((i64)k * k, [=] GR_FN(i64 i) { if (i % k > i / k) c_[i] = 0.0f; });
+        m.para2(k, k, [=] GR_FN(i64 i, i64 j) { c_[i * k + j] = j > i ? 0.0f : c_[i * k + j]; });
         m.producto(k, GR_HEBB, n, q.yb, q.buf, d1, true, false);
         m.producto(k, k, n, c_, h, d2, false, false);
-        float g = (float)((0.5 / q.potencia) / GR_HEBB);
+        real g = (real)((0.5 / q.potencia) / GR_HEBB);
         m.para((i64)k * n, [=] GR_FN(i64 i) { h[i] += (d1[i] - d2[i]) * g; });
         m.filas(k, n, h, z);
-        m.para((i64)k * n, [=] GR_FN(i64 i) { float r = sqrtf(z[i / n]); if (r > 1.5f) h[i] *= 1.5f / r; });
+        m.para2(k, n, [=] GR_FN(i64 i, i64 j) { real r = GR_RAIZ(z[i]); h[i * n + j] *= r > 1.5f ? 1.5f / r : 1.0f; });
         q.al_dia = false;
     }
     // La entrada de la capa (x, con el 1 del sesgo), frenada, en xp. p2: |x|^2. Deja en s la suma de la actividad lateral. Devuelve si el circuito aprendió.
-    bool traza(Modos& q, double p2, bool observa, float* s) {
+    bool traza(Modos& q, double p2, bool observa, real* s) {
         int n = q.n, k = q.k;
         if (!q.al_dia) base(q);
-        float *y = q.y, *z = q.z, *lam = q.lam, *x_ = x, *xp_ = xp;
+        real *y = q.y, *z = q.z, *lam = q.lam, *x_ = x, *xp_ = xp;
         m.por(k, n, q.u, x, y);
         m.resolver(k, q.a, y);
         if (q.hay) {
             double me = q.pot / n;
-            float num = (float)((1.0 + c.eps_modos) * me), em = (float)(c.eps_modos * me);
-            m.para(k, [=] GR_FN(i64 i) { float g = num / (lam[i] + em); z[i] = y[i] * (1.0f - (g < 1.0f ? g : 1.0f)); });
+            real num = (real)((1.0 + c.eps_modos) * me), em = (real)(c.eps_modos * me);
+            m.para(k, [=] GR_FN(i64 i) { real g = num / (lam[i] + em); z[i] = y[i] * (1.0f - (g < 1.0f ? g : 1.0f)); });
             m.por_t(k, n, q.u, z, xp);
             m.para(n, [=] GR_FN(i64 i) { xp_[i] = x_[i] - xp_[i]; });
         } else {
@@ -170,14 +185,14 @@ template <class M> struct Grande {
         }
         bool hay = q.hay, aprendio = false;
         if (observa) {
-            float a = (float)(1.0 / 2000.0);
-            m.para(k, [=] GR_FN(i64 i) { float y2 = y[i] * y[i]; lam[i] = hay ? lam[i] + a * (y2 - lam[i]) : y2; });
+            real a = (real)(1.0 / 2000.0);
+            m.para(k, [=] GR_FN(i64 i) { real y2 = y[i] * y[i]; lam[i] = hay ? lam[i] + a * (y2 - lam[i]) : y2; });
             q.pot = hay ? q.pot + (1.0 / 2000.0) * (p2 - q.pot) : p2, q.hay = true;
             q.potencia = q.hay_p ? q.potencia + 1e-3 * (p2 - q.potencia) : p2, q.hay_p = true;
             m.copiar(q.buf + (size_t)q.nbuf * n, x, n);
         }
         m.por(k, n, q.h, x, z);
-        m.sumar(k, [=] GR_FN(i64 i) { return fabsf(z[i]); }, s);
+        m.sumar(k, [=] GR_FN(i64 i) { return GR_ABS(z[i]); }, s);
         if (observa && ++q.nbuf == GR_HEBB) hebb(q), aprendio = true;
         return aprendio;
     }
@@ -188,27 +203,27 @@ template <class M> struct Grande {
         Pesos& p = lugar[0];
         const float* s = e;
         double p2[GR_CAPAS + 1];
+        m.subir(act[0], e, todas);
         for (int l = 0; l <= L(); l++) {
-            m.subir(act[l], s, n(l));
             p2[l] = 1.0;
             for (int i = 0; i < n(l); i++) p2[l] += (double)s[i] * s[i];
             s += n(l);
         }
-        float amp = (float)c.amp, eta = (float)c.eta, res = (float)c.resolucion;
-        float *o = act[L()], *dl = d[L()];
+        real amp = (real)c.amp, eta = (real)c.eta, res = (real)c.resolucion;
+        real *o = act[L()], *dl = d[L()];
         m.para(n(L()), [=] GR_FN(i64 i) { dl[i] = (i == simbolo ? 1.0f : 0.0f) - o[i]; });
         for (int l = L() - 1; l >= 1; l--) {
-            float *v = d[l], *a = act[l];
+            real *v = d[l], *a = act[l];
             m.por(n(l), n(l + 1), p.y[l], d[l + 1], v);
             m.para(n(l), [=] GR_FN(i64 i) {
-                float q = 0.5f + amp * (4.0f * (1.0f - a[i])) * v[i];
+                real q = 0.5f + amp * (4.0f * (1.0f - a[i])) * v[i];
                 q = q < 0.0f ? 0.0f : q > 1.0f ? 1.0f : q;
                 v[i] = (q - 0.5f) * a[i] / amp;
             });
         }
         for (int l = 1; l <= L(); l++) {
             int N = n(l - 1), K = n(l);
-            float *a = act[l - 1], *x_ = x, *t = x, *di = d[l], *w = p.w[l], *b = p.b[l], *y = l > 1 ? p.y[l - 1] : nullptr, *q = sale + 4 * l;
+            real *a = act[l - 1], *x_ = x, *t = x, *di = d[l], *w = p.w[l], *b = p.b[l], *y = l > 1 ? p.y[l - 1] : nullptr, *q = sale + 4 * l;
             m.para(N + 1, [=] GR_FN(i64 i) { x_[i] = i < N ? a[i] : 1.0f; });
             r[4 * l + 3] = 0.0;
             if (mo[l].k) {
@@ -216,14 +231,9 @@ template <class M> struct Grande {
                 t = xp;
             }
             // el cambio de ida y, con el mismo producto, el de la vuelta
-            m.sumar((i64)K * N, [=] GR_FN(i64 i) {
-                i64 f = i / N, j = i % N;
-                float u = eta * (di[f] * t[j]);
-                if (!(fabsf(u) >= res)) return 0.0f;
-                w[i] += u;
-                if (y) y[j * K + f] += u;
-                return 1.0f;
-            }, q);
+            auto cambio = [=] GR_FN(i64 i, i64 j) { real u = eta * (di[i] * t[j]); return GR_ABS(u) >= res ? u : 0.0f; };
+            m.sumar2(K, N, [=] GR_FN(i64 i, i64 j) { real u = cambio(i, j); w[i * N + j] += u; return u != 0.0f ? 1.0f : 0.0f; }, q);
+            if (y) m.para2(N, K, [=] GR_FN(i64 j, i64 i) { y[j * K + i] += cambio(i, j); });
             m.para(K, [=] GR_FN(i64 i) { b[i] += eta * (di[i] * t[N]); });
         }
         aca.resize(4 * (L() + 1));
