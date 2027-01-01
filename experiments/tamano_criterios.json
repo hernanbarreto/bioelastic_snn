@@ -37,5 +37,10 @@
   "modos_iguales": "9 modos contra los de siempre, a precio parejo, en 128-128 y en 256-256: en pasos hasta dominar, el intervalo del 98.75 % no muestra daño en ningún juego y la media empeora menos del 10 %. Con 30 vidas el intervalo es ancho: si no alcanza, se dice «no se sabe»",
   "512": "un vistazo de 3 a 6 vidas: no decide nada",
   "lo_demas": "igual que antes; la primera tanda no cambia"
+ },
+ "enmienda_2": {
+  "cuando": "2026-12-31, antes de correr ninguna vida de la curva, sin contar el piloto",
+  "que": "en la primera tanda, tres capas de 32 contra una de 96, con todas las vidas",
+  "capas": "la misma cantidad de neuronas en menos capas es lo que decide sobre la profundidad: 64 contra 32-32, 96 contra 32-32-32 y 128 contra 64-64. Las capas pagan si en pasos hasta dominar el intervalo del 98.75 % queda entero a favor de más capas en dos juegos o más; sobran si queda entero en contra en dos o más; si no, no se distinguen"
  }
 }

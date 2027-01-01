@@ -19,8 +19,8 @@ from exp_bateria import _criterios, metricas_vida
 X, J, L = V.X, V.A.J, V.L
 F = X.RAIZ / "experiments" / "tamano_criterios.json"
 SAL = X.RAIZ / "results" / "tamano"
-TAM = {"16-16": (16, 16), "32-32": (32, 32), "64-64": (64, 64), "128-128": (128, 128), "64": (64,), "128": (128,), "256-256": (256, 256), "512-512": (512, 512)}
-PRIMERA = ["16-16", "32-32", "64-64", "128-128", "64", "128", "64-64 a precio parejo", "128-128 a precio parejo"]
+TAM = {"16-16": (16, 16), "32-32": (32, 32), "64-64": (64, 64), "128-128": (128, 128), "64": (64,), "128": (128,), "256-256": (256, 256), "512-512": (512, 512), "32-32-32": (32, 32, 32), "96": (96,)}
+PRIMERA = ["16-16", "32-32", "64-64", "128-128", "64", "128", "32-32-32", "96", "64-64 a precio parejo", "128-128 a precio parejo"]
 GRANDES = ["256-256", "256-256 a precio parejo", "128-128 a precio parejo, 9 modos", "256-256 a precio parejo, 9 modos", "256-256 a precio parejo, 32 modos"]      # enmienda 1
 VISTAZO = ["512-512 a precio parejo", "512-512 a precio parejo, 9 modos", "512-512"]
 BRAZOS = [*PRIMERA, *GRANDES, *VISTAZO]
@@ -77,7 +77,7 @@ def leer(S: dict, sal) -> dict:
     for m, ss in S.items():
         R = {b: {s: json.loads(f.read_text()) for s in ss if (f := sal / m / b.replace(" ", "_") / f"s{s}.json").exists()} for b in BRAZOS}
         ks = ("domina", "llega", "ladrillos", "sabe", "sabe_azar") if m == "breakout" else ("domina", "llega", "acierto_final", "sostiene", "sabe", "retorno")
-        for b, a in [(b, "32-32") for b in BRAZOS] + [("128", "64-64"), ("128-128", "64-64"), ("256-256", "128-128"), ("256-256 a precio parejo", "128-128 a precio parejo"), ("128-128 a precio parejo, 9 modos", "128-128 a precio parejo"), ("256-256 a precio parejo, 9 modos", "256-256 a precio parejo"), ("256-256 a precio parejo, 32 modos", "256-256 a precio parejo"), ("512-512 a precio parejo, 9 modos", "512-512 a precio parejo")]:
+        for b, a in [(b, "32-32") for b in BRAZOS] + [("96", "32-32-32"), ("128", "64-64"), ("128-128", "64-64"), ("256-256", "128-128"), ("256-256 a precio parejo", "128-128 a precio parejo"), ("128-128 a precio parejo, 9 modos", "128-128 a precio parejo"), ("256-256 a precio parejo, 9 modos", "256-256 a precio parejo"), ("256-256 a precio parejo, 32 modos", "256-256 a precio parejo"), ("512-512 a precio parejo, 9 modos", "512-512 a precio parejo")]:
             C = [s for s in R[b] if s in R[a]]
             if not C:
                 continue
