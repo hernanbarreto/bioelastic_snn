@@ -44,6 +44,9 @@ pub struct ConfVida {
     /// Solo diagnóstico: `Agente::senal`.
     #[serde(default)]
     pub senal: u8,
+    /// En estudio: `Agente::golpe_corta`.
+    #[serde(default)]
+    pub golpe_corta: bool,
     /// Guarda, paso a paso, acto, spikes, sinapsis, energía y valor (para comparar con la referencia).
     #[serde(default)]
     pub registrar: bool,
@@ -192,7 +195,7 @@ impl Ventana for PongAnotado {
 fn vivir<M: Ventana + Clone>(nace: impl Fn(u64) -> M, c: ConfVida, fx: Funciones) -> Result<Value, String> {
     let mut m = nace(c.semilla);
     let mut ag = Agente::nuevo(&m, c.semilla, c.genes, c.cerebro, c.tendencia, fx)?.con_logro(&c.logro);
-    ag.senal = c.senal;
+    (ag.senal, ag.golpe_corta) = (c.senal, c.golpe_corta);
     let (mut spk, mut syn, mut vs) = (0.0, 0.0, 0.0);
     let mut serie = Vec::new();
     let mut registro: Vec<(usize, f64, f64, f64, f64)> = Vec::with_capacity(if c.registrar { c.pasos as usize } else { 0 });

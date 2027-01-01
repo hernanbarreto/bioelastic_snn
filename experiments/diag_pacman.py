@@ -25,7 +25,9 @@ T0 = 200_000
 C = {"base": ({}, {}), "sin marco": ({"marco": 0.0}, {}), "sin averiguar": ({"averigua": 0.0}, {}),
      # una causa por vez: ¿le alcanza con comer y morir?, ¿la muerte es barata?, ¿sabría elegir si en cada paso le dijeran si el acto era bueno?
      "cobrar siempre premia": ({"logro": {"piso": 1.0}}, {}), "muerte cara": ({}, {"costo_atrapado": 0.5}),
-     "acierto como premio": ({}, {}, {"senal": 1}), "acierto como error": ({}, {}, {"senal": 2})}
+     "acierto como premio": ({}, {}, {"senal": 1}), "acierto como error": ({}, {}, {"senal": 2}),
+     # ser atrapada la lleva a un tablero nuevo, que vale: ¿y si un golpe cierra la cuenta?
+     "el golpe corta": ({}, {}, {"golpe_corta": True}), "el golpe corta, sin marco": ({"marco": 0.0}, {}, {"golpe_corta": True})}
 
 
 def vida(c: str, s: int, T: int, registro: bool = False) -> dict:

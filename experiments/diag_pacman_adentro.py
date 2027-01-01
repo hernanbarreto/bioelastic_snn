@@ -12,6 +12,9 @@ import diag_pacman as D  # fija el entorno antes de importar NumPy
 import numpy as np
 from scipy.stats import rankdata
 
+from bioelastic.mundo.genoma import Genoma  # noqa: E402
+from bioelastic.mundo.senales import Homeostasis  # noqa: E402
+
 P = D.P
 MALO, BUENO, LAM = 0.5, 0.9, 0.85
 
@@ -28,7 +31,7 @@ def mirar(c: str, T: int, s: int, desde: float = 0.8) -> dict:
     pl, L, dist = P.Planifica(m), m.lab, m.lab.dist
     t0 = int(desde * T)
     it, o, a_ = P.Interfaz(cfg), m.observar(), -1
-    X, Y, F, muertes = [], [], [], []
+    X, Y, F = [], [], []
     lee, m._leer = m._leer, lambda *_: P.Obs(None, -1, 0.0, 0.0, False, False, False, None)         # hasta ahí no hace falta mirar
     for t in range(T):
         u, p, v = m.cuerpo, m.donde[0], m.viene[0]
@@ -51,10 +54,10 @@ def mirar(c: str, T: int, s: int, desde: float = 0.8) -> dict:
     if abs(m.E - z["E"][-1]) > 1e-9:
         raise RuntimeError("el mundo repetido no es el mismo")
     a, V = A[t0:].astype(int), V[t0:]
-    n, i = len(a), np.arange(len(a))
+    i = np.arange(len(a))
     leg, salva, bol, dp, db = (np.array([f[k] for f in F]) for k in range(5))
     lejos, quedan = (np.array([f[k] for f in F]) for k in (5, 6))
-    sim, atr, todo, gano, nuevo = (np.array([y[k] for y in Y]) for k in range(5))
+    sim, atr, nuevo = (np.array([y[k] for y in Y]) for k in (0, 1, 4))
     atr, nuevo = atr.astype(bool), nuevo.astype(bool)
     R = {"intentos": int(nuevo.sum())}
     red = json.loads(str(z["red"]))
@@ -87,6 +90,17 @@ def mirar(c: str, T: int, s: int, desde: float = 0.8) -> dict:
     ok = dec & ~nuevo & ~np.isnan(sig)
     R["V siguiente separa bueno de fatal"] = auc(sig[ok], ~fatal[ok])
     R["cambio de V tras un fatal"], R["cambio de V tras un bueno"] = float((sig - V)[ok & fatal].mean()), float((sig - V)[ok & ~fatal].mean())
+    # qué siente al ser atrapada: el premio de ese paso y lo que espera del intento nuevo, que vuelve a tener todas las bolitas
+    g, H = Genoma.defecto().valores(), Homeostasis(Genoma.defecto().valores())
+    E = np.append(cfg.E0, z["E"])[t0:t0 + len(a) + 1]
+    Dn = np.array([H.D(float(e), 0.0, 0.0) for e in E])
+    r = g.g_recompensa * np.minimum(Dn[:-1] - Dn[1:], Dn[:-1])
+    b = np.array([y[3] for y in Y]) > 0
+    for n, q in (("la atrapan", atr), ("come", b & ~nuevo), ("nada", ~b & ~nuevo)):
+        q = q & ~np.isnan(sig)
+        R[f"premio cuando {n}"], R[f"error cuando {n}"] = float(r[q].mean()), float((r + 0.97 * sig - V)[q].mean())
+    q = atr & ~np.isnan(sig)
+    R["V antes de ser atrapada"], R["V del intento nuevo"] = float(V[q].mean()), float(sig[q].mean())
     # qué la atrapa
     M = np.nonzero(atr)[0]
     pasos, modo = [], {"se le tira encima": 0, "quieta o contra la pared": 0, "se acerca": 0, "huye tarde o arrinconada": 0}
@@ -127,5 +141,6 @@ if __name__ == "__main__":
         r.update(predice(r))
         r.pop("_")
         F.append(r)
+        print(c, s, {k: round(v, 3) for k, v in r.items()}, flush=True)
     for k in F[0]:
         print(f"  {k:42s}" + " ".join(f"{f[k]:8.3f}" for f in F))
