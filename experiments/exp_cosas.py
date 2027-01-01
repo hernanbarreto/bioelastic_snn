@@ -78,6 +78,14 @@ def leer(m: str, amplia: bool) -> None:
                 print(f"   {'':50s} menos del 70 %: {int(x.sum())} a {int(y.sum())}; entran {n}, salen {e}; más, p = {binomtest(n, n + e, alternative='greater').pvalue if n + e else 1:.3g}")
 
 
+def w4_cien() -> None:
+    """Las piezas prendidas y apagadas, 100 vidas de W4 enteras: todo lo que devuelve el motor, no solo las medidas."""
+    import exp_necesidad as XN
+    q = lambda c, s: repr({k: v for k, v in XN.vida("mundo_w4", s, M.EX.condicion_w4({"cerebro": M.cerebro(c, "w4")}, "mundo_w4")).items() if k != "cpu_s"})  # noqa: E731
+    S = range(310000, 310100)                                                            # ya leídas
+    print("w4, vidas enteras idénticas", sum(q("dos", s) == q("base", s) for s in S), "de", len(S), flush=True)
+
+
 def igualdad() -> None:
     """Apagadas, la 0.8.0: en W4 y en cada mundo, con las piezas escritas en falso y, en W4, también prendidas."""
     M.CONDICIONES["apagadas"] = {**M.CONDICIONES["0.8.0"], "marco_grupo": False, "marco_duda": False}
@@ -89,7 +97,7 @@ def igualdad() -> None:
 
 if __name__ == "__main__":
     if sys.argv[1] == "igualdad":
-        igualdad()
+        w4_cien() if "w4" in sys.argv else igualdad()
         sys.exit()
     amplia = "ampliacion" in sys.argv[3:]
     if sys.argv[1] == "correr":

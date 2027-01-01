@@ -85,3 +85,13 @@ def test_iguales_en_el_nucleo(piezas):
     X.CONDICIONES["_cosas"] = {**X.CONDICIONES["v08"], **piezas}
     limpia = lambda r: json.loads(json.dumps({k: v for k, v in r.items() if k not in ("segundos", "motor", "codigo", "cond", "pasos_por_segundo")}, default=float))  # noqa: E731
     assert limpia(X.vivir("corto", "_cosas", 5, C)) == limpia(X.vivir_nucleo("corto", "_cosas", 5, C))
+
+
+def test_en_w4_no_hay_marco():
+    """Las dos viven en el marco, y sin actos opuestos no se crea: no hay con qué actuar."""
+    from bioelastic.mundo.agente import Agente
+    from bioelastic.mundo.cerebro import CerebroTasas
+    from bioelastic.mundo.genoma import Genoma
+    r = Agente(semilla=0).red
+    con = CerebroTasas(r.n_entrada, r.n_acciones, Genoma.defecto(), np.random.default_rng(0), sentidos=r.sentidos, marco_grupo=True, marco_duda=True)
+    assert r.ejes is None and con.ejes is None and con.k_marco == 0

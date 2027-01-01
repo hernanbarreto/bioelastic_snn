@@ -1,5 +1,4 @@
 {
- "no_se_lanza": "2027-01-01: las dos piezas se confirman en la conjunta de la versión que sigue, quitando una por vez. Ninguna de estas semillas se corrió",
  "experimento": "Qué líneas son de la misma cosa: la onda por grupo y la duda para leer, juntas, sobre la 0.8.0",
  "cuando": "2027-01-01, antes de correr ninguna de estas semillas. Si la 0.8.0 se publica distinta de agent/v080, las piezas se comprueban de nuevo sobre la publicada y estos criterios valen igual",
  "piezas": {
@@ -253,5 +252,12 @@
  "se_para": "si una principal no se demuestra ni con su ampliación, o si la secuencia muestra daño",
  "miradas": "una por mundo, con todas sus vidas, y la de la ampliación donde haya duda. Ningún criterio, mundo ni semilla cambia después de leer",
  "igualdad": "antes de la primera vida: con las piezas apagadas, 10 vidas de cada mundo idénticas a las de la 0.8.0; con las piezas, Python y Rust la misma vida (tests/test_cosas.py)",
- "commit": "cada vida guarda en _commit el último commit que tocó el código"
+ "commit": "cada vida guarda en _commit el último commit que tocó el código",
+ "enmienda_1": {
+  "cuando": "2027-01-01, antes de la primera vida de estas semillas",
+  "se_lanza": "se habían dejado para la conjunta de la versión que sigue («2027-01-01: las dos piezas se confirman en la conjunta de la versión que sigue, quitando una por vez. Ninguna de estas semillas se corrió»). Esa conjunta no pasó W4 y quedó rechazada (agent/e2-conjunta, conjunta08_criterios.json, enmienda 4). Estas dos piezas no actúan en W4, así que vuelven a estos criterios, tal como estaban",
+  "examen": "los dos brazos llevan insiste (ramas.py): en el examen congelado, la copia que no reconoce a ninguna guardada vuelve a probarlas en vez de quedarse en una copia nueva, que no puede aprender. La vida no cambia. Los exámenes de esta tanda no se comparan con los publicados de la 0.8.0 con el examen de antes",
+  "w4": "además de las 10, 100 vidas enteras con las piezas prendidas y apagadas, comparadas completas. Si una difiere, 3 000 pares antes de seguir. En el código: las dos viven en el marco (marco.rs, Ejes), que solo existe si el cuerpo dice qué actos se oponen; en W4 no hay y el marco no se crea",
+  "no_cambia": "ningún criterio, mundo ni semilla"
+ }
 }
