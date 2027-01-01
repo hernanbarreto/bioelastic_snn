@@ -8,4 +8,3 @@ for s in 430000 430004 430008 430012; do
   $D "$Q;premio, ocultas enseñadas;$Q, sin marco;$Q, sin averiguar;$Q, sin explorar;$Q, sin soltar;$Q, sin rastro;$Q, elige x3;$Q, elige x0.3;$Q, valora x3" $s $((s+1))
 done
 $D "premio;premio, 64-64, mismo precio;premio, 128-128, mismo precio;premio, 64-64-64, mismo precio;base" 430000 430006
-nice -n 12 python3 experiments/diag_tamano07.py correr 431000 431006
