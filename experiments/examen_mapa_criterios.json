@@ -335,5 +335,10 @@
   "dano": "Pong nuevo, primeros 40: −0.037 [−0.064, −0.010], demostrado; primeros 10, −0.077 [−0.113, −0.041]. Por lo escrito en la enmienda 1 (pong_nuevo) ES DAÑO, aunque no llega al margen de la regla 9. En dominarlo tarda 797 pasos más, sin demostrar [−768, 2362]",
   "consecuencia": "QMSAVC no entra así",
   "causa": "después de leer: al llegar un juego que no conoce abre una rama nueva, pero sigue dándose por sabida por el juego anterior, y hasta fallar dos veces ni aprende ni prueba. Arreglo apagado: ramas.despierta (agent/despierta)"
+ },
+ "resultado_carro": {
+  "leido": "2026-12-31, 200 vidas de base y de QMSAVC, una vez",
+  "gana": "todo al 99.5 %: terminan sin caerse 13 % a 90.5 %, +77.5 puntos [70.8, 84.2]; lo dominan en 19 600 pasos contra 30 800, −11 200 [−13 150, −9 260]; lo dominan 197 contra 176 de 200; retorno +7.1 [5.8, 8.5]; gasta 24 % menos por paso",
+  "pierde": "nada demostrado"
  }
 }
