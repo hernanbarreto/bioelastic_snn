@@ -1,6 +1,7 @@
 """Confirmación de una pieza sobre la versión vigente (experiments/mueve_criterios.json, busca_criterios.json).
 
     BIOELASTIC_NUCLEO=1 python experiments/exp_piezas.py correr|leer mueve|busca [mundo,...]
+    BIOELASTIC_NUCLEO=1 python experiments/exp_piezas.py identicas mueve|busca w4
     BIOELASTIC_NUCLEO=1 python experiments/exp_piezas.py probar mueve|busca       una semilla ya leída por mundo, para ver que corre
 
 Una vida por archivo, en results/piezas/<pieza>/<mundo>/<brazo>/; retoma. Solo se lee la tanda completa, una vez.
@@ -71,6 +72,16 @@ def leer(m: str) -> None:
         print(f"   {b}: cambian de actos {sum(x > 0 for x in a)} vidas, {np.mean(a):.2f} veces; buscó {sum(x.count('busca') for x in h)}, falló buscando {sum(x.count('busca falla') for x in h)}")
 
 
+def identicas(m: str) -> None:
+    """Donde la pieza no tiene qué hacer, las vidas tienen que ser las mismas. Si una difiere, se detiene."""
+    v = {c: [json.loads((E.SAL / m / c / f"s{s}.json").read_text()) for s in E.semillas(m)] for c in E.B.values()}
+    a, b = v.values()
+    malas = [s for s, x, y in zip(E.semillas(m), a, b) if x != y]
+    print(f"{m}: {len(a) - len(malas)} de {len(a)} vidas idénticas", malas[:10])
+    if malas:
+        raise SystemExit(1)
+
+
 if __name__ == "__main__":
     que, pieza = sys.argv[1:3]
     M = preparar(pieza)
@@ -82,4 +93,4 @@ if __name__ == "__main__":
             leer(m_)
     else:
         for m_ in sys.argv[3].split(",") if len(sys.argv) > 3 else M:
-            {"correr": correr, "leer": leer}[que](m_)
+            {"correr": correr, "leer": leer, "identicas": identicas}[que](m_)
