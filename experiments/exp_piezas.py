@@ -18,9 +18,10 @@ import exp_candidato as E
 import mundos_e2  # noqa: F401  los mundos propios de las piezas
 import numpy as np
 
-CR = json.loads(Path(sys.argv[1]).read_text()) if len(sys.argv) > 1 and sys.argv[1].endswith(".json") else {"brazos": {}, "mundos": {}, "salida": "nada"}
+SOLO = len(sys.argv) > 1 and sys.argv[1].endswith(".json")                    # si no, lo importó una prueba
+CR = json.loads(Path(sys.argv[1]).read_text()) if SOLO else {"brazos": {}, "mundos": {}, "salida": "nada"}
 SAL = M.X.RAIZ / "results" / CR["salida"]
-NIVEL = float(sys.argv[4]) if len(sys.argv) > 4 else CR.get("nivel", 0.975)
+NIVEL = float(sys.argv[4]) if SOLO and len(sys.argv) > 4 else CR.get("nivel", 0.975)
 M.CONDICIONES.update({b: dict(k) for b, k in CR["brazos"].items()})
 DISENO = range(90_200, 90_210)
 
