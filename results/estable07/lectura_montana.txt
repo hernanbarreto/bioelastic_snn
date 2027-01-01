@@ -1,0 +1,9 @@
+montana, sostiene: hr_todo 265 contra hr 268 de 300: -1.0 puntos [-6.8, +4.8], solo 29 y 32, p 0.798
+montana, retorno: hr_todo -133.5 contra hr -133.8, mejora +0.3 [-1.7, +2.3]
+montana, domina: hr_todo 12967.3 contra hr 13074.1, mejora +106.8 [-1600.5, +1814.0]
+montana, sostiene: desvia 271 contra hr 268 de 300: +1.0 puntos [-4.4, +6.4], solo 28 y 25, p 0.784
+montana, retorno: desvia -133.9 contra hr -133.8, mejora -0.1 [-2.2, +1.9]
+montana, domina: desvia 12953.3 contra hr 13074.1, mejora +120.8 [-1621.8, +1863.5]
+montana, sostiene: desvia 271 contra hr_todo 265 de 300: +2.0 puntos [-3.4, +7.4], solo 29 y 23, p 0.488
+montana, retorno: desvia -133.9 contra hr_todo -133.5, mejora -0.4 [-2.2, +1.4]
+montana, domina: desvia 12953.3 contra hr_todo 12967.3, mejora +14.1 [-1691.3, +1719.4]
